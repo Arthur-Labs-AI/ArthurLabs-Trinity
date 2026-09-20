@@ -1,0 +1,26 @@
+import json, re
+D = json.load(open(r'C:\Users\nikol\AppData\Local\Temp\dsh-217e9p\pcbdata.json'))
+NETS = D['nets']
+N2C = D['name2code']
+PINS = D['comp_pins']
+PADMAP = {}
+PADMAP['R_0603'] = ['1', '2']
+PADMAP['R_0805'] = ['1', '2']
+PADMAP['C_0603'] = ['1', '2']
+PADMAP['C_0805'] = ['1', '2']
+PADMAP['SOT-23'] = ['1', '2', '3']
+PADMAP['SOT-23-5'] = ['1', '2', '3', '4', '5']
+PADMAP['QFN16'] = [str(i) for i in range(1, 18)]
+PADMAP['TQFP64'] = [str(i) for i in range(1, 65)]
+PADMAP['MOD'] = [str(i) for i in range(1, 62)]
+PADMAP['USB'] = ['A1', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A12', 'B1', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B12', 'SH', 'SH', 'SH', 'SH']
+PADMAP['JST2'] = ['1', '2']
+PADMAP['JST3'] = ['1', '2', '3']
+PADMAP['JST2V'] = ['1', '2', 'MP']
+PADMAP['JST3V'] = ['1', '2', '3', 'MP']
+PADMAP['HDR10'] = [str(i) for i in range(1, 11)]
+PADMAP['L2'] = ['1', '2']
+PADMAP['DSK'] = [str(i) for i in range(1, 12)]
+PADMAP['DQA'] = [str(i) for i in range(1, 11)]
+PADMAP['TP'] = ['1']
+print('core-a ok', len(NETS))

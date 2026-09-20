@@ -1,0 +1,5 @@
+t = open(r'D:\A.R.T.H.U.R\hardware\emg\rev-a\kicad\ARTHUR_EMG_RevA\ARTHUR.kicad_sym', encoding='utf-8').read().splitlines()
+print('total lines:', len(t))
+print('line5 repr:', repr(t[4]))
+n = sum(1 for l in t if '(symbol "' in l)
+print('lines with (symbol ":', n)
