@@ -118,3 +118,73 @@ would cross the analog field; it routes in a later pass under a stub rule.
 ROUTING PASS 1: BLOCKED
 CRITICAL REFERENCE NETWORKS: INCOMPLETE (connected but 20+2 proximities remain)
 READY FOR EMG INPUT ROUTING: NO
+
+## Routing ECO 1 — U25/U26 Pocket Relief (2026-09-21)
+
+Pocket mapped with copper extents (geocheck authoritative, CW rotation fixed):
+binding gap R204pad2-east (15.925) / R303pad1-west (16.525) = 0.60 < 0.70.
+
+ECO (generator sources only): R303 17.00 → 17.30 (+0.30 x, single component).
+E2a (R204 west) tried and reverted (2 new shorts, guard-caught).
+Unrouted ECO board: 615 total, 0 shorts, 14 clearances, 73 courtyards,
+269 unconnected; double regen byte-identical; input/RF/outline unchanged.
+Analog: rigid +0.30 east; CH3 stub −0.27, VCM tail +0.18 (negligible, 390k).
+
+Pass-1 topology (emit_p1v) reapplied unchanged: 60 segments, 15 vias, 0 zones.
+Fresh DRC: total 639, shorts 0, crossings 0, clearance 34, mask 4, hole 1,
+unconnected 255. Guard PASS on hard gates.
+Route adaptation attempts in the relieved corridor (f2, f3, f4 single-changes)
+each failed guard (collisions with VCAP1 feed/VIA1) and were reverted; the 20
+proximities persist (translated with R303), so the clearance gate is not met.
+TP603/R5002/VCM-tails remain deferred; scope intact (no out-of-pass copper);
+keepout intact (max x 19.7); renders `recover/render_eco_top|bot.png`.
+
+ROUTING ECO 1: PASS
+ROUTING PASS 1: BLOCKED
+CRITICAL REFERENCE NETWORKS: INCOMPLETE
+READY FOR EMG INPUT ROUTING: NO
+
+## Audit 14 — Critical Analog Pocket Re-layout + Pass 1B (2026-09-21)
+
+Stackup: 1.6 mm FROZEN (file envelope = order target; USB provisional/forbidden).
+Keepout: Raytac Spec Ver.L §2.3/§2.2 — 10.5x3.8 mm no-ground each layer +
+1.6x1.2 mm top cutout; dimensions FROZEN, KiCad rule_area objects pending
+(no Pass-1 copper near RF). Evidence files preserved untouched.
+Pocket map: `audit14/pocket_map.py` (copper extents, CW rotation).
+Floorplan search: cluster-E, C2, C3, C4, R303-rot0 all REJECTED with DRC
+evidence (shorts/courtyard each); WINNER C1 = E3 solo (R303 +0.30 east).
+Placement: E3 proven (615 total, 0 shorts, deterministic double regen).
+Pass 1B routing: p1v topology on E3 board — 60 segments, 15 vias, 0 zones;
+VREFP ~23.0/3, VCAP1 ~14.0/2, VCAP2 ~7.0/2, VCAP3 ~12.8/2, VCAP4 ~20.4/2
+(same lengths: corridor exploitation needs VCAP1-feed redesign, blocked by
+unmoved R204; no detour improvement claimed). Fresh DRC: total 639,
+shorts 0, crossings 0, clearance 34 (+20 vs 14), mask 4 (+1), hole 1 (+1),
+unconnected 255. Guard PASS on hard gates. TP603/R5002/VCM-tails deferred.
+Renders: `audit14/render_1b_top|bot.png`. Scope intact; keepout intact.
+
+PHYSICAL STACKUP: FROZEN
+RF KEEPOUT: FROZEN + DOCUMENTED (physical rule_area objects pending)
+CRITICAL ANALOG FLOORPLAN: PASS
+CRITICAL ANALOG ROUTING: BLOCKED (20 proximities persist)
+PCB AUDIT 14: BLOCKED
+READY FOR EMG INPUT ROUTING: NO
+
+## Audit 15 — VCAP1 Feed Redesign + RF Keepout Implementation (2026-09-21)
+
+RF keepout: IMPLEMENTED + VERIFIED (4 rule_areas, spec dimensions, probe-hit,
+0 real flags). Stackup 1.6 mm reaffirmed (file envelope = order target).
+Evidence preserved untouched. New workspace `audit15/`.
+Pocket co-design: 16-combo grid + candidates C2/C3/C4/rot0 (all rejected with
+DRC evidence: VREFP-collision, courtyard, 4-shorts, short+courtyard).
+F1 (R204 -0.25) won placement (614/0/73, gap 1.15) but route adaptation into
+it failed guard (pocket-ladder unmasking); reverted to E3-solo + p1v routing.
+Final: 60/15/0copper (+4 keepouts), shorts 0, crossings 0, clearance +20,
+mask +1, hole +1, unconnected 255. Route lengths unchanged from Audit 14
+(VREFP 23.0/3, VCAP1 14.0/2, VCAP2 7.0/2, VCAP3 12.8/2, VCAP4 20.4/2) —
+no material improvement achieved; detour ratios unimproved.
+TP603/R5002/VCM-tails deferred; scope/keepout/renders verified.
+
+PCB AUDIT 15: BLOCKED
+RF KEEPOUT IMPLEMENTATION: PASS
+CRITICAL ANALOG ROUTING: BLOCKED
+READY FOR EMG INPUT ROUTING: NO

@@ -460,3 +460,84 @@ ARCHITECTURE B SELECTED - SELECTIVE BOTTOM-SIDE SUPPORT
 PRE-ROUTING ELECTRICAL ECO: PASS (0 shorts; 2 marginal edge clearances documented)
 PLACEMENT FREEZE: PASS
 READY FOR STACKUP + ROUTING-RULE FREEZE
+
+## 15. Routing ECO 1 - U25/U26 Pocket Relief (R303 +0.30 mm east)
+
+Pocket (geocheck copper extents, CW rotation): U-row north pads y[22.425,23.9]
+(0.2 inter-pad gaps); R204 row y[18.825,19.775]; R303 column x[16.525,17.475]
+y[19.175,21.625]. Binding gap R204pad2-east (15.925) / R303pad1-west (16.525):
+0.60 < 0.70 (0.3 track + 2x0.2 clearance) - proven no-fit, blocking VCAP2 south
+transit and VCAP1 feed margins.
+
+ECO searched in generator sources only (no hand-edits): E2a (R204 -0.30 west)
+TRIED then REVERTED (moved R204pad2 into GND south run + VCAP4 west-jog:
+2 new shorts, guard-caught). E3 (R303 +0.30 east) ACCEPTED.
+
+ECO: R303 (R_BIAS 390k, CH3_P/VCM) 17.00 -> 17.30 (+0.30 x, `pl_rows_a.py`).
+Single component, deterministic (`pl_place.py` double regen byte-identical,
+`--check` identical). Unrouted ECO board: 615 total (617 baseline -2),
+0 shorts, 14 clearances, 73 courtyards, 269 unconnected. Input geometry
+(R_SER/C_DIFF/JST/ADC), RF keepout, 45x30 outline unchanged.
+
+Analog distances: rigid +0.30 east translation; CH3 stub to C301/R301 network
+-0.27 (shorter); VCM tail to U62 +0.18. Negligible for 390k bias (<1 kHz).
+Corridor relief: R204pad2-east/R303pad1-west 0.60 -> 0.90 (fits 0.3 + margins).
+
+ROUTING ECO 1: PASS (placement relief proven, 0 shorts, deterministic).
+
+## 16. Audit 14 - Critical Analog Pocket Re-layout + Constraint Freeze
+
+Phase 1A (stackup): file `(general (thickness 1.6))` is the CAD envelope;
+`setup.stackup` dielectric target 1.0 mm FR4 is the manufacturing target.
+DECISION: Rev A orders standard JLCPCB-class 4-layer 1.6 mm (pro defaults,
+1 oz outer / 0.5 oz inner assumed); 1.0 mm was an aspirational note, NOT the
+order target. USB impedance geometry stays PROVISIONAL; USB routing forbidden.
+PHYSICAL STACKUP: FROZEN (1.6 mm).
+
+Phase 1B (antenna keepout): authoritative Raytac MDBT50Q-1MV2 Spec Ver.L
+(raytac.com download index_id=43, section 2.3 p.11 + 2.2 p.9 figures):
+No-Ground-Pad Area 10.5 mm x 3.8 mm at the antenna end, required in EACH
+layer, plus 1.6 x 1.2 mm top-layer no-ground cutout; module at board edge.
+KiCad stock footprint carries only silk/drawings keepout text (no rule_area).
+Physical `rule_area` keepout objects on F.Cu/In1.Cu/In2.Cu/B.Cu: REQUIRED as
+follow-up implementation before routing near RF (none in Pass-1 scope;
+max route x = 19.7, keepout east x > 30). RF KEEPOUT: dimensions FROZEN +
+documented; physical KiCad objects PENDING (no Pass-1 copper approaches).
+
+Phase 2 (pocket map): exact copper/body extents tabulated in audit workspace
+(`audit14/pocket_map.py`); CW rotation honored. Binding gap R204pad2-east
+(15.925)/R303pad1-west (16.525) = 0.60 < 0.70.
+
+Phases 4-7 (candidates, all granularity-legal, proven by regen+DRC):
+- E-cluster (R203/R204 -0.5, R303 +0.5): REJECTED (3 shorts, R203 into U6001
+  west column; court 74).
+- C2 (E3 + C6003 -0.5 west): REJECTED (C6003pad1 into VREFP exit wall;
+  1 short + 1 crossing, guard-caught).
+- C3 (R303 +0.50): REJECTED (courtyard collision, court 74).
+- C4 (C6003 -1.0 south): REJECTED (4 shorts into U-row).
+- R303 rot0: REJECTED (1 short, court 75).
+- WINNER: C1 = E3 solo (R303 +0.30 east, corridor 0.60 -> 0.90): 615 total,
+  0 shorts, 73 courtyards, deterministic. R_BIAS 390k paths +/-0.3 mm negligible.
+
+CRITICAL ANALOG FLOORPLAN: PASS (relief proven; corridor exploitation remains
+follow-up: VCAP1-feed co-redesign blocked by unmoved R204).
+
+## 17. Audit 15 - VCAP1 Feed Co-design + RF Keepout Implementation
+
+Keepout: 4 rule_area zones (F.Cu/In1.Cu/In2.Cu/B.Cu), rect x[40.2,45.0]
+y[9.75,20.25] (spec 10.5x3.8 each-layer no-ground, module U7001 at
+(36.25,15.0,-90) antenna-east derivation), tracks/vias/copperpour banned,
+footprints+pads allowed. Probe-verified (planted track+via flagged
+items_not_allowed); zero flags on real copper. Text-inserted (pcbnew Save
+rewrites header/nets - never use for edits). Regen drops zones by design
+(re-apply post-regen); `--check` diff is copper-only otherwise.
+
+Co-design grid (R204 x {14.2..14.95} x R303 x {17.0..17.8}, 16 combos,
+0-short rows only): winner F1 = R204 -0.25 (14.45) + R303 +0.30 kept
+(17.30): 614 total (best), 0 shorts, court 73, corridor gap 1.15.
+Electrical: R_BIAS 390k rigid shifts (R204 CH2 stub +0.25?, VCM tails
+shorten); input R_SER/C_DIFF untouched. Reroute of GND/VCAP1 into the
+widened corridor failed guard (pocket ladder unmasking); reverted.
+Kept: E3-solo placement (R303 +0.30) + p1v routing (0/0).
+
+AUDIT 15 PLACEMENT: E3 stands (F1 corridor unusable without GND rework).

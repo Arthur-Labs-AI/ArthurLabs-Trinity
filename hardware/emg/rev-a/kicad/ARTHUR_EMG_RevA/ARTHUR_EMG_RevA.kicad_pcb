@@ -3462,7 +3462,7 @@
 		(generator "ARTHUR-placement")
 		(layer "F.Cu")
 		(tstamp 91511e53-613b-4ac2-868b-638e0666f2ae)
-		(at 17.00 20.40 90)
+		(at 17.30 20.40 90)
 		(descr "placement rev A")
 		(property "Reference" "R303"
 			(at 0 -2.2 0)
@@ -15194,6 +15194,126 @@
 	(via (at 10.5000 9.3000) (size 0.8) (drill 0.4) (layers "F.Cu" "B.Cu") (net 52) (tstamp p1v-17953699-d8ed-4f80-8dec-b6a5abc917bf))
 	(via (at 14.7000 18.2000) (size 0.8) (drill 0.4) (layers "F.Cu" "B.Cu") (net 53) (tstamp p1v-aedb51b0-fadc-4a71-8a65-dd612a70d881))
 	(via (at 11.4000 6.9000) (size 0.8) (drill 0.4) (layers "F.Cu" "B.Cu") (net 53) (tstamp p1v-b5b4953b-19a4-4b95-89c7-2bd8cfc1bd3f))
+	(zone
+		(layer "F.Cu")
+		(uuid "646164e1-b6c0-4c00-898e-e614a704059d")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(keepout
+			(tracks not_allowed)
+			(vias not_allowed)
+			(pads allowed)
+			(copperpour not_allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(fill
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts
+				(xy 40.2 9.75) (xy 45 9.75) (xy 45 20.25) (xy 40.2 20.25)
+			)
+		)
+	)
+	(zone
+		(layer "In1.Cu")
+		(uuid "2df0dc62-87a5-4e1a-8a16-9fc3952c0918")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(keepout
+			(tracks not_allowed)
+			(vias not_allowed)
+			(pads allowed)
+			(copperpour not_allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(fill
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts
+				(xy 40.2 9.75) (xy 45 9.75) (xy 45 20.25) (xy 40.2 20.25)
+			)
+		)
+	)
+	(zone
+		(layer "In2.Cu")
+		(uuid "4184100f-2169-476b-8347-2b44b281e07d")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(keepout
+			(tracks not_allowed)
+			(vias not_allowed)
+			(pads allowed)
+			(copperpour not_allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(fill
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts
+				(xy 40.2 9.75) (xy 45 9.75) (xy 45 20.25) (xy 40.2 20.25)
+			)
+		)
+	)
+	(zone
+		(layer "B.Cu")
+		(uuid "50af580f-a2a1-4d44-8314-52d82250f593")
+		(hatch edge 0.5)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.25)
+		(keepout
+			(tracks not_allowed)
+			(vias not_allowed)
+			(pads allowed)
+			(copperpour not_allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(fill
+			(thermal_gap 0.5)
+			(thermal_bridge_width 0.5)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts
+				(xy 40.2 9.75) (xy 45 9.75) (xy 45 20.25) (xy 40.2 20.25)
+			)
+		)
+	)
 	(gr_rect (start 0 0) (end 45 30) (layer "Edge.Cuts") (width 0.1) (fill none) (tstamp 09039bd1-628a-4c1b-825f-da3134a4fe05))
 	(gr_text "ARTHUR EMG Rev A - PLACEMENT REV A (no copper)" (at 22.50 29.00) (layer "F.SilkS") (tstamp d47f3ac9-acca-4a48-82d9-74d6f9771f6e) (effects (font (size 1.00 1.00) (thickness 0.15))))
 	(gr_text "ELECTRODE EDGE (CH1-CH4 + RLD)" (at 22.50 29.60) (layer "Cmts.User") (tstamp 3c08e3f7-f625-4621-89f4-943bb93977ee) (effects (font (size 0.80 0.80) (thickness 0.15))))
