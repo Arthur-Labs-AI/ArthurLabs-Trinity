@@ -1,6 +1,9 @@
 # ARTHUR EMG Rev A — routing-rules freeze (Audit 13)
-# Deterministic custom-rule source. NOT yet imported into the board file:
-# import via Board Setup -> Custom Rules -> Import (.kicad_dru) at routing start.
+# Deterministic custom-rule SOURCE (human/GUI-importable).
+# Machine-enforced channel in this flow is netclass + pro board rules
+# (verified: kicad-cli DRC flags violations from pcb net_class data).
+# Import this file via Board Setup -> Custom Rules at routing time for
+# interactive routing intent (L1-only analog/USB, SCLK/switch separation).
 # No DRC exclusions in this file. Placement-neutral (sidecar only).
 (version 1)
 (rule "analog_L1_only"
