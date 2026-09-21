@@ -75,3 +75,18 @@ Enclosure must allow the overhang. Electrically: charger residuals are clearance
 NONE. No schematic file was modified in Audit 10. Netlist unchanged (net count
 and assignments preserved via reference-PCB header). ERC stable at 51 warnings
 (50 lib-link + 1 isolated label, identical to baseline).
+
+## Audit 12 - Architecture B (bottom-side support trio)
+
+- Generator: mirror_body_to_bottom() added (neutral on F-side tree, verified
+  by --check identity); BOTTOM_REFS += C4006, C6001, C6002.
+- C4006 (LDO 1uF bypass) bottom at (15.0,3.5) behind charger cluster.
+- C6001 (10uF) bottom at (6.0,19.0) + C6002 (0.1uF) bottom at (2.5,19.0) under
+  ADS1294 VREF pins: shorter loop than top-side once short vias added
+  (estimated 2 vias per cap, <1.5mm via-to-pin).
+- Assembly: 3 small passives bottom (0402/0603/0805); no ICs/connectors moved;
+  rework accessible (edge-adjacent, uncrowded bottom-west).
+- Closers shipped: C4001e16.8, R3002e41.8, C6006s6.0, C4002e12.9, TP610s18.0,
+  TP601n11.6, C6007w8.7, C6002w2.5.
+- Result: 0 shorts (3 fixed, +0/-3); 2 marginal edge clearances documented
+  (C4002 vs fixed J2001, proven optimum by sweep).

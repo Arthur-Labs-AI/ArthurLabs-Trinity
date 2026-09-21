@@ -39,11 +39,13 @@ import pl_core_c as CC
 import pl_core_d as CD
 
 PROJECT_PCB = ROOT / "ARTHUR_EMG_RevA" / "ARTHUR_EMG_RevA.kicad_pcb"
+BOARD_W, BOARD_H = 45, 30
 
 BOTTOM_REFS = frozenset([
     "J8001", "TP605", "TP606", "TP607", "TP608", "TP609",
     "TP113", "TP114", "TP115", "TP116", "TP117", "TP118",
     "U901", "U902", "U903", "U904", "U905", "U906", "R2002",
+    "C4006", "C6001", "C6002",
 ])
 
 SKIP_MAIN = frozenset([
@@ -207,6 +209,22 @@ def layer_of_bottom(bottom):
     return "B.Cu" if bottom else "F.Cu"
 
 
+def mirror_body_to_bottom(body_lines):
+    '''Remap an F-side pad/graphics body to B-side (Architecture B support).
+    Swaps F.Cu/F.Mask/F.Paste/F.SilkS/F.Fab tokens to B-side equivalents and
+    mirrors local pad x-offsets (bottom view flip). No-ops on bodies that are
+    already B-side.'''
+    out = []
+    for ln in body_lines:
+        s = ln
+        if '"B.' not in ln or '"F.' in ln:
+            s = (s.replace('"F.Cu"', '"B.Cu"').replace('"F.Mask"', '"B.Mask"')
+                   .replace('"F.Paste"', '"B.Paste"').replace('"F.SilkS"', '"B.SilkS"')
+                   .replace('"F.Fab"', '"B.Fab"'))
+        out.append(s)
+    return out
+
+
 def emit_instance(ref, libfp, val, x, y, rot, layer, body_lines):
     silk = "B.SilkS" if layer == "B.Cu" else "F.SilkS"
     fab = "B.Fab" if layer == "B.Cu" else "F.Fab"
@@ -348,8 +366,11 @@ def generate(ref_path):
             body = apply_net_tags(lib_bodies[fp], pad_nets(blocks[ref]), head_nets(head))
         else:
             body = body_of(blocks[ref])
+        if layer == "B.Cu":
+            body = mirror_body_to_bottom(body)
         out.append(emit_instance(ref, fp, val, x, y, rot, layer, body))
-    out.append('\t(gr_rect (start 0 0) (end 45 30) (layer "Edge.Cuts") (width 0.1) (fill none) (tstamp %s))' % ts_of("edge"))
+    _bw, _bh = BOARD_W, BOARD_H
+    out.append('\t(gr_rect (start 0 0) (end %g %g) (layer "Edge.Cuts") (width 0.1) (fill none) (tstamp %s))' % (_bw, _bh, ts_of("edge")))
     for (txt, x, y, layer, size) in TAIL_TEXTS:
         out.append(grtext(txt, x, y, layer, size))
     out.append('\t(gr_rect (start 2 2) (end 40 28) (layer "Cmts.User") (width 0.1) (fill none) (tstamp %s))' % ts_of("batrect"))

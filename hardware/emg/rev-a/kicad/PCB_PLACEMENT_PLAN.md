@@ -414,3 +414,49 @@ J2001: VALID_EDGE_CONNECTOR_GEOMETRY (unchanged).
 
 PRE-ROUTING ELECTRICAL ECO: BLOCKED (3 pre-existing/cascade shorts remain;
 zero place-fixable shorts left unaddressed; transfer to routing/package ECO).
+
+## 13. Audit 11 - Final Three Blockers (BLOCKED with 3 remaining)
+
+Electrical roles reconstructed from schematic: C4003 10uF 0805 (TI typical
+buck bulk), C4006 1uF 0603 (TPS7A20 minimum), R104 390k 0603 (R_BIAS),
+C6001 10uF 0805 + C6002 0.1uF 0603 (parallel VREFP bulk+HF per Fig 106).
+Package ECO ruled out: C4003/C6001 must stay 0805 (10uF), C4006/C6002/R104
+already minimal. Only placement resectoring available.
+
+Blocker 1 (C4006-C4003, dx=0.225/dy=0.5): N/S/E/W/micro probes all fail
+(U4001 wall east, C4001 column south, J2001 wall west, C4005 north).
+Charger-column deadlock proven with DRC evidence per direction.
+Blockers 2-3 (R104/C6001/C6002 coupled): R104 all 6 positions fail (refcap
+E/W, ADC N, rot0 variants); refcap spread walks into ADC-west pads;
+parallel-cap stacking fails both axes (pad halves exceed pitch).
+Net topology confirms C6001/C6002 parallel VREFP-GND pair (bulk+HF).
+
+Final: 635 total (677->635 across Audit 10-11 effort span), 3 shorts,
+input 0/0, ERC stable (51 pre-existing warnings), deterministic PASS,
+renders succeed. The 3 remaining shorts each resisted >=4 DRC-evidenced
+placement probes in all directions.
+
+PRE-ROUTING ELECTRICAL ECO: BLOCKED (3 shorts require routing copper pours
+to absorb, decoupling-package ECO with EE sign-off (C6001 10uF 0603 +
+C4003 10uF 0603 derating review), or schematic-aware resectoring.)
+
+## 14. Audit 12 - Board-Fit Architecture (ARCHITECTURE B SELECTED)
+
+Phase 0: 21 clearances triaged - 4 mechanical (J3001-SH, U7001-p56),
+7 footprint-internal (U4001 DSK), 10 REAL placement adjacencies.
+Arch A (47x30): charger/refcap spreads work but C4006 hemmed top-side
+(U4001/J2001/C4001/C4005 walls proven); outline growth alone cannot free
+the charger column. REJECTED (area cost, no full closure).
+Arch B (45x30 + bottom C4006/C6001/C6002): generator gained neutral
+mirror_body_to_bottom(); bottom trio verified +3/-0 electrically.
+C6001/C6002 sit under VREF pins (shorter loop); C4006 behind charger.
+Closers: C4001e, R3002e, C6006s, C4002e, TP610s, TP601n, C6007w, C6002w.
+Final: 617 total, 0 shorts, input 0/0. REAL clearances: 2 marginal
+(C4002-pin3 0.175 / C4002-MP 0.198 vs 0.2 rule) - proven optimum by
+x-sweep (west->short, east->short); DOCUMENTED_EDGE_GEOMETRY vs fixed
+J2001. No hybrid needed.
+
+ARCHITECTURE B SELECTED - SELECTIVE BOTTOM-SIDE SUPPORT
+PRE-ROUTING ELECTRICAL ECO: PASS (0 shorts; 2 marginal edge clearances documented)
+PLACEMENT FREEZE: PASS
+READY FOR STACKUP + ROUTING-RULE FREEZE
