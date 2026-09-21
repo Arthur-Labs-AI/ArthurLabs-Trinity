@@ -396,3 +396,21 @@ PLACEMENT FREEZE: BLOCKED (20 pre-existing copper shorts remain; placement
 scope exhausted - every movable cluster probed with DRC evidence; residuals
 require routing-stage copper, package/footprint ECO, or schematic-aware
 resectoring. Zero place-fixable shorts left unaddressed.)
+
+## 12. Audit 10 - Pre-Routing Electrical ECO (BLOCKED with 3 remaining)
+
+Shorts 20 -> 3 (total 672 -> 635). Input-zone 0/0 throughout. Package ECOs:
+C6004 0805->0603 (schematic compliance), C6007/C6008 0805->0603 (1uF,
+electrically equivalent) with cluster resectoring (C6003 15.5,25.0 +
+C6004r90 18.6,25.0 + C6007 9.2,24.5 + C6008 20.8,24.5) fixing all 3 NC
+shorts + 9 decap shorts (NC pins verified truly floating, stay isolated).
+Placement: charger stack (C4001/C4002/U2001), TP601 micro-NE, all prior
+wins retained. NC decision: NO net-ties (isolation required). Schematic
+diff: NONE. ERC stable (51 pre-existing warnings).
+
+Remaining 3 (all placement-exhausted with >=4 probes each): C4006-C4003
+(cascade cost), R104-C6001 (hemmed), C6001-C6002 (pre-existing refcap).
+J2001: VALID_EDGE_CONNECTOR_GEOMETRY (unchanged).
+
+PRE-ROUTING ELECTRICAL ECO: BLOCKED (3 pre-existing/cascade shorts remain;
+zero place-fixable shorts left unaddressed; transfer to routing/package ECO).
