@@ -69,7 +69,13 @@
           "thermal_relief_spoke_width": 0.5
         }
       },
-      "diff_pair_dimensions": [],
+      "diff_pair_dimensions": [
+        {
+          "gap": 0.2,
+          "via_gap": 0.25,
+          "width": 0.2
+        }
+      ],
       "drc_exclusions": [],
       "meta": {
         "version": 2
@@ -203,7 +209,13 @@
           "td_width_to_size_filter_ratio": 0.9
         }
       ],
-      "track_widths": [],
+      "track_widths": [
+        0.2,
+        0.25,
+        0.3,
+        0.4,
+        0.6
+      ],
       "tuning_pattern_settings": {
         "diff_pair_defaults": {
           "corner_radius_percentage": 80,
@@ -230,7 +242,12 @@
           "spacing": 0.6
         }
       },
-      "via_dimensions": [],
+      "via_dimensions": [
+        {
+          "diameter": 0.8,
+          "drill": 0.4
+        }
+      ],
       "zones_allow_external_fillets": false
     },
     "ipc2581": {
@@ -511,14 +528,542 @@
         "via_diameter": 0.8,
         "via_drill": 0.4,
         "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "EMG_INPUT",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "EMG_FRONT",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "ANALOG_REF",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "ANALOG_VCM_RLD",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "ADC_DIGITAL",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "MCU_DIGITAL",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "SWD_DEBUG",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "USB",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.2,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "POWER_BATTERY",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.6,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "POWER_5V_VBUS",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.6,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "POWER_3V3",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.4,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "POWER_AFE_3V0",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.4,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "POWER_SWITCHING",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.6,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "GND",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": -1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.4,
+        "tuning_profile": "",
+        "via_diameter": 0.8,
+        "via_drill": 0.4,
+        "wire_width": 6
       }
     ],
     "meta": {
       "version": 5
     },
     "net_colors": null,
-    "netclass_assignments": null,
-    "netclass_patterns": []
+    "netclass_assignments": {
+      "CH1_P": "EMG_INPUT",
+      "CH1_N": "EMG_INPUT",
+      "CH2_P": "EMG_INPUT",
+      "CH2_N": "EMG_INPUT",
+      "CH3_P": "EMG_INPUT",
+      "CH3_N": "EMG_INPUT",
+      "CH4_P": "EMG_INPUT",
+      "CH4_N": "EMG_INPUT",
+      "ELECTRODE_P": "EMG_FRONT",
+      "ELECTRODE_N": "EMG_FRONT",
+      "VREFP_2V4": "ANALOG_REF",
+      "VCAP1": "ANALOG_REF",
+      "VCAP2": "ANALOG_REF",
+      "VCAP3": "ANALOG_REF",
+      "VCAP4": "ANALOG_REF",
+      "VCM": "ANALOG_VCM_RLD",
+      "RLDINV": "ANALOG_VCM_RLD",
+      "RLDOUT": "ANALOG_VCM_RLD",
+      "RLD_SAFE": "ANALOG_VCM_RLD",
+      "AFE_SCLK": "ADC_DIGITAL",
+      "AFE_MOSI": "ADC_DIGITAL",
+      "AFE_MISO": "ADC_DIGITAL",
+      "AFE_CS_N": "ADC_DIGITAL",
+      "AFE_DRDY_N": "ADC_DIGITAL",
+      "AFE_START": "ADC_DIGITAL",
+      "AFE_RESET_N": "ADC_DIGITAL",
+      "AFE_PWDN_N": "ADC_DIGITAL",
+      "MCU_SCLK": "MCU_DIGITAL",
+      "MCU_MOSI": "MCU_DIGITAL",
+      "MCU_CS_N": "MCU_DIGITAL",
+      "MCU_START": "MCU_DIGITAL",
+      "MCU_RESET_N_AFE": "MCU_DIGITAL",
+      "MCU_RESET_N": "MCU_DIGITAL",
+      "MCU_PWDN_N": "MCU_DIGITAL",
+      "AFE_ENABLE": "MCU_DIGITAL",
+      "CHG_N": "MCU_DIGITAL",
+      "PGOOD_N": "MCU_DIGITAL",
+      "PACK_NTC": "MCU_DIGITAL",
+      "ICHG_SET_TBD": "MCU_DIGITAL",
+      "ILIM_SET_TBD": "MCU_DIGITAL",
+      "SWDCLK": "SWD_DEBUG",
+      "SWDIO": "SWD_DEBUG",
+      "USB_D+": "USB",
+      "USB_D-": "USB",
+      "BAT+": "POWER_BATTERY",
+      "USB_VBUS": "POWER_5V_VBUS",
+      "3V3": "POWER_3V3",
+      "AFE_3V0": "POWER_AFE_3V0",
+      "SYS_RAW": "POWER_SWITCHING",
+      "SW_L1": "POWER_SWITCHING",
+      "SW_L2": "POWER_SWITCHING",
+      "GND": "GND"
+    },
+    "netclass_patterns": [
+      {
+        "netclass": "ADC_DIGITAL",
+        "pattern": "AFE_CS_N"
+      },
+      {
+        "netclass": "ADC_DIGITAL",
+        "pattern": "AFE_DRDY_N"
+      },
+      {
+        "netclass": "ADC_DIGITAL",
+        "pattern": "AFE_MISO"
+      },
+      {
+        "netclass": "ADC_DIGITAL",
+        "pattern": "AFE_MOSI"
+      },
+      {
+        "netclass": "ADC_DIGITAL",
+        "pattern": "AFE_PWDN_N"
+      },
+      {
+        "netclass": "ADC_DIGITAL",
+        "pattern": "AFE_RESET_N"
+      },
+      {
+        "netclass": "ADC_DIGITAL",
+        "pattern": "AFE_SCLK"
+      },
+      {
+        "netclass": "ADC_DIGITAL",
+        "pattern": "AFE_START"
+      },
+      {
+        "netclass": "ANALOG_REF",
+        "pattern": "VCAP1"
+      },
+      {
+        "netclass": "ANALOG_REF",
+        "pattern": "VCAP2"
+      },
+      {
+        "netclass": "ANALOG_REF",
+        "pattern": "VCAP3"
+      },
+      {
+        "netclass": "ANALOG_REF",
+        "pattern": "VCAP4"
+      },
+      {
+        "netclass": "ANALOG_REF",
+        "pattern": "VREFP_2V4"
+      },
+      {
+        "netclass": "ANALOG_VCM_RLD",
+        "pattern": "RLDINV"
+      },
+      {
+        "netclass": "ANALOG_VCM_RLD",
+        "pattern": "RLDOUT"
+      },
+      {
+        "netclass": "ANALOG_VCM_RLD",
+        "pattern": "RLD_SAFE"
+      },
+      {
+        "netclass": "ANALOG_VCM_RLD",
+        "pattern": "VCM"
+      },
+      {
+        "netclass": "EMG_FRONT",
+        "pattern": "ELECTRODE_N"
+      },
+      {
+        "netclass": "EMG_FRONT",
+        "pattern": "ELECTRODE_P"
+      },
+      {
+        "netclass": "EMG_INPUT",
+        "pattern": "CH1_N"
+      },
+      {
+        "netclass": "EMG_INPUT",
+        "pattern": "CH1_P"
+      },
+      {
+        "netclass": "EMG_INPUT",
+        "pattern": "CH2_N"
+      },
+      {
+        "netclass": "EMG_INPUT",
+        "pattern": "CH2_P"
+      },
+      {
+        "netclass": "EMG_INPUT",
+        "pattern": "CH3_N"
+      },
+      {
+        "netclass": "EMG_INPUT",
+        "pattern": "CH3_P"
+      },
+      {
+        "netclass": "EMG_INPUT",
+        "pattern": "CH4_N"
+      },
+      {
+        "netclass": "EMG_INPUT",
+        "pattern": "CH4_P"
+      },
+      {
+        "netclass": "GND",
+        "pattern": "GND"
+      },
+      {
+        "netclass": "MCU_DIGITAL",
+        "pattern": "AFE_ENABLE"
+      },
+      {
+        "netclass": "MCU_DIGITAL",
+        "pattern": "CHG_N"
+      },
+      {
+        "netclass": "MCU_DIGITAL",
+        "pattern": "ICHG_SET_TBD"
+      },
+      {
+        "netclass": "MCU_DIGITAL",
+        "pattern": "ILIM_SET_TBD"
+      },
+      {
+        "netclass": "MCU_DIGITAL",
+        "pattern": "MCU_CS_N"
+      },
+      {
+        "netclass": "MCU_DIGITAL",
+        "pattern": "MCU_MOSI"
+      },
+      {
+        "netclass": "MCU_DIGITAL",
+        "pattern": "MCU_PWDN_N"
+      },
+      {
+        "netclass": "MCU_DIGITAL",
+        "pattern": "MCU_RESET_N"
+      },
+      {
+        "netclass": "MCU_DIGITAL",
+        "pattern": "MCU_RESET_N_AFE"
+      },
+      {
+        "netclass": "MCU_DIGITAL",
+        "pattern": "MCU_SCLK"
+      },
+      {
+        "netclass": "MCU_DIGITAL",
+        "pattern": "MCU_START"
+      },
+      {
+        "netclass": "MCU_DIGITAL",
+        "pattern": "PACK_NTC"
+      },
+      {
+        "netclass": "MCU_DIGITAL",
+        "pattern": "PGOOD_N"
+      },
+      {
+        "netclass": "POWER_3V3",
+        "pattern": "3V3"
+      },
+      {
+        "netclass": "POWER_5V_VBUS",
+        "pattern": "USB_VBUS"
+      },
+      {
+        "netclass": "POWER_AFE_3V0",
+        "pattern": "AFE_3V0"
+      },
+      {
+        "netclass": "POWER_BATTERY",
+        "pattern": "BAT+"
+      },
+      {
+        "netclass": "POWER_SWITCHING",
+        "pattern": "SW_L1"
+      },
+      {
+        "netclass": "POWER_SWITCHING",
+        "pattern": "SW_L2"
+      },
+      {
+        "netclass": "POWER_SWITCHING",
+        "pattern": "SYS_RAW"
+      },
+      {
+        "netclass": "SWD_DEBUG",
+        "pattern": "SWDCLK"
+      },
+      {
+        "netclass": "SWD_DEBUG",
+        "pattern": "SWDIO"
+      },
+      {
+        "netclass": "USB",
+        "pattern": "USB_D+"
+      },
+      {
+        "netclass": "USB",
+        "pattern": "USB_D-"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {
@@ -654,7 +1199,13 @@
     "reuse_designators": true,
     "subpart_first_id": 65,
     "subpart_id_separator": 0,
-    "top_level_sheets": [],
+    "top_level_sheets": [
+      {
+        "filename": "ARTHUR_EMG_RevA.kicad_sch",
+        "name": "ARTHUR_EMG_RevA",
+        "uuid": "00000000-0000-0000-0000-000000000000"
+      }
+    ],
     "used_designators": "",
     "variants": []
   },

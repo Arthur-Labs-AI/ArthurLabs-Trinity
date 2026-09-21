@@ -1,0 +1,17 @@
+# ARTHUR EMG Rev A — routing-rules freeze (Audit 13)
+# Deterministic custom-rule source. NOT yet imported into the board file:
+# import via Board Setup -> Custom Rules -> Import (.kicad_dru) at routing start.
+# No DRC exclusions in this file. Placement-neutral (sidecar only).
+(version 1)
+(rule "analog_L1_only"
+  (constraint track (layer outer))
+  (condition "A.NetClass == 'ANALOG_REF' || A.NetClass == 'ANALOG_VCM_RLD' || A.NetClass == 'EMG_INPUT' || A.NetClass == 'EMG_FRONT'"))
+(rule "usb_L1_only"
+  (constraint track (layer outer))
+  (condition "A.NetClass == 'USB'"))
+(rule "sclk_separation"
+  (constraint clearance (min 1.0mm))
+  (condition "A.NetClass == 'ADC_DIGITAL' && B.NetClass == 'EMG_INPUT'"))
+(rule "switch_separation"
+  (constraint clearance (min 2.0mm))
+  (condition "A.NetClass == 'POWER_SWITCHING' && B.NetClass == 'EMG_INPUT'"))

@@ -33,3 +33,8 @@ models/
 # Python generated files
 __pycache__/
 *.py[cod]
+
+# KiCad transient lock files
+~*.kicad_pro.lck
+~*.kicad_sch.lck
+~*.kicad_pcb.lck
