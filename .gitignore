@@ -38,3 +38,34 @@ __pycache__/
 ~*.kicad_pro.lck
 ~*.kicad_sch.lck
 ~*.kicad_pcb.lck
+# ------------------------------------------------------------
+# KiCad local / temporary files
+# ------------------------------------------------------------
+**/*.kicad_prl
+**/~*.lck
+**/*.kicad_pcb.bak
+**/*-drc.rpt
+**/*-erc.rpt
+
+# ------------------------------------------------------------
+# EMG Rev-A Cost PCB routing scratch artifacts
+# ------------------------------------------------------------
+/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/test_*
+/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/cand_*
+/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/temp_*
+
+# Failed / recovery Phase 3A checkpoints
+/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR_EMG_RevA_Cost_Phase3A_Recovered.*
+/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR_EMG_RevA_Cost_Phase3A_Combined.*
+
+# Phase 3A candidate / probe artifacts
+/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/phase3a_cs_candidate*
+/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/phase3a_mosi_local_check*
+/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/phase3a_clearance_measurement*
+/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/phase3a_southern_bundle_test*
+/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/phase3a_three_bundle_candidate*
+/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/phase3a_three_net_work/
+
+# Intermediate Phase 3A DRC experiments
+/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/phase3a_combined_*.json
+/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/phase3a_repair_*.json
