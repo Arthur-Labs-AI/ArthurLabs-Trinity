@@ -1,0 +1,530 @@
+{
+  "authoritative_base": "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_pcb",
+  "authoritative_base_sha256": "5295afc4a4c899316713449917e2a8c3c54242ff632f37e0c90eaa1b62547d78",
+  "candidate_sha256": "ed9d6cb2585d4d489f24de7d32d563635ada8b9a182cd1bbc7e7acd9e98d55b4",
+  "branches": {
+    "U503.5": {
+      "attachment": [
+        45.65,
+        19.2
+      ],
+      "attachment_description": "Existing F.Cu U503.2 VCM pad; independent inside-body branch",
+      "paths": [
+        [
+          "F.Cu",
+          [
+            [
+              45.65,
+              19.2
+            ],
+            [
+              46.75,
+              19.2
+            ],
+            [
+              46.75,
+              21.15
+            ],
+            [
+              45.65,
+              21.15
+            ]
+          ]
+        ]
+      ],
+      "vias": [],
+      "track_uuids": [
+        "fddd9ea1-be10-4b39-bf27-4e42eb3ab3ff",
+        "30a501c9-ab5c-4380-ba9f-44465f57214b",
+        "650fd5ec-3b1e-4dac-a27e-71c2eacfa848"
+      ],
+      "via_uuids": [],
+      "track_length_mm": 4.15,
+      "via_count": 0,
+      "layers": [
+        "F.Cu"
+      ],
+      "minimum_clearance_mm": 0.3,
+      "clearance_witness": {
+        "added": "30a501c9-ab5c-4380-ba9f-44465f57214b",
+        "other": "7bccea85-1fb6-4c5d-ac3e-eade434081d7",
+        "other_net": "Net-(U503A-+)",
+        "layer": "F.Cu"
+      },
+      "same_layer_clock_spi_clearance_mm": 6.275378,
+      "no_via_in_pad": "PASS"
+    },
+    "U503.12": {
+      "attachment": [
+        45.65,
+        19.85
+      ],
+      "attachment_description": "Existing B.Cu vertical VCM segment at (45.65,19.85)",
+      "paths": [
+        [
+          "B.Cu",
+          [
+            [
+              45.65,
+              19.85
+            ],
+            [
+              50,
+              19.85
+            ]
+          ]
+        ],
+        [
+          "F.Cu",
+          [
+            [
+              50,
+              19.85
+            ],
+            [
+              51.35,
+              19.85
+            ]
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          50,
+          19.85
+        ]
+      ],
+      "track_uuids": [
+        "81470401-bc21-4138-bfd7-49ffe55c1a31",
+        "5f0446a1-310d-441c-80cf-5bf7fa2c50ac"
+      ],
+      "via_uuids": [
+        "b6c0c7d0-1343-4797-9260-371094324cbb"
+      ],
+      "track_length_mm": 5.699999999999999,
+      "via_count": 1,
+      "layers": [
+        "B.Cu",
+        "F.Cu"
+      ],
+      "minimum_clearance_mm": 0.365,
+      "clearance_witness": {
+        "added": "5f0446a1-310d-441c-80cf-5bf7fa2c50ac",
+        "other": "bfe8cafd-d267-47dd-8e36-4794aaab62d7",
+        "other_net": "GND",
+        "layer": "F.Cu"
+      },
+      "same_layer_clock_spi_clearance_mm": 2.775,
+      "no_via_in_pad": "PASS"
+    },
+    "U503.10": {
+      "attachment": [
+        45.65,
+        21.225
+      ],
+      "attachment_description": "Existing B.Cu VCM trunk junction at (45.65,21.225)",
+      "paths": [
+        [
+          "B.Cu",
+          [
+            [
+              45.65,
+              21.225
+            ],
+            [
+              45.725,
+              21.15
+            ],
+            [
+              50,
+              21.15
+            ]
+          ]
+        ],
+        [
+          "F.Cu",
+          [
+            [
+              50,
+              21.15
+            ],
+            [
+              51.35,
+              21.15
+            ]
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          50,
+          21.15
+        ]
+      ],
+      "track_uuids": [
+        "349c6fcf-524a-4ed6-b3cb-4d4af6ececf4",
+        "4c7ccce3-d884-481c-aac9-baca38f81039",
+        "abeb29e4-2649-4174-acd4-32d1c8f264ca"
+      ],
+      "via_uuids": [
+        "4f36e021-12db-4b6e-a152-2bca15c357ec"
+      ],
+      "track_length_mm": 5.731066017177983,
+      "via_count": 1,
+      "layers": [
+        "B.Cu",
+        "F.Cu"
+      ],
+      "minimum_clearance_mm": 0.365,
+      "clearance_witness": {
+        "added": "abeb29e4-2649-4174-acd4-32d1c8f264ca",
+        "other": "1b0e12af-6eb4-4d19-ac7a-7c570fb94e0b",
+        "other_net": "Net-(U503C--)",
+        "layer": "F.Cu"
+      },
+      "same_layer_clock_spi_clearance_mm": 2.916621,
+      "no_via_in_pad": "PASS"
+    },
+    "R5002.1": {
+      "attachment": [
+        45.65,
+        21.225
+      ],
+      "attachment_description": "Existing B.Cu VCM trunk junction at (45.65,21.225); separate southeast branch",
+      "paths": [
+        [
+          "B.Cu",
+          [
+            [
+              45.65,
+              21.225
+            ],
+            [
+              47,
+              22.575
+            ],
+            [
+              47,
+              24.4
+            ]
+          ]
+        ],
+        [
+          "F.Cu",
+          [
+            [
+              47,
+              24.4
+            ],
+            [
+              48.0875,
+              24.4
+            ]
+          ]
+        ]
+      ],
+      "vias": [
+        [
+          47,
+          24.4
+        ]
+      ],
+      "track_uuids": [
+        "8e0b4973-d453-4666-a02e-c3ddde8c6990",
+        "d3e786f8-8f39-472b-a511-d83ecf8ccb34",
+        "b282cf4f-1ec1-45d0-a222-afaa3cd193e1"
+      ],
+      "via_uuids": [
+        "9c936730-73fd-488d-9599-5d30f9fc5145"
+      ],
+      "track_length_mm": 4.821688309203679,
+      "via_count": 1,
+      "layers": [
+        "B.Cu",
+        "F.Cu"
+      ],
+      "minimum_clearance_mm": 0.96,
+      "clearance_witness": {
+        "added": "9c936730-73fd-488d-9599-5d30f9fc5145",
+        "other": "f614d919-252e-402a-93a4-93c16014addc",
+        "other_net": "Net-(U503A-+)",
+        "layer": "F.Cu"
+      },
+      "same_layer_clock_spi_clearance_mm": 2.916621,
+      "no_via_in_pad": "PASS"
+    }
+  },
+  "track_length_mm": 20.40275432638166,
+  "via_count": 3,
+  "track_segments_added": 11,
+  "vcm_connected_groups_before": 5,
+  "vcm_connected_groups_after": 1,
+  "vcm_pads": [
+    "R105.1",
+    "R106.1",
+    "R205.1",
+    "R206.1",
+    "R305.1",
+    "R306.1",
+    "R405.1",
+    "R406.1",
+    "R5002.1",
+    "U503.1",
+    "U503.10",
+    "U503.12",
+    "U503.2",
+    "U503.5"
+  ],
+  "endpoints_connected": {
+    "U503.5": true,
+    "U503.12": true,
+    "U503.10": true,
+    "R5002.1": true
+  },
+  "vcm_complete_for_phase3b": true,
+  "unconnected_pairs_before": 119,
+  "unconnected_pairs_after": 115,
+  "baseline_drc_categories": {
+    "copper_edge_clearance": 3,
+    "nonmirrored_text_on_back_layer": 23,
+    "silk_overlap": 199,
+    "silk_over_copper": 199,
+    "lib_footprint_issues": 57,
+    "lib_footprint_mismatch": 55,
+    "silk_edge_clearance": 12
+  },
+  "candidate_drc_categories": {
+    "copper_edge_clearance": 3,
+    "nonmirrored_text_on_back_layer": 23,
+    "silk_overlap": 199,
+    "silk_over_copper": 199,
+    "lib_footprint_issues": 57,
+    "lib_footprint_mismatch": 55,
+    "silk_edge_clearance": 12
+  },
+  "new_copper_violations": [],
+  "new_crossings": 0,
+  "new_shorts": 0,
+  "dangling_tracks": 0,
+  "dangling_vias": 0,
+  "structural_comparison": {
+    "generator_version": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "via": {
+      "before": 134,
+      "after": 137,
+      "removed_or_changed": 0,
+      "added": 3
+    },
+    "segment": {
+      "before": 441,
+      "after": 452,
+      "removed_or_changed": 0,
+      "added": 11
+    },
+    "gr_rect": {
+      "before": 2,
+      "after": 2,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "footprint": {
+      "before": 138,
+      "after": 138,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "generator": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "layers": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "paper": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "gr_text": {
+      "before": 6,
+      "after": 6,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "embedded_fonts": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "title_block": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "general": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "version": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "setup": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    }
+  },
+  "zone_definitions_preserved": true,
+  "phase1_modified": false,
+  "phase2_modified": false,
+  "phase3a_modified": false,
+  "phase3b1_modified": false,
+  "preexisting_vcm_modified": false,
+  "afe_3v0_modified": false,
+  "placement_modified": false,
+  "board_outline_modified": false,
+  "rf_keepout_modified": false,
+  "non_vcm_connectivity_unchanged": true,
+  "planes": [
+    {
+      "layer": "In1.Cu",
+      "uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d",
+      "polygons_before": 1,
+      "polygons_after": 1,
+      "islands_before": [],
+      "islands_after": []
+    },
+    {
+      "layer": "In2.Cu",
+      "uuid": "92548fec-79c8-48ef-956d-327be0a531d5",
+      "polygons_before": 1,
+      "polygons_after": 1,
+      "islands_before": [],
+      "islands_after": []
+    }
+  ],
+  "in1_gnd_continuity": "PASS",
+  "in2_gnd_continuity": "PASS",
+  "isolated_gnd_polygons_introduced": 0,
+  "ground_projection_checks": [
+    {
+      "track": "30a501c9-ab5c-4380-ba9f-44465f57214b",
+      "reference_plane": "In1.Cu",
+      "samples_checked": 99,
+      "gnd_samples": 99,
+      "via_antipad_samples_excluded": 0
+    },
+    {
+      "track": "5f0446a1-310d-441c-80cf-5bf7fa2c50ac",
+      "reference_plane": "In1.Cu",
+      "samples_checked": 29,
+      "gnd_samples": 29,
+      "via_antipad_samples_excluded": 40
+    },
+    {
+      "track": "650fd5ec-3b1e-4dac-a27e-71c2eacfa848",
+      "reference_plane": "In1.Cu",
+      "samples_checked": 57,
+      "gnd_samples": 57,
+      "via_antipad_samples_excluded": 0
+    },
+    {
+      "track": "abeb29e4-2649-4174-acd4-32d1c8f264ca",
+      "reference_plane": "In1.Cu",
+      "samples_checked": 29,
+      "gnd_samples": 29,
+      "via_antipad_samples_excluded": 40
+    },
+    {
+      "track": "b282cf4f-1ec1-45d0-a222-afaa3cd193e1",
+      "reference_plane": "In1.Cu",
+      "samples_checked": 16,
+      "gnd_samples": 16,
+      "via_antipad_samples_excluded": 40
+    },
+    {
+      "track": "fddd9ea1-be10-4b39-bf27-4e42eb3ab3ff",
+      "reference_plane": "In1.Cu",
+      "samples_checked": 57,
+      "gnd_samples": 57,
+      "via_antipad_samples_excluded": 0
+    },
+    {
+      "track": "349c6fcf-524a-4ed6-b3cb-4d4af6ececf4",
+      "reference_plane": "In2.Cu",
+      "samples_checked": 7,
+      "gnd_samples": 7,
+      "via_antipad_samples_excluded": 0
+    },
+    {
+      "track": "4c7ccce3-d884-481c-aac9-baca38f81039",
+      "reference_plane": "In2.Cu",
+      "samples_checked": 176,
+      "gnd_samples": 176,
+      "via_antipad_samples_excluded": 39
+    },
+    {
+      "track": "81470401-bc21-4138-bfd7-49ffe55c1a31",
+      "reference_plane": "In2.Cu",
+      "samples_checked": 180,
+      "gnd_samples": 180,
+      "via_antipad_samples_excluded": 39
+    },
+    {
+      "track": "8e0b4973-d453-4666-a02e-c3ddde8c6990",
+      "reference_plane": "In2.Cu",
+      "samples_checked": 97,
+      "gnd_samples": 97,
+      "via_antipad_samples_excluded": 0
+    },
+    {
+      "track": "d3e786f8-8f39-472b-a511-d83ecf8ccb34",
+      "reference_plane": "In2.Cu",
+      "samples_checked": 53,
+      "gnd_samples": 53,
+      "via_antipad_samples_excluded": 40
+    }
+  ],
+  "freeze_manifest_hash_checks": {
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_dru": true,
+    "PHASE3A_THREE_NET_CLEAN_REPORT.md": true,
+    "phase3a_three_net_clean_drc.json": true,
+    "phase3a_three_net_drc_delta.json": true,
+    "phase3a_three_net_verification.json": true
+  },
+  "phase3a_vias_preserved": 14,
+  "ready_to_freeze_3b2": true,
+  "clean_board_sha256": "ed9d6cb2585d4d489f24de7d32d563635ada8b9a182cd1bbc7e7acd9e98d55b4",
+  "final_drc_sha256": "eef1357fb8bf96c6b7ac8dc078740b0c588db6056a9fcb30bf0899ad7230a4e7",
+  "final_drc_matches_refilled_candidate": true,
+  "rule_sidecars_unchanged": true,
+  "visual_review": "PASS: inspected phase3b2_vcm_layout.png",
+  "commands": [
+    "kicad-cli pcb drc --severity-all --all-track-errors --format json --output phase3b2_vcm_baseline_drc.json ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_pcb",
+    "kicad-cli pcb drc --severity-all --all-track-errors --refill-zones --save-board --format json --output phase3b2_vcm_candidate_drc.json ARTHUR_EMG_RevA_Cost_Phase3B2_VCMCandidate.kicad_pcb",
+    "/usr/bin/python3 phase3b2_vcm_verify.py",
+    "kicad-cli pcb drc --severity-all --all-track-errors --format json --output phase3b2_vcm_drc.json ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_pcb",
+    "python phase3b2_vcm_finalize.py"
+  ]
+}

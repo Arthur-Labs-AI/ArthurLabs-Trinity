@@ -1,0 +1,380 @@
+{
+  "authoritative_input": "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDClean.kicad_pcb",
+  "input_sha256": "14c41b66ab073d8f9e4891cd979d336f404ffbfefe862ff217cee983cd2b3f9a",
+  "candidate_sha256": "38c89f12dec3ad741a90148dd5a72faacc2613daf31cc721dbdca1e9dd2cefa5",
+  "authorized_vcm_exception_applied": true,
+  "removed_uuid": "30a501c9-ab5c-4380-ba9f-44465f57214b",
+  "added_uuids": [
+    "b2fb25dd-b395-46a2-93a5-d3e56a5848e0",
+    "6df9855c-9fa1-4c3b-b5ba-5076b7319c35",
+    "572ec718-5bf6-45ca-a21c-8fa18bfc4514"
+  ],
+  "replacement_path": [
+    [
+      46.75,
+      19.2
+    ],
+    [
+      47.5,
+      19.2
+    ],
+    [
+      47.5,
+      21.15
+    ],
+    [
+      46.75,
+      21.15
+    ]
+  ],
+  "replacement_net": "VCM",
+  "replacement_width_mm": 0.15,
+  "replacement_layer": "F.Cu",
+  "old_length_mm": 1.95,
+  "replacement_length_mm": 3.45,
+  "added_vias": 0,
+  "structural_comparison": {
+    "setup": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "paper": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "gr_text": {
+      "before": 6,
+      "after": 6,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "generator_version": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "segment": {
+      "before": 456,
+      "after": 458,
+      "removed_or_changed": 1,
+      "added": 3
+    },
+    "gr_rect": {
+      "before": 2,
+      "after": 2,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "via": {
+      "before": 137,
+      "after": 137,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "footprint": {
+      "before": 138,
+      "after": 138,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "layers": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "title_block": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "embedded_fonts": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "generator": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "general": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "version": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    }
+  },
+  "old_segment_removed": true,
+  "replacement_path_connected": true,
+  "original_endpoints_preserved": true,
+  "all_pad_connectivity_identical": true,
+  "vcm_pad_count": 14,
+  "vcm_pads": [
+    "R105.1",
+    "R106.1",
+    "R205.1",
+    "R206.1",
+    "R305.1",
+    "R306.1",
+    "R405.1",
+    "R406.1",
+    "R5002.1",
+    "U503.1",
+    "U503.10",
+    "U503.12",
+    "U503.2",
+    "U503.5"
+  ],
+  "vcm_connected_groups": 1,
+  "vcm_connectivity_preserved": true,
+  "escape_recheck": {
+    "escape": {
+      "start": [
+        45.65,
+        20.5
+      ],
+      "end": [
+        46.9,
+        20.5
+      ],
+      "width_mm": 0.4,
+      "layer": "F.Cu",
+      "length_mm": 1.25,
+      "minimum_foreign_clearance_mm": 0.24,
+      "witness": {
+        "uuid": "7bccea85-1fb6-4c5d-ac3e-eade434081d7",
+        "net": "Net-(U503A-+)",
+        "layer": "F.Cu"
+      }
+    },
+    "via": {
+      "center": [
+        46.9,
+        20.5
+      ],
+      "diameter_mm": 0.55,
+      "drill_mm": 0.3,
+      "type": "ordinary through-via",
+      "minimum_foreign_clearance_mm": 0.25,
+      "witness": {
+        "uuid": "6df9855c-9fa1-4c3b-b5ba-5076b7319c35",
+        "net": "VCM",
+        "layer": "F.Cu"
+      },
+      "not_via_in_pad": true,
+      "minimum_hole_to_foreign_copper_mm": 0.375,
+      "minimum_hole_to_existing_hole_mm": 2.75
+    },
+    "placed_in_board": false
+  },
+  "u503_4_0_40mm_escape_feasible": true,
+  "standard_via_location_feasible": true,
+  "supply_via_placed": false,
+  "afe_3v0_routed": false,
+  "all_non_authorized_frozen_geometry_preserved": true,
+  "phase3a_vias_preserved": 14,
+  "zone_definitions_preserved": true,
+  "zone_objects_including_fills_identical": true,
+  "planes": [
+    {
+      "layer": "In1.Cu",
+      "before_polygons": 1,
+      "after_polygons": 1,
+      "after_islands": []
+    },
+    {
+      "layer": "In2.Cu",
+      "before_polygons": 1,
+      "after_polygons": 1,
+      "after_islands": []
+    }
+  ],
+  "in1_gnd_continuity": "PASS",
+  "in2_gnd_continuity": "PASS",
+  "isolated_gnd_polygons_introduced": 0,
+  "ordinary_drc_violations": 548,
+  "unconnected_pairs_before": 111,
+  "unconnected_pairs_after": 111,
+  "ordinary_drc_violation_identities_identical": true,
+  "new_copper_violations": 0,
+  "new_crossings": 0,
+  "new_shorts": 0,
+  "dangling_tracks": 0,
+  "dangling_vias": 0,
+  "protected_file_hash_checks": {
+    "ARTHUR_EMG_RevA_Cost.kicad_pcb": true,
+    "phase3a_routing_freeze.json": true,
+    "PHASE3A_ROUTING_FREEZE.md": true,
+    "AGENTS.md": true,
+    "PHASE3B_ROUTING_DISCOVERY.md": true,
+    "phase3b1_reference_baseline_drc.json": true,
+    "phase3b1_reference_work.py": true,
+    "phase3b1_reference_baseline_geometry.json": true,
+    "phase3b1_reference_build.log": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceCandidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceCandidate.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceCandidate.kicad_pcb": true,
+    "phase3b1_reference_candidate_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceCandidate.kicad_prl": true,
+    "phase3b1_reference_verify.log": true,
+    "phase3b1_reference_verification.json": true,
+    "phase3b1_reference_layout.svg": true,
+    "phase3b1_reference_verify.py": true,
+    "phase3b1_reference_layout.png": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_dru": true,
+    "phase3b1_reference_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_prl": true,
+    "phase3b1_reference_finalize.py": true,
+    "PHASE3B1_REFERENCE_REPORT.md": true,
+    "phase3b2_vcm_work.py": true,
+    "phase3b2_vcm_baseline_drc.json": true,
+    "phase3b2_vcm_build.log": true,
+    "phase3b2_vcm_baseline_geometry.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMCandidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMCandidate.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMCandidate.kicad_pcb": true,
+    "phase3b2_vcm_branches.json": true,
+    "phase3b2_vcm_candidate_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMCandidate.kicad_prl": true,
+    "phase3b2_vcm_verify.py": true,
+    "phase3b2_vcm_verify.log": true,
+    "phase3b2_vcm_verification.json": true,
+    "phase3b2_vcm_layout.svg": true,
+    "phase3b2_vcm_layout.png": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_dru": true,
+    "phase3b2_vcm_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_prl": true,
+    "phase3b2_vcm_finalize.py": true,
+    "PHASE3B2_VCM_REPORT.md": true,
+    "phase3b3_followers_work.py": true,
+    "phase3b3_followers_baseline_drc.json": true,
+    "phase3b3_followers_build.log": true,
+    "phase3b3_followers_baseline_geometry.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersCandidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersCandidate.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersCandidate.kicad_pcb": true,
+    "phase3b3_followers_added.json": true,
+    "phase3b3_followers_candidate_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersCandidate.kicad_prl": true,
+    "phase3b3_followers_verify.py": true,
+    "phase3b3_followers_verify.log": true,
+    "phase3b3_followers_verification.json": true,
+    "phase3b3_followers_layout.svg": true,
+    "phase3b3_followers_layout.png": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersClean.kicad_dru": true,
+    "phase3b3_followers_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersClean.kicad_prl": true,
+    "phase3b3_followers_finalize.py": true,
+    "PHASE3B3_FOLLOWERS_REPORT.md": true,
+    "phase3b4_rld_work.py": true,
+    "phase3b4_rld_baseline_drc.json": true,
+    "phase3b4_rld_build.log": true,
+    "phase3b4_rld_baseline_geometry.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDCandidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDCandidate.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDCandidate.kicad_pcb": true,
+    "phase3b4_rld_added.json": true,
+    "phase3b4_rld_candidate_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDCandidate.kicad_prl": true,
+    "phase3b4_rld_verify.py": true,
+    "phase3b4_rld_verify.log": true,
+    "phase3b4_rld_verification.json": true,
+    "phase3b4_rld_layout.svg": true,
+    "phase3b4_rld_layout.png": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDClean.kicad_dru": true,
+    "phase3b4_rld_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDClean.kicad_prl": true,
+    "phase3b4_rld_finalize.py": true,
+    "PHASE3B4_RLD_REPORT.md": true,
+    "phase3b5_afe3v0_preflight.py": true,
+    "phase3b5_afe3v0_preflight.log": true,
+    "phase3b5_afe3v0_baseline_geometry.json": true,
+    "phase3b5_afe3v0_blocker.svg": true,
+    "phase3b5_afe3v0_baseline_drc.json": true,
+    "phase3b5_afe3v0_drc.json": true,
+    "phase3b5_afe3v0_blocker.png": true,
+    "phase3b5_afe3v0_blocker_verify.py": true,
+    "phase3b5_afe3v0_blocker_verify.log": true,
+    "phase3b5_afe3v0_verification.json": true,
+    "phase3b5_afe3v0_report.py": true,
+    "PHASE3B5_AFE3V0_REPORT.md": true
+  },
+  "phase3a_manifest_hash_checks": {
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_dru": true,
+    "PHASE3A_THREE_NET_CLEAN_REPORT.md": true,
+    "phase3a_three_net_clean_drc.json": true,
+    "phase3a_three_net_drc_delta.json": true,
+    "phase3a_three_net_verification.json": true
+  },
+  "ready_for_phase3b5_continuation": true,
+  "phase1_modified": false,
+  "phase2_modified": false,
+  "phase3a_modified": false,
+  "phase3b1_modified": false,
+  "phase3b3_modified": false,
+  "phase3b4_modified": false,
+  "afe_3v0_modified": false,
+  "placement_modified": false,
+  "outline_modified": false,
+  "rf_keepout_modified": false,
+  "phase3b2_modified": "ONLY ONE EXPLICITLY AUTHORIZED VCM SEGMENT",
+  "replacement_clearance_checks": {
+    "572ec718-5bf6-45ca-a21c-8fa18bfc4514": {
+      "minimum_foreign_clearance_mm": 0.54624,
+      "witness": {
+        "uuid": "d1eafae8-3ecd-4b91-9102-15c00c7ddc9c",
+        "net": "AFE_3V0",
+        "layer": "F.Cu"
+      }
+    },
+    "6df9855c-9fa1-4c3b-b5ba-5076b7319c35": {
+      "minimum_foreign_clearance_mm": 1.05,
+      "witness": {
+        "uuid": "7bccea85-1fb6-4c5d-ac3e-eade434081d7",
+        "net": "Net-(U503A-+)",
+        "layer": "F.Cu"
+      }
+    },
+    "b2fb25dd-b395-46a2-93a5-d3e56a5848e0": {
+      "minimum_foreign_clearance_mm": 0.54624,
+      "witness": {
+        "uuid": "7bccea85-1fb6-4c5d-ac3e-eade434081d7",
+        "net": "Net-(U503A-+)",
+        "layer": "F.Cu"
+      }
+    }
+  },
+  "final_artifact": "ARTHUR_EMG_RevA_Cost_Phase3B5E_VCMExceptionClean.kicad_pcb",
+  "final_sha256": "38c89f12dec3ad741a90148dd5a72faacc2613daf31cc721dbdca1e9dd2cefa5",
+  "candidate_and_clean_byte_identical": true,
+  "final_drc_sha256": "4bc9b035fa102ef3ddde71c5602e5399e4cef9e80bd86fb3a859f6325543cf6c",
+  "final_drc_matches_refilled_candidate": true,
+  "visual_review": "PASS: actual F.Cu geometry reviewed; three-sided outward VCM dogleg preserves endpoints and leaves U503.4 escape open",
+  "candidate_drc_command": "kicad-cli pcb drc --severity-all --all-track-errors --refill-zones --save-board --format json --output phase3b5e_vcm_exception_candidate_drc.json ARTHUR_EMG_RevA_Cost_Phase3B5E_VCMExceptionCandidate.kicad_pcb",
+  "final_drc_command": "kicad-cli pcb drc --severity-all --all-track-errors --format json --output phase3b5e_vcm_exception_drc.json ARTHUR_EMG_RevA_Cost_Phase3B5E_VCMExceptionClean.kicad_pcb"
+}

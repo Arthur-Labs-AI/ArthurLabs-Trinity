@@ -1,0 +1,402 @@
+{
+  "production_sha256": "7a7a70d78e1e191e13251e24b882b7eeb3df1153912a4168850515c8ac8201f9",
+  "candidate_sha256": "5295afc4a4c899316713449917e2a8c3c54242ff632f37e0c90eaa1b62547d78",
+  "frozen_structure": {
+    "footprint": {
+      "original_count": 138,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "segment": {
+      "original_count": 424,
+      "removed_or_changed": 0,
+      "added": 17
+    },
+    "via": {
+      "original_count": 131,
+      "removed_or_changed": 0,
+      "added": 3
+    },
+    "gr_arc": {
+      "original_count": 0,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "gr_line": {
+      "original_count": 0,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "gr_poly": {
+      "original_count": 0,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "gr_rect": {
+      "original_count": 2,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "gr_circle": {
+      "original_count": 0,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "zone_definitions_equal": true,
+    "setup_equal": true
+  },
+  "phase1_modified": false,
+  "phase2_modified": false,
+  "phase3a_modified": false,
+  "existing_vcm_modified": false,
+  "existing_afe_3v0_modified": false,
+  "placement_modified": false,
+  "rf_keepout_modified": false,
+  "zone_definitions_modified": false,
+  "reference_complete": true,
+  "reference_connection_pairs_before": 4,
+  "reference_connection_pairs_after": 0,
+  "reference_track_length_mm": 20.41269119345812,
+  "reference_track_segments": 12,
+  "reference_via_count": 0,
+  "layers_used": [
+    "F.Cu"
+  ],
+  "ground_access": {
+    "C5001.1": {
+      "status": "PASS",
+      "pads": [
+        "C103.1",
+        "C104.1",
+        "C106.1",
+        "C107.1",
+        "C203.1",
+        "C204.1",
+        "C206.1",
+        "C207.1",
+        "C303.1",
+        "C304.1",
+        "C306.1",
+        "C307.1",
+        "C4001.2",
+        "C4002.2",
+        "C4003.2",
+        "C4004.2",
+        "C4005.2",
+        "C4006.2",
+        "C403.1",
+        "C404.1",
+        "C406.1",
+        "C407.1",
+        "C5001.1",
+        "C5002.1",
+        "C502.1",
+        "C6007.2",
+        "C6008.2",
+        "C6009.2",
+        "D101.1",
+        "D102.1",
+        "D201.1",
+        "D202.1",
+        "D301.1",
+        "D302.1",
+        "D401.1",
+        "D402.1",
+        "R103.1",
+        "R104.1",
+        "R203.1",
+        "R204.1",
+        "R303.1",
+        "R304.1",
+        "R403.1",
+        "R404.1",
+        "R5004.1",
+        "U4001.11",
+        "U4001.3",
+        "U4001.7",
+        "U4001.9",
+        "U4002.2",
+        "U501.11",
+        "U502.11",
+        "U6001.19",
+        "U6001.2"
+      ],
+      "zones": [
+        "422892dd-c7b2-478a-8a1e-722b53564c5d",
+        "92548fec-79c8-48ef-956d-327be0a531d5"
+      ]
+    },
+    "C5002.1": {
+      "status": "PASS",
+      "pads": [
+        "C103.1",
+        "C104.1",
+        "C106.1",
+        "C107.1",
+        "C203.1",
+        "C204.1",
+        "C206.1",
+        "C207.1",
+        "C303.1",
+        "C304.1",
+        "C306.1",
+        "C307.1",
+        "C4001.2",
+        "C4002.2",
+        "C4003.2",
+        "C4004.2",
+        "C4005.2",
+        "C4006.2",
+        "C403.1",
+        "C404.1",
+        "C406.1",
+        "C407.1",
+        "C5001.1",
+        "C5002.1",
+        "C502.1",
+        "C6007.2",
+        "C6008.2",
+        "C6009.2",
+        "D101.1",
+        "D102.1",
+        "D201.1",
+        "D202.1",
+        "D301.1",
+        "D302.1",
+        "D401.1",
+        "D402.1",
+        "R103.1",
+        "R104.1",
+        "R203.1",
+        "R204.1",
+        "R303.1",
+        "R304.1",
+        "R403.1",
+        "R404.1",
+        "R5004.1",
+        "U4001.11",
+        "U4001.3",
+        "U4001.7",
+        "U4001.9",
+        "U4002.2",
+        "U501.11",
+        "U502.11",
+        "U6001.19",
+        "U6001.2"
+      ],
+      "zones": [
+        "422892dd-c7b2-478a-8a1e-722b53564c5d",
+        "92548fec-79c8-48ef-956d-327be0a531d5"
+      ]
+    },
+    "R5004.1": {
+      "status": "PASS",
+      "pads": [
+        "C103.1",
+        "C104.1",
+        "C106.1",
+        "C107.1",
+        "C203.1",
+        "C204.1",
+        "C206.1",
+        "C207.1",
+        "C303.1",
+        "C304.1",
+        "C306.1",
+        "C307.1",
+        "C4001.2",
+        "C4002.2",
+        "C4003.2",
+        "C4004.2",
+        "C4005.2",
+        "C4006.2",
+        "C403.1",
+        "C404.1",
+        "C406.1",
+        "C407.1",
+        "C5001.1",
+        "C5002.1",
+        "C502.1",
+        "C6007.2",
+        "C6008.2",
+        "C6009.2",
+        "D101.1",
+        "D102.1",
+        "D201.1",
+        "D202.1",
+        "D301.1",
+        "D302.1",
+        "D401.1",
+        "D402.1",
+        "R103.1",
+        "R104.1",
+        "R203.1",
+        "R204.1",
+        "R303.1",
+        "R304.1",
+        "R403.1",
+        "R404.1",
+        "R5004.1",
+        "U4001.11",
+        "U4001.3",
+        "U4001.7",
+        "U4001.9",
+        "U4002.2",
+        "U501.11",
+        "U502.11",
+        "U6001.19",
+        "U6001.2"
+      ],
+      "zones": [
+        "422892dd-c7b2-478a-8a1e-722b53564c5d",
+        "92548fec-79c8-48ef-956d-327be0a531d5"
+      ]
+    }
+  },
+  "local_ground_tracks": 5,
+  "local_ground_vias": 3,
+  "ground_via_diameter_mm": 0.55,
+  "ground_via_drill_mm": 0.3,
+  "planes": [
+    {
+      "layer": "In1.Cu",
+      "uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d",
+      "before_polygon_count": 1,
+      "after_polygon_count": 1,
+      "before_islands": [],
+      "after_islands": []
+    },
+    {
+      "layer": "In2.Cu",
+      "uuid": "92548fec-79c8-48ef-956d-327be0a531d5",
+      "before_polygon_count": 1,
+      "after_polygon_count": 1,
+      "before_islands": [],
+      "after_islands": []
+    }
+  ],
+  "in1_reference_projection": [
+    {
+      "uuid": "05862909-200a-45dc-8e1e-f71b4c5e45ee",
+      "samples": 74,
+      "gnd_samples": 74
+    },
+    {
+      "uuid": "0841e981-bd3b-4cfc-b745-5e7659dc8027",
+      "samples": 62,
+      "gnd_samples": 62
+    },
+    {
+      "uuid": "1505064e-19d0-4308-996d-8c88437c14f5",
+      "samples": 57,
+      "gnd_samples": 57
+    },
+    {
+      "uuid": "3c7fa309-f0f2-4762-ba60-83764dc71cbe",
+      "samples": 137,
+      "gnd_samples": 137
+    },
+    {
+      "uuid": "47027b05-0044-4289-8901-513d76e7664b",
+      "samples": 107,
+      "gnd_samples": 107
+    },
+    {
+      "uuid": "49deb1c6-c1b0-42d8-8507-f2c5b24e45f2",
+      "samples": 18,
+      "gnd_samples": 18
+    },
+    {
+      "uuid": "5cb4bc6f-56b8-489f-b325-05e6bbfbf904",
+      "samples": 74,
+      "gnd_samples": 74
+    },
+    {
+      "uuid": "90ffa3ef-6072-4f00-9386-5b88bb749927",
+      "samples": 39,
+      "gnd_samples": 39
+    },
+    {
+      "uuid": "b3eae60f-039d-41d9-b4c9-dbc0f8a400ff",
+      "samples": 13,
+      "gnd_samples": 13
+    },
+    {
+      "uuid": "c01742bc-e592-4f45-9cc1-1caecdf3db86",
+      "samples": 11,
+      "gnd_samples": 11
+    },
+    {
+      "uuid": "c9f175bb-d51b-40b6-bffe-bb2160a4a3f7",
+      "samples": 95,
+      "gnd_samples": 95
+    },
+    {
+      "uuid": "f614d919-252e-402a-93a4-93c16014addc",
+      "samples": 351,
+      "gnd_samples": 351
+    }
+  ],
+  "minimum_clearance_mm": 0.244866,
+  "minimum_clearance_witness": {
+    "added": "9a82e411-2dc4-4644-858d-cfea113c60fa",
+    "other": "2b5b3ee0-37fe-4d39-8103-ac6c3ed00847",
+    "other_net": "Net-(U503A-+)",
+    "layer": "F.Cu"
+  },
+  "same_layer_digital_clearance_mm": 6.398399,
+  "same_layer_switch_clearance_mm": 29.169916,
+  "same_layer_usb_clearance_mm": 6.884454,
+  "baseline_violation_categories": {
+    "copper_edge_clearance": 3,
+    "silk_overlap": 199,
+    "silk_over_copper": 199,
+    "lib_footprint_issues": 57,
+    "lib_footprint_mismatch": 55,
+    "silk_edge_clearance": 12
+  },
+  "final_violation_categories": {
+    "copper_edge_clearance": 3,
+    "nonmirrored_text_on_back_layer": 23,
+    "silk_overlap": 199,
+    "silk_over_copper": 199,
+    "lib_footprint_issues": 57,
+    "lib_footprint_mismatch": 55,
+    "silk_edge_clearance": 12
+  },
+  "new_copper_violations": [],
+  "new_crossings": 0,
+  "new_shorts": 0,
+  "dangling_tracks": 0,
+  "dangling_vias": 0,
+  "unconnected_pairs_before": 126,
+  "unconnected_pairs_after": 119,
+  "existing_pad_connectivity_preserved": true,
+  "ready_to_freeze_3b1": true,
+  "freeze_manifest_hashes_verified": {
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_dru": true,
+    "PHASE3A_THREE_NET_CLEAN_REPORT.md": true,
+    "phase3a_three_net_clean_drc.json": true,
+    "phase3a_three_net_drc_delta.json": true,
+    "phase3a_three_net_verification.json": true
+  },
+  "rule_sidecars_match_production": {
+    ".kicad_pro": true,
+    ".kicad_dru": true
+  },
+  "phase3a_existing_vias_preserved": 14,
+  "clean_board_sha256": "5295afc4a4c899316713449917e2a8c3c54242ff632f37e0c90eaa1b62547d78",
+  "final_drc_sha256": "410594e7398f7f638cf0cf933d343535cad5f6e4391e9bb4daedd8e9392712f9",
+  "visual_geometry_review": "PASS; inspected phase3b1_reference_layout.png generated from KiCad copper objects",
+  "commands": {
+    "baseline": "kicad-cli pcb drc --severity-all --all-track-errors --format json --output phase3b1_reference_baseline_drc.json ARTHUR_EMG_RevA_Cost.kicad_pcb",
+    "candidate": "kicad-cli pcb drc --severity-all --all-track-errors --refill-zones --save-board --format json --output phase3b1_reference_candidate_drc.json ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceCandidate.kicad_pcb",
+    "final": "kicad-cli pcb drc --severity-all --all-track-errors --format json --output phase3b1_reference_drc.json ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_pcb",
+    "structural_and_connectivity": "/usr/bin/python3 phase3b1_reference_verify.py"
+  },
+  "in1_gnd_continuity": "PASS",
+  "in2_gnd_continuity": "PASS",
+  "no_isolated_gnd_polygon_introduced": true
+}

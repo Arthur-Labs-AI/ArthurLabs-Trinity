@@ -1,0 +1,81 @@
+{
+  "segments": [
+    {
+      "start": [
+        41.8,
+        22.3
+      ],
+      "end": [
+        37.5,
+        25.5
+      ],
+      "layer": "B.Cu",
+      "width_mm": 0.4,
+      "role": "C4",
+      "uuid": "8211e916-29b0-4c34-8b0a-c1f18f95ad21",
+      "type": "segment",
+      "length_mm": 5.360037313302958
+    },
+    {
+      "start": [
+        34.4625,
+        24.75
+      ],
+      "end": [
+        34.4625,
+        25.5
+      ],
+      "layer": "F.Cu",
+      "width_mm": 0.4,
+      "role": "C4",
+      "uuid": "2198c71f-baea-49cc-9ebd-4007cd59eece",
+      "type": "segment",
+      "length_mm": 0.75
+    },
+    {
+      "start": [
+        34.4625,
+        25.5
+      ],
+      "end": [
+        38.6625,
+        25.5
+      ],
+      "layer": "F.Cu",
+      "width_mm": 0.4,
+      "role": "C4",
+      "uuid": "570ec8d9-34e2-4948-a884-2e1844b822ab",
+      "type": "segment",
+      "length_mm": 4.2
+    },
+    {
+      "start": [
+        38.6625,
+        25.5
+      ],
+      "end": [
+        38.6625,
+        24.75
+      ],
+      "layer": "F.Cu",
+      "width_mm": 0.4,
+      "role": "C4",
+      "uuid": "dc3321ed-febd-42c5-a715-8a3a35cdcc09",
+      "type": "segment",
+      "length_mm": 0.75
+    }
+  ],
+  "vias": [
+    {
+      "uuid": "140859b7-e0a4-44dc-9f14-82fa871e754f",
+      "type": "via",
+      "position": [
+        37.5,
+        25.5
+      ],
+      "role": "C4",
+      "diameter_mm": 0.55,
+      "drill_mm": 0.3
+    }
+  ]
+}

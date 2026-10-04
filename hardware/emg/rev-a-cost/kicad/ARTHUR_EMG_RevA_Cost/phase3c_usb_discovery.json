@@ -1,0 +1,3467 @@
+{
+  "phase": "3C discovery/preflight only",
+  "date": "2026-09-27",
+  "production_sha_verified": true,
+  "production_sha256_before": "d7a585e8ae46299215d26c0aa58ea0ca5829d46ce72a45d279290263e94a0005",
+  "production_sha256_after": "d7a585e8ae46299215d26c0aa58ea0ca5829d46ce72a45d279290263e94a0005",
+  "checkpoint_byte_identical": true,
+  "phase3b_manifest_hashes_verified": true,
+  "protected_design_file_count": 394,
+  "protected_design_files_unchanged": true,
+  "method": "Fresh schematic XML export; pcbnew 10.0.6 LoadBoard/BuildConnectivity/GetConnectedItems including saved filled zones; no save or refill; fresh CLI all-severity/all-track-errors DRC.",
+  "commands": [
+    "kicad-cli sch export netlist --format kicadxml --output /tmp/phase3c_schematic.xml ARTHUR_EMG_RevA_Cost.kicad_sch",
+    "kicad-cli pcb drc --severity-all --all-track-errors --format json --output phase3c_usb_baseline_drc.json ARTHUR_EMG_RevA_Cost.kicad_pcb"
+  ],
+  "usb_shield": {
+    "schematic_pin_identifier": "S",
+    "schematic_pin_name": "SHIELD (exported pinfunction SHIELD_S)",
+    "schematic_net": "USB_SHIELD",
+    "footprint_pad_identifiers": [
+      "SH",
+      "SH",
+      "SH"
+    ],
+    "pcb_pad_nets": [
+      "",
+      "",
+      ""
+    ],
+    "mapping_valid": false,
+    "root_cause": "Symbol/footprint pad-number mismatch; not a missing schematic pin or proven footprint-only mechanical NC. SH pads are plated slotted through-hole shell pads.",
+    "intent": "Schematic text intentionally defers coupling of USB_SHIELD to circuit/chassis ground; it does not authorize losing shell net assignment.",
+    "smallest_correction": "Preferred mapping correction: rename USB_C shield pin number S to SH in ARTHUR.kicad_sym and cached ARTHUR:USB_C symbol / J3001 pin instance in usb_c_interlock.kicad_sch; keep pin name SHIELD and net USB_SHIELD. A separately authorized PCB update assigns USB_SHIELD to all three existing J3001.SH pads without changing their geometry. Alternative is rename all three footprint pad numbers SH to S in a maintained project footprint and J3001, with separate net assignment. No correction applied."
+  },
+  "connector_geometry": {
+    "footprint": "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal",
+    "position_mm": [
+      37.0,
+      0.4
+    ],
+    "rotation_deg": 0.0,
+    "description": "ARTHUR cost-optimized single-sided placement",
+    "pads": [
+      {
+        "endpoint": "J3001.A1",
+        "uuid": "6e3ebec7-83a3-4d91-8905-4b765cecbe9a",
+        "net": "GND",
+        "net_code": 7,
+        "center_mm": [
+          33.8,
+          -3.28
+        ],
+        "size_mm": [
+          0.6,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          33.5,
+          -3.855,
+          34.1,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A1",
+          "J3001.B12"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.A4",
+        "uuid": "9f1945db-3b27-4ccf-9807-40a0ba265f74",
+        "net": "USB_VBUS",
+        "net_code": 25,
+        "center_mm": [
+          34.6,
+          -3.28
+        ],
+        "size_mm": [
+          0.6,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          34.3,
+          -3.855,
+          34.9,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A4",
+          "J3001.B9"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.A5",
+        "uuid": "ed3ddd28-156d-4fbb-8752-6879a08dbc55",
+        "net": "CC1",
+        "net_code": 33,
+        "center_mm": [
+          35.75,
+          -3.28
+        ],
+        "size_mm": [
+          0.3,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          35.6,
+          -3.855,
+          35.9,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A5"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.A6",
+        "uuid": "70d62980-ec6d-4137-8f58-d8b02e83425e",
+        "net": "USB_D+",
+        "net_code": 31,
+        "center_mm": [
+          36.75,
+          -3.28
+        ],
+        "size_mm": [
+          0.3,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          36.6,
+          -3.855,
+          36.9,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A6"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.A7",
+        "uuid": "5562e47b-7047-4920-95e1-3968eb978cb3",
+        "net": "USB_D-",
+        "net_code": 32,
+        "center_mm": [
+          37.25,
+          -3.28
+        ],
+        "size_mm": [
+          0.3,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          37.1,
+          -3.855,
+          37.4,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A7"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.A8",
+        "uuid": "6abb94fc-1331-41e1-9002-68927173cd38",
+        "net": "unconnected-(J3001-SBU1-PadA8)",
+        "net_code": 41,
+        "center_mm": [
+          38.25,
+          -3.28
+        ],
+        "size_mm": [
+          0.3,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          38.1,
+          -3.855,
+          38.4,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A8"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.A9",
+        "uuid": "595ae39d-d672-4856-b605-8898a89fda23",
+        "net": "USB_VBUS",
+        "net_code": 25,
+        "center_mm": [
+          39.4,
+          -3.28
+        ],
+        "size_mm": [
+          0.6,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          39.1,
+          -3.855,
+          39.7,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A9",
+          "J3001.B4"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.A12",
+        "uuid": "202e60a7-76af-4458-b990-25ff72340931",
+        "net": "GND",
+        "net_code": 7,
+        "center_mm": [
+          40.2,
+          -3.28
+        ],
+        "size_mm": [
+          0.6,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          39.9,
+          -3.855,
+          40.5,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A12",
+          "J3001.B1"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.B1",
+        "uuid": "9186e189-4f60-4225-9538-5b0db14606e6",
+        "net": "GND",
+        "net_code": 7,
+        "center_mm": [
+          40.2,
+          -3.28
+        ],
+        "size_mm": [
+          0.6,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          39.9,
+          -3.855,
+          40.5,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A12",
+          "J3001.B1"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.B4",
+        "uuid": "4437d973-f023-4f9a-a794-b78890c89902",
+        "net": "USB_VBUS",
+        "net_code": 25,
+        "center_mm": [
+          39.4,
+          -3.28
+        ],
+        "size_mm": [
+          0.6,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          39.1,
+          -3.855,
+          39.7,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A9",
+          "J3001.B4"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.B5",
+        "uuid": "a2d6e4a6-6c0b-49cf-93af-e677a1f2f060",
+        "net": "CC2",
+        "net_code": 34,
+        "center_mm": [
+          38.75,
+          -3.28
+        ],
+        "size_mm": [
+          0.3,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          38.6,
+          -3.855,
+          38.9,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.B5"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.B6",
+        "uuid": "3558908b-aef7-4cd5-a254-7c7454aa39b2",
+        "net": "USB_D+",
+        "net_code": 31,
+        "center_mm": [
+          37.75,
+          -3.28
+        ],
+        "size_mm": [
+          0.3,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          37.6,
+          -3.855,
+          37.9,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.B6"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.B7",
+        "uuid": "e3da980a-4d98-451b-bb2b-6a6372818190",
+        "net": "USB_D-",
+        "net_code": 32,
+        "center_mm": [
+          36.25,
+          -3.28
+        ],
+        "size_mm": [
+          0.3,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          36.1,
+          -3.855,
+          36.4,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.B7"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.B8",
+        "uuid": "dca3f9c4-82e9-4e2c-9698-351f58bc8155",
+        "net": "unconnected-(J3001-SBU2-PadB8)",
+        "net_code": 42,
+        "center_mm": [
+          35.25,
+          -3.28
+        ],
+        "size_mm": [
+          0.3,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          35.1,
+          -3.855,
+          35.4,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.B8"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.B9",
+        "uuid": "58847fd6-e878-4927-89e4-f29cb253b2b3",
+        "net": "USB_VBUS",
+        "net_code": 25,
+        "center_mm": [
+          34.6,
+          -3.28
+        ],
+        "size_mm": [
+          0.6,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          34.3,
+          -3.855,
+          34.9,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A4",
+          "J3001.B9"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.B12",
+        "uuid": "4cb58fa9-1918-4541-89bb-74fe8b7edf8b",
+        "net": "GND",
+        "net_code": 7,
+        "center_mm": [
+          33.8,
+          -3.28
+        ],
+        "size_mm": [
+          0.6,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          33.5,
+          -3.855,
+          34.1,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A1",
+          "J3001.B12"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.SH",
+        "uuid": "f5592606-4e9d-4b62-afac-565ec9879275",
+        "net": "",
+        "net_code": 0,
+        "center_mm": [
+          32.68,
+          -2.705
+        ],
+        "size_mm": [
+          1.0,
+          2.1
+        ],
+        "copper_bbox_mm": [
+          32.18,
+          -3.755,
+          33.18,
+          -1.655
+        ],
+        "drill_mm": [
+          0.6,
+          1.7
+        ],
+        "attribute": 0,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0101_0101|0101_0101|0101_0101|0101_0101|0101_0101|0101_0101|0111_0101|0101_1111",
+        "connected_pads": [
+          "J3001.SH"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.SH",
+        "uuid": "35603db2-7858-452d-90f0-c991ba6d7717",
+        "net": "",
+        "net_code": 0,
+        "center_mm": [
+          32.68,
+          1.475
+        ],
+        "size_mm": [
+          1.0,
+          1.8
+        ],
+        "copper_bbox_mm": [
+          32.18,
+          0.575,
+          33.18,
+          2.375
+        ],
+        "drill_mm": [
+          0.6,
+          1.4
+        ],
+        "attribute": 0,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0101_0101|0101_0101|0101_0101|0101_0101|0101_0101|0101_0101|0111_0101|0101_1111",
+        "connected_pads": [
+          "J3001.SH"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.SH",
+        "uuid": "6a8af92a-66ec-4429-b364-6c69de6a7f23",
+        "net": "",
+        "net_code": 0,
+        "center_mm": [
+          41.32,
+          -2.705
+        ],
+        "size_mm": [
+          1.0,
+          2.1
+        ],
+        "copper_bbox_mm": [
+          40.82,
+          -3.755,
+          41.82,
+          -1.655
+        ],
+        "drill_mm": [
+          0.6,
+          1.7
+        ],
+        "attribute": 0,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0101_0101|0101_0101|0101_0101|0101_0101|0101_0101|0101_0101|0111_0101|0101_1111",
+        "connected_pads": [
+          "J3001.SH"
+        ],
+        "connected_zone_uuids": []
+      }
+    ],
+    "graphics": [
+      {
+        "layer": "F.Silkscreen",
+        "start": [
+          32.33,
+          0.3
+        ],
+        "end": [
+          32.33,
+          -1.4
+        ],
+        "bbox": [
+          32.27,
+          -1.46,
+          32.39,
+          0.36
+        ],
+        "shape": 0
+      },
+      {
+        "layer": "F.Silkscreen",
+        "start": [
+          41.67,
+          0.3
+        ],
+        "end": [
+          41.67,
+          -1.4
+        ],
+        "bbox": [
+          41.61,
+          -1.46,
+          41.73,
+          0.36
+        ],
+        "shape": 0
+      },
+      {
+        "layer": "User.Drawings",
+        "start": [
+          42.0,
+          4.075
+        ],
+        "end": [
+          32.0,
+          4.075
+        ],
+        "bbox": [
+          31.95,
+          4.025,
+          42.05,
+          4.125
+        ],
+        "shape": 0
+      },
+      {
+        "layer": "F.Courtyard",
+        "start": [
+          31.68,
+          -4.36
+        ],
+        "end": [
+          42.32,
+          4.58
+        ],
+        "bbox": [
+          31.655,
+          -4.385,
+          42.345,
+          4.605
+        ],
+        "shape": 1
+      },
+      {
+        "layer": "F.Fab",
+        "start": [
+          32.53,
+          -3.275
+        ],
+        "end": [
+          41.47,
+          4.075
+        ],
+        "bbox": [
+          32.48,
+          -3.325,
+          41.52,
+          4.125
+        ],
+        "shape": 1
+      }
+    ]
+  },
+  "connector_identity": "GCT USB4105-xx-A family indicated by footprint name only; exact ordering code/variant not established; component selection says shell TBD.",
+  "board_edge_compatibility": "UNVERIFIED",
+  "edge_geometry": [
+    {
+      "start_mm": [
+        0.0,
+        0.0
+      ],
+      "end_mm": [
+        55.0,
+        35.0
+      ],
+      "shape": 1,
+      "uuid": "09039bd1-628a-4c1b-825f-da3134a4fe05"
+    }
+  ],
+  "zones_and_keepouts": [
+    {
+      "uuid": "646164e1-b6c0-4c00-898e-e614a704059d",
+      "layer": "F.Cu",
+      "net": "",
+      "keepout": true,
+      "bbox": [
+        42.0,
+        0.0,
+        55.0,
+        5.5
+      ]
+    },
+    {
+      "uuid": "50af580f-a2a1-4d44-8314-52d82250f593",
+      "layer": "B.Cu",
+      "net": "",
+      "keepout": true,
+      "bbox": [
+        42.0,
+        0.0,
+        55.0,
+        5.5
+      ]
+    },
+    {
+      "uuid": "2df0dc62-87a5-4e1a-8a16-9fc3952c0918",
+      "layer": "In1.Cu",
+      "net": "",
+      "keepout": true,
+      "bbox": [
+        42.0,
+        0.0,
+        55.0,
+        5.5
+      ]
+    },
+    {
+      "uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d",
+      "layer": "In1.Cu",
+      "net": "GND",
+      "keepout": false,
+      "bbox": [
+        0.0,
+        0.0,
+        55.0,
+        35.0
+      ]
+    },
+    {
+      "uuid": "4184100f-2169-476b-8347-2b44b281e07d",
+      "layer": "In2.Cu",
+      "net": "",
+      "keepout": true,
+      "bbox": [
+        42.0,
+        0.0,
+        55.0,
+        5.5
+      ]
+    },
+    {
+      "uuid": "92548fec-79c8-48ef-956d-327be0a531d5",
+      "layer": "In2.Cu",
+      "net": "GND",
+      "keepout": false,
+      "bbox": [
+        0.0,
+        0.0,
+        55.0,
+        35.0
+      ]
+    }
+  ],
+  "stackup": {
+    "copper_layers": [
+      "F.Cu",
+      "In1.Cu",
+      "In2.Cu",
+      "B.Cu"
+    ],
+    "board_thickness_mm": 1.6,
+    "explicit_stackup_block_present": false,
+    "dielectric_layer_thicknesses": null,
+    "dielectric_material_and_er": null,
+    "copper_thicknesses": null,
+    "impedance_target_ohms": null,
+    "sufficient_for_impedance_calculation": false
+  },
+  "rules": {
+    "usb_netclass": {
+      "bus_width": 12,
+      "clearance": 0.2,
+      "diff_pair_gap": 0.25,
+      "diff_pair_via_gap": 0.25,
+      "diff_pair_width": 0.2,
+      "line_style": 0,
+      "microvia_diameter": 0.3,
+      "microvia_drill": 0.1,
+      "name": "USB",
+      "pcb_color": "rgba(0, 0, 0, 0.000)",
+      "priority": -1,
+      "schematic_color": "rgba(0, 0, 0, 0.000)",
+      "track_width": 0.2,
+      "tuning_profile": "",
+      "via_diameter": 0.8,
+      "via_drill": 0.4,
+      "wire_width": 6
+    },
+    "cc_netclass": {
+      "bus_width": 12,
+      "clearance": 0.2,
+      "diff_pair_gap": 0.25,
+      "diff_pair_via_gap": 0.25,
+      "diff_pair_width": 0.2,
+      "line_style": 0,
+      "microvia_diameter": 0.3,
+      "microvia_drill": 0.1,
+      "name": "Default",
+      "pcb_color": "rgba(0, 0, 0, 0.000)",
+      "priority": -1,
+      "schematic_color": "rgba(0, 0, 0, 0.000)",
+      "track_width": 0.25,
+      "tuning_profile": "",
+      "via_diameter": 0.8,
+      "via_drill": 0.4,
+      "wire_width": 6
+    },
+    "board_minimums": {
+      "max_error": 0.005,
+      "min_clearance": 0.0,
+      "min_connection": 0.0,
+      "min_copper_edge_clearance": 0.5,
+      "min_groove_width": 0.0,
+      "min_hole_clearance": 0.25,
+      "min_hole_to_hole": 0.25,
+      "min_microvia_diameter": 0.2,
+      "min_microvia_drill": 0.1,
+      "min_resolved_spokes": 2,
+      "min_silk_clearance": 0.0,
+      "min_text_height": 0.8,
+      "min_text_thickness": 0.08,
+      "min_through_hole_diameter": 0.3,
+      "min_track_width": 0.1,
+      "min_via_annular_width": 0.1,
+      "min_via_diameter": 0.5,
+      "solder_mask_to_copper_clearance": 0.0,
+      "use_height_for_length_calcs": true
+    },
+    "diff_pair_router_presets": [
+      {
+        "gap": 0.2,
+        "via_gap": 0.25,
+        "width": 0.2
+      }
+    ],
+    "layer_constraint": "Custom usb_L1_only rule says track layer outer, allowing F.Cu/B.Cu; name/comment says L1-only but expression does not enforce F.Cu specifically. Sidecar documents GUI-import routing intent; effective enforcement not proved by this preflight.",
+    "controlled_impedance_explicitly_defined": false,
+    "current_differential_pair_rule_usable": false,
+    "numeric_geometry_available": true,
+    "reason": "Numeric router defaults exist; impedance qualification and gap choice are unresolved."
+  },
+  "signal_connectivity": {
+    "USB_D+": {
+      "schematic_endpoints": [
+        {
+          "ref": "J3001",
+          "pin": "A6",
+          "pinfunction": "D+_A6",
+          "pintype": "bidirectional"
+        },
+        {
+          "ref": "J3001",
+          "pin": "B6",
+          "pinfunction": "D+_B6",
+          "pintype": "bidirectional"
+        },
+        {
+          "ref": "U3001",
+          "pin": "1",
+          "pinfunction": "D1+_1",
+          "pintype": "passive"
+        },
+        {
+          "ref": "U7001",
+          "pin": "35",
+          "pinfunction": "D+_35",
+          "pintype": "bidirectional"
+        }
+      ],
+      "pcb_pads": [
+        {
+          "endpoint": "U3001.1",
+          "uuid": "ff676e12-98fc-48f0-9da4-6f78b83de276",
+          "net": "USB_D+",
+          "net_code": 31,
+          "center_mm": [
+            34.9875,
+            5.4
+          ],
+          "size_mm": [
+            0.825,
+            0.25
+          ],
+          "copper_bbox_mm": [
+            34.575,
+            5.275,
+            35.4,
+            5.525
+          ],
+          "drill_mm": [
+            0.0,
+            0.0
+          ],
+          "attribute": 1,
+          "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+          "connected_pads": [
+            "U3001.1"
+          ],
+          "connected_zone_uuids": []
+        },
+        {
+          "endpoint": "J3001.A6",
+          "uuid": "70d62980-ec6d-4137-8f58-d8b02e83425e",
+          "net": "USB_D+",
+          "net_code": 31,
+          "center_mm": [
+            36.75,
+            -3.28
+          ],
+          "size_mm": [
+            0.3,
+            1.15
+          ],
+          "copper_bbox_mm": [
+            36.6,
+            -3.855,
+            36.9,
+            -2.705
+          ],
+          "drill_mm": [
+            0.0,
+            0.0
+          ],
+          "attribute": 1,
+          "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+          "connected_pads": [
+            "J3001.A6"
+          ],
+          "connected_zone_uuids": []
+        },
+        {
+          "endpoint": "J3001.B6",
+          "uuid": "3558908b-aef7-4cd5-a254-7c7454aa39b2",
+          "net": "USB_D+",
+          "net_code": 31,
+          "center_mm": [
+            37.75,
+            -3.28
+          ],
+          "size_mm": [
+            0.3,
+            1.15
+          ],
+          "copper_bbox_mm": [
+            37.6,
+            -3.855,
+            37.9,
+            -2.705
+          ],
+          "drill_mm": [
+            0.0,
+            0.0
+          ],
+          "attribute": 1,
+          "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+          "connected_pads": [
+            "J3001.B6"
+          ],
+          "connected_zone_uuids": []
+        },
+        {
+          "endpoint": "U7001.35",
+          "uuid": "5e10e1db-12d2-4270-a670-a38bfc786633",
+          "net": "USB_D+",
+          "net_code": 31,
+          "center_mm": [
+            53.15,
+            14.15
+          ],
+          "size_mm": [
+            0.6,
+            0.4
+          ],
+          "copper_bbox_mm": [
+            52.95,
+            13.85,
+            53.35,
+            14.45
+          ],
+          "drill_mm": [
+            0.0,
+            0.0
+          ],
+          "attribute": 1,
+          "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+          "connected_pads": [
+            "U7001.35"
+          ],
+          "connected_zone_uuids": []
+        }
+      ],
+      "groups": [
+        [
+          "J3001.A6"
+        ],
+        [
+          "J3001.B6"
+        ],
+        [
+          "U3001.1"
+        ],
+        [
+          "U7001.35"
+        ]
+      ],
+      "missing_pairs": 3,
+      "tracks": 0,
+      "vias": 0
+    },
+    "USB_D-": {
+      "schematic_endpoints": [
+        {
+          "ref": "J3001",
+          "pin": "A7",
+          "pinfunction": "D-_A7",
+          "pintype": "bidirectional"
+        },
+        {
+          "ref": "J3001",
+          "pin": "B7",
+          "pinfunction": "D-_B7",
+          "pintype": "bidirectional"
+        },
+        {
+          "ref": "U3001",
+          "pin": "2",
+          "pinfunction": "D1-_2",
+          "pintype": "passive"
+        },
+        {
+          "ref": "U7001",
+          "pin": "34",
+          "pinfunction": "D-_34",
+          "pintype": "bidirectional"
+        }
+      ],
+      "pcb_pads": [
+        {
+          "endpoint": "U3001.2",
+          "uuid": "c397d1bd-b1b8-4518-b51b-74ca5d095f88",
+          "net": "USB_D-",
+          "net_code": 32,
+          "center_mm": [
+            34.9875,
+            5.9
+          ],
+          "size_mm": [
+            0.825,
+            0.25
+          ],
+          "copper_bbox_mm": [
+            34.575,
+            5.775,
+            35.4,
+            6.025
+          ],
+          "drill_mm": [
+            0.0,
+            0.0
+          ],
+          "attribute": 1,
+          "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+          "connected_pads": [
+            "U3001.2"
+          ],
+          "connected_zone_uuids": []
+        },
+        {
+          "endpoint": "J3001.A7",
+          "uuid": "5562e47b-7047-4920-95e1-3968eb978cb3",
+          "net": "USB_D-",
+          "net_code": 32,
+          "center_mm": [
+            37.25,
+            -3.28
+          ],
+          "size_mm": [
+            0.3,
+            1.15
+          ],
+          "copper_bbox_mm": [
+            37.1,
+            -3.855,
+            37.4,
+            -2.705
+          ],
+          "drill_mm": [
+            0.0,
+            0.0
+          ],
+          "attribute": 1,
+          "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+          "connected_pads": [
+            "J3001.A7"
+          ],
+          "connected_zone_uuids": []
+        },
+        {
+          "endpoint": "J3001.B7",
+          "uuid": "e3da980a-4d98-451b-bb2b-6a6372818190",
+          "net": "USB_D-",
+          "net_code": 32,
+          "center_mm": [
+            36.25,
+            -3.28
+          ],
+          "size_mm": [
+            0.3,
+            1.15
+          ],
+          "copper_bbox_mm": [
+            36.1,
+            -3.855,
+            36.4,
+            -2.705
+          ],
+          "drill_mm": [
+            0.0,
+            0.0
+          ],
+          "attribute": 1,
+          "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+          "connected_pads": [
+            "J3001.B7"
+          ],
+          "connected_zone_uuids": []
+        },
+        {
+          "endpoint": "U7001.34",
+          "uuid": "dd7d4d30-cb46-41c0-9325-eb0031a48f7e",
+          "net": "USB_D-",
+          "net_code": 32,
+          "center_mm": [
+            53.15,
+            14.95
+          ],
+          "size_mm": [
+            0.6,
+            0.4
+          ],
+          "copper_bbox_mm": [
+            52.95,
+            14.65,
+            53.35,
+            15.25
+          ],
+          "drill_mm": [
+            0.0,
+            0.0
+          ],
+          "attribute": 1,
+          "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+          "connected_pads": [
+            "U7001.34"
+          ],
+          "connected_zone_uuids": []
+        }
+      ],
+      "groups": [
+        [
+          "J3001.A7"
+        ],
+        [
+          "J3001.B7"
+        ],
+        [
+          "U3001.2"
+        ],
+        [
+          "U7001.34"
+        ]
+      ],
+      "missing_pairs": 3,
+      "tracks": 0,
+      "vias": 0
+    },
+    "CC1": {
+      "schematic_endpoints": [
+        {
+          "ref": "J3001",
+          "pin": "A5",
+          "pinfunction": "CC1_A5",
+          "pintype": "passive"
+        },
+        {
+          "ref": "R3001",
+          "pin": "1",
+          "pinfunction": "1_1",
+          "pintype": "passive"
+        },
+        {
+          "ref": "U3001",
+          "pin": "4",
+          "pinfunction": "D2+_4",
+          "pintype": "passive"
+        }
+      ],
+      "pcb_pads": [
+        {
+          "endpoint": "U3001.4",
+          "uuid": "ec4c9681-2e2e-4b16-98ab-4c0b022d0017",
+          "net": "CC1",
+          "net_code": 33,
+          "center_mm": [
+            34.9875,
+            6.9
+          ],
+          "size_mm": [
+            0.825,
+            0.25
+          ],
+          "copper_bbox_mm": [
+            34.575,
+            6.775,
+            35.4,
+            7.025
+          ],
+          "drill_mm": [
+            0.0,
+            0.0
+          ],
+          "attribute": 1,
+          "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+          "connected_pads": [
+            "U3001.4"
+          ],
+          "connected_zone_uuids": []
+        },
+        {
+          "endpoint": "J3001.A5",
+          "uuid": "ed3ddd28-156d-4fbb-8752-6879a08dbc55",
+          "net": "CC1",
+          "net_code": 33,
+          "center_mm": [
+            35.75,
+            -3.28
+          ],
+          "size_mm": [
+            0.3,
+            1.15
+          ],
+          "copper_bbox_mm": [
+            35.6,
+            -3.855,
+            35.9,
+            -2.705
+          ],
+          "drill_mm": [
+            0.0,
+            0.0
+          ],
+          "attribute": 1,
+          "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+          "connected_pads": [
+            "J3001.A5"
+          ],
+          "connected_zone_uuids": []
+        },
+        {
+          "endpoint": "R3001.1",
+          "uuid": "05f4833a-9e5d-4fbc-9c9c-4c84b50ba4ef",
+          "net": "CC1",
+          "net_code": 33,
+          "center_mm": [
+            39.99,
+            6.1
+          ],
+          "size_mm": [
+            0.54,
+            0.64
+          ],
+          "copper_bbox_mm": [
+            39.72,
+            5.78,
+            40.26,
+            6.42
+          ],
+          "drill_mm": [
+            0.0,
+            0.0
+          ],
+          "attribute": 1,
+          "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+          "connected_pads": [
+            "R3001.1"
+          ],
+          "connected_zone_uuids": []
+        }
+      ],
+      "groups": [
+        [
+          "J3001.A5"
+        ],
+        [
+          "R3001.1"
+        ],
+        [
+          "U3001.4"
+        ]
+      ],
+      "missing_pairs": 2,
+      "tracks": 0,
+      "vias": 0
+    },
+    "CC2": {
+      "schematic_endpoints": [
+        {
+          "ref": "J3001",
+          "pin": "B5",
+          "pinfunction": "CC2_B5",
+          "pintype": "passive"
+        },
+        {
+          "ref": "R3002",
+          "pin": "1",
+          "pinfunction": "1_1",
+          "pintype": "passive"
+        },
+        {
+          "ref": "U3001",
+          "pin": "5",
+          "pinfunction": "D2-_5",
+          "pintype": "passive"
+        }
+      ],
+      "pcb_pads": [
+        {
+          "endpoint": "U3001.5",
+          "uuid": "1d22b9b7-9db8-4fa9-8e41-3a4889379b4a",
+          "net": "CC2",
+          "net_code": 34,
+          "center_mm": [
+            34.9875,
+            7.4
+          ],
+          "size_mm": [
+            0.825,
+            0.25
+          ],
+          "copper_bbox_mm": [
+            34.575,
+            7.275,
+            35.4,
+            7.525
+          ],
+          "drill_mm": [
+            0.0,
+            0.0
+          ],
+          "attribute": 1,
+          "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+          "connected_pads": [
+            "U3001.5"
+          ],
+          "connected_zone_uuids": []
+        },
+        {
+          "endpoint": "J3001.B5",
+          "uuid": "a2d6e4a6-6c0b-49cf-93af-e677a1f2f060",
+          "net": "CC2",
+          "net_code": 34,
+          "center_mm": [
+            38.75,
+            -3.28
+          ],
+          "size_mm": [
+            0.3,
+            1.15
+          ],
+          "copper_bbox_mm": [
+            38.6,
+            -3.855,
+            38.9,
+            -2.705
+          ],
+          "drill_mm": [
+            0.0,
+            0.0
+          ],
+          "attribute": 1,
+          "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+          "connected_pads": [
+            "J3001.B5"
+          ],
+          "connected_zone_uuids": []
+        },
+        {
+          "endpoint": "R3002.1",
+          "uuid": "6b4c5f93-41ff-4697-9e0e-6b3dffbdea10",
+          "net": "CC2",
+          "net_code": 34,
+          "center_mm": [
+            38.09,
+            7.1
+          ],
+          "size_mm": [
+            0.54,
+            0.64
+          ],
+          "copper_bbox_mm": [
+            37.82,
+            6.78,
+            38.36,
+            7.42
+          ],
+          "drill_mm": [
+            0.0,
+            0.0
+          ],
+          "attribute": 1,
+          "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+          "connected_pads": [
+            "R3002.1"
+          ],
+          "connected_zone_uuids": []
+        }
+      ],
+      "groups": [
+        [
+          "J3001.B5"
+        ],
+        [
+          "R3002.1"
+        ],
+        [
+          "U3001.5"
+        ]
+      ],
+      "missing_pairs": 2,
+      "tracks": 0,
+      "vias": 0
+    }
+  },
+  "local_gnd": {
+    "schematic_endpoints": [
+      {
+        "ref": "J3001",
+        "pin": "A1",
+        "pinfunction": "GND_A1",
+        "pintype": "passive"
+      },
+      {
+        "ref": "J3001",
+        "pin": "A12",
+        "pinfunction": "GND_A12",
+        "pintype": "passive"
+      },
+      {
+        "ref": "J3001",
+        "pin": "B1",
+        "pinfunction": "GND_B1",
+        "pintype": "passive"
+      },
+      {
+        "ref": "J3001",
+        "pin": "B12",
+        "pinfunction": "GND_B12",
+        "pintype": "passive"
+      },
+      {
+        "ref": "R3001",
+        "pin": "2",
+        "pinfunction": "2_2",
+        "pintype": "passive"
+      },
+      {
+        "ref": "R3002",
+        "pin": "2",
+        "pinfunction": "2_2",
+        "pintype": "passive"
+      },
+      {
+        "ref": "U3001",
+        "pin": "3",
+        "pinfunction": "GND_3",
+        "pintype": "power_in"
+      },
+      {
+        "ref": "U3001",
+        "pin": "8",
+        "pinfunction": "GND_8",
+        "pintype": "power_in"
+      }
+    ],
+    "pads": [
+      {
+        "endpoint": "J3001.A1",
+        "uuid": "6e3ebec7-83a3-4d91-8905-4b765cecbe9a",
+        "net": "GND",
+        "net_code": 7,
+        "center_mm": [
+          33.8,
+          -3.28
+        ],
+        "size_mm": [
+          0.6,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          33.5,
+          -3.855,
+          34.1,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A1",
+          "J3001.B12"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.A12",
+        "uuid": "202e60a7-76af-4458-b990-25ff72340931",
+        "net": "GND",
+        "net_code": 7,
+        "center_mm": [
+          40.2,
+          -3.28
+        ],
+        "size_mm": [
+          0.6,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          39.9,
+          -3.855,
+          40.5,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A12",
+          "J3001.B1"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.B1",
+        "uuid": "9186e189-4f60-4225-9538-5b0db14606e6",
+        "net": "GND",
+        "net_code": 7,
+        "center_mm": [
+          40.2,
+          -3.28
+        ],
+        "size_mm": [
+          0.6,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          39.9,
+          -3.855,
+          40.5,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A12",
+          "J3001.B1"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "J3001.B12",
+        "uuid": "4cb58fa9-1918-4541-89bb-74fe8b7edf8b",
+        "net": "GND",
+        "net_code": 7,
+        "center_mm": [
+          33.8,
+          -3.28
+        ],
+        "size_mm": [
+          0.6,
+          1.15
+        ],
+        "copper_bbox_mm": [
+          33.5,
+          -3.855,
+          34.1,
+          -2.705
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "J3001.A1",
+          "J3001.B12"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "U3001.3",
+        "uuid": "a59f8358-dc66-4b1d-a5ea-1ba818853103",
+        "net": "GND",
+        "net_code": 7,
+        "center_mm": [
+          34.9875,
+          6.4
+        ],
+        "size_mm": [
+          0.825,
+          0.25
+        ],
+        "copper_bbox_mm": [
+          34.575,
+          6.275,
+          35.4,
+          6.525
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "U3001.3"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "U3001.8",
+        "uuid": "9aeba0f2-52f2-4e12-800a-c9458f520e8e",
+        "net": "GND",
+        "net_code": 7,
+        "center_mm": [
+          37.0125,
+          6.4
+        ],
+        "size_mm": [
+          0.825,
+          0.25
+        ],
+        "copper_bbox_mm": [
+          36.6,
+          6.275,
+          37.425,
+          6.525
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "U3001.8"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "R3001.2",
+        "uuid": "aa6472f1-3c89-423c-94f9-35359c9a8337",
+        "net": "GND",
+        "net_code": 7,
+        "center_mm": [
+          41.01,
+          6.1
+        ],
+        "size_mm": [
+          0.54,
+          0.64
+        ],
+        "copper_bbox_mm": [
+          40.74,
+          5.78,
+          41.28,
+          6.42
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "R3001.2"
+        ],
+        "connected_zone_uuids": []
+      },
+      {
+        "endpoint": "R3002.2",
+        "uuid": "05940c7c-f7e7-45bf-814d-275d34d8629d",
+        "net": "GND",
+        "net_code": 7,
+        "center_mm": [
+          39.11,
+          7.1
+        ],
+        "size_mm": [
+          0.54,
+          0.64
+        ],
+        "copper_bbox_mm": [
+          38.84,
+          6.78,
+          39.38,
+          7.42
+        ],
+        "drill_mm": [
+          0.0,
+          0.0
+        ],
+        "attribute": 1,
+        "layers": "0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0000_0000|0010_0000|0000_0011",
+        "connected_pads": [
+          "R3002.2"
+        ],
+        "connected_zone_uuids": []
+      }
+    ],
+    "isolated_groups": [
+      [
+        "J3001.A1",
+        "J3001.B12"
+      ],
+      [
+        "J3001.A12",
+        "J3001.B1"
+      ],
+      [
+        "R3001.2"
+      ],
+      [
+        "R3002.2"
+      ],
+      [
+        "U3001.3"
+      ],
+      [
+        "U3001.8"
+      ]
+    ],
+    "already_plane_connected": [],
+    "reduction_target": 6,
+    "shield_excluded": true,
+    "interlock_gnd_deferred": [
+      "Q3001.2",
+      "Q3002.2",
+      "R3004.2"
+    ]
+  },
+  "baseline_drc": {
+    "ordinary_violations": 525,
+    "categories": {
+      "copper_edge_clearance": 3,
+      "silk_overlap": 199,
+      "silk_over_copper": 199,
+      "lib_footprint_issues": 57,
+      "lib_footprint_mismatch": 55,
+      "silk_edge_clearance": 12
+    },
+    "unconnected_pairs": 92,
+    "expected_freeze_ordinary_violations": 548,
+    "ordinary_delta": -23,
+    "delta_explanation": "Fresh read-only load emits no nonmirrored_text_on_back_layer warnings; freeze contains 23. Other category totals equal. No repair or board change inferred.",
+    "all_net_pair_reconciliation": {
+      "Net-(J301-IN+)": {
+        "groups": [
+          [
+            "J301.1",
+            "R301.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(D301-COM)": {
+        "groups": [
+          [
+            "C303.2",
+            "D301.3",
+            "R301.2",
+            "R305.2",
+            "U502.3"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(Q3002-D)": {
+        "groups": [
+          [
+            "Q3002.3"
+          ],
+          [
+            "R3005.1"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "AFE_3V0": {
+        "groups": [
+          [
+            "C4006.1",
+            "C501.2",
+            "C502.2",
+            "C503.2",
+            "C6007.1",
+            "D101.2",
+            "D102.2",
+            "D201.2",
+            "D202.2",
+            "D301.2",
+            "D302.2",
+            "D401.2",
+            "D402.2",
+            "R5003.2",
+            "U4002.5",
+            "U501.4",
+            "U502.4",
+            "U503.4",
+            "U6001.1"
+          ],
+          [
+            "R3005.2"
+          ],
+          [
+            "TP601.1"
+          ]
+        ],
+        "component_count": 3,
+        "missing_pairs": 2,
+        "drc_pairs": 2
+      },
+      "Net-(C102-Pad2)": {
+        "groups": [
+          [
+            "C102.2",
+            "R104.2",
+            "R108.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "CH1_N": {
+        "groups": [
+          [
+            "C105.1",
+            "C107.2",
+            "R108.2",
+            "U6001.4"
+          ],
+          [
+            "TP112.1"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "GND": {
+        "groups": [
+          [
+            "C103.1",
+            "C104.1",
+            "C106.1",
+            "C107.1",
+            "C203.1",
+            "C204.1",
+            "C206.1",
+            "C207.1",
+            "C303.1",
+            "C304.1",
+            "C306.1",
+            "C307.1",
+            "C4001.2",
+            "C4002.2",
+            "C4003.2",
+            "C4004.2",
+            "C4005.2",
+            "C4006.2",
+            "C403.1",
+            "C404.1",
+            "C406.1",
+            "C407.1",
+            "C5001.1",
+            "C5002.1",
+            "C501.1",
+            "C502.1",
+            "C503.1",
+            "C6007.2",
+            "C6008.2",
+            "C6009.2",
+            "D101.1",
+            "D102.1",
+            "D201.1",
+            "D202.1",
+            "D301.1",
+            "D302.1",
+            "D401.1",
+            "D402.1",
+            "J5001.1",
+            "R103.1",
+            "R104.1",
+            "R203.1",
+            "R204.1",
+            "R303.1",
+            "R304.1",
+            "R403.1",
+            "R404.1",
+            "R5004.1",
+            "U4001.11",
+            "U4001.3",
+            "U4001.7",
+            "U4001.9",
+            "U4002.2",
+            "U501.11",
+            "U502.11",
+            "U503.11",
+            "U6001.19",
+            "U6001.2"
+          ],
+          [
+            "C2001.2"
+          ],
+          [
+            "C2002.2"
+          ],
+          [
+            "C2003.2"
+          ],
+          [
+            "C7001.2"
+          ],
+          [
+            "C7002.2"
+          ],
+          [
+            "J2001.3"
+          ],
+          [
+            "J3001.A1",
+            "J3001.B12"
+          ],
+          [
+            "J3001.A12",
+            "J3001.B1"
+          ],
+          [
+            "J8001.3"
+          ],
+          [
+            "J8001.5"
+          ],
+          [
+            "J8001.9"
+          ],
+          [
+            "Q3001.2"
+          ],
+          [
+            "Q3002.2"
+          ],
+          [
+            "R2001.2"
+          ],
+          [
+            "R2002.2"
+          ],
+          [
+            "R3001.2"
+          ],
+          [
+            "R3002.2"
+          ],
+          [
+            "R3004.2"
+          ],
+          [
+            "TP402.1"
+          ],
+          [
+            "TP602.1"
+          ],
+          [
+            "U2001.4"
+          ],
+          [
+            "U2001.5"
+          ],
+          [
+            "U2001.8"
+          ],
+          [
+            "U3001.3"
+          ],
+          [
+            "U3001.8"
+          ],
+          [
+            "U7001.1"
+          ],
+          [
+            "U7001.15"
+          ],
+          [
+            "U7001.2"
+          ],
+          [
+            "U7001.33"
+          ],
+          [
+            "U7001.55"
+          ]
+        ],
+        "component_count": 31,
+        "missing_pairs": 30,
+        "drc_pairs": 30
+      },
+      "CH3_P": {
+        "groups": [
+          [
+            "C305.2",
+            "C306.2",
+            "R307.2",
+            "U6001.7"
+          ],
+          [
+            "TP311.1"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "Net-(C402-Pad2)": {
+        "groups": [
+          [
+            "C402.2",
+            "R404.2",
+            "R408.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(D402-COM)": {
+        "groups": [
+          [
+            "C404.2",
+            "D402.3",
+            "R402.2",
+            "R406.2",
+            "U502.12"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "CH4_N": {
+        "groups": [
+          [
+            "C405.1",
+            "C407.2",
+            "R408.2",
+            "U6001.9"
+          ],
+          [
+            "TP412.1"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "CH4_P": {
+        "groups": [
+          [
+            "C405.2",
+            "C406.2",
+            "R407.2",
+            "U6001.10"
+          ],
+          [
+            "TP411.1"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "3V3": {
+        "groups": [
+          [
+            "C4003.1",
+            "C4004.1",
+            "C4005.1",
+            "U4001.1",
+            "U4001.10",
+            "U4002.1",
+            "U6001.20"
+          ],
+          [
+            "C6008.1"
+          ],
+          [
+            "C7001.1"
+          ],
+          [
+            "C7002.1"
+          ],
+          [
+            "J8001.1"
+          ],
+          [
+            "R3003.1"
+          ],
+          [
+            "TP401.1"
+          ],
+          [
+            "TP603.1"
+          ],
+          [
+            "U7001.28"
+          ],
+          [
+            "U7001.30"
+          ]
+        ],
+        "component_count": 10,
+        "missing_pairs": 9,
+        "drc_pairs": 9
+      },
+      "AFE_ENABLE": {
+        "groups": [
+          [
+            "Q3001.3"
+          ],
+          [
+            "R3003.2"
+          ],
+          [
+            "U4002.3"
+          ]
+        ],
+        "component_count": 3,
+        "missing_pairs": 2,
+        "drc_pairs": 2
+      },
+      "unconnected-(U4002-NC-Pad4)": {
+        "groups": [
+          [
+            "U4002.4"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(D202-COM)": {
+        "groups": [
+          [
+            "C204.2",
+            "D202.3",
+            "R202.2",
+            "R206.2",
+            "U501.12"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(U501A--)": {
+        "groups": [
+          [
+            "C101.1",
+            "U501.1",
+            "U501.2"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(C101-Pad2)": {
+        "groups": [
+          [
+            "C101.2",
+            "R103.2",
+            "R107.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "VCM": {
+        "groups": [
+          [
+            "R105.1",
+            "R106.1",
+            "R205.1",
+            "R206.1",
+            "R305.1",
+            "R306.1",
+            "R405.1",
+            "R406.1",
+            "R5002.1",
+            "U503.1",
+            "U503.10",
+            "U503.12",
+            "U503.2",
+            "U503.5"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(D101-COM)": {
+        "groups": [
+          [
+            "C103.2",
+            "D101.3",
+            "R101.2",
+            "R105.2",
+            "U501.3"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(D302-COM)": {
+        "groups": [
+          [
+            "C304.2",
+            "D302.3",
+            "R302.2",
+            "R306.2",
+            "U502.5"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(C202-Pad2)": {
+        "groups": [
+          [
+            "C202.2",
+            "R204.2",
+            "R208.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(J301-IN-)": {
+        "groups": [
+          [
+            "J301.2",
+            "R302.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "SYS_RAW": {
+        "groups": [
+          [
+            "C2002.1"
+          ],
+          [
+            "C4001.1",
+            "C4002.1",
+            "U4001.5",
+            "U4001.6",
+            "U4001.8"
+          ],
+          [
+            "U2001.10"
+          ],
+          [
+            "U2001.11"
+          ],
+          [
+            "U2001.6"
+          ]
+        ],
+        "component_count": 5,
+        "missing_pairs": 4,
+        "drc_pairs": 4
+      },
+      "USB_VBUS": {
+        "groups": [
+          [
+            "C2001.1"
+          ],
+          [
+            "J3001.A4",
+            "J3001.B9"
+          ],
+          [
+            "J3001.A9",
+            "J3001.B4"
+          ],
+          [
+            "Q3001.1"
+          ],
+          [
+            "Q3002.1"
+          ],
+          [
+            "R3004.1"
+          ],
+          [
+            "U2001.13"
+          ],
+          [
+            "U7001.32"
+          ]
+        ],
+        "component_count": 8,
+        "missing_pairs": 7,
+        "drc_pairs": 7
+      },
+      "Net-(U502B--)": {
+        "groups": [
+          [
+            "C302.1",
+            "U502.6",
+            "U502.7"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(C302-Pad2)": {
+        "groups": [
+          [
+            "C302.2",
+            "R304.2",
+            "R308.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(D201-COM)": {
+        "groups": [
+          [
+            "C203.2",
+            "D201.3",
+            "R201.2",
+            "R205.2",
+            "U501.10"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "CH2_P": {
+        "groups": [
+          [
+            "C205.2",
+            "C206.2",
+            "R207.2",
+            "U6001.6"
+          ],
+          [
+            "TP211.1"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "BAT+": {
+        "groups": [
+          [
+            "C2003.1"
+          ],
+          [
+            "J2001.1"
+          ],
+          [
+            "TP201.1"
+          ],
+          [
+            "U2001.2"
+          ],
+          [
+            "U2001.3"
+          ]
+        ],
+        "component_count": 5,
+        "missing_pairs": 4,
+        "drc_pairs": 4
+      },
+      "USB_D+": {
+        "groups": [
+          [
+            "J3001.A6"
+          ],
+          [
+            "J3001.B6"
+          ],
+          [
+            "U3001.1"
+          ],
+          [
+            "U7001.35"
+          ]
+        ],
+        "component_count": 4,
+        "missing_pairs": 3,
+        "drc_pairs": 3
+      },
+      "USB_D-": {
+        "groups": [
+          [
+            "J3001.A7"
+          ],
+          [
+            "J3001.B7"
+          ],
+          [
+            "U3001.2"
+          ],
+          [
+            "U7001.34"
+          ]
+        ],
+        "component_count": 4,
+        "missing_pairs": 3,
+        "drc_pairs": 3
+      },
+      "CC1": {
+        "groups": [
+          [
+            "J3001.A5"
+          ],
+          [
+            "R3001.1"
+          ],
+          [
+            "U3001.4"
+          ]
+        ],
+        "component_count": 3,
+        "missing_pairs": 2,
+        "drc_pairs": 2
+      },
+      "CC2": {
+        "groups": [
+          [
+            "J3001.B5"
+          ],
+          [
+            "R3002.1"
+          ],
+          [
+            "U3001.5"
+          ]
+        ],
+        "component_count": 3,
+        "missing_pairs": 2,
+        "drc_pairs": 2
+      },
+      "unconnected-(U3001-NC-Pad6)": {
+        "groups": [
+          [
+            "U3001.6"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "unconnected-(U3001-NC-Pad7)": {
+        "groups": [
+          [
+            "U3001.7"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "unconnected-(U3001-NC-Pad9)": {
+        "groups": [
+          [
+            "U3001.9"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "unconnected-(U3001-NC-Pad10)": {
+        "groups": [
+          [
+            "U3001.10"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(C201-Pad2)": {
+        "groups": [
+          [
+            "C201.2",
+            "R203.2",
+            "R207.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "CH3_N": {
+        "groups": [
+          [
+            "C305.1",
+            "C307.2",
+            "R308.2",
+            "U6001.8"
+          ],
+          [
+            "TP312.1"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "unconnected-(J3001-SBU1-PadA8)": {
+        "groups": [
+          [
+            "J3001.A8"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "unconnected-(J3001-SBU2-PadB8)": {
+        "groups": [
+          [
+            "J3001.B8"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(D102-COM)": {
+        "groups": [
+          [
+            "C104.2",
+            "D102.3",
+            "R102.2",
+            "R106.2",
+            "U501.5"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(U501B--)": {
+        "groups": [
+          [
+            "C102.1",
+            "U501.6",
+            "U501.7"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(U501C--)": {
+        "groups": [
+          [
+            "C201.1",
+            "U501.8",
+            "U501.9"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(U501D--)": {
+        "groups": [
+          [
+            "C202.1",
+            "U501.13",
+            "U501.14"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(J401-IN+)": {
+        "groups": [
+          [
+            "J401.1",
+            "R401.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(J401-IN-)": {
+        "groups": [
+          [
+            "J401.2",
+            "R402.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "CH1_P": {
+        "groups": [
+          [
+            "C105.2",
+            "C106.2",
+            "R107.2",
+            "U6001.3"
+          ],
+          [
+            "TP111.1"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "Net-(J101-IN+)": {
+        "groups": [
+          [
+            "J101.1",
+            "R101.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "SW_L2": {
+        "groups": [
+          [
+            "L4001.2",
+            "U4001.2"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "SW_L1": {
+        "groups": [
+          [
+            "L4001.1",
+            "U4001.4"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "unconnected-(U7001-DCCH-Pad31)": {
+        "groups": [
+          [
+            "U7001.31"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "MCU_MOSI": {
+        "groups": [
+          [
+            "TP605.1"
+          ],
+          [
+            "U6001.16",
+            "U7001.36"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "MCU_SCLK": {
+        "groups": [
+          [
+            "TP604.1"
+          ],
+          [
+            "U6001.14",
+            "U7001.37"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "MCU_CS_N": {
+        "groups": [
+          [
+            "TP607.1"
+          ],
+          [
+            "U6001.12",
+            "U7001.38"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "AFE_MISO": {
+        "groups": [
+          [
+            "TP606.1"
+          ],
+          [
+            "U6001.15",
+            "U7001.39"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "MCU_RESET_N": {
+        "groups": [
+          [
+            "J8001.10"
+          ],
+          [
+            "U7001.40"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "AFE_DRDY_N": {
+        "groups": [
+          [
+            "TP608.1"
+          ],
+          [
+            "U6001.13",
+            "U7001.41"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "unconnected-(U7001-P0.19-Pad42)": {
+        "groups": [
+          [
+            "U7001.42"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "AFE_CLKIN": {
+        "groups": [
+          [
+            "TP609.1"
+          ],
+          [
+            "U6001.17",
+            "U7001.43"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "MCU_RESET_N_AFE": {
+        "groups": [
+          [
+            "TP610.1"
+          ],
+          [
+            "U6001.11",
+            "U7001.44"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "CHG_N": {
+        "groups": [
+          [
+            "U2001.9"
+          ],
+          [
+            "U7001.45"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "unconnected-(U7001-P0.22-Pad46)": {
+        "groups": [
+          [
+            "U7001.46"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "PGOOD_N": {
+        "groups": [
+          [
+            "U2001.7"
+          ],
+          [
+            "U7001.48"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "unconnected-(U7001-P0.25-Pad49)": {
+        "groups": [
+          [
+            "U7001.49"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "SWDIO": {
+        "groups": [
+          [
+            "J8001.2"
+          ],
+          [
+            "U7001.51"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "SWDCLK": {
+        "groups": [
+          [
+            "J8001.4"
+          ],
+          [
+            "U7001.53"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "ICHG_SET_TBD": {
+        "groups": [
+          [
+            "R2001.1"
+          ],
+          [
+            "U2001.16"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "Net-(U502C--)": {
+        "groups": [
+          [
+            "C401.1",
+            "U502.8",
+            "U502.9"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(C401-Pad2)": {
+        "groups": [
+          [
+            "C401.2",
+            "R403.2",
+            "R407.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(J201-IN-)": {
+        "groups": [
+          [
+            "J201.2",
+            "R202.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(D401-COM)": {
+        "groups": [
+          [
+            "C403.2",
+            "D401.3",
+            "R401.2",
+            "R405.2",
+            "U502.10"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "AFE_CAP": {
+        "groups": [
+          [
+            "C6009.1",
+            "U6001.18"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "PACK_NTC": {
+        "groups": [
+          [
+            "J2001.2"
+          ],
+          [
+            "U2001.1"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "CH2_N": {
+        "groups": [
+          [
+            "C205.1",
+            "C207.2",
+            "R208.2",
+            "U6001.5"
+          ],
+          [
+            "TP212.1"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "ILIM_SET_TBD": {
+        "groups": [
+          [
+            "R2002.1"
+          ],
+          [
+            "U2001.12"
+          ]
+        ],
+        "component_count": 2,
+        "missing_pairs": 1,
+        "drc_pairs": 1
+      },
+      "unconnected-(U2001-TMR-Pad14)": {
+        "groups": [
+          [
+            "U2001.14"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "unconnected-(U2001-ITERM-Pad15)": {
+        "groups": [
+          [
+            "U2001.15"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "RLD_SAFE": {
+        "groups": [
+          [
+            "J5001.2",
+            "R5002.2"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(U502A--)": {
+        "groups": [
+          [
+            "C301.1",
+            "U502.1",
+            "U502.2"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(C301-Pad2)": {
+        "groups": [
+          [
+            "C301.2",
+            "R303.2",
+            "R307.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(U502D--)": {
+        "groups": [
+          [
+            "C402.1",
+            "U502.13",
+            "U502.14"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(U503A-+)": {
+        "groups": [
+          [
+            "C5001.2",
+            "C5002.2",
+            "R5003.1",
+            "R5004.2",
+            "U503.3"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(J201-IN+)": {
+        "groups": [
+          [
+            "J201.1",
+            "R201.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(U503B--)": {
+        "groups": [
+          [
+            "U503.6",
+            "U503.7"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(U503C--)": {
+        "groups": [
+          [
+            "U503.8",
+            "U503.9"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(U503D--)": {
+        "groups": [
+          [
+            "U503.13",
+            "U503.14"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "Net-(J101-IN-)": {
+        "groups": [
+          [
+            "J101.2",
+            "R102.1"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "unconnected-(J8001-SWO{slash}TDO-Pad6)": {
+        "groups": [
+          [
+            "J8001.6"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "unconnected-(J8001-KEY-Pad7)": {
+        "groups": [
+          [
+            "J8001.7"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      },
+      "unconnected-(J8001-NC{slash}TDI-Pad8)": {
+        "groups": [
+          [
+            "J8001.8"
+          ]
+        ],
+        "component_count": 1,
+        "missing_pairs": 0,
+        "drc_pairs": 0
+      }
+    }
+  },
+  "expected_pair_reduction": {
+    "signal_pairs": 10,
+    "local_gnd_pairs": 6,
+    "total": 16,
+    "expected_remaining_pairs": 76,
+    "conditional": "Requires all existing intended groups connected, with shield mapping/new pads/other scope unchanged. Shield mismatch is not counted among the 92 physical airwires."
+  },
+  "corridor_probes": [
+    {
+      "name": "direct ESD-to-MCU trunk",
+      "layer": "F.Cu",
+      "start_mm": [
+        35.0,
+        5.65
+      ],
+      "end_mm": [
+        53.15,
+        14.55
+      ],
+      "frozen_track_centerline_crossings": [
+        {
+          "uuid": "0342d682-6bd3-47ef-b436-58c69e9edd27",
+          "net": "MCU_MOSI",
+          "intersection_mm": [
+            51.518539,
+            13.75
+          ]
+        },
+        {
+          "uuid": "f9bdd78a-3a32-4d93-8669-96cf51ff1fc5",
+          "net": "MCU_CS_N",
+          "intersection_mm": [
+            49.887079,
+            12.95
+          ]
+        }
+      ],
+      "clearance_qualified": false
+    },
+    {
+      "name": "direct ESD-to-MCU trunk",
+      "layer": "B.Cu",
+      "start_mm": [
+        35.0,
+        5.65
+      ],
+      "end_mm": [
+        53.15,
+        14.55
+      ],
+      "frozen_track_centerline_crossings": [
+        {
+          "uuid": "051274eb-cd39-4ddb-b487-7aef5d4b4645",
+          "net": "Net-(D402-COM)",
+          "intersection_mm": [
+            38.670787,
+            7.45
+          ]
+        },
+        {
+          "uuid": "1337da3c-95b0-4038-bec6-9af60ce5a2af",
+          "net": "Net-(D402-COM)",
+          "intersection_mm": [
+            39.1,
+            7.660468
+          ]
+        },
+        {
+          "uuid": "f852c28b-fc75-4b4b-a18e-0f094c6575d6",
+          "net": "MCU_SCLK",
+          "intersection_mm": [
+            51.110674,
+            13.55
+          ]
+        },
+        {
+          "uuid": "3925ca5d-641a-42be-901c-5c26965dceed",
+          "net": "AFE_MISO",
+          "intersection_mm": [
+            48.663483,
+            12.35
+          ]
+        },
+        {
+          "uuid": "4ca1d46c-5e96-4d2b-9c2f-5db712d25e4a",
+          "net": "AFE_MISO",
+          "intersection_mm": [
+            44.614595,
+            10.364595
+          ]
+        },
+        {
+          "uuid": "cdf0ea0b-e800-44e5-ad9c-aaaf1c2bdd7f",
+          "net": "AFE_DRDY_N",
+          "intersection_mm": [
+            45.89,
+            10.99
+          ]
+        },
+        {
+          "uuid": "dbd98896-cbe6-4363-919a-c5876225e258",
+          "net": "AFE_DRDY_N",
+          "intersection_mm": [
+            47.439888,
+            11.75
+          ]
+        },
+        {
+          "uuid": "3cead671-1940-41ad-8c07-f950de391a48",
+          "net": "Net-(U502D--)",
+          "intersection_mm": [
+            39.8,
+            8.003719
+          ]
+        },
+        {
+          "uuid": "79224891-4829-44ad-bb76-703b91882d77",
+          "net": "Net-(U502D--)",
+          "intersection_mm": [
+            36.019663,
+            6.15
+          ]
+        }
+      ],
+      "clearance_qualified": false
+    },
+    {
+      "name": "east trunk below RF",
+      "layer": "F.Cu",
+      "start_mm": [
+        41,
+        6.5
+      ],
+      "end_mm": [
+        52,
+        6.5
+      ],
+      "frozen_track_centerline_crossings": [],
+      "clearance_qualified": false
+    },
+    {
+      "name": "east trunk below RF",
+      "layer": "B.Cu",
+      "start_mm": [
+        41,
+        6.5
+      ],
+      "end_mm": [
+        52,
+        6.5
+      ],
+      "frozen_track_centerline_crossings": [
+        {
+          "uuid": "cdf0ea0b-e800-44e5-ad9c-aaaf1c2bdd7f",
+          "net": "AFE_DRDY_N",
+          "intersection_mm": [
+            41.4,
+            6.5
+          ]
+        },
+        {
+          "uuid": "befa75c9-0bd4-472f-8e70-e1694c79b6f6",
+          "net": "AFE_CLKIN",
+          "intersection_mm": [
+            42.05,
+            6.5
+          ]
+        },
+        {
+          "uuid": "6d1a8fa0-945b-423a-8a38-58cec1434079",
+          "net": "MCU_RESET_N_AFE",
+          "intersection_mm": [
+            42.7,
+            6.5
+          ]
+        }
+      ],
+      "clearance_qualified": false
+    },
+    {
+      "name": "east board-edge descent",
+      "layer": "F.Cu",
+      "start_mm": [
+        54.3,
+        6.5
+      ],
+      "end_mm": [
+        54.3,
+        14.55
+      ],
+      "frozen_track_centerline_crossings": [],
+      "clearance_qualified": false
+    },
+    {
+      "name": "east board-edge descent",
+      "layer": "B.Cu",
+      "start_mm": [
+        54.3,
+        6.5
+      ],
+      "end_mm": [
+        54.3,
+        14.55
+      ],
+      "frozen_track_centerline_crossings": [],
+      "clearance_qualified": false
+    }
+  ],
+  "usb_differential_routing_feasible": "UNVERIFIED",
+  "frozen_copper_change_required": false,
+  "frozen_copper_change_requirement_established": false,
+  "placement_change_required": true,
+  "placement_change_caveat": "For ordinary substrate-backed SMT assembly, exterior solder lands require connector placement/footprint/outline correction unless exact manufacturer evidence establishes a different mounting construction. Exact correction cannot be selected from repository evidence; no move authorized or made.",
+  "special_fabrication_required": false,
+  "special_fabrication_caveat": "No special process is proposed; feasibility of standard process remains unverified. HDI or via-in-pad cannot repair missing substrate.",
+  "blockers_before_routing": [
+    "J3001 symbol shield pin S does not map to the three footprint SH pads; no physical USB_SHIELD net exists. Shield coupling remains a separate unresolved EMC/enclosure decision.",
+    "Exact connector variant and manufacturer mounting/board-edge drawing are absent. All signal SMT lands and two shell slots are outside the saved substrate outline; establish mounting compatibility before any connector escape.",
+    "No explicit impedance target, dielectric thicknesses/material/Er, or copper thicknesses are saved. USB netclass gap 0.25 mm differs from routing preset gap 0.20 mm. Qualify ordinary four-layer geometry before pair routing.",
+    "End-to-end pair corridor is unverified: interleaved connector duplicates, ESD fanout, RF keepout, frozen SPI approaches and right-edge MCU fanout require geometric resolution after the connector blocker. No routed candidate was constructed."
+  ],
+  "ready_to_start_phase3c_routing": false,
+  "manufacturing": "Standard 4-layer, single-sided assembly, ordinary through-vias remain required; no HDI, microvias, blind/buried vias, new via-in-pad, special stackup or quote. Frozen Phase3A overlaps left unchanged; 20\u201325 EUR target retained, not validated by a quote.",
+  "design_changes_applied": false
+}

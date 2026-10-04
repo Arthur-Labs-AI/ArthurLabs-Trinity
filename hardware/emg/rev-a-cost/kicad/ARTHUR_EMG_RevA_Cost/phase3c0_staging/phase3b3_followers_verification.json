@@ -1,0 +1,327 @@
+{
+  "authoritative_input": "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_pcb",
+  "authoritative_input_sha256": "ed9d6cb2585d4d489f24de7d32d563635ada8b9a182cd1bbc7e7acd9e98d55b4",
+  "candidate_sha256": "406ccfa5d9b22dc57a04ca05d7afbf9095935f2ff90baab1c2c51b230d8d604e",
+  "nets": {
+    "Net-(U503B--)": {
+      "pads": [
+        "U503.6",
+        "U503.7"
+      ],
+      "track_uuid": "c61ed2c4-d50d-4286-831f-7635b94b0620",
+      "groups_before": 2,
+      "groups_after": 1,
+      "complete": true,
+      "start": [
+        45.65,
+        21.8
+      ],
+      "end": [
+        45.65,
+        22.45
+      ],
+      "track_length_mm": 0.65,
+      "segment_count": 1,
+      "via_count": 0,
+      "layers": [
+        "F.Cu"
+      ],
+      "width_mm": 0.15,
+      "straight_line_shortest_path": true,
+      "minimum_foreign_net_copper_clearance_mm": 0.365,
+      "clearance_witness": {
+        "foreign_uuid": "59fac09e-56d4-4501-8f5c-c8027ddfda36",
+        "foreign_net": "VCM",
+        "layer": "F.Cu"
+      },
+      "in1_gnd_reference_samples": 66,
+      "in1_gnd_reference_hits": 66
+    },
+    "Net-(U503C--)": {
+      "pads": [
+        "U503.8",
+        "U503.9"
+      ],
+      "track_uuid": "0b2b154a-0827-47dd-8dee-2218aaf2bb0c",
+      "groups_before": 2,
+      "groups_after": 1,
+      "complete": true,
+      "start": [
+        51.35,
+        22.45
+      ],
+      "end": [
+        51.35,
+        21.8
+      ],
+      "track_length_mm": 0.65,
+      "segment_count": 1,
+      "via_count": 0,
+      "layers": [
+        "F.Cu"
+      ],
+      "width_mm": 0.15,
+      "straight_line_shortest_path": true,
+      "minimum_foreign_net_copper_clearance_mm": 0.365,
+      "clearance_witness": {
+        "foreign_uuid": "f298a82a-c3f1-476d-a523-c516508d6fb8",
+        "foreign_net": "VCM",
+        "layer": "F.Cu"
+      },
+      "in1_gnd_reference_samples": 66,
+      "in1_gnd_reference_hits": 66
+    },
+    "Net-(U503D--)": {
+      "pads": [
+        "U503.13",
+        "U503.14"
+      ],
+      "track_uuid": "8a547278-356b-4c4a-9c3d-6b9e31d7fce7",
+      "groups_before": 2,
+      "groups_after": 1,
+      "complete": true,
+      "start": [
+        51.35,
+        19.2
+      ],
+      "end": [
+        51.35,
+        18.55
+      ],
+      "track_length_mm": 0.65,
+      "segment_count": 1,
+      "via_count": 0,
+      "layers": [
+        "F.Cu"
+      ],
+      "width_mm": 0.15,
+      "straight_line_shortest_path": true,
+      "minimum_foreign_net_copper_clearance_mm": 0.365,
+      "clearance_witness": {
+        "foreign_uuid": "fe3cde79-9516-4978-91ea-fad6d52a425e",
+        "foreign_net": "VCM",
+        "layer": "F.Cu"
+      },
+      "in1_gnd_reference_samples": 66,
+      "in1_gnd_reference_hits": 66
+    }
+  },
+  "structural_comparison": {
+    "setup": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "version": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "gr_rect": {
+      "before": 2,
+      "after": 2,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "via": {
+      "before": 137,
+      "after": 137,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "title_block": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "gr_text": {
+      "before": 6,
+      "after": 6,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "paper": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "footprint": {
+      "before": 138,
+      "after": 138,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "layers": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "generator": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "embedded_fonts": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "generator_version": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "segment": {
+      "before": 452,
+      "after": 455,
+      "removed_or_changed": 0,
+      "added": 3
+    },
+    "general": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    }
+  },
+  "zone_definitions_preserved": true,
+  "zone_objects_including_fills_identical": true,
+  "planes": [
+    {
+      "layer": "In1.Cu",
+      "before_polygons": 1,
+      "after_polygons": 1,
+      "before_islands": [],
+      "after_islands": []
+    },
+    {
+      "layer": "In2.Cu",
+      "before_polygons": 1,
+      "after_polygons": 1,
+      "before_islands": [],
+      "after_islands": []
+    }
+  ],
+  "in1_gnd_continuity": "PASS",
+  "in2_gnd_continuity": "PASS",
+  "isolated_gnd_polygons_introduced": 0,
+  "other_net_connectivity_identical": true,
+  "phase1_modified": false,
+  "phase2_modified": false,
+  "phase3a_modified": false,
+  "phase3b1_modified": false,
+  "phase3b2_modified": false,
+  "vcm_modified": false,
+  "afe_3v0_modified": false,
+  "placement_modified": false,
+  "outline_modified": false,
+  "rf_keepout_modified": false,
+  "zone_definitions_modified": false,
+  "phase3a_vias_preserved": 14,
+  "phase3b1_ground_vias_preserved": 3,
+  "phase3b2_vcm_vias_preserved": 3,
+  "protected_file_hash_checks": {
+    "ARTHUR_EMG_RevA_Cost.kicad_pcb": true,
+    "phase3a_three_net_clean_drc.json": true,
+    "phase3a_three_net_verification.json": true,
+    "phase3a_three_net_drc_delta.json": true,
+    "PHASE3A_THREE_NET_CLEAN_REPORT.md": true,
+    "phase3a_routing_freeze.json": true,
+    "PHASE3A_ROUTING_FREEZE.md": true,
+    "AGENTS.md": true,
+    "PHASE3B_ROUTING_DISCOVERY.md": true,
+    "phase3b1_reference_baseline_drc.json": true,
+    "phase3b1_reference_work.py": true,
+    "phase3b1_reference_baseline_geometry.json": true,
+    "phase3b1_reference_build.log": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceCandidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceCandidate.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceCandidate.kicad_pcb": true,
+    "phase3b1_reference_candidate_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceCandidate.kicad_prl": true,
+    "phase3b1_reference_verify.log": true,
+    "phase3b1_reference_verification.json": true,
+    "phase3b1_reference_layout.svg": true,
+    "phase3b1_reference_verify.py": true,
+    "phase3b1_reference_layout.png": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_dru": true,
+    "phase3b1_reference_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_prl": true,
+    "phase3b1_reference_finalize.py": true,
+    "PHASE3B1_REFERENCE_REPORT.md": true,
+    "phase3b2_vcm_work.py": true,
+    "phase3b2_vcm_baseline_drc.json": true,
+    "phase3b2_vcm_build.log": true,
+    "phase3b2_vcm_baseline_geometry.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMCandidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMCandidate.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMCandidate.kicad_pcb": true,
+    "phase3b2_vcm_branches.json": true,
+    "phase3b2_vcm_candidate_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMCandidate.kicad_prl": true,
+    "phase3b2_vcm_verify.py": true,
+    "phase3b2_vcm_verify.log": true,
+    "phase3b2_vcm_verification.json": true,
+    "phase3b2_vcm_layout.svg": true,
+    "phase3b2_vcm_layout.png": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_dru": true,
+    "phase3b2_vcm_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_prl": true,
+    "phase3b2_vcm_finalize.py": true,
+    "PHASE3B2_VCM_REPORT.md": true
+  },
+  "phase3a_freeze_manifest_hash_checks": {
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_dru": true,
+    "PHASE3A_THREE_NET_CLEAN_REPORT.md": true,
+    "phase3a_three_net_clean_drc.json": true,
+    "phase3a_three_net_drc_delta.json": true,
+    "phase3a_three_net_verification.json": true
+  },
+  "baseline_ordinary_violations": 548,
+  "final_ordinary_violations": 548,
+  "ordinary_drc_violation_identities_identical": true,
+  "drc_categories": {
+    "copper_edge_clearance": 3,
+    "nonmirrored_text_on_back_layer": 23,
+    "silk_overlap": 199,
+    "silk_over_copper": 199,
+    "lib_footprint_issues": 57,
+    "lib_footprint_mismatch": 55,
+    "silk_edge_clearance": 12
+  },
+  "unconnected_pairs_before": 115,
+  "unconnected_pairs_after": 112,
+  "new_copper_violations": 0,
+  "new_crossings": 0,
+  "new_shorts": 0,
+  "dangling_tracks": 0,
+  "dangling_vias": 0,
+  "ready_to_freeze_3b3": true,
+  "clean_board_sha256": "406ccfa5d9b22dc57a04ca05d7afbf9095935f2ff90baab1c2c51b230d8d604e",
+  "final_drc_sha256": "816614b07239eed3fbe946d8c034b0a0fe5da64cb1a234f9cc3a80e3a292c0d3",
+  "final_drc_verified": true,
+  "rules_sidecars_identical_to_authoritative_input": true,
+  "visual_review": "PASS; inspected phase3b3_followers_layout.png from KiCad copper geometry",
+  "commands": [
+    "kicad-cli pcb drc --severity-all --all-track-errors --format json --output phase3b3_followers_baseline_drc.json ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_pcb",
+    "/usr/bin/python3 phase3b3_followers_work.py",
+    "kicad-cli pcb drc --severity-all --all-track-errors --refill-zones --save-board --format json --output phase3b3_followers_candidate_drc.json ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersCandidate.kicad_pcb",
+    "/usr/bin/python3 phase3b3_followers_verify.py",
+    "kicad-cli pcb drc --severity-all --all-track-errors --format json --output phase3b3_followers_drc.json ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersClean.kicad_pcb",
+    "python phase3b3_followers_finalize.py"
+  ]
+}

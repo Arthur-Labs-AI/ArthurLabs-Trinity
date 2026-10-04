@@ -1,0 +1,844 @@
+{
+  "authoritative_input": "ARTHUR_EMG_RevA_Cost_Phase3B5C_ClampRailClean.kicad_pcb",
+  "input_sha256": "a2d6172651e884521db27631c453cfad8d149189ffdd5d66fa7a59867f80c8ed",
+  "candidate_sha256": "4683602370c4c6ff2b84c2edf484d481af3904598f8bb5fdb9d96649f18020e5",
+  "target_connections": {
+    "U6001.1": true,
+    "C6007.1": true
+  },
+  "authority_before": [
+    "C4006.1",
+    "C501.2",
+    "C502.2",
+    "C503.2",
+    "D101.2",
+    "D102.2",
+    "D201.2",
+    "D202.2",
+    "D301.2",
+    "D302.2",
+    "D401.2",
+    "D402.2",
+    "R5003.2",
+    "U4002.5",
+    "U501.4",
+    "U502.4",
+    "U503.4"
+  ],
+  "authority_after": [
+    "C4006.1",
+    "C501.2",
+    "C502.2",
+    "C503.2",
+    "C6007.1",
+    "D101.2",
+    "D102.2",
+    "D201.2",
+    "D202.2",
+    "D301.2",
+    "D302.2",
+    "D401.2",
+    "D402.2",
+    "R5003.2",
+    "U4002.5",
+    "U501.4",
+    "U502.4",
+    "U503.4",
+    "U6001.1"
+  ],
+  "afe_groups_before": [
+    [
+      "C4006.1",
+      "C501.2",
+      "C502.2",
+      "C503.2",
+      "D101.2",
+      "D102.2",
+      "D201.2",
+      "D202.2",
+      "D301.2",
+      "D302.2",
+      "D401.2",
+      "D402.2",
+      "R5003.2",
+      "U4002.5",
+      "U501.4",
+      "U502.4",
+      "U503.4"
+    ],
+    [
+      "C6007.1",
+      "U6001.1"
+    ],
+    [
+      "R3005.2"
+    ],
+    [
+      "TP601.1"
+    ]
+  ],
+  "afe_groups_after": [
+    [
+      "C4006.1",
+      "C501.2",
+      "C502.2",
+      "C503.2",
+      "C6007.1",
+      "D101.2",
+      "D102.2",
+      "D201.2",
+      "D202.2",
+      "D301.2",
+      "D302.2",
+      "D401.2",
+      "D402.2",
+      "R5003.2",
+      "U4002.5",
+      "U501.4",
+      "U502.4",
+      "U503.4",
+      "U6001.1"
+    ],
+    [
+      "R3005.2"
+    ],
+    [
+      "TP601.1"
+    ]
+  ],
+  "afe_group_count_before": 4,
+  "afe_group_count_after": 3,
+  "afe_missing_pairs_before": 3,
+  "afe_missing_pairs_after": 2,
+  "expected_pair_delta": -1,
+  "unconnected_pairs_before": 97,
+  "unconnected_pairs_after": 96,
+  "ordinary_drc_violations_before": 548,
+  "ordinary_drc_violations_after": 548,
+  "ordinary_drc_identities_identical": true,
+  "track_length_mm": 14.273851647679244,
+  "segment_count": 3,
+  "via_count": 1,
+  "track_widths_mm": [
+    0.4
+  ],
+  "track_layers": [
+    "B.Cu",
+    "F.Cu"
+  ],
+  "minimum_foreign_track_via_pad_clearance_mm": 0.273,
+  "minimum_zone_clearance_requirement_mm": 0.2,
+  "zone_clearance_gate": "PASS: refilled KiCad DRC has zero clearance violations",
+  "per_object_clearance": {
+    "151ec30c-493a-40e1-8408-29b922a1615e": {
+      "minimum_foreign_track_via_pad_clearance_mm": 0.273,
+      "witness": {
+        "uuid": "7a2c3c1b-ad5a-42be-b8e0-945a578ca770",
+        "net": "CH1_P",
+        "layer": "F.Cu"
+      }
+    },
+    "426faf56-5c2d-4ba7-802d-c43776a8637a": {
+      "minimum_foreign_track_via_pad_clearance_mm": 0.298589,
+      "witness": {
+        "uuid": "7e0478b1-a607-4ad5-aa28-965ae7259687",
+        "net": "Net-(J201-IN-)",
+        "layer": "F.Cu"
+      }
+    },
+    "14ebe692-7e02-49aa-bd74-1695144f4884": {
+      "minimum_foreign_track_via_pad_clearance_mm": 0.275,
+      "witness": {
+        "uuid": "28ebe29a-3cfc-43cd-9868-69a3c570d455",
+        "net": "VCM",
+        "layer": "B.Cu"
+      }
+    },
+    "73e5e93d-1642-418d-a45d-f61386971bfb": {
+      "minimum_foreign_track_via_pad_clearance_mm": 0.35,
+      "witness": {
+        "uuid": "28ebe29a-3cfc-43cd-9868-69a3c570d455",
+        "net": "VCM",
+        "layer": "B.Cu"
+      }
+    }
+  },
+  "via_checks": [
+    {
+      "uuid": "14ebe692-7e02-49aa-bd74-1695144f4884",
+      "position": [
+        21.2,
+        21.9
+      ],
+      "not_via_in_pad": true,
+      "annulus_mm": 0.125,
+      "hole_to_foreign_copper_mm": 0.4,
+      "hole_to_existing_hole_mm": 2.386104,
+      "minimum_foreign_track_via_pad_clearance_mm": 0.275,
+      "witness": {
+        "uuid": "28ebe29a-3cfc-43cd-9868-69a3c570d455",
+        "net": "VCM",
+        "layer": "B.Cu"
+      }
+    }
+  ],
+  "structural_comparison": {
+    "paper": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "version": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "embedded_fonts": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "gr_text": {
+      "before": 6,
+      "after": 6,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "generator_version": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "setup": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "layers": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "segment": {
+      "before": 520,
+      "after": 523,
+      "removed_or_changed": 0,
+      "added": 3
+    },
+    "generator": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "via": {
+      "before": 146,
+      "after": 147,
+      "removed_or_changed": 0,
+      "added": 1
+    },
+    "title_block": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "gr_rect": {
+      "before": 2,
+      "after": 2,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "general": {
+      "before": 1,
+      "after": 1,
+      "removed_or_changed": 0,
+      "added": 0
+    },
+    "footprint": {
+      "before": 138,
+      "after": 138,
+      "removed_or_changed": 0,
+      "added": 0
+    }
+  },
+  "all_original_tracks_vias_footprints_preserved": true,
+  "all_other_pad_connectivity_preserved": true,
+  "unrelated_afe_groups_unchanged": true,
+  "zone_definitions_preserved": true,
+  "plane_fill_changes": "Derived fills regenerated for one new supply through-via; zone definitions and original copper unchanged",
+  "ground_reference_limitation": "Pre-existing GND void and new signal-via antipad intervals are explicitly measured below; overall plane topology remains one polygon per layer with zero islands.",
+  "planes": [
+    {
+      "layer": "In1.Cu",
+      "before_polygons": 1,
+      "after_polygons": 1,
+      "after_islands": []
+    },
+    {
+      "layer": "In2.Cu",
+      "before_polygons": 1,
+      "after_polygons": 1,
+      "after_islands": []
+    }
+  ],
+  "in1_gnd_continuity": "PASS",
+  "in2_gnd_continuity": "PASS",
+  "isolated_gnd_polygons": 0,
+  "new_supply_via_antipad_nominal_radius_mm": 0.775,
+  "antipad_classification_radius_mm": 0.8001,
+  "antipad_classification_margin_mm": 0.0251,
+  "ground_reference_samples": {
+    "151ec30c-493a-40e1-8408-29b922a1615e": {
+      "adjacent_layer": "In1.Cu",
+      "samples": 69,
+      "gnd_hits": 0,
+      "intentional_new_supply_via_antipad_samples": 0,
+      "pre_existing_gnd_void_samples": 69,
+      "pre_existing_void_intervals": [
+        {
+          "start": [
+            19.8,
+            12.0
+          ],
+          "end": [
+            19.49,
+            11.4
+          ]
+        }
+      ],
+      "unexplained_missing_samples": []
+    },
+    "426faf56-5c2d-4ba7-802d-c43776a8637a": {
+      "adjacent_layer": "In1.Cu",
+      "samples": 1001,
+      "gnd_hits": 910,
+      "intentional_new_supply_via_antipad_samples": 78,
+      "pre_existing_gnd_void_samples": 13,
+      "pre_existing_void_intervals": [
+        {
+          "start": [
+            19.8168,
+            12.1188
+          ],
+          "end": [
+            19.8,
+            12.0
+          ]
+        }
+      ],
+      "unexplained_missing_samples": []
+    },
+    "73e5e93d-1642-418d-a45d-f61386971bfb": {
+      "adjacent_layer": "In2.Cu",
+      "samples": 361,
+      "gnd_hits": 283,
+      "intentional_new_supply_via_antipad_samples": 78,
+      "pre_existing_gnd_void_samples": 0,
+      "pre_existing_void_intervals": [],
+      "unexplained_missing_samples": []
+    }
+  },
+  "gnd_pad_connectivity_preserved": true,
+  "no_ground_routed": true,
+  "phase3b5a_preserved": true,
+  "phase3b5e_preserved": true,
+  "all_earlier_frozen_phases_preserved": true,
+  "phase3a_vias_preserved": 14,
+  "protected_file_hash_checks": {
+    "ARTHUR_EMG_RevA_Cost.kicad_pcb": true,
+    "PHASE3B_ROUTING_DISCOVERY.md": true,
+    "phase3b1_reference_baseline_drc.json": true,
+    "phase3b1_reference_work.py": true,
+    "phase3b1_reference_baseline_geometry.json": true,
+    "phase3b1_reference_build.log": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceCandidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceCandidate.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceCandidate.kicad_pcb": true,
+    "phase3b1_reference_candidate_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceCandidate.kicad_prl": true,
+    "phase3b1_reference_verify.log": true,
+    "phase3b1_reference_verification.json": true,
+    "phase3b1_reference_layout.svg": true,
+    "phase3b1_reference_verify.py": true,
+    "phase3b1_reference_layout.png": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_dru": true,
+    "phase3b1_reference_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B1_ReferenceClean.kicad_prl": true,
+    "phase3b1_reference_finalize.py": true,
+    "PHASE3B1_REFERENCE_REPORT.md": true,
+    "phase3b2_vcm_work.py": true,
+    "phase3b2_vcm_baseline_drc.json": true,
+    "phase3b2_vcm_build.log": true,
+    "phase3b2_vcm_baseline_geometry.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMCandidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMCandidate.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMCandidate.kicad_pcb": true,
+    "phase3b2_vcm_branches.json": true,
+    "phase3b2_vcm_candidate_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMCandidate.kicad_prl": true,
+    "phase3b2_vcm_verify.py": true,
+    "phase3b2_vcm_verify.log": true,
+    "phase3b2_vcm_verification.json": true,
+    "phase3b2_vcm_layout.svg": true,
+    "phase3b2_vcm_layout.png": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_dru": true,
+    "phase3b2_vcm_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B2_VCMClean.kicad_prl": true,
+    "phase3b2_vcm_finalize.py": true,
+    "PHASE3B2_VCM_REPORT.md": true,
+    "phase3b3_followers_work.py": true,
+    "phase3b3_followers_baseline_drc.json": true,
+    "phase3b3_followers_build.log": true,
+    "phase3b3_followers_baseline_geometry.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersCandidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersCandidate.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersCandidate.kicad_pcb": true,
+    "phase3b3_followers_added.json": true,
+    "phase3b3_followers_candidate_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersCandidate.kicad_prl": true,
+    "phase3b3_followers_verify.py": true,
+    "phase3b3_followers_verify.log": true,
+    "phase3b3_followers_verification.json": true,
+    "phase3b3_followers_layout.svg": true,
+    "phase3b3_followers_layout.png": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersClean.kicad_dru": true,
+    "phase3b3_followers_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B3_FollowersClean.kicad_prl": true,
+    "phase3b3_followers_finalize.py": true,
+    "PHASE3B3_FOLLOWERS_REPORT.md": true,
+    "phase3b4_rld_work.py": true,
+    "phase3b4_rld_baseline_drc.json": true,
+    "phase3b4_rld_build.log": true,
+    "phase3b4_rld_baseline_geometry.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDCandidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDCandidate.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDCandidate.kicad_pcb": true,
+    "phase3b4_rld_added.json": true,
+    "phase3b4_rld_candidate_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDCandidate.kicad_prl": true,
+    "phase3b4_rld_verify.py": true,
+    "phase3b4_rld_verify.log": true,
+    "phase3b4_rld_verification.json": true,
+    "phase3b4_rld_layout.svg": true,
+    "phase3b4_rld_layout.png": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDClean.kicad_dru": true,
+    "phase3b4_rld_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B4_RLDClean.kicad_prl": true,
+    "phase3b4_rld_finalize.py": true,
+    "PHASE3B4_RLD_REPORT.md": true,
+    "phase3b5_afe3v0_preflight.py": true,
+    "phase3b5_afe3v0_preflight.log": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5_AFE3V0Candidate.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5_AFE3V0Candidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5_AFE3V0Candidate.kicad_dru": true,
+    "phase3b5_afe3v0_baseline_geometry.json": true,
+    "phase3b5_afe3v0_blocker.svg": true,
+    "phase3b5_afe3v0_baseline_drc.json": true,
+    "phase3b5_afe3v0_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5_AFE3V0Candidate.kicad_prl": true,
+    "phase3b5_afe3v0_blocker.png": true,
+    "phase3b5_afe3v0_blocker_verify.py": true,
+    "phase3b5_afe3v0_blocker_verify.log": true,
+    "phase3b5_afe3v0_verification.json": true,
+    "phase3b5_afe3v0_report.py": true,
+    "PHASE3B5_AFE3V0_REPORT.md": true,
+    "phase3b5e_vcm_exception_work.py": true,
+    "phase3b5e_vcm_exception_baseline_drc.json": true,
+    "phase3b5e_vcm_exception_build.log": true,
+    "phase3b5e_vcm_exception_baseline_geometry.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5E_VCMExceptionCandidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5E_VCMExceptionCandidate.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5E_VCMExceptionCandidate.kicad_pcb": true,
+    "phase3b5e_vcm_exception_added.json": true,
+    "phase3b5e_vcm_exception_candidate_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5E_VCMExceptionCandidate.kicad_prl": true,
+    "phase3b5e_vcm_exception_verify.py": true,
+    "phase3b5e_vcm_exception_verify.log": true,
+    "phase3b5e_vcm_exception_verification.json": true,
+    "phase3b5e_vcm_exception_visual.py": true,
+    "phase3b5e_vcm_exception_visual.log": true,
+    "phase3b5e_vcm_exception_overview.svg": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5E_VCMExceptionClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5E_VCMExceptionClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5E_VCMExceptionClean.kicad_dru": true,
+    "phase3b5e_vcm_exception_overview.png": true,
+    "phase3b5e_vcm_exception_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5E_VCMExceptionClean.kicad_prl": true,
+    "phase3b5e_vcm_exception_finalize.py": true,
+    "PHASE3B5E_VCM_EXCEPTION_REPORT.md": true,
+    "phase3b5a_u503_supply_inspect.py": true,
+    "phase3b5a_u503_supply_inspect.log": true,
+    "phase3b5a_u503_supply_preflight.json": true,
+    "phase3b5a_u503_supply_plan.py": true,
+    "phase3b5a_u503_supply_plan.log": true,
+    "phase3b5a_u503_supply_source_search.py": true,
+    "phase3b5a_u503_supply_source_search.log": true,
+    "phase3b5a_u503_supply_plan.json": true,
+    "phase3b5a_u503_supply_multilayer.py": true,
+    "phase3b5a_u503_supply_multilayer.log": true,
+    "phase3b5a_u503_supply_multilayer_plan.json": true,
+    "phase3b5a_u503_supply_multilayer_lowvia.py": true,
+    "phase3b5a_u503_supply_multilayer_lowvia.log": true,
+    "phase3b5a_u503_supply_baseline_drc.json": true,
+    "phase3b5a_u503_supply_multilayer_lowvia_plan.json": true,
+    "phase3b5a_u503_supply_work.py": true,
+    "phase3b5a_u503_supply_build.log": true,
+    "phase3b5a_u503_supply_baseline_geometry.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5A_U503SupplyCandidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5A_U503SupplyCandidate.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5A_U503SupplyCandidate.kicad_pcb": true,
+    "phase3b5a_u503_supply_added.json": true,
+    "phase3b5a_u503_supply_candidate_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5A_U503SupplyCandidate.kicad_prl": true,
+    "phase3b5a_u503_supply_verify.py": true,
+    "phase3b5a_u503_supply_verify.log": true,
+    "phase3b5a_u503_supply_plane_aware.py": true,
+    "phase3b5a_u503_supply_plane_aware.log": true,
+    "phase3b5a_u503_supply_plane_aware_plan.json": true,
+    "phase3b5a_u503_supply_initial_candidate_drc.json": true,
+    "phase3b5a_u503_supply_visual.py": true,
+    "phase3b5a_u503_supply_visual.log": true,
+    "phase3b5a_u503_supply_local.svg": true,
+    "phase3b5a_u503_supply_authority.svg": true,
+    "phase3b5a_u503_supply_local.png": true,
+    "phase3b5a_u503_supply_authority.png": true,
+    "phase3b5a_u503_supply_verification.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5A_U503SupplyClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5A_U503SupplyClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5A_U503SupplyClean.kicad_dru": true,
+    "phase3b5a_u503_supply_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5A_U503SupplyClean.kicad_prl": true,
+    "phase3b5a_u503_supply_finalize.py": true,
+    "PHASE3B5A_U503_SUPPLY_REPORT.md": true,
+    "phase3b5b_opamp_supply_inspect.py": true,
+    "phase3b5b_opamp_supply_inspect.log": true,
+    "phase3b5b_opamp_supply_preflight.json": true,
+    "phase3b5b_opamp_supply_local_plan.py": true,
+    "phase3b5b_opamp_supply_local_plan.log": true,
+    "phase3b5b_opamp_supply_via_preflight.py": true,
+    "phase3b5b_opamp_supply_via_preflight.log": true,
+    "phase3b5b_opamp_supply_baseline_drc.json": true,
+    "phase3b5b_opamp_supply_route.py": true,
+    "phase3b5b_opamp_supply_route.log": true,
+    "phase3b5b_opamp_supply_route_plan.json": true,
+    "~ARTHUR_EMG_RevA_Cost_Phase3B5E_VCMExceptionClean.kicad_pro.lck": true,
+    "phase3b5b_opamp_supply_030_diagnostic.py": true,
+    "phase3b5b_opamp_supply_030_diagnostic.log": true,
+    "phase3b5b_opamp_supply_030_diagnostic_plan.json": true,
+    "phase3b5b_opamp_supply_compact_route.py": true,
+    "phase3b5b_opamp_supply_compact_route.log": true,
+    "phase3b5b_opamp_supply_compact_plan.json": true,
+    "phase3b5b_opamp_supply_source_check.py": true,
+    "phase3b5b_opamp_supply_source_check.log": true,
+    "phase3b5b_opamp_supply_top_source_check.py": true,
+    "phase3b5b_opamp_supply_top_source_check.log": true,
+    "phase3b5b_opamp_supply_top_source_check2.py": true,
+    "phase3b5b_opamp_supply_top_source_check2.log": true,
+    "phase3b5b_opamp_supply_source_check2.py": true,
+    "phase3b5b_opamp_supply_source_check2.log": true,
+    "phase3b5b_opamp_supply_top_feed_preflight.py": true,
+    "phase3b5b_opamp_supply_top_feed_preflight.log": true,
+    "phase3b5b_opamp_supply_selected_plan.json": true,
+    "phase3b5b_opamp_supply_work.py": true,
+    "phase3b5b_opamp_supply_build.log": true,
+    "phase3b5b_opamp_supply_baseline_geometry.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5B_OpAmpSupplyCandidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5B_OpAmpSupplyCandidate.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5B_OpAmpSupplyCandidate.kicad_pcb": true,
+    "phase3b5b_opamp_supply_added.json": true,
+    "phase3b5b_opamp_supply_candidate_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5B_OpAmpSupplyCandidate.kicad_prl": true,
+    "phase3b5b_opamp_supply_verify.py": true,
+    "phase3b5b_opamp_supply_verify.log": true,
+    "phase3b5b_opamp_supply_verification.json": true,
+    "phase3b5b_opamp_supply_initial_drc.json": true,
+    "phase3b5b_opamp_supply_initial_verification.json": true,
+    "phase3b5b_opamp_supply_visual.py": true,
+    "phase3b5b_opamp_supply_visual.log": true,
+    "phase3b5b_opamp_supply_u501.svg": true,
+    "phase3b5b_opamp_supply_u502.svg": true,
+    "phase3b5b_opamp_supply_authority.svg": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5B_OpAmpSupplyClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5B_OpAmpSupplyClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5B_OpAmpSupplyClean.kicad_dru": true,
+    "phase3b5b_opamp_supply_u501.png": true,
+    "phase3b5b_opamp_supply_u502.png": true,
+    "phase3b5b_opamp_supply_authority.png": true,
+    "phase3b5b_opamp_supply_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5B_OpAmpSupplyClean.kicad_prl": true,
+    "phase3b5b_opamp_supply_finalize.py": true,
+    "PHASE3B5B_OPAMP_SUPPLY_REPORT.md": true,
+    "phase3b5c_clamp_rail_inspect.py": true,
+    "phase3b5c_clamp_rail_inspect.log": true,
+    "phase3b5c_clamp_rail_preflight.json": true,
+    "phase3b5c_clamp_rail_baseline_drc.json": true,
+    "phase3b5c_clamp_rail_preflight.py": true,
+    "phase3b5c_clamp_rail_preflight.log": true,
+    "phase3b5c_clamp_rail_bcu_preflight.py": true,
+    "phase3b5c_clamp_rail_bcu_preflight.log": true,
+    "phase3b5c_clamp_rail_bottom_preflight.py": true,
+    "phase3b5c_clamp_rail_bottom_preflight.log": true,
+    "phase3b5c_clamp_rail_direct_preflight.py": true,
+    "phase3b5c_clamp_rail_direct_preflight.log": true,
+    "phase3b5c_clamp_rail_c1_plan.py": true,
+    "phase3b5c_clamp_rail_c1_plan.log": true,
+    "phase3b5c_clamp_rail_hit_debug.py": true,
+    "phase3b5c_clamp_rail_hit_debug.log": true,
+    "phase3b5c_clamp_rail_c1_selected_preflight.py": true,
+    "phase3b5c_clamp_rail_c1_selected_preflight.log": true,
+    "phase3b5c_clamp_rail_selected_plan.json": true,
+    "phase3b5c_clamp_rail_work.py": true,
+    "phase3b5c_clamp_rail_baseline_geometry.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_ClampRailCandidate.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_ClampRailCandidate.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_ClampRailCandidate.kicad_pcb": true,
+    "phase3b5c_clamp_rail_added.json": true,
+    "phase3b5c_clamp_rail_candidate_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_ClampRailCandidate.kicad_prl": true,
+    "phase3b5c_clamp_rail_verify.py": true,
+    "phase3b5c_clamp_rail_verification.json": true,
+    "phase3b5c_clamp_rail_c1_verification.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_C1Checkpoint.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_C1Checkpoint.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_C1Checkpoint.kicad_dru": true,
+    "phase3b5c_clamp_rail_c1_drc.json": true,
+    "phase3b5c_clamp_rail_c2_preflight.py": true,
+    "phase3b5c_clamp_rail_increment.py": true,
+    "phase3b5c_clamp_rail_c2_plan.json": true,
+    "phase3b5c_clamp_rail_c2_verification.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_C2Checkpoint.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_C2Checkpoint.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_C2Checkpoint.kicad_dru": true,
+    "phase3b5c_clamp_rail_c2_drc.json": true,
+    "phase3b5c_clamp_rail_c3_preflight.py": true,
+    "phase3b5c_clamp_rail_c3_plan.json": true,
+    "phase3b5c_clamp_rail_c3_verification.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_C3Checkpoint.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_C3Checkpoint.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_C3Checkpoint.kicad_dru": true,
+    "phase3b5c_clamp_rail_c3_drc.json": true,
+    "phase3b5c_clamp_rail_c4_preflight.py": true,
+    "phase3b5c_clamp_rail_c4_plan.json": true,
+    "phase3b5c_clamp_rail_c4_verification.json": true,
+    "phase3b5c_clamp_rail_visual.py": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_ClampRailClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_C4Checkpoint.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_ClampRailClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_C4Checkpoint.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_ClampRailClean.kicad_dru": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_C4Checkpoint.kicad_dru": true,
+    "phase3b5c_clamp_rail_c4_drc.json": true,
+    "phase3b5c_clamp_rail_clamps.svg": true,
+    "phase3b5c_clamp_rail_c1_source.svg": true,
+    "phase3b5c_clamp_rail_authority.svg": true,
+    "phase3b5c_clamp_rail_clamps.png": true,
+    "phase3b5c_clamp_rail_c1_source.png": true,
+    "phase3b5c_clamp_rail_authority.png": true,
+    "phase3b5c_clamp_rail_drc.json": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3B5C_ClampRailClean.kicad_prl": true,
+    "phase3b5c_clamp_rail_finalize.py": true,
+    "phase3b5c_clamp_rail_c1_as_built.json": true,
+    "phase3b5c_clamp_rail_c2_as_built.json": true,
+    "phase3b5c_clamp_rail_c3_as_built.json": true,
+    "phase3b5c_clamp_rail_c4_as_built.json": true,
+    "PHASE3B5C_CLAMP_RAIL_REPORT.md": true
+  },
+  "phase3a_manifest_hash_checks": {
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_pcb": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_pro": true,
+    "ARTHUR_EMG_RevA_Cost_Phase3A_ThreeNetClean.kicad_dru": true,
+    "PHASE3A_THREE_NET_CLEAN_REPORT.md": true,
+    "phase3a_three_net_clean_drc.json": true,
+    "phase3a_three_net_drc_delta.json": true,
+    "phase3a_three_net_verification.json": true
+  },
+  "new_copper_violations": 0,
+  "new_crossings": 0,
+  "new_shorts": 0,
+  "dangling_tracks": 0,
+  "dangling_vias": 0,
+  "ready_to_freeze_3b5d": true,
+  "clearances_below_0_22mm": [],
+  "any_new_clearance_below_0_22mm": false,
+  "existing_adc_local_copper_uuids_preserved": [
+    "1eec144c-1314-4503-9ee6-4ae836a151b9",
+    "3d702503-6649-4ef4-9ca6-a79dccc6dce0",
+    "4d2a1f3f-2208-4c9f-ba3b-e455e6d8b0ce",
+    "8f2ecd2f-59e8-4380-8d79-5529047bcb3b",
+    "d9cead3e-6970-4080-b622-335827410909"
+  ],
+  "r3005_2_remains_isolated": true,
+  "tp601_1_remains_isolated": true,
+  "adc_local_decoupling_preserved": true,
+  "phase3b5c_preserved": true,
+  "phase3b5b_preserved": true,
+  "phase3a_digital_clearances": {
+    "151ec30c-493a-40e1-8408-29b922a1615e": {
+      "minimum_phase3a_digital_copper_clearance_mm": 3.670691,
+      "witness": {
+        "uuid": "7ff5ef2a-c781-4639-8cef-7cae42ce5edd",
+        "net": "MCU_MOSI",
+        "layer": "F.Cu"
+      }
+    },
+    "426faf56-5c2d-4ba7-802d-c43776a8637a": {
+      "minimum_phase3a_digital_copper_clearance_mm": 4.117548,
+      "witness": {
+        "uuid": "686db222-3bdc-4651-bdb8-027ed03d6cca",
+        "net": "MCU_SCLK",
+        "layer": "F.Cu"
+      }
+    },
+    "14ebe692-7e02-49aa-bd74-1695144f4884": {
+      "minimum_phase3a_digital_copper_clearance_mm": 1.460755,
+      "witness": {
+        "uuid": "9c3b16d8-9767-4b20-bfc8-5556912513c2",
+        "net": "MCU_MOSI",
+        "layer": "B.Cu"
+      }
+    },
+    "73e5e93d-1642-418d-a45d-f61386971bfb": {
+      "minimum_phase3a_digital_copper_clearance_mm": 1.535755,
+      "witness": {
+        "uuid": "9c3b16d8-9767-4b20-bfc8-5556912513c2",
+        "net": "MCU_MOSI",
+        "layer": "B.Cu"
+      }
+    }
+  },
+  "minimum_phase3a_digital_copper_clearance_mm": 1.460755,
+  "no_neck_down_added": true,
+  "branch_metrics": {
+    "ADC authority attachment": {
+      "track_length_mm": 14.273851647679244,
+      "segment_count": 3,
+      "via_count": 1,
+      "widths_mm": [
+        0.4
+      ],
+      "layers": [
+        "B.Cu",
+        "F.Cu"
+      ],
+      "minimum_foreign_track_via_pad_clearance_mm": 0.273
+    }
+  },
+  "route_area_ground_audit": {
+    "method": "Track strips sampled longitudinally <=0.01 mm and transversely <=0.02 mm, including round end caps; exact candidate/baseline filled-area point tests. Sampling is geometric evidence, not an electromagnetic simulation.",
+    "tracks": {
+      "151ec30c-493a-40e1-8408-29b922a1615e": {
+        "layer": "F.Cu",
+        "adjacent_plane": "In1.Cu",
+        "samples": 2841,
+        "counts": {
+          "gnd_backed": 117,
+          "new_signal_via_antipad": 0,
+          "baseline_gnd_void": 2724,
+          "unexplained": 0
+        },
+        "missing_reference_extents": {
+          "new_signal_via_antipad": null,
+          "baseline_gnd_void": {
+            "min_xy": [
+              19.29,
+              11.200062
+            ],
+            "max_xy": [
+              20.0,
+              12.173205
+            ]
+          },
+          "unexplained": null
+        }
+      },
+      "426faf56-5c2d-4ba7-802d-c43776a8637a": {
+        "layer": "F.Cu",
+        "adjacent_plane": "In1.Cu",
+        "samples": 22413,
+        "counts": {
+          "gnd_backed": 19263,
+          "new_signal_via_antipad": 2318,
+          "baseline_gnd_void": 832,
+          "unexplained": 0
+        },
+        "missing_reference_extents": {
+          "new_signal_via_antipad": {
+            "min_xy": [
+              20.89837,
+              21.125197
+            ],
+            "max_xy": [
+              21.4,
+              22.099938
+            ]
+          },
+          "baseline_gnd_void": {
+            "min_xy": [
+              19.6,
+              11.800062
+            ],
+            "max_xy": [
+              20.00083,
+              12.186404
+            ]
+          },
+          "unexplained": null
+        }
+      },
+      "73e5e93d-1642-418d-a45d-f61386971bfb": {
+        "layer": "B.Cu",
+        "adjacent_plane": "In2.Cu",
+        "samples": 8962,
+        "counts": {
+          "gnd_backed": 6658,
+          "new_signal_via_antipad": 2304,
+          "baseline_gnd_void": 0,
+          "unexplained": 0
+        },
+        "missing_reference_extents": {
+          "new_signal_via_antipad": {
+            "min_xy": [
+              21.0,
+              21.700062
+            ],
+            "max_xy": [
+              21.4,
+              22.667867
+            ]
+          },
+          "baseline_gnd_void": null,
+          "unexplained": null
+        }
+      }
+    },
+    "unexplained_samples": 0
+  },
+  "final_artifact": "ARTHUR_EMG_RevA_Cost_Phase3B5D_ADC3V0Clean.kicad_pcb",
+  "final_sha256": "4683602370c4c6ff2b84c2edf484d481af3904598f8bb5fdb9d96649f18020e5",
+  "candidate_and_clean_byte_identical": true,
+  "rule_sidecars_identical_to_authority": true,
+  "final_drc_matches_refilled_candidate": true,
+  "final_drc_sha256": "bb5a873a2968eb215e633cf5e99c6c54a51943cc119070b1354a0a20ab83203f",
+  "production_sha256": "7a7a70d78e1e191e13251e24b882b7eeb3df1153912a4168850515c8ac8201f9",
+  "visual_review": "PASS: actual attachment and ADC-local copper images inspected; gold added AFE, blue frozen copper, green GND, purple VCM; solid F.Cu / dotted B.Cu",
+  "remaining_afe_groups_exactly_expected": true,
+  "adc_group_joined": true,
+  "attachment_topology": "Existing frozen C2/C3 B.Cu AFE branch at (21.20,25.50) -> (21.20,21.90) on B.Cu; one new standard through-via; F.Cu to (19.80,12.00), then C6007.1 at (19.49,11.40). Original local ADC tracks and both ADC vias unchanged.",
+  "candidate_drc_command": "kicad-cli pcb drc --severity-all --all-track-errors --refill-zones --save-board --format json -o phase3b5d_adc3v0_candidate_drc.json ARTHUR_EMG_RevA_Cost_Phase3B5D_ADC3V0Candidate.kicad_pcb",
+  "final_drc_command": "kicad-cli pcb drc --severity-all --all-track-errors --format json -o phase3b5d_adc3v0_drc.json ARTHUR_EMG_RevA_Cost_Phase3B5D_ADC3V0Clean.kicad_pcb"
+}

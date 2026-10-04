@@ -1,0 +1,193 @@
+{
+  "U503.5": {
+    "attachment": [
+      45.65,
+      19.2
+    ],
+    "attachment_description": "Existing F.Cu U503.2 VCM pad; independent inside-body branch",
+    "paths": [
+      [
+        "F.Cu",
+        [
+          [
+            45.65,
+            19.2
+          ],
+          [
+            46.75,
+            19.2
+          ],
+          [
+            46.75,
+            21.15
+          ],
+          [
+            45.65,
+            21.15
+          ]
+        ]
+      ]
+    ],
+    "vias": [],
+    "track_uuids": [
+      "fddd9ea1-be10-4b39-bf27-4e42eb3ab3ff",
+      "30a501c9-ab5c-4380-ba9f-44465f57214b",
+      "650fd5ec-3b1e-4dac-a27e-71c2eacfa848"
+    ],
+    "via_uuids": []
+  },
+  "U503.12": {
+    "attachment": [
+      45.65,
+      19.85
+    ],
+    "attachment_description": "Existing B.Cu vertical VCM segment at (45.65,19.85)",
+    "paths": [
+      [
+        "B.Cu",
+        [
+          [
+            45.65,
+            19.85
+          ],
+          [
+            50,
+            19.85
+          ]
+        ]
+      ],
+      [
+        "F.Cu",
+        [
+          [
+            50,
+            19.85
+          ],
+          [
+            51.35,
+            19.85
+          ]
+        ]
+      ]
+    ],
+    "vias": [
+      [
+        50,
+        19.85
+      ]
+    ],
+    "track_uuids": [
+      "81470401-bc21-4138-bfd7-49ffe55c1a31",
+      "5f0446a1-310d-441c-80cf-5bf7fa2c50ac"
+    ],
+    "via_uuids": [
+      "b6c0c7d0-1343-4797-9260-371094324cbb"
+    ]
+  },
+  "U503.10": {
+    "attachment": [
+      45.65,
+      21.225
+    ],
+    "attachment_description": "Existing B.Cu VCM trunk junction at (45.65,21.225)",
+    "paths": [
+      [
+        "B.Cu",
+        [
+          [
+            45.65,
+            21.225
+          ],
+          [
+            45.725,
+            21.15
+          ],
+          [
+            50,
+            21.15
+          ]
+        ]
+      ],
+      [
+        "F.Cu",
+        [
+          [
+            50,
+            21.15
+          ],
+          [
+            51.35,
+            21.15
+          ]
+        ]
+      ]
+    ],
+    "vias": [
+      [
+        50,
+        21.15
+      ]
+    ],
+    "track_uuids": [
+      "349c6fcf-524a-4ed6-b3cb-4d4af6ececf4",
+      "4c7ccce3-d884-481c-aac9-baca38f81039",
+      "abeb29e4-2649-4174-acd4-32d1c8f264ca"
+    ],
+    "via_uuids": [
+      "4f36e021-12db-4b6e-a152-2bca15c357ec"
+    ]
+  },
+  "R5002.1": {
+    "attachment": [
+      45.65,
+      21.225
+    ],
+    "attachment_description": "Existing B.Cu VCM trunk junction at (45.65,21.225); separate southeast branch",
+    "paths": [
+      [
+        "B.Cu",
+        [
+          [
+            45.65,
+            21.225
+          ],
+          [
+            47,
+            22.575
+          ],
+          [
+            47,
+            24.4
+          ]
+        ]
+      ],
+      [
+        "F.Cu",
+        [
+          [
+            47,
+            24.4
+          ],
+          [
+            48.0875,
+            24.4
+          ]
+        ]
+      ]
+    ],
+    "vias": [
+      [
+        47,
+        24.4
+      ]
+    ],
+    "track_uuids": [
+      "8e0b4973-d453-4666-a02e-c3ddde8c6990",
+      "d3e786f8-8f39-472b-a511-d83ecf8ccb34",
+      "b282cf4f-1ec1-45d0-a222-afaa3cd193e1"
+    ],
+    "via_uuids": [
+      "9c936730-73fd-488d-9599-5d30f9fc5145"
+    ]
+  }
+}

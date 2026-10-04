@@ -1,0 +1,484 @@
+[
+  {
+    "description": "Tracks crossing",
+    "items": [
+      {
+        "description": "Track [MCU_CS_N] on B.Cu, length 11.2430 mm",
+        "pos": {
+          "x": 38.6,
+          "y": 5.0
+        },
+        "uuid": "064e902c-0b13-4758-89f8-df319da72f2a"
+      },
+      {
+        "description": "Track [Net-(U502D--)] on B.Cu, length 11.8000 mm",
+        "pos": {
+          "x": 39.8,
+          "y": 6.15
+        },
+        "uuid": "3cead671-1940-41ad-8c07-f950de391a48"
+      }
+    ],
+    "severity": "error",
+    "type": "tracks_crossing"
+  },
+  {
+    "description": "Tracks crossing",
+    "items": [
+      {
+        "description": "Track [MCU_CS_N] on B.Cu, length 11.2430 mm",
+        "pos": {
+          "x": 38.6,
+          "y": 5.0
+        },
+        "uuid": "064e902c-0b13-4758-89f8-df319da72f2a"
+      },
+      {
+        "description": "Track [Net-(U502D--)] on B.Cu, length 8.3000 mm",
+        "pos": {
+          "x": 31.5,
+          "y": 6.15
+        },
+        "uuid": "79224891-4829-44ad-bb76-703b91882d77"
+      }
+    ],
+    "severity": "error",
+    "type": "tracks_crossing"
+  },
+  {
+    "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1889 mm)",
+    "items": [
+      {
+        "description": "Track [Net-(D402-COM)] on B.Cu, length 7.6000 mm",
+        "pos": {
+          "x": 31.5,
+          "y": 7.45
+        },
+        "uuid": "051274eb-cd39-4ddb-b487-7aef5d4b4645"
+      },
+      {
+        "description": "Track [MCU_MOSI] on B.Cu, length 10.3945 mm",
+        "pos": {
+          "x": 39.0,
+          "y": 6.8
+        },
+        "uuid": "8a5828ac-7f3f-4271-9b77-e7d394ff567c"
+      }
+    ],
+    "severity": "error",
+    "type": "clearance"
+  },
+  {
+    "description": "Clearance violation ( clearance 0.2000 mm; actual 0.1889 mm)",
+    "items": [
+      {
+        "description": "Track [Net-(D402-COM)] on B.Cu, length 5.1100 mm",
+        "pos": {
+          "x": 39.1,
+          "y": 7.45
+        },
+        "uuid": "1337da3c-95b0-4038-bec6-9af60ce5a2af"
+      },
+      {
+        "description": "Track [MCU_MOSI] on B.Cu, length 10.3945 mm",
+        "pos": {
+          "x": 39.0,
+          "y": 6.8
+        },
+        "uuid": "8a5828ac-7f3f-4271-9b77-e7d394ff567c"
+      }
+    ],
+    "severity": "error",
+    "type": "clearance"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "PCB text 'BATTERY 503040-class REGION, BOTTOM SIDE (TBD)' on B.Silkscreen",
+        "pos": {
+          "x": 22.5,
+          "y": 15.0
+        },
+        "uuid": "e0f1bf55-a5ee-4c82-8f07-6d07a91e7ab6"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP312",
+        "pos": {
+          "x": 14.0,
+          "y": 25.3
+        },
+        "uuid": "c68f7d84-6e22-41e3-a260-e456d75c50fc"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP111",
+        "pos": {
+          "x": 2.0,
+          "y": 25.3
+        },
+        "uuid": "fe71bbbc-6cd2-4747-b9b8-68a87f632785"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP201",
+        "pos": {
+          "x": 6.0,
+          "y": 25.3
+        },
+        "uuid": "31f2dc8f-470e-4c4d-8ded-c296ed8a4b6a"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP606",
+        "pos": {
+          "x": 34.0,
+          "y": 25.3
+        },
+        "uuid": "2cffc6b5-c70a-4ee7-b7ee-663bd3039de2"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP610",
+        "pos": {
+          "x": 2.0,
+          "y": 23.3
+        },
+        "uuid": "94020821-3454-4998-ac17-241f09854a8f"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP609",
+        "pos": {
+          "x": 40.0,
+          "y": 25.3
+        },
+        "uuid": "3a52705e-ffbf-49fe-968b-b20ab0dc3e0f"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP211",
+        "pos": {
+          "x": 8.0,
+          "y": 25.3
+        },
+        "uuid": "2c7f3f96-ab45-471e-a168-73407a4da19c"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP605",
+        "pos": {
+          "x": 32.0,
+          "y": 25.3
+        },
+        "uuid": "20de7f44-5e47-410e-a06b-c335d7b27ea3"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP401",
+        "pos": {
+          "x": 16.0,
+          "y": 25.3
+        },
+        "uuid": "1461dd6e-6a8b-46e2-be52-cbec88e0785d"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP601",
+        "pos": {
+          "x": 24.0,
+          "y": 25.3
+        },
+        "uuid": "b07d061c-69ff-42c7-bec4-e7e0102f05e5"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP402",
+        "pos": {
+          "x": 18.0,
+          "y": 25.3
+        },
+        "uuid": "718694f4-1303-47b8-944f-7db01cf51ab4"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP311",
+        "pos": {
+          "x": 12.0,
+          "y": 25.3
+        },
+        "uuid": "32380c60-086c-494e-b357-f2f6510b6f57"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP608",
+        "pos": {
+          "x": 38.0,
+          "y": 25.3
+        },
+        "uuid": "b91c2ce7-447c-4064-a4a7-fb2483baa3ff"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP112",
+        "pos": {
+          "x": 4.0,
+          "y": 25.3
+        },
+        "uuid": "398fff4f-97cd-4f85-a652-d5af23ec28e4"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP607",
+        "pos": {
+          "x": 36.0,
+          "y": 25.3
+        },
+        "uuid": "73e5a84a-5c99-43c0-8c48-f01bc093c8c5"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of J8001",
+        "pos": {
+          "x": 12.0,
+          "y": 19.8
+        },
+        "uuid": "dde17449-0eda-4d59-bc0a-c8dfe6b8db26"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP604",
+        "pos": {
+          "x": 30.0,
+          "y": 25.3
+        },
+        "uuid": "62322b6c-aff5-4a34-9644-708698464905"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP603",
+        "pos": {
+          "x": 28.0,
+          "y": 25.3
+        },
+        "uuid": "baad12c6-1353-4426-9995-91d16e50cb05"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP412",
+        "pos": {
+          "x": 22.0,
+          "y": 25.3
+        },
+        "uuid": "c8f393a3-8b4a-48b4-85cc-8928b46aeb8f"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP212",
+        "pos": {
+          "x": 10.0,
+          "y": 25.3
+        },
+        "uuid": "1554f6f3-eba5-4472-a5e3-d81dfca2d03c"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP411",
+        "pos": {
+          "x": 20.0,
+          "y": 25.3
+        },
+        "uuid": "cad46301-824c-4267-9b22-ea40b4adb5b4"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Non-Mirrored text on back layer",
+    "items": [
+      {
+        "description": "Reference field of TP602",
+        "pos": {
+          "x": 26.0,
+          "y": 25.3
+        },
+        "uuid": "894f662e-e01f-45fd-af63-df512ab66ca9"
+      }
+    ],
+    "severity": "warning",
+    "type": "nonmirrored_text_on_back_layer"
+  },
+  {
+    "description": "Track has unconnected end",
+    "items": [
+      {
+        "description": "Track [MCU_CS_N] on B.Cu, length 5.6000 mm",
+        "pos": {
+          "x": 33.0,
+          "y": 5.0
+        },
+        "uuid": "e203f1e2-93bb-4540-b409-75ea7751820f"
+      }
+    ],
+    "severity": "warning",
+    "type": "track_dangling"
+  },
+  {
+    "description": "Track has unconnected end",
+    "items": [
+      {
+        "description": "Track [MCU_SCLK] on B.Cu, length 5.6000 mm",
+        "pos": {
+          "x": 33.0,
+          "y": 5.7
+        },
+        "uuid": "9e6d9e70-0493-434e-8f6b-8180ded40e8c"
+      }
+    ],
+    "severity": "warning",
+    "type": "track_dangling"
+  },
+  {
+    "description": "Track has unconnected end",
+    "items": [
+      {
+        "description": "Track [MCU_MOSI] on B.Cu, length 6.0000 mm",
+        "pos": {
+          "x": 33.0,
+          "y": 6.8
+        },
+        "uuid": "529a7b88-eb10-4b2e-a8ea-4cdc4a89a24f"
+      }
+    ],
+    "severity": "warning",
+    "type": "track_dangling"
+  }
+]

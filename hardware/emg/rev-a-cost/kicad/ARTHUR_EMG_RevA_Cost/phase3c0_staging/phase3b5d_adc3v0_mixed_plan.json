@@ -1,0 +1,51 @@
+{
+  "authority_segments": [
+    {
+      "start": [
+        21.2,
+        25.5
+      ],
+      "end": [
+        21.2,
+        21.9
+      ],
+      "layer": "B.Cu",
+      "width_mm": 0.4
+    },
+    {
+      "start": [
+        21.2,
+        21.9
+      ],
+      "end": [
+        19.8,
+        12.0
+      ],
+      "layer": "F.Cu",
+      "width_mm": 0.4
+    },
+    {
+      "start": [
+        19.8,
+        12.0
+      ],
+      "end": [
+        19.49,
+        11.45
+      ],
+      "layer": "B.Cu",
+      "width_mm": 0.4
+    }
+  ],
+  "authority_vias": [
+    [
+      21.2,
+      21.9
+    ],
+    [
+      19.8,
+      12.0
+    ]
+  ],
+  "authority_length_mm": 14.229847652189708
+}

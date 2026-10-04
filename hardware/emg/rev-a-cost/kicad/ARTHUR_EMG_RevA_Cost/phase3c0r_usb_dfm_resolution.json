@@ -1,0 +1,3222 @@
+{
+  "task": "PHASE3C-0R",
+  "date": "2026-09-27",
+  "scope": "decision only; no design changes",
+  "production_sha256": "d7a585e8ae46299215d26c0aa58ea0ca5829d46ce72a45d279290263e94a0005",
+  "input_sha256": {
+    "PHASE3C0_USB_CORRECTION_REPORT.md": "843995aee4dec95243dd801278c6f5f63c44ae0f8d9fb3030f5f35ec6fd50854",
+    "phase3c0_usb_correction_verification.json": "78d0fd6cbd833317b1abdc6511b799bab9336f499e6c014ca7527c6de2a3ab3b",
+    "phase3c0_usb_failure_diagnostics.json": "79d04ef99cf7a9c6bdbff95723fa6ea1ff4ff8df8767abedd1134ecce4bffb04",
+    "PHASE3C0P_USB_CORRECTION_PLAN.md": "45927123f83118f170a928c182f42440b09997c457b0a65ac18306b811d2aa1f",
+    "PHASE3C0M_USB_ARCHITECTURE_SEARCH.md": "4733104350baacfa54800e97fff5cd11234c7f0d258800214519b43ba1e40b7e"
+  },
+  "sources": {
+    "gct_product": "https://gct.co/connector/usb4215",
+    "gct_drawing_canonical": "https://gct.co/files/drawings/usb4215.pdf",
+    "gct_drawing_retrieved": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6328/USB4215-03-A.pdf",
+    "usb4105_drawing": "https://gct.co/files/drawings/usb4105.pdf",
+    "jlc_rigid": "https://jlcpcb.com/capabilities/pcb-capabilities",
+    "jlc_chinese": "https://www.jlc.com/portal/vtechnology.html",
+    "jlc_pcba": "https://jlcpcb.com/capabilities/pcb-assembly-capabilities",
+    "lcsc": "https://www.lcsc.com/product-detail/USB-Connectors_Global-Connector-Technology-USB4215-03-A_C37616412.html"
+  },
+  "manufacturer_binding": {
+    "drawing": "GCT USB4215, revision A, 26 April 2024, sheet 1 of 2 recommended layout",
+    "retrieved_url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6328/USB4215-03-A.pdf",
+    "sha256": "1659ba00769b9b774a033fac72cb2f3bfc481a3272c53f34e87520f33635a9e1",
+    "bytes": 154795,
+    "canonical_url_fetch": "403; authentic manufacturer-authored distributor mirror used"
+  },
+  "usb4105": {
+    "official_cached_footprint_sha256": "3b8d7da3cae5114ec83022a759a78925113bc2eeec100ea447594f6d8687e4b8",
+    "official_cached_drawing_sha256": "fb331fbabee8392ed2937ed757c1610cb0f174b84625147c0b580a18eea8c0e5",
+    "NPTH_diameter_mm": 0.65,
+    "minimum_NPTH_to_GND_land_mm": 0.1944,
+    "project_minimum_mm": 0.25,
+    "project_shortfall_mm": 0.0556,
+    "JLC_rigid_NPTH_track_minimum_mm": 0.2,
+    "shortfall_against_track_minimum_mm": 0.0056,
+    "JLC_exact_rigid_NPTH_SMD_case": "not explicitly qualified",
+    "JLC_NPTH_annular_recommendation_mm": 0.45,
+    "JLC_sealing_film_copper_removal_mm": 0.2,
+    "Chinese_explicit_pads_tracks_pours_row": "FPC section; not rigid-board authority",
+    "acceptance": "UNVERIFIED",
+    "rule_exception_justified": false,
+    "CAM_question": "For a standard four-layer FR-4 rigid PCB using our unchanged GCT USB4105 manufacturer land pattern, can you explicitly approve nominal edge-to-edge spacing 0.1944 mm between each of two finished \u00d80.65 mm NPTH locating holes and the adjacent exposed GND SMT land? There are two physical gaps and four logical-pad DRC errors. Your rigid table lists NPTH-to-track 0.20 mm and 0.20 mm copper removal around sealed NPTH. Does this apply identically to SMD pads and copper pours? Will CAM remove/resize any part of these GND solder lands or change the holes? Please confirm acceptance of the exact submitted Gerber/drill geometry without copper clipping, footprint changes or special fabrication, state finished-hole/registration tolerances, mask treatment, stack-up/finish restrictions, and provide a written order-specific exception if approved.",
+    "CAM_excerpt_required": [
+      "unmodified connector-local F.Cu/GND SMT geometry and mask/paste",
+      "B.Cu, In1.Cu, In2.Cu copper excerpts including plane boundaries",
+      "NPTH Excellon with two \u00d80.65 locating holes",
+      "PTH drill/slot file separately",
+      "Edge.Cuts and complete four-layer stack-up/finish",
+      "dimensioned minimum-gap image with nearest edge points at 0.1944 mm",
+      "complete manufacturing archive and its SHA-256 for written CAM binding"
+    ],
+    "external_message_sent": false
+  },
+  "usb4215_model": {
+    "coordinate_frame": "component side; origin at midpoint between front shell-slot centers; +Y toward mating mouth; alternative CAD origin permissible with identical geometry",
+    "signal_lands": [
+      {
+        "x": -3.2,
+        "y": -4.575,
+        "number": "A1/B12",
+        "size": [
+          0.6,
+          1.15
+        ]
+      },
+      {
+        "x": -2.4,
+        "y": -4.575,
+        "number": "A4/B9",
+        "size": [
+          0.6,
+          1.15
+        ]
+      },
+      {
+        "x": -1.75,
+        "y": -4.575,
+        "number": "B8",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": -1.25,
+        "y": -4.575,
+        "number": "A5",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": -0.75,
+        "y": -4.575,
+        "number": "B7",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": -0.25,
+        "y": -4.575,
+        "number": "A6",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": 0.25,
+        "y": -4.575,
+        "number": "A7",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": 0.75,
+        "y": -4.575,
+        "number": "B6",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": 1.25,
+        "y": -4.575,
+        "number": "A8",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": 1.75,
+        "y": -4.575,
+        "number": "B5",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": 2.4,
+        "y": -4.575,
+        "number": "B4/A9",
+        "size": [
+          0.6,
+          1.15
+        ]
+      },
+      {
+        "x": 3.2,
+        "y": -4.575,
+        "number": "B1/A12",
+        "size": [
+          0.6,
+          1.15
+        ]
+      }
+    ],
+    "shell_stakes": [
+      {
+        "center": [
+          -4.32,
+          -4
+        ],
+        "copper": [
+          1,
+          1.8
+        ],
+        "copper_shape": "oval",
+        "finished_plated_slot": [
+          0.6,
+          1.4
+        ],
+        "slot_shape": "oval",
+        "suggested_pad_number": "SH"
+      },
+      {
+        "center": [
+          -4.32,
+          0
+        ],
+        "copper": [
+          1,
+          2.2
+        ],
+        "copper_shape": "oval",
+        "finished_plated_slot": [
+          0.6,
+          1.8
+        ],
+        "slot_shape": "oval",
+        "suggested_pad_number": "SH"
+      },
+      {
+        "center": [
+          4.32,
+          -4
+        ],
+        "copper": [
+          1,
+          1.8
+        ],
+        "copper_shape": "oval",
+        "finished_plated_slot": [
+          0.6,
+          1.4
+        ],
+        "slot_shape": "oval",
+        "suggested_pad_number": "SH"
+      },
+      {
+        "center": [
+          4.32,
+          0
+        ],
+        "copper": [
+          1,
+          2.2
+        ],
+        "copper_shape": "oval",
+        "finished_plated_slot": [
+          0.6,
+          1.8
+        ],
+        "slot_shape": "oval",
+        "suggested_pad_number": "SH"
+      }
+    ],
+    "body_bounds_nominal": [
+      -4.47,
+      -4.4,
+      4.47,
+      2.1
+    ],
+    "mouth_line_local_y": 2.1,
+    "manufacturer_PCB_edge_datum": null,
+    "manufacturer_courtyard": null,
+    "engineering_courtyard_centerline": [
+      -5.32,
+      -5.65,
+      5.32,
+      2.6
+    ],
+    "engineering_courtyard_margin_mm": 0.5,
+    "engineering_courtyard_stroke_mm": 0.05,
+    "locating_pegs": 0,
+    "signal_contact_count": 16,
+    "physical_signal_land_count": 12,
+    "body_length_mm": 6.5,
+    "manufacturer_layout_tolerance_mm": 0.05,
+    "shell_stake_protrusion_mm": {
+      "nominal": 0.8,
+      "tolerance": 0.2
+    },
+    "warning": "0.80 is stake protrusion length, not a drill diameter."
+  },
+  "virtual_analysis": {
+    "datum_status": "UNVERIFIED: virtual mouth-flush assumption, not a labeled manufacturer PCB edge",
+    "manufacturer_pdf_sha256": "1659ba00769b9b774a033fac72cb2f3bfc481a3272c53f34e87520f33635a9e1",
+    "frozen_tracks": 528,
+    "frozen_vias": 151,
+    "authority_sha256": "d7a585e8ae46299215d26c0aa58ea0ca5829d46ce72a45d279290263e94a0005",
+    "local_signal_pads": [
+      {
+        "x": -3.2,
+        "y": -4.575,
+        "number": "A1/B12",
+        "size": [
+          0.6,
+          1.15
+        ]
+      },
+      {
+        "x": -2.4,
+        "y": -4.575,
+        "number": "A4/B9",
+        "size": [
+          0.6,
+          1.15
+        ]
+      },
+      {
+        "x": -1.75,
+        "y": -4.575,
+        "number": "B8",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": -1.25,
+        "y": -4.575,
+        "number": "A5",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": -0.75,
+        "y": -4.575,
+        "number": "B7",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": -0.25,
+        "y": -4.575,
+        "number": "A6",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": 0.25,
+        "y": -4.575,
+        "number": "A7",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": 0.75,
+        "y": -4.575,
+        "number": "B6",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": 1.25,
+        "y": -4.575,
+        "number": "A8",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": 1.75,
+        "y": -4.575,
+        "number": "B5",
+        "size": [
+          0.3,
+          1.15
+        ]
+      },
+      {
+        "x": 2.4,
+        "y": -4.575,
+        "number": "B4/A9",
+        "size": [
+          0.6,
+          1.15
+        ]
+      },
+      {
+        "x": 3.2,
+        "y": -4.575,
+        "number": "B1/A12",
+        "size": [
+          0.6,
+          1.15
+        ]
+      }
+    ],
+    "current_tab": {
+      "center": [
+        37.0,
+        -3.3
+      ],
+      "rotation": 180,
+      "depth": 5.4,
+      "width": 12,
+      "tests": {
+        "position": [
+          37.0,
+          -3.3
+        ],
+        "rotation": 180.0,
+        "courtyard": [
+          31.655,
+          -5.925,
+          42.345,
+          2.375
+        ],
+        "body": [
+          32.505,
+          -5.425,
+          41.495,
+          1.125
+        ],
+        "component_courtyard_conflicts": [],
+        "component_body_conflicts": [],
+        "copper_conflicts": [],
+        "drill_copper_conflicts": [],
+        "hole_hole_conflicts": [],
+        "edge_conflicts": [],
+        "rf_body_overlap": false,
+        "geometric_pass": true
+      },
+      "USB_local_tests": {
+        "U3001": {
+          "position": [
+            35.6,
+            4.85
+          ],
+          "rotation": 90.0,
+          "courtyard": [
+            34.175,
+            3.175,
+            37.025,
+            6.525
+          ],
+          "body": [
+            34.55,
+            3.8,
+            36.65,
+            5.9
+          ],
+          "component_courtyard_conflicts": [],
+          "component_body_conflicts": [],
+          "copper_conflicts": [],
+          "drill_copper_conflicts": [],
+          "hole_hole_conflicts": [],
+          "edge_conflicts": [],
+          "rf_body_overlap": false,
+          "geometric_pass": true
+        },
+        "R3001": {
+          "position": [
+            38.6,
+            3.8
+          ],
+          "rotation": 0.0,
+          "courtyard": [
+            37.645,
+            3.305,
+            39.555,
+            4.295
+          ],
+          "body": null,
+          "component_courtyard_conflicts": [],
+          "component_body_conflicts": [],
+          "copper_conflicts": [],
+          "drill_copper_conflicts": [],
+          "hole_hole_conflicts": [],
+          "edge_conflicts": [],
+          "rf_body_overlap": false,
+          "geometric_pass": true
+        },
+        "R3002": {
+          "position": [
+            40.6,
+            3.8
+          ],
+          "rotation": 0.0,
+          "courtyard": [
+            39.645,
+            3.305,
+            41.555,
+            4.295
+          ],
+          "body": null,
+          "component_courtyard_conflicts": [],
+          "component_body_conflicts": [],
+          "copper_conflicts": [],
+          "drill_copper_conflicts": [],
+          "hole_hole_conflicts": [],
+          "edge_conflicts": [],
+          "rf_body_overlap": false,
+          "geometric_pass": true
+        }
+      },
+      "pairs": [
+        {
+          "pair": [
+            "J3001",
+            "U3001"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "J3001",
+            "R3001"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "J3001",
+            "R3002"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "U3001",
+            "R3001"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "U3001",
+            "R3002"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "R3001",
+            "R3002"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        }
+      ],
+      "edge_checks": [
+        {
+          "ref": "J3001",
+          "pad": "SH",
+          "copper_to_edge": 1.0,
+          "hole_to_edge": 1.2000000000000002,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "SH",
+          "copper_to_edge": 1.1799999999999997,
+          "hole_to_edge": 1.3800000000000026,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "SH",
+          "copper_to_edge": 1.0,
+          "hole_to_edge": 1.2000000000000002,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "SH",
+          "copper_to_edge": 1.1799999999999997,
+          "hole_to_edge": 1.3800000000000026,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B1/A12",
+          "copper_to_edge": 2.596150997149434,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B4/A9",
+          "copper_to_edge": 3.373425558686597,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B5",
+          "copper_to_edge": 4.159326868617086,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A8",
+          "copper_to_edge": 4.6529560496527385,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B6",
+          "copper_to_edge": 5.147815070493501,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A7",
+          "copper_to_edge": 5.643580423808986,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A6",
+          "copper_to_edge": 5.643580423808986,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B7",
+          "copper_to_edge": 5.147815070493501,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A5",
+          "copper_to_edge": 4.6529560496527385,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B8",
+          "copper_to_edge": 4.159326868617086,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A4/B9",
+          "copper_to_edge": 3.373425558686597,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A1/B12",
+          "copper_to_edge": 2.596150997149434,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "1",
+          "copper_to_edge": 6.4636000030942515,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "2",
+          "copper_to_edge": 6.745600418050272,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "3",
+          "copper_to_edge": 7.051817141701847,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "4",
+          "copper_to_edge": 7.379236071572722,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "5",
+          "copper_to_edge": 7.725161810603065,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "6",
+          "copper_to_edge": 6.458037627638911,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "7",
+          "copper_to_edge": 6.039971026420575,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "8",
+          "copper_to_edge": 5.635268405320195,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "9",
+          "copper_to_edge": 5.24702296545384,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "10",
+          "copper_to_edge": 4.879164887560166,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "R3001",
+          "pad": "1",
+          "copper_to_edge": 5.800000000000001,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "R3001",
+          "pad": "2",
+          "copper_to_edge": 5.021434058115269,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "R3002",
+          "pad": "1",
+          "copper_to_edge": 4.368065933568311,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "R3002",
+          "pad": "2",
+          "copper_to_edge": 3.838593492413594,
+          "hole_to_edge": null,
+          "inside": true
+        }
+      ],
+      "JLC_drill_conflicts": [],
+      "pass": true,
+      "saved_zone_contacts": [
+        {
+          "zone_uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d",
+          "zone_net": "GND",
+          "layer": "In1.Cu",
+          "pad": "SH",
+          "center": [
+            41.32,
+            0.7
+          ],
+          "screen_clearance_mm": 0.3
+        },
+        {
+          "zone_uuid": "92548fec-79c8-48ef-956d-327be0a531d5",
+          "zone_net": "GND",
+          "layer": "In2.Cu",
+          "pad": "SH",
+          "center": [
+            41.32,
+            0.7
+          ],
+          "screen_clearance_mm": 0.3
+        }
+      ]
+    },
+    "minimum_fixed_packing": {
+      "center": [
+        36.7,
+        -2.6
+      ],
+      "rotation": 180,
+      "depth": 4.7,
+      "width": 12,
+      "tests": {
+        "position": [
+          36.7,
+          -2.6
+        ],
+        "rotation": 180.0,
+        "courtyard": [
+          31.355,
+          -5.225,
+          42.045,
+          3.075
+        ],
+        "body": [
+          32.205,
+          -4.725,
+          41.195,
+          1.825
+        ],
+        "component_courtyard_conflicts": [],
+        "component_body_conflicts": [],
+        "copper_conflicts": [],
+        "drill_copper_conflicts": [],
+        "hole_hole_conflicts": [],
+        "edge_conflicts": [],
+        "rf_body_overlap": false,
+        "geometric_pass": true
+      },
+      "USB_local_tests": {
+        "U3001": {
+          "position": [
+            35.6,
+            4.85
+          ],
+          "rotation": 90.0,
+          "courtyard": [
+            34.175,
+            3.175,
+            37.025,
+            6.525
+          ],
+          "body": [
+            34.55,
+            3.8,
+            36.65,
+            5.9
+          ],
+          "component_courtyard_conflicts": [],
+          "component_body_conflicts": [],
+          "copper_conflicts": [],
+          "drill_copper_conflicts": [],
+          "hole_hole_conflicts": [],
+          "edge_conflicts": [],
+          "rf_body_overlap": false,
+          "geometric_pass": true
+        },
+        "R3001": {
+          "position": [
+            38.6,
+            3.8
+          ],
+          "rotation": 0.0,
+          "courtyard": [
+            37.645,
+            3.305,
+            39.555,
+            4.295
+          ],
+          "body": null,
+          "component_courtyard_conflicts": [],
+          "component_body_conflicts": [],
+          "copper_conflicts": [],
+          "drill_copper_conflicts": [],
+          "hole_hole_conflicts": [],
+          "edge_conflicts": [],
+          "rf_body_overlap": false,
+          "geometric_pass": true
+        },
+        "R3002": {
+          "position": [
+            40.6,
+            3.8
+          ],
+          "rotation": 0.0,
+          "courtyard": [
+            39.645,
+            3.305,
+            41.555,
+            4.295
+          ],
+          "body": null,
+          "component_courtyard_conflicts": [],
+          "component_body_conflicts": [],
+          "copper_conflicts": [],
+          "drill_copper_conflicts": [],
+          "hole_hole_conflicts": [],
+          "edge_conflicts": [],
+          "rf_body_overlap": false,
+          "geometric_pass": true
+        }
+      },
+      "pairs": [
+        {
+          "pair": [
+            "J3001",
+            "U3001"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "J3001",
+            "R3001"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "J3001",
+            "R3002"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "U3001",
+            "R3001"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "U3001",
+            "R3002"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "R3001",
+            "R3002"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        }
+      ],
+      "edge_checks": [
+        {
+          "ref": "J3001",
+          "pad": "SH",
+          "copper_to_edge": 1.0,
+          "hole_to_edge": 1.2000000000000002,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "SH",
+          "copper_to_edge": 1.28156154748806,
+          "hole_to_edge": 1.547384890710772,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "SH",
+          "copper_to_edge": 1.0,
+          "hole_to_edge": 1.2000000000000002,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "SH",
+          "copper_to_edge": 1.2815615474880633,
+          "hole_to_edge": 1.5473848907107781,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B1/A12",
+          "copper_to_edge": 2.8653097563788807,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B4/A9",
+          "copper_to_edge": 3.5846896657869816,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B5",
+          "copper_to_edge": 4.332435804486889,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A8",
+          "copper_to_edge": 4.808326112068518,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B6",
+          "copper_to_edge": 5.2886671288709355,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A7",
+          "copper_to_edge": 5.772347875864719,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A6",
+          "copper_to_edge": 5.772347875864726,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B7",
+          "copper_to_edge": 5.288667128870942,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A5",
+          "copper_to_edge": 4.808326112068524,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B8",
+          "copper_to_edge": 4.332435804486895,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A4/B9",
+          "copper_to_edge": 3.584689665786988,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A1/B12",
+          "copper_to_edge": 2.8653097563788807,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "1",
+          "copper_to_edge": 6.629715303088059,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "2",
+          "copper_to_edge": 6.9266243582281835,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "3",
+          "copper_to_edge": 7.245904015373098,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "4",
+          "copper_to_edge": 7.584729724914395,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "5",
+          "copper_to_edge": 7.940599788429083,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "6",
+          "copper_to_edge": 6.714257218784516,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "7",
+          "copper_to_edge": 6.289375962685009,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "8",
+          "copper_to_edge": 5.876329636771578,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "9",
+          "copper_to_edge": 5.4777960896696385,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "10",
+          "copper_to_edge": 5.097180593229947,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "R3001",
+          "pad": "1",
+          "copper_to_edge": 5.562912906023249,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "R3001",
+          "pad": "2",
+          "copper_to_edge": 4.809656952423946,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "R3002",
+          "pad": "1",
+          "copper_to_edge": 4.193566501201574,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "R3002",
+          "pad": "2",
+          "copper_to_edge": 3.7219349806249977,
+          "hole_to_edge": null,
+          "inside": true
+        }
+      ],
+      "JLC_drill_conflicts": [],
+      "pass": true,
+      "saved_zone_contacts": [
+        {
+          "zone_uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d",
+          "zone_net": "GND",
+          "layer": "In1.Cu",
+          "pad": "SH",
+          "center": [
+            32.38,
+            1.4
+          ],
+          "screen_clearance_mm": 0.3
+        },
+        {
+          "zone_uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d",
+          "zone_net": "GND",
+          "layer": "In1.Cu",
+          "pad": "SH",
+          "center": [
+            41.02,
+            1.4
+          ],
+          "screen_clearance_mm": 0.3
+        },
+        {
+          "zone_uuid": "92548fec-79c8-48ef-956d-327be0a531d5",
+          "zone_net": "GND",
+          "layer": "In2.Cu",
+          "pad": "SH",
+          "center": [
+            32.38,
+            1.4
+          ],
+          "screen_clearance_mm": 0.3
+        },
+        {
+          "zone_uuid": "92548fec-79c8-48ef-956d-327be0a531d5",
+          "zone_net": "GND",
+          "layer": "In2.Cu",
+          "pad": "SH",
+          "center": [
+            41.02,
+            1.4
+          ],
+          "screen_clearance_mm": 0.3
+        }
+      ]
+    },
+    "minimum_width_fixed_packing": [
+      {
+        "center": [
+          36.7,
+          -2.6
+        ],
+        "rotation": 180,
+        "depth": 4.7,
+        "width": 10.7,
+        "tests": {
+          "position": [
+            36.7,
+            -2.6
+          ],
+          "rotation": 180.0,
+          "courtyard": [
+            31.355,
+            -5.225,
+            42.045,
+            3.075
+          ],
+          "body": [
+            32.205,
+            -4.725,
+            41.195,
+            1.825
+          ],
+          "component_courtyard_conflicts": [],
+          "component_body_conflicts": [],
+          "copper_conflicts": [],
+          "drill_copper_conflicts": [],
+          "hole_hole_conflicts": [],
+          "edge_conflicts": [],
+          "rf_body_overlap": false,
+          "geometric_pass": true
+        },
+        "USB_local_tests": {
+          "U3001": {
+            "position": [
+              35.6,
+              4.85
+            ],
+            "rotation": 90.0,
+            "courtyard": [
+              34.175,
+              3.175,
+              37.025,
+              6.525
+            ],
+            "body": [
+              34.55,
+              3.8,
+              36.65,
+              5.9
+            ],
+            "component_courtyard_conflicts": [],
+            "component_body_conflicts": [],
+            "copper_conflicts": [],
+            "drill_copper_conflicts": [],
+            "hole_hole_conflicts": [],
+            "edge_conflicts": [],
+            "rf_body_overlap": false,
+            "geometric_pass": true
+          },
+          "R3001": {
+            "position": [
+              38.6,
+              3.8
+            ],
+            "rotation": 0.0,
+            "courtyard": [
+              37.645,
+              3.305,
+              39.555,
+              4.295
+            ],
+            "body": null,
+            "component_courtyard_conflicts": [],
+            "component_body_conflicts": [],
+            "copper_conflicts": [],
+            "drill_copper_conflicts": [],
+            "hole_hole_conflicts": [],
+            "edge_conflicts": [],
+            "rf_body_overlap": false,
+            "geometric_pass": true
+          },
+          "R3002": {
+            "position": [
+              40.6,
+              3.8
+            ],
+            "rotation": 0.0,
+            "courtyard": [
+              39.645,
+              3.305,
+              41.555,
+              4.295
+            ],
+            "body": null,
+            "component_courtyard_conflicts": [],
+            "component_body_conflicts": [],
+            "copper_conflicts": [],
+            "drill_copper_conflicts": [],
+            "hole_hole_conflicts": [],
+            "edge_conflicts": [],
+            "rf_body_overlap": false,
+            "geometric_pass": true
+          }
+        },
+        "pairs": [
+          {
+            "pair": [
+              "J3001",
+              "U3001"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "J3001",
+              "R3001"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "J3001",
+              "R3002"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "U3001",
+              "R3001"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "U3001",
+              "R3002"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "R3001",
+              "R3002"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          }
+        ],
+        "edge_checks": [
+          {
+            "ref": "J3001",
+            "pad": "SH",
+            "copper_to_edge": 0.5299999999999976,
+            "hole_to_edge": 0.7299999999999969,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "SH",
+            "copper_to_edge": 0.7286288492778731,
+            "hole_to_edge": 1.01138518873869,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "SH",
+            "copper_to_edge": 0.5300000000000011,
+            "hole_to_edge": 0.730000000000004,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "SH",
+            "copper_to_edge": 0.7286288492778756,
+            "hole_to_edge": 1.011385188738695,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B1/A12",
+            "copper_to_edge": 2.3200215516240372,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B4/A9",
+            "copper_to_edge": 2.9970819141291405,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B5",
+            "copper_to_edge": 3.723237838226289,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A8",
+            "copper_to_edge": 4.190763653560048,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B6",
+            "copper_to_edge": 4.665029474719314,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A7",
+            "copper_to_edge": 5.144171459039828,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A6",
+            "copper_to_edge": 5.1441714590398355,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B7",
+            "copper_to_edge": 4.665029474719321,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A5",
+            "copper_to_edge": 4.190763653560055,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B8",
+            "copper_to_edge": 3.7232378382262956,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A4/B9",
+            "copper_to_edge": 2.9970819141291467,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A1/B12",
+            "copper_to_edge": 2.3200215516240372,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "1",
+            "copper_to_edge": 6.282366194357028,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "2",
+            "copper_to_edge": 6.5454659879950485,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "3",
+            "copper_to_edge": 6.8350658372835005,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "4",
+            "copper_to_edge": 7.147945509025653,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "5",
+            "copper_to_edge": 7.481184732380293,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "6",
+            "copper_to_edge": 6.164109830299911,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "7",
+            "copper_to_edge": 5.75510642820791,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "8",
+            "copper_to_edge": 5.361552946675058,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "9",
+            "copper_to_edge": 4.987108380614963,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "10",
+            "copper_to_edge": 4.636404857214262,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "R3001",
+            "pad": "1",
+            "copper_to_edge": 5.072129730202101,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "R3001",
+            "pad": "2",
+            "copper_to_edge": 4.386262646034778,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "R3002",
+            "pad": "1",
+            "copper_to_edge": 3.8686560974064386,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "R3002",
+            "pad": "2",
+            "copper_to_edge": 3.543910269744425,
+            "hole_to_edge": null,
+            "inside": true
+          }
+        ],
+        "JLC_drill_conflicts": [],
+        "pass": true,
+        "saved_zone_contacts": [
+          {
+            "zone_uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d",
+            "zone_net": "GND",
+            "layer": "In1.Cu",
+            "pad": "SH",
+            "center": [
+              32.38,
+              1.4
+            ],
+            "screen_clearance_mm": 0.3
+          },
+          {
+            "zone_uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d",
+            "zone_net": "GND",
+            "layer": "In1.Cu",
+            "pad": "SH",
+            "center": [
+              41.02,
+              1.4
+            ],
+            "screen_clearance_mm": 0.3
+          },
+          {
+            "zone_uuid": "92548fec-79c8-48ef-956d-327be0a531d5",
+            "zone_net": "GND",
+            "layer": "In2.Cu",
+            "pad": "SH",
+            "center": [
+              32.38,
+              1.4
+            ],
+            "screen_clearance_mm": 0.3
+          },
+          {
+            "zone_uuid": "92548fec-79c8-48ef-956d-327be0a531d5",
+            "zone_net": "GND",
+            "layer": "In2.Cu",
+            "pad": "SH",
+            "center": [
+              41.02,
+              1.4
+            ],
+            "screen_clearance_mm": 0.3
+          }
+        ]
+      }
+    ],
+    "original_outline": {
+      "top": {
+        "translation_domain": [
+          5.345,
+          49.655
+        ],
+        "courtyard_exclusion_intervals": [
+          [
+            34.2,
+            46.8,
+            "R3005"
+          ],
+          [
+            19.580000000000002,
+            34.42,
+            "U4002"
+          ],
+          [
+            23.900000000000002,
+            36.5,
+            "C502"
+          ],
+          [
+            5.430000000000001,
+            19.57,
+            "C4001"
+          ],
+          [
+            5.345,
+            13.469999999999999,
+            "C2002"
+          ],
+          [
+            5.345,
+            14.54,
+            "C501"
+          ],
+          [
+            32.9,
+            47.5,
+            "Q3002"
+          ],
+          [
+            15.73,
+            29.869999999999997,
+            "C4004"
+          ],
+          [
+            8.93,
+            23.07,
+            "C4003"
+          ],
+          [
+            23.950000000000003,
+            36.65,
+            "C4006"
+          ],
+          [
+            5.345,
+            22.77,
+            "U501"
+          ],
+          [
+            13.21,
+            24.89,
+            "C6008"
+          ],
+          [
+            20.130000000000003,
+            34.27,
+            "C4005"
+          ],
+          [
+            5.430000000000001,
+            19.169999999999998,
+            "U4001"
+          ],
+          [
+            37.38,
+            49.655,
+            "U7001"
+          ],
+          [
+            5.345,
+            13.5,
+            "R2001"
+          ],
+          [
+            14.41,
+            26.09,
+            "C6009"
+          ],
+          [
+            5.345,
+            16.12,
+            "C4002"
+          ],
+          [
+            5.345,
+            14.07,
+            "J2001"
+          ],
+          [
+            5.345,
+            9.899999999999999,
+            "U2001"
+          ],
+          [
+            32.300000000000004,
+            44.9,
+            "R3004"
+          ],
+          [
+            9.23,
+            23.869999999999997,
+            "L4001"
+          ],
+          [
+            5.345,
+            13.5,
+            "R2002"
+          ],
+          [
+            12.830000000000002,
+            30.77,
+            "U6001"
+          ],
+          [
+            20.73,
+            39.269999999999996,
+            "U502"
+          ],
+          [
+            32.300000000000004,
+            44.9,
+            "R3003"
+          ]
+        ],
+        "union": [
+          [
+            5.345,
+            49.655
+          ]
+        ],
+        "fully_excluded": true
+      },
+      "bottom": {
+        "translation_domain": [
+          5.345,
+          49.655
+        ],
+        "courtyard_exclusion_intervals": [
+          [
+            16.68,
+            36.82,
+            "J301"
+          ],
+          [
+            27.43,
+            47.57,
+            "J401"
+          ],
+          [
+            5.930000000000001,
+            26.07,
+            "J201"
+          ],
+          [
+            38.93,
+            49.655,
+            "J5001"
+          ],
+          [
+            5.345,
+            15.32,
+            "J101"
+          ]
+        ],
+        "union": [
+          [
+            5.345,
+            49.655
+          ]
+        ],
+        "fully_excluded": true
+      },
+      "left": {
+        "translation_domain": [
+          5.345,
+          29.655
+        ],
+        "courtyard_exclusion_intervals": [
+          [
+            5.750000000000001,
+            18.35,
+            "R108"
+          ],
+          [
+            9.93,
+            24.07,
+            "C101"
+          ],
+          [
+            13.55,
+            27.25,
+            "R105"
+          ],
+          [
+            5.345,
+            13.95,
+            "C2002"
+          ],
+          [
+            7.8500000000000005,
+            20.45,
+            "C103"
+          ],
+          [
+            5.750000000000001,
+            18.35,
+            "C107"
+          ],
+          [
+            5.345,
+            16.15,
+            "C2003"
+          ],
+          [
+            7.8500000000000005,
+            20.45,
+            "C105"
+          ],
+          [
+            13.55,
+            27.25,
+            "R101"
+          ],
+          [
+            5.345,
+            10.64,
+            "R2001"
+          ],
+          [
+            5.750000000000001,
+            18.35,
+            "R107"
+          ],
+          [
+            5.345,
+            11.870000000000001,
+            "J2001"
+          ],
+          [
+            5.345,
+            16.2,
+            "U2001"
+          ],
+          [
+            13.55,
+            27.25,
+            "R106"
+          ],
+          [
+            16.73,
+            29.655,
+            "D102"
+          ],
+          [
+            7.8500000000000005,
+            20.45,
+            "C104"
+          ],
+          [
+            5.750000000000001,
+            18.35,
+            "C106"
+          ],
+          [
+            5.345,
+            11.84,
+            "R2002"
+          ],
+          [
+            16.73,
+            29.655,
+            "D101"
+          ],
+          [
+            9.93,
+            24.07,
+            "C102"
+          ],
+          [
+            7.8500000000000005,
+            20.45,
+            "R103"
+          ],
+          [
+            20.380000000000003,
+            29.655,
+            "J101"
+          ]
+        ],
+        "union": [
+          [
+            5.345,
+            29.655
+          ]
+        ],
+        "fully_excluded": true
+      },
+      "right": {
+        "translation_domain": [
+          5.345,
+          29.655
+        ],
+        "courtyard_exclusion_intervals": [
+          [
+            16.1,
+            28.7,
+            "C503"
+          ],
+          [
+            5.345,
+            22.419999999999998,
+            "U7001"
+          ],
+          [
+            18.080000000000002,
+            29.655,
+            "R5002"
+          ],
+          [
+            14.0,
+            26.599999999999998,
+            "C7002"
+          ],
+          [
+            12.280000000000001,
+            28.72,
+            "U503"
+          ],
+          [
+            11.900000000000002,
+            24.5,
+            "C7001"
+          ],
+          [
+            20.380000000000003,
+            29.655,
+            "J5001"
+          ],
+          [
+            18.200000000000003,
+            29.655,
+            "R5003"
+          ]
+        ],
+        "union": [
+          [
+            5.345,
+            29.655
+          ]
+        ],
+        "fully_excluded": true
+      }
+    },
+    "intrinsic_shell_hole_copper_0_30_failures": [],
+    "current_positions": {
+      "J3001": {
+        "center": [
+          37.0,
+          -3.3
+        ],
+        "rotation": 180.0,
+        "pads": [
+          {
+            "number": "SH",
+            "center": [
+              32.68,
+              -3.3
+            ],
+            "size": [
+              1.0,
+              2.2
+            ],
+            "drill": [
+              0.6,
+              1.8
+            ],
+            "bbox": [
+              32.18,
+              -4.4,
+              33.18,
+              -2.2
+            ],
+            "attribute": 0
+          },
+          {
+            "number": "SH",
+            "center": [
+              32.68,
+              0.7
+            ],
+            "size": [
+              1.0,
+              1.8
+            ],
+            "drill": [
+              0.6,
+              1.4
+            ],
+            "bbox": [
+              32.18,
+              -0.2,
+              33.18,
+              1.6
+            ],
+            "attribute": 0
+          },
+          {
+            "number": "SH",
+            "center": [
+              41.32,
+              -3.3
+            ],
+            "size": [
+              1.0,
+              2.2
+            ],
+            "drill": [
+              0.6,
+              1.8
+            ],
+            "bbox": [
+              40.82,
+              -4.4,
+              41.82,
+              -2.2
+            ],
+            "attribute": 0
+          },
+          {
+            "number": "SH",
+            "center": [
+              41.32,
+              0.7
+            ],
+            "size": [
+              1.0,
+              1.8
+            ],
+            "drill": [
+              0.6,
+              1.4
+            ],
+            "bbox": [
+              40.82,
+              -0.2,
+              41.82,
+              1.6
+            ],
+            "attribute": 0
+          },
+          {
+            "number": "B1/A12",
+            "center": [
+              33.8,
+              1.275
+            ],
+            "size": [
+              0.6,
+              1.15
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              33.5,
+              0.7,
+              34.1,
+              1.85
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "B4/A9",
+            "center": [
+              34.6,
+              1.275
+            ],
+            "size": [
+              0.6,
+              1.15
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              34.3,
+              0.7,
+              34.9,
+              1.85
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "B5",
+            "center": [
+              35.25,
+              1.275
+            ],
+            "size": [
+              0.3,
+              1.15
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              35.1,
+              0.7,
+              35.4,
+              1.85
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "A8",
+            "center": [
+              35.75,
+              1.275
+            ],
+            "size": [
+              0.3,
+              1.15
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              35.6,
+              0.7,
+              35.9,
+              1.85
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "B6",
+            "center": [
+              36.25,
+              1.275
+            ],
+            "size": [
+              0.3,
+              1.15
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              36.1,
+              0.7,
+              36.4,
+              1.85
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "A7",
+            "center": [
+              36.75,
+              1.275
+            ],
+            "size": [
+              0.3,
+              1.15
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              36.6,
+              0.7,
+              36.9,
+              1.85
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "A6",
+            "center": [
+              37.25,
+              1.275
+            ],
+            "size": [
+              0.3,
+              1.15
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              37.1,
+              0.7,
+              37.4,
+              1.85
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "B7",
+            "center": [
+              37.75,
+              1.275
+            ],
+            "size": [
+              0.3,
+              1.15
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              37.6,
+              0.7,
+              37.9,
+              1.85
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "A5",
+            "center": [
+              38.25,
+              1.275
+            ],
+            "size": [
+              0.3,
+              1.15
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              38.1,
+              0.7,
+              38.4,
+              1.85
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "B8",
+            "center": [
+              38.75,
+              1.275
+            ],
+            "size": [
+              0.3,
+              1.15
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              38.6,
+              0.7,
+              38.9,
+              1.85
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "A4/B9",
+            "center": [
+              39.4,
+              1.275
+            ],
+            "size": [
+              0.6,
+              1.15
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              39.1,
+              0.7,
+              39.7,
+              1.85
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "A1/B12",
+            "center": [
+              40.2,
+              1.275
+            ],
+            "size": [
+              0.6,
+              1.15
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              39.9,
+              0.7,
+              40.5,
+              1.85
+            ],
+            "attribute": 1
+          }
+        ]
+      },
+      "U3001": {
+        "center": [
+          35.6,
+          4.85
+        ],
+        "rotation": 90.0,
+        "pads": [
+          {
+            "number": "1",
+            "center": [
+              34.6,
+              5.8625
+            ],
+            "size": [
+              0.825,
+              0.25
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              34.475,
+              5.45,
+              34.725,
+              6.275
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "2",
+            "center": [
+              35.1,
+              5.8625
+            ],
+            "size": [
+              0.825,
+              0.25
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              34.975,
+              5.45,
+              35.225,
+              6.275
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "3",
+            "center": [
+              35.6,
+              5.8625
+            ],
+            "size": [
+              0.825,
+              0.25
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              35.475,
+              5.45,
+              35.725,
+              6.275
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "4",
+            "center": [
+              36.1,
+              5.8625
+            ],
+            "size": [
+              0.825,
+              0.25
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              35.975,
+              5.45,
+              36.225,
+              6.275
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "5",
+            "center": [
+              36.6,
+              5.8625
+            ],
+            "size": [
+              0.825,
+              0.25
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              36.475,
+              5.45,
+              36.725,
+              6.275
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "6",
+            "center": [
+              36.6,
+              3.8375
+            ],
+            "size": [
+              0.825,
+              0.25
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              36.475,
+              3.425,
+              36.725,
+              4.25
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "7",
+            "center": [
+              36.1,
+              3.8375
+            ],
+            "size": [
+              0.825,
+              0.25
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              35.975,
+              3.425,
+              36.225,
+              4.25
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "8",
+            "center": [
+              35.6,
+              3.8375
+            ],
+            "size": [
+              0.825,
+              0.25
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              35.475,
+              3.425,
+              35.725,
+              4.25
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "9",
+            "center": [
+              35.1,
+              3.8375
+            ],
+            "size": [
+              0.825,
+              0.25
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              34.975,
+              3.425,
+              35.225,
+              4.25
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "10",
+            "center": [
+              34.6,
+              3.8375
+            ],
+            "size": [
+              0.825,
+              0.25
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              34.475,
+              3.425,
+              34.725,
+              4.25
+            ],
+            "attribute": 1
+          }
+        ]
+      },
+      "R3001": {
+        "center": [
+          38.6,
+          3.8
+        ],
+        "rotation": 0.0,
+        "pads": [
+          {
+            "number": "1",
+            "center": [
+              38.09,
+              3.8
+            ],
+            "size": [
+              0.54,
+              0.64
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              37.82,
+              3.48,
+              38.36,
+              4.12
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "2",
+            "center": [
+              39.11,
+              3.8
+            ],
+            "size": [
+              0.54,
+              0.64
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              38.84,
+              3.48,
+              39.38,
+              4.12
+            ],
+            "attribute": 1
+          }
+        ]
+      },
+      "R3002": {
+        "center": [
+          40.6,
+          3.8
+        ],
+        "rotation": 0.0,
+        "pads": [
+          {
+            "number": "1",
+            "center": [
+              40.09,
+              3.8
+            ],
+            "size": [
+              0.54,
+              0.64
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              39.82,
+              3.48,
+              40.36,
+              4.12
+            ],
+            "attribute": 1
+          },
+          {
+            "number": "2",
+            "center": [
+              41.11,
+              3.8
+            ],
+            "size": [
+              0.54,
+              0.64
+            ],
+            "drill": [
+              0.0,
+              0.0
+            ],
+            "bbox": [
+              40.84,
+              3.48,
+              41.38,
+              4.12
+            ],
+            "attribute": 1
+          }
+        ]
+      }
+    },
+    "refined_fixed_packing_candidate": {
+      "center": [
+        37.0,
+        -2.55
+      ],
+      "rotation": 180,
+      "depth": 4.65,
+      "width": 10.7,
+      "tests": {
+        "position": [
+          37.0,
+          -2.55
+        ],
+        "rotation": 180.0,
+        "courtyard": [
+          31.655,
+          -5.175,
+          42.345,
+          3.125
+        ],
+        "body": [
+          32.505,
+          -4.675,
+          41.495,
+          1.875
+        ],
+        "component_courtyard_conflicts": [],
+        "component_body_conflicts": [],
+        "copper_conflicts": [],
+        "drill_copper_conflicts": [],
+        "hole_hole_conflicts": [],
+        "edge_conflicts": [],
+        "rf_body_overlap": false,
+        "geometric_pass": true
+      },
+      "USB_local_tests": {
+        "U3001": {
+          "position": [
+            35.6,
+            4.85
+          ],
+          "rotation": 90.0,
+          "courtyard": [
+            34.175,
+            3.175,
+            37.025,
+            6.525
+          ],
+          "body": [
+            34.55,
+            3.8,
+            36.65,
+            5.9
+          ],
+          "component_courtyard_conflicts": [],
+          "component_body_conflicts": [],
+          "copper_conflicts": [],
+          "drill_copper_conflicts": [],
+          "hole_hole_conflicts": [],
+          "edge_conflicts": [],
+          "rf_body_overlap": false,
+          "geometric_pass": true
+        },
+        "R3001": {
+          "position": [
+            38.6,
+            3.8
+          ],
+          "rotation": 0.0,
+          "courtyard": [
+            37.645,
+            3.305,
+            39.555,
+            4.295
+          ],
+          "body": null,
+          "component_courtyard_conflicts": [],
+          "component_body_conflicts": [],
+          "copper_conflicts": [],
+          "drill_copper_conflicts": [],
+          "hole_hole_conflicts": [],
+          "edge_conflicts": [],
+          "rf_body_overlap": false,
+          "geometric_pass": true
+        },
+        "R3002": {
+          "position": [
+            40.6,
+            3.8
+          ],
+          "rotation": 0.0,
+          "courtyard": [
+            39.645,
+            3.305,
+            41.555,
+            4.295
+          ],
+          "body": null,
+          "component_courtyard_conflicts": [],
+          "component_body_conflicts": [],
+          "copper_conflicts": [],
+          "drill_copper_conflicts": [],
+          "hole_hole_conflicts": [],
+          "edge_conflicts": [],
+          "rf_body_overlap": false,
+          "geometric_pass": true
+        }
+      },
+      "pairs": [
+        {
+          "pair": [
+            "J3001",
+            "U3001"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "J3001",
+            "R3001"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "J3001",
+            "R3002"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "U3001",
+            "R3001"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "U3001",
+            "R3002"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        },
+        {
+          "pair": [
+            "R3001",
+            "R3002"
+          ],
+          "courtyard": false,
+          "body": false,
+          "copper": []
+        }
+      ],
+      "edge_checks": [
+        {
+          "ref": "J3001",
+          "pad": "SH",
+          "copper_to_edge": 0.5300000000000011,
+          "hole_to_edge": 0.730000000000004,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "SH",
+          "copper_to_edge": 0.7638062581571332,
+          "hole_to_edge": 1.0466135867644781,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "SH",
+          "copper_to_edge": 0.5300000000000011,
+          "hole_to_edge": 0.730000000000004,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "SH",
+          "copper_to_edge": 0.7638062581571332,
+          "hole_to_edge": 1.0466135867644781,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B1/A12",
+          "copper_to_edge": 2.350531854708633,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B4/A9",
+          "copper_to_edge": 3.0207614933986418,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B5",
+          "copper_to_edge": 3.7423254802328483,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A8",
+          "copper_to_edge": 4.207730979993852,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B6",
+          "copper_to_edge": 4.680277769534627,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A7",
+          "copper_to_edge": 5.158003489723522,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A6",
+          "copper_to_edge": 5.158003489723522,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B7",
+          "copper_to_edge": 4.680277769534627,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A5",
+          "copper_to_edge": 4.207730979993852,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "B8",
+          "copper_to_edge": 3.7423254802328483,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A4/B9",
+          "copper_to_edge": 3.0207614933986418,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "J3001",
+          "pad": "A1/B12",
+          "copper_to_edge": 2.350531854708633,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "1",
+          "copper_to_edge": 6.138658241016518,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "2",
+          "copper_to_edge": 6.384209034798283,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "3",
+          "copper_to_edge": 6.6583124738930675,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "4",
+          "copper_to_edge": 6.957594771183503,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "5",
+          "copper_to_edge": 7.278950817253818,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "6",
+          "copper_to_edge": 5.917030505245011,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "7",
+          "copper_to_edge": 5.51690583570175,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "8",
+          "copper_to_edge": 5.134320792470998,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "9",
+          "copper_to_edge": 4.773494527073433,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "U3001",
+          "pad": "10",
+          "copper_to_edge": 4.439735352473164,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "R3001",
+          "pad": "1",
+          "copper_to_edge": 5.294383816838369,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "R3001",
+          "pad": "2",
+          "copper_to_edge": 4.575073769897049,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "R3002",
+          "pad": "1",
+          "copper_to_edge": 4.008802813808632,
+          "hole_to_edge": null,
+          "inside": true
+        },
+        {
+          "ref": "R3002",
+          "pad": "2",
+          "copper_to_edge": 3.612658301029866,
+          "hole_to_edge": null,
+          "inside": true
+        }
+      ],
+      "JLC_drill_conflicts": [],
+      "pass": true,
+      "saved_zone_contacts": [
+        {
+          "zone_uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d",
+          "zone_net": "GND",
+          "layer": "In1.Cu",
+          "pad": "SH",
+          "center": [
+            41.32,
+            1.45
+          ],
+          "screen_clearance_mm": 0.3
+        },
+        {
+          "zone_uuid": "92548fec-79c8-48ef-956d-327be0a531d5",
+          "zone_net": "GND",
+          "layer": "In2.Cu",
+          "pad": "SH",
+          "center": [
+            41.32,
+            1.45
+          ],
+          "screen_clearance_mm": 0.3
+        }
+      ]
+    }
+  },
+  "constraints": {
+    "project_foreign_copper_clearance_screen_mm": 0.2,
+    "project_hole_to_copper_mm": 0.25,
+    "project_hole_to_hole_mm": 0.25,
+    "project_copper_to_edge_mm": 0.5,
+    "hole_to_edge_screen_mm": 0.25,
+    "JLC_PTH_outer_track_minimum_mm": 0.28,
+    "JLC_PTH_outer_track_recommended_mm": 0.35,
+    "JLC_PTH_inner_copper_minimum_mm": 0.3,
+    "JLC_pad_hole_to_hole_minimum_mm": 0.45,
+    "JLC_plated_slot_width_mm": {
+      "multilayer_table": 0.35,
+      "generic_text": 0.5,
+      "used_width": 0.6
+    },
+    "JLC_four_layer_1oz_annular_ring_mm": {
+      "recommended": 0.2,
+      "absolute": 0.15,
+      "model": 0.2
+    },
+    "JLC_routed_copper_edge_minimum_mm": 0.2,
+    "JLC_generic_hole_to_edge_minimum": "not explicitly established; project screen retained",
+    "JLC_plated_slot_finished_size_tolerance_mm": [
+      -0.08,
+      0.13
+    ]
+  },
+  "mapping": {
+    "logical_compatible": true,
+    "combined_lands": [
+      "A1/B12",
+      "A4/B9",
+      "B4/A9",
+      "B1/A12"
+    ],
+    "signal_function_map": {
+      "A1": "GND",
+      "A12": "GND",
+      "B1": "GND",
+      "B12": "GND",
+      "A4": "VBUS",
+      "A9": "VBUS",
+      "B4": "VBUS",
+      "B9": "VBUS",
+      "A5": "CC1",
+      "B5": "CC2",
+      "A6": "USB_D+",
+      "B6": "USB_D+",
+      "A7": "USB_D-",
+      "B7": "USB_D-",
+      "A8": "SBU1",
+      "B8": "SBU2"
+    },
+    "recommended_library_implementation": "retain sixteen logical signal pad numbers using coincident same-net paired pads for four combined lands, or use explicit compound pin mapping; never lose logical pins",
+    "manufacturer_shell_numbers": "unnumbered; SHELL is labeled GND in manufacturer pin table",
+    "proposed_shell_pad_number": "SH for all four stakes",
+    "symbol_pin_correction": "S -> SH in ARTHUR.kicad_sym USB_C, usb_c_interlock.kicad_sch cached symbol and J3001 pin instance",
+    "pin_name": "SHIELD",
+    "net": "USB_SHIELD",
+    "PCB_shell_GND_connection_authorized": false,
+    "internal_shell_contact_isolation": "UNVERIFIED; drawing shell designation alone does not prove internal continuity or isolation"
+  },
+  "sourcing": {
+    "LCSC_part": "C37616412",
+    "observed_stock": 130,
+    "observed_date": "2026-09-27",
+    "USD_unit_prices": {
+      "1": 0.9047,
+      "10": 0.7359,
+      "30": 0.6523,
+      "100": 0.5687,
+      "500": 0.5196,
+      "1200": 0.4933
+    },
+    "JLC_stock": "UNVERIFIED",
+    "Economic_PCBA": "physically plausible under published process capabilities; part-specific acceptance UNVERIFIED"
+  },
+  "qualification_blocks": [
+    "manufacturer PCB-edge datum absent; mouth-flush transform is an assumption",
+    "saved GND fills conflict with virtual shell lands; no zone refill/edit performed",
+    "manufacturer \u00b10.05 layout tolerance versus JLC default finished-slot tolerances needs process confirmation",
+    "shell-to-GND-contact internal continuity and exact assembly part eligibility not established",
+    "global minimum tab with arbitrary USB repacking not proven"
+  ],
+  "gates": {
+    "USB4105 OFFICIAL GEOMETRY CONFIRMED": "YES",
+    "USB4105 0.1944 mm JLC ACCEPTANCE": "UNVERIFIED",
+    "USB4105 RULE EXCEPTION JUSTIFIED": "NO",
+    "USB4215 MANUFACTURER LAND PATTERN QUALIFIED": "YES",
+    "USB4215 LOCATING PEGS": 0,
+    "USB4215 SHELL STAKES": 4,
+    "USB4215 FITS CURRENT TAB": "UNVERIFIED",
+    "USB4215 MINIMUM TAB": "UNVERIFIED globally; conditional tested 10.7 x 4.65 mm with fixed accepted USB packing and mouth-flush assumption",
+    "USB4215 FROZEN TRACK MOVES REQUIRED": 0,
+    "USB4215 FROZEN VIA MOVES REQUIRED": 0,
+    "USB4215 NON-USB MOVES REQUIRED": 0,
+    "USB4215 ELECTRICAL MAPPING COMPATIBLE": "YES",
+    "LCSC PART": "C37616412",
+    "CURRENT AVAILABILITY": "LCSC 130 pieces observed 2026-09-27; JLC assembly inventory UNVERIFIED",
+    "UNIT PRICE": "USD 0.9047 at 1; 0.7359 at 10; 0.6523 at 30; 0.5687 at 100",
+    "RECOMMENDED DFM PATH": "USB4215 replacement, conditional on GCT edge datum / shell isolation and JLC process qualification; retain production unchanged",
+    "READY FOR A REVISED 3C-0 IMPLEMENTATION PLAN": "NO"
+  },
+  "verification": {
+    "preexisting_files_checked": 2167,
+    "preexisting_files_changed": [],
+    "frozen_tracks": 528,
+    "frozen_vias": 151,
+    "saved_candidate_used_as_base": false,
+    "in_memory_geometry_only": true,
+    "saved_board_modified": false,
+    "DRC_on_saved_replacement": "NOT RUN; no replacement board created",
+    "zone_refill": "NOT RUN; forbidden modifications avoided"
+  }
+}

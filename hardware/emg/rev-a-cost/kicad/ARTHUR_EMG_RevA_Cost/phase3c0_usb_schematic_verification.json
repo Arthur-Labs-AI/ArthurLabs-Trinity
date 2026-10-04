@@ -1,0 +1,17 @@
+{
+  "narrow_edits": 3,
+  "ERC": {
+    "errors": 0,
+    "warnings": 120,
+    "new": 0,
+    "identities_equal": true
+  },
+  "netlist_exact_delta": {
+    "net": "USB_SHIELD",
+    "endpoint_before": "J3001.S",
+    "endpoint_after": "J3001.SH",
+    "other_endpoint_changes": 0,
+    "derived_pinfunction": "SHIELD_SH"
+  },
+  "pass": true
+}

@@ -1,0 +1,384 @@
+[
+  {
+    "start": [
+      30.71,
+      4.5
+    ],
+    "end": [
+      29.3,
+      8.1
+    ],
+    "layer": "F.Cu",
+    "width_mm": 0.4,
+    "role": "authority attachment",
+    "uuid": "2e01d9ae-3724-491c-a1f6-1b61458360d9",
+    "type": "segment",
+    "length_mm": 3.866277279244209
+  },
+  {
+    "start": [
+      29.3,
+      8.1
+    ],
+    "end": [
+      29.5,
+      8.7
+    ],
+    "layer": "F.Cu",
+    "width_mm": 0.4,
+    "role": "authority attachment",
+    "uuid": "68fa316a-d3b8-4ca7-90f3-b7ad8407773f",
+    "type": "segment",
+    "length_mm": 0.6324555320336758
+  },
+  {
+    "start": [
+      29.5,
+      8.7
+    ],
+    "end": [
+      30.7,
+      10.4
+    ],
+    "layer": "F.Cu",
+    "width_mm": 0.4,
+    "role": "authority attachment",
+    "uuid": "583b6596-e775-4193-99c5-33af5e81831f",
+    "type": "segment",
+    "length_mm": 2.080865204668481
+  },
+  {
+    "start": [
+      30.7,
+      10.4
+    ],
+    "end": [
+      30.7,
+      15.2
+    ],
+    "layer": "F.Cu",
+    "width_mm": 0.4,
+    "role": "authority attachment",
+    "uuid": "9163e554-0824-452d-9264-adcf1e278c1e",
+    "type": "segment",
+    "length_mm": 4.8
+  },
+  {
+    "start": [
+      30.7,
+      15.2
+    ],
+    "end": [
+      30.3,
+      15.7
+    ],
+    "layer": "F.Cu",
+    "width_mm": 0.4,
+    "role": "authority attachment",
+    "uuid": "8bfa2f2c-c97a-4826-b134-ae4d539760da",
+    "type": "segment",
+    "length_mm": 0.6403124237432849
+  },
+  {
+    "start": [
+      30.3,
+      15.7
+    ],
+    "end": [
+      30.3,
+      17.4
+    ],
+    "layer": "F.Cu",
+    "width_mm": 0.4,
+    "role": "authority attachment",
+    "uuid": "0fa1061c-e7f6-4c27-b467-8069a86f44af",
+    "type": "segment",
+    "length_mm": 1.7
+  },
+  {
+    "start": [
+      30.3,
+      17.4
+    ],
+    "end": [
+      32.4,
+      21.7
+    ],
+    "layer": "F.Cu",
+    "width_mm": 0.4,
+    "role": "authority attachment",
+    "uuid": "96963cb9-0a0c-4205-86c0-7249dae7010d",
+    "type": "segment",
+    "length_mm": 4.78539444560216
+  },
+  {
+    "start": [
+      32.4,
+      21.7
+    ],
+    "end": [
+      32.4,
+      21.9
+    ],
+    "layer": "F.Cu",
+    "width_mm": 0.4,
+    "role": "authority attachment",
+    "uuid": "21f1ece1-17e9-476d-bcf4-931192262b0f",
+    "type": "segment",
+    "length_mm": 0.2
+  },
+  {
+    "start": [
+      32.4,
+      21.9
+    ],
+    "end": [
+      41.8,
+      22.3
+    ],
+    "layer": "B.Cu",
+    "width_mm": 0.4,
+    "role": "authority attachment",
+    "uuid": "57755415-0215-4854-8135-be7748fffea7",
+    "type": "segment",
+    "length_mm": 9.40850678907126
+  },
+  {
+    "start": [
+      41.8,
+      22.3
+    ],
+    "end": [
+      43.6,
+      23.9
+    ],
+    "layer": "B.Cu",
+    "width_mm": 0.4,
+    "role": "authority attachment",
+    "uuid": "6f3559ad-8b0c-4e84-95d5-d2e8fe8b820d",
+    "type": "segment",
+    "length_mm": 2.408318915758459
+  },
+  {
+    "start": [
+      43.6,
+      23.9
+    ],
+    "end": [
+      46.9,
+      25.2
+    ],
+    "layer": "B.Cu",
+    "width_mm": 0.4,
+    "role": "authority attachment",
+    "uuid": "1463d158-2e06-4bcb-b79c-9c868652c3c9",
+    "type": "segment",
+    "length_mm": 3.54682957019364
+  },
+  {
+    "start": [
+      46.9,
+      25.2
+    ],
+    "end": [
+      47.4,
+      25.2
+    ],
+    "layer": "B.Cu",
+    "width_mm": 0.4,
+    "role": "authority attachment",
+    "uuid": "54e5262c-7f2e-47e5-9f05-f6b128bfd075",
+    "type": "segment",
+    "length_mm": 0.5
+  },
+  {
+    "start": [
+      47.4,
+      25.2
+    ],
+    "end": [
+      53.0,
+      22.2
+    ],
+    "layer": "B.Cu",
+    "width_mm": 0.4,
+    "role": "authority attachment",
+    "uuid": "724ee3b4-b5c8-433a-84fb-32ccc1898802",
+    "type": "segment",
+    "length_mm": 6.352952069707436
+  },
+  {
+    "start": [
+      53.0,
+      22.2
+    ],
+    "end": [
+      53.6,
+      21.89
+    ],
+    "layer": "F.Cu",
+    "width_mm": 0.4,
+    "role": "authority attachment",
+    "uuid": "4b3f2d7e-5481-4093-89a3-d252360081a4",
+    "type": "segment",
+    "length_mm": 0.6753517601961218
+  },
+  {
+    "start": [
+      45.65,
+      20.5
+    ],
+    "end": [
+      46.9,
+      20.5
+    ],
+    "layer": "F.Cu",
+    "width_mm": 0.4,
+    "role": "U503.4 escape",
+    "uuid": "39bd5769-b08e-40b1-b7bc-cfbe2d2e5d3e",
+    "type": "segment",
+    "length_mm": 1.25
+  },
+  {
+    "start": [
+      46.9,
+      20.5
+    ],
+    "end": [
+      49.3,
+      20.5
+    ],
+    "layer": "B.Cu",
+    "width_mm": 0.4,
+    "role": "U503 local branch",
+    "uuid": "09787031-8a81-429e-8070-823e5123c0ab",
+    "type": "segment",
+    "length_mm": 2.4
+  },
+  {
+    "start": [
+      49.3,
+      20.5
+    ],
+    "end": [
+      50.7,
+      20.5
+    ],
+    "layer": "B.Cu",
+    "width_mm": 0.3,
+    "role": "short neck between frozen VCM vias",
+    "uuid": "04df8c01-53ed-4e82-ae6c-c7713590d582",
+    "type": "segment",
+    "length_mm": 1.4
+  },
+  {
+    "start": [
+      50.7,
+      20.5
+    ],
+    "end": [
+      52.8,
+      20.5
+    ],
+    "layer": "B.Cu",
+    "width_mm": 0.4,
+    "role": "U503 local branch",
+    "uuid": "126ed2ad-bf36-436d-9428-1c4016f1a5bc",
+    "type": "segment",
+    "length_mm": 2.1
+  },
+  {
+    "start": [
+      52.8,
+      20.5
+    ],
+    "end": [
+      53.0,
+      22.2
+    ],
+    "layer": "B.Cu",
+    "width_mm": 0.4,
+    "role": "C503 shared via attachment",
+    "uuid": "134d39ed-8125-4fc9-a2fc-03dd7279b2f0",
+    "type": "segment",
+    "length_mm": 1.7117242768623688
+  },
+  {
+    "start": [
+      53.6,
+      21.89
+    ],
+    "end": [
+      54.3,
+      21.89
+    ],
+    "layer": "F.Cu",
+    "width_mm": 0.4,
+    "role": "R5003 branch",
+    "uuid": "4edc8004-18fc-46b3-aaf7-c1abb186a673",
+    "type": "segment",
+    "length_mm": 0.7
+  },
+  {
+    "start": [
+      54.3,
+      21.89
+    ],
+    "end": [
+      54.3,
+      23.99
+    ],
+    "layer": "F.Cu",
+    "width_mm": 0.4,
+    "role": "R5003 branch",
+    "uuid": "fb68e8c6-85e3-4035-8863-87ba7844a62e",
+    "type": "segment",
+    "length_mm": 2.1
+  },
+  {
+    "start": [
+      54.3,
+      23.99
+    ],
+    "end": [
+      53.6,
+      23.99
+    ],
+    "layer": "F.Cu",
+    "width_mm": 0.4,
+    "role": "R5003 branch",
+    "uuid": "ba6df179-296d-4938-908c-b246368d2d9c",
+    "type": "segment",
+    "length_mm": 0.7
+  },
+  {
+    "uuid": "8461760a-bf82-4499-8bfa-17da0c75e4ba",
+    "type": "via",
+    "position": [
+      32.4,
+      21.9
+    ],
+    "diameter_mm": 0.55,
+    "drill_mm": 0.3
+  },
+  {
+    "uuid": "c0b51993-de97-4212-a811-0905c74121af",
+    "type": "via",
+    "position": [
+      53.0,
+      22.2
+    ],
+    "diameter_mm": 0.55,
+    "drill_mm": 0.3
+  },
+  {
+    "uuid": "66d18fa9-5b19-4f31-b0ac-b9357c6c65d4",
+    "type": "via",
+    "position": [
+      46.9,
+      20.5
+    ],
+    "diameter_mm": 0.55,
+    "drill_mm": 0.3
+  }
+]

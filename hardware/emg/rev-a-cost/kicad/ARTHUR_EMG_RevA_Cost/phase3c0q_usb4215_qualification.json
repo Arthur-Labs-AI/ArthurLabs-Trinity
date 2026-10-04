@@ -1,0 +1,1639 @@
+{
+  "task": "PHASE3C-0Q",
+  "date": "2026-09-27",
+  "authority_sha256": "d7a585e8ae46299215d26c0aa58ea0ca5829d46ce72a45d279290263e94a0005",
+  "inputs": {
+    "PHASE3C0R_USB_DFM_RESOLUTION.md": "b5e31274a1dfa67cd3313c5387c8015b04f2046b767e83b8070458e5d0a1e772",
+    "phase3c0r_usb_dfm_resolution.json": "e90f2de1796e54a415c8394d931309404b5ef2fc9565c384613b1715550bac5c",
+    "PHASE3C0M_USB_ARCHITECTURE_SEARCH.md": "4733104350baacfa54800e97fff5cd11234c7f0d258800214519b43ba1e40b7e",
+    "PHASE3C0P_USB_CORRECTION_PLAN.md": "45927123f83118f170a928c182f42440b09997c457b0a65ac18306b811d2aa1f"
+  },
+  "sources": {
+    "drawing": "https://gct.co/files/drawings/usb4215.pdf",
+    "specification": "https://gct.co/files/specs/usb4215-spec.pdf",
+    "guide": "https://gct.co/files/productbrochures/gct-essential-knowledge-guide-usb-type-c.pdf",
+    "product": "https://gct.co/connector/usb4215",
+    "release": "https://gct.co/news/usb4215",
+    "spec_mirror": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/6328/USB4215-03-A1.pdf",
+    "jlc_part": "https://jlcpcb.com/partdetail/39339856-USB4215_03A/C37616412",
+    "jlc_search": "https://jlcpcb.com/parts/componentSearch?searchTxt=USB4215-03-A",
+    "jlc_capabilities": "https://jlcpcb.com/capabilities/pcb-assembly-capabilities",
+    "jlc_fabrication": "https://jlcpcb.com/capabilities/pcb-capabilities",
+    "jlc_price": "https://jlcpcb.com/help/article/pcb-assembly-price",
+    "jlc_faq": "https://jlcpcb.com/help/article/pcb-assembly-faqs",
+    "jlc_orientation": "https://jlcpcb.com/help/article/pcb-assembly-faqs-part-2",
+    "lcsc": "https://www.lcsc.com/product-detail/USB-Connectors_Global-Connector-Technology-USB4215-03-A_C37616412.html"
+  },
+  "source_bindings": {
+    "gct_drawing": {
+      "url": "https://gct.co/files/drawings/usb4215.pdf",
+      "sha256": "1659ba00769b9b774a033fac72cb2f3bfc481a3272c53f34e87520f33635a9e1",
+      "bytes": 154795,
+      "HTTP_status": 200
+    },
+    "gct_spec": {
+      "url": "https://gct.co/files/specs/usb4215-spec.pdf",
+      "sha256": "df4c8de86a682a3262d1006fe4b60d8930b133a4ee6402263922507474bfe178",
+      "bytes": 375634,
+      "HTTP_status": 200
+    },
+    "guide": {
+      "url": "https://gct.co/files/productbrochures/gct-essential-knowledge-guide-usb-type-c.pdf",
+      "sha256": "0b907eabcec2da29eeec322da7087e6f39babf3b40511d7364706f526b1d4b4f",
+      "bytes": 3485653,
+      "HTTP_status": 200
+    }
+  },
+  "manufacturer_edge": {
+    "status": "UNVERIFIED",
+    "exact_manufacturer_relation": null,
+    "recommended_edge_Y": null,
+    "mouth_Y": 2.1,
+    "mouth_is_not_a_verified_edge": true,
+    "PCB_thickness_requirement": "UNVERIFIED",
+    "mounting_tolerance": "recommended layout \u00b10.05 mm; no PCB-edge mounting tolerance found",
+    "slots": "nominal geometry from drawing; explicit finished-slot interpretation/tolerance requires GCT confirmation",
+    "searched_documents": [
+      "current direct GCT drawing, rev A 26/04/24, both sheets",
+      "current direct GCT product specification, rev A 26/04/24, all 12 pages",
+      "GCT essential knowledge guide #1 v1.0, generic stake/PIP guidance",
+      "GCT exact product page and release notice",
+      "focused GCT-site searches for edge, setback, thickness and application evidence"
+    ],
+    "manufacturer_question": "Please qualify GCT USB4215-03-A using drawing revision A dated 26 April 2024. In component-side view, use the midpoint between the two front shell-slot centers as (0,0), with +Y toward the mating mouth. The rear slot centers are Y=-4.00 mm, the signal-land centers Y=-4.575 mm, and the depicted mouth is Y=+2.10 mm. What is the exact recommended PCB edge Y coordinate, its tolerance, and allowed connector overhang/setback? Please supply a manufacturer-defined dimensioned edge drawing or application note; do not merely identify the dashed Component Outline. Specify supported PCB thickness range and explicitly confirm 1.60 mm four-layer FR-4 with the 0.80\u00b10.20 mm stakes: is pin-in-paste with stakes recessed within plated slots approved, and what solder fill/retention requirements apply? Confirm finished plated slot dimensions 0.60\u00d71.40 rear and 0.60\u00d71.80 front, width/length/position tolerances and whether the layout \u00b10.05 applies to finished slots. Can nominal +0.13/-0.08 mm finished-slot tolerance be accepted, or what tighter capability is required?",
+    "question_sent": false
+  },
+  "internal_shell_ground_relation": {
+    "status": "UNVERIFIED",
+    "connection_answer": "UNVERIFIED",
+    "drawing": "SHELL designated GND, not an internal connection schematic",
+    "spec_section_6_1_4": "explicitly a plug side-latch to GND test; does not establish receptacle shell-stake bond",
+    "generic_insulation_test": "does not identify shell stake versus GND-contact pair coverage",
+    "current_topology_preserved": "SHIELD -> USB_SHIELD, USB_SHIELD != GND",
+    "manufacturer_question": "For an UNMATED, UNSOLDERED USB4215-03-A receptacle, are the four shell stakes electrically common with one another and internally bonded to any A1/B1/A12/B12 contact or the midplate? Please provide the internal continuity matrix and maximum DC resistance for bonded pairs, or minimum isolation resistance for isolated shell-to-contact pairs. Does this relationship change when a compliant plug is inserted? The drawing labels SHELL as GND, while product specification section 6.1.4 refers to plug side latches. Does either statement describe an internal receptacle connection, or only the USB plug/interface recommendation? We intend all four SH PCB pads on USB_SHIELD, separate from signal GND; confirm whether this is physically realizable with this exact part, without altering the connector.",
+    "question_sent": false
+  },
+  "canonical_model": {
+    "coordinate_frame": "origin = midpoint of front shell slot centers, +Y toward mouth; not pick-and-place centroid",
+    "signal_contacts": [
+      {
+        "number": "B12",
+        "center": [
+          -3.2,
+          -4.575
+        ],
+        "size": [
+          0.6,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          -3.5,
+          -5.15,
+          -2.9,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "B9",
+        "center": [
+          -2.4,
+          -4.575
+        ],
+        "size": [
+          0.6,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          -2.7,
+          -5.15,
+          -2.1,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "A9",
+        "center": [
+          2.4,
+          -4.575
+        ],
+        "size": [
+          0.6,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          2.1,
+          -5.15,
+          2.7,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "A12",
+        "center": [
+          3.2,
+          -4.575
+        ],
+        "size": [
+          0.6,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          2.9,
+          -5.15,
+          3.5,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "B1",
+        "center": [
+          3.2,
+          -4.575
+        ],
+        "size": [
+          0.6,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          2.9,
+          -5.15,
+          3.5,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "B4",
+        "center": [
+          2.4,
+          -4.575
+        ],
+        "size": [
+          0.6,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          2.1,
+          -5.15,
+          2.7,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "B5",
+        "center": [
+          1.75,
+          -4.575
+        ],
+        "size": [
+          0.3,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          1.6,
+          -5.15,
+          1.9,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "A8",
+        "center": [
+          1.25,
+          -4.575
+        ],
+        "size": [
+          0.3,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          1.1,
+          -5.15,
+          1.4,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "B6",
+        "center": [
+          0.75,
+          -4.575
+        ],
+        "size": [
+          0.3,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          0.6,
+          -5.15,
+          0.9,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "A7",
+        "center": [
+          0.25,
+          -4.575
+        ],
+        "size": [
+          0.3,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          0.1,
+          -5.15,
+          0.4,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "A6",
+        "center": [
+          -0.25,
+          -4.575
+        ],
+        "size": [
+          0.3,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          -0.4,
+          -5.15,
+          -0.1,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "B7",
+        "center": [
+          -0.75,
+          -4.575
+        ],
+        "size": [
+          0.3,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          -0.9,
+          -5.15,
+          -0.6,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "A5",
+        "center": [
+          -1.25,
+          -4.575
+        ],
+        "size": [
+          0.3,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          -1.4,
+          -5.15,
+          -1.1,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "B8",
+        "center": [
+          -1.75,
+          -4.575
+        ],
+        "size": [
+          0.3,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          -1.9,
+          -5.15,
+          -1.6,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "A4",
+        "center": [
+          -2.4,
+          -4.575
+        ],
+        "size": [
+          0.6,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          -2.7,
+          -5.15,
+          -2.1,
+          -4.0
+        ],
+        "attribute": 1
+      },
+      {
+        "number": "A1",
+        "center": [
+          -3.2,
+          -4.575
+        ],
+        "size": [
+          0.6,
+          1.15
+        ],
+        "drill": [
+          0.0,
+          0.0
+        ],
+        "bbox": [
+          -3.5,
+          -5.15,
+          -2.9,
+          -4.0
+        ],
+        "attribute": 1
+      }
+    ],
+    "shell_pads": [
+      {
+        "number": "SH",
+        "center": [
+          4.32,
+          0.0
+        ],
+        "size": [
+          1.0,
+          2.2
+        ],
+        "drill": [
+          0.6,
+          1.8
+        ],
+        "bbox": [
+          3.82,
+          -1.1,
+          4.82,
+          1.1
+        ],
+        "attribute": 0
+      },
+      {
+        "number": "SH",
+        "center": [
+          4.32,
+          -4.0
+        ],
+        "size": [
+          1.0,
+          1.8
+        ],
+        "drill": [
+          0.6,
+          1.4
+        ],
+        "bbox": [
+          3.82,
+          -4.9,
+          4.82,
+          -3.1
+        ],
+        "attribute": 0
+      },
+      {
+        "number": "SH",
+        "center": [
+          -4.32,
+          0.0
+        ],
+        "size": [
+          1.0,
+          2.2
+        ],
+        "drill": [
+          0.6,
+          1.8
+        ],
+        "bbox": [
+          -4.82,
+          -1.1,
+          -3.82,
+          1.1
+        ],
+        "attribute": 0
+      },
+      {
+        "number": "SH",
+        "center": [
+          -4.32,
+          -4.0
+        ],
+        "size": [
+          1.0,
+          1.8
+        ],
+        "drill": [
+          0.6,
+          1.4
+        ],
+        "bbox": [
+          -4.82,
+          -4.9,
+          -3.82,
+          -3.1
+        ],
+        "attribute": 0
+      }
+    ],
+    "logical_contacts": 16,
+    "physical_signal_lands": 12,
+    "shell_pad_count": 4,
+    "logical_contact_set_verified": [
+      "A1",
+      "A12",
+      "A4",
+      "A5",
+      "A6",
+      "A7",
+      "A8",
+      "A9",
+      "B1",
+      "B12",
+      "B4",
+      "B5",
+      "B6",
+      "B7",
+      "B8",
+      "B9"
+    ],
+    "manufacturer_edge_datum": null,
+    "mouth_local_y": 2.1,
+    "body_nominal": [
+      -4.47,
+      -4.4,
+      4.47,
+      2.1
+    ],
+    "fab_envelope": [
+      -4.495,
+      -4.425,
+      4.495,
+      2.125
+    ],
+    "engineering_courtyard": [
+      -5.345,
+      -5.675,
+      5.345,
+      2.625
+    ],
+    "courtyard_source": "engineering .50 mm margin with .05 line; not manufacturer",
+    "model_complete_for_implementation": false,
+    "missing": [
+      "manufacturer PCB-edge relation",
+      "manufacturer board thickness compatibility",
+      "shell internal connection qualification",
+      "approved paste volume for shell slots"
+    ],
+    "no_model_written_to_project": true
+  },
+  "logical_net_mapping": {
+    "A1": "GND",
+    "A12": "GND",
+    "B1": "GND",
+    "B12": "GND",
+    "A4": "VBUS",
+    "A9": "VBUS",
+    "B4": "VBUS",
+    "B9": "VBUS",
+    "A5": "CC1",
+    "B5": "CC2",
+    "A6": "USB_D+",
+    "B6": "USB_D+",
+    "A7": "USB_D-",
+    "B7": "USB_D-",
+    "A8": "SBU1",
+    "B8": "SBU2"
+  },
+  "shell_mapping": {
+    "model_pad_number": "SH",
+    "model_pad_count": 4,
+    "manufacturer_stake_number": "not assigned",
+    "required_symbol_mapping": "S -> SH in library, schematic cache and J3001 pin instance; name SHIELD and net USB_SHIELD unchanged",
+    "applied": false
+  },
+  "geometry_search": {
+    "qualified_search_run": false,
+    "reason": "user requires VERIFIED edge datum; datum not established",
+    "prior_conditional_candidates": {
+      "current_tab": {
+        "center": [
+          37.0,
+          -3.3
+        ],
+        "rotation": 180,
+        "depth": 5.4,
+        "width": 12,
+        "tests": {
+          "position": [
+            37.0,
+            -3.3
+          ],
+          "rotation": 180.0,
+          "courtyard": [
+            31.655,
+            -5.925,
+            42.345,
+            2.375
+          ],
+          "body": [
+            32.505,
+            -5.425,
+            41.495,
+            1.125
+          ],
+          "component_courtyard_conflicts": [],
+          "component_body_conflicts": [],
+          "copper_conflicts": [],
+          "drill_copper_conflicts": [],
+          "hole_hole_conflicts": [],
+          "edge_conflicts": [],
+          "rf_body_overlap": false,
+          "geometric_pass": true
+        },
+        "USB_local_tests": {
+          "U3001": {
+            "position": [
+              35.6,
+              4.85
+            ],
+            "rotation": 90.0,
+            "courtyard": [
+              34.175,
+              3.175,
+              37.025,
+              6.525
+            ],
+            "body": [
+              34.55,
+              3.8,
+              36.65,
+              5.9
+            ],
+            "component_courtyard_conflicts": [],
+            "component_body_conflicts": [],
+            "copper_conflicts": [],
+            "drill_copper_conflicts": [],
+            "hole_hole_conflicts": [],
+            "edge_conflicts": [],
+            "rf_body_overlap": false,
+            "geometric_pass": true
+          },
+          "R3001": {
+            "position": [
+              38.6,
+              3.8
+            ],
+            "rotation": 0.0,
+            "courtyard": [
+              37.645,
+              3.305,
+              39.555,
+              4.295
+            ],
+            "body": null,
+            "component_courtyard_conflicts": [],
+            "component_body_conflicts": [],
+            "copper_conflicts": [],
+            "drill_copper_conflicts": [],
+            "hole_hole_conflicts": [],
+            "edge_conflicts": [],
+            "rf_body_overlap": false,
+            "geometric_pass": true
+          },
+          "R3002": {
+            "position": [
+              40.6,
+              3.8
+            ],
+            "rotation": 0.0,
+            "courtyard": [
+              39.645,
+              3.305,
+              41.555,
+              4.295
+            ],
+            "body": null,
+            "component_courtyard_conflicts": [],
+            "component_body_conflicts": [],
+            "copper_conflicts": [],
+            "drill_copper_conflicts": [],
+            "hole_hole_conflicts": [],
+            "edge_conflicts": [],
+            "rf_body_overlap": false,
+            "geometric_pass": true
+          }
+        },
+        "pairs": [
+          {
+            "pair": [
+              "J3001",
+              "U3001"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "J3001",
+              "R3001"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "J3001",
+              "R3002"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "U3001",
+              "R3001"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "U3001",
+              "R3002"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "R3001",
+              "R3002"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          }
+        ],
+        "edge_checks": [
+          {
+            "ref": "J3001",
+            "pad": "SH",
+            "copper_to_edge": 1.0,
+            "hole_to_edge": 1.2000000000000002,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "SH",
+            "copper_to_edge": 1.1799999999999997,
+            "hole_to_edge": 1.3800000000000026,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "SH",
+            "copper_to_edge": 1.0,
+            "hole_to_edge": 1.2000000000000002,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "SH",
+            "copper_to_edge": 1.1799999999999997,
+            "hole_to_edge": 1.3800000000000026,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B1/A12",
+            "copper_to_edge": 2.596150997149434,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B4/A9",
+            "copper_to_edge": 3.373425558686597,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B5",
+            "copper_to_edge": 4.159326868617086,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A8",
+            "copper_to_edge": 4.6529560496527385,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B6",
+            "copper_to_edge": 5.147815070493501,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A7",
+            "copper_to_edge": 5.643580423808986,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A6",
+            "copper_to_edge": 5.643580423808986,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B7",
+            "copper_to_edge": 5.147815070493501,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A5",
+            "copper_to_edge": 4.6529560496527385,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B8",
+            "copper_to_edge": 4.159326868617086,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A4/B9",
+            "copper_to_edge": 3.373425558686597,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A1/B12",
+            "copper_to_edge": 2.596150997149434,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "1",
+            "copper_to_edge": 6.4636000030942515,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "2",
+            "copper_to_edge": 6.745600418050272,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "3",
+            "copper_to_edge": 7.051817141701847,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "4",
+            "copper_to_edge": 7.379236071572722,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "5",
+            "copper_to_edge": 7.725161810603065,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "6",
+            "copper_to_edge": 6.458037627638911,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "7",
+            "copper_to_edge": 6.039971026420575,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "8",
+            "copper_to_edge": 5.635268405320195,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "9",
+            "copper_to_edge": 5.24702296545384,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "10",
+            "copper_to_edge": 4.879164887560166,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "R3001",
+            "pad": "1",
+            "copper_to_edge": 5.800000000000001,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "R3001",
+            "pad": "2",
+            "copper_to_edge": 5.021434058115269,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "R3002",
+            "pad": "1",
+            "copper_to_edge": 4.368065933568311,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "R3002",
+            "pad": "2",
+            "copper_to_edge": 3.838593492413594,
+            "hole_to_edge": null,
+            "inside": true
+          }
+        ],
+        "JLC_drill_conflicts": [],
+        "pass": true,
+        "saved_zone_contacts": [
+          {
+            "zone_uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d",
+            "zone_net": "GND",
+            "layer": "In1.Cu",
+            "pad": "SH",
+            "center": [
+              41.32,
+              0.7
+            ],
+            "screen_clearance_mm": 0.3
+          },
+          {
+            "zone_uuid": "92548fec-79c8-48ef-956d-327be0a531d5",
+            "zone_net": "GND",
+            "layer": "In2.Cu",
+            "pad": "SH",
+            "center": [
+              41.32,
+              0.7
+            ],
+            "screen_clearance_mm": 0.3
+          }
+        ]
+      },
+      "refined_fixed_packing_candidate": {
+        "center": [
+          37.0,
+          -2.55
+        ],
+        "rotation": 180,
+        "depth": 4.65,
+        "width": 10.7,
+        "tests": {
+          "position": [
+            37.0,
+            -2.55
+          ],
+          "rotation": 180.0,
+          "courtyard": [
+            31.655,
+            -5.175,
+            42.345,
+            3.125
+          ],
+          "body": [
+            32.505,
+            -4.675,
+            41.495,
+            1.875
+          ],
+          "component_courtyard_conflicts": [],
+          "component_body_conflicts": [],
+          "copper_conflicts": [],
+          "drill_copper_conflicts": [],
+          "hole_hole_conflicts": [],
+          "edge_conflicts": [],
+          "rf_body_overlap": false,
+          "geometric_pass": true
+        },
+        "USB_local_tests": {
+          "U3001": {
+            "position": [
+              35.6,
+              4.85
+            ],
+            "rotation": 90.0,
+            "courtyard": [
+              34.175,
+              3.175,
+              37.025,
+              6.525
+            ],
+            "body": [
+              34.55,
+              3.8,
+              36.65,
+              5.9
+            ],
+            "component_courtyard_conflicts": [],
+            "component_body_conflicts": [],
+            "copper_conflicts": [],
+            "drill_copper_conflicts": [],
+            "hole_hole_conflicts": [],
+            "edge_conflicts": [],
+            "rf_body_overlap": false,
+            "geometric_pass": true
+          },
+          "R3001": {
+            "position": [
+              38.6,
+              3.8
+            ],
+            "rotation": 0.0,
+            "courtyard": [
+              37.645,
+              3.305,
+              39.555,
+              4.295
+            ],
+            "body": null,
+            "component_courtyard_conflicts": [],
+            "component_body_conflicts": [],
+            "copper_conflicts": [],
+            "drill_copper_conflicts": [],
+            "hole_hole_conflicts": [],
+            "edge_conflicts": [],
+            "rf_body_overlap": false,
+            "geometric_pass": true
+          },
+          "R3002": {
+            "position": [
+              40.6,
+              3.8
+            ],
+            "rotation": 0.0,
+            "courtyard": [
+              39.645,
+              3.305,
+              41.555,
+              4.295
+            ],
+            "body": null,
+            "component_courtyard_conflicts": [],
+            "component_body_conflicts": [],
+            "copper_conflicts": [],
+            "drill_copper_conflicts": [],
+            "hole_hole_conflicts": [],
+            "edge_conflicts": [],
+            "rf_body_overlap": false,
+            "geometric_pass": true
+          }
+        },
+        "pairs": [
+          {
+            "pair": [
+              "J3001",
+              "U3001"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "J3001",
+              "R3001"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "J3001",
+              "R3002"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "U3001",
+              "R3001"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "U3001",
+              "R3002"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          },
+          {
+            "pair": [
+              "R3001",
+              "R3002"
+            ],
+            "courtyard": false,
+            "body": false,
+            "copper": []
+          }
+        ],
+        "edge_checks": [
+          {
+            "ref": "J3001",
+            "pad": "SH",
+            "copper_to_edge": 0.5300000000000011,
+            "hole_to_edge": 0.730000000000004,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "SH",
+            "copper_to_edge": 0.7638062581571332,
+            "hole_to_edge": 1.0466135867644781,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "SH",
+            "copper_to_edge": 0.5300000000000011,
+            "hole_to_edge": 0.730000000000004,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "SH",
+            "copper_to_edge": 0.7638062581571332,
+            "hole_to_edge": 1.0466135867644781,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B1/A12",
+            "copper_to_edge": 2.350531854708633,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B4/A9",
+            "copper_to_edge": 3.0207614933986418,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B5",
+            "copper_to_edge": 3.7423254802328483,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A8",
+            "copper_to_edge": 4.207730979993852,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B6",
+            "copper_to_edge": 4.680277769534627,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A7",
+            "copper_to_edge": 5.158003489723522,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A6",
+            "copper_to_edge": 5.158003489723522,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B7",
+            "copper_to_edge": 4.680277769534627,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A5",
+            "copper_to_edge": 4.207730979993852,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "B8",
+            "copper_to_edge": 3.7423254802328483,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A4/B9",
+            "copper_to_edge": 3.0207614933986418,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "J3001",
+            "pad": "A1/B12",
+            "copper_to_edge": 2.350531854708633,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "1",
+            "copper_to_edge": 6.138658241016518,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "2",
+            "copper_to_edge": 6.384209034798283,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "3",
+            "copper_to_edge": 6.6583124738930675,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "4",
+            "copper_to_edge": 6.957594771183503,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "5",
+            "copper_to_edge": 7.278950817253818,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "6",
+            "copper_to_edge": 5.917030505245011,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "7",
+            "copper_to_edge": 5.51690583570175,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "8",
+            "copper_to_edge": 5.134320792470998,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "9",
+            "copper_to_edge": 4.773494527073433,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "U3001",
+            "pad": "10",
+            "copper_to_edge": 4.439735352473164,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "R3001",
+            "pad": "1",
+            "copper_to_edge": 5.294383816838369,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "R3001",
+            "pad": "2",
+            "copper_to_edge": 4.575073769897049,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "R3002",
+            "pad": "1",
+            "copper_to_edge": 4.008802813808632,
+            "hole_to_edge": null,
+            "inside": true
+          },
+          {
+            "ref": "R3002",
+            "pad": "2",
+            "copper_to_edge": 3.612658301029866,
+            "hole_to_edge": null,
+            "inside": true
+          }
+        ],
+        "JLC_drill_conflicts": [],
+        "pass": true,
+        "saved_zone_contacts": [
+          {
+            "zone_uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d",
+            "zone_net": "GND",
+            "layer": "In1.Cu",
+            "pad": "SH",
+            "center": [
+              41.32,
+              1.45
+            ],
+            "screen_clearance_mm": 0.3
+          },
+          {
+            "zone_uuid": "92548fec-79c8-48ef-956d-327be0a531d5",
+            "zone_net": "GND",
+            "layer": "In2.Cu",
+            "pad": "SH",
+            "center": [
+              41.32,
+              1.45
+            ],
+            "screen_clearance_mm": 0.3
+          }
+        ]
+      }
+    },
+    "prior_results_are_not_new_qualified_results": true,
+    "movement_counts_scope": "zero demonstrated by prior conditional mouth-flush placement; no verified manufacturer-correct placement claimed"
+  },
+  "plane_analysis": {
+    "geometrically_feasible": "YES",
+    "scope": "conditional prior 12x5.4 and 10.7x4.65 mouth-flush locations only; geometrical feasibility, not proof of connector internal isolation",
+    "actual_refill_run": false,
+    "all_layers_continuous_in_projection": true,
+    "zero_new_or_existing_GND_islands_in_projection": true,
+    "all_existing_tested_GND_anchors_retained": true,
+    "records": [
+      {
+        "conditional_tab": [
+          12,
+          5.4
+        ],
+        "layer": "In1.Cu",
+        "zone_uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d",
+        "zone_clearance_mm": 0.5,
+        "stale_fill_physical_contacts": [
+          [
+            41.32,
+            0.7
+          ]
+        ],
+        "baseline_connected_polygons": 1,
+        "projected_connected_polygons": 1,
+        "baseline_area_mm2": 1612.980424564865,
+        "projected_area_mm2": 1610.5159750959026,
+        "area_removed_mm2": 2.4644494689625,
+        "GND_anchor_points_tested": 57,
+        "lost_GND_anchor_points": [],
+        "projection_connected": true,
+        "new_disconnected_polygons": 0,
+        "shell_clearance_projection_collisions": 0,
+        "method": "KiCad SHAPE_POLY_SET BooleanSubtract of conservative .001 mm-error pad envelopes inflated by actual .50 zone clearance; NO zone refill"
+      },
+      {
+        "conditional_tab": [
+          12,
+          5.4
+        ],
+        "layer": "In2.Cu",
+        "zone_uuid": "92548fec-79c8-48ef-956d-327be0a531d5",
+        "zone_clearance_mm": 0.5,
+        "stale_fill_physical_contacts": [
+          [
+            41.32,
+            0.7
+          ]
+        ],
+        "baseline_connected_polygons": 1,
+        "projected_connected_polygons": 1,
+        "baseline_area_mm2": 1612.980424564865,
+        "projected_area_mm2": 1610.5159750959026,
+        "area_removed_mm2": 2.4644494689625,
+        "GND_anchor_points_tested": 57,
+        "lost_GND_anchor_points": [],
+        "projection_connected": true,
+        "new_disconnected_polygons": 0,
+        "shell_clearance_projection_collisions": 0,
+        "method": "KiCad SHAPE_POLY_SET BooleanSubtract of conservative .001 mm-error pad envelopes inflated by actual .50 zone clearance; NO zone refill"
+      },
+      {
+        "conditional_tab": [
+          10.7,
+          4.65
+        ],
+        "layer": "In1.Cu",
+        "zone_uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d",
+        "zone_clearance_mm": 0.5,
+        "stale_fill_physical_contacts": [
+          [
+            41.32,
+            1.45
+          ]
+        ],
+        "baseline_connected_polygons": 1,
+        "projected_connected_polygons": 1,
+        "baseline_area_mm2": 1612.980424564865,
+        "projected_area_mm2": 1609.3316042293575,
+        "area_removed_mm2": 3.6488203355075,
+        "GND_anchor_points_tested": 57,
+        "lost_GND_anchor_points": [],
+        "projection_connected": true,
+        "new_disconnected_polygons": 0,
+        "shell_clearance_projection_collisions": 0,
+        "method": "KiCad SHAPE_POLY_SET BooleanSubtract of conservative .001 mm-error pad envelopes inflated by actual .50 zone clearance; NO zone refill"
+      },
+      {
+        "conditional_tab": [
+          10.7,
+          4.65
+        ],
+        "layer": "In2.Cu",
+        "zone_uuid": "92548fec-79c8-48ef-956d-327be0a531d5",
+        "zone_clearance_mm": 0.5,
+        "stale_fill_physical_contacts": [
+          [
+            41.32,
+            1.45
+          ]
+        ],
+        "baseline_connected_polygons": 1,
+        "projected_connected_polygons": 1,
+        "baseline_area_mm2": 1612.980424564865,
+        "projected_area_mm2": 1609.3316042293575,
+        "area_removed_mm2": 3.6488203355075,
+        "GND_anchor_points_tested": 57,
+        "lost_GND_anchor_points": [],
+        "projection_connected": true,
+        "new_disconnected_polygons": 0,
+        "shell_clearance_projection_collisions": 0,
+        "method": "KiCad SHAPE_POLY_SET BooleanSubtract of conservative .001 mm-error pad envelopes inflated by actual .50 zone clearance; NO zone refill"
+      }
+    ],
+    "classification": {
+      "stale_fill_intersection": "YES; right rear SH land at both hypothetical placements touches saved GND fills on both inner layers",
+      "expected_clearance_after_refill": "0.50 mm foreign-net zone clearance should remove local copper; projection demonstrates connected residual planes",
+      "impossible_fixed_copper_overlap": "none identified in prior conditional track/via geometry; no qualified edge placement exists yet"
+    },
+    "actual_KiCad_refill_and_DRC_status": "UNVERIFIED",
+    "refill_must_preserve": [
+      "528 track geometries",
+      "151 via geometries",
+      "non-USB placement",
+      "zone net, outline, priority and RF keepout",
+      "single connected In1/In2 GND regions and required anchor connectivity"
+    ]
+  },
+  "sourcing": {
+    "LCSC_part": "C37616412",
+    "MPN": "USB4215-03-A",
+    "LCSC_observed_stock": 130,
+    "LCSC_USD_prices": {
+      "1": 0.9047,
+      "10": 0.7359,
+      "30": 0.6523,
+      "100": 0.5687,
+      "500": 0.5196,
+      "1200": 0.4933
+    },
+    "JLC_part_status": "VERIFIED",
+    "JLC_classification": "Extended",
+    "JLC_observed_stock": 232,
+    "JLC_USD_prices": {
+      "1": 0.8965,
+      "1200": 0.4889
+    },
+    "JLC_assembly_type": "SMT Assembly",
+    "JLC_PCBA_type": [
+      "Economic",
+      "Standard"
+    ],
+    "JLC_MSL": 1,
+    "observation": "live official parts UI exact-MPN search and exact detail page, 2026-09-27",
+    "SMT_and_PTH_mixed_assembly": "published support for Economic and Standard; exact part is listed SMT Assembly",
+    "part_specific_secondary_soldering": "UNVERIFIED; library listing does not establish shell-slot fill method",
+    "part_specific_orientation_offset": "UNVERIFIED; model origin is not automatically assembly centroid",
+    "part_specific_restrictions": "no specific restriction found beyond displayed service/type; job review outstanding",
+    "part_specific_query": "Please review exact library part C37616412 / GCT USB4215-03-A, currently listed Extended, SMT Assembly, Economic and Standard. For a 1.60 mm standard four-layer FR-4 board with F-side assembly, will your SMT process solder all 16 signal contacts (12 physical lands) AND all four through-hole shell stakes? Stakes protrude 0.80\u00b10.20 mm, into plated oval slots 0.60\u00d71.40 mm (rear) and 0.60\u00d71.80 mm (front), with oval copper 1.00\u00d71.80 and 1.00\u00d72.20 mm respectively. Please confirm pin-in-paste versus a secondary/manual process, shell-slot paste/annulus requirements, finished-slot and registration tolerances, board-thickness restrictions, and all part-specific charges or Economic-PCBA restrictions. Confirm your approved centroid and zero-degree/reel orientation against a component-side drawing (mouth direction and A1/B12 land), rather than adopting our front-slot midpoint as the pick-and-place centroid. Confirm availability and feeder/setup status for our eventual quantity. All shell lands must remain on USB_SHIELD, electrically separate from GND on every layer; can CAM retain this geometry without changing holes/lands? Written job approval must refer to the eventual manufacturer-qualified edge datum and submitted Gerber/drill/BOM/CPL hashes; no job files are being submitted with this inquiry.",
+    "query_sent": false
+  },
+  "cost": {
+    "target_EUR": [
+      20,
+      25
+    ],
+    "target_status": "CONSTRAINT ONLY; no quote obtained",
+    "original_rectangle_area_mm2": 1925,
+    "accepted_tab": {
+      "dimensions_mm": [
+        12,
+        5.4
+      ],
+      "added_area_mm2": 64.8,
+      "total_area_mm2": 1989.8,
+      "percent_area_increase": 3.3662337662337656
+    },
+    "smaller_conditional_tab": {
+      "dimensions_mm": [
+        10.7,
+        4.65
+      ],
+      "added_area_mm2": 49.755,
+      "total_area_mm2": 1974.755,
+      "percent_area_increase": 2.5846753246753247,
+      "area_saved_vs_accepted_mm2": 15.045
+    },
+    "probable_extended_loading_fee_USD": "about 3.00\u20133.07 per distinct extended type/order, not per board; quote controls",
+    "all_in_assembly_cost_qualified": false,
+    "source_price_difference": "official FAQ gives $3 extended loading while detailed price page shows $3.07; quote controls"
+  },
+  "final_gate": {
+    "USB4215 MANUFACTURER PCB EDGE DATUM": "UNVERIFIED",
+    "USB4215 SHELL/GND INTERNAL RELATION": "UNVERIFIED",
+    "CANONICAL USB4215 FOOTPRINT FULLY SPECIFIED": "NO",
+    "USB4215 12x5.4 TAB FIT": "UNVERIFIED",
+    "USB4215 SMALLER TAB FIT": "UNVERIFIED",
+    "MINIMUM QUALIFIED TAB": "NONE \u2014 no verified manufacturer edge datum",
+    "FROZEN TRACK MOVES REQUIRED": 0,
+    "FROZEN VIA MOVES REQUIRED": 0,
+    "NON-USB COMPONENT MOVES REQUIRED": 0,
+    "USB_SHIELD/GND ISOLATION FEASIBLE AFTER REFILL": "YES",
+    "JLC ASSEMBLY STATUS": "VERIFIED",
+    "STANDARD FOUR-LAYER PROCESS": "PRESERVED",
+    "READY FOR REVISED PHASE 3C-0 IMPLEMENTATION PLAN": "NO"
+  },
+  "gate_scope_notes": {
+    "isolation_YES": "conditional geometric plane feasibility only; actual refill and internal shell isolation remain UNVERIFIED",
+    "JLC_VERIFIED": "exact part-library listing and Economic/Standard eligibility verified; job-specific CAM, slot fill and rotation approval remain UNVERIFIED",
+    "process_PRESERVED": "authoritative board is four copper layers / 1.60 mm; virtual nominal slots need no HDI; manufacturer thickness qualification outstanding",
+    "zero_moves": "conditional prior geometry, not a proof for a currently unknown manufacturer edge"
+  },
+  "verification": {
+    "production_tracks": 528,
+    "production_vias": 151,
+    "copper_layers": 4,
+    "board_thickness_mm": 1.6,
+    "protected_files_count": 2169,
+    "protected_files_changed": [],
+    "board_saved": false,
+    "footprint_saved": false,
+    "zone_refilled": false,
+    "external_messages_sent": false,
+    "new_project_files": [
+      "PHASE3C0Q_USB4215_QUALIFICATION.md",
+      "phase3c0q_usb4215_qualification.json"
+    ]
+  }
+}

@@ -1,0 +1,1892 @@
+{
+    "$schema": "https://schemas.kicad.org/erc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-09-22T20:10:53",
+    "ignored_checks": [
+        {
+            "description": "Global label only appears once in the schematic",
+            "key": "single_global_label"
+        },
+        {
+            "description": "Four connection points are joined together",
+            "key": "four_way_junction"
+        },
+        {
+            "description": "SPICE model issue",
+            "key": "simulation_model_issue"
+        },
+        {
+            "description": "Assigned footprint doesn't match footprint filters",
+            "key": "footprint_filter"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.6",
+    "sheets": [
+        {
+            "path": "/",
+            "uuid_path": "/987ec9b9-694a-51dd-a673-e7db18e53010",
+            "violations": [
+                {
+                    "description": "The current configuration does not include the footprint library 'Connector_JST'",
+                    "items": [
+                        {
+                            "description": "Symbol J2001 [LIPO_3PIN]",
+                            "pos": {
+                                "x": 0.254,
+                                "y": 0.5969
+                            },
+                            "uuid": "c221fec5-9770-54a9-8ef7-216e42b69679"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol J2001 [LIPO_3PIN]",
+                            "pos": {
+                                "x": 0.254,
+                                "y": 0.5969
+                            },
+                            "uuid": "c221fec5-9770-54a9-8ef7-216e42b69679"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R2001 [R_ISET]",
+                            "pos": {
+                                "x": 0.4445,
+                                "y": 0.9017
+                            },
+                            "uuid": "ee62556b-7e44-583f-a7ca-ee0a8e9141aa"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R2002 [R_ILIM]",
+                            "pos": {
+                                "x": 0.4445,
+                                "y": 1.0541
+                            },
+                            "uuid": "d3866c98-77ca-5fe8-ae5c-32a6440b4e57"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Package_DFN_QFN'",
+                    "items": [
+                        {
+                            "description": "Symbol U2001 [BQ24074]",
+                            "pos": {
+                                "x": 0.9525,
+                                "y": 0.6477
+                            },
+                            "uuid": "726982e3-b407-538a-90d6-96ec0c83cbe4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U2001 [BQ24074]",
+                            "pos": {
+                                "x": 0.9525,
+                                "y": 0.6477
+                            },
+                            "uuid": "726982e3-b407-538a-90d6-96ec0c83cbe4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C2001 [C_IN]",
+                            "pos": {
+                                "x": 1.3462,
+                                "y": 0.4445
+                            },
+                            "uuid": "eb0ef500-a4f9-5aec-b58a-df58666822cf"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C2001 [C_IN]",
+                            "pos": {
+                                "x": 1.3462,
+                                "y": 0.4445
+                            },
+                            "uuid": "eb0ef500-a4f9-5aec-b58a-df58666822cf"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C2002 [C_OUT]",
+                            "pos": {
+                                "x": 1.3462,
+                                "y": 0.6477
+                            },
+                            "uuid": "a9e82e6c-a831-5e97-858e-8c75600e6bdc"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C2002 [C_OUT]",
+                            "pos": {
+                                "x": 1.3462,
+                                "y": 0.6477
+                            },
+                            "uuid": "a9e82e6c-a831-5e97-858e-8c75600e6bdc"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C2003 [C_BAT]",
+                            "pos": {
+                                "x": 1.3462,
+                                "y": 0.8509
+                            },
+                            "uuid": "7c713a1e-4e78-5041-b8c7-bd4c43021398"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C2003 [C_BAT]",
+                            "pos": {
+                                "x": 1.3462,
+                                "y": 0.8509
+                            },
+                            "uuid": "7c713a1e-4e78-5041-b8c7-bd4c43021398"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol #FLG02001 [PWR_FLAG]",
+                            "pos": {
+                                "x": 1.7526,
+                                "y": 0.8001
+                            },
+                            "uuid": "f9224511-38f9-5efc-abf9-a5bf44f5f716"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP201 [TP_TEST]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 0.381
+                            },
+                            "uuid": "b2010000-0000-4000-8000-000000000001"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C4001 [C_RAIL]",
+                            "pos": {
+                                "x": 0.254,
+                                "y": 1.1049
+                            },
+                            "uuid": "5edb89cf-26fd-5c8c-949c-a885ce1046e4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C4001 [C_RAIL]",
+                            "pos": {
+                                "x": 0.254,
+                                "y": 1.1049
+                            },
+                            "uuid": "5edb89cf-26fd-5c8c-949c-a885ce1046e4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C4002 [C_RAIL]",
+                            "pos": {
+                                "x": 0.4445,
+                                "y": 1.1049
+                            },
+                            "uuid": "e26952fd-ac92-548b-a061-83d8d35a2eb8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C4002 [C_RAIL]",
+                            "pos": {
+                                "x": 0.4445,
+                                "y": 1.1049
+                            },
+                            "uuid": "e26952fd-ac92-548b-a061-83d8d35a2eb8"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U4001 [TPS63031]",
+                            "pos": {
+                                "x": 0.6477,
+                                "y": 0.5969
+                            },
+                            "uuid": "2b1d73d6-f0f9-5870-a382-8a50b50091f4"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Inductor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol L4001 [L_BUCKBOOST]",
+                            "pos": {
+                                "x": 0.6477,
+                                "y": 0.9525
+                            },
+                            "uuid": "791c5898-e6a9-576b-bc65-0d8ee5b2ccf0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol L4001 [L_BUCKBOOST]",
+                            "pos": {
+                                "x": 0.6477,
+                                "y": 0.9525
+                            },
+                            "uuid": "791c5898-e6a9-576b-bc65-0d8ee5b2ccf0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C4003 [C_RAIL]",
+                            "pos": {
+                                "x": 0.9017,
+                                "y": 1.1049
+                            },
+                            "uuid": "3e6243fb-d00d-579d-9583-91ebfa333b8e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C4003 [C_RAIL]",
+                            "pos": {
+                                "x": 0.9017,
+                                "y": 1.1049
+                            },
+                            "uuid": "3e6243fb-d00d-579d-9583-91ebfa333b8e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C4004 [C_RAIL]",
+                            "pos": {
+                                "x": 1.1049,
+                                "y": 1.1049
+                            },
+                            "uuid": "9fcacc4c-0328-506b-9e45-30f94cbc26f7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C4004 [C_RAIL]",
+                            "pos": {
+                                "x": 1.1049,
+                                "y": 1.1049
+                            },
+                            "uuid": "9fcacc4c-0328-506b-9e45-30f94cbc26f7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Package_TO_SOT_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol U4002 [TPS7A2030]",
+                            "pos": {
+                                "x": 1.4478,
+                                "y": 0.5969
+                            },
+                            "uuid": "cc989d48-b76e-5ae6-bbbc-f6bffcdcf4e6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U4002 [TPS7A2030]",
+                            "pos": {
+                                "x": 1.4478,
+                                "y": 0.5969
+                            },
+                            "uuid": "cc989d48-b76e-5ae6-bbbc-f6bffcdcf4e6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C4005 [C_LDO]",
+                            "pos": {
+                                "x": 1.4478,
+                                "y": 0.9525
+                            },
+                            "uuid": "4f4c5c82-e0f7-5ee6-845b-7c3ed80bee3c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C4005 [C_LDO]",
+                            "pos": {
+                                "x": 1.4478,
+                                "y": 0.9525
+                            },
+                            "uuid": "4f4c5c82-e0f7-5ee6-845b-7c3ed80bee3c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C4006 [C_LDO]",
+                            "pos": {
+                                "x": 1.7018,
+                                "y": 0.9525
+                            },
+                            "uuid": "bb22afe0-432b-5cde-b476-2d0f67ae7d56"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C4006 [C_LDO]",
+                            "pos": {
+                                "x": 1.7018,
+                                "y": 0.9525
+                            },
+                            "uuid": "bb22afe0-432b-5cde-b476-2d0f67ae7d56"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP401 [TP_TEST]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 0.381
+                            },
+                            "uuid": "c4010000-0000-4000-8000-000000000001"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP402 [TP_TEST]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 0.508
+                            },
+                            "uuid": "c4010000-0000-4000-8000-000000000002"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U6001 [ADS131M04]",
+                            "pos": {
+                                "x": 1.0033,
+                                "y": 0.8001
+                            },
+                            "uuid": "3f781ca7-3ffc-51be-a44e-6a07dfa5d5e0"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C6007 [C_ADC]",
+                            "pos": {
+                                "x": 1.0541,
+                                "y": 1.7018
+                            },
+                            "uuid": "d1e0b475-2e83-40ba-aaa3-f5c997465191"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C6009 [C_ADC]",
+                            "pos": {
+                                "x": 1.4478,
+                                "y": 1.4986
+                            },
+                            "uuid": "e7359295-ff42-4cf5-9e9a-dc357f37eacd"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C6008 [C_ADC]",
+                            "pos": {
+                                "x": 1.4478,
+                                "y": 1.7018
+                            },
+                            "uuid": "8fe16f43-074a-41bf-8876-d40a946e6caa"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP601 [TP_TEST]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 0.381
+                            },
+                            "uuid": "d1e92f4a-8b75-4d78-8745-33135c12350c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP602 [TP_TEST]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 0.508
+                            },
+                            "uuid": "399bc3fa-cd9f-41c5-855b-f09fc51576a9"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP603 [TP_TEST]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 0.635
+                            },
+                            "uuid": "d6057095-34d2-43a9-90f8-f7c830fdf981"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP604 [TP_TEST]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 0.762
+                            },
+                            "uuid": "790e437a-3ba2-4df3-839b-630a59fd4102"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP605 [TP_TEST]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 0.889
+                            },
+                            "uuid": "0f05df88-8506-4fd6-8cea-1c897fe6b583"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP606 [TP_TEST]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 1.016
+                            },
+                            "uuid": "bc6818ea-684d-4ed7-b07e-2566604e4f91"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP607 [TP_TEST]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 1.143
+                            },
+                            "uuid": "0712169f-6d82-429d-88ee-3483123d89fe"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP608 [TP_TEST]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 1.27
+                            },
+                            "uuid": "985dcd60-a171-4514-acee-6ba1101958aa"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP609 [TP_TEST]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 1.397
+                            },
+                            "uuid": "f9504e2f-1fbc-4e19-aa47-7ad324e11e48"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP610 [TP_TEST]",
+                            "pos": {
+                                "x": 2.0574,
+                                "y": 1.524
+                            },
+                            "uuid": "aedd4d55-2c59-443e-b9e0-0ecdfd5e9ddf"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Connector_USB'",
+                    "items": [
+                        {
+                            "description": "Symbol J3001 [USB_C]",
+                            "pos": {
+                                "x": 0.3556,
+                                "y": 0.6477
+                            },
+                            "uuid": "c2a80724-face-5425-a1b9-856009243bb3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol J3001 [USB_C]",
+                            "pos": {
+                                "x": 0.3556,
+                                "y": 0.6477
+                            },
+                            "uuid": "c2a80724-face-5425-a1b9-856009243bb3"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Label connected to only one pin",
+                    "items": [
+                        {
+                            "description": "Global Label 'USB_SHIELD'",
+                            "pos": {
+                                "x": 0.4064,
+                                "y": 0.4572
+                            },
+                            "uuid": "8aa994c0-7dd5-5272-8607-0a3cc47c28e5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "isolated_pin_label"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U3001 [TPD4E05U06]",
+                            "pos": {
+                                "x": 0.9525,
+                                "y": 0.6477
+                            },
+                            "uuid": "6bfafeba-3d3f-56b1-9649-ba090c2bac98"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol Q3002 Pin 1 [G, Input, Line]",
+                            "pos": {
+                                "x": 1.2954,
+                                "y": 1.1509
+                            },
+                            "uuid": "6b78c9cf-8589-4909-85a9-1b075e652c58"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R3001 [R_CC]",
+                            "pos": {
+                                "x": 1.397,
+                                "y": 0.3937
+                            },
+                            "uuid": "51c05bfe-8ea0-5497-98ae-174d5ae82b84"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R3002 [R_CC]",
+                            "pos": {
+                                "x": 1.397,
+                                "y": 0.5461
+                            },
+                            "uuid": "ae184a90-0fc4-5670-932f-a98d3e427684"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Package_TO_SOT_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol Q3001 [NMOS_INTERLOCK]",
+                            "pos": {
+                                "x": 1.397,
+                                "y": 0.8509
+                            },
+                            "uuid": "c81aed2a-b83b-5306-b7b7-4f0ab69162af"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol Q3001 [NMOS_INTERLOCK]",
+                            "pos": {
+                                "x": 1.397,
+                                "y": 0.8509
+                            },
+                            "uuid": "c81aed2a-b83b-5306-b7b7-4f0ab69162af"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Package_TO_SOT_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol Q3002 [NMOS_INTERLOCK]",
+                            "pos": {
+                                "x": 1.397,
+                                "y": 1.1509
+                            },
+                            "uuid": "4b481127-938f-403c-8381-bbcaf1c6a430"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol Q3002 [NMOS_INTERLOCK]",
+                            "pos": {
+                                "x": 1.397,
+                                "y": 1.1509
+                            },
+                            "uuid": "4b481127-938f-403c-8381-bbcaf1c6a430"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 0,0508 mm",
+                            "pos": {
+                                "x": 1.4986,
+                                "y": 1.1509
+                            },
+                            "uuid": "caca7030-c70f-4dc9-8200-dbe2261028bc"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Symbol R3005 Pin 1 [1, Passive, Line]",
+                            "pos": {
+                                "x": 1.5494,
+                                "y": 1.1509
+                            },
+                            "uuid": "549ae837-5d85-4ab8-a158-093d61c0c2e7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R3005 [R_GATE]",
+                            "pos": {
+                                "x": 1.6002,
+                                "y": 1.1509
+                            },
+                            "uuid": "bb1ee9ad-19c2-47a6-aec0-9783950c0243"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R3003 [R_ENABLE]",
+                            "pos": {
+                                "x": 1.7526,
+                                "y": 0.8001
+                            },
+                            "uuid": "83660dba-9945-5723-851f-291fdcf4437e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R3004 [R_GATE]",
+                            "pos": {
+                                "x": 1.7526,
+                                "y": 1.0033
+                            },
+                            "uuid": "8a138f0e-c838-56e6-86ec-c339a5ec5c8f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R5003 [R_BIAS]",
+                            "pos": {
+                                "x": 0.4572,
+                                "y": 0.4572
+                            },
+                            "uuid": "7430c403-7755-408f-9664-a07fa018fece"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R5004 [R_BIAS]",
+                            "pos": {
+                                "x": 0.4572,
+                                "y": 0.6604
+                            },
+                            "uuid": "005b13e6-3de8-459a-9b90-09bab2f63872"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C5001 [C_DIFF]",
+                            "pos": {
+                                "x": 0.6096,
+                                "y": 0.5588
+                            },
+                            "uuid": "0f1844d5-56c2-491e-aa82-e9e9f49a6b58"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C5002 [C_DIFF]",
+                            "pos": {
+                                "x": 0.7112,
+                                "y": 0.5588
+                            },
+                            "uuid": "a730a8e3-6f4c-4f37-aac1-9deb950298c6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U503 [TLV9064]",
+                            "pos": {
+                                "x": 0.9652,
+                                "y": 0.5334
+                            },
+                            "uuid": "ed96c491-8c34-427c-8674-4f8ddbfbe383"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U503 [TLV9064]",
+                            "pos": {
+                                "x": 0.9652,
+                                "y": 0.8128
+                            },
+                            "uuid": "3be4d259-efc7-4221-b020-d8dbce06cfe7"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U503 [TLV9064]",
+                            "pos": {
+                                "x": 0.9652,
+                                "y": 1.0922
+                            },
+                            "uuid": "d8cb329f-6712-491c-b4e8-ac92738eb8ed"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U503 [TLV9064]",
+                            "pos": {
+                                "x": 0.9652,
+                                "y": 1.3716
+                            },
+                            "uuid": "33d3d65f-4c3f-40b6-9767-0eeb60698d95"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U503 [TLV9064]",
+                            "pos": {
+                                "x": 1.4224,
+                                "y": 0.762
+                            },
+                            "uuid": "f74e65a1-d3cc-47ef-91fd-3b015db03ee2"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U501 [TLV9064]",
+                            "pos": {
+                                "x": 1.4224,
+                                "y": 1.0668
+                            },
+                            "uuid": "bd45a59f-aa9c-4597-9b20-5cdd8d203f62"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U502 [TLV9064]",
+                            "pos": {
+                                "x": 1.4224,
+                                "y": 1.3716
+                            },
+                            "uuid": "0135c042-ea73-4476-a2b4-7fa0dd10c658"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C503 [C_DIFF]",
+                            "pos": {
+                                "x": 1.524,
+                                "y": 0.762
+                            },
+                            "uuid": "9a807acf-39ba-4c27-83fb-17c1e0f07a71"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C501 [C_DIFF]",
+                            "pos": {
+                                "x": 1.524,
+                                "y": 1.0668
+                            },
+                            "uuid": "72484811-c523-437b-b0a6-f85d3a7a7271"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C502 [C_DIFF]",
+                            "pos": {
+                                "x": 1.524,
+                                "y": 1.3716
+                            },
+                            "uuid": "624eb4ca-79c0-4cc3-96fd-73b82bf60049"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R5002 [R_RLD_SAFETY]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.5461
+                            },
+                            "uuid": "42bb205c-7fcb-4cc8-b3a4-19f412f72c5a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R5002 [R_RLD_SAFETY]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.5461
+                            },
+                            "uuid": "42bb205c-7fcb-4cc8-b3a4-19f412f72c5a"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Connector_JST'",
+                    "items": [
+                        {
+                            "description": "Symbol J5001 [RLD_CONN]",
+                            "pos": {
+                                "x": 1.8034,
+                                "y": 0.5334
+                            },
+                            "uuid": "8aceec3e-49ea-4d8b-9623-1b4c303c7ffa"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol J5001 [RLD_CONN]",
+                            "pos": {
+                                "x": 1.8034,
+                                "y": 0.5334
+                            },
+                            "uuid": "8aceec3e-49ea-4d8b-9623-1b4c303c7ffa"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'RF_Module'",
+                    "items": [
+                        {
+                            "description": "Symbol U7001 [MDBT50Q_1MV2]",
+                            "pos": {
+                                "x": 0.9017,
+                                "y": 0.7493
+                            },
+                            "uuid": "f214dd6a-162e-5fd3-ab65-3c62df118d58"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U7001 [MDBT50Q_1MV2]",
+                            "pos": {
+                                "x": 0.9017,
+                                "y": 0.7493
+                            },
+                            "uuid": "f214dd6a-162e-5fd3-ab65-3c62df118d58"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C7001 [C_MCU]",
+                            "pos": {
+                                "x": 1.4478,
+                                "y": 0.5461
+                            },
+                            "uuid": "756ab278-65cf-50e8-87cc-234aa466e893"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C7002 [C_MCU]",
+                            "pos": {
+                                "x": 1.4478,
+                                "y": 0.7493
+                            },
+                            "uuid": "108e9d2e-8bb9-579c-b16d-74b89725aa93"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Connector_PinHeader_1.27mm'",
+                    "items": [
+                        {
+                            "description": "Symbol J8001 [ARM_SWD_10]",
+                            "pos": {
+                                "x": 0.8001,
+                                "y": 0.6985
+                            },
+                            "uuid": "d90aaec1-3803-5d2e-9628-9d60dd8df299"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol J8001 [ARM_SWD_10]",
+                            "pos": {
+                                "x": 0.8001,
+                                "y": 0.6985
+                            },
+                            "uuid": "d90aaec1-3803-5d2e-9628-9d60dd8df299"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Connector_JST'",
+                    "items": [
+                        {
+                            "description": "Symbol J401 [EMG_CONN]",
+                            "pos": {
+                                "x": 0.254,
+                                "y": 0.5969
+                            },
+                            "uuid": "722def44-758a-44ef-bda7-faf050821a45"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol J401 [EMG_CONN]",
+                            "pos": {
+                                "x": 0.254,
+                                "y": 0.5969
+                            },
+                            "uuid": "722def44-758a-44ef-bda7-faf050821a45"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R401 [R_INPUT]",
+                            "pos": {
+                                "x": 0.508,
+                                "y": 0.5842
+                            },
+                            "uuid": "1974e264-9cfb-4f58-ba08-4ed7972deb8d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R401 [R_INPUT]",
+                            "pos": {
+                                "x": 0.508,
+                                "y": 0.5842
+                            },
+                            "uuid": "1974e264-9cfb-4f58-ba08-4ed7972deb8d"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R402 [R_INPUT]",
+                            "pos": {
+                                "x": 0.508,
+                                "y": 0.889
+                            },
+                            "uuid": "5378202b-9755-4768-ad11-19ef73b034a5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R402 [R_INPUT]",
+                            "pos": {
+                                "x": 0.508,
+                                "y": 0.889
+                            },
+                            "uuid": "5378202b-9755-4768-ad11-19ef73b034a5"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Package_TO_SOT_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol D401 [BAV199]",
+                            "pos": {
+                                "x": 0.6604,
+                                "y": 0.5842
+                            },
+                            "uuid": "c493ff64-33fd-49ec-ad45-dac8b521a322"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol D401 [BAV199]",
+                            "pos": {
+                                "x": 0.6604,
+                                "y": 0.5842
+                            },
+                            "uuid": "c493ff64-33fd-49ec-ad45-dac8b521a322"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Package_TO_SOT_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol D402 [BAV199]",
+                            "pos": {
+                                "x": 0.6604,
+                                "y": 0.889
+                            },
+                            "uuid": "1bca0d63-b1a6-4677-b703-0bd96dcfba5f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol D402 [BAV199]",
+                            "pos": {
+                                "x": 0.6604,
+                                "y": 0.889
+                            },
+                            "uuid": "1bca0d63-b1a6-4677-b703-0bd96dcfba5f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C403 [C_DIFF]",
+                            "pos": {
+                                "x": 0.762,
+                                "y": 0.5842
+                            },
+                            "uuid": "5b7b85cf-bd24-4ff7-a8af-efe47d01629b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C404 [C_DIFF]",
+                            "pos": {
+                                "x": 0.762,
+                                "y": 0.889
+                            },
+                            "uuid": "7f64b91e-b055-456f-b75e-fe5c155e4258"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R405 [R_BIAS]",
+                            "pos": {
+                                "x": 0.8636,
+                                "y": 0.5842
+                            },
+                            "uuid": "f516eced-0d90-4c24-a65e-1d766f25f10f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R405 [R_BIAS]",
+                            "pos": {
+                                "x": 0.8636,
+                                "y": 0.5842
+                            },
+                            "uuid": "f516eced-0d90-4c24-a65e-1d766f25f10f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Resistor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol R406 [R_BIAS]",
+                            "pos": {
+                                "x": 0.8636,
+                                "y": 0.889
+                            },
+                            "uuid": "a2d72ae6-a074-487e-b71c-21881a765f1e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R406 [R_BIAS]",
+                            "pos": {
+                                "x": 0.8636,
+                                "y": 0.889
+                            },
+                            "uuid": "a2d72ae6-a074-487e-b71c-21881a765f1e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U502 [TLV9064]",
+                            "pos": {
+                                "x": 1.0668,
+                                "y": 0.5588
+                            },
+                            "uuid": "b4677d38-6942-4f58-af1b-c9e157ecc24e"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol U502 [TLV9064]",
+                            "pos": {
+                                "x": 1.0668,
+                                "y": 0.8636
+                            },
+                            "uuid": "bfdd8e03-0d5c-4b2c-99ee-fbc348d49d1f"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C401 [C_DIFF]",
+                            "pos": {
+                                "x": 1.2954,
+                                "y": 0.5588
+                            },
+                            "uuid": "acf1a319-31d8-4c35-afd8-89f5c2eac322"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C401 [C_DIFF]",
+                            "pos": {
+                                "x": 1.2954,
+                                "y": 0.5588
+                            },
+                            "uuid": "acf1a319-31d8-4c35-afd8-89f5c2eac322"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The current configuration does not include the footprint library 'Capacitor_SMD'",
+                    "items": [
+                        {
+                            "description": "Symbol C402 [C_DIFF]",
+                            "pos": {
+                                "x": 1.2954,
+                                "y": 0.8636
+                            },
+                            "uuid": "ab39b2cf-1819-4249-b75b-3cdcd7df8540"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "footprint_link_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C402 [C_DIFF]",
+                            "pos": {
+                                "x": 1.2954,
+                                "y": 0.8636
+                            },
+                            "uuid": "ab39b2cf-1819-4249-b75b-3cdcd7df8540"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R403 [R_BIAS]",
+                            "pos": {
+                                "x": 1.4224,
+                                "y": 0.635
+                            },
+                            "uuid": "e250c7ee-5c04-495f-b57f-43103665d8de"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R404 [R_BIAS]",
+                            "pos": {
+                                "x": 1.4224,
+                                "y": 0.9398
+                            },
+                            "uuid": "22f14c4d-500e-426d-8ff4-341e217396af"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R407 [R_INPUT]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.5588
+                            },
+                            "uuid": "c8e9a020-d3ec-45a9-9375-f626582ba0aa"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol R408 [R_INPUT]",
+                            "pos": {
+                                "x": 1.5748,
+                                "y": 0.8636
+                            },
+                            "uuid": "76f5e1c6-8bf2-4d12-bc67-630d3e3b4543"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C405 [C_DIFF]",
+                            "pos": {
+                                "x": 1.7526,
+                                "y": 0.7112
+                            },
+                            "uuid": "91ae6563-267b-4e18-8ca1-23705f4e9222"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C406 [C_DIFF]",
+                            "pos": {
+                                "x": 1.8542,
+                                "y": 0.635
+                            },
+                            "uuid": "705d85d4-7540-4e64-a7ae-3d4a0f956345"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol C407 [C_DIFF]",
+                            "pos": {
+                                "x": 1.8542,
+                                "y": 0.9398
+                            },
+                            "uuid": "2efd871a-fc8a-46ce-b63b-7dfa4efea842"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP411 [TP_TEST]",
+                            "pos": {
+                                "x": 1.9812,
+                                "y": 0.5588
+                            },
+                            "uuid": "779e1604-548c-4ed5-b26b-35180387e15b"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "The symbol library 'ARTHUR' was not found at '/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/ARTHUR.kicad_sym'",
+                    "items": [
+                        {
+                            "description": "Symbol TP412 [TP_TEST]",
+                            "pos": {
+                                "x": 1.9812,
+                                "y": 0.8636
+                            },
+                            "uuid": "ba1e5b1c-f437-4ccd-ab5d-c8cf4f322fe6"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "lib_symbol_issues"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 0,4744 mm",
+                            "pos": {
+                                "x": 1.6256,
+                                "y": 0.5588
+                            },
+                            "uuid": "596bddbb-8e00-4e7f-bdd0-7e102b36611c"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                },
+                {
+                    "description": "Symbol pin or wire end off connection grid",
+                    "items": [
+                        {
+                            "description": "Horizontal Wire, length 0,4744 mm",
+                            "pos": {
+                                "x": 1.6256,
+                                "y": 0.8636
+                            },
+                            "uuid": "56145597-0eaa-4896-a2af-8baa5a9b67f1"
+                        }
+                    ],
+                    "severity": "warning",
+                    "type": "endpoint_off_grid"
+                }
+            ]
+        },
+        {
+            "path": "/Power + LiPo charging/",
+            "uuid_path": "/987ec9b9-694a-51dd-a673-e7db18e53010/30a59320-7095-5cc8-98fe-12c820a0e607",
+            "violations": []
+        },
+        {
+            "path": "/USB-C + hardware interlock/",
+            "uuid_path": "/987ec9b9-694a-51dd-a673-e7db18e53010/d9a09c5f-c619-5095-b7b4-47fffb5bbbee",
+            "violations": []
+        },
+        {
+            "path": "/Low-noise analog power/",
+            "uuid_path": "/987ec9b9-694a-51dd-a673-e7db18e53010/f7618005-1322-5992-b073-28f222966ef6",
+            "violations": []
+        },
+        {
+            "path": "/Shared reference / VCM/",
+            "uuid_path": "/987ec9b9-694a-51dd-a673-e7db18e53010/5d3b6bdd-7a3f-5a4d-ab1d-8269c36911e0",
+            "violations": []
+        },
+        {
+            "path": "/4-channel simultaneous ADC/",
+            "uuid_path": "/987ec9b9-694a-51dd-a673-e7db18e53010/ab6c8d6a-92f3-56e3-a107-474253be7f0c",
+            "violations": []
+        },
+        {
+            "path": "/MCU / BLE/",
+            "uuid_path": "/987ec9b9-694a-51dd-a673-e7db18e53010/25706f7c-04c2-5d7c-b661-977d4a398063",
+            "violations": []
+        },
+        {
+            "path": "/Programming / debug/",
+            "uuid_path": "/987ec9b9-694a-51dd-a673-e7db18e53010/24a5e863-07d2-543d-8449-b1135e00e14e",
+            "violations": []
+        },
+        {
+            "path": "/EMG channel 1/",
+            "uuid_path": "/987ec9b9-694a-51dd-a673-e7db18e53010/e89a0f5e-20db-555c-a35b-ab3a8a1ff732",
+            "violations": []
+        },
+        {
+            "path": "/EMG channel 2/",
+            "uuid_path": "/987ec9b9-694a-51dd-a673-e7db18e53010/3bc8baec-2361-5ae9-9978-6ccd998bda82",
+            "violations": []
+        },
+        {
+            "path": "/EMG channel 3/",
+            "uuid_path": "/987ec9b9-694a-51dd-a673-e7db18e53010/c25c7857-2ecf-55ed-8a5d-3d53647252d8",
+            "violations": []
+        },
+        {
+            "path": "/EMG channel 4/",
+            "uuid_path": "/987ec9b9-694a-51dd-a673-e7db18e53010/448094d7-de46-5d65-b108-c52a79bf462a",
+            "violations": []
+        }
+    ],
+    "source": "ARTHUR_EMG_RevA_Cost.kicad_sch"
+}

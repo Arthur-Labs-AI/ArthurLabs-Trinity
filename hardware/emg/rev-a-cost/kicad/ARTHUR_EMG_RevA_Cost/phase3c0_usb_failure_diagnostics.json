@@ -1,0 +1,2506 @@
+{
+  "retained_19_pad_geometry_UUIDs_pass": true,
+  "official_22_pad_canonical_pass": true,
+  "component_collisions": [],
+  "outline_pass": true,
+  "area_mm2": 1989.8,
+  "bbox_mm": [
+    55,
+    40.4
+  ],
+  "min_copper_edge_mm": 1.1799999999999997,
+  "min_hole_edge_mm": 1.3800000000000026,
+  "ordinary_before": 525,
+  "ordinary_after": 562,
+  "known_warning_emission_delta": 23,
+  "new_violation_categories": {
+    "hole_clearance": 10,
+    "clearance": 4,
+    "silk_overlap": 21,
+    "silk_over_copper": 22,
+    "text_height": 2
+  },
+  "new_violations": [
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1944 mm)",
+      "items": [
+        {
+          "description": "Pad A1 [GND] of J3001 on F.Cu",
+          "pos": {
+            "x": 40.2,
+            "y": 1.955
+          },
+          "uuid": "6e3ebec7-83a3-4d91-8905-4b765cecbe9a"
+        },
+        {
+          "description": "NPTH pad of J3001",
+          "pos": {
+            "x": 39.89,
+            "y": 0.88
+          },
+          "uuid": "d976c9cd-c80b-408b-9858-cace42358522"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    },
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1944 mm)",
+      "items": [
+        {
+          "description": "Pad B12 [GND] of J3001 on F.Cu",
+          "pos": {
+            "x": 40.2,
+            "y": 1.955
+          },
+          "uuid": "4cb58fa9-1918-4541-89bb-74fe8b7edf8b"
+        },
+        {
+          "description": "NPTH pad of J3001",
+          "pos": {
+            "x": 39.89,
+            "y": 0.88
+          },
+          "uuid": "d976c9cd-c80b-408b-9858-cace42358522"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    },
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)",
+      "items": [
+        {
+          "description": "NPTH pad of J3001",
+          "pos": {
+            "x": 39.89,
+            "y": 0.88
+          },
+          "uuid": "d976c9cd-c80b-408b-9858-cace42358522"
+        },
+        {
+          "description": "Zone [GND] on In1.Cu, priority 0",
+          "pos": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    },
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)",
+      "items": [
+        {
+          "description": "NPTH pad of J3001",
+          "pos": {
+            "x": 39.89,
+            "y": 0.88
+          },
+          "uuid": "d976c9cd-c80b-408b-9858-cace42358522"
+        },
+        {
+          "description": "Zone [GND] on In2.Cu, priority 0",
+          "pos": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "uuid": "92548fec-79c8-48ef-956d-327be0a531d5"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    },
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1944 mm)",
+      "items": [
+        {
+          "description": "Pad A12 [GND] of J3001 on F.Cu",
+          "pos": {
+            "x": 33.8,
+            "y": 1.955
+          },
+          "uuid": "202e60a7-76af-4458-b990-25ff72340931"
+        },
+        {
+          "description": "NPTH pad of J3001",
+          "pos": {
+            "x": 34.11,
+            "y": 0.88
+          },
+          "uuid": "ad41d63c-aa64-4bee-a4fd-0973c0b8f4c5"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    },
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1944 mm)",
+      "items": [
+        {
+          "description": "Pad B1 [GND] of J3001 on F.Cu",
+          "pos": {
+            "x": 33.8,
+            "y": 1.955
+          },
+          "uuid": "9186e189-4f60-4225-9538-5b0db14606e6"
+        },
+        {
+          "description": "NPTH pad of J3001",
+          "pos": {
+            "x": 34.11,
+            "y": 0.88
+          },
+          "uuid": "ad41d63c-aa64-4bee-a4fd-0973c0b8f4c5"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    },
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)",
+      "items": [
+        {
+          "description": "NPTH pad of J3001",
+          "pos": {
+            "x": 34.11,
+            "y": 0.88
+          },
+          "uuid": "ad41d63c-aa64-4bee-a4fd-0973c0b8f4c5"
+        },
+        {
+          "description": "Zone [GND] on In1.Cu, priority 0",
+          "pos": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    },
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)",
+      "items": [
+        {
+          "description": "NPTH pad of J3001",
+          "pos": {
+            "x": 34.11,
+            "y": 0.88
+          },
+          "uuid": "ad41d63c-aa64-4bee-a4fd-0973c0b8f4c5"
+        },
+        {
+          "description": "Zone [GND] on In2.Cu, priority 0",
+          "pos": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "uuid": "92548fec-79c8-48ef-956d-327be0a531d5"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    },
+    {
+      "description": "Clearance violation (zone clearance 0.5000 mm; actual 0.0000 mm)",
+      "items": [
+        {
+          "description": "PTH pad SH [USB_SHIELD] of J3001",
+          "pos": {
+            "x": 41.32,
+            "y": 1.38
+          },
+          "uuid": "f5592606-4e9d-4b62-afac-565ec9879275"
+        },
+        {
+          "description": "Zone [GND] on In1.Cu, priority 0",
+          "pos": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d"
+        }
+      ],
+      "severity": "error",
+      "type": "clearance"
+    },
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)",
+      "items": [
+        {
+          "description": "PTH pad SH [USB_SHIELD] of J3001",
+          "pos": {
+            "x": 41.32,
+            "y": 1.38
+          },
+          "uuid": "f5592606-4e9d-4b62-afac-565ec9879275"
+        },
+        {
+          "description": "Zone [GND] on In1.Cu, priority 0",
+          "pos": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    },
+    {
+      "description": "Clearance violation (zone clearance 0.5000 mm; actual 0.0000 mm)",
+      "items": [
+        {
+          "description": "PTH pad SH [USB_SHIELD] of J3001",
+          "pos": {
+            "x": 41.32,
+            "y": 1.38
+          },
+          "uuid": "f5592606-4e9d-4b62-afac-565ec9879275"
+        },
+        {
+          "description": "Zone [GND] on In2.Cu, priority 0",
+          "pos": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "uuid": "92548fec-79c8-48ef-956d-327be0a531d5"
+        }
+      ],
+      "severity": "error",
+      "type": "clearance"
+    },
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)",
+      "items": [
+        {
+          "description": "PTH pad SH [USB_SHIELD] of J3001",
+          "pos": {
+            "x": 41.32,
+            "y": 1.38
+          },
+          "uuid": "f5592606-4e9d-4b62-afac-565ec9879275"
+        },
+        {
+          "description": "Zone [GND] on In2.Cu, priority 0",
+          "pos": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "uuid": "92548fec-79c8-48ef-956d-327be0a531d5"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    },
+    {
+      "description": "Clearance violation (zone clearance 0.5000 mm; actual 0.4209 mm)",
+      "items": [
+        {
+          "description": "PTH pad SH [USB_SHIELD] of J3001",
+          "pos": {
+            "x": 32.68,
+            "y": 1.38
+          },
+          "uuid": "6a8af92a-66ec-4429-b364-6c69de6a7f23"
+        },
+        {
+          "description": "Zone [GND] on In1.Cu, priority 0",
+          "pos": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "uuid": "422892dd-c7b2-478a-8a1e-722b53564c5d"
+        }
+      ],
+      "severity": "error",
+      "type": "clearance"
+    },
+    {
+      "description": "Clearance violation (zone clearance 0.5000 mm; actual 0.4209 mm)",
+      "items": [
+        {
+          "description": "PTH pad SH [USB_SHIELD] of J3001",
+          "pos": {
+            "x": 32.68,
+            "y": 1.38
+          },
+          "uuid": "6a8af92a-66ec-4429-b364-6c69de6a7f23"
+        },
+        {
+          "description": "Zone [GND] on In2.Cu, priority 0",
+          "pos": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "uuid": "92548fec-79c8-48ef-956d-327be0a531d5"
+        }
+      ],
+      "severity": "error",
+      "type": "clearance"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3004",
+          "pos": {
+            "x": 38.6,
+            "y": 3.93
+          },
+          "uuid": "67458d11-1ca3-4a3d-af6e-382232757401"
+        },
+        {
+          "description": "Segment of R3001 on F.Silkscreen",
+          "pos": {
+            "x": 38.446359,
+            "y": 3.42
+          },
+          "uuid": "7bee05a1-f212-4cb1-bf3c-dfb63708a4e6"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of J3001 on F.Silkscreen",
+          "pos": {
+            "x": 41.67,
+            "y": -1.625
+          },
+          "uuid": "3e8369c7-5aa7-45a7-bf10-2ab128891993"
+        },
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 40.6,
+            "y": -0.7
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of C2001",
+          "pos": {
+            "x": 35.6,
+            "y": 6.8
+          },
+          "uuid": "898e7937-79ac-4229-837d-6edb10876ad8"
+        },
+        {
+          "description": "Polygon of U3001 on F.Silkscreen",
+          "pos": {
+            "x": 34.8,
+            "y": 6.49
+          },
+          "uuid": "93b87402-6c21-447c-8a80-195c90d21890"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of R3001 on F.Silkscreen",
+          "pos": {
+            "x": 38.446359,
+            "y": 3.42
+          },
+          "uuid": "7bee05a1-f212-4cb1-bf3c-dfb63708a4e6"
+        },
+        {
+          "description": "Reference field of R3005",
+          "pos": {
+            "x": 40.5,
+            "y": 3.93
+          },
+          "uuid": "e30cbe54-788a-459e-a2d9-f78d3406182b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of R3001 on F.Silkscreen",
+          "pos": {
+            "x": 38.446359,
+            "y": 4.18
+          },
+          "uuid": "cb4c8422-7d4d-4e2b-b088-def5b12d022d"
+        },
+        {
+          "description": "Reference field of R3005",
+          "pos": {
+            "x": 40.5,
+            "y": 3.93
+          },
+          "uuid": "e30cbe54-788a-459e-a2d9-f78d3406182b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of U3001 on F.Silkscreen",
+          "pos": {
+            "x": 36.735,
+            "y": 3.74
+          },
+          "uuid": "5059dcad-5717-456d-95b4-77d5be4cd703"
+        },
+        {
+          "description": "Reference field of R3004",
+          "pos": {
+            "x": 38.6,
+            "y": 3.93
+          },
+          "uuid": "67458d11-1ca3-4a3d-af6e-382232757401"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3003",
+          "pos": {
+            "x": 38.6,
+            "y": 4.93
+          },
+          "uuid": "3cfd450a-504e-4ccd-968e-97f9396ef3aa"
+        },
+        {
+          "description": "Segment of U3001 on F.Silkscreen",
+          "pos": {
+            "x": 36.735,
+            "y": 3.74
+          },
+          "uuid": "5059dcad-5717-456d-95b4-77d5be4cd703"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3004",
+          "pos": {
+            "x": 38.6,
+            "y": 3.93
+          },
+          "uuid": "67458d11-1ca3-4a3d-af6e-382232757401"
+        },
+        {
+          "description": "Segment of R3001 on F.Silkscreen",
+          "pos": {
+            "x": 38.446359,
+            "y": 4.18
+          },
+          "uuid": "cb4c8422-7d4d-4e2b-b088-def5b12d022d"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of U3001 on F.Silkscreen",
+          "pos": {
+            "x": 36.735,
+            "y": 3.74
+          },
+          "uuid": "5059dcad-5717-456d-95b4-77d5be4cd703"
+        },
+        {
+          "description": "Reference field of U3001",
+          "pos": {
+            "x": 35.6,
+            "y": 4.85
+          },
+          "uuid": "cddb6272-4742-4a9e-8c11-d7c6b8a4a680"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of R3002 on F.Silkscreen",
+          "pos": {
+            "x": 40.446359,
+            "y": 3.42
+          },
+          "uuid": "3d5dd236-6b31-4561-8f16-8d051de7e932"
+        },
+        {
+          "description": "Reference field of R3005",
+          "pos": {
+            "x": 40.5,
+            "y": 3.93
+          },
+          "uuid": "e30cbe54-788a-459e-a2d9-f78d3406182b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of R3002 on F.Silkscreen",
+          "pos": {
+            "x": 40.446359,
+            "y": 4.18
+          },
+          "uuid": "53e076a5-7688-44a5-abc7-b0ea2d3811b4"
+        },
+        {
+          "description": "Reference field of R3005",
+          "pos": {
+            "x": 40.5,
+            "y": 3.93
+          },
+          "uuid": "e30cbe54-788a-459e-a2d9-f78d3406182b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of R3002 on F.Silkscreen",
+          "pos": {
+            "x": 40.446359,
+            "y": 4.18
+          },
+          "uuid": "53e076a5-7688-44a5-abc7-b0ea2d3811b4"
+        },
+        {
+          "description": "Reference field of R3004",
+          "pos": {
+            "x": 38.6,
+            "y": 3.93
+          },
+          "uuid": "67458d11-1ca3-4a3d-af6e-382232757401"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of R3002 on F.Silkscreen",
+          "pos": {
+            "x": 40.446359,
+            "y": 3.42
+          },
+          "uuid": "3d5dd236-6b31-4561-8f16-8d051de7e932"
+        },
+        {
+          "description": "Reference field of R3004",
+          "pos": {
+            "x": 38.6,
+            "y": 3.93
+          },
+          "uuid": "67458d11-1ca3-4a3d-af6e-382232757401"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of C104",
+          "pos": {
+            "x": 5.68,
+            "y": 14.15
+          },
+          "uuid": "4795613b-b20e-4680-8af3-8fa94a9605e5"
+        },
+        {
+          "description": "Segment of C104 on F.Silkscreen",
+          "pos": {
+            "x": 6.47,
+            "y": 14.303641
+          },
+          "uuid": "cec11c6d-dcb1-41aa-945c-cd1115a3c7cb"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R104",
+          "pos": {
+            "x": 7.28,
+            "y": 14.15
+          },
+          "uuid": "ad8a9156-3179-4e19-8494-3c565f72394b"
+        },
+        {
+          "description": "Segment of C104 on F.Silkscreen",
+          "pos": {
+            "x": 6.47,
+            "y": 14.303641
+          },
+          "uuid": "cec11c6d-dcb1-41aa-945c-cd1115a3c7cb"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R103",
+          "pos": {
+            "x": 0.879999,
+            "y": 14.15
+          },
+          "uuid": "1eb4c487-211f-408b-a5e7-d3ea8ef9922b"
+        },
+        {
+          "description": "Segment of R103 on F.Silkscreen",
+          "pos": {
+            "x": 2.429999,
+            "y": 14.303641
+          },
+          "uuid": "aff35313-62fd-417f-80c9-81b41e03542e"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of C103",
+          "pos": {
+            "x": 2.48,
+            "y": 14.15
+          },
+          "uuid": "01196e3d-a157-4fc3-be69-4b426acac24e"
+        },
+        {
+          "description": "Reference field of R103",
+          "pos": {
+            "x": 0.879999,
+            "y": 14.15
+          },
+          "uuid": "1eb4c487-211f-408b-a5e7-d3ea8ef9922b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of R103 on F.Silkscreen",
+          "pos": {
+            "x": 1.669999,
+            "y": 14.303641
+          },
+          "uuid": "09fded62-f6ff-4361-84cc-53c661ae114c"
+        },
+        {
+          "description": "Reference field of R103",
+          "pos": {
+            "x": 0.879999,
+            "y": 14.15
+          },
+          "uuid": "1eb4c487-211f-408b-a5e7-d3ea8ef9922b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of C103",
+          "pos": {
+            "x": 2.48,
+            "y": 14.15
+          },
+          "uuid": "01196e3d-a157-4fc3-be69-4b426acac24e"
+        },
+        {
+          "description": "Segment of R103 on F.Silkscreen",
+          "pos": {
+            "x": 1.669999,
+            "y": 14.303641
+          },
+          "uuid": "09fded62-f6ff-4361-84cc-53c661ae114c"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R102",
+          "pos": {
+            "x": 6.65,
+            "y": 20.4
+          },
+          "uuid": "200e6765-4f7f-4ebf-a511-791eadbdaad4"
+        },
+        {
+          "description": "Reference field of R106",
+          "pos": {
+            "x": 4.25,
+            "y": 20.4
+          },
+          "uuid": "fd10169d-c428-4b11-a0fe-ff10d0a6d3fb"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R102",
+          "pos": {
+            "x": 6.65,
+            "y": 20.4
+          },
+          "uuid": "200e6765-4f7f-4ebf-a511-791eadbdaad4"
+        },
+        {
+          "description": "Segment of R106 on F.Silkscreen",
+          "pos": {
+            "x": 6.9725,
+            "y": 20.637258
+          },
+          "uuid": "7bd4dd63-16fa-435b-b1e4-338a8a406e18"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of C303",
+          "pos": {
+            "x": 23.98,
+            "y": 14.15
+          },
+          "uuid": "dd471b12-4fca-48b3-8322-ab59afde6982"
+        },
+        {
+          "description": "Pad 1 [GND] of R303 on F.Cu",
+          "pos": {
+            "x": 23.55,
+            "y": 14.66
+          },
+          "uuid": "3a24a0e6-46b6-4c85-a8d8-e26c39bb45c8"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of C303",
+          "pos": {
+            "x": 23.98,
+            "y": 14.15
+          },
+          "uuid": "dd471b12-4fca-48b3-8322-ab59afde6982"
+        },
+        {
+          "description": "Pad 2 [Net-(C301-Pad2)] of R303 on F.Cu",
+          "pos": {
+            "x": 23.55,
+            "y": 13.64
+          },
+          "uuid": "16bb1618-f630-4a58-b6ee-ad8a6dc20b69"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of C207",
+          "pos": {
+            "x": 15.63,
+            "y": 12.05
+          },
+          "uuid": "42ea7400-02ae-48a7-bd49-21b8b0349c25"
+        },
+        {
+          "description": "Pad 2 [CH2_N] of C207 on F.Cu",
+          "pos": {
+            "x": 16.8,
+            "y": 11.54
+          },
+          "uuid": "ee340893-c934-4f35-845c-3b897e8353c8"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of C207",
+          "pos": {
+            "x": 15.63,
+            "y": 12.05
+          },
+          "uuid": "42ea7400-02ae-48a7-bd49-21b8b0349c25"
+        },
+        {
+          "description": "Pad 1 [GND] of C207 on F.Cu",
+          "pos": {
+            "x": 16.8,
+            "y": 12.56
+          },
+          "uuid": "92e720ea-5acf-490a-9c6b-8c1ffd9db80d"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3004",
+          "pos": {
+            "x": 38.6,
+            "y": 3.93
+          },
+          "uuid": "67458d11-1ca3-4a3d-af6e-382232757401"
+        },
+        {
+          "description": "Pad 6 [unconnected-(U3001-NC-Pad6)] of U3001 on F.Cu",
+          "pos": {
+            "x": 36.6,
+            "y": 3.8375
+          },
+          "uuid": "ccbd1184-ca80-4158-b878-6fdeac055d33"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3004",
+          "pos": {
+            "x": 38.6,
+            "y": 3.93
+          },
+          "uuid": "67458d11-1ca3-4a3d-af6e-382232757401"
+        },
+        {
+          "description": "Pad 1 [CC1] of R3001 on F.Cu",
+          "pos": {
+            "x": 38.09,
+            "y": 3.8
+          },
+          "uuid": "05f4833a-9e5d-4fbc-9c9c-4c84b50ba4ef"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3005",
+          "pos": {
+            "x": 40.5,
+            "y": 3.93
+          },
+          "uuid": "e30cbe54-788a-459e-a2d9-f78d3406182b"
+        },
+        {
+          "description": "Pad 2 [GND] of R3002 on F.Cu",
+          "pos": {
+            "x": 41.11,
+            "y": 3.8
+          },
+          "uuid": "05940c7c-f7e7-45bf-814d-275d34d8629d"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3005",
+          "pos": {
+            "x": 40.5,
+            "y": 3.93
+          },
+          "uuid": "e30cbe54-788a-459e-a2d9-f78d3406182b"
+        },
+        {
+          "description": "Pad 1 [CC1] of R3001 on F.Cu",
+          "pos": {
+            "x": 38.09,
+            "y": 3.8
+          },
+          "uuid": "05f4833a-9e5d-4fbc-9c9c-4c84b50ba4ef"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3005",
+          "pos": {
+            "x": 40.5,
+            "y": 3.93
+          },
+          "uuid": "e30cbe54-788a-459e-a2d9-f78d3406182b"
+        },
+        {
+          "description": "Pad 1 [CC2] of R3002 on F.Cu",
+          "pos": {
+            "x": 40.09,
+            "y": 3.8
+          },
+          "uuid": "6b4c5f93-41ff-4697-9e0e-6b3dffbdea10"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3004",
+          "pos": {
+            "x": 38.6,
+            "y": 3.93
+          },
+          "uuid": "67458d11-1ca3-4a3d-af6e-382232757401"
+        },
+        {
+          "description": "Pad 2 [GND] of R3001 on F.Cu",
+          "pos": {
+            "x": 39.11,
+            "y": 3.8
+          },
+          "uuid": "aa6472f1-3c89-423c-94f9-35359c9a8337"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3005",
+          "pos": {
+            "x": 40.5,
+            "y": 3.93
+          },
+          "uuid": "e30cbe54-788a-459e-a2d9-f78d3406182b"
+        },
+        {
+          "description": "Pad 2 [GND] of R3001 on F.Cu",
+          "pos": {
+            "x": 39.11,
+            "y": 3.8
+          },
+          "uuid": "aa6472f1-3c89-423c-94f9-35359c9a8337"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3004",
+          "pos": {
+            "x": 38.6,
+            "y": 3.93
+          },
+          "uuid": "67458d11-1ca3-4a3d-af6e-382232757401"
+        },
+        {
+          "description": "Pad 1 [CC2] of R3002 on F.Cu",
+          "pos": {
+            "x": 40.09,
+            "y": 3.8
+          },
+          "uuid": "6b4c5f93-41ff-4697-9e0e-6b3dffbdea10"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3004",
+          "pos": {
+            "x": 38.6,
+            "y": 3.93
+          },
+          "uuid": "67458d11-1ca3-4a3d-af6e-382232757401"
+        },
+        {
+          "description": "Pad 2 [GND] of R3002 on F.Cu",
+          "pos": {
+            "x": 41.11,
+            "y": 3.8
+          },
+          "uuid": "05940c7c-f7e7-45bf-814d-275d34d8629d"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "PCB text 'ARTHUR EMG Rev A Cost - ADS131M04 Economic PCBA' on F.Silkscreen",
+          "pos": {
+            "x": 22.5,
+            "y": 29.0
+          },
+          "uuid": "b3af8b5e-f1f5-4ad9-8b84-0dde84272f10"
+        },
+        {
+          "description": "Pad MP [<no net>] of J301 on F.Cu",
+          "pos": {
+            "x": 23.35,
+            "y": 28.75
+          },
+          "uuid": "29bcc716-2b4a-48ae-8b58-0ec742ae4ec1"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R305",
+          "pos": {
+            "x": 23.35,
+            "y": 20.4
+          },
+          "uuid": "9cd7082f-edab-4dc4-b91f-d3d140605b18"
+        },
+        {
+          "description": "Pad 1 [Net-(J301-IN+)] of R301 on F.Cu",
+          "pos": {
+            "x": 23.15,
+            "y": 21.225
+          },
+          "uuid": "f5e794aa-2078-46d6-8119-b879da5af58a"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "PCB text 'ARTHUR EMG Rev A Cost - ADS131M04 Economic PCBA' on F.Silkscreen",
+          "pos": {
+            "x": 22.5,
+            "y": 29.0
+          },
+          "uuid": "b3af8b5e-f1f5-4ad9-8b84-0dde84272f10"
+        },
+        {
+          "description": "Pad 2 [Net-(J201-IN-)] of J201 on F.Cu",
+          "pos": {
+            "x": 17.0,
+            "y": 31.0
+          },
+          "uuid": "ae8e025c-d9a5-48f4-aa2f-94b2d0a0239f"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of J201",
+          "pos": {
+            "x": 16.0,
+            "y": 28.3
+          },
+          "uuid": "01713b4f-b251-469c-a7f8-ae05d8019af3"
+        },
+        {
+          "description": "Pad 2 [Net-(J201-IN-)] of J201 on F.Cu",
+          "pos": {
+            "x": 17.0,
+            "y": 31.0
+          },
+          "uuid": "ae8e025c-d9a5-48f4-aa2f-94b2d0a0239f"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of D202",
+          "pos": {
+            "x": 18.1,
+            "y": 21.6
+          },
+          "uuid": "20aacbdc-c2f9-407a-bb39-4d1c47063bf6"
+        },
+        {
+          "description": "Pad 1 [VCM] of R206 on F.Cu",
+          "pos": {
+            "x": 17.2,
+            "y": 21.225
+          },
+          "uuid": "4d75605c-480d-4e8e-882f-b000b61f1f92"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "PCB text 'ARTHUR EMG Rev A Cost - ADS131M04 Economic PCBA' on F.Silkscreen",
+          "pos": {
+            "x": 22.5,
+            "y": 29.0
+          },
+          "uuid": "b3af8b5e-f1f5-4ad9-8b84-0dde84272f10"
+        },
+        {
+          "description": "Pad 1 [Net-(J201-IN+)] of J201 on F.Cu",
+          "pos": {
+            "x": 15.0,
+            "y": 31.0
+          },
+          "uuid": "9479a2c3-8f70-4bea-8fd7-f11f5cd92182"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of J201",
+          "pos": {
+            "x": 16.0,
+            "y": 28.3
+          },
+          "uuid": "01713b4f-b251-469c-a7f8-ae05d8019af3"
+        },
+        {
+          "description": "Pad 1 [Net-(J201-IN+)] of J201 on F.Cu",
+          "pos": {
+            "x": 15.0,
+            "y": 31.0
+          },
+          "uuid": "9479a2c3-8f70-4bea-8fd7-f11f5cd92182"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of D201",
+          "pos": {
+            "x": 13.9,
+            "y": 21.6
+          },
+          "uuid": "6365c070-be29-4267-a256-f55026ec15bb"
+        },
+        {
+          "description": "Pad 1 [VCM] of R205 on F.Cu",
+          "pos": {
+            "x": 14.8,
+            "y": 21.225
+          },
+          "uuid": "5bbfbf10-6b8b-4c39-a5bb-3d90c60e7be3"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of D201",
+          "pos": {
+            "x": 13.9,
+            "y": 21.6
+          },
+          "uuid": "6365c070-be29-4267-a256-f55026ec15bb"
+        },
+        {
+          "description": "Pad 1 [Net-(J201-IN+)] of R201 on F.Cu",
+          "pos": {
+            "x": 12.4,
+            "y": 21.225
+          },
+          "uuid": "29673221-394d-4f29-838f-61cdcfc193e1"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)",
+      "items": [
+        {
+          "description": "Reference field of R3001",
+          "pos": {
+            "x": 38.6,
+            "y": -0.7
+          },
+          "uuid": "be4ad6c3-76e9-4a88-8621-fc6cdd8f3c8b"
+        }
+      ],
+      "severity": "warning",
+      "type": "text_height"
+    },
+    {
+      "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.6000 mm)",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 40.6,
+            "y": -0.7
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        }
+      ],
+      "severity": "warning",
+      "type": "text_height"
+    }
+  ],
+  "removed_violations": [
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R307",
+          "pos": {
+            "x": 23.18,
+            "y": 12.05
+          },
+          "uuid": "4a443acf-c7a4-466f-a9ca-598af42af002"
+        },
+        {
+          "description": "Segment of R307 on F.Silkscreen",
+          "pos": {
+            "x": 23.97,
+            "y": 12.203641
+          },
+          "uuid": "681526c5-381c-4871-94f0-690f93c435af"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R307",
+          "pos": {
+            "x": 23.18,
+            "y": 12.05
+          },
+          "uuid": "4a443acf-c7a4-466f-a9ca-598af42af002"
+        },
+        {
+          "description": "Segment of R307 on F.Silkscreen",
+          "pos": {
+            "x": 24.73,
+            "y": 12.203641
+          },
+          "uuid": "82208925-bff8-4091-81a2-759c3a071ea7"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of R307 on F.Silkscreen",
+          "pos": {
+            "x": 24.73,
+            "y": 12.203641
+          },
+          "uuid": "82208925-bff8-4091-81a2-759c3a071ea7"
+        },
+        {
+          "description": "Reference field of C307",
+          "pos": {
+            "x": 26.38,
+            "y": 12.05
+          },
+          "uuid": "94dcc8e5-1c21-44ed-9ee5-8acf26a8eed5"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3001",
+          "pos": {
+            "x": 40.5,
+            "y": 4.93
+          },
+          "uuid": "be4ad6c3-76e9-4a88-8621-fc6cdd8f3c8b"
+        },
+        {
+          "description": "Reference field of R3005",
+          "pos": {
+            "x": 40.5,
+            "y": 3.93
+          },
+          "uuid": "e30cbe54-788a-459e-a2d9-f78d3406182b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Segment of R3005 on F.Silkscreen",
+          "pos": {
+            "x": 40.346359,
+            "y": 5.48
+          },
+          "uuid": "9f58f328-1fac-42ff-97c1-bd925af36690"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3003",
+          "pos": {
+            "x": 38.6,
+            "y": 4.93
+          },
+          "uuid": "3cfd450a-504e-4ccd-968e-97f9396ef3aa"
+        },
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of Q3002",
+          "pos": {
+            "x": 40.2,
+            "y": 7.2
+          },
+          "uuid": "404ba6fb-5a13-49c7-88d8-322ac987950c"
+        },
+        {
+          "description": "Segment of R3002 on F.Silkscreen",
+          "pos": {
+            "x": 38.446359,
+            "y": 7.48
+          },
+          "uuid": "53e076a5-7688-44a5-abc7-b0ea2d3811b4"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of R3002 on F.Silkscreen",
+          "pos": {
+            "x": 38.446359,
+            "y": 6.72
+          },
+          "uuid": "3d5dd236-6b31-4561-8f16-8d051de7e932"
+        },
+        {
+          "description": "Reference field of Q3002",
+          "pos": {
+            "x": 40.2,
+            "y": 7.2
+          },
+          "uuid": "404ba6fb-5a13-49c7-88d8-322ac987950c"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3004",
+          "pos": {
+            "x": 38.6,
+            "y": 3.93
+          },
+          "uuid": "67458d11-1ca3-4a3d-af6e-382232757401"
+        },
+        {
+          "description": "Reference field of R3001",
+          "pos": {
+            "x": 40.5,
+            "y": 4.93
+          },
+          "uuid": "be4ad6c3-76e9-4a88-8621-fc6cdd8f3c8b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3003",
+          "pos": {
+            "x": 38.6,
+            "y": 4.93
+          },
+          "uuid": "3cfd450a-504e-4ccd-968e-97f9396ef3aa"
+        },
+        {
+          "description": "Reference field of R3001",
+          "pos": {
+            "x": 40.5,
+            "y": 4.93
+          },
+          "uuid": "be4ad6c3-76e9-4a88-8621-fc6cdd8f3c8b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of R3005 on F.Silkscreen",
+          "pos": {
+            "x": 40.346359,
+            "y": 5.48
+          },
+          "uuid": "9f58f328-1fac-42ff-97c1-bd925af36690"
+        },
+        {
+          "description": "Reference field of R3001",
+          "pos": {
+            "x": 40.5,
+            "y": 4.93
+          },
+          "uuid": "be4ad6c3-76e9-4a88-8621-fc6cdd8f3c8b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of R3005 on F.Silkscreen",
+          "pos": {
+            "x": 40.346359,
+            "y": 4.72
+          },
+          "uuid": "05d11879-1a87-4a1f-bf34-2bff7a69e8ac"
+        },
+        {
+          "description": "Reference field of R3001",
+          "pos": {
+            "x": 40.5,
+            "y": 4.93
+          },
+          "uuid": "be4ad6c3-76e9-4a88-8621-fc6cdd8f3c8b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Segment of R3001 on F.Silkscreen",
+          "pos": {
+            "x": 40.346359,
+            "y": 6.48
+          },
+          "uuid": "cb4c8422-7d4d-4e2b-b088-def5b12d022d"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Polygon of U7001 on F.Silkscreen",
+          "pos": {
+            "x": 43.125,
+            "y": 5.05
+          },
+          "uuid": "0209af90-ab9d-4978-9fc7-e0531c163c6f"
+        },
+        {
+          "description": "Reference field of R3001",
+          "pos": {
+            "x": 40.5,
+            "y": 4.93
+          },
+          "uuid": "be4ad6c3-76e9-4a88-8621-fc6cdd8f3c8b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Segment of R3004 on F.Silkscreen",
+          "pos": {
+            "x": 38.446359,
+            "y": 5.48
+          },
+          "uuid": "7d5df969-f9f1-4ea9-b38f-5bd5c3f6cc26"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Reference field of C2001",
+          "pos": {
+            "x": 35.6,
+            "y": 6.8
+          },
+          "uuid": "898e7937-79ac-4229-837d-6edb10876ad8"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Segment of U3001 on F.Silkscreen",
+          "pos": {
+            "x": 34.89,
+            "y": 5.265
+          },
+          "uuid": "6716b2d8-4252-40d6-9255-18fd4292b17b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3003",
+          "pos": {
+            "x": 38.6,
+            "y": 4.93
+          },
+          "uuid": "3cfd450a-504e-4ccd-968e-97f9396ef3aa"
+        },
+        {
+          "description": "Segment of U3001 on F.Silkscreen",
+          "pos": {
+            "x": 34.89,
+            "y": 5.265
+          },
+          "uuid": "6716b2d8-4252-40d6-9255-18fd4292b17b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Segment of R3004 on F.Silkscreen",
+          "pos": {
+            "x": 38.446359,
+            "y": 4.72
+          },
+          "uuid": "573018a7-9e96-43ac-8147-98ed8f5d8f09"
+        },
+        {
+          "description": "Reference field of R3001",
+          "pos": {
+            "x": 40.5,
+            "y": 4.93
+          },
+          "uuid": "be4ad6c3-76e9-4a88-8621-fc6cdd8f3c8b"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Segment of R3003 on F.Silkscreen",
+          "pos": {
+            "x": 38.446359,
+            "y": 5.72
+          },
+          "uuid": "a1b44e55-605c-472f-b775-0951078dcece"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clearance",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Segment of R3003 on F.Silkscreen",
+          "pos": {
+            "x": 38.446359,
+            "y": 6.48
+          },
+          "uuid": "fc99729e-f319-4c60-af3f-d84597e23c42"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_overlap"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R307",
+          "pos": {
+            "x": 23.18,
+            "y": 12.05
+          },
+          "uuid": "4a443acf-c7a4-466f-a9ca-598af42af002"
+        },
+        {
+          "description": "Pad 2 [CH3_P] of R307 on F.Cu",
+          "pos": {
+            "x": 24.35,
+            "y": 11.54
+          },
+          "uuid": "be94dbea-a1b1-43c6-a6b0-2830a16f5b55"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R307",
+          "pos": {
+            "x": 23.18,
+            "y": 12.05
+          },
+          "uuid": "4a443acf-c7a4-466f-a9ca-598af42af002"
+        },
+        {
+          "description": "Pad 1 [Net-(C301-Pad2)] of R307 on F.Cu",
+          "pos": {
+            "x": 24.35,
+            "y": 12.56
+          },
+          "uuid": "eeb9e2f9-c6ce-4328-8291-4aef0bc1c631"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Pad 2 [GND] of R3001 on F.Cu",
+          "pos": {
+            "x": 41.01,
+            "y": 6.1
+          },
+          "uuid": "aa6472f1-3c89-423c-94f9-35359c9a8337"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of Q3002",
+          "pos": {
+            "x": 40.2,
+            "y": 7.2
+          },
+          "uuid": "404ba6fb-5a13-49c7-88d8-322ac987950c"
+        },
+        {
+          "description": "Pad 1 [CC2] of R3002 on F.Cu",
+          "pos": {
+            "x": 38.09,
+            "y": 7.1
+          },
+          "uuid": "6b4c5f93-41ff-4697-9e0e-6b3dffbdea10"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of Q3002",
+          "pos": {
+            "x": 40.2,
+            "y": 7.2
+          },
+          "uuid": "404ba6fb-5a13-49c7-88d8-322ac987950c"
+        },
+        {
+          "description": "Pad 2 [GND] of R3002 on F.Cu",
+          "pos": {
+            "x": 39.11,
+            "y": 7.1
+          },
+          "uuid": "05940c7c-f7e7-45bf-814d-275d34d8629d"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3001",
+          "pos": {
+            "x": 40.5,
+            "y": 4.93
+          },
+          "uuid": "be4ad6c3-76e9-4a88-8621-fc6cdd8f3c8b"
+        },
+        {
+          "description": "Pad 1 [Net-(Q3002-D)] of R3005 on F.Cu",
+          "pos": {
+            "x": 39.99,
+            "y": 5.1
+          },
+          "uuid": "161f7e52-56bc-4710-b43a-47746b052bbf"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3001",
+          "pos": {
+            "x": 40.5,
+            "y": 4.93
+          },
+          "uuid": "be4ad6c3-76e9-4a88-8621-fc6cdd8f3c8b"
+        },
+        {
+          "description": "Pad 2 [AFE_3V0] of R3005 on F.Cu",
+          "pos": {
+            "x": 41.01,
+            "y": 5.1
+          },
+          "uuid": "2eb4c275-3e9f-41fc-a26d-fdb16b35d7bd"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Pad 1 [CC1] of R3001 on F.Cu",
+          "pos": {
+            "x": 39.99,
+            "y": 6.1
+          },
+          "uuid": "05f4833a-9e5d-4fbc-9c9c-4c84b50ba4ef"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Pad 1 [Net-(Q3002-D)] of R3005 on F.Cu",
+          "pos": {
+            "x": 39.99,
+            "y": 5.1
+          },
+          "uuid": "161f7e52-56bc-4710-b43a-47746b052bbf"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of C2001",
+          "pos": {
+            "x": 35.6,
+            "y": 6.8
+          },
+          "uuid": "898e7937-79ac-4229-837d-6edb10876ad8"
+        },
+        {
+          "description": "Pad 3 [GND] of U3001 on F.Cu",
+          "pos": {
+            "x": 34.9875,
+            "y": 6.4
+          },
+          "uuid": "a59f8358-dc66-4b1d-a5ea-1ba818853103"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of C2001",
+          "pos": {
+            "x": 35.6,
+            "y": 6.8
+          },
+          "uuid": "898e7937-79ac-4229-837d-6edb10876ad8"
+        },
+        {
+          "description": "Pad 4 [CC1] of U3001 on F.Cu",
+          "pos": {
+            "x": 34.9875,
+            "y": 6.9
+          },
+          "uuid": "ec4c9681-2e2e-4b16-98ab-4c0b022d0017"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of C2001",
+          "pos": {
+            "x": 35.6,
+            "y": 6.8
+          },
+          "uuid": "898e7937-79ac-4229-837d-6edb10876ad8"
+        },
+        {
+          "description": "Pad 7 [unconnected-(U3001-NC-Pad7)] of U3001 on F.Cu",
+          "pos": {
+            "x": 37.0125,
+            "y": 6.9
+          },
+          "uuid": "b0ce58fb-0ed5-4c74-9edd-8a16a2a57263"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of C2001",
+          "pos": {
+            "x": 35.6,
+            "y": 6.8
+          },
+          "uuid": "898e7937-79ac-4229-837d-6edb10876ad8"
+        },
+        {
+          "description": "Pad 8 [GND] of U3001 on F.Cu",
+          "pos": {
+            "x": 37.0125,
+            "y": 6.4
+          },
+          "uuid": "9aeba0f2-52f2-4e12-800a-c9458f520e8e"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Pad 8 [GND] of U3001 on F.Cu",
+          "pos": {
+            "x": 37.0125,
+            "y": 6.4
+          },
+          "uuid": "9aeba0f2-52f2-4e12-800a-c9458f520e8e"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Pad 9 [unconnected-(U3001-NC-Pad9)] of U3001 on F.Cu",
+          "pos": {
+            "x": 37.0125,
+            "y": 5.9
+          },
+          "uuid": "a5cf9cad-a238-4567-b282-30435f3bb649"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Pad 10 [unconnected-(U3001-NC-Pad10)] of U3001 on F.Cu",
+          "pos": {
+            "x": 37.0125,
+            "y": 5.4
+          },
+          "uuid": "2a039a17-0583-4f9a-84e4-9d0e8ea34d18"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3003",
+          "pos": {
+            "x": 38.6,
+            "y": 4.93
+          },
+          "uuid": "3cfd450a-504e-4ccd-968e-97f9396ef3aa"
+        },
+        {
+          "description": "Pad 10 [unconnected-(U3001-NC-Pad10)] of U3001 on F.Cu",
+          "pos": {
+            "x": 37.0125,
+            "y": 5.4
+          },
+          "uuid": "2a039a17-0583-4f9a-84e4-9d0e8ea34d18"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3001",
+          "pos": {
+            "x": 40.5,
+            "y": 4.93
+          },
+          "uuid": "be4ad6c3-76e9-4a88-8621-fc6cdd8f3c8b"
+        },
+        {
+          "description": "Pad 2 [GND] of R3004 on F.Cu",
+          "pos": {
+            "x": 39.11,
+            "y": 5.1
+          },
+          "uuid": "7547b3fe-2720-433d-a4b9-eecffdf45919"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3001",
+          "pos": {
+            "x": 40.5,
+            "y": 4.93
+          },
+          "uuid": "be4ad6c3-76e9-4a88-8621-fc6cdd8f3c8b"
+        },
+        {
+          "description": "Pad 1 [USB_VBUS] of R3004 on F.Cu",
+          "pos": {
+            "x": 38.09,
+            "y": 5.1
+          },
+          "uuid": "a8a1422b-ff69-4984-a013-69dd197e1bca"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Pad 2 [AFE_ENABLE] of R3003 on F.Cu",
+          "pos": {
+            "x": 39.11,
+            "y": 6.1
+          },
+          "uuid": "2694099a-7e6e-409e-b407-81dd3e7b9dcd"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Pad 1 [3V3] of R3003 on F.Cu",
+          "pos": {
+            "x": 38.09,
+            "y": 6.1
+          },
+          "uuid": "ef6f918c-4620-4357-8c24-06510c11cb8c"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by solder mask",
+      "items": [
+        {
+          "description": "Reference field of R3002",
+          "pos": {
+            "x": 38.6,
+            "y": 5.93
+          },
+          "uuid": "58b46d10-49a0-4839-be42-3fc8cdd8b1eb"
+        },
+        {
+          "description": "Pad 1 [USB_VBUS] of R3004 on F.Cu",
+          "pos": {
+            "x": 38.09,
+            "y": 5.1
+          },
+          "uuid": "a8a1422b-ff69-4984-a013-69dd197e1bca"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_over_copper"
+    },
+    {
+      "description": "Silkscreen clipped by board edge",
+      "items": [
+        {
+          "description": "Rectangle on Edge.Cuts",
+          "pos": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "uuid": "09039bd1-628a-4c1b-825f-da3134a4fe05"
+        },
+        {
+          "description": "Segment of J3001 on F.Silkscreen",
+          "pos": {
+            "x": 32.33,
+            "y": 0.3
+          },
+          "uuid": "3e8369c7-5aa7-45a7-bf10-2ab128891993"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_edge_clearance"
+    },
+    {
+      "description": "Silkscreen clipped by board edge",
+      "items": [
+        {
+          "description": "Rectangle on Edge.Cuts",
+          "pos": {
+            "x": 0.0,
+            "y": 0.0
+          },
+          "uuid": "09039bd1-628a-4c1b-825f-da3134a4fe05"
+        },
+        {
+          "description": "Segment of J3001 on F.Silkscreen",
+          "pos": {
+            "x": 41.67,
+            "y": 0.3
+          },
+          "uuid": "ef2585f8-603b-4391-8d77-c60585673e72"
+        }
+      ],
+      "severity": "warning",
+      "type": "silk_edge_clearance"
+    }
+  ],
+  "new_copper": 4,
+  "new_hole": 10,
+  "new_edge": 0,
+  "new_shorts": 0,
+  "intrinsic_NPTH_pad_violations": [
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1944 mm)",
+      "items": [
+        {
+          "description": "Pad A1 [GND] of J3001 on F.Cu",
+          "pos": {
+            "x": 40.2,
+            "y": 1.955
+          },
+          "uuid": "6e3ebec7-83a3-4d91-8905-4b765cecbe9a"
+        },
+        {
+          "description": "NPTH pad of J3001",
+          "pos": {
+            "x": 39.89,
+            "y": 0.88
+          },
+          "uuid": "d976c9cd-c80b-408b-9858-cace42358522"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    },
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1944 mm)",
+      "items": [
+        {
+          "description": "Pad B12 [GND] of J3001 on F.Cu",
+          "pos": {
+            "x": 40.2,
+            "y": 1.955
+          },
+          "uuid": "4cb58fa9-1918-4541-89bb-74fe8b7edf8b"
+        },
+        {
+          "description": "NPTH pad of J3001",
+          "pos": {
+            "x": 39.89,
+            "y": 0.88
+          },
+          "uuid": "d976c9cd-c80b-408b-9858-cace42358522"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    },
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1944 mm)",
+      "items": [
+        {
+          "description": "Pad A12 [GND] of J3001 on F.Cu",
+          "pos": {
+            "x": 33.8,
+            "y": 1.955
+          },
+          "uuid": "202e60a7-76af-4458-b990-25ff72340931"
+        },
+        {
+          "description": "NPTH pad of J3001",
+          "pos": {
+            "x": 34.11,
+            "y": 0.88
+          },
+          "uuid": "ad41d63c-aa64-4bee-a4fd-0973c0b8f4c5"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    },
+    {
+      "description": "Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.1944 mm)",
+      "items": [
+        {
+          "description": "Pad B1 [GND] of J3001 on F.Cu",
+          "pos": {
+            "x": 33.8,
+            "y": 1.955
+          },
+          "uuid": "9186e189-4f60-4225-9538-5b0db14606e6"
+        },
+        {
+          "description": "NPTH pad of J3001",
+          "pos": {
+            "x": 34.11,
+            "y": 0.88
+          },
+          "uuid": "ad41d63c-aa64-4bee-a4fd-0973c0b8f4c5"
+        }
+      ],
+      "severity": "error",
+      "type": "hole_clearance"
+    }
+  ],
+  "four_moved_Fside": true,
+  "copper_layers": 4,
+  "via_types": {
+    "4": 151
+  }
+}

@@ -1,0 +1,126 @@
+[
+  {
+    "target": "C501.1",
+    "uuid": "a0118f0b-0f37-43ce-9094-7cff992ef3d1",
+    "type": "segment",
+    "start": [
+      8.7,
+      8.61
+    ],
+    "end": [
+      8.7,
+      9.36
+    ],
+    "width_mm": 0.4,
+    "layer": "F.Cu",
+    "length_mm": 0.75
+  },
+  {
+    "target": "C501.1",
+    "uuid": "e4bfe9d9-e704-4828-bf18-d1582d25e70f",
+    "type": "via",
+    "position": [
+      8.7,
+      9.36
+    ],
+    "diameter_mm": 0.55,
+    "drill_mm": 0.3
+  },
+  {
+    "target": "C503.1",
+    "uuid": "9422d36c-fefc-423c-8fed-367969025f46",
+    "type": "segment",
+    "start": [
+      53.6,
+      22.91
+    ],
+    "end": [
+      52.95,
+      23.06
+    ],
+    "width_mm": 0.4,
+    "layer": "F.Cu",
+    "length_mm": 0.6670832032063166
+  },
+  {
+    "target": "C503.1",
+    "uuid": "6a620de8-c45b-4f88-b1c8-7c8520b3a9dd",
+    "type": "via",
+    "position": [
+      52.95,
+      23.06
+    ],
+    "diameter_mm": 0.55,
+    "drill_mm": 0.3
+  },
+  {
+    "target": "U503.11",
+    "uuid": "84d09663-8285-41fe-9256-f9c2135dc38e",
+    "type": "segment",
+    "start": [
+      51.35,
+      20.5
+    ],
+    "end": [
+      52.6,
+      20.5
+    ],
+    "width_mm": 0.4,
+    "layer": "F.Cu",
+    "length_mm": 1.25
+  },
+  {
+    "target": "U503.11",
+    "uuid": "d7395587-2fbc-44ce-a8f6-8d684908175b",
+    "type": "segment",
+    "start": [
+      52.6,
+      20.5
+    ],
+    "end": [
+      52.6,
+      19.75
+    ],
+    "width_mm": 0.4,
+    "layer": "F.Cu",
+    "length_mm": 0.75
+  },
+  {
+    "target": "U503.11",
+    "uuid": "e2ea9ddc-d6c9-4f0a-9d61-b9544a0fc712",
+    "type": "via",
+    "position": [
+      52.6,
+      19.75
+    ],
+    "diameter_mm": 0.55,
+    "drill_mm": 0.3
+  },
+  {
+    "target": "J5001.1",
+    "uuid": "e0d53d9b-5045-4b41-b21d-b34610491e63",
+    "type": "segment",
+    "start": [
+      48.0,
+      31.0
+    ],
+    "end": [
+      47.1,
+      31.0
+    ],
+    "width_mm": 0.4,
+    "layer": "F.Cu",
+    "length_mm": 0.9
+  },
+  {
+    "target": "J5001.1",
+    "uuid": "ec766aa8-9884-4b1b-a97f-b64e890eb698",
+    "type": "via",
+    "position": [
+      47.1,
+      31.0
+    ],
+    "diameter_mm": 0.55,
+    "drill_mm": 0.3
+  }
+]

@@ -1,0 +1,4650 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>/home/kaloyan/Projects/A.R.T.H.U.R/hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/phase3c0_staging/ARTHUR_EMG_RevA_Cost.kicad_sch</source>
+    <date>2026-09-27T14:33:33</date>
+    <tool>Eeschema 10.0.6</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title>ARTHUR EMG Rev A — Hierarchical Architecture</title>
+        <company>A.R.T.H.U.R.</company>
+        <rev>A-architecture</rev>
+        <date/>
+        <source>ARTHUR_EMG_RevA_Cost.kicad_sch</source>
+        <comment number="1" value="Architecture schematic; unresolved values are explicitly marked TBD"/>
+        <comment number="2" value="IC pin mappings verified against manufacturer datasheets listed in SCHEMATIC_ARCHITECTURE.md"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="2" name="/Power + LiPo charging/" tstamps="/30a59320-7095-5cc8-98fe-12c820a0e607/">
+      <title_block>
+        <title>Power and LiPo charging</title>
+        <company>A.R.T.H.U.R.</company>
+        <rev>A-architecture</rev>
+        <date/>
+        <source>power_charging.kicad_sch</source>
+        <comment number="1" value="Architecture schematic; unresolved values are explicitly marked TBD"/>
+        <comment number="2" value="IC pin mappings verified against manufacturer datasheets listed in SCHEMATIC_ARCHITECTURE.md"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="3" name="/USB-C + hardware interlock/" tstamps="/d9a09c5f-c619-5095-b7b4-47fffb5bbbee/">
+      <title_block>
+        <title>USB-C and hardware acquisition interlock</title>
+        <company>A.R.T.H.U.R.</company>
+        <rev>A-architecture</rev>
+        <date/>
+        <source>usb_c_interlock.kicad_sch</source>
+        <comment number="1" value="Architecture schematic; unresolved values are explicitly marked TBD"/>
+        <comment number="2" value="IC pin mappings verified against manufacturer datasheets listed in SCHEMATIC_ARCHITECTURE.md"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="4" name="/Low-noise analog power/" tstamps="/f7618005-1322-5992-b073-28f222966ef6/">
+      <title_block>
+        <title>Low-noise analog and digital power rails</title>
+        <company>A.R.T.H.U.R.</company>
+        <rev>A-architecture</rev>
+        <date/>
+        <source>analog_power.kicad_sch</source>
+        <comment number="1" value="Architecture schematic; unresolved values are explicitly marked TBD"/>
+        <comment number="2" value="IC pin mappings verified against manufacturer datasheets listed in SCHEMATIC_ARCHITECTURE.md"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="5" name="/Shared reference / VCM/" tstamps="/5d3b6bdd-7a3f-5a4d-ab1d-8269c36911e0/">
+      <title_block>
+        <title>Shared reference electrode &amp; VCM generation interface</title>
+        <company>A.R.T.H.U.R.</company>
+        <rev>B-buffered</rev>
+        <date/>
+        <source>reference_vcm.kicad_sch</source>
+        <comment number="1" value="Buffered mid-rail VCM generation and patient reference electrode drive"/>
+        <comment number="2" value="Op-amp power decoupling for U501, U502, U503 (TLV9064)"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="6" name="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/">
+      <title_block>
+        <title>ADS131M04 four-channel simultaneous delta-sigma ADC</title>
+        <company>A.R.T.H.U.R.</company>
+        <rev>B-cost-first</rev>
+        <date/>
+        <source>adc.kicad_sch</source>
+        <comment number="1" value="Architecture redesign: ADS131M04 with integrated PGA and internal reference"/>
+        <comment number="2" value="Direct SPI/control to nRF52840 MCU, eliminating discrete buffers"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="7" name="/MCU / BLE/" tstamps="/25706f7c-04c2-5d7c-b661-977d4a398063/">
+      <title_block>
+        <title>MCU and Bluetooth Low Energy module</title>
+        <company>A.R.T.H.U.R.</company>
+        <rev>A-architecture</rev>
+        <date/>
+        <source>mcu_ble.kicad_sch</source>
+        <comment number="1" value="Architecture schematic; unresolved values are explicitly marked TBD"/>
+        <comment number="2" value="IC pin mappings verified against manufacturer datasheets listed in SCHEMATIC_ARCHITECTURE.md"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="8" name="/Programming / debug/" tstamps="/24a5e863-07d2-543d-8449-b1135e00e14e/">
+      <title_block>
+        <title>Programming and debug</title>
+        <company>A.R.T.H.U.R.</company>
+        <rev>A-architecture</rev>
+        <date/>
+        <source>debug.kicad_sch</source>
+        <comment number="1" value="Architecture schematic; unresolved values are explicitly marked TBD"/>
+        <comment number="2" value="IC pin mappings verified against manufacturer datasheets listed in SCHEMATIC_ARCHITECTURE.md"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="9" name="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/">
+      <title_block>
+        <title>Reusable EMG electrode input channel (Buffered ADS131M04 AFE)</title>
+        <company>A.R.T.H.U.R.</company>
+        <rev>B-buffered</rev>
+        <date/>
+        <source>emg_channel.kicad_sch</source>
+        <comment number="1" value="Full per-leg buffered front-end: R_ESD -&gt; BAV199 -&gt; TLV9064 -&gt; series C_HP -&gt; R_HP -&gt; AAF -&gt; ADC"/>
+        <comment number="2" value="Signed off architecture with 8x BAV199, 8x C_HP 2.2uF, 3x TLV9064"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="10" name="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/">
+      <title_block>
+        <title>Reusable EMG electrode input channel (Buffered ADS131M04 AFE)</title>
+        <company>A.R.T.H.U.R.</company>
+        <rev>B-buffered</rev>
+        <date/>
+        <source>emg_channel.kicad_sch</source>
+        <comment number="1" value="Full per-leg buffered front-end: R_ESD -&gt; BAV199 -&gt; TLV9064 -&gt; series C_HP -&gt; R_HP -&gt; AAF -&gt; ADC"/>
+        <comment number="2" value="Signed off architecture with 8x BAV199, 8x C_HP 2.2uF, 3x TLV9064"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="11" name="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/">
+      <title_block>
+        <title>Reusable EMG electrode input channel (Buffered ADS131M04 AFE)</title>
+        <company>A.R.T.H.U.R.</company>
+        <rev>B-buffered</rev>
+        <date/>
+        <source>emg_channel.kicad_sch</source>
+        <comment number="1" value="Full per-leg buffered front-end: R_ESD -&gt; BAV199 -&gt; TLV9064 -&gt; series C_HP -&gt; R_HP -&gt; AAF -&gt; ADC"/>
+        <comment number="2" value="Signed off architecture with 8x BAV199, 8x C_HP 2.2uF, 3x TLV9064"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+    <sheet number="12" name="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/">
+      <title_block>
+        <title>Reusable EMG electrode input channel (Buffered ADS131M04 AFE)</title>
+        <company>A.R.T.H.U.R.</company>
+        <rev>B-buffered</rev>
+        <date/>
+        <source>emg_channel.kicad_sch</source>
+        <comment number="1" value="Full per-leg buffered front-end: R_ESD -&gt; BAV199 -&gt; TLV9064 -&gt; series C_HP -&gt; R_HP -&gt; AAF -&gt; ADC"/>
+        <comment number="2" value="Signed off architecture with 8x BAV199, 8x C_HP 2.2uF, 3x TLV9064"/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C2001">
+      <value>1–10 µF per BQ24074 datasheet</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_IN" description=""/>
+      <property name="Sheetname" value="Power + LiPo charging"/>
+      <property name="Sheetfile" value="power_charging.kicad_sch"/>
+      <sheetpath names="/Power + LiPo charging/" tstamps="/30a59320-7095-5cc8-98fe-12c820a0e607/"/>
+      <tstamps>eb0ef500-a4f9-5aec-b58a-df58666822cf</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C2002">
+      <value>4.7–47 µF per BQ24074 datasheet</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_OUT" description=""/>
+      <property name="Sheetname" value="Power + LiPo charging"/>
+      <property name="Sheetfile" value="power_charging.kicad_sch"/>
+      <sheetpath names="/Power + LiPo charging/" tstamps="/30a59320-7095-5cc8-98fe-12c820a0e607/"/>
+      <tstamps>a9e82e6c-a831-5e97-858e-8c75600e6bdc</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C2003">
+      <value>4.7–47 µF per BQ24074 datasheet</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_BAT" description=""/>
+      <property name="Sheetname" value="Power + LiPo charging"/>
+      <property name="Sheetfile" value="power_charging.kicad_sch"/>
+      <sheetpath names="/Power + LiPo charging/" tstamps="/30a59320-7095-5cc8-98fe-12c820a0e607/"/>
+      <tstamps>7c713a1e-4e78-5041-b8c7-bd4c43021398</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J2001">
+      <value>LiPo pack: BAT+/NTC/GND</value>
+      <footprint>Connector_JST:JST_PH_B3B-PH-SM4-TB_1x03-1MP_P2.00mm_Vertical</footprint>
+      <description>LiPo connector pin order must be selected to match approved cell pack</description>
+      <fields>
+        <field name="Footprint">Connector_JST:JST_PH_B3B-PH-SM4-TB_1x03-1MP_P2.00mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description">LiPo connector pin order must be selected to match approved cell pack</field>
+      </fields>
+      <libsource lib="ARTHUR" part="LIPO_3PIN" description="LiPo connector pin order must be selected to match approved cell pack"/>
+      <property name="Sheetname" value="Power + LiPo charging"/>
+      <property name="Sheetfile" value="power_charging.kicad_sch"/>
+      <sheetpath names="/Power + LiPo charging/" tstamps="/30a59320-7095-5cc8-98fe-12c820a0e607/"/>
+      <tstamps>c221fec5-9770-54a9-8ef7-216e42b69679</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R2001">
+      <value>3.57k 1% (250mA 0.5C, KISET=890 typ)</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_ISET" description=""/>
+      <property name="Sheetname" value="Power + LiPo charging"/>
+      <property name="Sheetfile" value="power_charging.kicad_sch"/>
+      <sheetpath names="/Power + LiPo charging/" tstamps="/30a59320-7095-5cc8-98fe-12c820a0e607/"/>
+      <tstamps>ee62556b-7e44-583f-a7ca-ee0a8e9141aa</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R2002">
+      <value>3.24k 1% (500mA USB, KILIM=1610 typ)</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_ILIM" description=""/>
+      <property name="Sheetname" value="Power + LiPo charging"/>
+      <property name="Sheetfile" value="power_charging.kicad_sch"/>
+      <sheetpath names="/Power + LiPo charging/" tstamps="/30a59320-7095-5cc8-98fe-12c820a0e607/"/>
+      <tstamps>d3866c98-77ca-5fe8-ae5c-32a6440b4e57</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP201">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description="ARTHUR SMD test point 1x1mm, placement rev A"/>
+      <property name="Sheetname" value="Power + LiPo charging"/>
+      <property name="Sheetfile" value="power_charging.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <sheetpath names="/Power + LiPo charging/" tstamps="/30a59320-7095-5cc8-98fe-12c820a0e607/"/>
+      <tstamps>b2010000-0000-4000-8000-000000000001</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U2001">
+      <value>BQ24074RGTR</value>
+      <footprint>Package_DFN_QFN:QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm</footprint>
+      <datasheet>https://www.ti.com/lit/ds/symlink/bq24074.pdf</datasheet>
+      <description>1.5-A USB-friendly Li-ion charger and power path</description>
+      <fields>
+        <field name="Footprint">Package_DFN_QFN:QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm</field>
+        <field name="Datasheet">https://www.ti.com/lit/ds/symlink/bq24074.pdf</field>
+        <field name="Description">1.5-A USB-friendly Li-ion charger and power path</field>
+      </fields>
+      <libsource lib="ARTHUR" part="BQ24074" description="1.5-A USB-friendly Li-ion charger and power path"/>
+      <property name="Sheetname" value="Power + LiPo charging"/>
+      <property name="Sheetfile" value="power_charging.kicad_sch"/>
+      <sheetpath names="/Power + LiPo charging/" tstamps="/30a59320-7095-5cc8-98fe-12c820a0e607/"/>
+      <tstamps>726982e3-b407-538a-90d6-96ec0c83cbe4</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="12"/>
+            <pin num="13"/>
+            <pin num="14"/>
+            <pin num="15"/>
+            <pin num="16"/>
+            <pin num="8"/>
+            <pin num="17"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="7"/>
+            <pin num="9"/>
+            <pin num="10"/>
+            <pin num="11"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J3001">
+      <value>USB_C_Receptacle_USB2.0_16P</value>
+      <footprint>Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal</footprint>
+      <datasheet>https://www.usb.org/document-library/usb-type-cr-cable-and-connector-specification-release-25</datasheet>
+      <description>USB Type-C USB2 receptacle; footprint and shell pins TBD</description>
+      <fields>
+        <field name="Footprint">Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal</field>
+        <field name="Datasheet">https://www.usb.org/document-library/usb-type-cr-cable-and-connector-specification-release-25</field>
+        <field name="Description">USB Type-C USB2 receptacle; footprint and shell pins TBD</field>
+      </fields>
+      <libsource lib="ARTHUR" part="USB_C" description="USB Type-C USB2 receptacle; footprint and shell pins TBD"/>
+      <property name="Sheetname" value="USB-C + hardware interlock"/>
+      <property name="Sheetfile" value="usb_c_interlock.kicad_sch"/>
+      <sheetpath names="/USB-C + hardware interlock/" tstamps="/d9a09c5f-c619-5095-b7b4-47fffb5bbbee/"/>
+      <tstamps>c2a80724-face-5425-a1b9-856009243bb3</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="A1"/>
+            <pin num="A12"/>
+            <pin num="B1"/>
+            <pin num="B12"/>
+            <pin num="SH"/>
+            <pin num="A4"/>
+            <pin num="A5"/>
+            <pin num="A6"/>
+            <pin num="A7"/>
+            <pin num="A8"/>
+            <pin num="A9"/>
+            <pin num="B4"/>
+            <pin num="B5"/>
+            <pin num="B6"/>
+            <pin num="B7"/>
+            <pin num="B8"/>
+            <pin num="B9"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="Q3001">
+      <value>2N7002</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <description>N-channel MOSFET forces analog LDO enable low on USB insertion</description>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description">N-channel MOSFET forces analog LDO enable low on USB insertion</field>
+      </fields>
+      <libsource lib="ARTHUR" part="NMOS_INTERLOCK" description="N-channel MOSFET forces analog LDO enable low on USB insertion"/>
+      <property name="Sheetname" value="USB-C + hardware interlock"/>
+      <property name="Sheetfile" value="usb_c_interlock.kicad_sch"/>
+      <sheetpath names="/USB-C + hardware interlock/" tstamps="/d9a09c5f-c619-5095-b7b4-47fffb5bbbee/"/>
+      <tstamps>c81aed2a-b83b-5306-b7b7-4f0ab69162af</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="Q3002">
+      <value>2N7002</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <description>Active NMOS discharge clamp on AFE_3V0 during USB insertion</description>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description">Active NMOS discharge clamp on AFE_3V0 during USB insertion</field>
+      </fields>
+      <libsource lib="ARTHUR" part="NMOS_INTERLOCK" description="N-channel MOSFET forces analog LDO enable low on USB insertion"/>
+      <property name="Sheetname" value="USB-C + hardware interlock"/>
+      <property name="Sheetfile" value="usb_c_interlock.kicad_sch"/>
+      <sheetpath names="/USB-C + hardware interlock/" tstamps="/d9a09c5f-c619-5095-b7b4-47fffb5bbbee/"/>
+      <tstamps>4b481127-938f-403c-8381-bbcaf1c6a430</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R3001">
+      <value>5.1 kΩ (USB Type-C Rd)</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_CC" description=""/>
+      <property name="Sheetname" value="USB-C + hardware interlock"/>
+      <property name="Sheetfile" value="usb_c_interlock.kicad_sch"/>
+      <sheetpath names="/USB-C + hardware interlock/" tstamps="/d9a09c5f-c619-5095-b7b4-47fffb5bbbee/"/>
+      <tstamps>51c05bfe-8ea0-5497-98ae-174d5ae82b84</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R3002">
+      <value>5.1 kΩ (USB Type-C Rd)</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_CC" description=""/>
+      <property name="Sheetname" value="USB-C + hardware interlock"/>
+      <property name="Sheetfile" value="usb_c_interlock.kicad_sch"/>
+      <sheetpath names="/USB-C + hardware interlock/" tstamps="/d9a09c5f-c619-5095-b7b4-47fffb5bbbee/"/>
+      <tstamps>ae184a90-0fc4-5670-932f-a98d3e427684</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R3003">
+      <value>100k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_ENABLE" description=""/>
+      <property name="Sheetname" value="USB-C + hardware interlock"/>
+      <property name="Sheetfile" value="usb_c_interlock.kicad_sch"/>
+      <sheetpath names="/USB-C + hardware interlock/" tstamps="/d9a09c5f-c619-5095-b7b4-47fffb5bbbee/"/>
+      <tstamps>83660dba-9945-5723-851f-291fdcf4437e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R3004">
+      <value>100k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_GATE" description=""/>
+      <property name="Sheetname" value="USB-C + hardware interlock"/>
+      <property name="Sheetfile" value="usb_c_interlock.kicad_sch"/>
+      <sheetpath names="/USB-C + hardware interlock/" tstamps="/d9a09c5f-c619-5095-b7b4-47fffb5bbbee/"/>
+      <tstamps>8a138f0e-c838-56e6-86ec-c339a5ec5c8f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R3005">
+      <value>100 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <description>Active discharge resistor for AFE_3V0 rail</description>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description">Active discharge resistor for AFE_3V0 rail</field>
+      </fields>
+      <libsource lib="ARTHUR" part="R_GATE" description=""/>
+      <property name="Sheetname" value="USB-C + hardware interlock"/>
+      <property name="Sheetfile" value="usb_c_interlock.kicad_sch"/>
+      <sheetpath names="/USB-C + hardware interlock/" tstamps="/d9a09c5f-c619-5095-b7b4-47fffb5bbbee/"/>
+      <tstamps>bb1ee9ad-19c2-47a6-aec0-9783950c0243</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U3001">
+      <value>TPD4E05U06DQAR</value>
+      <footprint>ARTHUR:TPD4E05U06_DQA_2x2mm_P0.5mm</footprint>
+      <datasheet>https://www.ti.com/lit/ds/symlink/tpd4e05u06.pdf</datasheet>
+      <description>Four-channel USB ESD protection</description>
+      <fields>
+        <field name="Footprint">ARTHUR:TPD4E05U06_DQA_2x2mm_P0.5mm</field>
+        <field name="Datasheet">https://www.ti.com/lit/ds/symlink/tpd4e05u06.pdf</field>
+        <field name="Description">Four-channel USB ESD protection</field>
+      </fields>
+      <libsource lib="ARTHUR" part="TPD4E05U06" description="Four-channel USB ESD protection"/>
+      <property name="Sheetname" value="USB-C + hardware interlock"/>
+      <property name="Sheetfile" value="usb_c_interlock.kicad_sch"/>
+      <sheetpath names="/USB-C + hardware interlock/" tstamps="/d9a09c5f-c619-5095-b7b4-47fffb5bbbee/"/>
+      <tstamps>6bfafeba-3d3f-56b1-9649-ba090c2bac98</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="3"/>
+            <pin num="8"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="9"/>
+            <pin num="10"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C4001">
+      <value>10 µF (TI typical)</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_RAIL" description=""/>
+      <property name="Sheetname" value="Low-noise analog power"/>
+      <property name="Sheetfile" value="analog_power.kicad_sch"/>
+      <sheetpath names="/Low-noise analog power/" tstamps="/f7618005-1322-5992-b073-28f222966ef6/"/>
+      <tstamps>5edb89cf-26fd-5c8c-949c-a885ce1046e4</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C4002">
+      <value>0.1 µF VINA (TI typical)</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_RAIL" description=""/>
+      <property name="Sheetname" value="Low-noise analog power"/>
+      <property name="Sheetfile" value="analog_power.kicad_sch"/>
+      <sheetpath names="/Low-noise analog power/" tstamps="/f7618005-1322-5992-b073-28f222966ef6/"/>
+      <tstamps>e26952fd-ac92-548b-a061-83d8d35a2eb8</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C4003">
+      <value>10 µF (TI typical)</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_RAIL" description=""/>
+      <property name="Sheetname" value="Low-noise analog power"/>
+      <property name="Sheetfile" value="analog_power.kicad_sch"/>
+      <sheetpath names="/Low-noise analog power/" tstamps="/f7618005-1322-5992-b073-28f222966ef6/"/>
+      <tstamps>3e6243fb-d00d-579d-9583-91ebfa333b8e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C4004">
+      <value>10 µF (TI typical)</value>
+      <footprint>Capacitor_SMD:C_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_RAIL" description=""/>
+      <property name="Sheetname" value="Low-noise analog power"/>
+      <property name="Sheetfile" value="analog_power.kicad_sch"/>
+      <sheetpath names="/Low-noise analog power/" tstamps="/f7618005-1322-5992-b073-28f222966ef6/"/>
+      <tstamps>9fcacc4c-0328-506b-9e45-30f94cbc26f7</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C4005">
+      <value>1 µF minimum (TPS7A20)</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_LDO" description=""/>
+      <property name="Sheetname" value="Low-noise analog power"/>
+      <property name="Sheetfile" value="analog_power.kicad_sch"/>
+      <sheetpath names="/Low-noise analog power/" tstamps="/f7618005-1322-5992-b073-28f222966ef6/"/>
+      <tstamps>4f4c5c82-e0f7-5ee6-845b-7c3ed80bee3c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C4006">
+      <value>1 µF minimum (TPS7A20)</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_LDO" description=""/>
+      <property name="Sheetname" value="Low-noise analog power"/>
+      <property name="Sheetfile" value="analog_power.kicad_sch"/>
+      <sheetpath names="/Low-noise analog power/" tstamps="/f7618005-1322-5992-b073-28f222966ef6/"/>
+      <tstamps>bb22afe0-432b-5cde-b476-2d0f67ae7d56</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="L4001">
+      <value>1.5 µH (TI typical circuit; part selection TBD)</value>
+      <footprint>Inductor_SMD:L_1008_2520Metric</footprint>
+      <fields>
+        <field name="Footprint">Inductor_SMD:L_1008_2520Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="L_BUCKBOOST" description=""/>
+      <property name="Sheetname" value="Low-noise analog power"/>
+      <property name="Sheetfile" value="analog_power.kicad_sch"/>
+      <sheetpath names="/Low-noise analog power/" tstamps="/f7618005-1322-5992-b073-28f222966ef6/"/>
+      <tstamps>791c5898-e6a9-576b-bc65-0d8ee5b2ccf0</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP401">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description="ARTHUR SMD test point 1x1mm, placement rev A"/>
+      <property name="Sheetname" value="Low-noise analog power"/>
+      <property name="Sheetfile" value="analog_power.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <sheetpath names="/Low-noise analog power/" tstamps="/f7618005-1322-5992-b073-28f222966ef6/"/>
+      <tstamps>c4010000-0000-4000-8000-000000000001</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP402">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description="ARTHUR SMD test point 1x1mm, placement rev A"/>
+      <property name="Sheetname" value="Low-noise analog power"/>
+      <property name="Sheetfile" value="analog_power.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <sheetpath names="/Low-noise analog power/" tstamps="/f7618005-1322-5992-b073-28f222966ef6/"/>
+      <tstamps>c4010000-0000-4000-8000-000000000002</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U4001">
+      <value>TPS63031DSKR</value>
+      <footprint>ARTHUR:TPS63031_DSK_2.5x2.0mm_P0.5mm</footprint>
+      <datasheet>https://www.ti.com/lit/ds/symlink/tps63031.pdf</datasheet>
+      <description>Fixed 3.3-V buck-boost converter</description>
+      <fields>
+        <field name="Footprint">ARTHUR:TPS63031_DSK_2.5x2.0mm_P0.5mm</field>
+        <field name="Datasheet">https://www.ti.com/lit/ds/symlink/tps63031.pdf</field>
+        <field name="Description">Fixed 3.3-V buck-boost converter</field>
+      </fields>
+      <libsource lib="ARTHUR" part="TPS63031" description="Fixed 3.3-V buck-boost converter"/>
+      <property name="Sheetname" value="Low-noise analog power"/>
+      <property name="Sheetfile" value="analog_power.kicad_sch"/>
+      <sheetpath names="/Low-noise analog power/" tstamps="/f7618005-1322-5992-b073-28f222966ef6/"/>
+      <tstamps>2b1d73d6-f0f9-5870-a382-8a50b50091f4</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+            <pin num="3"/>
+            <pin num="9"/>
+            <pin num="11"/>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="10"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U4002">
+      <value>TPS7A2030PDBVR</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23-5</footprint>
+      <datasheet>https://www.ti.com/lit/ds/symlink/tps7a20.pdf</datasheet>
+      <description>300-mA low-noise fixed 3.0-V LDO</description>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23-5</field>
+        <field name="Datasheet">https://www.ti.com/lit/ds/symlink/tps7a20.pdf</field>
+        <field name="Description">300-mA low-noise fixed 3.0-V LDO</field>
+      </fields>
+      <libsource lib="ARTHUR" part="TPS7A2030" description="300-mA low-noise fixed 3.0-V LDO"/>
+      <property name="Sheetname" value="Low-noise analog power"/>
+      <property name="Sheetfile" value="analog_power.kicad_sch"/>
+      <sheetpath names="/Low-noise analog power/" tstamps="/f7618005-1322-5992-b073-28f222966ef6/"/>
+      <tstamps>cc989d48-b76e-5ae6-bbbc-f6bffcdcf4e6</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="3"/>
+            <pin num="2"/>
+            <pin num="4"/>
+            <pin num="5"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C501">
+      <value>0.1uF 16V</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="Shared reference / VCM"/>
+      <property name="Sheetfile" value="reference_vcm.kicad_sch"/>
+      <sheetpath names="/Shared reference / VCM/" tstamps="/5d3b6bdd-7a3f-5a4d-ab1d-8269c36911e0/"/>
+      <tstamps>72484811-c523-437b-b0a6-f85d3a7a7271</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C502">
+      <value>0.1uF 16V</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="Shared reference / VCM"/>
+      <property name="Sheetfile" value="reference_vcm.kicad_sch"/>
+      <sheetpath names="/Shared reference / VCM/" tstamps="/5d3b6bdd-7a3f-5a4d-ab1d-8269c36911e0/"/>
+      <tstamps>624eb4ca-79c0-4cc3-96fd-73b82bf60049</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C503">
+      <value>0.1uF 16V</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="Shared reference / VCM"/>
+      <property name="Sheetfile" value="reference_vcm.kicad_sch"/>
+      <sheetpath names="/Shared reference / VCM/" tstamps="/5d3b6bdd-7a3f-5a4d-ab1d-8269c36911e0/"/>
+      <tstamps>9a807acf-39ba-4c27-83fb-17c1e0f07a71</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C5001">
+      <value>1.0uF 16V</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="Shared reference / VCM"/>
+      <property name="Sheetfile" value="reference_vcm.kicad_sch"/>
+      <sheetpath names="/Shared reference / VCM/" tstamps="/5d3b6bdd-7a3f-5a4d-ab1d-8269c36911e0/"/>
+      <tstamps>0f1844d5-56c2-491e-aa82-e9e9f49a6b58</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C5002">
+      <value>0.1uF 16V</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="Shared reference / VCM"/>
+      <property name="Sheetfile" value="reference_vcm.kicad_sch"/>
+      <sheetpath names="/Shared reference / VCM/" tstamps="/5d3b6bdd-7a3f-5a4d-ab1d-8269c36911e0/"/>
+      <tstamps>a730a8e3-6f4c-4f37-aac1-9deb950298c6</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J5001">
+      <value>Reference electrode connector</value>
+      <footprint>Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="RLD_CONN" description=""/>
+      <property name="Sheetname" value="Shared reference / VCM"/>
+      <property name="Sheetfile" value="reference_vcm.kicad_sch"/>
+      <sheetpath names="/Shared reference / VCM/" tstamps="/5d3b6bdd-7a3f-5a4d-ab1d-8269c36911e0/"/>
+      <tstamps>8aceec3e-49ea-4d8b-9623-1b4c303c7ffa</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R5002">
+      <value>100k 1% (Safety Resistor)</value>
+      <footprint>Resistor_SMD:R_0805_2012Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_RLD_SAFETY" description=""/>
+      <property name="Sheetname" value="Shared reference / VCM"/>
+      <property name="Sheetfile" value="reference_vcm.kicad_sch"/>
+      <sheetpath names="/Shared reference / VCM/" tstamps="/5d3b6bdd-7a3f-5a4d-ab1d-8269c36911e0/"/>
+      <tstamps>42bb205c-7fcb-4cc8-b3a4-19f412f72c5a</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R5003">
+      <value>100k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="Shared reference / VCM"/>
+      <property name="Sheetfile" value="reference_vcm.kicad_sch"/>
+      <sheetpath names="/Shared reference / VCM/" tstamps="/5d3b6bdd-7a3f-5a4d-ab1d-8269c36911e0/"/>
+      <tstamps>7430c403-7755-408f-9664-a07fa018fece</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R5004">
+      <value>100k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="Shared reference / VCM"/>
+      <property name="Sheetfile" value="reference_vcm.kicad_sch"/>
+      <sheetpath names="/Shared reference / VCM/" tstamps="/5d3b6bdd-7a3f-5a4d-ab1d-8269c36911e0/"/>
+      <tstamps>005b13e6-3de8-459a-9b90-09bab2f63872</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U501">
+      <value>TLV9064IPWR</value>
+      <footprint>ARTHUR:TSSOP-14_4.4x5.0mm_P0.65mm</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:TSSOP-14_4.4x5.0mm_P0.65mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="TLV9064" description=""/>
+      <property name="Sheetname" value="Shared reference / VCM"/>
+      <property name="Sheetfile" value="reference_vcm.kicad_sch"/>
+      <sheetpath names="/Shared reference / VCM/" tstamps="/5d3b6bdd-7a3f-5a4d-ab1d-8269c36911e0/"/>
+      <tstamps>bd45a59f-aa9c-4597-9b20-5cdd8d203f62</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+        <unit name="B">
+          <pins>
+            <pin num="6"/>
+            <pin num="5"/>
+            <pin num="7"/>
+          </pins>
+        </unit>
+        <unit name="C">
+          <pins>
+            <pin num="9"/>
+            <pin num="10"/>
+            <pin num="8"/>
+          </pins>
+        </unit>
+        <unit name="D">
+          <pins>
+            <pin num="13"/>
+            <pin num="12"/>
+            <pin num="14"/>
+          </pins>
+        </unit>
+        <unit name="E">
+          <pins>
+            <pin num="4"/>
+            <pin num="11"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U502">
+      <value>TLV9064IPWR</value>
+      <footprint>ARTHUR:TSSOP-14_4.4x5.0mm_P0.65mm</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:TSSOP-14_4.4x5.0mm_P0.65mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="TLV9064" description=""/>
+      <property name="Sheetname" value="Shared reference / VCM"/>
+      <property name="Sheetfile" value="reference_vcm.kicad_sch"/>
+      <sheetpath names="/Shared reference / VCM/" tstamps="/5d3b6bdd-7a3f-5a4d-ab1d-8269c36911e0/"/>
+      <tstamps>0135c042-ea73-4476-a2b4-7fa0dd10c658</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+        <unit name="B">
+          <pins>
+            <pin num="6"/>
+            <pin num="5"/>
+            <pin num="7"/>
+          </pins>
+        </unit>
+        <unit name="C">
+          <pins>
+            <pin num="9"/>
+            <pin num="10"/>
+            <pin num="8"/>
+          </pins>
+        </unit>
+        <unit name="D">
+          <pins>
+            <pin num="13"/>
+            <pin num="12"/>
+            <pin num="14"/>
+          </pins>
+        </unit>
+        <unit name="E">
+          <pins>
+            <pin num="4"/>
+            <pin num="11"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U503">
+      <value>TLV9064IPWR</value>
+      <footprint>ARTHUR:TSSOP-14_4.4x5.0mm_P0.65mm</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:TSSOP-14_4.4x5.0mm_P0.65mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="TLV9064" description=""/>
+      <property name="Sheetname" value="Shared reference / VCM"/>
+      <property name="Sheetfile" value="reference_vcm.kicad_sch"/>
+      <sheetpath names="/Shared reference / VCM/" tstamps="/5d3b6bdd-7a3f-5a4d-ab1d-8269c36911e0/"/>
+      <tstamps>d8cb329f-6712-491c-b4e8-ac92738eb8ed 3be4d259-efc7-4221-b020-d8dbce06cfe7 f74e65a1-d3cc-47ef-91fd-3b015db03ee2 ed96c491-8c34-427c-8674-4f8ddbfbe383 33d3d65f-4c3f-40b6-9767-0eeb60698d95</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+        <unit name="B">
+          <pins>
+            <pin num="6"/>
+            <pin num="5"/>
+            <pin num="7"/>
+          </pins>
+        </unit>
+        <unit name="C">
+          <pins>
+            <pin num="9"/>
+            <pin num="10"/>
+            <pin num="8"/>
+          </pins>
+        </unit>
+        <unit name="D">
+          <pins>
+            <pin num="13"/>
+            <pin num="12"/>
+            <pin num="14"/>
+          </pins>
+        </unit>
+        <unit name="E">
+          <pins>
+            <pin num="4"/>
+            <pin num="11"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C6007">
+      <value>1 µF</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <description>1 µF AVDD decoupling capacitor</description>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description">1 µF AVDD decoupling capacitor</field>
+      </fields>
+      <libsource lib="ARTHUR" part="C_ADC" description=""/>
+      <property name="Sheetname" value="4-channel simultaneous ADC"/>
+      <property name="Sheetfile" value="adc.kicad_sch"/>
+      <sheetpath names="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/"/>
+      <tstamps>d1e0b475-2e83-40ba-aaa3-f5c997465191</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C6008">
+      <value>1 µF</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <description>1 µF DVDD decoupling capacitor</description>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description">1 µF DVDD decoupling capacitor</field>
+      </fields>
+      <libsource lib="ARTHUR" part="C_ADC" description=""/>
+      <property name="Sheetname" value="4-channel simultaneous ADC"/>
+      <property name="Sheetfile" value="adc.kicad_sch"/>
+      <sheetpath names="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/"/>
+      <tstamps>8fe16f43-074a-41bf-8876-d40a946e6caa</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C6009">
+      <value>220 nF</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <description>Internal digital LDO CAP bypass</description>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description">Internal digital LDO CAP bypass</field>
+      </fields>
+      <libsource lib="ARTHUR" part="C_ADC" description=""/>
+      <property name="Sheetname" value="4-channel simultaneous ADC"/>
+      <property name="Sheetfile" value="adc.kicad_sch"/>
+      <sheetpath names="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/"/>
+      <tstamps>e7359295-ff42-4cf5-9e9a-dc357f37eacd</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP601">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <description>ARTHUR SMD test point 1x1mm</description>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">ARTHUR SMD test point 1x1mm</field>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description="ARTHUR SMD test point 1x1mm, placement rev A"/>
+      <property name="Sheetname" value="4-channel simultaneous ADC"/>
+      <property name="Sheetfile" value="adc.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <sheetpath names="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/"/>
+      <tstamps>d1e92f4a-8b75-4d78-8745-33135c12350c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP602">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <description>ARTHUR SMD test point 1x1mm</description>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">ARTHUR SMD test point 1x1mm</field>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description="ARTHUR SMD test point 1x1mm, placement rev A"/>
+      <property name="Sheetname" value="4-channel simultaneous ADC"/>
+      <property name="Sheetfile" value="adc.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <sheetpath names="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/"/>
+      <tstamps>399bc3fa-cd9f-41c5-855b-f09fc51576a9</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP603">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <description>ARTHUR SMD test point 1x1mm</description>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">ARTHUR SMD test point 1x1mm</field>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description="ARTHUR SMD test point 1x1mm, placement rev A"/>
+      <property name="Sheetname" value="4-channel simultaneous ADC"/>
+      <property name="Sheetfile" value="adc.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <sheetpath names="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/"/>
+      <tstamps>d6057095-34d2-43a9-90f8-f7c830fdf981</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP604">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <description>ARTHUR SMD test point 1x1mm</description>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">ARTHUR SMD test point 1x1mm</field>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description="ARTHUR SMD test point 1x1mm, placement rev A"/>
+      <property name="Sheetname" value="4-channel simultaneous ADC"/>
+      <property name="Sheetfile" value="adc.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <sheetpath names="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/"/>
+      <tstamps>790e437a-3ba2-4df3-839b-630a59fd4102</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP605">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <description>ARTHUR SMD test point 1x1mm</description>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">ARTHUR SMD test point 1x1mm</field>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description="ARTHUR SMD test point 1x1mm, placement rev A"/>
+      <property name="Sheetname" value="4-channel simultaneous ADC"/>
+      <property name="Sheetfile" value="adc.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <sheetpath names="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/"/>
+      <tstamps>0f05df88-8506-4fd6-8cea-1c897fe6b583</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP606">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <description>ARTHUR SMD test point 1x1mm</description>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">ARTHUR SMD test point 1x1mm</field>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description="ARTHUR SMD test point 1x1mm, placement rev A"/>
+      <property name="Sheetname" value="4-channel simultaneous ADC"/>
+      <property name="Sheetfile" value="adc.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <sheetpath names="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/"/>
+      <tstamps>bc6818ea-684d-4ed7-b07e-2566604e4f91</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP607">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <description>ARTHUR SMD test point 1x1mm</description>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">ARTHUR SMD test point 1x1mm</field>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description="ARTHUR SMD test point 1x1mm, placement rev A"/>
+      <property name="Sheetname" value="4-channel simultaneous ADC"/>
+      <property name="Sheetfile" value="adc.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <sheetpath names="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/"/>
+      <tstamps>0712169f-6d82-429d-88ee-3483123d89fe</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP608">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <description>ARTHUR SMD test point 1x1mm</description>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">ARTHUR SMD test point 1x1mm</field>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description="ARTHUR SMD test point 1x1mm, placement rev A"/>
+      <property name="Sheetname" value="4-channel simultaneous ADC"/>
+      <property name="Sheetfile" value="adc.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <sheetpath names="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/"/>
+      <tstamps>985dcd60-a171-4514-acee-6ba1101958aa</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP609">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <description>ARTHUR SMD test point 1x1mm</description>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">ARTHUR SMD test point 1x1mm</field>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description="ARTHUR SMD test point 1x1mm, placement rev A"/>
+      <property name="Sheetname" value="4-channel simultaneous ADC"/>
+      <property name="Sheetfile" value="adc.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <sheetpath names="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/"/>
+      <tstamps>f9504e2f-1fbc-4e19-aa47-7ad324e11e48</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP610">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <description>ARTHUR SMD test point 1x1mm</description>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">ARTHUR SMD test point 1x1mm</field>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description="ARTHUR SMD test point 1x1mm, placement rev A"/>
+      <property name="Sheetname" value="4-channel simultaneous ADC"/>
+      <property name="Sheetfile" value="adc.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <property name="exclude_from_pos_files"/>
+      <sheetpath names="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/"/>
+      <tstamps>aedd4d55-2c59-443e-b9e0-0ecdfd5e9ddf</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U6001">
+      <value>ADS131M04IPWR</value>
+      <footprint>ARTHUR:TSSOP-20_4.4x6.5mm_P0.65mm</footprint>
+      <datasheet>https://www.ti.com/lit/ds/symlink/ads131m04.pdf</datasheet>
+      <description>Four-channel simultaneous 24-bit delta-sigma ADC with PGA</description>
+      <fields>
+        <field name="Footprint">ARTHUR:TSSOP-20_4.4x6.5mm_P0.65mm</field>
+        <field name="Datasheet">https://www.ti.com/lit/ds/symlink/ads131m04.pdf</field>
+        <field name="Description">Four-channel simultaneous 24-bit delta-sigma ADC with PGA</field>
+      </fields>
+      <libsource lib="ARTHUR" part="ADS131M04" description="Four-channel simultaneous 24-bit delta-sigma ADC with PGA"/>
+      <property name="Sheetname" value="4-channel simultaneous ADC"/>
+      <property name="Sheetfile" value="adc.kicad_sch"/>
+      <sheetpath names="/4-channel simultaneous ADC/" tstamps="/ab6c8d6a-92f3-56e3-a107-474253be7f0c/"/>
+      <tstamps>3f781ca7-3ffc-51be-a44e-6a07dfa5d5e0</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+            <pin num="9"/>
+            <pin num="10"/>
+            <pin num="20"/>
+            <pin num="19"/>
+            <pin num="18"/>
+            <pin num="17"/>
+            <pin num="16"/>
+            <pin num="15"/>
+            <pin num="14"/>
+            <pin num="13"/>
+            <pin num="12"/>
+            <pin num="11"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C7001">
+      <value>4.7 µF typical VDD decoupling (Nordic)</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_MCU" description=""/>
+      <property name="Sheetname" value="MCU / BLE"/>
+      <property name="Sheetfile" value="mcu_ble.kicad_sch"/>
+      <sheetpath names="/MCU / BLE/" tstamps="/25706f7c-04c2-5d7c-b661-977d4a398063/"/>
+      <tstamps>756ab278-65cf-50e8-87cc-234aa466e893</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C7002">
+      <value>TBD local high-frequency decoupling per module layout guide</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_MCU" description=""/>
+      <property name="Sheetname" value="MCU / BLE"/>
+      <property name="Sheetfile" value="mcu_ble.kicad_sch"/>
+      <sheetpath names="/MCU / BLE/" tstamps="/25706f7c-04c2-5d7c-b661-977d4a398063/"/>
+      <tstamps>108e9d2e-8bb9-579c-b16d-74b89725aa93</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U7001">
+      <value>MDBT50Q-1MV2</value>
+      <footprint>RF_Module:Raytac_MDBT50Q</footprint>
+      <datasheet>https://www.raytac.com/product/ins.php?index_id=89</datasheet>
+      <description>nRF52840 BLE module with integrated antenna</description>
+      <fields>
+        <field name="Footprint">RF_Module:Raytac_MDBT50Q</field>
+        <field name="Datasheet">https://www.raytac.com/product/ins.php?index_id=89</field>
+        <field name="Description">nRF52840 BLE module with integrated antenna</field>
+      </fields>
+      <libsource lib="ARTHUR" part="MDBT50Q_1MV2" description="nRF52840 BLE module with integrated antenna"/>
+      <property name="Sheetname" value="MCU / BLE"/>
+      <property name="Sheetfile" value="mcu_ble.kicad_sch"/>
+      <sheetpath names="/MCU / BLE/" tstamps="/25706f7c-04c2-5d7c-b661-977d4a398063/"/>
+      <tstamps>f214dd6a-162e-5fd3-ab65-3c62df118d58</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="15"/>
+            <pin num="28"/>
+            <pin num="30"/>
+            <pin num="31"/>
+            <pin num="32"/>
+            <pin num="33"/>
+            <pin num="34"/>
+            <pin num="35"/>
+            <pin num="36"/>
+            <pin num="37"/>
+            <pin num="38"/>
+            <pin num="39"/>
+            <pin num="40"/>
+            <pin num="41"/>
+            <pin num="42"/>
+            <pin num="43"/>
+            <pin num="44"/>
+            <pin num="45"/>
+            <pin num="46"/>
+            <pin num="48"/>
+            <pin num="49"/>
+            <pin num="51"/>
+            <pin num="53"/>
+            <pin num="55"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J8001">
+      <value>ARM Cortex Debug 10-pin</value>
+      <footprint>Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD</footprint>
+      <datasheet>https://developer.arm.com/documentation/101416/latest/Hardware-Description/Target-Connectors/Cortex-Debug--10-pin</datasheet>
+      <description>ARM Cortex 10-pin debug connector</description>
+      <fields>
+        <field name="Footprint">Connector_PinHeader_1.27mm:PinHeader_2x05_P1.27mm_Vertical_SMD</field>
+        <field name="Datasheet">https://developer.arm.com/documentation/101416/latest/Hardware-Description/Target-Connectors/Cortex-Debug--10-pin</field>
+        <field name="Description">ARM Cortex 10-pin debug connector</field>
+      </fields>
+      <libsource lib="ARTHUR" part="ARM_SWD_10" description="ARM Cortex 10-pin debug connector"/>
+      <property name="Sheetname" value="Programming / debug"/>
+      <property name="Sheetfile" value="debug.kicad_sch"/>
+      <property name="dnp"/>
+      <sheetpath names="/Programming / debug/" tstamps="/24a5e863-07d2-543d-8449-b1135e00e14e/"/>
+      <tstamps>d90aaec1-3803-5d2e-9628-9d60dd8df299</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="5"/>
+            <pin num="6"/>
+            <pin num="7"/>
+            <pin num="8"/>
+            <pin num="9"/>
+            <pin num="10"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C101">
+      <value>2.2uF 16V</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>acf1a319-31d8-4c35-afd8-89f5c2eac322</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C102">
+      <value>2.2uF 16V</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>ab39b2cf-1819-4249-b75b-3cdcd7df8540</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C103">
+      <value>100pF 50V C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>5b7b85cf-bd24-4ff7-a8af-efe47d01629b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C104">
+      <value>100pF 50V C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>7f64b91e-b055-456f-b75e-fe5c155e4258</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C105">
+      <value>10nF 50V C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>91ae6563-267b-4e18-8ca1-23705f4e9222</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C106">
+      <value>1.0nF C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>705d85d4-7540-4e64-a7ae-3d4a0f956345</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C107">
+      <value>1.0nF C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>2efd871a-fc8a-46ce-b63b-7dfa4efea842</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D101">
+      <value>BAV199</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="BAV199" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>c493ff64-33fd-49ec-ad45-dac8b521a322</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="3"/>
+            <pin num="2"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D102">
+      <value>BAV199</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="BAV199" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>1bca0d63-b1a6-4677-b703-0bd96dcfba5f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="3"/>
+            <pin num="2"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J101">
+      <value>Bipolar EMG electrode connector</value>
+      <footprint>Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="EMG_CONN" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>722def44-758a-44ef-bda7-faf050821a45</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R101">
+      <value>10k 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>1974e264-9cfb-4f58-ba08-4ed7972deb8d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R102">
+      <value>10k 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>5378202b-9755-4768-ad11-19ef73b034a5</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R103">
+      <value>100k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>e250c7ee-5c04-495f-b57f-43103665d8de</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R104">
+      <value>100k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>22f14c4d-500e-426d-8ff4-341e217396af</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R105">
+      <value>10M 5%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>f516eced-0d90-4c24-a65e-1d766f25f10f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R106">
+      <value>10M 5%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>a2d72ae6-a074-487e-b71c-21881a765f1e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R107">
+      <value>1.0k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>c8e9a020-d3ec-45a9-9375-f626582ba0aa</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R108">
+      <value>1.0k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>76f5e1c6-8bf2-4d12-bc67-630d3e3b4543</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP111">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>779e1604-548c-4ed5-b26b-35180387e15b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP112">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description=""/>
+      <property name="Sheetname" value="EMG channel 1"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <sheetpath names="/EMG channel 1/" tstamps="/e89a0f5e-20db-555c-a35b-ab3a8a1ff732/"/>
+      <tstamps>ba1e5b1c-f437-4ccd-ab5d-c8cf4f322fe6</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C201">
+      <value>2.2uF 16V</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>acf1a319-31d8-4c35-afd8-89f5c2eac322</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C202">
+      <value>2.2uF 16V</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>ab39b2cf-1819-4249-b75b-3cdcd7df8540</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C203">
+      <value>100pF 50V C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>5b7b85cf-bd24-4ff7-a8af-efe47d01629b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C204">
+      <value>100pF 50V C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>7f64b91e-b055-456f-b75e-fe5c155e4258</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C205">
+      <value>10nF 50V C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>91ae6563-267b-4e18-8ca1-23705f4e9222</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C206">
+      <value>1.0nF C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>705d85d4-7540-4e64-a7ae-3d4a0f956345</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C207">
+      <value>1.0nF C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>2efd871a-fc8a-46ce-b63b-7dfa4efea842</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D201">
+      <value>BAV199</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="BAV199" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>c493ff64-33fd-49ec-ad45-dac8b521a322</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="3"/>
+            <pin num="2"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D202">
+      <value>BAV199</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="BAV199" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>1bca0d63-b1a6-4677-b703-0bd96dcfba5f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="3"/>
+            <pin num="2"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J201">
+      <value>Bipolar EMG electrode connector</value>
+      <footprint>Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="EMG_CONN" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>722def44-758a-44ef-bda7-faf050821a45</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R201">
+      <value>10k 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>1974e264-9cfb-4f58-ba08-4ed7972deb8d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R202">
+      <value>10k 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>5378202b-9755-4768-ad11-19ef73b034a5</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R203">
+      <value>100k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>e250c7ee-5c04-495f-b57f-43103665d8de</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R204">
+      <value>100k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>22f14c4d-500e-426d-8ff4-341e217396af</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R205">
+      <value>10M 5%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>f516eced-0d90-4c24-a65e-1d766f25f10f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R206">
+      <value>10M 5%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>a2d72ae6-a074-487e-b71c-21881a765f1e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R207">
+      <value>1.0k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>c8e9a020-d3ec-45a9-9375-f626582ba0aa</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R208">
+      <value>1.0k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>76f5e1c6-8bf2-4d12-bc67-630d3e3b4543</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP211">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>779e1604-548c-4ed5-b26b-35180387e15b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP212">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description=""/>
+      <property name="Sheetname" value="EMG channel 2"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <sheetpath names="/EMG channel 2/" tstamps="/3bc8baec-2361-5ae9-9978-6ccd998bda82/"/>
+      <tstamps>ba1e5b1c-f437-4ccd-ab5d-c8cf4f322fe6</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C301">
+      <value>2.2uF 16V</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>acf1a319-31d8-4c35-afd8-89f5c2eac322</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C302">
+      <value>2.2uF 16V</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>ab39b2cf-1819-4249-b75b-3cdcd7df8540</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C303">
+      <value>100pF 50V C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>5b7b85cf-bd24-4ff7-a8af-efe47d01629b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C304">
+      <value>100pF 50V C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>7f64b91e-b055-456f-b75e-fe5c155e4258</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C305">
+      <value>10nF 50V C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>91ae6563-267b-4e18-8ca1-23705f4e9222</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C306">
+      <value>1.0nF C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>705d85d4-7540-4e64-a7ae-3d4a0f956345</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C307">
+      <value>1.0nF C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>2efd871a-fc8a-46ce-b63b-7dfa4efea842</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D301">
+      <value>BAV199</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="BAV199" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>c493ff64-33fd-49ec-ad45-dac8b521a322</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="3"/>
+            <pin num="2"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D302">
+      <value>BAV199</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="BAV199" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>1bca0d63-b1a6-4677-b703-0bd96dcfba5f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="3"/>
+            <pin num="2"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J301">
+      <value>Bipolar EMG electrode connector</value>
+      <footprint>Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="EMG_CONN" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>722def44-758a-44ef-bda7-faf050821a45</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R301">
+      <value>10k 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>1974e264-9cfb-4f58-ba08-4ed7972deb8d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R302">
+      <value>10k 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>5378202b-9755-4768-ad11-19ef73b034a5</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R303">
+      <value>100k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>e250c7ee-5c04-495f-b57f-43103665d8de</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R304">
+      <value>100k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>22f14c4d-500e-426d-8ff4-341e217396af</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R305">
+      <value>10M 5%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>f516eced-0d90-4c24-a65e-1d766f25f10f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R306">
+      <value>10M 5%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>a2d72ae6-a074-487e-b71c-21881a765f1e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R307">
+      <value>1.0k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>c8e9a020-d3ec-45a9-9375-f626582ba0aa</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R308">
+      <value>1.0k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>76f5e1c6-8bf2-4d12-bc67-630d3e3b4543</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP311">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>779e1604-548c-4ed5-b26b-35180387e15b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP312">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description=""/>
+      <property name="Sheetname" value="EMG channel 3"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <sheetpath names="/EMG channel 3/" tstamps="/c25c7857-2ecf-55ed-8a5d-3d53647252d8/"/>
+      <tstamps>ba1e5b1c-f437-4ccd-ab5d-c8cf4f322fe6</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C401">
+      <value>2.2uF 16V</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>acf1a319-31d8-4c35-afd8-89f5c2eac322</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C402">
+      <value>2.2uF 16V</value>
+      <footprint>Capacitor_SMD:C_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>ab39b2cf-1819-4249-b75b-3cdcd7df8540</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C403">
+      <value>100pF 50V C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>5b7b85cf-bd24-4ff7-a8af-efe47d01629b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C404">
+      <value>100pF 50V C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>7f64b91e-b055-456f-b75e-fe5c155e4258</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C405">
+      <value>10nF 50V C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>91ae6563-267b-4e18-8ca1-23705f4e9222</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C406">
+      <value>1.0nF C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>705d85d4-7540-4e64-a7ae-3d4a0f956345</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C407">
+      <value>1.0nF C0G</value>
+      <footprint>ARTHUR:C_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:C_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="C_DIFF" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>2efd871a-fc8a-46ce-b63b-7dfa4efea842</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D401">
+      <value>BAV199</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="BAV199" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>c493ff64-33fd-49ec-ad45-dac8b521a322</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="3"/>
+            <pin num="2"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D402">
+      <value>BAV199</value>
+      <footprint>Package_TO_SOT_SMD:SOT-23</footprint>
+      <fields>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="BAV199" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>1bca0d63-b1a6-4677-b703-0bd96dcfba5f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="3"/>
+            <pin num="2"/>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="J401">
+      <value>Bipolar EMG electrode connector</value>
+      <footprint>Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical</footprint>
+      <fields>
+        <field name="Footprint">Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="EMG_CONN" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>722def44-758a-44ef-bda7-faf050821a45</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R401">
+      <value>10k 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>1974e264-9cfb-4f58-ba08-4ed7972deb8d</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R402">
+      <value>10k 1%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>5378202b-9755-4768-ad11-19ef73b034a5</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R403">
+      <value>100k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>e250c7ee-5c04-495f-b57f-43103665d8de</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R404">
+      <value>100k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>22f14c4d-500e-426d-8ff4-341e217396af</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R405">
+      <value>10M 5%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>f516eced-0d90-4c24-a65e-1d766f25f10f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R406">
+      <value>10M 5%</value>
+      <footprint>Resistor_SMD:R_0603_1608Metric</footprint>
+      <fields>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_BIAS" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>a2d72ae6-a074-487e-b71c-21881a765f1e</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R407">
+      <value>1.0k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>c8e9a020-d3ec-45a9-9375-f626582ba0aa</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R408">
+      <value>1.0k 1%</value>
+      <footprint>ARTHUR:R_0402_1005Metric</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:R_0402_1005Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="R_INPUT" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>76f5e1c6-8bf2-4d12-bc67-630d3e3b4543</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP411">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>779e1604-548c-4ed5-b26b-35180387e15b</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="TP412">
+      <value>TP_SMD</value>
+      <footprint>ARTHUR:TP_SMD_1x1mm</footprint>
+      <fields>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="ARTHUR" part="TP_TEST" description=""/>
+      <property name="Sheetname" value="EMG channel 4"/>
+      <property name="Sheetfile" value="emg_channel.kicad_sch"/>
+      <property name="exclude_from_bom"/>
+      <sheetpath names="/EMG channel 4/" tstamps="/448094d7-de46-5d65-b108-c52a79bf462a/"/>
+      <tstamps>ba1e5b1c-f437-4ccd-ab5d-c8cf4f322fe6</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="ARTHUR" part="ADS131M04">
+      <description>Four-channel simultaneous 24-bit delta-sigma ADC with PGA</description>
+      <docs>https://www.ti.com/lit/ds/symlink/ads131m04.pdf</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">ADS131M04</field>
+        <field name="Footprint">ARTHUR:TSSOP-20_4.4x6.5mm_P0.65mm</field>
+        <field name="Datasheet">https://www.ti.com/lit/ds/symlink/ads131m04.pdf</field>
+        <field name="Description">Four-channel simultaneous 24-bit delta-sigma ADC with PGA</field>
+      </fields>
+      <pins>
+        <pin num="1" name="AVDD" type="power_in"/>
+        <pin num="2" name="AGND" type="power_in"/>
+        <pin num="3" name="AIN0P" type="input"/>
+        <pin num="4" name="AIN0N" type="input"/>
+        <pin num="5" name="AIN1N" type="input"/>
+        <pin num="6" name="AIN1P" type="input"/>
+        <pin num="7" name="AIN2P" type="input"/>
+        <pin num="8" name="AIN2N" type="input"/>
+        <pin num="9" name="AIN3N" type="input"/>
+        <pin num="10" name="AIN3P" type="input"/>
+        <pin num="11" name="~{SYNC}/~{RESET}" type="input"/>
+        <pin num="12" name="~{CS}" type="input"/>
+        <pin num="13" name="~{DRDY}" type="output"/>
+        <pin num="14" name="SCLK" type="input"/>
+        <pin num="15" name="DOUT" type="output"/>
+        <pin num="16" name="DIN" type="input"/>
+        <pin num="17" name="CLKIN" type="input"/>
+        <pin num="18" name="CAP" type="power_out"/>
+        <pin num="19" name="DGND" type="power_in"/>
+        <pin num="20" name="DVDD" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="ARM_SWD_10">
+      <description>ARM Cortex 10-pin debug connector</description>
+      <docs>https://developer.arm.com/documentation/101416/latest/Hardware-Description/Target-Connectors/Cortex-Debug--10-pin</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">ARM_SWD_10</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">https://developer.arm.com/documentation/101416/latest/Hardware-Description/Target-Connectors/Cortex-Debug--10-pin</field>
+        <field name="Description">ARM Cortex 10-pin debug connector</field>
+      </fields>
+      <pins>
+        <pin num="1" name="VTREF" type="power_in"/>
+        <pin num="2" name="SWDIO/TMS" type="bidirectional"/>
+        <pin num="3" name="GND" type="passive"/>
+        <pin num="4" name="SWCLK/TCK" type="output"/>
+        <pin num="5" name="GND" type="passive"/>
+        <pin num="6" name="SWO/TDO" type="input"/>
+        <pin num="7" name="KEY" type="passive"/>
+        <pin num="8" name="NC/TDI" type="passive"/>
+        <pin num="9" name="GNDDetect" type="passive"/>
+        <pin num="10" name="nRESET" type="output"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="BAV199">
+      <fields>
+        <field name="Reference">D</field>
+        <field name="Value">BAV199</field>
+        <field name="Footprint">Package_TO_SOT_SMD:SOT-23</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="A1" type="passive"/>
+        <pin num="2" name="K2" type="passive"/>
+        <pin num="3" name="COM" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="BQ24074">
+      <description>1.5-A USB-friendly Li-ion charger and power path</description>
+      <docs>https://www.ti.com/lit/ds/symlink/bq24074.pdf</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">BQ24074</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">https://www.ti.com/lit/ds/symlink/bq24074.pdf</field>
+        <field name="Description">1.5-A USB-friendly Li-ion charger and power path</field>
+      </fields>
+      <pins>
+        <pin num="1" name="TS" type="input"/>
+        <pin num="2" name="BAT" type="passive"/>
+        <pin num="3" name="BAT" type="passive"/>
+        <pin num="4" name="CE_N" type="input"/>
+        <pin num="5" name="EN2" type="input"/>
+        <pin num="6" name="EN1" type="input"/>
+        <pin num="7" name="PGOOD_N" type="open_collector"/>
+        <pin num="8" name="VSS" type="power_in"/>
+        <pin num="9" name="CHG_N" type="open_collector"/>
+        <pin num="10" name="OUT" type="power_out"/>
+        <pin num="11" name="OUT" type="passive"/>
+        <pin num="12" name="ILIM" type="passive"/>
+        <pin num="13" name="IN" type="power_in"/>
+        <pin num="14" name="TMR" type="passive"/>
+        <pin num="15" name="ITERM" type="passive"/>
+        <pin num="16" name="ISET" type="passive"/>
+        <pin num="17" name="PAD" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="C_ADC">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">C_ADC</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="C_BAT">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">C_BAT</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="C_DIFF">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C_DIFF</field>
+        <field name="Footprint">Capacitor_SMD:C_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="C_IN">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">C_IN</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="C_LDO">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">C_LDO</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="C_MCU">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">C_MCU</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="C_OUT">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">C_OUT</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="C_RAIL">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">C_RAIL</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="EMG_CONN">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">EMG_CONN</field>
+        <field name="Footprint">Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="IN+" type="passive"/>
+        <pin num="2" name="IN-" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="LIPO_3PIN">
+      <description>LiPo connector pin order must be selected to match approved cell pack</description>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">LIPO_3PIN</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">LiPo connector pin order must be selected to match approved cell pack</field>
+      </fields>
+      <pins>
+        <pin num="1" name="BAT+" type="passive"/>
+        <pin num="2" name="NTC" type="passive"/>
+        <pin num="3" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="L_BUCKBOOST">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">L_BUCKBOOST</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="MDBT50Q_1MV2">
+      <description>nRF52840 BLE module with integrated antenna</description>
+      <docs>https://www.raytac.com/product/ins.php?index_id=89</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">MDBT50Q_1MV2</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">https://www.raytac.com/product/ins.php?index_id=89</field>
+        <field name="Description">nRF52840 BLE module with integrated antenna</field>
+      </fields>
+      <pins>
+        <pin num="1" name="GND" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+        <pin num="15" name="GND" type="passive"/>
+        <pin num="28" name="VDD" type="passive"/>
+        <pin num="30" name="VDDH" type="passive"/>
+        <pin num="31" name="DCCH" type="passive"/>
+        <pin num="32" name="VBUS" type="passive"/>
+        <pin num="33" name="GND" type="passive"/>
+        <pin num="34" name="D-" type="bidirectional"/>
+        <pin num="35" name="D+" type="bidirectional"/>
+        <pin num="36" name="P0.14" type="bidirectional"/>
+        <pin num="37" name="P0.13" type="bidirectional"/>
+        <pin num="38" name="P0.16" type="bidirectional"/>
+        <pin num="39" name="P0.15" type="bidirectional"/>
+        <pin num="40" name="P0.18" type="bidirectional"/>
+        <pin num="41" name="P0.17" type="bidirectional"/>
+        <pin num="42" name="P0.19" type="bidirectional"/>
+        <pin num="43" name="P0.21" type="bidirectional"/>
+        <pin num="44" name="P0.20" type="bidirectional"/>
+        <pin num="45" name="P0.23" type="bidirectional"/>
+        <pin num="46" name="P0.22" type="bidirectional"/>
+        <pin num="48" name="P0.24" type="bidirectional"/>
+        <pin num="49" name="P0.25" type="bidirectional"/>
+        <pin num="51" name="SWDIO" type="bidirectional"/>
+        <pin num="53" name="SWDCLK" type="passive"/>
+        <pin num="55" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="NMOS_INTERLOCK">
+      <description>N-channel MOSFET forces analog LDO enable low on USB insertion</description>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">NMOS_INTERLOCK</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description">N-channel MOSFET forces analog LDO enable low on USB insertion</field>
+      </fields>
+      <pins>
+        <pin num="1" name="G" type="input"/>
+        <pin num="2" name="S" type="passive"/>
+        <pin num="3" name="D" type="open_collector"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="RLD_CONN">
+      <fields>
+        <field name="Reference">J</field>
+        <field name="Value">RLD_CONN</field>
+        <field name="Footprint">Connector_JST:JST_PH_B2B-PH-SM4-TB_1x02-1MP_P2.00mm_Vertical</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="RLD_ELECTRODE" type="passive"/>
+        <pin num="2" name="GND" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="R_BIAS">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R_BIAS</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="R_CC">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">R_CC</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="R_ENABLE">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">R_ENABLE</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="R_GATE">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">R_GATE</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="R_ILIM">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">R_ILIM</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="R_INPUT">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R_INPUT</field>
+        <field name="Footprint">Resistor_SMD:R_0603_1608Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="R_ISET">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">R_ISET</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="R_RLD_SAFETY">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R_RLD_SAFETY</field>
+        <field name="Footprint">Resistor_SMD:R_0805_2012Metric</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+        <pin num="2" name="2" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="TLV9064">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">TLV9064IPWR</field>
+        <field name="Footprint">ARTHUR:TSSOP-14_4.4x5.0mm_P0.65mm</field>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="output"/>
+        <pin num="2" name="-" type="input"/>
+        <pin num="3" name="+" type="input"/>
+        <pin num="4" name="V+" type="power_in"/>
+        <pin num="5" name="+" type="input"/>
+        <pin num="6" name="-" type="input"/>
+        <pin num="7" name="" type="output"/>
+        <pin num="8" name="" type="output"/>
+        <pin num="9" name="-" type="input"/>
+        <pin num="10" name="+" type="input"/>
+        <pin num="11" name="V-" type="power_in"/>
+        <pin num="12" name="+" type="input"/>
+        <pin num="13" name="-" type="input"/>
+        <pin num="14" name="" type="output"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="TPD4E05U06">
+      <description>Four-channel USB ESD protection</description>
+      <docs>https://www.ti.com/lit/ds/symlink/tpd4e05u06.pdf</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">TPD4E05U06</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">https://www.ti.com/lit/ds/symlink/tpd4e05u06.pdf</field>
+        <field name="Description">Four-channel USB ESD protection</field>
+      </fields>
+      <pins>
+        <pin num="1" name="D1+" type="passive"/>
+        <pin num="2" name="D1-" type="passive"/>
+        <pin num="3" name="GND" type="power_in"/>
+        <pin num="4" name="D2+" type="passive"/>
+        <pin num="5" name="D2-" type="passive"/>
+        <pin num="6" name="NC" type="passive"/>
+        <pin num="7" name="NC" type="passive"/>
+        <pin num="8" name="GND" type="power_in"/>
+        <pin num="9" name="NC" type="passive"/>
+        <pin num="10" name="NC" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="TPS63031">
+      <description>Fixed 3.3-V buck-boost converter</description>
+      <docs>https://www.ti.com/lit/ds/symlink/tps63031.pdf</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">TPS63031</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">https://www.ti.com/lit/ds/symlink/tps63031.pdf</field>
+        <field name="Description">Fixed 3.3-V buck-boost converter</field>
+      </fields>
+      <pins>
+        <pin num="1" name="VOUT" type="power_out"/>
+        <pin num="2" name="L2" type="passive"/>
+        <pin num="3" name="PGND" type="power_in"/>
+        <pin num="4" name="L1" type="passive"/>
+        <pin num="5" name="VIN" type="power_in"/>
+        <pin num="6" name="EN" type="input"/>
+        <pin num="7" name="PS/SYNC" type="input"/>
+        <pin num="8" name="VINA" type="power_in"/>
+        <pin num="9" name="GND" type="power_in"/>
+        <pin num="10" name="FB" type="input"/>
+        <pin num="11" name="PAD" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="TPS7A2030">
+      <description>300-mA low-noise fixed 3.0-V LDO</description>
+      <docs>https://www.ti.com/lit/ds/symlink/tps7a20.pdf</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">TPS7A2030</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">https://www.ti.com/lit/ds/symlink/tps7a20.pdf</field>
+        <field name="Description">300-mA low-noise fixed 3.0-V LDO</field>
+      </fields>
+      <pins>
+        <pin num="1" name="IN" type="power_in"/>
+        <pin num="2" name="GND" type="power_in"/>
+        <pin num="3" name="EN" type="input"/>
+        <pin num="4" name="NC" type="passive"/>
+        <pin num="5" name="OUT" type="power_out"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="TP_TEST">
+      <description>ARTHUR SMD test point 1x1mm, placement rev A</description>
+      <fields>
+        <field name="Reference">TP</field>
+        <field name="Value">TP_SMD</field>
+        <field name="Footprint">ARTHUR:TP_SMD_1x1mm</field>
+        <field name="Datasheet"/>
+        <field name="Description">ARTHUR SMD test point 1x1mm, placement rev A</field>
+      </fields>
+      <pins>
+        <pin num="1" name="1" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="ARTHUR" part="USB_C">
+      <description>USB Type-C USB2 receptacle; footprint and shell pins TBD</description>
+      <docs>https://www.usb.org/document-library/usb-type-cr-cable-and-connector-specification-release-25</docs>
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">USB_C</field>
+        <field name="Footprint"/>
+        <field name="Datasheet">https://www.usb.org/document-library/usb-type-cr-cable-and-connector-specification-release-25</field>
+        <field name="Description">USB Type-C USB2 receptacle; footprint and shell pins TBD</field>
+      </fields>
+      <pins>
+        <pin num="A1" name="GND" type="passive"/>
+        <pin num="A4" name="VBUS" type="power_out"/>
+        <pin num="A5" name="CC1" type="passive"/>
+        <pin num="A6" name="D+" type="bidirectional"/>
+        <pin num="A7" name="D-" type="bidirectional"/>
+        <pin num="A8" name="SBU1" type="passive"/>
+        <pin num="A9" name="VBUS" type="passive"/>
+        <pin num="A12" name="GND" type="passive"/>
+        <pin num="B1" name="GND" type="passive"/>
+        <pin num="B4" name="VBUS" type="passive"/>
+        <pin num="B5" name="CC2" type="passive"/>
+        <pin num="B6" name="D+" type="bidirectional"/>
+        <pin num="B7" name="D-" type="bidirectional"/>
+        <pin num="B8" name="SBU2" type="passive"/>
+        <pin num="B9" name="VBUS" type="passive"/>
+        <pin num="B12" name="GND" type="passive"/>
+        <pin num="SH" name="SHIELD" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries>
+    <library logical="ARTHUR">
+      <uri>${KIPRJMOD}/ARTHUR.kicad_sym</uri>
+    </library>
+  </libraries>
+  <nets>
+    <net code="1" name="3V3" class="POWER_3V3">
+      <node ref="C4003" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C4004" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C4005" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C6008" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C7001" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C7002" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="J8001" pin="1" pinfunction="VTREF_1" pintype="power_in"/>
+      <node ref="R3003" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="TP401" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="TP603" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U4001" pin="1" pinfunction="VOUT_1" pintype="power_out"/>
+      <node ref="U4001" pin="10" pinfunction="FB_10" pintype="input"/>
+      <node ref="U4002" pin="1" pinfunction="IN_1" pintype="power_in"/>
+      <node ref="U6001" pin="20" pinfunction="DVDD_20" pintype="power_in"/>
+      <node ref="U7001" pin="28" pinfunction="VDD_28" pintype="passive"/>
+      <node ref="U7001" pin="30" pinfunction="VDDH_30" pintype="passive"/>
+    </net>
+    <net code="2" name="AFE_3V0" class="POWER_AFE_3V0">
+      <node ref="C4006" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C501" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C502" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C503" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C6007" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="D101" pin="2" pinfunction="K2_2" pintype="passive"/>
+      <node ref="D102" pin="2" pinfunction="K2_2" pintype="passive"/>
+      <node ref="D201" pin="2" pinfunction="K2_2" pintype="passive"/>
+      <node ref="D202" pin="2" pinfunction="K2_2" pintype="passive"/>
+      <node ref="D301" pin="2" pinfunction="K2_2" pintype="passive"/>
+      <node ref="D302" pin="2" pinfunction="K2_2" pintype="passive"/>
+      <node ref="D401" pin="2" pinfunction="K2_2" pintype="passive"/>
+      <node ref="D402" pin="2" pinfunction="K2_2" pintype="passive"/>
+      <node ref="R3005" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R5003" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="TP601" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U4002" pin="5" pinfunction="OUT_5" pintype="power_out"/>
+      <node ref="U501" pin="4" pinfunction="V+_4" pintype="power_in"/>
+      <node ref="U502" pin="4" pinfunction="V+_4" pintype="power_in"/>
+      <node ref="U503" pin="4" pinfunction="V+_4" pintype="power_in"/>
+      <node ref="U6001" pin="1" pinfunction="AVDD_1" pintype="power_in"/>
+    </net>
+    <net code="3" name="AFE_CAP" class="Default">
+      <node ref="C6009" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="18" pinfunction="CAP_18" pintype="power_out"/>
+    </net>
+    <net code="4" name="AFE_CLKIN" class="Default">
+      <node ref="TP609" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="17" pinfunction="CLKIN_17" pintype="input"/>
+      <node ref="U7001" pin="43" pinfunction="P0.21_43" pintype="bidirectional"/>
+    </net>
+    <net code="5" name="AFE_DRDY_N" class="ADC_DIGITAL">
+      <node ref="TP608" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="13" pinfunction="~{DRDY}_13" pintype="output"/>
+      <node ref="U7001" pin="41" pinfunction="P0.17_41" pintype="bidirectional"/>
+    </net>
+    <net code="6" name="AFE_ENABLE" class="MCU_DIGITAL">
+      <node ref="Q3001" pin="3" pinfunction="D_3" pintype="open_collector"/>
+      <node ref="R3003" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U4002" pin="3" pinfunction="EN_3" pintype="input"/>
+    </net>
+    <net code="7" name="AFE_MISO" class="ADC_DIGITAL">
+      <node ref="TP606" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="15" pinfunction="DOUT_15" pintype="output"/>
+      <node ref="U7001" pin="39" pinfunction="P0.15_39" pintype="bidirectional"/>
+    </net>
+    <net code="8" name="BAT+" class="POWER_BATTERY">
+      <node ref="C2003" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="J2001" pin="1" pinfunction="BAT+_1" pintype="passive"/>
+      <node ref="TP201" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U2001" pin="2" pinfunction="BAT_2" pintype="passive"/>
+      <node ref="U2001" pin="3" pinfunction="BAT_3" pintype="passive"/>
+    </net>
+    <net code="9" name="CC1" class="Default">
+      <node ref="J3001" pin="A5" pinfunction="CC1_A5" pintype="passive"/>
+      <node ref="R3001" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U3001" pin="4" pinfunction="D2+_4" pintype="passive"/>
+    </net>
+    <net code="10" name="CC2" class="Default">
+      <node ref="J3001" pin="B5" pinfunction="CC2_B5" pintype="passive"/>
+      <node ref="R3002" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U3001" pin="5" pinfunction="D2-_5" pintype="passive"/>
+    </net>
+    <net code="11" name="CH1_N" class="FINE_INPUT_ESCAPE">
+      <node ref="C105" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C107" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R108" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="TP112" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="4" pinfunction="AIN0N_4" pintype="input"/>
+    </net>
+    <net code="12" name="CH1_P" class="FINE_INPUT_ESCAPE">
+      <node ref="C105" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C106" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R107" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="TP111" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="3" pinfunction="AIN0P_3" pintype="input"/>
+    </net>
+    <net code="13" name="CH2_N" class="FINE_INPUT_ESCAPE">
+      <node ref="C205" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C207" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R208" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="TP212" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="5" pinfunction="AIN1N_5" pintype="input"/>
+    </net>
+    <net code="14" name="CH2_P" class="FINE_INPUT_ESCAPE">
+      <node ref="C205" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C206" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R207" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="TP211" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="6" pinfunction="AIN1P_6" pintype="input"/>
+    </net>
+    <net code="15" name="CH3_N" class="FINE_INPUT_ESCAPE">
+      <node ref="C305" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C307" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R308" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="TP312" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="8" pinfunction="AIN2N_8" pintype="input"/>
+    </net>
+    <net code="16" name="CH3_P" class="FINE_INPUT_ESCAPE">
+      <node ref="C305" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C306" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R307" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="TP311" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="7" pinfunction="AIN2P_7" pintype="input"/>
+    </net>
+    <net code="17" name="CH4_N" class="FINE_INPUT_ESCAPE">
+      <node ref="C405" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C407" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R408" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="TP412" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="9" pinfunction="AIN3N_9" pintype="input"/>
+    </net>
+    <net code="18" name="CH4_P" class="FINE_INPUT_ESCAPE">
+      <node ref="C405" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C406" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R407" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="TP411" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="10" pinfunction="AIN3P_10" pintype="input"/>
+    </net>
+    <net code="19" name="CHG_N" class="MCU_DIGITAL">
+      <node ref="U2001" pin="9" pinfunction="CHG_N_9" pintype="open_collector"/>
+      <node ref="U7001" pin="45" pinfunction="P0.23_45" pintype="bidirectional"/>
+    </net>
+    <net code="20" name="GND" class="GND">
+      <node ref="C103" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C104" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C106" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C107" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C2001" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C2002" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C2003" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C203" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C204" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C206" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C207" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C303" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C304" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C306" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C307" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C4001" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C4002" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C4003" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C4004" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C4005" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C4006" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C403" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C404" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C406" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C407" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C5001" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C5002" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C501" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C502" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C503" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C6007" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C6008" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C6009" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C7001" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C7002" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="D101" pin="1" pinfunction="A1_1" pintype="passive"/>
+      <node ref="D102" pin="1" pinfunction="A1_1" pintype="passive"/>
+      <node ref="D201" pin="1" pinfunction="A1_1" pintype="passive"/>
+      <node ref="D202" pin="1" pinfunction="A1_1" pintype="passive"/>
+      <node ref="D301" pin="1" pinfunction="A1_1" pintype="passive"/>
+      <node ref="D302" pin="1" pinfunction="A1_1" pintype="passive"/>
+      <node ref="D401" pin="1" pinfunction="A1_1" pintype="passive"/>
+      <node ref="D402" pin="1" pinfunction="A1_1" pintype="passive"/>
+      <node ref="J2001" pin="3" pinfunction="GND_3" pintype="passive"/>
+      <node ref="J3001" pin="A1" pinfunction="GND_A1" pintype="passive"/>
+      <node ref="J3001" pin="A12" pinfunction="GND_A12" pintype="passive"/>
+      <node ref="J3001" pin="B1" pinfunction="GND_B1" pintype="passive"/>
+      <node ref="J3001" pin="B12" pinfunction="GND_B12" pintype="passive"/>
+      <node ref="J5001" pin="1" pinfunction="RLD_ELECTRODE_1" pintype="passive"/>
+      <node ref="J8001" pin="3" pinfunction="GND_3" pintype="passive"/>
+      <node ref="J8001" pin="5" pinfunction="GND_5" pintype="passive"/>
+      <node ref="J8001" pin="9" pinfunction="GNDDetect_9" pintype="passive"/>
+      <node ref="Q3001" pin="2" pinfunction="S_2" pintype="passive"/>
+      <node ref="Q3002" pin="2" pinfunction="S_2" pintype="passive"/>
+      <node ref="R103" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R104" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R2001" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R2002" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R203" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R204" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R3001" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R3002" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R3004" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R303" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R304" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R403" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R404" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R5004" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="TP402" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="TP602" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U2001" pin="17" pinfunction="PAD_17" pintype="power_in"/>
+      <node ref="U2001" pin="4" pinfunction="CE_N_4" pintype="input"/>
+      <node ref="U2001" pin="5" pinfunction="EN2_5" pintype="input"/>
+      <node ref="U2001" pin="8" pinfunction="VSS_8" pintype="power_in"/>
+      <node ref="U3001" pin="3" pinfunction="GND_3" pintype="power_in"/>
+      <node ref="U3001" pin="8" pinfunction="GND_8" pintype="power_in"/>
+      <node ref="U4001" pin="11" pinfunction="PAD_11" pintype="power_in"/>
+      <node ref="U4001" pin="3" pinfunction="PGND_3" pintype="power_in"/>
+      <node ref="U4001" pin="7" pinfunction="PS/SYNC_7" pintype="input"/>
+      <node ref="U4001" pin="9" pinfunction="GND_9" pintype="power_in"/>
+      <node ref="U4002" pin="2" pinfunction="GND_2" pintype="power_in"/>
+      <node ref="U501" pin="11" pinfunction="V-_11" pintype="power_in"/>
+      <node ref="U502" pin="11" pinfunction="V-_11" pintype="power_in"/>
+      <node ref="U503" pin="11" pinfunction="V-_11" pintype="power_in"/>
+      <node ref="U6001" pin="19" pinfunction="DGND_19" pintype="power_in"/>
+      <node ref="U6001" pin="2" pinfunction="AGND_2" pintype="power_in"/>
+      <node ref="U7001" pin="1" pinfunction="GND_1" pintype="passive"/>
+      <node ref="U7001" pin="15" pinfunction="GND_15" pintype="passive"/>
+      <node ref="U7001" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="U7001" pin="33" pinfunction="GND_33" pintype="passive"/>
+      <node ref="U7001" pin="55" pinfunction="GND_55" pintype="passive"/>
+    </net>
+    <net code="21" name="ICHG_SET_TBD" class="MCU_DIGITAL">
+      <node ref="R2001" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U2001" pin="16" pinfunction="ISET_16" pintype="passive"/>
+    </net>
+    <net code="22" name="ILIM_SET_TBD" class="MCU_DIGITAL">
+      <node ref="R2002" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U2001" pin="12" pinfunction="ILIM_12" pintype="passive"/>
+    </net>
+    <net code="23" name="MCU_CS_N" class="MCU_DIGITAL">
+      <node ref="TP607" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="12" pinfunction="~{CS}_12" pintype="input"/>
+      <node ref="U7001" pin="38" pinfunction="P0.16_38" pintype="bidirectional"/>
+    </net>
+    <net code="24" name="MCU_MOSI" class="MCU_DIGITAL">
+      <node ref="TP605" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="16" pinfunction="DIN_16" pintype="input"/>
+      <node ref="U7001" pin="36" pinfunction="P0.14_36" pintype="bidirectional"/>
+    </net>
+    <net code="25" name="MCU_RESET_N" class="MCU_DIGITAL">
+      <node ref="J8001" pin="10" pinfunction="nRESET_10" pintype="output"/>
+      <node ref="U7001" pin="40" pinfunction="P0.18_40" pintype="bidirectional"/>
+    </net>
+    <net code="26" name="MCU_RESET_N_AFE" class="MCU_DIGITAL">
+      <node ref="TP610" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="11" pinfunction="~{SYNC}/~{RESET}_11" pintype="input"/>
+      <node ref="U7001" pin="44" pinfunction="P0.20_44" pintype="bidirectional"/>
+    </net>
+    <net code="27" name="MCU_SCLK" class="MCU_DIGITAL">
+      <node ref="TP604" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U6001" pin="14" pinfunction="SCLK_14" pintype="input"/>
+      <node ref="U7001" pin="37" pinfunction="P0.13_37" pintype="bidirectional"/>
+    </net>
+    <net code="28" name="Net-(C101-Pad2)" class="Default">
+      <node ref="C101" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R103" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R107" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="29" name="Net-(C102-Pad2)" class="Default">
+      <node ref="C102" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R104" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R108" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="30" name="Net-(C201-Pad2)" class="Default">
+      <node ref="C201" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R203" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R207" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="31" name="Net-(C202-Pad2)" class="Default">
+      <node ref="C202" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R204" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R208" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="32" name="Net-(C301-Pad2)" class="Default">
+      <node ref="C301" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R303" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R307" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="33" name="Net-(C302-Pad2)" class="Default">
+      <node ref="C302" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R304" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R308" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="34" name="Net-(C401-Pad2)" class="Default">
+      <node ref="C401" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R403" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R407" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="35" name="Net-(C402-Pad2)" class="Default">
+      <node ref="C402" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R404" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R408" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="36" name="Net-(D101-COM)" class="Default">
+      <node ref="C103" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="D101" pin="3" pinfunction="COM_3" pintype="passive"/>
+      <node ref="R101" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R105" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U501" pin="3" pinfunction="+_3" pintype="input"/>
+    </net>
+    <net code="37" name="Net-(D102-COM)" class="Default">
+      <node ref="C104" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="D102" pin="3" pinfunction="COM_3" pintype="passive"/>
+      <node ref="R102" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R106" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U501" pin="5" pinfunction="+_5" pintype="input"/>
+    </net>
+    <net code="38" name="Net-(D201-COM)" class="Default">
+      <node ref="C203" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="D201" pin="3" pinfunction="COM_3" pintype="passive"/>
+      <node ref="R201" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R205" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U501" pin="10" pinfunction="+_10" pintype="input"/>
+    </net>
+    <net code="39" name="Net-(D202-COM)" class="Default">
+      <node ref="C204" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="D202" pin="3" pinfunction="COM_3" pintype="passive"/>
+      <node ref="R202" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R206" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U501" pin="12" pinfunction="+_12" pintype="input"/>
+    </net>
+    <net code="40" name="Net-(D301-COM)" class="Default">
+      <node ref="C303" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="D301" pin="3" pinfunction="COM_3" pintype="passive"/>
+      <node ref="R301" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R305" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U502" pin="3" pinfunction="+_3" pintype="input"/>
+    </net>
+    <net code="41" name="Net-(D302-COM)" class="Default">
+      <node ref="C304" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="D302" pin="3" pinfunction="COM_3" pintype="passive"/>
+      <node ref="R302" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R306" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U502" pin="5" pinfunction="+_5" pintype="input"/>
+    </net>
+    <net code="42" name="Net-(D401-COM)" class="Default">
+      <node ref="C403" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="D401" pin="3" pinfunction="COM_3" pintype="passive"/>
+      <node ref="R401" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R405" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U502" pin="10" pinfunction="+_10" pintype="input"/>
+    </net>
+    <net code="43" name="Net-(D402-COM)" class="Default">
+      <node ref="C404" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="D402" pin="3" pinfunction="COM_3" pintype="passive"/>
+      <node ref="R402" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R406" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U502" pin="12" pinfunction="+_12" pintype="input"/>
+    </net>
+    <net code="44" name="Net-(J101-IN+)" class="Default">
+      <node ref="J101" pin="1" pinfunction="IN+_1" pintype="passive"/>
+      <node ref="R101" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="45" name="Net-(J101-IN-)" class="Default">
+      <node ref="J101" pin="2" pinfunction="IN-_2" pintype="passive"/>
+      <node ref="R102" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="46" name="Net-(J201-IN+)" class="Default">
+      <node ref="J201" pin="1" pinfunction="IN+_1" pintype="passive"/>
+      <node ref="R201" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="47" name="Net-(J201-IN-)" class="Default">
+      <node ref="J201" pin="2" pinfunction="IN-_2" pintype="passive"/>
+      <node ref="R202" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="48" name="Net-(J301-IN+)" class="Default">
+      <node ref="J301" pin="1" pinfunction="IN+_1" pintype="passive"/>
+      <node ref="R301" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="49" name="Net-(J301-IN-)" class="Default">
+      <node ref="J301" pin="2" pinfunction="IN-_2" pintype="passive"/>
+      <node ref="R302" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="50" name="Net-(J401-IN+)" class="Default">
+      <node ref="J401" pin="1" pinfunction="IN+_1" pintype="passive"/>
+      <node ref="R401" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="51" name="Net-(J401-IN-)" class="Default">
+      <node ref="J401" pin="2" pinfunction="IN-_2" pintype="passive"/>
+      <node ref="R402" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="52" name="Net-(Q3002-D)" class="Default">
+      <node ref="Q3002" pin="3" pinfunction="D_3" pintype="open_collector"/>
+      <node ref="R3005" pin="1" pinfunction="1_1" pintype="passive"/>
+    </net>
+    <net code="53" name="Net-(U501A--)" class="Default">
+      <node ref="C101" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U501" pin="1" pintype="output"/>
+      <node ref="U501" pin="2" pinfunction="-_2" pintype="input"/>
+    </net>
+    <net code="54" name="Net-(U501B--)" class="Default">
+      <node ref="C102" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U501" pin="6" pinfunction="-_6" pintype="input"/>
+      <node ref="U501" pin="7" pintype="output"/>
+    </net>
+    <net code="55" name="Net-(U501C--)" class="Default">
+      <node ref="C201" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U501" pin="8" pintype="output"/>
+      <node ref="U501" pin="9" pinfunction="-_9" pintype="input"/>
+    </net>
+    <net code="56" name="Net-(U501D--)" class="Default">
+      <node ref="C202" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U501" pin="13" pinfunction="-_13" pintype="input"/>
+      <node ref="U501" pin="14" pintype="output"/>
+    </net>
+    <net code="57" name="Net-(U502A--)" class="Default">
+      <node ref="C301" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U502" pin="1" pintype="output"/>
+      <node ref="U502" pin="2" pinfunction="-_2" pintype="input"/>
+    </net>
+    <net code="58" name="Net-(U502B--)" class="Default">
+      <node ref="C302" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U502" pin="6" pinfunction="-_6" pintype="input"/>
+      <node ref="U502" pin="7" pintype="output"/>
+    </net>
+    <net code="59" name="Net-(U502C--)" class="Default">
+      <node ref="C401" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U502" pin="8" pintype="output"/>
+      <node ref="U502" pin="9" pinfunction="-_9" pintype="input"/>
+    </net>
+    <net code="60" name="Net-(U502D--)" class="Default">
+      <node ref="C402" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U502" pin="13" pinfunction="-_13" pintype="input"/>
+      <node ref="U502" pin="14" pintype="output"/>
+    </net>
+    <net code="61" name="Net-(U503A-+)" class="Default">
+      <node ref="C5001" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="C5002" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="R5003" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R5004" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U503" pin="3" pinfunction="+_3" pintype="input"/>
+    </net>
+    <net code="62" name="Net-(U503B--)" class="Default">
+      <node ref="U503" pin="6" pinfunction="-_6" pintype="input"/>
+      <node ref="U503" pin="7" pintype="output"/>
+    </net>
+    <net code="63" name="Net-(U503C--)" class="Default">
+      <node ref="U503" pin="8" pintype="output"/>
+      <node ref="U503" pin="9" pinfunction="-_9" pintype="input"/>
+    </net>
+    <net code="64" name="Net-(U503D--)" class="Default">
+      <node ref="U503" pin="13" pinfunction="-_13" pintype="input"/>
+      <node ref="U503" pin="14" pintype="output"/>
+    </net>
+    <net code="65" name="PACK_NTC" class="MCU_DIGITAL">
+      <node ref="J2001" pin="2" pinfunction="NTC_2" pintype="passive"/>
+      <node ref="U2001" pin="1" pinfunction="TS_1" pintype="input"/>
+    </net>
+    <net code="66" name="PGOOD_N" class="MCU_DIGITAL">
+      <node ref="U2001" pin="7" pinfunction="PGOOD_N_7" pintype="open_collector"/>
+      <node ref="U7001" pin="48" pinfunction="P0.24_48" pintype="bidirectional"/>
+    </net>
+    <net code="67" name="RLD_SAFE" class="ANALOG_VCM_RLD">
+      <node ref="J5001" pin="2" pinfunction="GND_2" pintype="passive"/>
+      <node ref="R5002" pin="2" pinfunction="2_2" pintype="passive"/>
+    </net>
+    <net code="68" name="SWDCLK" class="SWD_DEBUG">
+      <node ref="J8001" pin="4" pinfunction="SWCLK/TCK_4" pintype="output"/>
+      <node ref="U7001" pin="53" pinfunction="SWDCLK_53" pintype="passive"/>
+    </net>
+    <net code="69" name="SWDIO" class="SWD_DEBUG">
+      <node ref="J8001" pin="2" pinfunction="SWDIO/TMS_2" pintype="bidirectional"/>
+      <node ref="U7001" pin="51" pinfunction="SWDIO_51" pintype="bidirectional"/>
+    </net>
+    <net code="70" name="SW_L1" class="POWER_SWITCHING">
+      <node ref="L4001" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U4001" pin="4" pinfunction="L1_4" pintype="passive"/>
+    </net>
+    <net code="71" name="SW_L2" class="POWER_SWITCHING">
+      <node ref="L4001" pin="2" pinfunction="2_2" pintype="passive"/>
+      <node ref="U4001" pin="2" pinfunction="L2_2" pintype="passive"/>
+    </net>
+    <net code="72" name="SYS_RAW" class="POWER_SWITCHING">
+      <node ref="C2002" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C4001" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="C4002" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U2001" pin="10" pinfunction="OUT_10" pintype="power_out"/>
+      <node ref="U2001" pin="11" pinfunction="OUT_11" pintype="passive"/>
+      <node ref="U2001" pin="6" pinfunction="EN1_6" pintype="input"/>
+      <node ref="U4001" pin="5" pinfunction="VIN_5" pintype="power_in"/>
+      <node ref="U4001" pin="6" pinfunction="EN_6" pintype="input"/>
+      <node ref="U4001" pin="8" pinfunction="VINA_8" pintype="power_in"/>
+    </net>
+    <net code="73" name="USB_D+" class="USB">
+      <node ref="J3001" pin="A6" pinfunction="D+_A6" pintype="bidirectional"/>
+      <node ref="J3001" pin="B6" pinfunction="D+_B6" pintype="bidirectional"/>
+      <node ref="U3001" pin="1" pinfunction="D1+_1" pintype="passive"/>
+      <node ref="U7001" pin="35" pinfunction="D+_35" pintype="bidirectional"/>
+    </net>
+    <net code="74" name="USB_D-" class="USB">
+      <node ref="J3001" pin="A7" pinfunction="D-_A7" pintype="bidirectional"/>
+      <node ref="J3001" pin="B7" pinfunction="D-_B7" pintype="bidirectional"/>
+      <node ref="U3001" pin="2" pinfunction="D1-_2" pintype="passive"/>
+      <node ref="U7001" pin="34" pinfunction="D-_34" pintype="bidirectional"/>
+    </net>
+    <net code="75" name="USB_SHIELD" class="Default">
+      <node ref="J3001" pin="SH" pinfunction="SHIELD_SH" pintype="passive"/>
+    </net>
+    <net code="76" name="USB_VBUS" class="POWER_5V_VBUS">
+      <node ref="C2001" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="J3001" pin="A4" pinfunction="VBUS_A4" pintype="power_out"/>
+      <node ref="J3001" pin="A9" pinfunction="VBUS_A9" pintype="passive"/>
+      <node ref="J3001" pin="B4" pinfunction="VBUS_B4" pintype="passive"/>
+      <node ref="J3001" pin="B9" pinfunction="VBUS_B9" pintype="passive"/>
+      <node ref="Q3001" pin="1" pinfunction="G_1" pintype="input"/>
+      <node ref="Q3002" pin="1" pinfunction="G_1" pintype="input"/>
+      <node ref="R3004" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U2001" pin="13" pinfunction="IN_13" pintype="power_in"/>
+      <node ref="U7001" pin="32" pinfunction="VBUS_32" pintype="passive"/>
+    </net>
+    <net code="77" name="VCM" class="ANALOG_VCM_RLD">
+      <node ref="R105" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R106" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R205" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R206" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R305" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R306" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R405" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R406" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="R5002" pin="1" pinfunction="1_1" pintype="passive"/>
+      <node ref="U503" pin="1" pintype="output"/>
+      <node ref="U503" pin="10" pinfunction="+_10" pintype="input"/>
+      <node ref="U503" pin="12" pinfunction="+_12" pintype="input"/>
+      <node ref="U503" pin="2" pinfunction="-_2" pintype="input"/>
+      <node ref="U503" pin="5" pinfunction="+_5" pintype="input"/>
+    </net>
+    <net code="78" name="unconnected-(J3001-SBU1-PadA8)" class="Default">
+      <node ref="J3001" pin="A8" pinfunction="SBU1_A8" pintype="passive+no_connect"/>
+    </net>
+    <net code="79" name="unconnected-(J3001-SBU2-PadB8)" class="Default">
+      <node ref="J3001" pin="B8" pinfunction="SBU2_B8" pintype="passive+no_connect"/>
+    </net>
+    <net code="80" name="unconnected-(J8001-KEY-Pad7)" class="Default">
+      <node ref="J8001" pin="7" pinfunction="KEY_7" pintype="passive+no_connect"/>
+    </net>
+    <net code="81" name="unconnected-(J8001-NC/TDI-Pad8)" class="Default">
+      <node ref="J8001" pin="8" pinfunction="NC/TDI_8" pintype="passive+no_connect"/>
+    </net>
+    <net code="82" name="unconnected-(J8001-SWO/TDO-Pad6)" class="Default">
+      <node ref="J8001" pin="6" pinfunction="SWO/TDO_6" pintype="input+no_connect"/>
+    </net>
+    <net code="83" name="unconnected-(U2001-ITERM-Pad15)" class="Default">
+      <node ref="U2001" pin="15" pinfunction="ITERM_15" pintype="passive+no_connect"/>
+    </net>
+    <net code="84" name="unconnected-(U2001-TMR-Pad14)" class="Default">
+      <node ref="U2001" pin="14" pinfunction="TMR_14" pintype="passive+no_connect"/>
+    </net>
+    <net code="85" name="unconnected-(U3001-NC-Pad6)" class="Default">
+      <node ref="U3001" pin="6" pinfunction="NC_6" pintype="passive+no_connect"/>
+    </net>
+    <net code="86" name="unconnected-(U3001-NC-Pad7)" class="Default">
+      <node ref="U3001" pin="7" pinfunction="NC_7" pintype="passive+no_connect"/>
+    </net>
+    <net code="87" name="unconnected-(U3001-NC-Pad9)" class="Default">
+      <node ref="U3001" pin="9" pinfunction="NC_9" pintype="passive+no_connect"/>
+    </net>
+    <net code="88" name="unconnected-(U3001-NC-Pad10)" class="Default">
+      <node ref="U3001" pin="10" pinfunction="NC_10" pintype="passive+no_connect"/>
+    </net>
+    <net code="89" name="unconnected-(U4002-NC-Pad4)" class="Default">
+      <node ref="U4002" pin="4" pinfunction="NC_4" pintype="passive+no_connect"/>
+    </net>
+    <net code="90" name="unconnected-(U7001-DCCH-Pad31)" class="Default">
+      <node ref="U7001" pin="31" pinfunction="DCCH_31" pintype="passive+no_connect"/>
+    </net>
+    <net code="91" name="unconnected-(U7001-P0.19-Pad42)" class="Default">
+      <node ref="U7001" pin="42" pinfunction="P0.19_42" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="92" name="unconnected-(U7001-P0.22-Pad46)" class="Default">
+      <node ref="U7001" pin="46" pinfunction="P0.22_46" pintype="bidirectional+no_connect"/>
+    </net>
+    <net code="93" name="unconnected-(U7001-P0.25-Pad49)" class="Default">
+      <node ref="U7001" pin="49" pinfunction="P0.25_49" pintype="bidirectional+no_connect"/>
+    </net>
+  </nets>
+</export>
