@@ -69,3 +69,7 @@ __pycache__/
 # Intermediate Phase 3A DRC experiments
 /hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/phase3a_combined_*.json
 /hardware/emg/rev-a-cost/kicad/ARTHUR_EMG_RevA_Cost/phase3a_repair_*.json
+# Tauri/Rust build output and generated capability schemas for the Arthur app.
+# (node_modules/ and dist/ above already cover the app's JS output.)
+apps/arthur/src-tauri/target/
+apps/arthur/src-tauri/gen/schemas/
