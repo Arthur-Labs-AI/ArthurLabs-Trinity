@@ -253,6 +253,7 @@ fn r9_bootstrap_observer_scope_count_is_per_event_group_not_per_row() {
         let b = history_device(kb.public.peer_id(), ka.public.peer_id());
         f::capture_batches(&a.store, 32, 32);
         let before = f::observer_scopes();
+        let functions_before = f::grant_functions();
         clean_status(history_exchange(&a, &b, &ka, &kb, 9040, true).await);
         assert_eq!(b.count("captures"), 32);
         assert_eq!(
@@ -260,6 +261,8 @@ fn r9_bootstrap_observer_scope_count_is_per_event_group_not_per_row() {
             1,
             "one guarded INSERT observer per event/entity, with individual exact-row grants"
         );
+        assert_eq!(f::grant_functions() - functions_before, 1,
+            "one callback registration per event/group; each row still consumes a distinct exact one-use grant");
     });
 }
 

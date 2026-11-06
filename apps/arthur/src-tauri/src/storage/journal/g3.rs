@@ -13,7 +13,7 @@ use std::{
     ffi::c_void,
     sync::{
         atomic::{AtomicBool, Ordering},
-        Arc,
+        Arc, Mutex,
     },
 };
 
@@ -155,8 +155,11 @@ struct Grant {
     before: Option<serde_json::Value>,
     deleting: bool,
 }
+// Callback registration is stable during a capture group. The owner supplies
+// only one exact one-use row at a time; an empty/poisoned slot always denies.
+type GrantSlot = Arc<Mutex<Option<Grant>>>;
 unsafe extern "C" fn destroy(p: *mut c_void) {
-    drop(Box::from_raw(p.cast::<Grant>()));
+    drop(Box::from_raw(p.cast::<GrantSlot>()));
 }
 unsafe extern "C" fn permits(
     ctx: *mut ffi::sqlite3_context,
@@ -182,7 +185,13 @@ unsafe extern "C" fn permits(
             ))
             .ok()
         };
-        let g = &*ffi::sqlite3_user_data(ctx).cast::<Grant>();
+        let slot = &*ffi::sqlite3_user_data(ctx).cast::<GrantSlot>();
+        let Ok(current) = slot.lock() else {
+            return false;
+        };
+        let Some(g) = current.as_ref() else {
+            return false;
+        };
         let allowed = ffi::sqlite3_get_autocommit(ffi::sqlite3_context_db_handle(ctx)) == 0
             && g.active.load(Ordering::SeqCst)
             && read(0) == Some(g.entity.as_str())
@@ -209,7 +218,14 @@ unsafe extern "C" fn permits(
     ffi::sqlite3_result_int(ctx, i32::from(answer));
 }
 fn register(c: &Connection, grant: Option<Grant>) -> Result<()> {
-    let p = grant
+    register_slot(c, grant.map(|g| Arc::new(Mutex::new(Some(g)))))
+}
+fn register_slot(c: &Connection, slot: Option<GrantSlot>) -> Result<()> {
+    #[cfg(test)]
+    if slot.is_some() {
+        GRANT_FUNCTIONS.with(|n| n.set(n.get() + 1));
+    }
+    let p = slot
         .map(|g| Box::into_raw(Box::new(g)).cast::<c_void>())
         .unwrap_or(std::ptr::null_mut());
     // SAFETY: owner mutex and IMMEDIATE tx are held; SQLite owns p, including on
@@ -248,6 +264,99 @@ impl ScopedGrant<'_> {
 impl Drop for ScopedGrant<'_> {
     fn drop(&mut self) {
         let _ = self.revoke();
+    }
+}
+struct CaptureGrants<'a> {
+    connection: &'a Connection,
+    slot: GrantSlot,
+}
+impl<'a> CaptureGrants<'a> {
+    fn new(connection: &'a Connection) -> Result<Self> {
+        let slot = Arc::new(Mutex::new(None));
+        register_slot(connection, Some(slot.clone()))?;
+        Ok(Self { connection, slot })
+    }
+    fn clear(&self) -> Result<()> {
+        let mut current = self.slot.lock().map_err(|_| Error::Storage)?;
+        if let Some(grant) = current.take() {
+            grant.active.store(false, Ordering::SeqCst);
+        }
+        Ok(())
+    }
+    fn revoke(&self) -> Result<()> {
+        // Clear the capability first. If removal fails, the surviving callback
+        // retains an empty slot and cannot authorize another row.
+        self.clear()?;
+        register_slot(self.connection, None)
+    }
+}
+impl Drop for CaptureGrants<'_> {
+    fn drop(&mut self) {
+        let _ = self.revoke();
+    }
+}
+#[cfg(test)]
+mod capture_grant_tests {
+    use super::*;
+    #[test]
+    fn r9_reused_callback_keeps_exact_one_use_grants_and_fails_closed_on_unwind_or_poison() {
+        let c = Connection::open_in_memory().unwrap();
+        c.execute_batch("BEGIN IMMEDIATE").unwrap();
+        let put = |grants: &CaptureGrants<'_>| {
+            let active = Arc::new(AtomicBool::new(true));
+            *grants.slot.lock().unwrap() = Some(Grant {
+                active: active.clone(),
+                entity: "captures".into(),
+                row: serde_json::json!({"id":"exact"}),
+                before: None,
+                deleting: false,
+            });
+            active
+        };
+        let check = |entity: &str, row: &str| -> rusqlite::Result<i64> {
+            c.query_row(
+                "SELECT arthur_g3_row(?1,?2,NULL)",
+                params![entity, row],
+                |r| r.get(0),
+            )
+        };
+        {
+            let grants = CaptureGrants::new(&c).unwrap();
+            assert_eq!(check("captures", r#"{"id":"exact"}"#).unwrap(), 0);
+            let active = put(&grants);
+            assert_eq!(check("projects", r#"{"id":"exact"}"#).unwrap(), 0);
+            assert_eq!(check("captures", r#"{"id":"wrong"}"#).unwrap(), 0);
+            assert_eq!(check("captures", r#"{"id":"exact"}"#).unwrap(), 1);
+            assert!(!active.load(Ordering::SeqCst));
+            assert_eq!(check("captures", r#"{"id":"exact"}"#).unwrap(), 0);
+            let next = put(&grants);
+            grants.clear().unwrap();
+            assert!(!next.load(Ordering::SeqCst));
+            assert_eq!(check("captures", r#"{"id":"exact"}"#).unwrap(), 0);
+        }
+        assert!(check("captures", r#"{"id":"exact"}"#).is_err());
+        let mut pending = None;
+        let mut slot = None;
+        assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let grants = CaptureGrants::new(&c).unwrap();
+            pending = Some(put(&grants));
+            slot = Some(grants.slot.clone());
+            panic!("synthetic capture unwind");
+        }))
+        .is_err());
+        assert!(!pending.unwrap().load(Ordering::SeqCst));
+        assert!(slot.unwrap().lock().unwrap().is_none());
+        assert!(check("captures", r#"{"id":"exact"}"#).is_err());
+        let grants = CaptureGrants::new(&c).unwrap();
+        put(&grants);
+        assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let _held = grants.slot.lock().unwrap();
+            panic!("synthetic slot poison");
+        }))
+        .is_err());
+        assert_eq!(check("captures", r#"{"id":"exact"}"#).unwrap(), 0);
+        assert_eq!(grants.revoke(), Err(Error::Storage));
+        assert_eq!(check("captures", r#"{"id":"exact"}"#).unwrap(), 0);
     }
 }
 pub(in crate::storage) fn history_installed(c: &Connection) -> Result<bool> {
@@ -298,8 +407,15 @@ pub(in crate::storage) fn observers_restored(c: &Connection) -> Result<()> {
     Ok(())
 }
 fn insert_row(c: &Connection, e: EntityKind, row: &codec::RowImage) -> Result<usize> {
+    c.execute(
+        &insert_sql(e),
+        rusqlite::params_from_iter(insert_values(e, row)?),
+    )
+    .map_err(|_| Error::Storage)
+}
+fn insert_sql(e: EntityKind) -> String {
     let fields = e.all_fields();
-    let sql = format!(
+    format!(
         "INSERT INTO {}({}) VALUES({})",
         e.as_str(),
         fields.join(","),
@@ -307,13 +423,13 @@ fn insert_row(c: &Connection, e: EntityKind, row: &codec::RowImage) -> Result<us
             .map(|i| format!("?{i}"))
             .collect::<Vec<_>>()
             .join(",")
-    );
-    let values = fields
+    )
+}
+fn insert_values(e: EntityKind, row: &codec::RowImage) -> Result<Vec<rusqlite::types::Value>> {
+    e.all_fields()
         .iter()
         .map(|f| sql_value(row.get(*f).ok_or(Error::Integrity)?))
-        .collect::<Result<Vec<_>>>()?;
-    c.execute(&sql, rusqlite::params_from_iter(values))
-        .map_err(|_| Error::Storage)
+        .collect()
 }
 fn mutate_row(
     c: &Connection,
@@ -466,6 +582,12 @@ fn scoped_effect(
 #[cfg(test)]
 thread_local! { static OBSERVER_SCOPES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
 #[cfg(test)]
+thread_local! { static GRANT_FUNCTIONS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+#[cfg(test)]
+pub(in crate::storage) fn grant_functions() -> usize {
+    GRANT_FUNCTIONS.with(|n| n.get())
+}
+#[cfg(test)]
 pub(in crate::storage) fn observer_scopes() -> usize {
     OBSERVER_SCOPES.with(|n| n.get())
 }
@@ -539,31 +661,33 @@ fn scoped_capture_group(c: &Connection, rows: &[&codec::RecordCreate]) -> Result
         .map_err(|_| Error::Storage)?;
     #[cfg(test)]
     OBSERVER_SCOPES.with(|n| n.set(n.get() + 1));
-    for row in rows {
-        if row.entity != e {
-            return Err(Error::Integrity);
-        }
-        let active = Arc::new(AtomicBool::new(true));
-        register(
-            c,
-            Some(Grant {
+    let grants = CaptureGrants::new(c)?;
+    {
+        let mut insert = c.prepare(&insert_sql(e)).map_err(|_| Error::Storage)?;
+        for row in rows {
+            if row.entity != e {
+                return Err(Error::Integrity);
+            }
+            let active = Arc::new(AtomicBool::new(true));
+            *grants.slot.lock().map_err(|_| Error::Storage)? = Some(Grant {
                 active: active.clone(),
                 entity: e.as_str().into(),
                 row: image(&row.after)?,
                 before: None,
                 deleting: false,
-            }),
-        )?;
-        let grant = ScopedGrant {
-            connection: c,
-            active,
-        };
-        let result = insert_row(c, e, &row.after);
-        grant.revoke()?;
-        if result? != 1 {
-            return Err(Error::Integrity);
+            });
+            let result = insert
+                .execute(rusqlite::params_from_iter(insert_values(e, &row.after)?))
+                .map_err(|_| Error::Storage);
+            active.store(false, Ordering::SeqCst);
+            grants.clear()?;
+            if result? != 1 {
+                return Err(Error::Integrity);
+            }
         }
     }
+    // The prepared statement is gone before callback removal/observer restore.
+    grants.revoke()?;
     scope.finish()
 }
 pub(in crate::storage) fn materialize(c: &Connection, v: &ValidatedEvent) -> Result<bool> {

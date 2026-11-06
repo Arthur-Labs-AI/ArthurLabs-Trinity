@@ -1220,10 +1220,15 @@ pub(super) fn publish_verified(
             c.execute_batch("SAVEPOINT bootstrap_publish")
                 .map_err(sql)?;
             for i in order {
-                // Five-second budget per retained event; the event count is
-                // capped, so total work stays bounded.
-                trace.restart_budget();
-                sync_store::authorize(c, s, clock, x)?;
+                if signed {
+                    // Signed admission already rechecks live authorization in
+                    // retain_signed_core_in before domain effects. Do not
+                    // replay the signed registry twice for the same original.
+                    // The owner still authorizes before work and before COMMIT.
+                    s.check(clock, x)?;
+                } else {
+                    sync_store::authorize(c, s, clock, x)?;
+                }
                 let r = retain(c, &events[i])?;
                 if r.outcome == Outcome::RejectedIntegrity {
                     return Err(Error::Integrity);
@@ -1235,7 +1240,6 @@ pub(super) fn publish_verified(
                 }
                 trace.check()?;
             }
-            trace.restart_budget();
             trace.phase("publish_projection")?;
             if outcome == Outcome::CleanlyApplied {
                 for r in &image.rows {
@@ -1256,6 +1260,7 @@ pub(super) fn publish_verified(
             params![o.id.to_string(), outcome.code()],
         )
         .map_err(sql)?;
+        trace.check()?;
         Ok(SnapshotReceipt {
             offer: o.clone(),
             outcome,

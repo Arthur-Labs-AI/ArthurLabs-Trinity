@@ -1,12 +1,12 @@
 # M05 R9 — Signed Historical Bootstrap & Recovery
 
-Инженерен доклад на български; 2026-11-04, Europe/Sofia. Резултатите са за локалния R9 working tree; hosted R8 не е hosted R9.
+Инженерен доклад на български; актуализиран 2026-11-06, Europe/Sofia. Резултатите са за локалния R9 код; hosted R8 не е hosted R9.
 
 ## A. Състояние на repository
 
 Първоначално чисто дърво, branch `feature/nodes-integration`, HEAD `d9be78ffa12e576557e6137eb1c72f6dcaac1959` (`feat(sync): integrate signed originals through TLS engine`). R8 Windows job 126466489555 в [run 41797961694](https://github.com/Kaloyan3D/A.R.T.H.U.R/actions/runs/41797961694) е проверен чрез GitHub API: success, включително native/fmt/clippy/isolation/architecture/frontend. Това е историческата база, а не проверка на непубликувания R9 diff.
 
-Използвани са само disposable fixtures. Няма stage, commit, push, reset, stash, rebase, merge или PR. Финалното състояние и пълният списък са в L.
+При продължаване на 2026-11-06 е наблюдаван външно създаден commit `3dfa6d9420c4ba6f18d0c0bef3daac7b203ca9ab` със същите 28 R9 files; working tree тогава е чист. Този verification pass не създава/преписва commit и не stage/push/reset/stash/rebase/merge/PR. Използвани са само disposable fixtures. Финалното състояние и пълният списък са в L.
 
 ## B. Имплементация и ownership
 
@@ -14,7 +14,7 @@
 
 `storage/signed_bootstrap.rs` композира existing bootstrap transaction с оригиналните подписи. `signed_import.rs` избира един accepted-proof representation чрез immutable version marker и използва bounded `Admission` cache само за живота на една IMMEDIATE transaction: registry и проверен prefix се валидират веднъж, всеки оригинален подпис продължава да се проверява. Cache не е persistent authority и се изхвърля при rollback/close. `bootstrap_store.rs` преизползва parse/validation резултати и sealed `VerifiedImage` вместо повторна пълна проверка на същите immutable bytes.
 
-`journal/g3.rs` оптимизира доказания capture hot path: един guarded observer на capture group, отделен exact-row **one-use** Grant за всеки INSERT, revoke след всяко използване, RAII restore и проверка на точния observer SQL. Не дава batch capability и не променя G3 admissibility. Останалите mutation paths остават на existing scoped effect.
+`journal/g3.rs` оптимизира доказания capture hot path: един guarded observer, една SQLite callback registration и един prepared INSERT на capture group. Всеки INSERT получава отделен exact-row **one-use** Grant; scope-local slot пази само текущия grant и се изчиства след всяко използване. Empty/poisoned slot отказва, RAII revoke/restore пази unwind/error cleanup и точния observer SQL. Не дава batch capability и не променя G3 admissibility. Останалите mutation paths остават на existing scoped effect.
 
 `storage/signed_profile_r9_candidate.sql` е additive qualification extension: `r9_signed_profile`, `r9_origin_seals`, `r9_originals`, `r9_bootstrap_evidence`, `r9_evidence_chunks`, реални FK/unique/check/immutable/retention guards. Не са редактирани `enrollment_e2.sql`, `m05_v10.sql` или production migrations. Инсталаторът е само test/Android debug qualification; production factory отказва.
 
@@ -33,7 +33,7 @@
 
 Лимити: image **4,194,304 B**, **64 events**, **2,048 rows**, chunk **262,144 B**, AE01 frame **65,536 B**, serialized-message/assembly **1,048,576 B**. Sidecar има отделен cap **1,114,112 B = 64 × 16,384 + 65,536**, максимум **5 chunks**. Няма нарастване на image/frame/message caps. Existing image staging budget е 8 MiB; отделният sidecar aggregate е максимум 4 units ×1,114,112 B. Това е qualification logical bound, **не G4 physical storage approval**.
 
-Изпълненият near-4-MiB fixture: image **4,156,228 B**, proof **55,944 B**, общо **4,212,172 B**; 16 image chunks +1 proof chunk, 61 events/62 rows. Общата стойност над 4 MiB не се подава като един image/frame/message. Максималният metadata cap е проверен с over-limit отказ; реалният closed SignedOriginal формат е значително по-малък от 16 KiB. Не се твърди, че произволни padding bytes са легитимен максимален original.
+Изпълненият near-4-MiB fixture: image **4,156,236 B**, proof **55,660 B**, общо **4,211,896 B**; 16 image chunks +1 proof chunk, 61 events/62 rows. Общата стойност над 4 MiB не се подава като един image/frame/message. Максималният metadata cap е проверен с over-limit отказ; реалният closed SignedOriginal формат е значително по-малък от 16 KiB. Не се твърди, че произволни padding bytes са легитимен максимален original.
 
 ## D. Multi-incarnation model и точният blocker
 
@@ -55,7 +55,7 @@ Owner/storage/security review трябва да определи: кой раз�
 
 Доказаният hot path е repeated guarded-trigger drop/create по всеки capture row, със schema invalidation и повторни SQL/validation разходи. Детерминистичният regression първо FAIL: **32 observer scopes вместо1**, после PASS: **1 за същите32 rows**, със същите one-use grants. Само тази оптимизация не беше достатъчна при stress: запазени са последвалите capture/publish timeouts и един TLS deadline failure. Допълнително премахнати repeated parse/validation и повторно prefix-chain verification в една immutable transaction. Не е вдигнат или изключен 5s watchdog; добавена е финална проверка след serialization/staging. Signed extension използва същия начален Instant за image, originals, prefix signatures, manifest и sidecar staging; signing не получава нов5s budget. Expired-budget tests покриват cores/signed_originals/signed_manifest/signed_stage с transaction rollback. В cfg(test) numeric trace се показва автоматично при error/panic, включително в CI; env flag добавя и success traces.
 
-Финални exact R6 repeats, normal и ProcessorAffinity=1/BelowNormal, test-threads=1:
+По-ранни exact R6 repeats (2026-11-04, преди последния hardening), normal и ProcessorAffinity=1/BelowNormal, test-threads=1:
 
 | Run | Capture ms | Publish apply/projection ms | Резултат |
 |---|---:|---:|---|
@@ -66,7 +66,28 @@ Owner/storage/security review трябва да определи: кой раз�
 | single-core2 |1424|2445|PASS exit0|
 | single-core3 |1667|3110|PASS exit0|
 
-Логове `%TEMP%/arthur-r9-max-final-{normal,single-core}-{1,2,3}.{log,err.log}`. Това установява и намалява локално възпроизведения workload, а не гарантира произволна hosted CPU скорост. Hosted R9 gate остава **UNVERIFIED**: R9 не е push-нат. Изпълнен е отделен deterministic expired-watchdog negative, който отказва staging; oversize count/bytes negatives са разграничени с watchdog=false.
+Логове `%TEMP%/arthur-r9-max-final-{normal,single-core}-{1,2,3}.{log,err.log}`. Това установява и намалява локално възпроизведения workload, а не гарантира произволна hosted CPU скорост. Изпълнен е отделен deterministic expired-watchdog negative, който отказва staging; oversize count/bytes negatives са разграничени с watchdog=false.
+
+След първия full native run (**1500 PASS/1 FAIL/26 ignored**,1256.24s) е изолиран и TLS outbound idle defect: адаптерът обновява idle само при receive, докато accepted `Framed::send` обновява и след complete send. Regression `r9_only_complete_outbound_ae01_frames_refresh_the_existing_idle_budget` е RED→GREEN; partial OS/TLS write не обновява idle, complete AE01 го обновява,15s idle/60s absolute deadline не се променят.
+
+Повторните exact max tests отделно възпроизведоха whole-capture5s timeout. Премахнато е повторно декодиране на едни и същи immutable cores чрез sealed `ValidatedEvent`, включително между capture, author verification и existing importer. `sign_validated`/`verify_validated` пазят exact binding/crypto checks; публичният Envelope entry продължава пълна semantic validation. Последният run преди прекъсването (`arthur-r9-max-sealed-apply.log`) е PASS: signed capture2107ms, publish3545ms. Шест по-късни `arthur-r9-sealed-max-*` logs са PASS, но показват publish5782–8332ms: committed кодът е reset-вал watchdog per event. Тези шест резултата **не доказват запазен total publish bound**. При продължаването този reset е премахнат и проверките се повтарят с оригиналния whole-apply5s budget плюс final projection/staging check. Няма приемане на по-слаб watchdog като performance fix.
+
+GitHub API на 2026-11-06 потвърди [R9 run41917882686](https://github.com/Kaloyan3D/A.R.T.H.U.R/actions/runs/41917882686), Windows job126882280881: всички steps success за committed `3dfa6d9`. Това е версията с per-event publish reset, не проверка на последващия working tree с възстановения total bound; hosted gate за финалния hardening остава UNVERIFIED. Новият локален reproducer с total bound отказва publish при5016ms. Допълнителен deterministic regression установява32 SQLite callback registrations за32 rows вместо1; неговият RED log е `%TEMP%/arthur-r9-grant-registration-red.log`.
+
+Callback regression вече е GREEN: една registration и prepared INSERT за32 exact one-use grants; отделен unit test проверява mismatch/one-use/revoke, unwind и poisoned-slot отказ. Focused `cargo test ... --lib r9_ -- --test-threads=1 --nocapture`: **24 PASS/0 FAIL**,279.39s. Max тогава е capture2974ms/publish3580ms; near-4MiB exact bytes са в C. Следващи repeats са publish4281ms,4796ms и FAIL5292ms (projection); log `%TEMP%/arthur-r9-max-before-single-auth.log`. Изолиран е втори duplicate hot path: signed bootstrap outer loop и existing signed importer повтарят пълна membership/registry verification за същия event. Outer duplicate е заменен само със session/cancellation check за signed path; importer запазва fresh authorization преди domain effects, owner пази fresh authorization преди работа и непосредствено преди COMMIT. Няма persistent authorization cache или промяна на crypto/permission policy. Финалните шест повторения са PASS с total budgets (таблицата по-долу); full native gate се изпълнява отделно.
+
+Финални signed max repeats след премахване на duplicate outer authorization, ProcessorAffinity=1/BelowNormal за single-core, `test-threads=1`, всеки exit0:
+
+| Run | Whole signed capture ms | Apply + projection ms |
+|---|---:|---:|
+|normal1|1941|2425|
+|normal2|2223|2507|
+|normal3|1799|2494|
+|single-core1|2595|3510|
+|single-core2|1793|2951|
+|single-core3|1879|2599|
+
+Логове `%TEMP%/arthur-r9-restored-max-{normal,single-core}-{1,2,3}.{log,err.log}` и `arthur-r9-resumed-max-repeats.log`. Всички са с64events/2048rows; не е сменен fixture и не е reset-ван budget per event. Финалният bound check след projection е включен. Capture figures измерват image+original proofs+manifest+staging. Apply figures започват след image/manifest/signature verification и включват domain apply/projection/outcome staging; не са пълна end-to-end или цялата transaction latency. Owner final authorization/COMMIT/cleanup са отделни задължителни стъпки.
 
 ### Допълнително открит independent-endpoint stall
 
@@ -80,7 +101,7 @@ Driver вече прилага backpressure чрез existing bounded `flush`, �
 
 ## G. R9-01–R9-26 matrix
 
-Native evidence е Windows CNG + real pinned TLS engine/importer върху disposable synthetic stores. `history::` означава `storage::signed_sync_tests::history::`. Докладът е работен: първият comprehensive run е FAIL (1500 PASS,1 FAIL,26 ignored); focused PASS не заменя този gate. Platform evidence е отделно в J.
+Native evidence е Windows CNG + real pinned TLS engine/importer върху disposable synthetic stores. `history::` означава `storage::signed_sync_tests::history::`. Първият comprehensive run е FAIL (1500 PASS,1 FAIL,26 ignored), запазен като regression evidence. Финалният comprehensive run след hardening е PASS (1503 PASS,0 FAIL,26 ignored); platform evidence е отделно в J.
 
 | ID | Статус / доказателство |
 |---|---|
@@ -107,9 +128,9 @@ Native evidence е Windows CNG + real pinned TLS engine/importer върху disp
 |R9-21|PASS — EXECUTED: `r9_21_e2_history_upgrades_exactly_once_and_remains_immutable_compatibility_evidence` и corrupt E2 prefix/original rollback test.|
 |R9-22|PASS — EXECUTED: both Windows owners close/reopen exact DB и exact immutable signature/cursor checks; Android process evidence е отделно в J.|
 |R9-23|PASS — EXECUTED: `r9_23_commit_uncertainty_and_cleanup_failure_send_no_applied_ack_and_reconcile`, real deferred-FK COMMIT failure + actual budget-restore fault, reopen/retry.|
-|R9-24|PARTIAL — EXACT MISSING EVIDENCE: root workload isolated/reproduced locally, deterministic32→1scopes и6/6 final repeats; старият hosted fail няма новите phase counters, hosted R9 rerun не е изпълнен без push.|
-|R9-25|PASS — EXECUTED: full native suite плюс exact R6 target; Android regressions се отчитат отделно.|
-|R9-26|PASS — EXECUTED: architecture88/88 + closed-factory/schema tests в full native; no changed production DDL/activation; package/JNI isolation в J.|
+|R9-24|PARTIAL — EXACT MISSING EVIDENCE: локално са изолирани watchdog/duplicate-work и TLS idle defects; старият hosted fail няма новите phase counters. Hosted R9 `3dfa6d9` е success, но с per-event reset; hosted run за възстановения total bound не е изпълнен.|
+|R9-25|PASS — EXECUTED: full native1503/0fail/26ignored, включително unchanged R7/R8 и exact R6 max/Unicode targets. Android regressions се отчитат отделно.|
+|R9-26|PASS — EXECUTED: final architecture88/88, closed-factory/schema tests в full native1503 и6/6 dependency graphs. Production DDL/activation не са променени. Binary package/JNI evidence е отделно в J.|
 
 ## H. Negative security резултати
 
@@ -119,37 +140,61 @@ G5 policy не е редактирана. Full regressions допълват пр
 
 ## I. Regression и gate evidence
 
-Първи focused signed-history pass: **18 passed,0failed,0ignored**,83.32s; `%TEMP%/arthur-r9-focused-v1.log`. Финален focused pass след fork/replacement-key, foreign-head, multi-chunk interruption и whole-signed-capture watchdog tests: **20 passed,0failed,0ignored**,157.47s; `%TEMP%/arthur-r9-focused-final.log`. Backpressure RED→GREEN и unchanged R7 scheduling regression са отделно изпълнени. Финалният comprehensive native result предстои.
+Първи focused signed-history pass: **18 passed,0failed,0ignored**,83.32s; `%TEMP%/arthur-r9-focused-v1.log`. След fork/replacement-key, foreign-head, multi-chunk interruption и whole-signed-capture watchdog tests: **20 passed,0failed,0ignored**,157.47s; `%TEMP%/arthur-r9-focused-final.log`. След callback hardening: **24 R9 tests PASS/0 FAIL**,279.39s (`arthur-r9-restored-focused.log`), включително новия exact/one-use/unwind/poison test. Последващият single-authorization max е PASS,23.37s; всички6 final max repeats са PASS. Backpressure/idle/callback RED→GREEN са отделно документирани. Първият full native run е1500 PASS/1 FAIL/26 ignored; финалният comprehensive native gate е **1503 PASS/0 FAIL/26 ignored**,1475.83s,exit0 (`arthur-r9-resumed-native.log`). R8 baseline е1479 PASS/26 ignored; добавени са24 passing tests, без нови ignored cases.
 
-Проверени: architecture **88/88**, без edits на existing assertions; frontend **561/561**,42files и successful typecheck/Vite build; host qualification **34 checks**; dependency isolation **6/6** actual graphs. Required clippy `--lib -- -D clippy::all` PASS exit0; ordinary Rust unused/dead-code warnings остават (541 lib при финалния gate), не се твърди `-D warnings` cleanliness. Vite предупреждава за bundle>500kB. Първоначален clippy run откри needless borrow и enum postfix; отстранени са, без lint suppression. Първоначален default build откри qualification-only SnapshotOffer serde mismatch; поправен е чрез private versioned descriptor adapter.
+Проверени: architecture **88/88**, без edits на existing assertions; frontend **561/561**,42files и successful typecheck/Vite build; host qualification **34 checks**; dependency isolation **6/6** actual graphs. Required clippy `--lib -- -D clippy::all` PASS exit0; ordinary Rust unused/dead-code warnings остават (549 lib при повторения gate след hardening), не се твърди `-D warnings` cleanliness. Vite предупреждава за bundle>500kB. Първоначален clippy run откри needless borrow и enum postfix; отстранени са, без lint suppression. Първоначален default build откри qualification-only SnapshotOffer serde mismatch; поправен е чрез private versioned descriptor adapter.
+
+Финални Windows commands (2026-11-06), всеки exit0; logs са `%TEMP%/arthur-r9-resumed-<name>.log`:
+
+| Gate / log name | Изпълнена команда | Резултат |
+|---|---|---|
+|check|`cargo check --locked --offline --manifest-path apps/arthur/src-tauri/Cargo.toml --all-targets`|PASS, Windows targets|
+|native|`cargo test --locked --offline --manifest-path apps/arthur/src-tauri/Cargo.toml --lib -- --test-threads=1`|1503 PASS,0 FAIL,26 ignored;1475.83s|
+|fmt|`cargo fmt --manifest-path apps/arthur/src-tauri/Cargo.toml -- --check`|PASS|
+|clippy|`cargo clippy --locked --offline --manifest-path apps/arthur/src-tauri/Cargo.toml --lib -- -D clippy::all`|PASS;549 ordinary rustc warnings remain|
+|architecture|`npm run test:architecture`|88/88, existing assertions unchanged|
+|frontend|`npm run arthur:check`|561/561,42files;105.17s tests; typecheck/Vite build PASS|
+|isolation|`./apps/arthur/src-tauri/src/sync/security/qualification/verify-isolation.ps1`|6/6 actual resolved graphs|
+|host-safety|`./apps/arthur/src-tauri/gen/android/test-qualification.ps1`|34/34 host-only checks|
+
+Exact R6 max/near-4MiB Unicode и всички24 R9 tests присъстват в final native log като PASS. Няма edits на existing architecture assertions, historical DDL, production migrations, Cargo dependencies или CI workflow.
 
 ## J. Android qualification
 
-ARM64 identity и standalone network debug APK build/inspection PASS. Dedicated packages са само `dev.kaloyan.arthur.identitytest` и `.test`; ABI arm64-v8a; qualification native SHA256 `BF05526E4BEE055B5AD203531E8BA90850C849DE934535DE54C6FE3752ED2F7C`. Това е build, не physical runtime evidence.
+Финален код, 2026-11-06: ARM64 identity APK, ARM64 standalone network APK и x86_64 identity APK са **BUILD + INSPECTION PASS**, exit0. Проверени са dedicated package `dev.kaloyan.arthur.identitytest` и `.test`, instrumentation target/runner, debuggable flag, единствен selected ABI, ELF64/machine183 или62 и qualification JNI entrypoint. Network project остава отделен от default Gradle settings и няма release variant.
 
-AVD `Medium_Phone_API_36.1`, task-owned read-only headless `emulator-5582` е стартиран за actual Keystore/TLS runtime. Actual emulator е **API36 / Android16 / x86_64**, не физически телефон. Identity/Keystore/TLS suite **49/49**,0failures/0skipped, плюс2 actual restart invocations (`NativeIdentityRestartTest#prepare`, `#reopen`) са PASS. След backpressure fix **3/3** complete R9 exchanges преминаха (`arthur-r9-emulator-backpressure-{1,2,3}.log`). Rebuilt APK с whole-capture watchdog също премина R9, R8 signed-original и legacy exchange, всеки с двата process restarts;4 selected native network probes са PASS след това.
+| Артефакт | Native `.so` SHA256 |
+|---|---|
+|ARM64 identity + standalone network|`69266FB65263C0921E04E4FA50E71888FC7C652FB3D1F2BA79152A62F382A73E`|
+|x86_64 identity + standalone network|`CCCC6D73AB7DE65F117E4A71BBA96DF0CF4A422DBF9A3C1E0D04676D412E28C1`|
+|Ordinary ARM64 debug, без qualification feature/config|`4406FBA7A205780B752AB3D4E1789943350624A6EB35CC4261B0C3DB2E460791`|
 
-Финален R9 fixture: `%TEMP%/arthur-r3-f0def261-3088-442d-90c7-30679823277f`, Windows PID7348→21704. Image **245,965B**, evidence **3,182B**,1+1chunks; exact image/proof descriptor, original signatures/seals, import proofs/cursors и3event IDs са проверени между фазите и между peers. Phase1 source unit=`staged`, status=`Syncing`; phase2 същият unit=`applied`, status=`CleanlyApplied`. Original-event outstanding count е0 и в двете фази; това **не** означава получен snapshot ACK в phase1. R9 receiving restart изчаква fresh Publish, вместо да приключи само по стария applied outcome. Няма нов local write в I2 след process restart; това е отделният blocked rotation path.
+Checked ARM64 app/test APKs са запазени в `%TEMP%/arthur-r9-final-artifacts-f17bcc63-7150-4c8f-81c0-82dff79fb650/`: `arm64-identity.apk`, `arm64-identity-test.apk`, `arm64-network.apk`, `arm64-network-test.apk`. Exact APK hashes са в `%TEMP%/arthur-r9-resumed-artifacts.json`. Това е ARM64 build evidence, не ARM64 runtime или physical evidence.
 
-Final-source qualification .so SHA256: ARM64 `BF05526E4BEE055B5AD203531E8BA90850C849DE934535DE54C6FE3752ED2F7C`, x86_64 `5B2773FC799D1FE761D7C6C5D79836A9818C8F66138C4B59E73DB4982AEA735C`. Последващата cfg(test)-only промяна прави numeric failure traces видими автоматично; тя не се компилира в Android instrumentation APK.
+Actual runtime: task-owned read-only AVD `Medium_Phone_API_36.1`, `emulator-5582`, **API36 / Android16 / x86_64**,2048MiB guest RAM/2cores. Emulator бе спрян по време на native APK builds заради host memory pressure и пуснат отново за runtime. Финалните R9, R8 и legacy exchanges са **PASS**, всеки с lost ACK и двата process restarts. Native Android Keystore signing, pinned mutual TLS и existing importer са действително изпълнени; това не е StrongBox/physical TEE доказателство. След това standalone network **4/4 probes PASS**,14.672s,exit0. Logs: `%TEMP%/arthur-r9-resumed-emulator-{history,r8,legacy,network}.log`.
 
-**Ordinary ARM64 debug APK**, built without qualification feature/config: package=`dev.kaloyan.arthur`, sole native ABI=`arm64-v8a`, ELF64/AArch64, qualification JNI exports=**0**. Native SHA256=`5E1B74E7B4F88F40AE6CDF057C6F8A9B363396380526D0962CBC43D8848E8624`. Merged permissions са само existing dynamic-receiver permission, INTERNET и RECORD_AUDIO; ACCESS_NETWORK_STATE/ACCESS_LOCAL_NETWORK липсват. APK е inspected, **не installed** в ordinary package. `%TEMP%/arthur-r9-default-arm64-{build.log,inspection.json}`. Task-owned emulator е затворен с explicit `adb -s emulator-5582 emu kill`, без snapshot save.
+Финалният R9 fixture е `%TEMP%/arthur-r3-6040d5e2-d071-4ff4-840d-8d5d27c89b2f`. Windows PID11240→25756, Android PID9868→9956. Един immutable snapshot `bb2953ea-4ce9-439d-ba01-fb5bcb18d0e3`: image **245965B**, evidence **3221B**,1+1chunks. Controller проверява exact image/proof descriptors, original signatures/seals, import proofs, cursors и3event IDs между peers и между фазите. Phase1 source=`Syncing`, unit=`staged`, target=`CleanlyApplied`; phase2 source=`CleanlyApplied`, същият unit=`applied`. Original outstanding count е0 и в двете фази: това не означава snapshot ACK в phase1. Reverse post-H event е отделен original. Няма ново local I2 authoring след restart; този transition остава BLOCKED в D.
 
- **PHYSICAL R9 — NOT EXECUTED**: няма свързан physical ADB device. R7 Samsung S22 резултатът не е R9 evidence.
+Запазени са и неуспешните qualification attempts: първият test-APK streamed install получи package-service `Broken pipe`; повторен push install на същия малък test APK успя. Първият exchange изчерпа Windows accept10s преди TLS (`arthur-r3-31927d1b-0fa9-4fae-baf6-171e7bcbb069/windows-1.err.log` и `arthur-r9-resumed-emulator-history-accept-timeout.log`). Диагностично повторен `CrossDeviceSyncTest#prepare` върху вече prepared fixture отказа; след explicit fixture cleanup пълният harness премина без source/deadline changes. Няма доказателство този pre-TLS accept timeout да е snapshot/crypto defect. По-ранните49/49 identity/Keystore/TLS +2 restart invocations от2026-11-04 са исторически резултат (`arthur-r9-emulator-identity.log`), а не full49 rerun на финалния код.
 
-Reproduction (PowerShell; JDK/SDK/NDK configured):
+**Ordinary ARM64 debug APK PASS**: actual package `dev.kaloyan.arthur`, sole ABI `arm64-v8a`, ELF64/AArch64 machine183, qualification JNI exports **0**. Присъстват легитимните production `NativeIdentityBridge_install` и `NativeIdentityBridge_networkChanged`; `NativeIdentityBridgeTest_runScenario` и `NativeIdentityRestartTest_runPhase` липсват. Първоначалният временен inspector погрешно броеше всички security JNI names като test entrypoints; коригиран е само този нов inspection script, след проверка на exports/source. Existing architecture assertions не са променени. Merged permissions са точно existing dynamic-receiver permission, INTERNET и RECORD_AUDIO; ACCESS_NETWORK_STATE/ACCESS_LOCAL_NETWORK липсват. APK е built/inspected, **не installed** в ordinary package. Evidence: `%TEMP%/arthur-r9-resumed-default-arm64-{build.log,inspection.log,inspection.json}`.
+
+**PHYSICAL R9 — NOT EXECUTED**: няма свързан physical ADB device; R7 Samsung S22 не доказва R9 signed snapshots. Task-owned emulator е затворен чрез `adb -s emulator-5582 emu kill`, без snapshot save. Не са променяни personal DBs, production app data, Wi-Fi profiles или firewall rules.
+
+Reproduction (PowerShell; configured JDK/SDK/NDK):
 
 ```powershell
 & apps/arthur/src-tauri/gen/android/verify-identity.ps1 -Target aarch64 -BuildOnly
 & apps/arthur/src-tauri/gen/android/verify-network.ps1 -Target aarch64 -BuildOnly
+# Emulator: build/install the checked dedicated x86 app + test APKs first.
 & apps/arthur/src-tauri/gen/android/verify-identity.ps1 -Target x86_64 -Serial emulator-5582
 & apps/arthur/src-tauri/gen/android/verify-cross-device.ps1 -Serial emulator-5582 -SignedHistory
-# Physical: dedicated ARM64 network APK installed, permission explicitly granted,
-# trusted Private Windows interface and both real authorized LAN addresses:
+# Physical: explicitly authorized ARM64 serial, dedicated network APKs installed,
+# explicit required permission, trusted Private Windows interface, fresh permitted IPs:
 & apps/arthur/src-tauri/gen/android/verify-cross-device.ps1 -Serial <serial> -Physical -LanAddress <windows-private-ip> -AndroidAddress <phone-private-ip> -SignedHistory
 ```
 
-SignedHistory и SignedOriginal са mutually exclusive; host check отказва двете преди ADB. R9 runner използва existing case50 install, existing engine/TLS/importer, cached snapshot ID и двата process restarts; не разрешава нова incarnation. Loopback emulator е ADB-mediated data path, не direct physical LAN.
+SignedHistory и SignedOriginal са mutually exclusive; host check отказва двете преди ADB. Emulator data path е ADB-mediated loopback, не direct physical LAN. Няма промяна на consumer pairing, network deadlines или resource caps.
 
 ## K. Production readiness
 
@@ -157,8 +202,38 @@ SignedHistory и SignedOriginal са mutually exclusive; host check отказв
 
 ## L. Git integrity и changed-file accounting
 
-Финалният diff/stat/status/HEAD ще се впишат след всички build cleanup и проверки. Не stage/commit/push.
+HEAD остава `3dfa6d9420c4ba6f18d0c0bef3daac7b203ca9ab`, branch `feature/nodes-integration`. При продължаването този R9 commit вече е съществувал; текущият pass не stage/commit/push и не променя history, identity или hooks. Index е празен (`git diff --cached --quiet`,exit0).
+
+Working tree: **5 modified tracked files,0 untracked,0 staged**. Кумулативният R9 delta спрямо началния `d9be78f` е **28 files**, включително6 additions, които вече са tracked в `3dfa6d9`: `storage/bootstrap_trace.rs`, `storage/signed_bootstrap.rs`, `storage/signed_history_tests.rs`, `storage/signed_profile_r9_candidate.sql`, `sync_api/signed_bootstrap.rs`, `docs/architecture/m05-r9-signed-history.md`. Не са преместени/преименувани existing storage files. Няма лични DB или generated build artifacts в diff.
+
+`git diff --stat`:
+
+```text
+ .../src-tauri/src/storage/bootstrap_store.rs       |  15 +-
+ apps/arthur/src-tauri/src/storage/journal/g3.rs    | 180 +++++++++++++++++----
+ .../src-tauri/src/storage/journal/sync_fixtures.rs |   4 +
+ apps/arthur/src-tauri/src/storage/sync_r6_tests.rs |   3 +
+ docs/architecture/m05-r9-signed-history.md         | 123 +++++++++++---
+ 5 files changed, 268 insertions(+), 57 deletions(-)
+```
+
+`git diff d9be78f --shortstat`: 28 files changed, 4228 insertions(+), 347 deletions(-).
+
+`git status --short --branch`:
+
+```text
+## feature/nodes-integration...origin/feature/nodes-integration
+ M apps/arthur/src-tauri/src/storage/bootstrap_store.rs
+ M apps/arthur/src-tauri/src/storage/journal/g3.rs
+ M apps/arthur/src-tauri/src/storage/journal/sync_fixtures.rs
+ M apps/arthur/src-tauri/src/storage/sync_r6_tests.rs
+ M docs/architecture/m05-r9-signed-history.md
+```
+
+`git diff --check`: exit0; `git rev-parse HEAD`: `3dfa6d9420c4ba6f18d0c0bef3daac7b203ca9ab`. Git показва informational LF→CRLF conversion warnings при текущата user configuration; няма whitespace errors и не е променяна Git configuration.
 
 ## M. Final verdict
 
-**R9 — VERIFICATION INCOMPLETE**
+Самостоятелно безопасната R9 имплементация е изпълнена и проверена с final Windows gates, bounded maximum repeats, ARM64 builds, actual Android Keystore/TLS emulator exchanges и ordinary APK isolation. Production остава closed. За легитимно приемане на I2 е необходимо точното owner/storage/security решение от D; complete restored-backup→authorized-I2 exchange не може да бъде доказан без него. Physical R9 и hosted run за последния непубликуван patch остават неизпълнени. Не се започва следващ пакет.
+
+**R9 — BLOCKED BY INCARNATION / SNAPSHOT CONTRACT DECISION**

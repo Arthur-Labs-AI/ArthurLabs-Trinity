@@ -7,6 +7,10 @@ pub(crate) fn observer_scopes() -> usize {
     super::g3::observer_scopes()
 }
 #[cfg(test)]
+pub(crate) fn grant_functions() -> usize {
+    super::g3::grant_functions()
+}
+#[cfg(test)]
 pub(crate) struct CaptureSeries<'a> {
     kernel: JournalKernel<'a>,
 }
