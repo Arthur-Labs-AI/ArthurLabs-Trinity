@@ -33,6 +33,8 @@ Production is still **schema v9**. The v10 journal tables, import ledgers and en
 
 6. **Incarnation policy implemented at journal level** (rotate only on suspected rollback, via an external tip anchor): `journal/anchor.rs`, `activate_persistent`, `anchor_policy_tests.rs`. Production wiring is part of schema v10 activation.
 
+7. **Pairing design drafted** for external review: `m05-pairing-design-DRAFT.md` (QR plus pinned TLS as the primary mode, commit-then-reveal short code as an optional fallback; no new cryptography dependency). Nothing implemented yet.
+
 ## 4. Owner decisions received (2026-11-06)
 
 See the table at the top of `m05-v1-minimal-contract-DRAFT.md`: one-or-more own devices; unsigned TLS snapshot instead of R9; QR/short-code fingerprint confirmation pairing (external review required); proposals/identity/reviews in v1 scope; schema v10 approved; incarnation rotates only when a rollback is suspected. The list below is what remained before those answers and is partly resolved.
