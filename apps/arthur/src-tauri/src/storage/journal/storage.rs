@@ -554,7 +554,6 @@ fn complete<T>(tx: &mut Transaction<'_>, hooks: &Hooks, result: Result<T>) -> Re
         }
         Ok(value)
     });
-    let committed = result.is_ok();
     let uncertain = match &result {
         Err(JournalError::CommitUncertain(code)) => Some(*code),
         _ => None,
