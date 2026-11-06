@@ -1169,3 +1169,56 @@ BEGIN
     UPDATE sync_quota SET metadata=metadata-(coalesce(length(CAST(OLD.snapshot_id AS BLOB)),0)+CASE WHEN OLD.ordinal IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.entity_kind AS BLOB)),0)+coalesce(length(CAST(OLD.entity_key AS BLOB)),0)+coalesce(length(CAST(OLD.row_hash AS BLOB)),0)) WHERE singleton=1;
 END;
 -- END GENERATED sync_quota triggers
+
+-- Persisted derived history. The kernel used to keep every creation reference,
+-- removal and legacy baseline in memory under a 64 MiB budget (about 15,800 rows).
+-- These tables hold the same facts so it can look them up instead. They are written
+-- by the journal finalizer in the SAME transaction as the bundle and are immutable
+-- (a creation or removal is never undone; removals are a separate fact).
+-- Not part of the sync_quota counted set: they scale with domain rows, like the
+-- domain tables themselves, and the quota's purpose is to bound journal metadata.
+CREATE TABLE sync_records (
+    entity_kind TEXT NOT NULL,
+    entity_key TEXT NOT NULL CHECK(json_valid(entity_key) AND json_type(entity_key)='array'),
+    event_id TEXT NOT NULL REFERENCES sync_bundles(event_id),
+    PRIMARY KEY(entity_kind,entity_key)
+) STRICT;
+CREATE INDEX sync_records_by_event ON sync_records(event_id);
+CREATE TABLE sync_removed (
+    entity_kind TEXT NOT NULL,
+    entity_key TEXT NOT NULL CHECK(json_valid(entity_key) AND json_type(entity_key)='array'),
+    event_id TEXT NOT NULL REFERENCES sync_bundles(event_id),
+    PRIMARY KEY(entity_kind,entity_key)
+) STRICT;
+CREATE INDEX sync_removed_by_event ON sync_removed(event_id);
+-- Baseline facet hashes of rows that existed before the journal ("legacy" rows);
+-- the pseudo-facet '#record' covers immutable records.
+CREATE TABLE sync_legacy (
+    entity_kind TEXT NOT NULL,
+    entity_key TEXT NOT NULL CHECK(json_valid(entity_key) AND json_type(entity_key)='array'),
+    facet TEXT NOT NULL,
+    state_hash BLOB NOT NULL CHECK(length(state_hash)=32),
+    PRIMARY KEY(entity_kind,entity_key,facet)
+) STRICT;
+-- Bookkeeping for the persisted derived state: whether the legacy baselines are
+-- complete, and the last journal tip verified against the log (suffix verification).
+CREATE TABLE sync_derived (
+    singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+    legacy_complete INTEGER NOT NULL DEFAULT 0 CHECK(legacy_complete IN (0,1)),
+    verified_incarnation TEXT,
+    verified_seq INTEGER CHECK(verified_seq IS NULL OR verified_seq>=0),
+    verified_hash BLOB CHECK(verified_hash IS NULL OR length(verified_hash)=32)
+) STRICT;
+INSERT INTO sync_derived(singleton) VALUES(1);
+CREATE TRIGGER sync_records_no_update BEFORE UPDATE ON sync_records
+BEGIN SELECT RAISE(ABORT,'derived record is immutable'); END;
+CREATE TRIGGER sync_records_no_delete BEFORE DELETE ON sync_records
+BEGIN SELECT RAISE(ABORT,'derived record is retained'); END;
+CREATE TRIGGER sync_removed_no_update BEFORE UPDATE ON sync_removed
+BEGIN SELECT RAISE(ABORT,'derived removal is immutable'); END;
+CREATE TRIGGER sync_removed_no_delete BEFORE DELETE ON sync_removed
+BEGIN SELECT RAISE(ABORT,'derived removal is retained'); END;
+CREATE TRIGGER sync_legacy_no_update BEFORE UPDATE ON sync_legacy
+BEGIN SELECT RAISE(ABORT,'legacy baseline is immutable'); END;
+CREATE TRIGGER sync_legacy_no_delete BEFORE DELETE ON sync_legacy
+BEGIN SELECT RAISE(ABORT,'legacy baseline is retained'); END;

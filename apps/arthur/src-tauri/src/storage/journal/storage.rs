@@ -56,6 +56,7 @@ pub(super) enum JournalError {
     FinalRead,
     BundleInsert,
     HeadUpdate,
+    DerivedUpdate,
     Cleanup,
     Commit,
     CommitFailure(SqliteCode),
@@ -456,6 +457,37 @@ impl<'a> JournalKernel<'a> {
             None,
         )
     }
+    /// True when the persisted records/removals equal the in-memory history exactly
+    /// (same keys, same creating events). Only meaningful without foreign imports.
+    #[cfg(test)]
+    pub fn derived_matches_history_for_test(&self) -> bool {
+        let state = self.state.lock().unwrap();
+        let c = self.store.connection.lock().unwrap();
+        let h = &state.stream.history;
+        let n = |t: &str| -> usize {
+            c.query_row(&format!("SELECT count(*) FROM {t}"), [], |r| {
+                r.get::<_, i64>(0)
+            })
+            .unwrap() as usize
+        };
+        if n("sync_records") != h.records.len() || n("sync_removed") != h.removed.len() {
+            return false;
+        }
+        let event_of = |t: &str, k: &Key| -> Option<String> {
+            c.query_row(
+                &format!("SELECT event_id FROM {t} WHERE entity_kind=?1 AND entity_key=?2"),
+                params![k.0.as_str(), sql::key_json(&k.1).unwrap()],
+                |r| r.get(0),
+            )
+            .ok()
+        };
+        h.records
+            .iter()
+            .all(|(k, r)| event_of("sync_records", k).as_deref() == Some(r.event_id.as_str()))
+            && h.removed
+                .iter()
+                .all(|k| event_of("sync_removed", k).is_some())
+    }
     /// (running cache total, full recount) for the exactness tests.
     #[cfg(test)]
     pub fn cache_bytes_for_test(&self) -> (u64, u64) {
@@ -729,6 +761,7 @@ fn reducer_error(e: reducer::ReducerError) -> JournalError {
             JournalError::ReviewContext
         }
         Codec(_) => JournalError::Codec,
+        LookupFailed => JournalError::Sql,
         _ => JournalError::UnsupportedEffects,
     }
 }
@@ -898,6 +931,19 @@ fn finalize(
         if stream::stored_head(c, key)? != Some((event.into(), head.hash.to_vec())) {
             return Err(JournalError::HeadUpdate);
         }
+    }
+    // Persisted derived history, in the same transaction as the bundle.
+    for op in &core.operations {
+        let table = match op {
+            Operation::RecordCreate(_) => "sync_records",
+            Operation::RelationRemove(_) => "sync_removed",
+            Operation::FacetUpdate(_) => continue,
+        };
+        c.execute(
+            &format!("INSERT INTO {table}(entity_kind,entity_key,event_id) VALUES(?1,?2,?3)"),
+            params![op.entity().as_str(), sql::key_json(op.key())?, event],
+        )
+        .map_err(|e| sqlite_error(e, JournalError::DerivedUpdate))?;
     }
     quota(c, limits, 0)?;
     hooks.at(Stage::Cleanup)?;

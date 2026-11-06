@@ -250,6 +250,8 @@ fn c1_cache_byte_counter_equals_the_original_full_walk() {
     let (running, walked) = k.cache_bytes_for_test();
     assert!(walked > 0);
     assert_eq!(running, walked, "after recovery");
+    // Recovery rebuilds history from the log; the persisted tables only fill as
+    // events commit, so compare them after live writes below.
     // Live writes extend it through the post-commit path: creations, heads, removals.
     let mut ids = Vec::new();
     for i in 0..30 {
@@ -307,4 +309,152 @@ fn c1_cache_byte_counter_equals_the_original_full_walk() {
         })
         .is_err());
     assert_eq!(k.cache_bytes_for_test(), before);
+}
+
+#[test]
+fn d1_persisted_records_and_removals_equal_the_in_memory_history() {
+    use crate::storage::{knowledge_store::NewKnowledgeObject, relation_store::NewRelation};
+    let s = CaptureStore::open_in_memory().unwrap();
+    upgrade(&s);
+    let k = JournalKernel::activate(&s).unwrap();
+    assert!(k.derived_matches_history_for_test(), "empty");
+    let mut objects = Vec::new();
+    for i in 0..25 {
+        let cap = k
+            .write(|w| {
+                w.create_capture(CreateCaptureInput {
+                    source: "text".into(),
+                    content: format!("derived {i}"),
+                    project_id: None,
+                })
+            })
+            .unwrap();
+        let made = k
+            .write(|w| {
+                w.record_distillation(
+                    &cap.id,
+                    (0..2)
+                        .map(|n| NewKnowledgeObject {
+                            kind: "idea".into(),
+                            title: format!("Idea {i}.{n}"),
+                            body: "body".into(),
+                            source_start: 0,
+                            source_end: 5,
+                        })
+                        .collect(),
+                )
+            })
+            .unwrap();
+        objects.extend(made.into_iter().map(|o| o.id));
+        if i % 5 == 0 {
+            k.write(|w| w.create_project(&format!("Project {i}")))
+                .unwrap();
+        }
+    }
+    assert!(k.derived_matches_history_for_test(), "after creations");
+    // Model relations can be removed again; the removal is a separate persisted fact.
+    for pair in objects.windows(2).take(6) {
+        k.write(|w| {
+            w.create_relation(
+                NewRelation {
+                    kind: "extends".into(),
+                    source_object_id: pair[0].clone(),
+                    target_object_id: pair[1].clone(),
+                },
+                "model",
+            )
+        })
+        .unwrap();
+    }
+    assert!(k.derived_matches_history_for_test(), "after relations");
+    // A forced rollback leaves both exactly as they were.
+    assert!(k
+        .write_fault(Fault::At(Stage::Commit), |w| {
+            w.create_capture(CreateCaptureInput {
+                source: "text".into(),
+                content: "never committed".into(),
+                project_id: None,
+            })
+        })
+        .is_err());
+    assert!(k.derived_matches_history_for_test(), "after a rollback");
+    // The persisted facts are immutable.
+    let c = s.connection.lock().unwrap();
+    for sql in [
+        "UPDATE sync_records SET event_id=event_id",
+        "DELETE FROM sync_records",
+        "UPDATE sync_removed SET event_id=event_id",
+        "DELETE FROM sync_removed",
+    ] {
+        // Empty tables never fire row triggers, so only assert on populated ones.
+        let populated: i64 = c
+            .query_row(
+                &format!(
+                    "SELECT count(*) FROM {}",
+                    sql.split_whitespace()
+                        .nth(if sql.starts_with("UPDATE") { 1 } else { 2 })
+                        .unwrap()
+                ),
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        if populated > 0 {
+            assert!(c.execute(sql, []).is_err(), "{sql}");
+        }
+    }
+}
+
+#[test]
+fn e1_removals_are_persisted_and_recovery_from_the_log_agrees_with_the_tables() {
+    use crate::storage::{knowledge_store::NewKnowledgeObject, relation_store::NewRelation};
+    let s = CaptureStore::open_in_memory().unwrap();
+    upgrade(&s);
+    let relation = {
+        let k = JournalKernel::activate(&s).unwrap();
+        let cap = k
+            .write(|w| {
+                w.create_capture(CreateCaptureInput {
+                    source: "text".into(),
+                    content: "two ideas".into(),
+                    project_id: None,
+                })
+            })
+            .unwrap();
+        let made = k
+            .write(|w| {
+                w.record_distillation(
+                    &cap.id,
+                    (0..2)
+                        .map(|n| NewKnowledgeObject {
+                            kind: "idea".into(),
+                            title: format!("Idea {n}"),
+                            body: "body".into(),
+                            source_start: 0,
+                            source_end: 3,
+                        })
+                        .collect(),
+                )
+            })
+            .unwrap();
+        k.write(|w| {
+            w.create_relation(
+                NewRelation {
+                    kind: "extends".into(),
+                    source_object_id: made[0].id.clone(),
+                    target_object_id: made[1].id.clone(),
+                },
+                "model",
+            )
+        })
+        .unwrap()
+        .id
+    };
+    super::sync_fixtures::remove_model(&s, &relation);
+    let removed = s.query_i64_for_test("SELECT count(*) FROM sync_removed");
+    assert_eq!(removed, 1, "the removal is a persisted fact");
+    // A freshly activated kernel rebuilds its history from the LOG; it must agree
+    // with what the finalizer persisted.
+    let k = JournalKernel::activate(&s).unwrap();
+    assert!(k.derived_matches_history_for_test());
 }
