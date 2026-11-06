@@ -20,6 +20,8 @@ use crate::sync_api::{
 };
 use std::collections::BTreeSet;
 use uuid::Uuid;
+#[path = "signed_baseline_tests.rs"]
+mod baseline_snapshot;
 #[path = "signed_profile_fault_tests.rs"]
 mod faults;
 #[path = "signed_history_tests.rs"]

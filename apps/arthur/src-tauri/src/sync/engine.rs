@@ -96,9 +96,6 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
     }
     /// Cache a consistent source boundary now; disclose only after negotiation.
     pub fn bootstrap(&mut self, id: Uuid) -> Result<()> {
-        if self.profile == SyncProfile::SignedOriginalCandidate {
-            return Err(Error::Protocol);
-        }
         if let Some(e) = self.blocked {
             return Err(e);
         }
@@ -449,7 +446,9 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
         if !self.negotiated {
             return Err(Error::Protocol);
         }
-        if self.profile.signed()
+        // The R9 signed-history profile has its own signed snapshot messages and
+        // never accepts the TLS-authenticated baseline messages.
+        if self.profile == SyncProfile::SignedHistory
             && matches!(
                 &message.payload,
                 Payload::SnapshotOffer(_)

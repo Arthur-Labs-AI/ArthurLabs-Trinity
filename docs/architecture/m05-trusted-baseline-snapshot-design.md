@@ -1,6 +1,6 @@
 # M05 Trusted-Baseline Snapshot — Design (replaces R9)
 
-Status: DESIGN, not implemented. 2026-11-06. Owner decisions that drive it: new devices get history through an **unsigned snapshot over the authenticated, pinned TLS channel**, and rows from a paired device are **fully trusted** (v1: own devices only). R8 per-event author signatures stay for incremental sync. R9 (signed snapshot sidecar, multi-incarnation acceptance) is to be removed after this works.
+Status: IMPLEMENTED in the signed-original profile on 2026-11-06 (Windows evidence only; R9 not yet removed; Android emulator run pending). See `signed_baseline_tests.rs` (baseline_01 to baseline_05). Owner decisions that drive it: new devices get history through an **unsigned snapshot over the authenticated, pinned TLS channel**, and rows from a paired device are **fully trusted** (v1: own devices only). R8 per-event author signatures stay for incremental sync. R9 (signed snapshot sidecar, multi-incarnation acceptance) is to be removed after this works.
 
 ## 1. Why this is more than a delegation
 

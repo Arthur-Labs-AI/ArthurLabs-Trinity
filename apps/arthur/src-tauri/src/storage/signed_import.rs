@@ -255,48 +255,53 @@ impl SyncStore for SignedImportStore<'_> {
     // Unsigned snapshots cannot carry signed provenance in this profile.
     fn snapshot_capture(
         &self,
-        _: &VerifiedSession,
-        _: Uuid,
-        _: &dyn SyncClock,
-        _: &Cancellation,
+        s: &VerifiedSession,
+        id: Uuid,
+        c: &dyn SyncClock,
+        x: &Cancellation,
     ) -> Result<SnapshotExport> {
-        Err(Error::Protocol)
+        self.require_baseline(s)?;
+        self.db.snapshot_capture(s, id, c, x)
     }
     fn snapshot_offer(
         &self,
-        _: &VerifiedSession,
-        _: &SnapshotOffer,
-        _: &dyn SyncClock,
-        _: &Cancellation,
+        s: &VerifiedSession,
+        o: &SnapshotOffer,
+        c: &dyn SyncClock,
+        x: &Cancellation,
     ) -> Result<()> {
-        Err(Error::Protocol)
+        self.require_baseline(s)?;
+        self.db.snapshot_offer(s, o, c, x)
     }
     fn snapshot_chunk(
         &self,
-        _: &VerifiedSession,
-        _: &SnapshotChunk,
-        _: &dyn SyncClock,
-        _: &Cancellation,
+        s: &VerifiedSession,
+        ch: &SnapshotChunk,
+        c: &dyn SyncClock,
+        x: &Cancellation,
     ) -> Result<()> {
-        Err(Error::Protocol)
+        self.require_baseline(s)?;
+        self.db.snapshot_chunk(s, ch, c, x)
     }
     fn snapshot_publish(
         &self,
-        _: &VerifiedSession,
-        _: &SnapshotOffer,
-        _: &dyn SyncClock,
-        _: &Cancellation,
+        s: &VerifiedSession,
+        o: &SnapshotOffer,
+        c: &dyn SyncClock,
+        x: &Cancellation,
     ) -> Result<SnapshotReceipt> {
-        Err(Error::Protocol)
+        self.require_baseline(s)?;
+        publish_baseline(&self.db, s, o, c, x)
     }
     fn snapshot_receipt(
         &self,
-        _: &VerifiedSession,
-        _: &SnapshotReceipt,
-        _: &dyn SyncClock,
-        _: &Cancellation,
+        s: &VerifiedSession,
+        r: &SnapshotReceipt,
+        c: &dyn SyncClock,
+        x: &Cancellation,
     ) -> Result<()> {
-        Err(Error::Protocol)
+        self.require_baseline(s)?;
+        self.db.snapshot_receipt(s, r, c, x)
     }
 }
 // Retained does not mean applied. An exact quarantine identity stops discovery
@@ -376,6 +381,15 @@ impl<'a> SignedImportStore<'a> {
         } else {
             Ok(())
         }
+    }
+    /// The TLS-authenticated baseline snapshot is available only to the plain
+    /// signed-original profile, never to the R9 history profile.
+    fn require_baseline(&self, session: &VerifiedSession) -> Result<()> {
+        self.require_registry(session)?;
+        if self.history {
+            return Err(Error::Protocol);
+        }
+        Ok(())
     }
     fn require_history(&self, session: &VerifiedSession) -> Result<()> {
         self.require_registry(session)?;
@@ -463,6 +477,75 @@ pub(super) fn local_sign(c: &Connection, local: Uuid, bytes: &[u8]) -> Result<Ve
         Err(Error::Trust)
     }
 }
+pub(super) fn baseline_bytes(
+    network: Uuid,
+    origin: Uuid,
+    incarnation: Uuid,
+    author: &PublicIdentity,
+    seq: i64,
+    hash: &[u8],
+) -> Result<Vec<u8>> {
+    trust(canonical(&(
+        "trusted-baseline-e3",
+        network,
+        origin,
+        incarnation,
+        author,
+        seq,
+        hash,
+    )))
+}
+fn baseline_installed(c: &Connection) -> Result<bool> {
+    c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name='e2_baselines')",
+        [],
+        |r| r.get(0),
+    )
+    .map_err(sql)
+}
+/// (incarnation, seq, hash) of a verified local baseline, if the origin has one.
+fn baseline(
+    c: &Connection,
+    network: Uuid,
+    local: Uuid,
+    origin: Uuid,
+    author: &PublicIdentity,
+) -> Result<Option<(Uuid, i64, [u8; 32])>> {
+    if !baseline_installed(c)? {
+        return Ok(None);
+    }
+    let row: Option<StoredSeal> = c
+        .query_row(
+            "SELECT incarnation,author,seq,hash,signature FROM e2_baselines WHERE origin=?1",
+            [origin.to_string()],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+        )
+        .optional()
+        .map_err(sql)?;
+    let Some((incarnation, key, seq, hash, signature)) = row else {
+        return Ok(None);
+    };
+    let incarnation = Uuid::parse_str(&incarnation).map_err(|_| Error::Integrity)?;
+    if key != author.sec1() || !(1..=MAX_EVENTS as i64).contains(&seq) || hash.len() != 32 {
+        return Err(Error::Integrity);
+    }
+    let bytes = baseline_bytes(network, origin, incarnation, author, seq, &hash)?;
+    #[cfg(any(windows, target_os = "android"))]
+    {
+        let (_, public) = trust(super::device_identity_store::bound_key(c, local))?;
+        trust(verify(&public, Domain::OriginalEvent, &bytes, &signature))?;
+    }
+    #[cfg(not(any(windows, target_os = "android")))]
+    {
+        let _ = (local, bytes, signature);
+        return Err(Error::Trust);
+    }
+    Ok(Some((
+        incarnation,
+        seq,
+        hash.try_into().map_err(|_| Error::Integrity)?,
+    )))
+}
 #[derive(Clone, Copy)]
 struct Prefix {
     incarnation: Uuid,
@@ -516,6 +599,16 @@ fn prefix(
         let _ = (local, bytes, signature);
         return Err(Error::Trust);
     }
+    let base = baseline(c, network, local, origin, author)?;
+    if let Some((base_incarnation, base_seq, _)) = &base {
+        if *base_incarnation != incarnation
+            || *base_seq > seq
+            || accepted_tables(c)?.0 != "e2_origin_seals"
+        {
+            return Err(Error::Integrity);
+        }
+    }
+    let base_seq = base.as_ref().map_or(0, |b| b.1);
     let mut q = c
         .prepare(&format!(
             "SELECT event,seq,hash,envelope FROM {} WHERE origin=?1 ORDER BY seq LIMIT 257",
@@ -533,11 +626,11 @@ fn prefix(
         })
         .map_err(sql)?;
     let mut count = 0;
-    let mut previous = [0; 32];
+    let mut previous = base.as_ref().map_or([0; 32], |b| b.2);
     for row in rows {
         let (id, position, saved_hash, original) = row.map_err(sql)?;
         count += 1;
-        if count > MAX_EVENTS || position != count as i64 {
+        if count > MAX_EVENTS || position != base_seq + count as i64 {
             return Err(Error::Integrity);
         }
         let id = Uuid::parse_str(&id).map_err(|_| Error::Integrity)?;
@@ -556,7 +649,7 @@ fn prefix(
         }
         previous = saved_hash.try_into().map_err(|_| Error::Integrity)?;
     }
-    if count as i64 != seq || previous.as_slice() != hash {
+    if base_seq + count as i64 != seq || previous.as_slice() != hash {
         return Err(Error::Integrity);
     }
     Ok(Some(Prefix {
@@ -737,7 +830,7 @@ impl<'a> Admission<'a> {
             }
             if id.seq <= prefix.seq {
                 let known: bool = c.query_row(&format!("SELECT EXISTS(SELECT 1 FROM {} WHERE event=?1 AND origin=?2 AND seq=?3 AND hash=?4)", accepted_tables(c)?.1), params![id.event.to_string(),id.origin.to_string(),id.seq,id.hash.as_slice()], |r| r.get(0)).map_err(sql)?;
-                if !known {
+                if !known && !covered_by_baseline(c, id)? {
                     return unsupported(c, signed, event);
                 }
                 return sync_store::retain_signed_core_in(c, session, value, clock, cancel);
@@ -1025,6 +1118,144 @@ fn cached_prefix(
     let value = prefix(c, network, local, origin, author)?;
     cache.insert(origin, value);
     Ok(value)
+}
+
+/// An event at or below a trusted baseline is already in the ledger with the
+/// exact identity the snapshot carried; a signed replay of it is harmless.
+fn covered_by_baseline(c: &Connection, id: &Identity) -> Result<bool> {
+    if !baseline_installed(c)? {
+        return Ok(false);
+    }
+    c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM e2_baselines b JOIN import_events e ON e.origin=b.origin AND e.incarnation=b.incarnation WHERE b.origin=?1 AND ?2<=b.seq AND e.event=?3 AND e.seq=?2 AND e.hash=?4 AND e.chain_ok=1 AND e.outcome IN('applied','conflict'))",
+        params![id.origin.to_string(), id.seq, id.event.to_string(), id.hash.as_slice()],
+        |r| r.get(0),
+    )
+    .map_err(sql)
+}
+/// Publishes a TLS-authenticated snapshot with the existing unsigned bootstrap
+/// transaction, then seals each source origin's high-water mark locally. Domain
+/// rows, ledger, progress, baselines and seals commit or roll back together.
+pub(super) fn publish_baseline(
+    store: &CandidateSyncStore<'_>,
+    s: &VerifiedSession,
+    o: &SnapshotOffer,
+    clock: &dyn SyncClock,
+    x: &Cancellation,
+) -> Result<SnapshotReceipt> {
+    store.write(s, clock, x, |c| {
+        if s.registry_binding().is_none() || !baseline_installed(c)? {
+            return Err(Error::Trust);
+        }
+        let verified = super::bootstrap_store::verify(c, s, o)?;
+        let high_water: Vec<(String, String, String, String)> = verified
+            .image()
+            .high_water
+            .iter()
+            .map(|h| {
+                (
+                    h.origin.clone(),
+                    h.incarnation.clone(),
+                    h.seq.clone(),
+                    h.hash.clone(),
+                )
+            })
+            .collect();
+        let receipt =
+            super::bootstrap_store::publish_verified(c, s, o, clock, x, verified, |c, e| {
+                sync_store::retain_in(c, s, e, clock, x)
+            })?;
+        if receipt.outcome == Outcome::CleanlyApplied {
+            seal_baselines(c, s, &high_water)?;
+        }
+        Ok(receipt)
+    })
+}
+fn seal_baselines(
+    c: &Connection,
+    s: &VerifiedSession,
+    high_water: &[(String, String, String, String)],
+) -> Result<()> {
+    let admission = Admission::new(c, s)?;
+    if accepted_tables(c)?.0 != "e2_origin_seals" {
+        return Err(Error::Trust);
+    }
+    for (origin, incarnation, seq, hash) in high_water {
+        let origin = Uuid::parse_str(origin).map_err(|_| Error::Integrity)?;
+        let incarnation = Uuid::parse_str(incarnation).map_err(|_| Error::Integrity)?;
+        let seq: i64 = seq.parse().map_err(|_| Error::Integrity)?;
+        let hash = crate::sync_api::bootstrap::unhex(hash)?;
+        if hash.len() != 32 || !(1..=MAX_EVENTS as i64).contains(&seq) {
+            return Err(Error::Limit);
+        }
+        let owner = admission
+            .registry
+            .origins
+            .get(&origin.to_string())
+            .ok_or(Error::Trust)?;
+        let author = &admission
+            .registry
+            .members
+            .get(owner)
+            .ok_or(Error::Trust)?
+            .key;
+        // The snapshot's boundary must be exactly the ledger entry it published.
+        let published: bool = c
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM import_events WHERE origin=?1 AND incarnation=?2 AND seq=?3 AND hash=?4 AND chain_ok=1 AND outcome IN('applied','conflict'))",
+                params![origin.to_string(), incarnation.to_string(), seq, hash.as_slice()],
+                |r| r.get(0),
+            )
+            .map_err(sql)?;
+        if !published {
+            return Err(Error::Integrity);
+        }
+        let existing: Option<i64> = c
+            .query_row(
+                "SELECT seq FROM e2_origin_seals WHERE origin=?1",
+                [origin.to_string()],
+                |r| r.get(0),
+            )
+            .optional()
+            .map_err(sql)?;
+        if let Some(existing) = existing {
+            // A device that already holds a signed prefix keeps it; the snapshot
+            // may not move it backwards and may not leave a gap after it.
+            if existing < seq {
+                return Err(Error::Integrity);
+            }
+            continue;
+        }
+        let network = admission.registry.root.network;
+        let local = s.binding().local;
+        let sealed = seal_bytes(network, origin, incarnation, author, seq, &hash)?;
+        let based = baseline_bytes(network, origin, incarnation, author, seq, &hash)?;
+        c.execute(
+            "INSERT INTO e2_origin_seals VALUES(?1,?2,?3,?4,?5,?6)",
+            params![
+                origin.to_string(),
+                incarnation.to_string(),
+                author.sec1(),
+                seq,
+                hash.as_slice(),
+                local_sign(c, local, &sealed)?
+            ],
+        )
+        .map_err(sql)?;
+        c.execute(
+            "INSERT INTO e2_baselines VALUES(?1,?2,?3,?4,?5,?6)",
+            params![
+                origin.to_string(),
+                incarnation.to_string(),
+                author.sec1(),
+                seq,
+                hash.as_slice(),
+                local_sign(c, local, &based)?
+            ],
+        )
+        .map_err(sql)?;
+    }
+    Ok(())
 }
 
 pub(super) fn accepted_tables(c: &Connection) -> Result<(&'static str, &'static str)> {

@@ -36,7 +36,7 @@ impl SyncProfile {
     pub fn features(self) -> u32 {
         match self {
             Self::LedgerCandidate => FEATURES,
-            Self::SignedOriginalCandidate => (FEATURES & !16) | 32,
+            Self::SignedOriginalCandidate => FEATURES | 32,
             Self::SignedHistory => FEATURES | 32 | 64,
         }
     }
