@@ -336,3 +336,46 @@ fn r3_native_commit_refreshes_existing_session_inventory() {
     assert_eq!(a.count("captures"), 3);
     assert!(!ea.needs_attention && !eb.needs_attention);
 }
+
+/// MEASUREMENT (ignored): time to import N received captures through the unsigned
+/// ledger candidate over the in-memory fake transport. No TLS, no signatures.
+/// `cargo test --lib scale_c -- --ignored --nocapture --test-threads=1`
+#[test]
+#[ignore = "measurement; run explicitly"]
+fn scale_c_import_cost_per_received_event() {
+    println!("--- SCALE C: import of N received captures (fake transport, no TLS/signatures) ---");
+    println!(
+        "{:>6}{:>12}{:>14}{:>16}{:>14}",
+        "events", "totalMs", "msPerEvent", "receiverDbKB", "quotaMs"
+    );
+    for (round, n) in [16usize, 64, 128, 250].into_iter().enumerate() {
+        let a = device(Uuid::from_u128(1), Uuid::from_u128(2));
+        let b = device(Uuid::from_u128(2), Uuid::from_u128(1));
+        {
+            let series = f::CaptureSeries::new(&a.store);
+            for i in 0..n {
+                series.append(&format!(
+                    "received capture number {i} — получена бележка {i}"
+                ));
+            }
+        }
+        let started = std::time::Instant::now();
+        exchange(&a, &b, 900 + round as u128).unwrap();
+        let ms = started.elapsed().as_secs_f64() * 1000.0;
+        let kb = std::fs::metadata(b.dir.path().join("arthur.db"))
+            .map(|m| m.len() / 1024)
+            .unwrap_or(0);
+        let quota_started = std::time::Instant::now();
+        crate::storage::sync_store::quota_for_test(&b.store).unwrap();
+        let quota_ms = quota_started.elapsed().as_secs_f64() * 1000.0;
+        println!(
+            "{:>6}{:>12.0}{:>14.1}{:>16}{:>14.2}",
+            n,
+            ms,
+            ms / n as f64,
+            kb,
+            quota_ms
+        );
+        assert_eq!(b.count("captures"), n as i64);
+    }
+}

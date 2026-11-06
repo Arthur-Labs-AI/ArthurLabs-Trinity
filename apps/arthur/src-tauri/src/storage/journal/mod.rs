@@ -45,6 +45,9 @@ mod writers;
 mod anchor_policy_tests;
 
 #[cfg(test)]
+mod scale_bench;
+
+#[cfg(test)]
 mod expiry_tests;
 #[cfg(test)]
 mod fault_io;

@@ -138,6 +138,12 @@ pub(super) fn authorize(
     }
     Ok(())
 }
+/// Measurement hook: the import ledger's logical quota check, run on its own.
+#[cfg(test)]
+pub(crate) fn quota_for_test(store: &CaptureStore) -> Result<()> {
+    let c = store.connection.lock().map_err(|_| Error::Storage)?;
+    quota(&c)
+}
 pub(super) fn quota(c: &Connection) -> Result<()> {
     // Logical candidate quotas only. No physical admission bypass is available
     // in release builds: production() cannot construct this adapter.
