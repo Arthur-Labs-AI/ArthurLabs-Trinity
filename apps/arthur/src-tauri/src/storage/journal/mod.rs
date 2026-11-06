@@ -16,6 +16,7 @@
 //! Privacy: event bodies never enter logs. All fallible entry points return
 //! typed errors; panics are never used for validation.
 
+mod anchor;
 pub mod codec;
 pub mod reducer;
 
@@ -39,6 +40,9 @@ pub(crate) mod sync_fixtures;
 ))]
 pub(crate) mod tls_qualification;
 mod writers;
+
+#[cfg(test)]
+mod anchor_policy_tests;
 
 #[cfg(test)]
 mod expiry_tests;

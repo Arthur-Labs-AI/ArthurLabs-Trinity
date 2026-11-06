@@ -9,6 +9,7 @@
 //! lineage, memberships, claim metadata, and MODEL relations. New identity,
 //! automatic evidence/revisions, proposal effects and reviews fail closed until
 //! their complete native provenance is integrated in a later phase.
+use super::anchor;
 use super::codec::{self, Dependency, EntityKind, EventRef, FieldValue, JournalEvent, Operation};
 use super::reducer::FinalStateResolver;
 use super::reducer::{self, ReviewContext, ReviewMap};
@@ -215,6 +216,7 @@ pub(super) struct JournalKernel<'a> {
     store: &'a CaptureStore,
     state: Mutex<State>,
     limits: Limits,
+    anchor_path: Option<std::path::PathBuf>,
 }
 pub(super) struct JournalTx<'a> {
     connection: &'a Connection,
@@ -237,9 +239,61 @@ impl<'a> JournalKernel<'a> {
     }
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
     pub(super) fn activate_with_policy(store: &'a CaptureStore, limits: Limits) -> Result<Self> {
-        Self::activate_inner(store, limits, Hooks::default())
+        Self::activate_inner(store, limits, Hooks::default(), None, None)
     }
-    fn activate_inner(store: &'a CaptureStore, limits: Limits, hooks: Hooks) -> Result<Self> {
+    /// Activation that KEEPS the incarnation across restarts when the external
+    /// tip anchor at `anchor_path` still matches the database, and rotates when a
+    /// rollback is suspected (missing, damaged, ahead-of-database or mismatching
+    /// anchor). The anchor is rewritten after every committed event.
+    #[allow(dead_code)] // M05 dormant: no production composition calls it yet.
+    pub(super) fn activate_persistent(
+        store: &'a CaptureStore,
+        limits: Limits,
+        anchor_path: std::path::PathBuf,
+    ) -> Result<Self> {
+        let anchor = anchor::Anchor::read(&anchor_path);
+        let kernel = Self::activate_inner(
+            store,
+            limits,
+            Hooks::default(),
+            anchor.as_ref(),
+            Some(anchor_path),
+        )?;
+        {
+            let state = kernel.state.lock().map_err(|_| JournalError::Unavailable)?;
+            kernel.persist_anchor(&state.stream);
+        }
+        Ok(kernel)
+    }
+    /// Whether activation kept the previous incarnation (no rollback suspected).
+    #[allow(dead_code)]
+    pub(super) fn incarnation_continued(&self) -> bool {
+        self.state
+            .lock()
+            .map(|s| s.stream.continued)
+            .unwrap_or(false)
+    }
+    fn persist_anchor(&self, stream: &Stream) {
+        // Best effort: a lagging anchor is safe (it only ever causes a rotation to
+        // be skipped when the database still contains it); a failed write never
+        // fails a committed save.
+        if let Some(path) = &self.anchor_path {
+            let _ = anchor::Anchor {
+                origin: stream.origin.clone(),
+                incarnation: stream.incarnation.clone(),
+                seq: stream.seq,
+                hash: stream.hash,
+            }
+            .write(path);
+        }
+    }
+    fn activate_inner(
+        store: &'a CaptureStore,
+        limits: Limits,
+        hooks: Hooks,
+        anchor: Option<&anchor::Anchor>,
+        anchor_path: Option<std::path::PathBuf>,
+    ) -> Result<Self> {
         limits.validate()?;
         let mut c = store
             .connection
@@ -250,7 +304,7 @@ impl<'a> JournalKernel<'a> {
         let mut tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
         let result = (|| {
             let now = now_rfc3339().map_err(|_| JournalError::Unavailable)?;
-            let stream = stream::initialize(&tx, &now, limits.metadata)?;
+            let stream = stream::initialize(&tx, &now, limits.metadata, anchor)?;
             quota(&tx, limits, 0)?;
             hooks.at(Stage::Init)?;
             Ok(stream)
@@ -263,6 +317,7 @@ impl<'a> JournalKernel<'a> {
                 usable: true,
             }),
             limits,
+            anchor_path,
         })
     }
     /// Reconcile an uncertain mutation by its persisted event identity after
@@ -381,6 +436,7 @@ impl<'a> JournalKernel<'a> {
             state.stream.history.heads.extend(p.heads);
             state.stream.seq += 1;
             state.stream.hash = p.hash;
+            self.persist_anchor(&state.stream);
         }
         Ok(value)
     }
@@ -400,6 +456,8 @@ impl<'a> JournalKernel<'a> {
             Hooks {
                 fault: Some(Fault::At(Stage::Init)),
             },
+            None,
+            None,
         )
     }
     #[cfg(test)]

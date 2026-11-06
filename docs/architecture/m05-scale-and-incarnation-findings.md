@@ -38,6 +38,15 @@ The consequence for sync:
 
 Related bug in my own baseline code (to be fixed next): `seal_baselines` in `signed_import.rs` looks up an existing seal by origin only. If a peer sends a snapshot with a **different incarnation** for an origin that already has a seal, it must be refused, but the code can silently `continue`. A refusal test will be added.
 
+## Decision and implementation status (2026-11-06)
+
+**Incarnation policy decided: rotate only when a rollback is suspected (option A).** Implemented at the journal level:
+- `journal/anchor.rs` stores the last committed (incarnation, sequence, hash) in a checksummed file in the owned data root, outside the database.
+- `JournalKernel::activate_persistent` keeps the active incarnation and continues the sequence only when the database still contains the anchored tip. A missing, damaged, wrong-incarnation, wrong-hash or ahead-of-database anchor rotates, as before. An anchor that lags the database (crash between COMMIT and the anchor write) is safe and continues.
+- The existing `activate` is unchanged and still rotates every time (K02 contract); production composition will call the persistent path.
+- Tests: `anchor_policy_tests.rs` a01 to a05 and the anchor unit test; two mutations were checked.
+- **Not claimed:** a restore of the database AND the anchor together (a whole-disk image restore) is not detectable without an external monotonic counter. Android auto-backup is already excluded for app data, which narrows the practical case. **Not done:** wiring `activate_persistent` into the owner startup (part of schema v10 activation), and re-pairing UX after a rotation.
+
 ## 3. Options (each needs owner approval; they touch frozen journal semantics)
 
 ### Incarnation policy

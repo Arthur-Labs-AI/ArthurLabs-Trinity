@@ -31,9 +31,11 @@ Production is still **schema v9**. The v10 journal tables, import ledgers and en
 4. **Trusted-baseline snapshot implemented** in the signed-original profile (commit `7e13ed7`): a TLS-authenticated unsigned snapshot, sealed locally at its high-water mark (`e2_baselines`), extended by ordinary signed events. Tests: `signed_baseline_tests.rs`.
 5. **R9 removed**: signed snapshot sidecar and tables, protocol version 3 (`m05-signed-history-candidate-v1`), the five `SignedSnapshot*` payloads, `signed_bootstrap.rs`, `signed_history_tests.rs`, the multi-incarnation accepted-prefix representation (`r9_*`), the E2-to-R9 upgrade code, the cross-device harness mode `signed-history` (scenario 50) and the `-SignedHistory` switch of `verify-cross-device.ps1`. One accepted representation remains (`e2_origin_seals`, `e2_originals`, plus `e2_baselines`). The host-only Android check count is now 33.
 
+6. **Incarnation policy implemented at journal level** (rotate only on suspected rollback, via an external tip anchor): `journal/anchor.rs`, `activate_persistent`, `anchor_policy_tests.rs`. Production wiring is part of schema v10 activation.
+
 ## 4. Owner decisions received (2026-11-06)
 
-See the table at the top of `m05-v1-minimal-contract-DRAFT.md`: one-or-more own devices; unsigned TLS snapshot instead of R9; QR/short-code fingerprint confirmation pairing (external review required); proposals/identity/reviews in v1 scope; schema v10 approved. The list below is what remained before those answers and is partly resolved.
+See the table at the top of `m05-v1-minimal-contract-DRAFT.md`: one-or-more own devices; unsigned TLS snapshot instead of R9; QR/short-code fingerprint confirmation pairing (external review required); proposals/identity/reviews in v1 scope; schema v10 approved; incarnation rotates only when a rollback is suspected. The list below is what remained before those answers and is partly resolved.
 
 ## 4b. Still open, grouped by who must decide
 

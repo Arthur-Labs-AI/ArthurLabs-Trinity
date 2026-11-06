@@ -28,6 +28,9 @@ pub(super) struct Stream {
     pub hash: [u8; 32],
     pub history: History,
     pub legacy: BTreeMap<Key, BTreeMap<String, [u8; 32]>>,
+    /// True when the previous incarnation was kept because the external anchor
+    /// still matches the database tip; false when a new incarnation was minted.
+    pub continued: bool,
 }
 
 pub(super) fn policy(c: &Connection) -> Result<()> {
@@ -317,7 +320,12 @@ fn check_cache_bound(history: &History, legacy_bytes: u64, budget: u64) -> Resul
     Ok(())
 }
 
-pub(super) fn initialize(c: &Connection, now: &str, budget: u64) -> Result<Stream> {
+pub(super) fn initialize(
+    c: &Connection,
+    now: &str,
+    budget: u64,
+    anchor: Option<&super::anchor::Anchor>,
+) -> Result<Stream> {
     let history = recover_history(c, budget)?;
     let pointer: Option<(String, String)> = c
         .query_row(
@@ -415,6 +423,21 @@ pub(super) fn initialize(c: &Connection, now: &str, budget: u64) -> Result<Strea
     {
         return Err(E::CorruptCapability);
     }
+    // Keep the active incarnation only when the external anchor proves the
+    // database was not rolled back. Anything else rotates (rollback suspected).
+    if let (Some((o, i)), Some(a)) = (&active, anchor) {
+        if let Some((seq, hash)) = continuation_tip(c, o, i, a)? {
+            return Ok(Stream {
+                origin: o.clone(),
+                incarnation: i.clone(),
+                seq,
+                hash,
+                history,
+                legacy,
+                continued: true,
+            });
+        }
+    }
     if let Some((o, i)) = active {
         c.execute("UPDATE sync_origins SET status='sealed',sealed_at=?3 WHERE origin_id=?1 AND incarnation=?2",params![o,i,now]).map_err(|_|E::Sql)?;
     }
@@ -428,7 +451,50 @@ pub(super) fn initialize(c: &Connection, now: &str, budget: u64) -> Result<Strea
         hash: [0; 32],
         history,
         legacy,
+        continued: false,
     })
+}
+
+/// (sequence, hash) of the tip to continue from, or None if the anchor does not
+/// match: wrong incarnation, anchor AHEAD of the database, or a different hash
+/// at the anchored sequence. The hash chain itself was verified by recover_history.
+fn continuation_tip(
+    c: &Connection,
+    origin: &str,
+    incarnation: &str,
+    anchor: &super::anchor::Anchor,
+) -> Result<Option<(i64, [u8; 32])>> {
+    if anchor.origin != origin || anchor.incarnation != incarnation {
+        return Ok(None);
+    }
+    let tip: Option<(i64, Vec<u8>)> = c
+        .query_row(
+            "SELECT origin_seq,canonical_hash FROM sync_bundles WHERE origin_id=?1 AND incarnation=?2 ORDER BY origin_seq DESC LIMIT 1",
+            params![origin, incarnation],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()
+        .map_err(|_| E::Sql)?;
+    let (seq, hash) = match tip {
+        Some((seq, hash)) => (seq, hash.try_into().map_err(|_| E::CorruptCapability)?),
+        None => (0, [0u8; 32]),
+    };
+    // An anchor AHEAD of the database (a restored older file) has no bundle at its
+    // sequence, so the comparison below fails and the incarnation rotates.
+    if anchor.seq > 0 {
+        let at: Option<Vec<u8>> = c
+            .query_row(
+                "SELECT canonical_hash FROM sync_bundles WHERE origin_id=?1 AND incarnation=?2 AND origin_seq=?3",
+                params![origin, incarnation, anchor.seq],
+                |r| r.get(0),
+            )
+            .optional()
+            .map_err(|_| E::Sql)?;
+        if at.as_deref() != Some(anchor.hash.as_slice()) {
+            return Ok(None);
+        }
+    }
+    Ok(Some((seq, hash)))
 }
 
 impl Stream {
