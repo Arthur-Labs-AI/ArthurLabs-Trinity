@@ -38,7 +38,7 @@ mod revision_cas_tests;
 #[cfg(all(target_os = "android", feature = "android-identity-tests"))]
 mod security_android_instrumentation;
 #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
-pub(crate) mod security_pake_tests;
+pub(crate) mod security_pairing_tests;
 #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
 pub(crate) mod security_tls_tests;
 pub(crate) mod signed_import;

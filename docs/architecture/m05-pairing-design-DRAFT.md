@@ -1,6 +1,6 @@
 # M05 Pairing Design — DRAFT FOR EXTERNAL REVIEW
 
-Status: proposal, 2026-11-06. Nothing here is implemented. It replaces the PAKE-based "six-digit Add Device" step of `m05-lan-personal-network.md` section 4 with a fingerprint-confirmation scheme over pinned TLS, as decided for v1 (see `m05-v1-minimal-contract-DRAFT.md`). Everything else in that document (single admin, signed registry, grants, revocation, attempt accounting, human approval) stays. This is an engineering design, not a security certification: it must be reviewed by an independent cryptographer or security engineer before any code ships, and the review questions are listed in section 9.
+Status: proposal, 2026-11-06. **Owner decision: QR mode only (Mode A) for v1.** Mode B is out of scope for v1 and kept only as a recorded alternative. Mode A's possession proof, QR invitation codec, 128-bit pairing secret and the re-pointed ledger tests ARE implemented behind the dormant test gates (live pairing, listener and dialer remain closed pending the review). It replaces the PAKE-based "six-digit Add Device" step of `m05-lan-personal-network.md` section 4 with a fingerprint-confirmation scheme over pinned TLS, as decided for v1 (see `m05-v1-minimal-contract-DRAFT.md`). Everything else in that document (single admin, signed registry, grants, revocation, attempt accounting, human approval) stays. This is an engineering design, not a security certification: it must be reviewed by an independent cryptographer or security engineer before any code ships, and the review questions are listed in section 9.
 
 ## 1. Goal and non-goals
 
@@ -27,7 +27,7 @@ Threat model (from the v1 contract): hostile LAN, unpaired device on the network
 
 ### 4.1 QR payload (version 1, about 150 bytes before encoding)
 
-`version`, `networkId` (16 bytes), `adminKeyFingerprint` (32), `issuerPublicKey` (65, SEC1 P-256), `enrollmentId` (16), `secret` (16, fresh CSPRNG), `expiry` (monotonic deadline is local; the QR carries only a coarse wall-clock hint), and up to 4 untrusted address hints. Encoded as base64url of canonical bytes, with a checksum. The secret is shown only inside the QR and never as text, and is not written to storage, logs, notifications or the clipboard.
+`version`, `networkId` (16 bytes), `adminKeyFingerprint` (32), `issuerPublicKey` (65, SEC1 P-256), `enrollmentId` (16), `secret` (16, fresh CSPRNG), and up to 4 untrusted address hints. The payload carries no expiry: the 120-second life is enforced by the issuer on a monotonic clock, so the joiner needs no clock. Encoded as base64url of canonical bytes, with a checksum. The secret is shown only inside the QR and never as text, and is not written to storage, logs, notifications or the clipboard.
 
 ### 4.2 Handshake
 
@@ -48,7 +48,7 @@ Threat model (from the v1 contract): hostile LAN, unpaired device on the network
 - The joiner is authenticated to the issuer by knowledge of a 128-bit secret that only the QR code carries, bound to this TLS session. Guessing it online is infeasible, so the five-attempt budget protects availability rather than secrecy.
 - Nothing about the secret is ever derived from a human-typable value, so there is no offline-guessing exposure.
 
-## 5. Mode B (fallback, optional for v1): short confirmation code with commitment
+## 5. Mode B (NOT in v1, recorded alternative): short confirmation code with commitment
 
 Used only when a camera is not available (for example desktop to desktop). It is weaker in usability and needs more review, so I recommend shipping Mode A first and treating Mode B as a follow-up.
 
@@ -88,7 +88,7 @@ Whoever can see the QR code during its 120-second window and reach the network c
 
 Keep as they are: `enrollment_store.rs` (reservations, attempts, approval, grants, consumption), `registry_verification.rs`, `composition.rs` context binding, `tls_identity.rs` and the TLS raw-public-key engine, the signed registry and revocation.
 
-Replace:
+Replace (DONE 2026-11-06 for Mode A):
 - `sync/security/pake_qualification.rs` and `qualification_vectors.rs` (opaque-ke exchange and RFC vectors) with a small `possession.rs`: HKDF, HMAC proofs, constant-time verify, zeroizing secret. It uses crates already in the tree (`ring` supplies HKDF and HMAC); no new cryptography dependency.
 - `composition::lab::QualifiedPending` is produced from the verified possession proof instead of `ConfirmedExchange`. `SyntheticPakeConfirmation` goes away.
 - Mode B only: a commitment and SAS module with the same style of tests.
@@ -109,7 +109,7 @@ New UI and platform work (not in this design): QR rendering on the issuer, camer
 
 ## 10. Open decisions for the owner
 
-- Ship Mode A alone first (recommended) or Mode A and Mode B together.
+- ~~Ship Mode A alone first or both~~ Decided: Mode A only.
 - Accept the QR exposure residual risk in 7.3.
 - Android QR scanning dependency and the CAMERA permission.
 - Whether the approval screen on the issuer is mandatory even in Mode A (recommended: yes).

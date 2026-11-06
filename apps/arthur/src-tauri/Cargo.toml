@@ -39,18 +39,11 @@ windows-sys = { version = "=0.61.2", features = ["Win32_NetworkManagement_IpHelp
 [target.'cfg(target_os = "android")'.dependencies]
 libc = "0.2"
 jni = "=0.21.1"
-# Qualification only; optional dependency is absent from default Android builds.
-opaque-ke = { version = "=4.0.1", default-features = false, features = ["ristretto255", "argon2"], optional = true }
-rand = { version = "=0.8.6", optional = true }
-argon2 = { version = "=0.5.3", features = ["zeroize"], optional = true }
 
 [features]
 # Explicit debug instrumentation harness; rejected in release builds.
-android-identity-tests = ["dep:opaque-ke", "dep:rand", "dep:argon2", "tokio/net", "tokio/io-util", "tokio/rt"]
+android-identity-tests = ["tokio/net", "tokio/io-util", "tokio/rt"]
 
 [dev-dependencies]
 tokio = { version = "1", features = ["net", "io-util", "rt"] }
 tempfile = "3.27.0"
-opaque-ke = { version = "=4.0.1", default-features = false, features = ["ristretto255", "argon2"] }
-rand = "=0.8.6"
-argon2 = { version = "=0.5.3", features = ["zeroize"] }

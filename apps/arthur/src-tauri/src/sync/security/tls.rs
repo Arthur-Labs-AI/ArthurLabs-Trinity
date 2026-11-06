@@ -8,7 +8,7 @@
 //! 7. Seams: memory-only rustls mutual RPK lab and real disposable CNG/Keystore identities.
 //! 8. Migration: none; E2B domains/formats and all production migrations stay frozen.
 //! 9. Observation: categorical errors; keys/transcripts/OS exception text never Debug/logged.
-//! 10. Security: native possession is not PAKE/membership; no release session constructor.
+//! 10. Security: native key possession is not membership; no release session constructor.
 use super::{identity::PublicIdentity, Result, SecurityError as E};
 
 #[derive(Clone, Copy, PartialEq, Eq)]

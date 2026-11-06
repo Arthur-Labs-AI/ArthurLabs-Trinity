@@ -1,5 +1,5 @@
-//! Proposed composition metadata, NOT a PAKE implementation, grant or channel proof factory.
-//! Audited PAKE must confirm this context inside provisional TLS before HUMAN approval.
+//! Pairing context metadata, NOT a grant or channel proof factory.
+//! The QR possession proof must confirm this context inside TLS before HUMAN approval.
 use super::{
     canonical,
     identity::{verify_identity, PublicIdentity},
@@ -8,8 +8,7 @@ use super::{
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
-pub(crate) const SUITE: &str =
-    "arthur-e3a3-opaque401-ristretto255-3dh-sha512-argon2id-tls13-p256-pending-v2";
+pub(crate) const SUITE: &str = "arthur-pairing-qr-possession-hmac-sha256-tls13-p256-v1";
 #[derive(Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) enum Endpoint {
     Sponsor,
@@ -19,21 +18,21 @@ pub(crate) enum Endpoint {
 #[serde(deny_unknown_fields)]
 pub(crate) struct Context {
     pub enrollment: Uuid,
-    // Public one-use reservation from the existing owner; authenticated by PAKE.
+    // Public one-use reservation from the existing owner; authenticated by the QR possession proof.
     pub reservation: Uuid,
     pub network: Uuid,
     pub admin: [u8; 32],
     pub admin_key: PublicIdentity,
     pub sponsor: PublicIdentity,
-    // Explicitly the code issuer, NOT an implicit TLS or PAKE role.
+    // Explicitly the code issuer, NOT an implicit TLS or proof role.
     pub issuer: PublicIdentity,
     pub joiner: PublicIdentity,
     pub issuer_nonce: [u8; 32],
     pub joiner_nonce: [u8; 32],
     pub suite: String,
     pub tls_server: Endpoint,
-    pub pake_server: Endpoint,
-    pub pake_client: Endpoint,
+    pub proof_server: Endpoint,
+    pub proof_client: Endpoint,
 }
 impl Context {
     pub fn digest(&self, exporter: &[u8; 32]) -> Result<[u8; 32]> {
@@ -53,8 +52,8 @@ impl Context {
             || self.joiner_nonce == [0; 32]
             || self.issuer_nonce == self.joiner_nonce
             || *exporter == [0; 32]
-            || self.pake_server != Endpoint::Sponsor
-            || self.pake_client != Endpoint::Joiner
+            || self.proof_server != Endpoint::Sponsor
+            || self.proof_client != Endpoint::Joiner
         {
             return Err(E::Invalid);
         }
@@ -76,14 +75,14 @@ impl Context {
         Ok(hash.finalize().into())
     }
 }
-pub(crate) fn audited_pake_adapter() -> Result<()> {
+pub(crate) fn reviewed_pairing_adapter() -> Result<()> {
     Err(E::N1AuditPending)
 }
 
 #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
 pub(crate) mod lab {
     use super::*;
-    use crate::native_security::pake_qualification::{Binding, ConfirmedExchange};
+    use crate::native_security::possession::{Binding, ConfirmedExchange};
     use crate::native_security::tls_lab::LabChannel;
     pub fn binding(context: &Context, channel: &LabChannel) -> Result<Binding> {
         let (server, client) = match context.tls_server {
@@ -96,15 +95,15 @@ pub(crate) mod lab {
         Ok(Binding {
             context: context.digest(channel.exporter())?,
             enrollment: *context.enrollment.as_bytes(),
-            code_issuer: context.issuer.device_id(),
+            issuer: context.issuer.device_id(),
         })
     }
     // This is explicitly synthetic, not bool-based production authentication.
-    pub struct SyntheticPakeConfirmation {
+    pub struct SyntheticPossessionProof {
         issuer: [u8; 32],
         joiner: [u8; 32],
     }
-    impl SyntheticPakeConfirmation {
+    impl SyntheticPossessionProof {
         pub fn fixture(issuer: [u8; 32], joiner: [u8; 32]) -> Self {
             Self { issuer, joiner }
         }
@@ -146,7 +145,7 @@ pub(crate) mod lab {
             &mut self,
             received: &Context,
             channel: &LabChannel,
-            pake: &SyntheticPakeConfirmation,
+            proof: &SyntheticPossessionProof,
         ) -> Result<PendingHumanApproval> {
             if self.used {
                 return Err(E::Replay);
@@ -155,8 +154,8 @@ pub(crate) mod lab {
             let expected = self.expected.digest(channel.exporter())?;
             if expected != received.digest(channel.exporter())?
                 || binding(received, channel).is_err()
-                || pake.issuer != expected
-                || pake.joiner != expected
+                || proof.issuer != expected
+                || proof.joiner != expected
             {
                 return Err(E::Trust);
             }
@@ -166,19 +165,19 @@ pub(crate) mod lab {
             &mut self,
             received: &Context,
             channel: &LabChannel,
-            pake: &ConfirmedExchange,
+            proof: &ConfirmedExchange,
         ) -> Result<QualifiedPending> {
             if self.used {
                 return Err(E::Replay);
             }
             self.used = true;
             let expected = binding(&self.expected, channel)?;
-            if expected != binding(received, channel)? || !pake.matches(expected) {
+            if expected != binding(received, channel)? || !proof.matches(expected) {
                 return Err(E::Trust);
             }
             Ok(QualifiedPending {
                 context: received.clone(),
-                digest: pake.approval_digest()?,
+                digest: proof.approval_digest()?,
             })
         }
     }

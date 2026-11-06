@@ -1,4 +1,4 @@
-//! E3A: REAL WINDOWS CNG / REAL ANDROID Keystore + SYNTHETIC PAKE CONTEXT ONLY.
+//! E3A: REAL WINDOWS CNG / REAL ANDROID Keystore + SYNTHETIC PAIRING CONTEXT ONLY.
 //! Disposable owners, no sockets, no production credentials or identity.
 #![cfg(any(windows, target_os = "android"))]
 use crate::{
@@ -237,8 +237,8 @@ pub(crate) fn context(a: &Fixture, b: &Fixture) -> Context {
         joiner_nonce: [2; 32],
         suite: composition::SUITE.into(),
         tls_server: composition::Endpoint::Sponsor,
-        pake_server: composition::Endpoint::Sponsor,
-        pake_client: composition::Endpoint::Joiner,
+        proof_server: composition::Endpoint::Sponsor,
+        proof_client: composition::Endpoint::Joiner,
     }
 }
 pub(crate) fn native_signatures() -> Result<()> {
@@ -451,7 +451,7 @@ pub(crate) fn mutual_tls() -> Result<()> {
     require(version == 9)
 }
 pub(crate) fn composition_checks() -> Result<()> {
-    use composition::lab::{Attempt, SyntheticPakeConfirmation};
+    use composition::lab::{Attempt, SyntheticPossessionProof};
     let a = Fixture::new()?;
     let b = Fixture::new()?;
     let c = Fixture::new()?;
@@ -465,7 +465,7 @@ pub(crate) fn composition_checks() -> Result<()> {
     )?;
     let expected = context(&a, &b);
     let digest = expected.digest(channel.exporter())?;
-    let confirmation = SyntheticPakeConfirmation::fixture(digest, digest);
+    let confirmation = SyntheticPossessionProof::fixture(digest, digest);
     let mut attempt = Attempt::new(expected.clone());
     require(
         attempt
@@ -487,7 +487,7 @@ pub(crate) fn composition_checks() -> Result<()> {
             .finish(
                 &expected,
                 &channel,
-                &SyntheticPakeConfirmation::fixture(digest, [0; 32]),
+                &SyntheticPossessionProof::fixture(digest, [0; 32]),
             )
             .is_err(),
     )?;
@@ -514,7 +514,7 @@ pub(crate) fn composition_checks() -> Result<()> {
                 .is_err(),
         )?;
     }
-    require(composition::audited_pake_adapter() == Err(E::N1AuditPending))?;
+    require(composition::reviewed_pairing_adapter() == Err(E::N1AuditPending))?;
     Ok(())
 }
 #[cfg(windows)]
@@ -544,7 +544,7 @@ fn e3a_05_composition_replay_downgrade_uks_and_channel_binding() {
 }
 
 pub(crate) fn reverse_tls_roles() -> Result<()> {
-    use composition::lab::{Attempt, SyntheticPakeConfirmation};
+    use composition::lab::{Attempt, SyntheticPossessionProof};
     let sponsor = Fixture::new()?;
     let joiner = Fixture::new()?;
     let channel = tls_lab::pair(
@@ -557,7 +557,7 @@ pub(crate) fn reverse_tls_roles() -> Result<()> {
     Attempt::new(expected.clone()).finish(
         &expected,
         &channel,
-        &SyntheticPakeConfirmation::fixture(digest, digest),
+        &SyntheticPossessionProof::fixture(digest, digest),
     )?;
     Ok(())
 }

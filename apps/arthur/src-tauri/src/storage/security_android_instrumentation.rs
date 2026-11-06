@@ -448,19 +448,19 @@ fn scenario(case: jint) -> Result<()> {
         16 => super::security_tls_tests::lifecycle(),
         17 => super::security_tls_tests::mutual_tls(),
         18 => super::security_tls_tests::composition_checks(),
-        19 => crate::sync::security::pake_qualification::official_vectors(),
-        20 => crate::sync::security::pake_qualification::negative_cases(),
-        21 => super::security_pake_tests::attempts_and_wrong_code(),
-        22 => super::security_pake_tests::concurrent_reservations_and_restart(),
-        23 => super::security_pake_tests::approval_exact_key_consumed_and_atomic(),
-        24 => super::security_pake_tests::expiry_and_native_key_loss(),
-        25 => super::security_pake_tests::actual_context_and_initial_pin_substitution(),
+        19 => crate::sync::security::possession::confirmation_cases(),
+        20 => crate::sync::security::possession::negative_cases(),
+        21 => super::security_pairing_tests::attempts_and_wrong_code(),
+        22 => super::security_pairing_tests::concurrent_reservations_and_restart(),
+        23 => super::security_pairing_tests::approval_exact_key_consumed_and_atomic(),
+        24 => super::security_pairing_tests::expiry_and_native_key_loss(),
+        25 => super::security_pairing_tests::actual_context_and_initial_pin_substitution(),
         26 => super::security_tls_tests::tls_hash_inputs(),
         27 => super::security_tls_tests::reverse_tls_roles(),
-        28 => super::security_pake_tests::reservation_substitution(),
-        29 => super::security_pake_tests::dormant_transport_no_effects(),
-        30 => super::security_pake_tests::stale_ticket_preserves_code(),
-        31 => super::security_pake_tests::n7b_dormant_owner_no_effects(),
+        28 => super::security_pairing_tests::reservation_substitution(),
+        29 => super::security_pairing_tests::dormant_transport_no_effects(),
+        30 => super::security_pairing_tests::stale_ticket_preserves_code(),
+        31 => super::security_pairing_tests::n7b_dormant_owner_no_effects(),
         32 => {
             let result = crate::sync::security::route_observer::acquire(
                 "192.168.1.3:7431".parse().map_err(|_| E::Invalid)?,
@@ -543,13 +543,13 @@ fn restart(phase: jint) -> Result<()> {
         let boot = registry.startup()?;
         let mut challenge = registry.issue_fixture(boot, 10)?;
         let _ticket = registry.reserve(&mut challenge, 11)?;
-        let code = challenge.code.as_ref().ok_or(E::State)?.inspect();
-        let _transient = crate::sync::security::pake_qualification::TransientVerifier::new(
-            code,
+        let secret = challenge.code.as_ref().ok_or(E::State)?;
+        let _transient = crate::sync::security::possession::Verifier::new(
+            secret,
             *challenge.id.as_bytes(),
             public.device_id(),
         )?;
-        crate::sync::security::pake_qualification::abandon_after_ke1(code)
+        Ok(())
     } else if phase == 2 {
         let outcome = (|| {
             let owner = NativeRuntime::acquire(&root).map_err(|_| E::Storage)?;

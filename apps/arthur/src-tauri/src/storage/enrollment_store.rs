@@ -221,7 +221,7 @@ impl<'a> NetworkRegistry<'a> {
     }
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
     pub fn issue_fixture(&self, boot: Uuid, now: u64) -> Result<Challenge> {
-        let code = SecretCode::generate()?;
+        let code = PairingSecret::generate()?;
         let id = Uuid::new_v4();
         let n = i64::try_from(now).map_err(|_| E::Invalid)?;
         self.write(|c| {
@@ -320,7 +320,7 @@ impl<'a> NetworkRegistry<'a> {
             Err(E::Expired)
         }
     }
-    // Test/debug qualification seam ONLY. It consumes actual opaque-ke evidence,
+    // Test/debug qualification seam ONLY. It consumes a verified QR possession proof,
     // uses the SAME reservation/approval ledger and never creates a live producer.
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
     pub fn record_qualification(

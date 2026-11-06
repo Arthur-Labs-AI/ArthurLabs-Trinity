@@ -33,7 +33,7 @@ Production is still **schema v9**. The v10 journal tables, import ledgers and en
 
 6. **Incarnation policy implemented at journal level** (rotate only on suspected rollback, via an external tip anchor): `journal/anchor.rs`, `activate_persistent`, `anchor_policy_tests.rs`. Production wiring is part of schema v10 activation.
 
-7. **Pairing design drafted** for external review: `m05-pairing-design-DRAFT.md` (QR plus pinned TLS as the primary mode, commit-then-reveal short code as an optional fallback; no new cryptography dependency). Nothing implemented yet.
+7. **Pairing: QR mode only, implemented behind the dormant gates.** `m05-pairing-design-DRAFT.md` (design, awaiting external review). Code: `sync/security/possession.rs` (HKDF-SHA256 key from a 128-bit secret, HMAC proofs over the channel-binding digest, built on `ring`), `pairing_qr.rs` (strict, checksummed `ARTHUR1:` invitation codec), `PairingSecret` replacing the six-digit code, and `security_pairing_tests.rs` (the same durable ledger behaviours as before, now driven by the possession proof). The PAKE lab, RFC 9807 vectors, `opaque-ke`/`rand`/`argon2` dependencies, the qualification advisory files, `verify-dependencies/isolation` scripts and the CI isolation step are removed (`crypto-bigint` and ~25 packages left the lock). Live pairing, listener and dialer remain closed (`N1_AUDIT_PENDING`, now meaning: pending independent review of the pairing design). Not done: issuer-side QR rendering, Android camera scanning, the pairing screens, the live endpoint.
 
 ## 4. Owner decisions received (2026-11-06)
 

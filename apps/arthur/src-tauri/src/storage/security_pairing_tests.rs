@@ -1,4 +1,5 @@
-//! Actual opaque-ke + actual native TLS/keys, disposable existing owners only.
+//! Pairing ledger behaviour with the QR possession proof + actual native TLS/keys,
+//! disposable existing owners only.
 #![cfg(any(windows, target_os = "android"))]
 use super::{
     device_identity_store::OwnedDeviceIdentity,
@@ -8,13 +9,12 @@ use super::{
 use crate::sync::security::{
     composition::{self, lab, Endpoint},
     enrollment::*,
-    pake_qualification::{Fault, TransientVerifier},
+    possession::{Fault, Verifier},
     tls::CertificateRole,
     tls_lab, Result, SecurityError as E,
 };
 use std::sync::{Arc, Barrier};
 use uuid::Uuid;
-use zeroize::Zeroizing;
 fn require(value: bool) -> Result<()> {
     if value {
         Ok(())
@@ -52,9 +52,9 @@ fn qualified(
         ctx.tls_server = Endpoint::Joiner;
     }
     let binding = lab::binding(&ctx, &channel)?;
-    let code = ch.code.as_ref().ok_or(E::State)?.inspect();
-    let verifier = TransientVerifier::new(code, binding.enrollment, binding.code_issuer)?;
-    let proof = verifier.authenticate(code, binding, binding, Fault::None)?;
+    let secret = ch.code.as_ref().ok_or(E::State)?;
+    let verifier = Verifier::new(secret, binding.enrollment, binding.issuer)?;
+    let proof = verifier.authenticate(secret, binding, binding, Fault::None)?;
     let pending = lab::Attempt::new(ctx.clone()).finish_qualified(&ctx, &channel, &proof)?;
     require(pending.grant() == Err(E::N1AuditPending))?;
     Ok(pending)
@@ -85,10 +85,9 @@ pub(crate) fn attempts_and_wrong_code() -> Result<()> {
     let binding = lab::binding(&ctx, &channel)?;
     for index in 0..5 {
         let ticket = registry.reserve(&mut ch, 11 + index)?;
-        let code = Zeroizing::new(*ch.code.as_ref().ok_or(E::State)?.inspect());
-        let verifier = TransientVerifier::new(&code, binding.enrollment, binding.code_issuer)?;
-        let mut wrong = Zeroizing::new(*code);
-        wrong[5] = b'0' + (wrong[5] - b'0' + 1) % 10;
+        let secret = ch.code.as_ref().ok_or(E::State)?;
+        let verifier = Verifier::new(secret, binding.enrollment, binding.issuer)?;
+        let wrong = PairingSecret::generate()?;
         require(
             verifier
                 .authenticate(&wrong, binding, binding, Fault::None)
@@ -138,10 +137,13 @@ pub(crate) fn concurrent_reservations_and_restart() -> Result<()> {
     }
     let ticket = winner.ok_or(E::State)?;
     require(count(&owner, "SELECT attempts FROM e_abuse") == Ok(1))?;
-    // An actual PAKE KE1 is generated after reservation and abandoned pre-proof.
-    crate::sync::security::pake_qualification::abandon_after_ke1(
-        ch.code.as_ref().ok_or(E::State)?.inspect(),
-    )?;
+    // The joiner's proof is abandoned before the issuer answers: only a verifier
+    // exists, and dropping it leaves no confirmation or membership behind.
+    drop(Verifier::new(
+        ch.code.as_ref().ok_or(E::State)?,
+        *ch.id.as_bytes(),
+        [1; 32],
+    )?);
     registry.startup()?;
     require(registry.failed(&ticket).is_err())?;
     require(registry.reserve(&mut ch, 12).is_err())?;
@@ -280,8 +282,9 @@ pub(crate) fn actual_context_and_initial_pin_substitution() -> Result<()> {
     let second = pair(&a, &b, false)?;
     let expected = context(&a, &b);
     let binding = lab::binding(&expected, &first)?;
-    let verifier = TransientVerifier::new(b"123456", binding.enrollment, binding.code_issuer)?;
-    let proof = verifier.authenticate(b"123456", binding, binding, Fault::None)?;
+    let secret = PairingSecret::generate()?;
+    let verifier = Verifier::new(&secret, binding.enrollment, binding.issuer)?;
+    let proof = verifier.authenticate(&secret, binding, binding, Fault::None)?;
     require(matches!(
         first.assurance(),
         tls_lab::LabAssurance::ObservedKeyPossessionOnly
@@ -289,7 +292,7 @@ pub(crate) fn actual_context_and_initial_pin_substitution() -> Result<()> {
     require(
         verifier
             .authenticate(
-                b"123456",
+                &secret,
                 lab::binding(&expected, &second)?,
                 binding,
                 Fault::None,
@@ -307,9 +310,9 @@ pub(crate) fn actual_context_and_initial_pin_substitution() -> Result<()> {
             0 => changed.network = Uuid::new_v4(),
             1 => changed.issuer_nonce = [8; 32],
             2 => changed.tls_server = Endpoint::Joiner,
-            3 => changed.pake_server = Endpoint::Joiner,
+            3 => changed.proof_server = Endpoint::Joiner,
             4 => changed.sponsor = c.public.clone(),
-            6 => changed.pake_client = Endpoint::Sponsor,
+            6 => changed.proof_client = Endpoint::Sponsor,
             7 => changed.reservation = Uuid::new_v4(),
             _ => {
                 changed.admin = c.public.device_id();
@@ -322,7 +325,7 @@ pub(crate) fn actual_context_and_initial_pin_substitution() -> Result<()> {
         if let Ok(changed_binding) = lab::binding(&changed, &first) {
             require(
                 verifier
-                    .authenticate(b"123456", changed_binding, binding, Fault::None)
+                    .authenticate(&secret, changed_binding, binding, Fault::None)
                     .is_err(),
             )?;
         }
@@ -339,7 +342,7 @@ pub(crate) fn actual_context_and_initial_pin_substitution() -> Result<()> {
     let attacker = lab::binding(&attacker_context, &intercepted)?;
     require(
         verifier
-            .authenticate(b"123456", attacker, binding, Fault::None)
+            .authenticate(&secret, attacker, binding, Fault::None)
             .is_err(),
     )?;
     let mut attempt = lab::Attempt::new(expected.clone());
@@ -348,7 +351,7 @@ pub(crate) fn actual_context_and_initial_pin_substitution() -> Result<()> {
         attempt.finish_qualified(&expected, &first, &proof),
         Err(E::Replay)
     ))?;
-    require(composition::audited_pake_adapter() == Err(E::N1AuditPending))?;
+    require(composition::reviewed_pairing_adapter() == Err(E::N1AuditPending))?;
     crate::sync::security::enrollment::live_pairing()
         .err()
         .ok_or(E::State)?;
@@ -421,7 +424,7 @@ pub(crate) fn reservation_substitution() -> Result<()> {
 }
 #[cfg(windows)]
 #[test]
-fn e3a2_durable_five_wrong_codes() {
+fn pairing_durable_five_wrong_secrets() {
     assert!(attempts_and_wrong_code().is_ok());
 }
 pub(crate) fn dormant_transport_no_effects() -> Result<()> {
@@ -454,7 +457,7 @@ fn e3a2_expiry_native_key_loss_and_substitution() {
 }
 #[cfg(windows)]
 #[test]
-fn e3a2_actual_pake_context_roles_and_untrusted_initial_keys() {
+fn pairing_context_roles_and_untrusted_initial_keys() {
     assert!(actual_context_and_initial_pin_substitution().is_ok());
 }
 
