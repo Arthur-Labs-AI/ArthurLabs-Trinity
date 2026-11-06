@@ -45,6 +45,9 @@ mod writers;
 mod anchor_policy_tests;
 
 #[cfg(test)]
+mod quota_totals_tests;
+
+#[cfg(test)]
 mod scale_bench;
 
 #[cfg(test)]
@@ -66,3 +69,12 @@ mod storage_fault_tests;
 
 #[cfg(test)]
 mod tests;
+
+/// Names of the generated quota triggers (7 counted tables x insert/update/delete).
+#[cfg(test)]
+pub(super) fn quota_trigger_names() -> std::collections::BTreeSet<String> {
+    quota_totals_tests::TABLES
+        .iter()
+        .flat_map(|t| ["ai", "au", "ad"].map(|s| format!("sync_quota_{t}_{s}")))
+        .collect()
+}

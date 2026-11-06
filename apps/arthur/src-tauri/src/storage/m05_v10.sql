@@ -1071,3 +1071,101 @@ BEGIN
                FROM sync_effects ORDER BY effect_no DESC LIMIT 1)
      WHERE singleton=1;
 END;
+
+-- Running quota totals. The journal quota check reads this singleton instead of
+-- re-scanning seven tables on every write. The triggers below keep it exact inside
+-- the SAME transaction as each row change (a rollback undoes it) using the same size
+-- rules as the original scan; quota_totals_tests.rs regenerates the block and compares.
+CREATE TABLE sync_quota (
+    singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+    payload INTEGER NOT NULL CHECK(payload>=0),
+    metadata INTEGER NOT NULL CHECK(metadata>=0)
+) STRICT;
+INSERT INTO sync_quota(singleton,payload,metadata) VALUES(1,0,0);
+
+-- BEGIN GENERATED sync_quota triggers (see quota_totals_tests.rs)
+CREATE TRIGGER sync_quota_sync_origins_ai AFTER INSERT ON sync_origins
+BEGIN
+    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.origin_id AS BLOB)),0)+coalesce(length(CAST(NEW.incarnation AS BLOB)),0)+coalesce(length(CAST(NEW.status AS BLOB)),0)+CASE WHEN NEW.last_seq IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(NEW.last_hash AS BLOB)),0)+coalesce(length(CAST(NEW.opened_at AS BLOB)),0)+coalesce(length(CAST(NEW.sealed_at AS BLOB)),0)) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_origins_au AFTER UPDATE ON sync_origins
+BEGIN
+    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.origin_id AS BLOB)),0)+coalesce(length(CAST(NEW.incarnation AS BLOB)),0)+coalesce(length(CAST(NEW.status AS BLOB)),0)+CASE WHEN NEW.last_seq IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(NEW.last_hash AS BLOB)),0)+coalesce(length(CAST(NEW.opened_at AS BLOB)),0)+coalesce(length(CAST(NEW.sealed_at AS BLOB)),0))-(coalesce(length(CAST(OLD.origin_id AS BLOB)),0)+coalesce(length(CAST(OLD.incarnation AS BLOB)),0)+coalesce(length(CAST(OLD.status AS BLOB)),0)+CASE WHEN OLD.last_seq IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.last_hash AS BLOB)),0)+coalesce(length(CAST(OLD.opened_at AS BLOB)),0)+coalesce(length(CAST(OLD.sealed_at AS BLOB)),0)) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_origins_ad AFTER DELETE ON sync_origins
+BEGIN
+    UPDATE sync_quota SET metadata=metadata-(coalesce(length(CAST(OLD.origin_id AS BLOB)),0)+coalesce(length(CAST(OLD.incarnation AS BLOB)),0)+coalesce(length(CAST(OLD.status AS BLOB)),0)+CASE WHEN OLD.last_seq IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.last_hash AS BLOB)),0)+coalesce(length(CAST(OLD.opened_at AS BLOB)),0)+coalesce(length(CAST(OLD.sealed_at AS BLOB)),0)) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_local_ai AFTER INSERT ON sync_local
+BEGIN
+    UPDATE sync_quota SET metadata=metadata+(CASE WHEN NEW.singleton IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(NEW.origin_id AS BLOB)),0)+coalesce(length(CAST(NEW.active_incarnation AS BLOB)),0)+CASE WHEN NEW.bootstrap_required IS NULL THEN 0 ELSE 8 END) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_local_au AFTER UPDATE ON sync_local
+BEGIN
+    UPDATE sync_quota SET metadata=metadata+(CASE WHEN NEW.singleton IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(NEW.origin_id AS BLOB)),0)+coalesce(length(CAST(NEW.active_incarnation AS BLOB)),0)+CASE WHEN NEW.bootstrap_required IS NULL THEN 0 ELSE 8 END)-(CASE WHEN OLD.singleton IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.origin_id AS BLOB)),0)+coalesce(length(CAST(OLD.active_incarnation AS BLOB)),0)+CASE WHEN OLD.bootstrap_required IS NULL THEN 0 ELSE 8 END) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_local_ad AFTER DELETE ON sync_local
+BEGIN
+    UPDATE sync_quota SET metadata=metadata-(CASE WHEN OLD.singleton IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.origin_id AS BLOB)),0)+coalesce(length(CAST(OLD.active_incarnation AS BLOB)),0)+CASE WHEN OLD.bootstrap_required IS NULL THEN 0 ELSE 8 END) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_bundles_ai AFTER INSERT ON sync_bundles
+BEGIN
+    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.event_id AS BLOB)),0)+coalesce(length(CAST(NEW.bundle_id AS BLOB)),0)+coalesce(length(CAST(NEW.origin_id AS BLOB)),0)+coalesce(length(CAST(NEW.incarnation AS BLOB)),0)+CASE WHEN NEW.origin_seq IS NULL THEN 0 ELSE 8 END+CASE WHEN NEW.payload_schema IS NULL THEN 0 ELSE 8 END+CASE WHEN NEW.raw_effect_count IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(NEW.canonical_hash AS BLOB)),0)+coalesce(length(CAST(NEW.previous_hash AS BLOB)),0)+coalesce(length(CAST(NEW.committed_at AS BLOB)),0)),payload=payload+coalesce(length(NEW.canonical_bytes),0) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_bundles_au AFTER UPDATE ON sync_bundles
+BEGIN
+    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.event_id AS BLOB)),0)+coalesce(length(CAST(NEW.bundle_id AS BLOB)),0)+coalesce(length(CAST(NEW.origin_id AS BLOB)),0)+coalesce(length(CAST(NEW.incarnation AS BLOB)),0)+CASE WHEN NEW.origin_seq IS NULL THEN 0 ELSE 8 END+CASE WHEN NEW.payload_schema IS NULL THEN 0 ELSE 8 END+CASE WHEN NEW.raw_effect_count IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(NEW.canonical_hash AS BLOB)),0)+coalesce(length(CAST(NEW.previous_hash AS BLOB)),0)+coalesce(length(CAST(NEW.committed_at AS BLOB)),0))-(coalesce(length(CAST(OLD.event_id AS BLOB)),0)+coalesce(length(CAST(OLD.bundle_id AS BLOB)),0)+coalesce(length(CAST(OLD.origin_id AS BLOB)),0)+coalesce(length(CAST(OLD.incarnation AS BLOB)),0)+CASE WHEN OLD.origin_seq IS NULL THEN 0 ELSE 8 END+CASE WHEN OLD.payload_schema IS NULL THEN 0 ELSE 8 END+CASE WHEN OLD.raw_effect_count IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.canonical_hash AS BLOB)),0)+coalesce(length(CAST(OLD.previous_hash AS BLOB)),0)+coalesce(length(CAST(OLD.committed_at AS BLOB)),0)),payload=payload+coalesce(length(NEW.canonical_bytes),0)-coalesce(length(OLD.canonical_bytes),0) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_bundles_ad AFTER DELETE ON sync_bundles
+BEGIN
+    UPDATE sync_quota SET metadata=metadata-(coalesce(length(CAST(OLD.event_id AS BLOB)),0)+coalesce(length(CAST(OLD.bundle_id AS BLOB)),0)+coalesce(length(CAST(OLD.origin_id AS BLOB)),0)+coalesce(length(CAST(OLD.incarnation AS BLOB)),0)+CASE WHEN OLD.origin_seq IS NULL THEN 0 ELSE 8 END+CASE WHEN OLD.payload_schema IS NULL THEN 0 ELSE 8 END+CASE WHEN OLD.raw_effect_count IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.canonical_hash AS BLOB)),0)+coalesce(length(CAST(OLD.previous_hash AS BLOB)),0)+coalesce(length(CAST(OLD.committed_at AS BLOB)),0)),payload=payload-coalesce(length(OLD.canonical_bytes),0) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_commit_fences_ai AFTER INSERT ON sync_commit_fences
+BEGIN
+    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.event_id AS BLOB)),0)) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_commit_fences_au AFTER UPDATE ON sync_commit_fences
+BEGIN
+    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.event_id AS BLOB)),0))-(coalesce(length(CAST(OLD.event_id AS BLOB)),0)) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_commit_fences_ad AFTER DELETE ON sync_commit_fences
+BEGIN
+    UPDATE sync_quota SET metadata=metadata-(coalesce(length(CAST(OLD.event_id AS BLOB)),0)) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_entity_heads_ai AFTER INSERT ON sync_entity_heads
+BEGIN
+    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.entity_kind AS BLOB)),0)+coalesce(length(CAST(NEW.entity_key AS BLOB)),0)+coalesce(length(CAST(NEW.facet AS BLOB)),0)+coalesce(length(CAST(NEW.event_id AS BLOB)),0)+coalesce(length(CAST(NEW.state_hash AS BLOB)),0)) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_entity_heads_au AFTER UPDATE ON sync_entity_heads
+BEGIN
+    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.entity_kind AS BLOB)),0)+coalesce(length(CAST(NEW.entity_key AS BLOB)),0)+coalesce(length(CAST(NEW.facet AS BLOB)),0)+coalesce(length(CAST(NEW.event_id AS BLOB)),0)+coalesce(length(CAST(NEW.state_hash AS BLOB)),0))-(coalesce(length(CAST(OLD.entity_kind AS BLOB)),0)+coalesce(length(CAST(OLD.entity_key AS BLOB)),0)+coalesce(length(CAST(OLD.facet AS BLOB)),0)+coalesce(length(CAST(OLD.event_id AS BLOB)),0)+coalesce(length(CAST(OLD.state_hash AS BLOB)),0)) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_entity_heads_ad AFTER DELETE ON sync_entity_heads
+BEGIN
+    UPDATE sync_quota SET metadata=metadata-(coalesce(length(CAST(OLD.entity_kind AS BLOB)),0)+coalesce(length(CAST(OLD.entity_key AS BLOB)),0)+coalesce(length(CAST(OLD.facet AS BLOB)),0)+coalesce(length(CAST(OLD.event_id AS BLOB)),0)+coalesce(length(CAST(OLD.state_hash AS BLOB)),0)) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_snapshots_ai AFTER INSERT ON sync_snapshots
+BEGIN
+    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.snapshot_id AS BLOB)),0)+coalesce(length(CAST(NEW.state AS BLOB)),0)+coalesce(length(CAST(NEW.profile AS BLOB)),0)+coalesce(length(CAST(NEW.requested_at AS BLOB)),0)+coalesce(length(CAST(NEW.boundary_bytes AS BLOB)),0)+CASE WHEN NEW.row_count IS NULL THEN 0 ELSE 8 END+CASE WHEN NEW.total_bytes IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(NEW.manifest_bytes AS BLOB)),0)+coalesce(length(CAST(NEW.manifest_hash AS BLOB)),0)) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_snapshots_au AFTER UPDATE ON sync_snapshots
+BEGIN
+    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.snapshot_id AS BLOB)),0)+coalesce(length(CAST(NEW.state AS BLOB)),0)+coalesce(length(CAST(NEW.profile AS BLOB)),0)+coalesce(length(CAST(NEW.requested_at AS BLOB)),0)+coalesce(length(CAST(NEW.boundary_bytes AS BLOB)),0)+CASE WHEN NEW.row_count IS NULL THEN 0 ELSE 8 END+CASE WHEN NEW.total_bytes IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(NEW.manifest_bytes AS BLOB)),0)+coalesce(length(CAST(NEW.manifest_hash AS BLOB)),0))-(coalesce(length(CAST(OLD.snapshot_id AS BLOB)),0)+coalesce(length(CAST(OLD.state AS BLOB)),0)+coalesce(length(CAST(OLD.profile AS BLOB)),0)+coalesce(length(CAST(OLD.requested_at AS BLOB)),0)+coalesce(length(CAST(OLD.boundary_bytes AS BLOB)),0)+CASE WHEN OLD.row_count IS NULL THEN 0 ELSE 8 END+CASE WHEN OLD.total_bytes IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.manifest_bytes AS BLOB)),0)+coalesce(length(CAST(OLD.manifest_hash AS BLOB)),0)) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_snapshots_ad AFTER DELETE ON sync_snapshots
+BEGIN
+    UPDATE sync_quota SET metadata=metadata-(coalesce(length(CAST(OLD.snapshot_id AS BLOB)),0)+coalesce(length(CAST(OLD.state AS BLOB)),0)+coalesce(length(CAST(OLD.profile AS BLOB)),0)+coalesce(length(CAST(OLD.requested_at AS BLOB)),0)+coalesce(length(CAST(OLD.boundary_bytes AS BLOB)),0)+CASE WHEN OLD.row_count IS NULL THEN 0 ELSE 8 END+CASE WHEN OLD.total_bytes IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.manifest_bytes AS BLOB)),0)+coalesce(length(CAST(OLD.manifest_hash AS BLOB)),0)) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_snapshot_rows_ai AFTER INSERT ON sync_snapshot_rows
+BEGIN
+    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.snapshot_id AS BLOB)),0)+CASE WHEN NEW.ordinal IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(NEW.entity_kind AS BLOB)),0)+coalesce(length(CAST(NEW.entity_key AS BLOB)),0)+coalesce(length(CAST(NEW.row_hash AS BLOB)),0)) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_snapshot_rows_au AFTER UPDATE ON sync_snapshot_rows
+BEGIN
+    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.snapshot_id AS BLOB)),0)+CASE WHEN NEW.ordinal IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(NEW.entity_kind AS BLOB)),0)+coalesce(length(CAST(NEW.entity_key AS BLOB)),0)+coalesce(length(CAST(NEW.row_hash AS BLOB)),0))-(coalesce(length(CAST(OLD.snapshot_id AS BLOB)),0)+CASE WHEN OLD.ordinal IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.entity_kind AS BLOB)),0)+coalesce(length(CAST(OLD.entity_key AS BLOB)),0)+coalesce(length(CAST(OLD.row_hash AS BLOB)),0)) WHERE singleton=1;
+END;
+CREATE TRIGGER sync_quota_sync_snapshot_rows_ad AFTER DELETE ON sync_snapshot_rows
+BEGIN
+    UPDATE sync_quota SET metadata=metadata-(coalesce(length(CAST(OLD.snapshot_id AS BLOB)),0)+CASE WHEN OLD.ordinal IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.entity_kind AS BLOB)),0)+coalesce(length(CAST(OLD.entity_key AS BLOB)),0)+coalesce(length(CAST(OLD.row_hash AS BLOB)),0)) WHERE singleton=1;
+END;
+-- END GENERATED sync_quota triggers

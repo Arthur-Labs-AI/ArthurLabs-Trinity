@@ -673,11 +673,13 @@ pub(super) fn check_quota_for_test(c: &Connection, limits: Limits) -> Result<()>
 }
 
 fn quota(c: &Connection, limits: Limits, additional: u64) -> Result<()> {
-    let payload: i64 = c
+    // Running totals kept exact by triggers in the same transaction (see
+    // quota_totals_tests.rs); this used to re-scan seven tables on every write.
+    let (payload, stored): (i64, i64) = c
         .query_row(
-            "SELECT coalesce(sum(length(canonical_bytes)),0) FROM sync_bundles",
+            "SELECT payload,metadata FROM sync_quota WHERE singleton=1",
             [],
-            |r| r.get(0),
+            |r| Ok((r.get(0)?, r.get(1)?)),
         )
         .map_err(|e| sqlite_error(e, JournalError::PayloadQuota))?;
     if payload < 0
@@ -688,44 +690,13 @@ fn quota(c: &Connection, limits: Limits, additional: u64) -> Result<()> {
     {
         return Err(JournalError::PayloadQuota);
     }
-    let mut metadata = limits.reserve.ok_or(JournalError::PolicyPending)?;
-    for table in [
-        "sync_origins",
-        "sync_local",
-        "sync_bundles",
-        "sync_commit_fences",
-        "sync_entity_heads",
-        "sync_snapshots",
-        "sync_snapshot_rows",
-    ] {
-        let mut info = c.prepare(&format!("PRAGMA table_info({table})"))?;
-        let cols = info
-            .query_map([], |r| Ok((r.get::<_, String>(1)?, r.get::<_, String>(2)?)))?
-            .collect::<std::result::Result<Vec<_>, _>>()?;
-        let terms = cols
-            .iter()
-            .filter(|(n, _)| !matches!(n.as_str(), "canonical_bytes" | "row_bytes"))
-            .map(|(n, t)| {
-                if t == "INTEGER" {
-                    format!("CASE WHEN {n} IS NULL THEN 0 ELSE 8 END")
-                } else {
-                    format!("coalesce(length(CAST({n} AS BLOB)),0)")
-                }
-            })
-            .collect::<Vec<_>>();
-        let n: i64 = c
-            .query_row(
-                &format!("SELECT coalesce(sum({}),0) FROM {table}", terms.join("+")),
-                [],
-                |r| r.get(0),
-            )
-            .map_err(|e| sqlite_error(e, JournalError::MetadataQuota))?;
-        metadata = metadata
-            .checked_add(u64::try_from(n).map_err(|_| JournalError::MetadataQuota)?)
-            .ok_or(JournalError::MetadataQuota)?;
-        if metadata > limits.metadata {
-            return Err(JournalError::MetadataQuota);
-        }
+    let metadata = limits
+        .reserve
+        .ok_or(JournalError::PolicyPending)?
+        .checked_add(u64::try_from(stored).map_err(|_| JournalError::MetadataQuota)?)
+        .ok_or(JournalError::MetadataQuota)?;
+    if metadata > limits.metadata {
+        return Err(JournalError::MetadataQuota);
     }
     Ok(())
 }

@@ -1,0 +1,238 @@
+//! The journal quota used to re-scan seven tables on every write (linear in the log).
+//! It now reads `sync_quota`, a singleton kept exact by triggers in the SAME transaction
+//! as each row change, so a rollback undoes it and nothing needs invalidating.
+//!
+//! The trigger SQL is generated from the live schema with the SAME size rules the old
+//! scan used, and committed in `m05_v10.sql`. Two guards keep that honest:
+//! * `committed_trigger_sql_equals_the_generated_text` fails if a column is added to one of
+//!   the seven tables without regenerating (`generate_quota_trigger_sql -- --ignored`);
+//! * the differential tests compare the running totals with a full recount after real
+//!   workloads, rollbacks and snapshot activity.
+use super::storage::{check_quota_for_test, Fault, JournalKernel, Limits, Stage};
+use super::storage_tests::upgrade;
+use crate::storage::capture_store::{CaptureStore, CreateCaptureInput};
+use rusqlite::Connection;
+
+/// Tables counted by the quota, in the order the original scan used.
+pub(super) const TABLES: [&str; 7] = [
+    "sync_origins",
+    "sync_local",
+    "sync_bundles",
+    "sync_commit_fences",
+    "sync_entity_heads",
+    "sync_snapshots",
+    "sync_snapshot_rows",
+];
+const BEGIN: &str = "-- BEGIN GENERATED sync_quota triggers (see quota_totals_tests.rs)";
+const END: &str = "-- END GENERATED sync_quota triggers";
+
+fn columns(c: &Connection, table: &str) -> Vec<(String, String)> {
+    let mut info = c.prepare(&format!("PRAGMA table_info({table})")).unwrap();
+    info.query_map([], |r| Ok((r.get::<_, String>(1)?, r.get::<_, String>(2)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
+}
+/// Row size by the original rules: 8 bytes per non-null INTEGER, the byte length of the
+/// text form of every other column, except the payload blobs counted separately.
+fn terms(cols: &[(String, String)], row: &str) -> String {
+    cols.iter()
+        .filter(|(n, _)| !matches!(n.as_str(), "canonical_bytes" | "row_bytes"))
+        .map(|(n, t)| {
+            if t == "INTEGER" {
+                format!("CASE WHEN {row}.{n} IS NULL THEN 0 ELSE 8 END")
+            } else {
+                format!("coalesce(length(CAST({row}.{n} AS BLOB)),0)")
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("+")
+}
+fn payload(cols: &[(String, String)], row: &str) -> Option<String> {
+    cols.iter()
+        .any(|(n, _)| n == "canonical_bytes")
+        .then(|| format!("coalesce(length({row}.canonical_bytes),0)"))
+}
+
+/// The generated block, deterministic for a given schema.
+pub(super) fn generate(c: &Connection) -> String {
+    let mut out = String::new();
+    out.push_str(BEGIN);
+    out.push('\n');
+    for table in TABLES {
+        let cols = columns(c, table);
+        let (new_t, old_t) = (terms(&cols, "NEW"), terms(&cols, "OLD"));
+        let (new_p, old_p) = (payload(&cols, "NEW"), payload(&cols, "OLD"));
+        let set = |meta: String, pay: Option<String>| {
+            let mut s = format!("metadata=metadata{meta}");
+            if let Some(p) = pay {
+                s.push_str(&format!(",payload=payload{p}"));
+            }
+            s
+        };
+        let insert = set(
+            format!("+({new_t})"),
+            new_p.as_ref().map(|p| format!("+{p}")),
+        );
+        let update = set(
+            format!("+({new_t})-({old_t})"),
+            new_p
+                .as_ref()
+                .zip(old_p.as_ref())
+                .map(|(n, o)| format!("+{n}-{o}")),
+        );
+        let delete = set(
+            format!("-({old_t})"),
+            old_p.as_ref().map(|o| format!("-{o}")),
+        );
+        for (suffix, event, set) in [
+            ("ai", "INSERT", insert),
+            ("au", "UPDATE", update),
+            ("ad", "DELETE", delete),
+        ] {
+            out.push_str(&format!(
+                "CREATE TRIGGER sync_quota_{table}_{suffix} AFTER {event} ON {table}\nBEGIN\n    UPDATE sync_quota SET {set} WHERE singleton=1;\nEND;\n"
+            ));
+        }
+    }
+    out.push_str(END);
+    out.push('\n');
+    out
+}
+
+/// Full recount with the original rules: (payload bytes, metadata bytes without reserve).
+pub(super) fn recount(c: &Connection) -> (i64, i64) {
+    let payload: i64 = c
+        .query_row(
+            "SELECT coalesce(sum(length(canonical_bytes)),0) FROM sync_bundles",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    let mut metadata = 0;
+    for table in TABLES {
+        let cols = columns(c, table);
+        let t = cols
+            .iter()
+            .filter(|(n, _)| !matches!(n.as_str(), "canonical_bytes" | "row_bytes"))
+            .map(|(n, ty)| {
+                if ty == "INTEGER" {
+                    format!("CASE WHEN {n} IS NULL THEN 0 ELSE 8 END")
+                } else {
+                    format!("coalesce(length(CAST({n} AS BLOB)),0)")
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("+");
+        let n: i64 = c
+            .query_row(
+                &format!("SELECT coalesce(sum({t}),0) FROM {table}"),
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        metadata += n;
+    }
+    (payload, metadata)
+}
+fn totals(c: &Connection) -> (i64, i64) {
+    c.query_row(
+        "SELECT payload,metadata FROM sync_quota WHERE singleton=1",
+        [],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )
+    .unwrap()
+}
+fn assert_exact(s: &CaptureStore, when: &str) {
+    let c = s.connection.lock().unwrap();
+    assert_eq!(totals(&c), recount(&c), "running totals drifted: {when}");
+}
+
+#[test]
+#[ignore = "generator: prints the SQL block to paste into m05_v10.sql"]
+fn generate_quota_trigger_sql() {
+    let s = CaptureStore::open_in_memory().unwrap();
+    upgrade(&s);
+    let block = generate(&s.connection.lock().unwrap());
+    match std::env::var("QUOTA_SQL_OUT") {
+        Ok(path) => std::fs::write(path, block).unwrap(),
+        Err(_) => print!("{block}"),
+    }
+}
+
+#[test]
+fn committed_trigger_sql_equals_the_generated_text() {
+    let s = CaptureStore::open_in_memory().unwrap();
+    upgrade(&s);
+    let generated = generate(&s.connection.lock().unwrap());
+    let sql = include_str!("../m05_v10.sql").replace("\r\n", "\n");
+    let start = sql.find(BEGIN).expect("generated block present");
+    let end = sql.find(END).expect("generated block end") + END.len() + 1;
+    assert_eq!(&sql[start..end], generated);
+}
+
+fn capture(k: &JournalKernel<'_>, text: &str) {
+    k.write(|w| {
+        w.create_capture(CreateCaptureInput {
+            source: "text".into(),
+            content: text.into(),
+            project_id: None,
+        })
+    })
+    .unwrap();
+}
+
+#[test]
+fn q1_totals_are_exact_after_real_workloads_rollbacks_and_snapshots() {
+    let s = CaptureStore::open_in_memory().unwrap();
+    upgrade(&s);
+    assert_exact(&s, "empty");
+    // Knowledge history: captures, objects, revisions, branches, selected edits.
+    super::sync_fixtures::history_with_selected_edit(&s);
+    assert_exact(&s, "after history");
+    {
+        let k = JournalKernel::activate(&s).unwrap();
+        assert_exact(&s, "after a second activation (origin sealed and reopened)");
+        for i in 0..40 {
+            capture(&k, &format!("quota capture {i} — бележка {i}"));
+        }
+        assert_exact(&s, "after 40 captures");
+        // A failed write rolls its quota changes back with everything else.
+        let before = totals(&s.connection.lock().unwrap());
+        for (n, stage) in [Stage::Domain, Stage::Bundle, Stage::Commit]
+            .into_iter()
+            .enumerate()
+        {
+            let r = k.write_fault(Fault::At(stage), |w| {
+                w.create_capture(CreateCaptureInput {
+                    source: "text".into(),
+                    content: "never committed".into(),
+                    project_id: None,
+                })
+            });
+            assert!(r.is_err());
+            assert_eq!(
+                totals(&s.connection.lock().unwrap()),
+                before,
+                "fault stage #{n}"
+            );
+            assert_exact(&s, "after a rolled back write");
+        }
+        // Snapshot rows and snapshot metadata are counted too.
+        super::sync_fixtures::snapshot(&s, "aaaaaaaa-1111-4111-8111-111111111111");
+        assert_exact(&s, "after a snapshot");
+    }
+    // The payload and metadata limits still trip exactly as before.
+    let c = s.connection.lock().unwrap();
+    let (payload, _) = totals(&c);
+    let tight = Limits {
+        payload: payload as u64 - 1,
+        ..Limits::candidate()
+    };
+    assert!(check_quota_for_test(&c, tight).is_err());
+    let exact = Limits {
+        payload: payload as u64,
+        ..Limits::candidate()
+    };
+    assert!(check_quota_for_test(&c, exact).is_ok());
+}

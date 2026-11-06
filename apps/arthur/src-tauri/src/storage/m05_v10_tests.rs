@@ -330,6 +330,7 @@ fn assert_exact_candidate_catalog(c: &Connection) {
             "sync_entity_heads",
             "sync_snapshots",
             "sync_snapshot_rows",
+            "sync_quota",
         ])
     );
     assert_eq!(
@@ -367,13 +368,19 @@ fn assert_exact_candidate_catalog(c: &Connection) {
         "sync_snapshot_transition",
     ]);
     let actual = names(c, "trigger", "sync_*");
+    let quota: BTreeSet<String> = super::journal::quota_trigger_names();
+    assert_eq!(quota.len(), 21);
     assert_eq!(
         actual
             .difference(&expected_observers)
             .cloned()
+            .collect::<BTreeSet<_>>()
+            .difference(&quota)
+            .cloned()
             .collect::<BTreeSet<_>>(),
         guards
     );
+    assert!(quota.is_subset(&actual));
     // Compare against the frozen independent typed catalog, not SQL comments alone.
     let expected: Vec<_> = ENTITIES
         .iter()
@@ -538,7 +545,7 @@ fn fresh_native_candidate_has_exact_closed_catalog_and_bundled_sqlite_features()
             &c,
             "SELECT count(*) FROM pragma_table_list WHERE name LIKE 'sync_%' AND strict=1"
         ),
-        9
+        10
     );
     assert_eq!(scalar(&c, "SELECT count(*) FROM sqlite_schema WHERE type='trigger' AND name LIKE 'sync_observe_%'"), 36);
     assert_eq!(
@@ -546,7 +553,8 @@ fn fresh_native_candidate_has_exact_closed_catalog_and_bundled_sqlite_features()
             &c,
             "SELECT count(*) FROM sqlite_schema WHERE type='trigger' AND name LIKE 'sync_%'"
         ),
-        52
+        // 36 observers + 16 guards + 21 generated quota triggers (7 tables x 3 events).
+        73
     );
     for (kind, name, sql) in old {
         assert!(
@@ -643,12 +651,19 @@ fn populated_upgrade_preserves_every_domain_value_and_historical_trigger() {
     let after = schema(&c);
     assert!(old_schema.iter().all(|row| after.contains(row)));
     for table in names(&c, "table", "sync_*") {
+        // sync_quota is one zeroed bookkeeping row, not history.
+        let expected = i64::from(table == "sync_quota");
         assert_eq!(
             scalar(&c, &format!("SELECT count(*) FROM {table}")),
-            0,
+            expected,
             "DDL fabricated {table} history"
         );
     }
+    assert_eq!(
+        scalar(&c, "SELECT payload+metadata FROM sync_quota"),
+        0,
+        "quota totals must start at zero"
+    );
     c.execute_batch(
         "INSERT INTO recall_revision_fts(recall_revision_fts,rank) VALUES('integrity-check',1)",
     )
@@ -712,11 +727,11 @@ fn actual_migrator_fault_boundaries_roll_back_all_ddl_and_retry_cleanly() {
         (None, "no such function: task09_late_ddl_fault"),
         (
             Some(AfterDdl),
-            "injected AfterDdl: user_version=9, candidate_tables=9",
+            "injected AfterDdl: user_version=9, candidate_tables=10",
         ),
         (
             Some(AfterVersionBump),
-            "injected AfterVersionBump: user_version=10, candidate_tables=9",
+            "injected AfterVersionBump: user_version=10, candidate_tables=10",
         ),
     ] {
         let mut c = v9();
