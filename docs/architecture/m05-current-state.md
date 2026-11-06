@@ -1,0 +1,55 @@
+# M05 Home Node Sync — Current State (English summary)
+
+As of 2026-11-06, branch `cleanup/m05-remove-g4-physical-admission` (based on `feature/nodes-integration` at `0635146`).
+This replaces the original Phase 0 handoff (dated 2026-10-09) as the starting point. It does not replace the detailed engineering reports, which stay as history.
+
+## 1. Where things stand
+
+The Phase 0 handoff said M05 was not implemented. That is no longer true. A large native sync stack exists, but it is **dormant**: nothing in the running app calls it.
+
+| Handoff phase | State |
+|---|---|
+| P0 contract and threat model | `m05-sync-contract.md` exists. A smaller v1 scope is proposed in `m05-v1-minimal-contract-DRAFT.md` (needs owner review). |
+| P1 durable change feed | Implemented in `storage/journal/` (journal kernel, snapshots, quotas). Tested on a synthetic v10 schema only. |
+| P2 idempotent receiver | Implemented for original Project/Capture, history, and signed originals. Some mutable cases are intentionally unsupported. |
+| P3 pairing and transport | Pinned mutual TLS 1.3 with Windows CNG and Android Keystore keys works in tests. **Production pairing is closed** (`N1_AUDIT_PENDING`). |
+| P4 status, recovery, UI | Not started. No `ArthurClient` sync surface and no UI. |
+
+Production is still **schema v9**. The v10 journal tables, import ledgers and enrollment tables are test-installed SQL, not migrations.
+
+## 2. Verified on this machine (2026-11-06)
+
+- Native Rust suite: 1503 passed on `0635146`. After the G4 removal and the `CommittedCleanupFailed` removal, the full suite gives **1448 passed, 0 failed, 25 ignored** (541 s, `--test-threads=1`). About 55 tests were removed with the G4 suites.
+- `npm run typecheck`, architecture tests (88/88), frontend (561/561 plus build), `cargo fmt --check` and clippy (`-D clippy::all`) pass.
+- Not re-run here: Android emulator and device runs, isolation scripts, hosted CI. Those still rest on the earlier engineering reports.
+
+## 3. Cleanup done so far
+
+1. Dependency map written: `m05-cleanup-dependency-map.md`.
+2. **G4 physical admission removed** (commit `c242bf8`): the owned test VFS, capacity providers, admission sessions and per-operation declarations, plus their test suites. The kernel keeps logical quotas, `SQLITE_FULL` classification and rollback/commit-uncertainty handling. `storage_fault_tests` and `fault_io` were kept because they never depended on it.
+3. `Error::CommittedCleanupFailed` removed (it became unreachable).
+
+## 4. Owner decisions received (2026-11-06)
+
+See the table at the top of `m05-v1-minimal-contract-DRAFT.md`: one-or-more own devices; unsigned TLS snapshot instead of R9; QR/short-code fingerprint confirmation pairing (external review required); proposals/identity/reviews in v1 scope; schema v10 approved. The list below is what remained before those answers and is partly resolved.
+
+## 4b. Still open, grouped by who must decide
+
+Needs the owner:
+- **History bootstrap and R9.** If the R9 signed snapshot sidecar is dropped, how does a new device get history?
+- **Incarnation rotation (R9-18).** Defer (re-pair after restore) or design the rotation action.
+- **Pairing design.** Replace the PAKE evaluation with one reviewed pairing design. The PAKE lab cannot be deleted before this because the enrollment-ledger tests use it as their code-verification proof.
+- **Scope of v1 replication** (mutable facets, reviews, proposals), and G5/G6/G7 policy.
+- **Schema v10 activation** and the single production migration.
+
+Does not need the owner (can proceed):
+- Hosted CI run for the latest commit, and a physical ARM64 Android run.
+- Android compile check of the G4 removal.
+- File splitting and warning cleanup. Most of the roughly 500 warnings are `dead_code` from the dormant stack and will disappear when it is wired in, so do not suppress them.
+- Sync status contract for `ArthurClient` (types only, no behavior).
+
+## 5. Reading guide
+
+- Start with this file, then `m05-sync-contract.md` and the v1 draft.
+- `m05-activation-readiness.md` (about 3,000 lines) is an append-only history of gates. Sections about G4 physical admission (8, 9, 14 and parts of 10 to 13) describe code that no longer exists.
+- `m05-r9-signed-history.md` is written in Bulgarian.

@@ -125,7 +125,6 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
                         | Error::StorageLimited
                         | Error::Storage
                         | Error::CommitUncertain
-                        | Error::CommittedCleanupFailed
                 ) {
                     self.status = SyncStatus::StorageLimited;
                     self.needs_attention = true;
@@ -382,8 +381,7 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
                 Error::SnapshotTooLarge
                 | Error::StorageLimited
                 | Error::Storage
-                | Error::CommitUncertain
-                | Error::CommittedCleanupFailed => self.status = SyncStatus::StorageLimited,
+                | Error::CommitUncertain => self.status = SyncStatus::StorageLimited,
                 Error::Disconnected | Error::Cancelled => {
                     self.status = SyncStatus::Syncing;
                 }
