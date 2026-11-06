@@ -421,19 +421,15 @@ impl<'a> JournalKernel<'a> {
                 let key = (op.entity(), op.key().to_vec());
                 match op {
                     Operation::RecordCreate(_) => {
-                        state
-                            .stream
-                            .history
-                            .records
-                            .insert(key, p.reference.clone());
+                        state.stream.history.add_record(key, p.reference.clone());
                     }
                     Operation::RelationRemove(_) => {
-                        state.stream.history.removed.insert(key);
+                        state.stream.history.add_removed(key);
                     }
                     _ => {}
                 }
             }
-            state.stream.history.heads.extend(p.heads);
+            state.stream.history.extend_heads(p.heads);
             state.stream.seq += 1;
             state.stream.hash = p.hash;
             self.persist_anchor(&state.stream);
@@ -460,9 +456,26 @@ impl<'a> JournalKernel<'a> {
             None,
         )
     }
+    /// (running cache total, full recount) for the exactness tests.
+    #[cfg(test)]
+    pub fn cache_bytes_for_test(&self) -> (u64, u64) {
+        let state = self.state.lock().unwrap();
+        (
+            state.stream.history.cache_bytes(),
+            state.stream.history.recount_bytes(),
+        )
+    }
     #[cfg(test)]
     pub fn remove_legacy_for_test(&self, key: &Key) {
-        self.state.lock().unwrap().stream.legacy.remove(key);
+        let mut state = self.state.lock().unwrap();
+        if state.stream.legacy.remove(key).is_some() {
+            state.stream.legacy_bytes = state
+                .stream
+                .legacy
+                .keys()
+                .map(|(_, k)| 1024 + k.iter().map(|s| s.len() as u64).sum::<u64>())
+                .sum();
+        }
     }
     #[cfg(test)]
     pub fn contradict_provenance_for_test(&self, key: Key) {

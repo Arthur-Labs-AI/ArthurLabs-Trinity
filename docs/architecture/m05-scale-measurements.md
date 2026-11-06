@@ -76,3 +76,25 @@ One ECDSA P-256 verification took 35–46 microseconds. Re-verifying every store
 - Measure `prefix()` end to end with a real signed registry at 256 originals.
 - Repeat A, B and C on the Android emulator and a physical ARM64 phone.
 - Record peak memory during activation at 16,000 events.
+
+## 8. After the first two fixes (same machine, release build, later the same day)
+
+Two low-risk changes were made and re-measured:
+
+1. **Quota totals** (`sync_quota`, trigger-maintained): the per-write quota check is flat at 0.1 to 0.3 ms from 250 to 16,000 events (it was 2.4 ms and 50 ms). Write rate at 16,000 events went from 12 per second to about 72 per second.
+2. **Running cache-byte counter** in the in-memory history (the memory bound used to re-walk the whole cache after every event during recovery, on every write, and once per legacy row): activation at 16,000 events went from 3.6 to 5.2 seconds to about 1.5 seconds, and the scan is now linear (4,000 to 16,000 events costs about 3.2 times as much, was about 10 times).
+
+| Events | Write rate | Activation | of which the bundle scan | Quota check |
+|---|---|---|---|---|
+| 250 | 74 to 146 per s | 30 to 70 ms | 18 to 50 ms | 0.1 to 0.3 ms |
+| 1,000 | 86 to 105 per s | 95 to 125 ms | 77 to 88 ms | 0.1 ms |
+| 4,000 | 101 to 104 per s | 460 to 580 ms | 350 to 600 ms | 0.2 ms |
+| 16,000 | 72 to 73 per s | 1.5 s | 1.1 s | 0.1 ms |
+
+Run-to-run noise is about 2 times; the shapes are what to trust. Activation is still linear (about 0.1 ms per event), of which roughly 0.4 s at 16,000 is the live-row audit and the rest is the bundle scan.
+
+### A second, independent ceiling: the in-memory derived cache
+
+The kernel keeps every creation reference, removal and facet head in memory, bounded by a 64 MiB budget (`Limits.metadata`) at roughly 1 KiB plus key bytes per entry. Measured on a mixed history (600 captures, 300 objects): **about 4.2 KB of budget per domain row** (captures, objects and revisions), so the budget is exhausted at about **15,800 domain rows**. Beyond that, activation and writes fail with a metadata-quota error regardless of how many events exist. A heavy user can reach this within about a year (for example 6,000 captures, 3,000 objects and 6,000 revisions). Fixing event scan time alone does not remove it.
+
+What this changes: "persisted derived state" has to mean looking up creation references, removals and heads from the database (SQL point lookups, as `stored_head` already does for heads) instead of caching them all in RAM, and giving the reducer a lookup interface instead of a map. That is a larger refactor than a counter and touches the reducer inputs; it should come before the larger schema work because it removes the ceiling that the schema work would otherwise inherit.

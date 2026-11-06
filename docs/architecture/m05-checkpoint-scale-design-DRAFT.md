@@ -38,6 +38,9 @@ Separate three things the code fuses: the **domain rows** (authoritative state),
 
 ### 4.1 Persisted derived state (no behavior change; do first)
 
+Measured update (see `m05-scale-measurements.md` section 8): the per-write quota scan and the quadratic memory-bound check are already fixed with exact running totals. What remains is the cache itself: it costs about 4.2 KB per domain row against a 64 MiB budget, a hard ceiling near 15,800 rows. So this step must replace the RAM maps with database lookups (and give the reducer a lookup interface), not only persist them for faster startup.
+
+
 Today the kernel rebuilds in memory, at every activation, the facts later events need: creation references per row, the removed set, facet heads, and the legacy baseline hashes. Heads are already a table (`sync_entity_heads`, described in the SQL as derived from the bundles, with a foreign key to them); creation references and removals are not. Add `sync_records` (entity, key, creating event reference) and `sync_removed`, written by the same finalizer that writes the bundle, plus a `sync_checkpoint` row per origin and incarnation. Activation then loads these tables and replays only bundles after the checkpoint, so activation cost stops depending on the length of the log. A differential test asserts that the rebuilt-from-log state equals the persisted state for the same database.
 
 ### 4.2 Checkpoints

@@ -236,3 +236,75 @@ fn q1_totals_are_exact_after_real_workloads_rollbacks_and_snapshots() {
     };
     assert!(check_quota_for_test(&c, exact).is_ok());
 }
+
+#[test]
+fn c1_cache_byte_counter_equals_the_original_full_walk() {
+    use crate::storage::{knowledge_store::NewKnowledgeObject, relation_store::NewRelation};
+    // Pre-journal ("legacy") rows exist before the first activation.
+    let s = CaptureStore::open_in_memory().unwrap();
+    super::sync_fixtures::seed_legacy(&s);
+    upgrade(&s);
+    super::sync_fixtures::history_with_selected_edit(&s);
+    // Recovery from an existing log builds the history through `apply`.
+    let k = JournalKernel::activate(&s).unwrap();
+    let (running, walked) = k.cache_bytes_for_test();
+    assert!(walked > 0);
+    assert_eq!(running, walked, "after recovery");
+    // Live writes extend it through the post-commit path: creations, heads, removals.
+    let mut ids = Vec::new();
+    for i in 0..30 {
+        let cap = k
+            .write(|w| {
+                w.create_capture(CreateCaptureInput {
+                    source: "text".into(),
+                    content: format!("cache capture {i}"),
+                    project_id: None,
+                })
+            })
+            .unwrap();
+        let made = k
+            .write(|w| {
+                w.record_distillation(
+                    &cap.id,
+                    vec![NewKnowledgeObject {
+                        kind: "idea".into(),
+                        title: format!("Idea {i}"),
+                        body: "body".into(),
+                        source_start: 0,
+                        source_end: 5,
+                    }],
+                )
+            })
+            .unwrap();
+        ids.push(made[0].id.clone());
+    }
+    let (running, walked) = k.cache_bytes_for_test();
+    assert_eq!(running, walked, "after live writes");
+    for pair in ids.windows(2).take(10) {
+        k.write(|w| {
+            w.create_relation(
+                NewRelation {
+                    kind: "extends".into(),
+                    source_object_id: pair[0].clone(),
+                    target_object_id: pair[1].clone(),
+                },
+                "model",
+            )
+        })
+        .unwrap();
+    }
+    let (running, walked) = k.cache_bytes_for_test();
+    assert_eq!(running, walked, "after relations");
+    // A rolled back write must not change the running total.
+    let before = k.cache_bytes_for_test();
+    assert!(k
+        .write_fault(Fault::At(Stage::Commit), |w| {
+            w.create_capture(CreateCaptureInput {
+                source: "text".into(),
+                content: "never committed".into(),
+                project_id: None,
+            })
+        })
+        .is_err());
+    assert_eq!(k.cache_bytes_for_test(), before);
+}

@@ -15,11 +15,19 @@ pub(super) struct Head {
     pub event: EventRef,
     pub hash: [u8; 32],
 }
+/// Conservative memory cost of one cached key: 1 KiB bookkeeping plus its UTF-8 parts.
+fn key_cost(key: &[String]) -> u64 {
+    1024 + key.iter().map(|s| s.len() as u64).sum::<u64>()
+}
+/// The in-memory derived history. `bytes` is a running total of the cost of every
+/// cached key, kept by the methods below so the memory bound is O(1) per check
+/// instead of a walk over the whole cache; all mutation goes through them.
 #[derive(Default)]
 pub(super) struct History {
     pub records: KnownRefs,
     pub heads: BTreeMap<HeadKey, Head>,
     pub removed: BTreeSet<Key>,
+    bytes: u64,
 }
 pub(super) struct Stream {
     pub origin: String,
@@ -28,6 +36,8 @@ pub(super) struct Stream {
     pub hash: [u8; 32],
     pub history: History,
     pub legacy: BTreeMap<Key, BTreeMap<String, [u8; 32]>>,
+    /// Cost of `legacy`, fixed at activation (the map is never mutated afterwards).
+    pub legacy_bytes: u64,
     /// True when the previous incarnation was kept because the external anchor
     /// still matches the database tip; false when a new incarnation was minted.
     pub continued: bool,
@@ -138,6 +148,46 @@ pub(super) fn updates(ops: &[Operation], event: &EventRef) -> Result<BTreeMap<He
 }
 
 impl History {
+    pub fn cache_bytes(&self) -> u64 {
+        self.bytes
+    }
+    /// Inserts or replaces; only a NEW key adds cost.
+    pub fn add_record(&mut self, key: Key, reference: EventRef) {
+        let cost = key_cost(&key.1);
+        if self.records.insert(key, reference).is_none() {
+            self.bytes = self.bytes.saturating_add(cost);
+        }
+    }
+    pub fn add_removed(&mut self, key: Key) {
+        let cost = key_cost(&key.1);
+        if self.removed.insert(key) {
+            self.bytes = self.bytes.saturating_add(cost);
+        }
+    }
+    pub fn put_head(&mut self, key: HeadKey, head: Head) {
+        let cost = key_cost(&key.1);
+        if self.heads.insert(key, head).is_none() {
+            self.bytes = self.bytes.saturating_add(cost);
+        }
+    }
+    pub fn head_or_insert(&mut self, key: HeadKey, head: Head) {
+        if !self.heads.contains_key(&key) {
+            self.put_head(key, head);
+        }
+    }
+    pub fn extend_heads(&mut self, heads: impl IntoIterator<Item = (HeadKey, Head)>) {
+        for (key, head) in heads {
+            self.put_head(key, head);
+        }
+    }
+    /// The original full walk, kept to prove the running total is exact.
+    #[cfg(test)]
+    pub fn recount_bytes(&self) -> u64 {
+        let records: u64 = self.records.keys().map(|(_, k)| key_cost(k)).sum();
+        let heads: u64 = self.heads.keys().map(|(_, k, _)| key_cost(k)).sum();
+        let removed: u64 = self.removed.iter().map(|(_, k)| key_cost(k)).sum();
+        records + heads + removed
+    }
     pub fn apply(&mut self, ops: &[Operation], event: &EventRef) -> Result<()> {
         for op in ops {
             let key = (op.entity(), op.key().to_vec());
@@ -146,15 +196,15 @@ impl History {
                     if self.records.contains_key(&key) || self.removed.contains(&key) {
                         return Err(E::CorruptCapability);
                     }
-                    self.records.insert(key, event.clone());
+                    self.add_record(key, event.clone());
                 }
                 Operation::RelationRemove(_) => {
-                    self.removed.insert(key);
+                    self.add_removed(key);
                 }
                 _ => {}
             }
         }
-        self.heads.extend(updates(ops, event)?);
+        self.extend_heads(updates(ops, event)?);
         Ok(())
     }
 }
@@ -297,23 +347,10 @@ pub(super) fn reconcile_event(
 fn check_cache_bound(history: &History, legacy_bytes: u64, budget: u64) -> Result<()> {
     // Explicit conservative memory admission: 1 KiB bookkeeping per record/head
     // plus variable UTF-8 keys. Kept separate from persisted quota accounting.
-    let mut n = legacy_bytes;
-    for (e, k) in history.records.keys() {
-        let _ = e;
-        n = n
-            .checked_add(1024 + k.iter().map(|s| s.len() as u64).sum::<u64>())
-            .ok_or(E::MetadataQuota)?;
-    }
-    for (_, k, _) in history.heads.keys() {
-        n = n
-            .checked_add(1024 + k.iter().map(|s| s.len() as u64).sum::<u64>())
-            .ok_or(E::MetadataQuota)?;
-    }
-    for (_, k) in &history.removed {
-        n = n
-            .checked_add(1024 + k.iter().map(|s| s.len() as u64).sum::<u64>())
-            .ok_or(E::MetadataQuota)?;
-    }
+    // O(1): the history keeps a running total (see `History::bytes`).
+    let n = legacy_bytes
+        .checked_add(history.cache_bytes())
+        .ok_or(E::MetadataQuota)?;
     if n > budget {
         return Err(E::MetadataQuota);
     }
@@ -434,6 +471,7 @@ pub(super) fn initialize(
                 hash,
                 history,
                 legacy,
+                legacy_bytes,
                 continued: true,
             });
         }
@@ -451,6 +489,7 @@ pub(super) fn initialize(
         hash: [0; 32],
         history,
         legacy,
+        legacy_bytes,
         continued: false,
     })
 }
@@ -514,11 +553,13 @@ impl Stream {
                 if self.history.removed.contains(&key) || self.legacy.contains_key(&key) {
                     return Err(E::CorruptCapability);
                 }
-                self.history.records.insert(key, reference);
+                self.history.add_record(key, reference);
             }
         }
         let d4 = super::g3::d4_installed(c).map_err(|_| E::Sql)?;
-        self.history.removed.extend(foreign.removed);
+        for key in foreign.removed {
+            self.history.add_removed(key);
+        }
         for (key, head) in foreign.heads {
             let local = if d4 {
                 c.query_row("SELECT EXISTS(SELECT 1 FROM sync_entity_heads WHERE entity_kind=?1 AND entity_key=?2 AND facet=?3)",params![key.0.as_str(),sql::key_json(&key.1)?,key.2],|r|r.get::<_,bool>(0)).map_err(|_|E::Sql)?
@@ -526,9 +567,9 @@ impl Stream {
                 true
             };
             if d4 && !local {
-                self.history.heads.insert(key, head);
+                self.history.put_head(key, head);
             } else {
-                self.history.heads.entry(key).or_insert(head);
+                self.history.head_or_insert(key, head);
             }
         }
         check_cache_bound(&self.history, 0, budget)
@@ -539,13 +580,8 @@ impl Stream {
         heads: &BTreeMap<HeadKey, Head>,
         budget: u64,
     ) -> Result<()> {
-        let mut extra = 0u64;
         // Conservative bound includes replacements as temporary allocations.
-        for (_, key) in self.legacy.keys() {
-            extra = extra
-                .checked_add(1024 + key.iter().map(|s| s.len() as u64).sum::<u64>())
-                .ok_or(E::MetadataQuota)?;
-        }
+        let mut extra = self.legacy_bytes;
         for (_, key, _) in heads.keys() {
             extra = extra
                 .checked_add(1024 + key.iter().map(|s| s.len() as u64).sum::<u64>())

@@ -238,8 +238,8 @@ fn scale_b_activation_and_database_growth_versus_log_length() {
     let (disk, store) = Disk::new();
     println!("--- SCALE B: activation cost and growth vs log length (short captures) ---");
     println!(
-        "{:>8}{:>12}{:>14}{:>12}{:>14}{:>16}",
-        "events", "writeEv/s", "activateMs", "dbMB", "dbBytes/event", "quotaCheckMs"
+        "{:>8}{:>12}{:>14}{:>12}{:>12}{:>14}{:>16}",
+        "events", "writeEv/s", "activateMs", "scanMs", "dbMB", "dbBytes/event", "quotaCheckMs"
     );
     let mut written = 0usize;
     for target in [250usize, 1_000, 4_000, 16_000] {
@@ -270,11 +270,17 @@ fn scale_b_activation_and_database_growth_versus_log_length() {
             let c = store.connection.lock().unwrap();
             super::storage::check_quota_for_test(&c, Limits::candidate()).unwrap();
         });
+        // recover_history alone (the full bundle scan and hash-chain check), via the
+        // read-only reconciliation entry point. The rest of activation is the live-row audit.
+        let (_, scan_ms) = timed(|| {
+            JournalKernel::reconcile_event(&store, uuid::Uuid::nil(), 64 * 1024 * 1024).unwrap()
+        });
         println!(
-            "{:>8}{:>12.0}{:>14.1}{:>12.1}{:>14.0}{:>16.2}",
+            "{:>8}{:>12.0}{:>14.1}{:>12.1}{:>12.1}{:>14.0}{:>16.2}",
             written,
             rate,
             ms,
+            scan_ms,
             db as f64 / 1_048_576.0,
             db as f64 / written as f64,
             quota_ms
@@ -345,5 +351,51 @@ fn scale_e_control_plain_capture_write_without_the_journal() {
         percentile(&millis, 0.5),
         percentile(&millis, 0.95),
         db as f64 / 400.0
+    );
+}
+
+#[test]
+#[ignore = "measurement; run explicitly"]
+fn scale_f_in_memory_cache_cost_per_row_and_the_row_ceiling() {
+    let (disk, store) = Disk::new();
+    let k = JournalKernel::activate_persistent(&store, Limits::candidate(), disk.anchor()).unwrap();
+    println!("--- SCALE F: in-memory derived cache (64 MiB metadata budget) ---");
+    let mut objects = 0usize;
+    for i in 0..600 {
+        let cap = k
+            .write(|w| {
+                w.create_capture(CreateCaptureInput {
+                    source: "text".into(),
+                    content: text(i, 90),
+                    project_id: None,
+                })
+            })
+            .unwrap();
+        if i % 2 == 0 {
+            objects += k
+                .write(|w| {
+                    w.record_distillation(
+                        &cap.id,
+                        vec![NewKnowledgeObject {
+                            kind: "idea".into(),
+                            title: format!("Idea {i}"),
+                            body: text(i, 120),
+                            source_start: 0,
+                            source_end: 4,
+                        }],
+                    )
+                })
+                .unwrap()
+                .len();
+        }
+    }
+    let (running, _) = k.cache_bytes_for_test();
+    let rows = count(&store, "SELECT (SELECT count(*) FROM captures)+(SELECT count(*) FROM knowledge_objects)+(SELECT count(*) FROM thought_revisions)");
+    let heads = count(&store, "SELECT count(*) FROM sync_entity_heads");
+    println!(
+        "captures=600 objects={objects} domainRows={rows} headRows={heads} cacheBytes={running} \
+         bytesPerDomainRow={:.0} ceilingDomainRows~{:.0}",
+        running as f64 / rows as f64,
+        64.0 * 1024.0 * 1024.0 / (running as f64 / rows as f64)
     );
 }
