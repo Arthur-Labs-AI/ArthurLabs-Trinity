@@ -1,7 +1,6 @@
 //! Dormant typed adapters over the same native domain implementations as v9.
 //! No adapter locks a store, begins a transaction, finalizes, or publishes success.
 //! A failed step remains fatal even when a composition closure catches its error.
-use super::admission::Operation as StorageOperation;
 use super::codec::{EntityKind, ReviewAction as JournalAction, ReviewMethod};
 use super::reducer::ReviewContext;
 use super::snapshot::{self, SnapshotPolicy};
@@ -191,29 +190,8 @@ impl std::error::Error for WriterError {}
 pub(super) struct Writers<'a, 'tx> {
     tx: &'a mut JournalTx<'tx>,
     failure: Option<WriterError>,
-    operation_depth: usize,
 }
 impl JournalKernel<'_> {
-    pub(super) fn write_admitted<T>(
-        &self,
-        operation: StorageOperation,
-        work: impl FnOnce(&mut Writers<'_, '_>) -> Result<T>,
-    ) -> Result<T> {
-        let mut failure = None;
-        let result = self.run_for(operation, |tx| execute(tx, work, &mut failure));
-        finish(result, failure)
-    }
-    #[cfg(test)]
-    pub(super) fn write_admitted_fault<T>(
-        &self,
-        operation: StorageOperation,
-        fault: super::storage::Fault,
-        work: impl FnOnce(&mut Writers<'_, '_>) -> Result<T>,
-    ) -> Result<T> {
-        let mut failure = None;
-        let result = self.run_for_fault(operation, fault, |tx| execute(tx, work, &mut failure));
-        finish(result, failure)
-    }
     pub(super) fn write<T>(
         &self,
         work: impl FnOnce(&mut Writers<'_, '_>) -> Result<T>,
@@ -238,11 +216,7 @@ fn execute<T>(
     work: impl FnOnce(&mut Writers<'_, '_>) -> Result<T>,
     failure: &mut Option<WriterError>,
 ) -> storage::Result<T> {
-    let mut writers = Writers {
-        tx,
-        failure: None,
-        operation_depth: 0,
-    };
+    let mut writers = Writers { tx, failure: None };
     let result = work(&mut writers);
     match (writers.failure, result) {
         (Some(e), _) | (None, Err(e)) => {
@@ -298,72 +272,46 @@ impl Writers<'_, '_> {
             }
         }
     }
-    /// Only an outer adapter consumes the transaction's declared operation.
-    /// Nested helpers are part of that named operation's whole-transaction cap;
-    /// the caller's closure cannot enter this private scope or inject SQL.
-    fn operation<T>(
-        &mut self,
-        operation: StorageOperation,
-        work: impl FnOnce(&mut Self) -> Result<T>,
-    ) -> Result<T> {
+    /// Marks one outer writer adapter. Nested helpers run inside it and share
+    /// its single transaction; a recorded failure short-circuits later steps.
+    fn operation<T>(&mut self, work: impl FnOnce(&mut Self) -> Result<T>) -> Result<T> {
         if let Some(e) = &self.failure {
             return Err(e.clone());
         }
-        if self.operation_depth == 0 {
-            if let Err(e) = self.tx.admit_operation(operation) {
-                let e = WriterError::Journal(e);
-                self.failure = Some(e.clone());
-                return Err(e);
-            }
-        }
-        self.operation_depth += 1;
         let result = work(self);
-        self.operation_depth -= 1;
         if let Err(e) = &result {
             self.failure = Some(e.clone());
         }
         result
     }
     pub(super) fn create_capture(&mut self, input: CreateCaptureInput) -> Result<Capture> {
-        self.operation(StorageOperation::Capture, |this| {
+        self.operation(|this| {
             this.step(|c| {
                 capture_store::insert_capture_in(c, capture_store::prepare_capture(input)?)
             })
         })
     }
     pub(super) fn create_project(&mut self, name: &str) -> Result<projects::Project> {
-        self.operation(StorageOperation::CreateProject, |this| {
-            this.step(|c| projects::create_project_in(c, name))
-        })
+        self.operation(|this| this.step(|c| projects::create_project_in(c, name)))
     }
     pub(super) fn rename_project(&mut self, id: &str, name: &str) -> Result<projects::Project> {
-        self.operation(StorageOperation::RenameProject, |this| {
-            this.step(|c| projects::rename_project_in(c, id, name))
-        })
+        self.operation(|this| this.step(|c| projects::rename_project_in(c, id, name)))
     }
     pub(super) fn archive_project(&mut self, id: &str) -> Result<projects::Project> {
-        self.operation(StorageOperation::ArchiveProject, |this| {
-            this.step(|c| projects::archive_project_in(c, id))
-        })
+        self.operation(|this| this.step(|c| projects::archive_project_in(c, id)))
     }
     pub(super) fn restore_project(&mut self, id: &str) -> Result<projects::Project> {
-        self.operation(StorageOperation::RestoreProject, |this| {
-            this.step(|c| projects::restore_project_in(c, id))
-        })
+        self.operation(|this| this.step(|c| projects::restore_project_in(c, id)))
     }
     pub(super) fn move_capture(&mut self, id: &str, project: &str) -> Result<Capture> {
-        self.operation(StorageOperation::MoveCapture, |this| {
-            this.step(|c| projects::move_capture_in(c, id, project))
-        })
+        self.operation(|this| this.step(|c| projects::move_capture_in(c, id, project)))
     }
     pub(super) fn move_knowledge_object(
         &mut self,
         id: &str,
         project: &str,
     ) -> Result<knowledge::KnowledgeObject> {
-        self.operation(StorageOperation::MoveKnowledgeObject, |this| {
-            this.step(|c| projects::move_knowledge_object_in(c, id, project))
-        })
+        self.operation(|this| this.step(|c| projects::move_knowledge_object_in(c, id, project)))
     }
     fn register_review(
         &mut self,
@@ -376,16 +324,14 @@ impl Writers<'_, '_> {
             .map_err(WriterError::Journal)
     }
     pub(super) fn set_active_project(&mut self, id: &str) -> Result<String> {
-        self.operation(StorageOperation::SetActiveProject, |this| {
-            this.step(|c| projects::set_active_project_in(c, id))
-        })
+        self.operation(|this| this.step(|c| projects::set_active_project_in(c, id)))
     }
     pub(super) fn record_distillation(
         &mut self,
         id: &str,
         objects: Vec<knowledge::NewKnowledgeObject>,
     ) -> Result<Vec<knowledge::KnowledgeObject>> {
-        self.operation(StorageOperation::RecordDistillation, |this| {
+        self.operation(|this| {
             this.step(|c| knowledge::record_distillation_in(c, id, objects).map(|(rows, _)| rows))
         })
     }
@@ -394,9 +340,7 @@ impl Writers<'_, '_> {
         id: &str,
         changes: lineage::Changes,
     ) -> Result<lineage::Revision> {
-        self.operation(StorageOperation::UpdateObject, |this| {
-            this.step(|c| lineage::update_object_in(c, id, changes))
-        })
+        self.operation(|this| this.step(|c| lineage::update_object_in(c, id, changes)))
     }
     pub(super) fn create_revision_from(
         &mut self,
@@ -405,7 +349,7 @@ impl Writers<'_, '_> {
         changes: lineage::Changes,
         current: bool,
     ) -> Result<lineage::Revision> {
-        self.operation(StorageOperation::CreateRevisionFrom, |this| {
+        self.operation(|this| {
             this.step(|c| lineage::create_revision_from_in(c, id, parent, changes, current))
         })
     }
@@ -416,7 +360,7 @@ impl Writers<'_, '_> {
         content: lineage::RevisionContent,
         current: bool,
     ) -> Result<lineage::Revision> {
-        self.operation(StorageOperation::MergeRevisions, |this| {
+        self.operation(|this| {
             this.step(|c| lineage::merge_revisions_in(c, id, parents, content, current))
         })
     }
@@ -428,7 +372,7 @@ impl Writers<'_, '_> {
         changes: lineage::Changes,
         current: bool,
     ) -> Result<lineage::Revision> {
-        self.operation(StorageOperation::ReviseFromCapture, |this| {
+        self.operation(|this| {
             this.step(|c| lineage::revise_from_capture_in(c, id, parent, span, changes, current))
         })
     }
@@ -438,7 +382,7 @@ impl Writers<'_, '_> {
         content: lineage::RevisionContent,
         origin: lineage::CasOrigin,
     ) -> Result<lineage::Revision> {
-        self.operation(StorageOperation::ReviseIfCurrent, |this| {
+        self.operation(|this| {
             this.step(|c| lineage::revise_if_current_in(c, expected, content, origin))
         })
     }
@@ -448,51 +392,39 @@ impl Writers<'_, '_> {
         target: &str,
         expected: &str,
     ) -> Result<lineage::Revision> {
-        self.operation(StorageOperation::RestoreRevision, |this| {
-            this.step(|c| lineage::restore_revision_in(c, id, target, expected))
-        })
+        self.operation(|this| this.step(|c| lineage::restore_revision_in(c, id, target, expected)))
     }
     pub(super) fn create_relation(
         &mut self,
         edge: relations::NewRelation,
         origin: &str,
     ) -> Result<relations::Relation> {
-        self.operation(StorageOperation::CreateRelation, |this| {
-            this.step(|c| relations::create_relation_in(c, edge, origin))
-        })
+        self.operation(|this| this.step(|c| relations::create_relation_in(c, edge, origin)))
     }
     pub(super) fn record_relations(
         &mut self,
         edges: Vec<relations::NewRelation>,
         origin: &str,
     ) -> Result<Vec<relations::Relation>> {
-        self.operation(StorageOperation::RecordRelations, |this| {
-            this.step(|c| relations::record_relations_in(c, edges, origin))
-        })
+        self.operation(|this| this.step(|c| relations::record_relations_in(c, edges, origin)))
     }
     pub(super) fn record_identity_decision(
         &mut self,
         input: identity::IdentityDecisionInput,
     ) -> Result<(identity::IdentityDecision, bool)> {
-        self.operation(StorageOperation::RecordIdentityDecision, |this| {
-            this.step(|c| identity::record_identity_decision_in(c, &input))
-        })
+        self.operation(|this| this.step(|c| identity::record_identity_decision_in(c, &input)))
     }
     pub(super) fn stage_uncertain_claim(
         &mut self,
         input: identity::PendingClaimInput,
     ) -> Result<(identity::PendingClaim, bool)> {
-        self.operation(StorageOperation::StageUncertainClaim, |this| {
-            this.step(|c| identity::stage_uncertain_claim_in(c, &input))
-        })
+        self.operation(|this| this.step(|c| identity::stage_uncertain_claim_in(c, &input)))
     }
     pub(super) fn insert_proposal(
         &mut self,
         input: proposals::NewProposal,
     ) -> Result<(proposals::RevisionProposal, bool)> {
-        self.operation(StorageOperation::InsertProposal, |this| {
-            this.step(|c| proposals::insert_proposal_in(c, &input))
-        })
+        self.operation(|this| this.step(|c| proposals::insert_proposal_in(c, &input)))
     }
     fn register_claim_transition(
         &mut self,
@@ -556,7 +488,7 @@ impl Writers<'_, '_> {
         id: &str,
         due_at: Option<&str>,
     ) -> Result<identity::PendingClaim> {
-        self.operation(StorageOperation::DeferClaim, |this| {
+        self.operation(|this| {
             let before_proposal = this
                 .step(|c| proposals::proposal_for_claim_in(c, id))?
                 .map(|p| (p.id, p.state));
@@ -618,7 +550,7 @@ impl Writers<'_, '_> {
         &mut self,
         input: identity::AcceptPendingInput,
     ) -> Result<identity::PendingResolution> {
-        self.operation(StorageOperation::AcceptPendingClaim, |this| {
+        self.operation(|this| {
             let before_proposal = this
                 .step(|c| proposals::proposal_for_claim_in(c, &input.pending_id))?
                 .map(|p| (p.id, p.state));
@@ -658,7 +590,7 @@ impl Writers<'_, '_> {
         &mut self,
         request: super::expiry::DormantExpiryRequest,
     ) -> Result<Vec<identity::PendingResolution>> {
-        self.operation(StorageOperation::ExecuteDueExpiry, |this| {
+        self.operation(|this| {
             let claims = this.step(|c| super::expiry::select(c, &request))?;
             let mut resolved = Vec::new();
             for claim in claims {
@@ -677,7 +609,7 @@ impl Writers<'_, '_> {
         id: &str,
         method: &str,
     ) -> Result<identity::PendingResolution> {
-        self.operation(StorageOperation::SeparatePendingClaim, |this| {
+        self.operation(|this| {
             let review_method = method_of(method)?;
             let before_proposal = this
                 .step(|c| proposals::proposal_for_claim_in(c, id))?
@@ -711,7 +643,7 @@ impl Writers<'_, '_> {
         })
     }
     pub(super) fn reopen_claim(&mut self, id: &str) -> Result<identity::PendingClaim> {
-        self.operation(StorageOperation::ReopenClaim, |this| {
+        self.operation(|this| {
             let before_proposal = this
                 .step(|c| proposals::proposal_for_claim_in(c, id))?
                 .map(|p| (p.id, p.state));
@@ -736,7 +668,7 @@ impl Writers<'_, '_> {
         &mut self,
         request: proposals::ReviewRequest,
     ) -> Result<proposals::ReviewResult> {
-        self.operation(StorageOperation::ReviewProposal, |this| {
+        self.operation(|this| {
             let reviewed = request.reviewed_revision_id.clone();
             let before = this.step(|c| proposals::proposal_in(c, &request.proposal_id))?;
             let claim_before: Option<String> = match &before {
@@ -788,7 +720,7 @@ impl Writers<'_, '_> {
         pending_id: &str,
         action: proposals::ClaimAction,
     ) -> Result<proposals::ClaimResolution> {
-        self.operation(StorageOperation::ResolveClaim, |this| {
+        self.operation(|this| {
             let before_claim: Option<String> = this
                 .step(|c| identity::pending_in(c, pending_id))?
                 .map(|c| c.state);
@@ -859,7 +791,7 @@ impl Writers<'_, '_> {
         revision_id: &str,
         items: Vec<evidence::NewEvidence>,
     ) -> Result<Vec<evidence::EvidenceItem>> {
-        self.operation(StorageOperation::AttachRevisionEvidence, |this| {
+        self.operation(|this| {
             this.step(|c| evidence::attach_revision_evidence_in(c, revision_id, &items))
         })
     }
@@ -872,7 +804,7 @@ impl Writers<'_, '_> {
         allowed: &dyn Fn() -> bool,
         review_first: bool,
     ) -> Result<evolution::Committed> {
-        self.operation(StorageOperation::EvolveCapture, |this| {
+        self.operation(|this| {
             this.step(|c| {
                 evolution::apply(
                     c,
@@ -887,9 +819,7 @@ impl Writers<'_, '_> {
         })
     }
     pub(super) fn snapshot_allocate(&mut self, snapshot_id: &str, now: &str) -> Result<()> {
-        self.operation(StorageOperation::SnapshotAllocate, |this| {
-            this.step(|c| snapshot::allocate(c, snapshot_id, now))
-        })
+        self.operation(|this| this.step(|c| snapshot::allocate(c, snapshot_id, now)))
     }
     #[cfg(test)]
     pub(super) fn snapshot_capture_with(
@@ -898,40 +828,30 @@ impl Writers<'_, '_> {
         now: &str,
         policy: snapshot::SnapshotPolicy,
     ) -> Result<snapshot::SnapshotSummary> {
-        self.operation(StorageOperation::SnapshotCapture, |this| {
-            this.step(|c| snapshot::capture(c, snapshot_id, policy, now))
-        })
+        self.operation(|this| this.step(|c| snapshot::capture(c, snapshot_id, policy, now)))
     }
     pub(super) fn snapshot_capture(
         &mut self,
         snapshot_id: &str,
         now: &str,
     ) -> Result<snapshot::SnapshotSummary> {
-        self.operation(StorageOperation::SnapshotCapture, |this| {
+        self.operation(|this| {
             this.step(|c| snapshot::capture(c, snapshot_id, SnapshotPolicy::candidate(), now))
         })
     }
     pub(super) fn snapshot_pack(&mut self, snapshot_id: &str) -> Result<()> {
-        self.operation(StorageOperation::SnapshotPack, |this| {
-            this.step(|c| snapshot::pack(c, snapshot_id))
-        })
+        self.operation(|this| this.step(|c| snapshot::pack(c, snapshot_id)))
     }
     pub(super) fn snapshot_abort(&mut self, snapshot_id: &str) -> Result<()> {
-        self.operation(StorageOperation::SnapshotAbort, |this| {
-            this.step(|c| snapshot::abort(c, snapshot_id))
-        })
+        self.operation(|this| this.step(|c| snapshot::abort(c, snapshot_id)))
     }
     pub(super) fn snapshot_verify(&mut self, snapshot_id: &str) -> Result<()> {
-        self.operation(StorageOperation::SnapshotVerify, |this| {
-            this.step(|c| snapshot::verify_manifest(c, snapshot_id))
-        })
+        self.operation(|this| this.step(|c| snapshot::verify_manifest(c, snapshot_id)))
     }
     pub(super) fn apply_integration(
         &mut self,
         write: graph::IntegrationWrite,
     ) -> Result<graph::IntegrationWritten> {
-        self.operation(StorageOperation::ApplyIntegration, |this| {
-            this.step(|c| graph::apply_integration_in(c, write))
-        })
+        self.operation(|this| this.step(|c| graph::apply_integration_in(c, write)))
     }
 }

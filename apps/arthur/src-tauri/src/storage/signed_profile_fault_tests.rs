@@ -773,7 +773,7 @@ fn r8_s15_revocation_and_origin_permission_changes_after_tls_refuse_import() {
 #[test]
 fn r8_s16_s17_s18_signed_commit_failures_never_ack_and_reopen_reconciles() {
     native_io_lab::execute(async {
-        for committed_cleanup in [false, true] {
+        {
             let mut lab = Lab::new();
             let session = Uuid::new_v4();
             let binding = hello(&lab.a, &lab.b, session);
@@ -788,44 +788,24 @@ fn r8_s16_s17_s18_signed_commit_failures_never_ack_and_reopen_reconciles() {
                 sender
                     .offered(&offered, &event.identity, &Clock, &cancel)
                     .unwrap();
-                let store = if committed_cleanup {
-                    SignedImportStore::admitted_for_test(f::physically_admitted(bo.store()))
-                } else {
-                    SignedImportStore::synthetic(bo.store())
-                };
+                let store = SignedImportStore::synthetic(bo.store());
                 let trust = lab.trust(&lab.b, &lab.a, session);
                 let mut receiver =
                     SyncEngine::start(&store, target, &trust, &Clock, &cancel).unwrap();
                 source.send(signed_hello(&binding)).unwrap();
                 wire.transfer().await.unwrap();
                 receiver.tick().unwrap();
-                if !committed_cleanup {
+                {
                     bo.store().connection.lock().unwrap().execute_batch("CREATE TABLE r8_deferred(peer TEXT REFERENCES import_members(peer) DEFERRABLE INITIALLY DEFERRED); CREATE TEMP TRIGGER r8_failed_commit AFTER INSERT ON import_progress BEGIN INSERT INTO r8_deferred VALUES('absent'); END;").unwrap();
                 }
-                let guard =
-                    committed_cleanup.then(|| f::deny_post_commit_budget_restore(bo.store()));
-                let expected = if committed_cleanup {
-                    Error::CommittedCleanupFailed
-                } else {
-                    Error::CommitUncertain
-                };
+                let expected = Error::CommitUncertain;
                 assert_eq!(
                     feed(&wire, &mut source, &binding, &mut receiver, &event, signed).await,
                     Err(expected)
                 );
                 assert_eq!(receiver.tick(), Err(expected));
-                assert_eq!(
-                    count(&lab.b, "SELECT count(*) FROM e2_originals"),
-                    i64::from(committed_cleanup)
-                );
-                assert_eq!(
-                    count(&lab.b, "SELECT count(*) FROM import_g3_commits"),
-                    i64::from(committed_cleanup)
-                );
-                if let Some(guard) = guard {
-                    assert_eq!(guard.hits(), 1);
-                    drop(guard);
-                }
+                assert_eq!(count(&lab.b, "SELECT count(*) FROM e2_originals"), 0);
+                assert_eq!(count(&lab.b, "SELECT count(*) FROM import_g3_commits"), 0);
                 assert_eq!(
                     sender.outstanding(&offered, &Clock, &cancel).unwrap(),
                     vec![event.identity.event]

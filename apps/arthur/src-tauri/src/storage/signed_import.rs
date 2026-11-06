@@ -339,14 +339,6 @@ fn trust<T>(r: crate::sync_api::security::Result<T>) -> Result<T> {
     r.map_err(|_| Error::Trust)
 }
 impl<'a> SignedImportStore<'a> {
-    #[cfg(test)]
-    pub(crate) fn admitted_for_test(db: CandidateSyncStore<'a>) -> Self {
-        Self { db, history: false }
-    }
-    #[cfg(test)]
-    pub(crate) fn admitted_history_for_test(db: CandidateSyncStore<'a>) -> Self {
-        Self { db, history: true }
-    }
     pub fn production(_: &'a CaptureStore) -> Result<Self> {
         Err(Error::ActivationPending)
     }

@@ -768,7 +768,7 @@ fn r9_16_final_transaction_permission_recheck_rolls_back_domain_signatures_and_o
 #[test]
 fn r9_23_commit_uncertainty_and_cleanup_failure_send_no_applied_ack_and_reconcile() {
     native_io_lab::execute(async {
-        for committed in [false, true] {
+        {
             let mut lab = Lab::new();
             prepare(&lab);
             let id = Uuid::new_v4();
@@ -778,27 +778,16 @@ fn r9_23_commit_uncertainty_and_cleanup_failure_send_no_applied_ack_and_reconcil
                 let binding = hello(&lab.a, &lab.b, session);
                 let (wire, mut source, target) = connect(&lab, &lab.a, &lab.b, session).await;
                 let owner = lab.b.owner();
-                let store = if committed {
-                    SignedImportStore::admitted_history_for_test(f::physically_admitted(
-                        owner.store(),
-                    ))
-                } else {
-                    SignedImportStore::synthetic_history(owner.store())
-                };
+                let store = SignedImportStore::synthetic_history(owner.store());
                 let trust = lab.trust(&lab.b, &lab.a, session);
                 let cancel = Cancellation::default();
                 let mut receiver =
                     SyncEngine::start(&store, target, &trust, &Clock, &cancel).unwrap();
                 staged(&wire, &mut source, &binding, &mut receiver, &snapshot).await;
-                if !committed {
+                {
                     owner.store().connection.lock().unwrap().execute_batch("CREATE TABLE r9_commit_fault(peer TEXT REFERENCES import_members(peer) DEFERRABLE INITIALLY DEFERRED); CREATE TEMP TRIGGER r9_commit_failure AFTER UPDATE OF outcome ON bootstrap_units WHEN NEW.outcome='applied' BEGIN INSERT INTO r9_commit_fault VALUES('absent'); END;").unwrap();
                 }
-                let guard = committed.then(|| f::deny_post_commit_budget_restore(owner.store()));
-                let expected = if committed {
-                    Error::CommittedCleanupFailed
-                } else {
-                    Error::CommitUncertain
-                };
+                let expected = Error::CommitUncertain;
                 assert_eq!(
                     deliver(
                         &wire,
@@ -811,21 +800,14 @@ fn r9_23_commit_uncertainty_and_cleanup_failure_send_no_applied_ack_and_reconcil
                     Err(expected)
                 );
                 assert_eq!(receiver.tick(), Err(expected));
-                assert_eq!(
-                    count(&lab.b, "SELECT count(*) FROM r9_originals"),
-                    if committed { 2 } else { 0 }
-                );
+                assert_eq!(count(&lab.b, "SELECT count(*) FROM r9_originals"), 0);
                 assert_eq!(
                     count(
                         &lab.b,
                         "SELECT count(*) FROM bootstrap_units WHERE outcome='applied'"
                     ),
-                    i64::from(committed)
+                    0
                 );
-                if let Some(guard) = guard {
-                    assert_eq!(guard.hits(), 1);
-                    drop(guard);
-                }
                 no_applied_snapshot_ack(&wire, &mut source).await;
                 wire.abort(Error::Disconnected);
                 wire.assert_closed();

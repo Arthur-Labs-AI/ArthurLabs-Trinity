@@ -19,45 +19,31 @@
 pub mod codec;
 pub mod reducer;
 
-mod admission;
-mod admission_session;
 #[cfg(all(
     any(windows, target_os = "android"),
     any(test, all(target_os = "android", feature = "android-identity-tests"))
 ))]
 pub(crate) mod cross_device_qualification;
 mod expiry;
+pub(super) mod g3;
+pub(super) mod import_view;
 mod snapshot;
 mod sql_effects;
 mod storage;
 mod stream;
+#[cfg(test)]
+pub(crate) mod sync_fixtures;
 #[cfg(all(
     any(windows, target_os = "android"),
     any(test, all(target_os = "android", feature = "android-identity-tests"))
 ))]
 pub(crate) mod tls_qualification;
 mod writers;
-pub(in crate::storage) use admission::AdmissionError as PhysicalAdmissionError;
-pub(in crate::storage) use admission::Operation as StorageOperation;
-pub(in crate::storage) use admission_session::PhysicalAdmission;
-mod capacity;
-pub(super) mod g3;
-pub(super) mod import_view;
-#[cfg(test)]
-pub(crate) mod sync_fixtures;
-
-#[cfg(test)]
-mod admission_tests;
-
-#[cfg(test)]
-mod fault_io;
-#[cfg(test)]
-pub(in crate::storage) mod owned_vfs;
-#[cfg(test)]
-mod physical_tests;
 
 #[cfg(test)]
 mod expiry_tests;
+#[cfg(test)]
+mod fault_io;
 
 #[cfg(test)]
 mod snapshot_tests;

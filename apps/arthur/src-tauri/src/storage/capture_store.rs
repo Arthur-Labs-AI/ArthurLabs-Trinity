@@ -92,8 +92,6 @@ pub struct CaptureStore {
         std::sync::OnceLock<std::sync::Weak<dyn crate::sync_api::revocation::RevocationNotifier>>,
     // Fields drop in declaration order: close the connection before releasing its root lock.
     _ownership: Option<DataRootOwnership>,
-    #[cfg(test)]
-    _io_vfs: Option<std::sync::Arc<super::journal::owned_vfs::OwnedVfs>>,
 }
 
 impl CaptureStore {
@@ -125,39 +123,6 @@ impl CaptureStore {
         let connection = Connection::open(ownership.data_root().join("arthur.db"))?;
         Self::from_connection(connection, Some(ownership))
     }
-    #[cfg(test)]
-    pub(super) fn open_observed(
-        ownership: DataRootOwnership,
-        vfs: std::sync::Arc<super::journal::owned_vfs::OwnedVfs>,
-        reopen: bool,
-    ) -> Result<Self, StoreError> {
-        let c = Connection::open_with_flags_and_vfs(
-            ownership.data_root().join("arthur.db"),
-            rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE | rusqlite::OpenFlags::SQLITE_OPEN_CREATE,
-            vfs.name(),
-        )?;
-        let mut store = Self {
-            connection: Mutex::new(c),
-            transport: Default::default(),
-            _ownership: Some(ownership),
-            _io_vfs: Some(vfs),
-        };
-        let c = store
-            .connection
-            .get_mut()
-            .map_err(|_| StoreError::Poisoned)?;
-        c.pragma_update(None, "foreign_keys", true)?;
-        c.pragma_update(None, "synchronous", "FULL")?;
-        if reopen {
-            if c.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))? != 10 {
-                return Err(StoreError::Invalid("expected synthetic v10".into()));
-            }
-        } else {
-            migrate(c)?;
-        }
-        Ok(store)
-    }
-
     /// Test-only raw opener, including deliberate multi-connection CAS/fault-injection fixtures.
     #[cfg(test)]
     pub fn open(path: &Path) -> Result<Self, StoreError> {
@@ -185,8 +150,6 @@ impl CaptureStore {
             connection: Mutex::new(connection),
             transport: Default::default(),
             _ownership: Some(ownership),
-            #[cfg(test)]
-            _io_vfs: None,
         })
     }
 
@@ -216,8 +179,6 @@ impl CaptureStore {
             connection: Mutex::new(connection),
             transport: Default::default(),
             _ownership: ownership,
-            #[cfg(test)]
-            _io_vfs: None,
         };
         let connection = store
             .connection
