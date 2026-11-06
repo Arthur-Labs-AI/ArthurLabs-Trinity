@@ -37,6 +37,8 @@ Production is still **schema v9**. The v10 journal tables, import ledgers and en
 
 8. **Scale design drafted** for owner review: `m05-checkpoint-scale-design-DRAFT.md` (persisted derived state and checkpoints, paginated snapshot units, in-place compaction, rolling baselines). Nothing implemented; it proposes changing the not-yet-shipped v10 schema and starts with measurements.
 
+9. **Scale measured** (local journal and unsigned import, release build, one Windows machine): `m05-scale-measurements.md`. Owner approved changing the unshipped v10 schema for the checkpoint design.
+
 ## 4. Owner decisions received (2026-11-06)
 
 See the table at the top of `m05-v1-minimal-contract-DRAFT.md`: one-or-more own devices; unsigned TLS snapshot instead of R9; QR/short-code fingerprint confirmation pairing (external review required); proposals/identity/reviews in v1 scope; schema v10 approved; incarnation rotates only when a rollback is suspected. The list below is what remained before those answers and is partly resolved.

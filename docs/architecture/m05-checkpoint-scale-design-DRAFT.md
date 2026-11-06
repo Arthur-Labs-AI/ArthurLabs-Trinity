@@ -2,7 +2,9 @@
 
 Status: proposal, 2026-11-06. Nothing here is implemented. It answers the scale findings in `m05-scale-and-incarnation-findings.md` (the incarnation half is decided and built; this is the scale half). It proposes changes to the dormant v10 journal and import schema, which the owner treated as frozen, so it needs explicit approval. Because v10 has never shipped, now is the cheapest time to change it.
 
-Method and honesty: everything below is derived from reading the code and the contract. No benchmark has been run. Numbers I quote are constants in the source, not measurements. Section 8 starts with the measurements that must come first, and several parameters stay undecided until then.
+Update 2026-11-06: the measurements this draft asked for have been run for the local journal and the unsigned import path; see `m05-scale-measurements.md` (key results: per-write quota scan is linear in the log, activation reaches 4 to 5 seconds at 16,000 events, import costs about 50 ms per received event for reasons not yet profiled). The owner approved changing the unshipped v10 schema.
+
+Method and honesty: the structure below was derived from reading the code and the contract; numbers marked as constants are source constants, and measured figures live in the measurements report. Numbers I quote are constants in the source, not measurements. Section 8 starts with the measurements that must come first, and several parameters stay undecided until then.
 
 ## 1. The problem, in code terms
 
