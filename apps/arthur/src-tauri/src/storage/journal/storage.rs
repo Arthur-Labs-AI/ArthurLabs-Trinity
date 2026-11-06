@@ -416,21 +416,9 @@ impl<'a> JournalKernel<'a> {
                 });
             }
         };
-        // COMMIT and configuration restoration confirmed; publish the derived cache last.
+        // COMMIT and configuration restoration confirmed; local creations, removals and
+        // heads are already persisted in the same transaction, so only the tip advances.
         if let Some(p) = pending {
-            for op in &p.core.operations {
-                let key = (op.entity(), op.key().to_vec());
-                match op {
-                    Operation::RecordCreate(_) => {
-                        state.stream.history.add_record(key, p.reference.clone());
-                    }
-                    Operation::RelationRemove(_) => {
-                        state.stream.history.add_removed(key);
-                    }
-                    _ => {}
-                }
-            }
-            state.stream.history.extend_heads(p.heads);
             state.stream.seq += 1;
             state.stream.hash = p.hash;
             self.persist_anchor(&state.stream);
@@ -457,66 +445,67 @@ impl<'a> JournalKernel<'a> {
             None,
         )
     }
-    /// True when the persisted records/removals equal the in-memory history exactly
-    /// (same keys, same creating events). Only meaningful without foreign imports.
+    /// True when the persisted records/removals/heads equal what a full replay of the log
+    /// derives (the oracle), and every lookup agrees. Only meaningful without imports.
     #[cfg(test)]
     pub fn derived_matches_history_for_test(&self) -> bool {
         let state = self.state.lock().unwrap();
         let c = self.store.connection.lock().unwrap();
-        let h = &state.stream.history;
+        let oracle = stream::recover_history(&c, u64::MAX).unwrap();
         let n = |t: &str| -> usize {
             c.query_row(&format!("SELECT count(*) FROM {t}"), [], |r| {
                 r.get::<_, i64>(0)
             })
             .unwrap() as usize
         };
-        if n("sync_records") != h.records.len() || n("sync_removed") != h.removed.len() {
+        if n("sync_records") != oracle.records.len()
+            || n("sync_removed") != oracle.removed.len()
+            || n("sync_entity_heads") != oracle.heads.len()
+        {
             return false;
         }
-        let event_of = |t: &str, k: &Key| -> Option<String> {
-            c.query_row(
-                &format!("SELECT event_id FROM {t} WHERE entity_kind=?1 AND entity_key=?2"),
-                params![k.0.as_str(), sql::key_json(&k.1).unwrap()],
-                |r| r.get(0),
-            )
-            .ok()
-        };
-        h.records
+        let lookup = state.stream.lookup(&c);
+        oracle
+            .records
             .iter()
-            .all(|(k, r)| event_of("sync_records", k).as_deref() == Some(r.event_id.as_str()))
-            && h.removed
+            .all(|(k, r)| lookup.record(k).unwrap().as_ref() == Some(r))
+            && oracle.removed.iter().all(|k| lookup.removed(k).unwrap())
+            && oracle
+                .heads
                 .iter()
-                .all(|k| event_of("sync_removed", k).is_some())
+                .all(|(k, h)| lookup.head(k).unwrap().as_ref() == Some(h))
     }
-    /// (running cache total, full recount) for the exactness tests.
+    /// Number of entries in the in-memory (foreign-only) history.
     #[cfg(test)]
-    pub fn cache_bytes_for_test(&self) -> (u64, u64) {
-        let state = self.state.lock().unwrap();
-        (
-            state.stream.history.cache_bytes(),
-            state.stream.history.recount_bytes(),
-        )
+    pub fn foreign_len_for_test(&self) -> usize {
+        let h = &self.state.lock().unwrap().stream.history;
+        h.records.len() + h.removed.len() + h.heads.len()
     }
     #[cfg(test)]
     pub fn remove_legacy_for_test(&self, key: &Key) {
-        let mut state = self.state.lock().unwrap();
-        if state.stream.legacy.remove(key).is_some() {
-            state.stream.legacy_bytes = state
-                .stream
-                .legacy
-                .keys()
-                .map(|(_, k)| 1024 + k.iter().map(|s| s.len() as u64).sum::<u64>())
-                .sum();
-        }
+        let _guard = self.state.lock().unwrap();
+        self.store
+            .connection
+            .lock()
+            .unwrap()
+            .execute(
+                "DELETE FROM temp.sync_legacy_view WHERE entity_kind=?1 AND entity_key=?2",
+                params![key.0.as_str(), sql::key_json(&key.1).unwrap()],
+            )
+            .unwrap();
     }
     #[cfg(test)]
     pub fn contradict_provenance_for_test(&self, key: Key) {
-        self.state
+        let _guard = self.state.lock().unwrap();
+        self.store
+            .connection
             .lock()
             .unwrap()
-            .stream
-            .legacy
-            .insert(key, BTreeMap::new());
+            .execute(
+                "INSERT OR REPLACE INTO temp.sync_legacy_view(entity_kind,entity_key,facet,state_hash) VALUES(?1,?2,'#contradiction',zeroblob(32))",
+                params![key.0.as_str(), sql::key_json(&key.1).unwrap()],
+            )
+            .unwrap();
     }
 }
 
@@ -814,21 +803,15 @@ fn finalize(
     }
     hooks.at(Stage::Priors)?;
     let priors = stream.priors(c, &effects)?;
-    let baselines = stream.baselines();
+    let lookup = stream.lookup(c);
     // Identity, claim, proposal and evidence creates, state transitions and
     // registered reviews now flow into the reducer: closure is enforced by
     // validate_closure/extra_closure, proofs by the shared codec rule, and
     // terminal/action agreement by validate_terminal_closure. Unconsumed
     // review registrations are rejected after reduction below.
-    let operations = reducer::reduce_effects(
-        &effects,
-        &resolver,
-        &stream.history.records,
-        &baselines,
-        reviews,
-        &priors,
-    )
-    .map_err(reducer_error)?;
+    let operations =
+        reducer::reduce_effects(&effects, &resolver, &lookup, &lookup, reviews, &priors)
+            .map_err(reducer_error)?;
     if operations.is_empty() {
         return Err(JournalError::UnsupportedEffects);
     }
@@ -848,16 +831,13 @@ fn finalize(
             _ => None,
         })
         .collect();
-    if creations.iter().any(|k| {
-        stream.history.records.contains_key(k)
-            || stream.legacy.contains_key(k)
-            || stream.history.removed.contains(k)
-    }) {
-        return Err(JournalError::UnsupportedEffects);
+    for k in &creations {
+        if lookup.record(k)?.is_some() || lookup.is_legacy(k)? || lookup.removed(k)? {
+            return Err(JournalError::UnsupportedEffects);
+        }
     }
-    let mut dependencies =
-        reducer::dependencies_for(&operations, &creations, &stream.history.records, &baselines)
-            .map_err(reducer_error)?;
+    let mut dependencies = reducer::dependencies_for(&operations, &creations, &lookup, &lookup)
+        .map_err(reducer_error)?;
     extra_closure(c, &operations, &creations, stream, &mut dependencies)?;
     for dep in &dependencies {
         if sql::reread(c, dep.entity, &dep.key)?.is_none() {
@@ -909,7 +889,6 @@ fn finalize(
     };
     let heads = stream::updates(&core.operations, &reference)?;
     hooks.at(Stage::Quota)?;
-    stream.admit_cache(&core.operations, &heads, limits.metadata)?;
     quota(c, limits, bytes.len() as u64)?;
     hooks.at(Stage::Bundle)?;
     #[cfg(test)]
@@ -974,6 +953,7 @@ fn extra_closure(
     stream: &Stream,
     deps: &mut Vec<Dependency>,
 ) -> Result<()> {
+    let lookup = stream.lookup(c);
     let mut add = |entity: EntityKind, key: Vec<String>| -> Result<()> {
         if sql::reread(c, entity, &key)?.is_none() {
             return Err(JournalError::IncompleteClosure);
@@ -981,9 +961,9 @@ fn extra_closure(
         if creations.contains(&(entity, key.clone())) {
             return Ok(());
         }
-        let reference = if let Some(r) = stream.history.records.get(&(entity, key.clone())) {
-            Some(r.clone())
-        } else if stream.legacy.contains_key(&(entity, key.clone())) {
+        let reference = if let Some(r) = lookup.record(&(entity, key.clone()))? {
+            Some(r)
+        } else if lookup.is_legacy(&(entity, key.clone()))? {
             None
         } else {
             return Err(JournalError::IncompleteClosure);

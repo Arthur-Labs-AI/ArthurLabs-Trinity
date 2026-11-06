@@ -333,8 +333,6 @@ fn assert_exact_candidate_catalog(c: &Connection) {
             "sync_quota",
             "sync_records",
             "sync_removed",
-            "sync_legacy",
-            "sync_derived",
         ])
     );
     assert_eq!(
@@ -376,8 +374,6 @@ fn assert_exact_candidate_catalog(c: &Connection) {
         "sync_records_no_delete",
         "sync_removed_no_update",
         "sync_removed_no_delete",
-        "sync_legacy_no_update",
-        "sync_legacy_no_delete",
     ]);
     let actual = names(c, "trigger", "sync_*");
     let quota: BTreeSet<String> = super::journal::quota_trigger_names();
@@ -557,7 +553,7 @@ fn fresh_native_candidate_has_exact_closed_catalog_and_bundled_sqlite_features()
             &c,
             "SELECT count(*) FROM pragma_table_list WHERE name LIKE 'sync_%' AND strict=1"
         ),
-        14
+        12
     );
     assert_eq!(scalar(&c, "SELECT count(*) FROM sqlite_schema WHERE type='trigger' AND name LIKE 'sync_observe_%'"), 36);
     assert_eq!(
@@ -566,8 +562,8 @@ fn fresh_native_candidate_has_exact_closed_catalog_and_bundled_sqlite_features()
             "SELECT count(*) FROM sqlite_schema WHERE type='trigger' AND name LIKE 'sync_%'"
         ),
         // 36 observers + 16 guards + 21 generated quota triggers (7 tables x 3 events)
-        // + 6 immutability guards on the derived-history tables.
-        79
+        // + 4 immutability guards on the derived-history tables.
+        77
     );
     for (kind, name, sql) in old {
         assert!(
@@ -664,8 +660,8 @@ fn populated_upgrade_preserves_every_domain_value_and_historical_trigger() {
     let after = schema(&c);
     assert!(old_schema.iter().all(|row| after.contains(row)));
     for table in names(&c, "table", "sync_*") {
-        // sync_quota and sync_derived are one zeroed bookkeeping row each, not history.
-        let expected = i64::from(matches!(table.as_str(), "sync_quota" | "sync_derived"));
+        // sync_quota is one zeroed bookkeeping row, not history.
+        let expected = i64::from(table == "sync_quota");
         assert_eq!(
             scalar(&c, &format!("SELECT count(*) FROM {table}")),
             expected,
@@ -740,11 +736,11 @@ fn actual_migrator_fault_boundaries_roll_back_all_ddl_and_retry_cleanly() {
         (None, "no such function: task09_late_ddl_fault"),
         (
             Some(AfterDdl),
-            "injected AfterDdl: user_version=9, candidate_tables=14",
+            "injected AfterDdl: user_version=9, candidate_tables=12",
         ),
         (
             Some(AfterVersionBump),
-            "injected AfterVersionBump: user_version=10, candidate_tables=14",
+            "injected AfterVersionBump: user_version=10, candidate_tables=12",
         ),
     ] {
         let mut c = v9();

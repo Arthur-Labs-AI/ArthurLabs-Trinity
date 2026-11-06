@@ -238,77 +238,48 @@ fn q1_totals_are_exact_after_real_workloads_rollbacks_and_snapshots() {
 }
 
 #[test]
-fn c1_cache_byte_counter_equals_the_original_full_walk() {
-    use crate::storage::{knowledge_store::NewKnowledgeObject, relation_store::NewRelation};
+fn c1_runtime_memory_does_not_grow_with_local_rows() {
+    use crate::storage::knowledge_store::NewKnowledgeObject;
     // Pre-journal ("legacy") rows exist before the first activation.
     let s = CaptureStore::open_in_memory().unwrap();
     super::sync_fixtures::seed_legacy(&s);
     upgrade(&s);
     super::sync_fixtures::history_with_selected_edit(&s);
-    // Recovery from an existing log builds the history through `apply`.
     let k = JournalKernel::activate(&s).unwrap();
-    let (running, walked) = k.cache_bytes_for_test();
-    assert!(walked > 0);
-    assert_eq!(running, walked, "after recovery");
-    // Recovery rebuilds history from the log; the persisted tables only fill as
-    // events commit, so compare them after live writes below.
-    // Live writes extend it through the post-commit path: creations, heads, removals.
-    let mut ids = Vec::new();
-    for i in 0..30 {
+    let before = k.foreign_len_for_test();
+    for i in 0..60 {
         let cap = k
             .write(|w| {
                 w.create_capture(CreateCaptureInput {
                     source: "text".into(),
-                    content: format!("cache capture {i}"),
+                    content: format!("memory capture {i}"),
                     project_id: None,
                 })
             })
             .unwrap();
-        let made = k
-            .write(|w| {
-                w.record_distillation(
-                    &cap.id,
-                    vec![NewKnowledgeObject {
-                        kind: "idea".into(),
-                        title: format!("Idea {i}"),
-                        body: "body".into(),
-                        source_start: 0,
-                        source_end: 5,
-                    }],
-                )
-            })
-            .unwrap();
-        ids.push(made[0].id.clone());
-    }
-    let (running, walked) = k.cache_bytes_for_test();
-    assert_eq!(running, walked, "after live writes");
-    for pair in ids.windows(2).take(10) {
         k.write(|w| {
-            w.create_relation(
-                NewRelation {
-                    kind: "extends".into(),
-                    source_object_id: pair[0].clone(),
-                    target_object_id: pair[1].clone(),
-                },
-                "model",
+            w.record_distillation(
+                &cap.id,
+                vec![NewKnowledgeObject {
+                    kind: "idea".into(),
+                    title: format!("Idea {i}"),
+                    body: "body".into(),
+                    source_start: 0,
+                    source_end: 5,
+                }],
             )
         })
         .unwrap();
     }
-    let (running, walked) = k.cache_bytes_for_test();
-    assert_eq!(running, walked, "after relations");
-    // A rolled back write must not change the running total.
-    let before = k.cache_bytes_for_test();
-    assert!(k
-        .write_fault(Fault::At(Stage::Commit), |w| {
-            w.create_capture(CreateCaptureInput {
-                source: "text".into(),
-                content: "never committed".into(),
-                project_id: None,
-            })
-        })
-        .is_err());
-    assert_eq!(k.cache_bytes_for_test(), before);
+    // Hundreds of new records and heads later, the in-memory history is unchanged:
+    // local creations, removals and heads live in the database now.
+    assert_eq!(k.foreign_len_for_test(), before);
+    assert!(k.derived_matches_history_for_test());
+    let persisted = s.query_i64_for_test("SELECT count(*) FROM sync_records");
+    assert!(
+        persisted > 120,
+        "records are persisted instead: {persisted}"
+    );
 }
 
 #[test]
@@ -457,4 +428,112 @@ fn e1_removals_are_persisted_and_recovery_from_the_log_agrees_with_the_tables() 
     // with what the finalizer persisted.
     let k = JournalKernel::activate(&s).unwrap();
     assert!(k.derived_matches_history_for_test());
+}
+
+/// A store with creations, edits and a model-relation removal, activated once.
+fn tamper_fixture() -> CaptureStore {
+    use crate::storage::{knowledge_store::NewKnowledgeObject, relation_store::NewRelation};
+    let s = CaptureStore::open_in_memory().unwrap();
+    upgrade(&s);
+    let relation = {
+        let k = JournalKernel::activate(&s).unwrap();
+        let cap = k
+            .write(|w| {
+                w.create_capture(CreateCaptureInput {
+                    source: "text".into(),
+                    content: "tamper".into(),
+                    project_id: None,
+                })
+            })
+            .unwrap();
+        let made = k
+            .write(|w| {
+                w.record_distillation(
+                    &cap.id,
+                    (0..2)
+                        .map(|n| NewKnowledgeObject {
+                            kind: "idea".into(),
+                            title: format!("Idea {n}"),
+                            body: "body".into(),
+                            source_start: 0,
+                            source_end: 3,
+                        })
+                        .collect(),
+                )
+            })
+            .unwrap();
+        k.write(|w| {
+            w.create_relation(
+                NewRelation {
+                    kind: "extends".into(),
+                    source_object_id: made[0].id.clone(),
+                    target_object_id: made[1].id.clone(),
+                },
+                "model",
+            )
+        })
+        .unwrap()
+        .id
+    };
+    super::sync_fixtures::remove_model(&s, &relation);
+    s
+}
+
+#[test]
+fn f1_activation_refuses_every_kind_of_tampered_derived_state() {
+    // Sanity: the untouched fixture activates.
+    assert!(JournalKernel::activate(&tamper_fixture()).is_ok());
+    let cases: [(&str, &[&str]); 7] = [
+        (
+            "a persisted creation is deleted",
+            &[
+                "DROP TRIGGER sync_records_no_delete",
+                "DELETE FROM sync_records WHERE rowid=(SELECT min(rowid) FROM sync_records)",
+            ],
+        ),
+        (
+            "a creation is attributed to another event",
+            &[
+                "DROP TRIGGER sync_records_no_update",
+                "UPDATE sync_records SET event_id=(SELECT event_id FROM sync_bundles ORDER BY rowid DESC LIMIT 1) WHERE rowid=(SELECT min(rowid) FROM sync_records) AND event_id<>(SELECT event_id FROM sync_bundles ORDER BY rowid DESC LIMIT 1)",
+            ],
+        ),
+        (
+            "an invented creation is added",
+            &["INSERT INTO sync_records(entity_kind,entity_key,event_id) VALUES('captures','[\"00000000-0000-4000-8000-000000000000\"]',(SELECT event_id FROM sync_bundles LIMIT 1))"],
+        ),
+        (
+            "a persisted removal is deleted",
+            &[
+                "DROP TRIGGER sync_removed_no_delete",
+                "DELETE FROM sync_removed",
+            ],
+        ),
+        (
+            "an invented removal is added",
+            &["INSERT INTO sync_removed(entity_kind,entity_key,event_id) VALUES('relations','[\"00000000-0000-4000-8000-000000000000\"]',(SELECT event_id FROM sync_bundles LIMIT 1))"],
+        ),
+        (
+            "a facet head hash is altered",
+            &["UPDATE sync_entity_heads SET state_hash=zeroblob(32) WHERE rowid=(SELECT min(rowid) FROM sync_entity_heads)"],
+        ),
+        (
+            "a facet head is deleted",
+            &["DELETE FROM sync_entity_heads WHERE rowid=(SELECT min(rowid) FROM sync_entity_heads)"],
+        ),
+    ];
+    for (name, statements) in cases {
+        let s = tamper_fixture();
+        {
+            let c = s.connection.lock().unwrap();
+            for sql in statements {
+                c.execute_batch(sql)
+                    .unwrap_or_else(|e| panic!("{name}: setup failed: {e} ({sql})"));
+            }
+        }
+        assert!(
+            JournalKernel::activate(&s).is_err(),
+            "activation accepted tampering: {name}"
+        );
+    }
 }

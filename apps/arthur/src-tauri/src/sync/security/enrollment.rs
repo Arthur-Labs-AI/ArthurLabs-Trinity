@@ -3,7 +3,7 @@ use super::{canonical, identity::*, Result, SecurityError as E};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
-use zeroize::{Zeroize, Zeroizing};
+use zeroize::Zeroizing;
 #[derive(Clone)]
 pub(crate) struct Root {
     pub network: Uuid,

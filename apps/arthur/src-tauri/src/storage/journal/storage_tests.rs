@@ -827,9 +827,16 @@ fn k14_native_limits_quotas_size_and_exhaustion_roll_back() {
             },
             E::PayloadQuota,
         ),
+        // Persisted metadata budget just above the activation total: the first bundle
+        // header, fence and heads push it over. (This used to be rejected earlier by
+        // the in-memory cache bound, which no longer exists.)
         (
             Limits {
-                metadata: 1200,
+                metadata: {
+                    let probe = upgraded();
+                    drop(JournalKernel::activate(&probe).unwrap());
+                    probe.query_i64_for_test("SELECT metadata FROM sync_quota") as u64 + 64
+                },
                 ..Limits::candidate()
             },
             E::MetadataQuota,
