@@ -28,6 +28,8 @@ Production is still **schema v9**. The v10 journal tables, import ledgers and en
 1. Dependency map written: `m05-cleanup-dependency-map.md`.
 2. **G4 physical admission removed** (commit `c242bf8`): the owned test VFS, capacity providers, admission sessions and per-operation declarations, plus their test suites. The kernel keeps logical quotas, `SQLITE_FULL` classification and rollback/commit-uncertainty handling. `storage_fault_tests` and `fault_io` were kept because they never depended on it.
 3. `Error::CommittedCleanupFailed` removed (it became unreachable).
+4. **Trusted-baseline snapshot implemented** in the signed-original profile (commit `7e13ed7`): a TLS-authenticated unsigned snapshot, sealed locally at its high-water mark (`e2_baselines`), extended by ordinary signed events. Tests: `signed_baseline_tests.rs`.
+5. **R9 removed**: signed snapshot sidecar and tables, protocol version 3 (`m05-signed-history-candidate-v1`), the five `SignedSnapshot*` payloads, `signed_bootstrap.rs`, `signed_history_tests.rs`, the multi-incarnation accepted-prefix representation (`r9_*`), the E2-to-R9 upgrade code, the cross-device harness mode `signed-history` (scenario 50) and the `-SignedHistory` switch of `verify-cross-device.ps1`. One accepted representation remains (`e2_origin_seals`, `e2_originals`, plus `e2_baselines`). The host-only Android check count is now 33.
 
 ## 4. Owner decisions received (2026-11-06)
 
@@ -44,6 +46,7 @@ Needs the owner:
 
 Does not need the owner (can proceed):
 - Hosted CI run for the latest commit, and a physical ARM64 Android run.
+- **Android emulator cross-device scenario for the baseline snapshot** (the old `signed-history` scenario was removed with R9; a baseline mode must be added to the harness and run on the emulator).
 - Android compile check of the G4 removal.
 - File splitting and warning cleanup. Most of the roughly 500 warnings are `dead_code` from the dormant stack and will disappear when it is wired in, so do not suppress them.
 - Sync status contract for `ArthurClient` (types only, no behavior).

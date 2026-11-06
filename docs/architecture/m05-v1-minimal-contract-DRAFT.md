@@ -14,7 +14,7 @@ Status: **scope decisions recorded 2026-11-06** from the project lead's replies 
 
 Open consequence of decision 4: those entity kinds are only partly supported by the importer today, so they are real work, not a flag.
 
-Original draft text follows; items marked **DECISION** are now answered by the table above.
+Implementation status (2026-11-06): decision 2 is implemented on Windows (trusted baseline, R9 removed); Android emulator evidence for the new path is pending. Original draft text follows; items marked **DECISION** are now answered by the table above.
 
 ## 1. Product scope
 

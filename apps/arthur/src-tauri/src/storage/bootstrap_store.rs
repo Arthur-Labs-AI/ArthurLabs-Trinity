@@ -249,18 +249,12 @@ pub(super) fn capture(
     clock: &dyn SyncClock,
     x: &Cancellation,
 ) -> Result<SnapshotExport> {
-    store.write(s, clock, x, |c| {
-        if signed_unit(c, id)? {
-            return Err(Error::Protocol);
-        }
-        capture_in(c, s, id)
-    })
+    store.write(s, clock, x, |c| capture_in(c, s, id))
 }
 pub(super) fn capture_in(c: &Connection, s: &VerifiedSession, id: Uuid) -> Result<SnapshotExport> {
     capture_validated_in(c, s, id).map(|captured| captured.export)
 }
 // Only this capture path constructs the context, under the caller's transaction.
-// Signed history reuses its fully checked cores instead of decoding them again.
 pub(super) struct Captured {
     pub export: SnapshotExport,
     pub image: SnapshotImage,
@@ -546,17 +540,9 @@ pub(super) fn stage_offer(
     clock: &dyn SyncClock,
     x: &Cancellation,
 ) -> Result<()> {
-    store.write(s, clock, x, |c| stage_offer_in(c, s, o, false))
+    store.write(s, clock, x, |c| stage_offer_in(c, s, o))
 }
-pub(super) fn stage_offer_in(
-    c: &Connection,
-    s: &VerifiedSession,
-    o: &SnapshotOffer,
-    signed: bool,
-) -> Result<()> {
-    if !signed && signed_unit(c, o.id)? {
-        return Err(Error::Protocol);
-    }
+pub(super) fn stage_offer_in(c: &Connection, s: &VerifiedSession, o: &SnapshotOffer) -> Result<()> {
     if !installed(c)? {
         return Err(Error::ActivationPending);
     }
@@ -584,17 +570,13 @@ pub(super) fn stage_chunk(
     clock: &dyn SyncClock,
     x: &Cancellation,
 ) -> Result<()> {
-    store.write(s, clock, x, |c| stage_chunk_in(c, s, ch, false))
+    store.write(s, clock, x, |c| stage_chunk_in(c, s, ch))
 }
 pub(super) fn stage_chunk_in(
     c: &Connection,
     s: &VerifiedSession,
     ch: &SnapshotChunk,
-    signed: bool,
 ) -> Result<()> {
-    if !signed && signed_unit(c, ch.offer.id)? {
-        return Err(Error::Protocol);
-    }
     ch.offer.validate()?;
     if ch.index >= ch.offer.chunks
         || ch.bytes.len() != (ch.offer.bytes - ch.index * CHUNK).min(CHUNK)
@@ -1015,13 +997,8 @@ pub(super) struct VerifiedImage {
     events: Vec<ValidatedEvent>,
     order: Vec<usize>,
     offer: SnapshotOffer,
-    signed: bool,
 }
 impl VerifiedImage {
-    pub(super) fn with_signed_provenance(mut self) -> Self {
-        self.signed = true;
-        self
-    }
     pub fn image(&self) -> &SnapshotImage {
         &self.image
     }
@@ -1116,7 +1093,6 @@ pub(super) fn verify(
         events: checked,
         order,
         offer: o.clone(),
-        signed: false,
     })
 }
 pub(super) fn publish(
@@ -1127,7 +1103,7 @@ pub(super) fn publish(
     x: &Cancellation,
 ) -> Result<SnapshotReceipt> {
     store.write(s, clock, x, |c| {
-        publish_in(c, s, o, clock, x, false, |c, e| {
+        publish_in(c, s, o, clock, x, |c, e| {
             sync_store::retain_in(c, s, e, clock, x)
         })
     })
@@ -1138,23 +1114,10 @@ pub(super) fn publish_in(
     o: &SnapshotOffer,
     clock: &dyn SyncClock,
     x: &Cancellation,
-    signed: bool,
     retain: impl FnMut(&Connection, &ValidatedEvent) -> Result<Receipt>,
 ) -> Result<SnapshotReceipt> {
     let verified = verify(c, s, o)?;
-    publish_verified(
-        c,
-        s,
-        o,
-        clock,
-        x,
-        if signed {
-            verified.with_signed_provenance()
-        } else {
-            verified
-        },
-        retain,
-    )
+    publish_verified(c, s, o, clock, x, verified, retain)
 }
 pub(super) fn publish_verified(
     c: &Connection,
@@ -1168,7 +1131,6 @@ pub(super) fn publish_verified(
     if verified.offer != *o {
         return Err(Error::Integrity);
     }
-    let signed = verified.signed;
     let VerifiedImage {
         image,
         events,
@@ -1176,9 +1138,6 @@ pub(super) fn publish_verified(
         ..
     } = verified;
     let mut trace = super::bootstrap_trace::Capture::new();
-    if !signed && signed_unit(c, o.id)? {
-        return Err(Error::Protocol);
-    }
     trace.report.phase = "publish_verify";
     trace.report.image_bytes = o.bytes;
     let result = (|| {
@@ -1220,15 +1179,7 @@ pub(super) fn publish_verified(
             c.execute_batch("SAVEPOINT bootstrap_publish")
                 .map_err(sql)?;
             for i in order {
-                if signed {
-                    // Signed admission already rechecks live authorization in
-                    // retain_signed_core_in before domain effects. Do not
-                    // replay the signed registry twice for the same original.
-                    // The owner still authorizes before work and before COMMIT.
-                    s.check(clock, x)?;
-                } else {
-                    sync_store::authorize(c, s, clock, x)?;
-                }
+                sync_store::authorize(c, s, clock, x)?;
                 let r = retain(c, &events[i])?;
                 if r.outcome == Outcome::RejectedIntegrity {
                     return Err(Error::Integrity);
@@ -1276,17 +1227,9 @@ pub(super) fn receipt(
     clock: &dyn SyncClock,
     x: &Cancellation,
 ) -> Result<()> {
-    store.write(s, clock, x, |c| receipt_in(c, s, r, false))
+    store.write(s, clock, x, |c| receipt_in(c, s, r))
 }
-pub(super) fn receipt_in(
-    c: &Connection,
-    s: &VerifiedSession,
-    r: &SnapshotReceipt,
-    signed: bool,
-) -> Result<()> {
-    if !signed && signed_unit(c, r.offer.id)? {
-        return Err(Error::Protocol);
-    }
+pub(super) fn receipt_in(c: &Connection, s: &VerifiedSession, r: &SnapshotReceipt) -> Result<()> {
     let prior = unit(c, s, &r.offer, "out")?;
     let session: String = c
         .query_row(
@@ -1322,23 +1265,4 @@ pub(crate) fn install(store: &super::capture_store::CaptureStore) -> Result<()> 
     tx.execute_batch(include_str!("import_bootstrap.sql"))
         .map_err(sql)?;
     tx.commit().map_err(sql)
-}
-
-pub(super) fn signed_unit(c: &Connection, id: Uuid) -> Result<bool> {
-    let exists: bool = c
-        .query_row(
-            "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name='r9_bootstrap_evidence')",
-            [],
-            |r| r.get(0),
-        )
-        .map_err(sql)?;
-    if !exists {
-        return Ok(false);
-    }
-    c.query_row(
-        "SELECT EXISTS(SELECT 1 FROM r9_bootstrap_evidence WHERE id=?1)",
-        [id.to_string()],
-        |r| r.get(0),
-    )
-    .map_err(sql)
 }

@@ -294,9 +294,6 @@ impl AuthenticatedTransport for TlsTransport {
         let oversized = match &message.payload {
             Payload::Hello { profile, .. } => profile.len() > 64,
             Payload::Chunk(c) => c.bytes.len() > CHUNK,
-            Payload::SignedSnapshotImage(c) | Payload::SignedSnapshotEvidence(c) => {
-                c.bytes.len() > CHUNK
-            }
             Payload::SignedMetadata(m) => m.bytes.is_empty() || m.bytes.len() > MAX_SIGNED_METADATA,
             Payload::Summary(s) => s.known.len() > SUMMARY_PAGE || s.progress.len() > MAX_EVENTS,
             Payload::Request(ids) => ids.len() > 32,
@@ -343,9 +340,7 @@ impl AuthenticatedTransport for TlsTransport {
             if self.lose_receipts
                 && matches!(
                     message.payload,
-                    Payload::Receipt(_)
-                        | Payload::SnapshotReceipt(_)
-                        | Payload::SignedSnapshotReceipt(_)
+                    Payload::Receipt(_) | Payload::SnapshotReceipt(_)
                 )
             {
                 continue;

@@ -24,8 +24,6 @@ use uuid::Uuid;
 mod baseline_snapshot;
 #[path = "signed_profile_fault_tests.rs"]
 mod faults;
-#[path = "signed_history_tests.rs"]
-mod history;
 
 struct Clock;
 impl SyncClock for Clock {

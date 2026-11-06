@@ -1,3 +1,5 @@
+> **2026-11-06: R9 was removed from the code (signed snapshot sidecar, protocol version 3, multi-incarnation acceptance, `signed_bootstrap.rs`, R9 tests and the `-SignedHistory` Android switch). New devices now receive history through the TLS-authenticated baseline snapshot in the signed-original profile; see `m05-trusted-baseline-snapshot-design.md` and `m05-current-state.md`. This report is kept as history.**
+
 # M05 R9 — Signed Historical Bootstrap & Recovery
 
 Инженерен доклад на български; актуализиран 2026-11-06, Europe/Sofia. Резултатите са за локалния R9 код; hosted R8 не е hosted R9.

@@ -230,3 +230,53 @@ fn baseline_05_commit_failure_sends_no_ack_seals_nothing_and_retries_cleanly() {
         assert_eq!(baseline(&lab.b).len(), 1);
     });
 }
+
+#[test]
+fn baseline_06_a_snapshot_with_a_different_incarnation_is_refused() {
+    native_io_lab::execute(async {
+        let mut lab = Lab::configured(false, Some(|s| f::captures(s, &[])));
+        prepare(&lab);
+        {
+            let owner = lab.a.owner();
+            let series = f::CaptureSeries::new(owner.store());
+            series.append("incarnation one");
+            bootstrap_between(&lab, &lab.a, &lab.b, Uuid::new_v4(), false).await;
+        }
+        let before = (baseline(&lab.b), seals(&lab.b));
+        assert_eq!(before.0.len(), 1);
+        // Reactivating the journal seals incarnation one and mints incarnation two.
+        lab.a.reopen_candidate().unwrap();
+        lab.b.reopen_candidate().unwrap();
+        {
+            let owner = lab.a.owner();
+            let series = f::CaptureSeries::new(owner.store());
+            series.append("incarnation two");
+        }
+        let session = Uuid::new_v4();
+        let ao = lab.a.owner();
+        let bo = lab.b.owner();
+        let a = SignedImportStore::synthetic(ao.store());
+        let b = SignedImportStore::synthetic(bo.store());
+        let at = lab.trust(&lab.a, &lab.b, session);
+        let bt = lab.trust(&lab.b, &lab.a, session);
+        let (wire, ta, tb) = connect(&lab, &lab.a, &lab.b, session).await;
+        let cancel = Cancellation::default();
+        let mut ea = SyncEngine::start(&a, ta, &at, &Clock, &cancel).unwrap();
+        let mut eb = SyncEngine::start(&b, tb, &bt, &Clock, &cancel).unwrap();
+        ea.bootstrap(Uuid::new_v4()).unwrap();
+        let mut refused = false;
+        for _ in 0..512 {
+            let _ = wire.transfer().await;
+            let _ = ea.tick();
+            if eb.tick().is_err() {
+                refused = true;
+                break;
+            }
+        }
+        // Either the engine refused it or it was held as unsupported; in no case is
+        // the sealed prefix replaced or extended by the second incarnation.
+        assert!(refused || eb.status != SyncStatus::CleanlyApplied);
+        assert_eq!((baseline(&lab.b), seals(&lab.b)), before);
+        assert_eq!(count(&lab.b, "SELECT count(*) FROM captures"), 1);
+    });
+}
