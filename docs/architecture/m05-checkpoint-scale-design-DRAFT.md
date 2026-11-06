@@ -36,7 +36,7 @@ Separate three things the code fuses: the **domain rows** (authoritative state),
 
 ## 4. Components
 
-### 4.1 Persisted derived state (no behavior change; do first)
+### 4.1 Persisted derived state (DONE 2026-11-06: database-backed history; see `m05-scale-measurements.md` section 9)
 
 Measured update (see `m05-scale-measurements.md` section 8): the per-write quota scan and the quadratic memory-bound check are already fixed with exact running totals. What remains is the cache itself: it costs about 4.2 KB per domain row against a 64 MiB budget, a hard ceiling near 15,800 rows. So this step must replace the RAM maps with database lookups (and give the reducer a lookup interface), not only persist them for faster startup.
 

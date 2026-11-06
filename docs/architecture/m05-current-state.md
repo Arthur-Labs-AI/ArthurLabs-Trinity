@@ -39,6 +39,8 @@ Production is still **schema v9**. The v10 journal tables, import ledgers and en
 
 9. **Scale measured** (local journal and unsigned import, release build, one Windows machine): `m05-scale-measurements.md`. Owner approved changing the unshipped v10 schema for the checkpoint design.
 
+10. **In-memory ceiling removed** (commit `67a3061`): journal history is database-backed (`sync_records`, `sync_removed`), activation derives and compares into temp tables, quota and memory-bound checks are O(1). Activation succeeded at 80,000 domain rows (old ceiling about 15,800). Activation is now about 200 microseconds per row and still full-verification; the remaining scale step is trusted-tip (suffix) verification, which needs an owner decision.
+
 ## 4. Owner decisions received (2026-11-06)
 
 See the table at the top of `m05-v1-minimal-contract-DRAFT.md`: one-or-more own devices; unsigned TLS snapshot instead of R9; QR/short-code fingerprint confirmation pairing (external review required); proposals/identity/reviews in v1 scope; schema v10 approved; incarnation rotates only when a rollback is suspected. The list below is what remained before those answers and is partly resolved.

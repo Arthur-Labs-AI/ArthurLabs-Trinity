@@ -98,3 +98,30 @@ Run-to-run noise is about 2 times; the shapes are what to trust. Activation is s
 The kernel keeps every creation reference, removal and facet head in memory, bounded by a 64 MiB budget (`Limits.metadata`) at roughly 1 KiB plus key bytes per entry. Measured on a mixed history (600 captures, 300 objects): **about 4.2 KB of budget per domain row** (captures, objects and revisions), so the budget is exhausted at about **15,800 domain rows**. Beyond that, activation and writes fail with a metadata-quota error regardless of how many events exist. A heavy user can reach this within about a year (for example 6,000 captures, 3,000 objects and 6,000 revisions). Fixing event scan time alone does not remove it.
 
 What this changes: "persisted derived state" has to mean looking up creation references, removals and heads from the database (SQL point lookups, as `stored_head` already does for heads) instead of caching them all in RAM, and giving the reducer a lookup interface instead of a map. That is a larger refactor than a counter and touches the reducer inputs; it should come before the larger schema work because it removes the ceiling that the schema work would otherwise inherit.
+
+## 9. Database-backed history (the in-memory ceiling is removed)
+
+The kernel no longer caches local creations, removals or facet heads in memory. Lookups read `sync_records`, `sync_removed` and `sync_entity_heads`; only the import-bounded foreign history stays in RAM. Activation streams the log once, derives the same facts into connection temp tables and requires them to equal the persisted tables, so it is as strict as before (seven tampering cases are refused in tests).
+
+### Ceiling proof (release build, one machine, 40,000 captures and 20,000 objects)
+
+| Domain rows | Records | Heads | Bundles | Database | Activation |
+|---|---|---|---|---|---|
+| 20,000 | 30,000 | 50,000 | 15,000 | 63 MB | 3.4 s |
+| 40,000 | 60,000 | 100,000 | 30,000 | 126 MB | 7.5 s |
+| 80,000 | 120,000 | 200,000 | 60,000 | 253 MB | 16.5 s |
+
+The old cache failed near 15,800 domain rows; activation now succeeds at 80,000 (five times that) with a log of 60,000 events. Process memory was not measured, so the claim is "the budget check that caused the ceiling no longer exists and activation succeeds at five times the old limit", not a memory figure.
+
+### Costs of the change
+
+| Events in the log | Write rate before | Write rate now | Activation before | Activation now |
+|---|---|---|---|---|
+| 4,000 | about 100 per s | about 155 per s | 0.46 s | 0.41 s |
+| 16,000 | about 72 per s | about 91 per s | 1.5 s | 3.0 s |
+
+Writes are faster (no cache work). Activation is about twice as slow at 16,000 events because the per-row audit now makes database point queries (about 1.5 s of the 3.0 s) and the log scan writes to temp tables (about 1.5 s). Cached prepared statements did not change this. Activation cost is linear at about 200 microseconds per domain row, so a desktop with 100,000 rows would need about 20 seconds at every launch, and a phone more.
+
+### What this means
+
+Re-verifying the whole log and every row at each launch cannot scale, with any implementation. The remaining step is verify-only-what-changed (a trusted verified tip, with a full verification on demand and after any restore or rollback). It trades startup detection of corruption in old, already-verified history for scalable startup, so it is a policy decision for the owner. Full verification remains the default until that is decided.

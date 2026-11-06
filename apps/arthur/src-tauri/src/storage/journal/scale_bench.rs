@@ -353,3 +353,71 @@ fn scale_e_control_plain_capture_write_without_the_journal() {
         db as f64 / 400.0
     );
 }
+
+#[test]
+#[ignore = "measurement; run explicitly (minutes): ARTHUR_SCALE_ROWS overrides the 40,000 default"]
+fn scale_g_activation_beyond_the_old_in_memory_ceiling() {
+    // The old in-memory cache cost about 4.2 KB of a 64 MiB budget per domain row, so
+    // activation failed near 15,800 mixed rows. Write well past that and activate.
+    let rows: usize = std::env::var("ARTHUR_SCALE_ROWS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(40_000);
+    let (disk, store) = Disk::new();
+    println!(
+        "--- SCALE G: activation past the old ceiling ({rows} captures + {} objects) ---",
+        rows / 2
+    );
+    let started = Instant::now();
+    let mut milestones = vec![rows / 4, rows / 2, rows];
+    milestones.dedup();
+    let mut written = 0usize;
+    for target in milestones {
+        {
+            let k = JournalKernel::activate_persistent(&store, Limits::candidate(), disk.anchor())
+                .unwrap();
+            while written < target {
+                let cap = k
+                    .write(|w| {
+                        w.create_capture(CreateCaptureInput {
+                            source: "text".into(),
+                            content: text(written, 90),
+                            project_id: None,
+                        })
+                    })
+                    .unwrap();
+                if written % 2 == 0 {
+                    k.write(|w| {
+                        w.record_distillation(
+                            &cap.id,
+                            vec![NewKnowledgeObject {
+                                kind: "idea".into(),
+                                title: format!("Idea {written}"),
+                                body: text(written, 120),
+                                source_start: 0,
+                                source_end: 4,
+                            }],
+                        )
+                    })
+                    .unwrap();
+                }
+                written += 1;
+            }
+        }
+        let (_k, ms) = timed(|| {
+            JournalKernel::activate_persistent(&store, Limits::candidate(), disk.anchor()).unwrap()
+        });
+        let domain = count(
+            &store,
+            "SELECT (SELECT count(*) FROM captures)+(SELECT count(*) FROM knowledge_objects)+(SELECT count(*) FROM thought_revisions)",
+        );
+        println!(
+            "captures={written} domainRows={domain} records={} heads={} bundles={} activateMs={ms:.0} dbMB={:.1} elapsed={:.0}s",
+            count(&store, "SELECT count(*) FROM sync_records"),
+            count(&store, "SELECT count(*) FROM sync_entity_heads"),
+            count(&store, "SELECT count(*) FROM sync_bundles"),
+            disk.db_bytes() as f64 / 1_048_576.0,
+            started.elapsed().as_secs_f64()
+        );
+    }
+}
