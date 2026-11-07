@@ -3,7 +3,6 @@
 //! A failed step remains fatal even when a composition closure catches its error.
 use super::codec::{EntityKind, ReviewAction as JournalAction, ReviewMethod};
 use super::reducer::ReviewContext;
-use super::snapshot::{self, SnapshotPolicy};
 use super::storage::{self, JournalError, JournalKernel, JournalTx};
 use crate::distillation::evolution;
 use crate::storage::capture_store::{self, Capture, CreateCaptureInput, StoreError};
@@ -48,7 +47,6 @@ pub(super) enum WriterError {
     Conflict(Arc<ReviseConflict>),
     Identity(IdentityFailure),
     Review(Arc<crate::storage::proposal_store::ReviewError>),
-    Snapshot(snapshot::SnapshotError),
     Journal(JournalError),
 }
 impl WriterError {
@@ -126,11 +124,6 @@ impl From<crate::storage::proposal_store::ReviewError> for WriterError {
         Self::Review(Arc::new(e))
     }
 }
-impl From<snapshot::SnapshotError> for WriterError {
-    fn from(e: snapshot::SnapshotError) -> Self {
-        Self::Snapshot(e)
-    }
-}
 impl From<ReviseConflict> for WriterError {
     fn from(e: ReviseConflict) -> Self {
         Self::Conflict(Arc::new(e))
@@ -165,17 +158,6 @@ impl std::fmt::Debug for WriterError {
                 IdentityFailure::Store | IdentityFailure::Sqlite(_) => "Storage",
             }),
             Self::Review(e) => f.write_str(e.as_ref().code()),
-            Self::Snapshot(e) => f.write_str(match e {
-                snapshot::SnapshotError::WrongSchema => "WrongSchema",
-                snapshot::SnapshotError::Unavailable => "Unavailable",
-                snapshot::SnapshotError::Sql => "Storage",
-                snapshot::SnapshotError::Exists => "Exists",
-                snapshot::SnapshotError::Limit => "Limit",
-                snapshot::SnapshotError::Timeout => "Timeout",
-                snapshot::SnapshotError::Corrupt => "Corrupt",
-                snapshot::SnapshotError::Incomplete => "Incomplete",
-                snapshot::SnapshotError::State => "State",
-            }),
             Self::Journal(e) => std::fmt::Debug::fmt(e, f),
         }
     }
@@ -258,8 +240,7 @@ impl Writers<'_, '_> {
                 let mut e = e.into();
                 let sql_error = matches!(
                     &e,
-                    WriterError::Snapshot(snapshot::SnapshotError::Sql)
-                        | WriterError::Project(ProjectError::Storage(_))
+                    WriterError::Project(ProjectError::Storage(_))
                         | WriterError::Identity(IdentityFailure::Store)
                 ) || matches!(&e, WriterError::Review(e) if matches!(e.as_ref(), proposals::ReviewError::Store(_)));
                 if sql_error {
@@ -817,36 +798,6 @@ impl Writers<'_, '_> {
                 )
             })
         })
-    }
-    pub(super) fn snapshot_allocate(&mut self, snapshot_id: &str, now: &str) -> Result<()> {
-        self.operation(|this| this.step(|c| snapshot::allocate(c, snapshot_id, now)))
-    }
-    #[cfg(test)]
-    pub(super) fn snapshot_capture_with(
-        &mut self,
-        snapshot_id: &str,
-        now: &str,
-        policy: snapshot::SnapshotPolicy,
-    ) -> Result<snapshot::SnapshotSummary> {
-        self.operation(|this| this.step(|c| snapshot::capture(c, snapshot_id, policy, now)))
-    }
-    pub(super) fn snapshot_capture(
-        &mut self,
-        snapshot_id: &str,
-        now: &str,
-    ) -> Result<snapshot::SnapshotSummary> {
-        self.operation(|this| {
-            this.step(|c| snapshot::capture(c, snapshot_id, SnapshotPolicy::candidate(), now))
-        })
-    }
-    pub(super) fn snapshot_pack(&mut self, snapshot_id: &str) -> Result<()> {
-        self.operation(|this| this.step(|c| snapshot::pack(c, snapshot_id)))
-    }
-    pub(super) fn snapshot_abort(&mut self, snapshot_id: &str) -> Result<()> {
-        self.operation(|this| this.step(|c| snapshot::abort(c, snapshot_id)))
-    }
-    pub(super) fn snapshot_verify(&mut self, snapshot_id: &str) -> Result<()> {
-        self.operation(|this| this.step(|c| snapshot::verify_manifest(c, snapshot_id)))
     }
     pub(super) fn apply_integration(
         &mut self,

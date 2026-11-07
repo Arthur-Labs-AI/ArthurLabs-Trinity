@@ -328,8 +328,6 @@ fn assert_exact_candidate_catalog(c: &Connection) {
             "sync_commit_fences",
             "sync_effects",
             "sync_entity_heads",
-            "sync_snapshots",
-            "sync_snapshot_rows",
             "sync_quota",
             "sync_records",
             "sync_removed",
@@ -365,11 +363,6 @@ fn assert_exact_candidate_catalog(c: &Connection) {
         "sync_origin_identity_fixed",
         "sync_origin_seal_final",
         "sync_origins_no_delete",
-        "sync_snapshot_rows_no_update",
-        "sync_snapshot_rows_insert_pending",
-        "sync_snapshot_rows_delete_aborted",
-        "sync_snapshots_no_delete",
-        "sync_snapshot_transition",
         "sync_records_no_update",
         "sync_records_no_delete",
         "sync_removed_no_update",
@@ -377,7 +370,7 @@ fn assert_exact_candidate_catalog(c: &Connection) {
     ]);
     let actual = names(c, "trigger", "sync_*");
     let quota: BTreeSet<String> = super::journal::quota_trigger_names();
-    assert_eq!(quota.len(), 21);
+    assert_eq!(quota.len(), 15);
     assert_eq!(
         actual
             .difference(&expected_observers)
@@ -553,7 +546,7 @@ fn fresh_native_candidate_has_exact_closed_catalog_and_bundled_sqlite_features()
             &c,
             "SELECT count(*) FROM pragma_table_list WHERE name LIKE 'sync_%' AND strict=1"
         ),
-        12
+        10
     );
     assert_eq!(scalar(&c, "SELECT count(*) FROM sqlite_schema WHERE type='trigger' AND name LIKE 'sync_observe_%'"), 36);
     assert_eq!(
@@ -561,9 +554,9 @@ fn fresh_native_candidate_has_exact_closed_catalog_and_bundled_sqlite_features()
             &c,
             "SELECT count(*) FROM sqlite_schema WHERE type='trigger' AND name LIKE 'sync_%'"
         ),
-        // 36 observers + 16 guards + 21 generated quota triggers (7 tables x 3 events)
+        // 36 observers + 11 guards + 15 generated quota triggers (5 tables x 3 events)
         // + 4 immutability guards on the derived-history tables.
-        77
+        66
     );
     for (kind, name, sql) in old {
         assert!(
@@ -736,11 +729,11 @@ fn actual_migrator_fault_boundaries_roll_back_all_ddl_and_retry_cleanly() {
         (None, "no such function: task09_late_ddl_fault"),
         (
             Some(AfterDdl),
-            "injected AfterDdl: user_version=9, candidate_tables=12",
+            "injected AfterDdl: user_version=9, candidate_tables=10",
         ),
         (
             Some(AfterVersionBump),
-            "injected AfterVersionBump: user_version=10, candidate_tables=12",
+            "injected AfterVersionBump: user_version=10, candidate_tables=10",
         ),
     ] {
         let mut c = v9();
@@ -779,7 +772,10 @@ fn actual_migrator_fault_boundaries_roll_back_all_ddl_and_retry_cleanly() {
 fn late_name_collision_rolls_back_all_earlier_candidate_objects_and_preserves_v9() {
     let mut c = v9();
     populated(&c);
-    c.execute_batch("CREATE TABLE sync_snapshot_rows(precious TEXT); INSERT INTO sync_snapshot_rows VALUES('keep me')").unwrap();
+    c.execute_batch(
+        "CREATE TABLE sync_removed(precious TEXT); INSERT INTO sync_removed VALUES('keep me')",
+    )
+    .unwrap();
     let before = schema(&c);
     let data = fingerprint(&c);
     assert!(migrations::migrate_with(&mut c, &candidate_steps()).is_err());
@@ -787,7 +783,7 @@ fn late_name_collision_rolls_back_all_earlier_candidate_objects_and_preserves_v9
     assert_eq!(fingerprint(&c), data);
     assert_eq!(scalar(&c, "PRAGMA user_version"), 9);
     assert_eq!(
-        c.query_row("SELECT precious FROM sync_snapshot_rows", [], |r| r
+        c.query_row("SELECT precious FROM sync_removed", [], |r| r
             .get::<_, String>(0))
             .unwrap(),
         "keep me"
@@ -795,7 +791,7 @@ fn late_name_collision_rolls_back_all_earlier_candidate_objects_and_preserves_v9
     assert!(c.is_autocommit());
     healthy(&c);
     // Preserve the unexpected original object while removing only its name collision.
-    c.execute_batch("ALTER TABLE sync_snapshot_rows RENAME TO task09_preserved_collision")
+    c.execute_batch("ALTER TABLE sync_removed RENAME TO task09_preserved_collision")
         .unwrap();
     install(&mut c);
     assert_eq!(fingerprint(&c), data);
@@ -1123,111 +1119,6 @@ fn sql_effect_and_spool_limits_abort_the_entire_observed_statement() {
     }
 }
 
-#[test]
-fn snapshot_rows_and_all_transition_guards_preserve_materialized_image() {
-    let c = initialized();
-    for n in [300, 301, 302] {
-        c.execute("INSERT INTO sync_snapshots(snapshot_id,state,profile,requested_at) VALUES(?1,'pending','knowledge-v1-full',?2)",params![id(n),NOW]).unwrap();
-    }
-    let row_sql=format!("INSERT INTO sync_snapshot_rows VALUES('{}',0,'captures','[\"synthetic\"]',x'7b7d',zeroblob(32))",id(300));
-    c.execute_batch("BEGIN IMMEDIATE").unwrap();
-    c.execute_batch(&row_sql).unwrap();
-    c.execute_batch("ROLLBACK").unwrap();
-    assert_eq!(scalar(&c, "SELECT count(*) FROM sync_snapshot_rows"), 0);
-    c.execute_batch(&row_sql).unwrap();
-    rejects(
-        &c,
-        "UPDATE sync_snapshot_rows SET row_bytes=row_bytes",
-        "rows are immutable",
-    );
-    rejects(&c, "DELETE FROM sync_snapshot_rows", "snapshot is retained");
-    rejects(
-        &c,
-        "DELETE FROM sync_snapshots",
-        "retirement needs reviewed",
-    );
-    for set in [
-        "state='ready',manifest_bytes=x'01',manifest_hash=zeroblob(32)",
-        "state='pending'",
-        "snapshot_id='renamed',state='aborted'",
-        "profile='other',state='aborted'",
-        "requested_at='other',state='aborted'",
-    ] {
-        rejects(
-            &c,
-            &format!(
-                "UPDATE sync_snapshots SET {set} WHERE snapshot_id='{}'",
-                id(300)
-            ),
-            "invalid snapshot transition",
-        );
-    }
-    c.execute("UPDATE sync_snapshots SET state='materialized',boundary_bytes=x'01',row_count=1,total_bytes=2 WHERE snapshot_id=?1",[id(300)]).unwrap();
-    rejects(
-        &c,
-        &format!(
-            "INSERT INTO sync_snapshot_rows VALUES('{}',1,'captures','[]',x'01',zeroblob(32))",
-            id(300)
-        ),
-        "already materialized",
-    );
-    for set in ["boundary_bytes=x'02'", "row_count=2", "total_bytes=3"] {
-        rejects(
-            &c,
-            &format!(
-                "UPDATE sync_snapshots SET state='aborted',{set} WHERE snapshot_id='{}'",
-                id(300)
-            ),
-            "invalid snapshot transition",
-        );
-    }
-    c.execute("UPDATE sync_snapshots SET state='ready',manifest_bytes=x'01',manifest_hash=zeroblob(32) WHERE snapshot_id=?1",[id(300)]).unwrap();
-    rejects(&c,&format!("UPDATE sync_snapshots SET state='aborted',manifest_bytes=NULL,manifest_hash=NULL WHERE snapshot_id='{}'",id(300)),"invalid snapshot transition");
-    c.execute(
-        "UPDATE sync_snapshots SET state='aborted' WHERE snapshot_id=?1",
-        [id(301)],
-    )
-    .unwrap();
-    rejects(
-        &c,
-        &format!(
-            "UPDATE sync_snapshots SET state='aborted' WHERE snapshot_id='{}'",
-            id(301)
-        ),
-        "invalid snapshot transition",
-    );
-    c.execute(
-        "UPDATE sync_snapshots SET state='materialized',boundary_bytes=x'01' WHERE snapshot_id=?1",
-        [id(302)],
-    )
-    .unwrap();
-    c.execute(
-        "UPDATE sync_snapshots SET state='aborted' WHERE snapshot_id=?1",
-        [id(302)],
-    )
-    .unwrap();
-    // Abort permits only transient row cleanup, never retained ready images.
-    let abort = id(303);
-    c.execute("INSERT INTO sync_snapshots(snapshot_id,state,profile,requested_at) VALUES(?1,'pending','knowledge-v1-full',?2)",params![abort,NOW]).unwrap();
-    c.execute(
-        "INSERT INTO sync_snapshot_rows VALUES(?1,0,'captures','[]',x'01',zeroblob(32))",
-        [&abort],
-    )
-    .unwrap();
-    c.execute(
-        "UPDATE sync_snapshots SET state='aborted' WHERE snapshot_id=?1",
-        [&abort],
-    )
-    .unwrap();
-    c.execute(
-        "DELETE FROM sync_snapshot_rows WHERE snapshot_id=?1",
-        [&abort],
-    )
-    .unwrap();
-    assert_eq!(scalar(&c, "SELECT count(*) FROM sync_snapshot_rows"), 1);
-    healthy(&c);
-}
-
 pub(super) fn projection_fixture(candidate: &'static str) -> (Connection, Connection) {
     let real = v9();
     let mut c = Connection::open_in_memory().unwrap();
@@ -1547,7 +1438,7 @@ fn synthetic_disk_upgrade_reopens_and_v9_binary_refuses_without_touching_bytes()
 }
 
 #[test]
-fn bundle_size_version_hash_and_snapshot_json_constraints_are_native_backstops() {
+fn bundle_size_version_and_hash_constraints_are_native_backstops() {
     for (bytes, hash, version, count) in [
         ("zeroblob(0)", "zeroblob(32)", 1, 1),
         ("zeroblob(4194305)", "zeroblob(32)", 1, 1),
@@ -1569,24 +1460,6 @@ fn bundle_size_version_hash_and_snapshot_json_constraints_are_native_backstops()
         healthy(&c);
     }
     let c = initialized();
-    c.execute("INSERT INTO sync_snapshots(snapshot_id,state,profile,requested_at) VALUES(?1,'pending','knowledge-v1-full',?2)",params![id(300),NOW]).unwrap();
-    for (ordinal, key, bytes, hash) in [
-        (-1, "[]", "x'01'", "zeroblob(32)"),
-        (20000, "[]", "x'01'", "zeroblob(32)"),
-        (0, "{}", "x'01'", "zeroblob(32)"),
-        (0, "not json", "x'01'", "zeroblob(32)"),
-        (0, "[]", "zeroblob(262145)", "zeroblob(32)"),
-        (0, "[]", "x'01'", "zeroblob(31)"),
-    ] {
-        rejects(&c,&format!("INSERT INTO sync_snapshot_rows VALUES('{}',{ordinal},'captures','{key}',{bytes},{hash})",id(300)),"CHECK");
-    }
-    for set in ["row_count=20001", "total_bytes=33554433"] {
-        rejects(
-            &c,
-            &format!("UPDATE sync_snapshots SET state='materialized',boundary_bytes=x'01',{set}"),
-            "CHECK",
-        );
-    }
     healthy(&c);
 }
 

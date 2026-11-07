@@ -82,22 +82,6 @@ pub(crate) fn state(s: &CaptureStore) -> Vec<(String, Vec<Vec<rusqlite::types::V
 pub(crate) fn clean(s: &CaptureStore) {
     storage_tests::clean(s)
 }
-pub(crate) fn snapshot(s: &CaptureStore, id: &str) {
-    let k = JournalKernel::activate(s).unwrap();
-    k.write(|w| w.snapshot_allocate(id, "2026-10-23T10:00:00Z"))
-        .unwrap();
-    k.write(|w| w.snapshot_capture(id, "2026-10-23T10:00:00Z"))
-        .unwrap();
-    k.write(|w| w.snapshot_pack(id)).unwrap();
-    k.write(|w| w.snapshot_verify(id)).unwrap();
-}
-pub(crate) fn verify_snapshot(s: &CaptureStore, id: &str) -> bool {
-    let mut c = s.connection.lock().unwrap();
-    let tx = c.transaction().unwrap();
-    let result = super::snapshot::verify_manifest(&tx, id).is_ok();
-    tx.rollback().unwrap();
-    result
-}
 pub(crate) fn project_capture(s: &CaptureStore) {
     let k = JournalKernel::activate(s).unwrap();
     k.write(|w| {
@@ -149,20 +133,6 @@ pub(crate) fn guard_refuses_capture(s: &CaptureStore, event: &crate::sync::Envel
         .is_err();
     tx.rollback().unwrap();
     rejected
-}
-pub(crate) fn snapshot_tamper_rejected(s: &CaptureStore, id: &str) -> bool {
-    let mut c = s.connection.lock().unwrap();
-    let tx = c.transaction().unwrap();
-    let mut loaded = super::snapshot::load_staged(&tx, id).unwrap();
-    let (bytes, hash): (Vec<u8>, Vec<u8>) = tx
-        .query_row(
-            "SELECT manifest_bytes,manifest_hash FROM sync_snapshots WHERE snapshot_id=?1",
-            [id],
-            |r| Ok((r.get(0)?, r.get(1)?)),
-        )
-        .unwrap();
-    loaded.rows[0].row_bytes.push(b' ');
-    super::snapshot::verify_loaded_manifest(id, &loaded, &bytes, &hash).is_err()
 }
 pub(crate) fn review_history(s: &CaptureStore) {
     use super::writer_tests::{candidate, decision_for, pending_for, proposal_for};

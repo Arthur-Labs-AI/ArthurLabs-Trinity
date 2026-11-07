@@ -106,32 +106,6 @@ CREATE TABLE sync_entity_heads (
 ) STRICT;
 CREATE INDEX sync_heads_by_event ON sync_entity_heads(event_id);
 
-CREATE TABLE sync_snapshots (
-    snapshot_id TEXT PRIMARY KEY NOT NULL CHECK(length(snapshot_id)=36),
-    state TEXT NOT NULL CHECK(state IN ('pending','materialized','ready','aborted')),
-    profile TEXT NOT NULL CHECK(profile='knowledge-v1-full'),
-    requested_at TEXT NOT NULL CHECK(length(requested_at)>0),
-    boundary_bytes BLOB,
-    row_count INTEGER NOT NULL DEFAULT 0 CHECK(row_count BETWEEN 0 AND 20000),
-    total_bytes INTEGER NOT NULL DEFAULT 0 CHECK(total_bytes BETWEEN 0 AND 33554432),
-    manifest_bytes BLOB CHECK(manifest_bytes IS NULL OR length(manifest_bytes) BETWEEN 1 AND 262144),
-    manifest_hash BLOB CHECK(manifest_hash IS NULL OR length(manifest_hash)=32),
-    CHECK(state NOT IN ('materialized','ready') OR boundary_bytes IS NOT NULL),
-    CHECK((state='ready' AND manifest_bytes IS NOT NULL AND manifest_hash IS NOT NULL)
-       OR (state<>'ready' AND manifest_bytes IS NULL AND manifest_hash IS NULL))
-) STRICT;
-
-CREATE TABLE sync_snapshot_rows (
-    snapshot_id TEXT NOT NULL REFERENCES sync_snapshots(snapshot_id) ON DELETE CASCADE,
-    ordinal INTEGER NOT NULL CHECK(ordinal BETWEEN 0 AND 19999),
-    entity_kind TEXT NOT NULL,
-    entity_key TEXT NOT NULL CHECK(json_valid(entity_key) AND json_type(entity_key)='array'),
-    row_bytes BLOB NOT NULL CHECK(length(row_bytes) BETWEEN 1 AND 262144),
-    row_hash BLOB NOT NULL CHECK(length(row_hash)=32),
-    PRIMARY KEY(snapshot_id,ordinal),
-    UNIQUE(snapshot_id,entity_kind,entity_key)
-) STRICT;
-
 -- candidate-guards
 CREATE TRIGGER sync_context_identity_fixed BEFORE UPDATE OF singleton,event_id ON sync_write_context
 BEGIN SELECT RAISE(ABORT,'journal context identity is fixed'); END;
@@ -176,25 +150,6 @@ WHEN OLD.status='sealed' OR NEW.status<>'sealed' OR NEW.sealed_at IS NULL
 BEGIN SELECT RAISE(ABORT,'an origin may only be sealed once'); END;
 CREATE TRIGGER sync_origins_no_delete BEFORE DELETE ON sync_origins
 BEGIN SELECT RAISE(ABORT,'origin seals must be retained'); END;
-
-CREATE TRIGGER sync_snapshot_rows_no_update BEFORE UPDATE ON sync_snapshot_rows
-BEGIN SELECT RAISE(ABORT,'snapshot rows are immutable'); END;
-CREATE TRIGGER sync_snapshot_rows_insert_pending BEFORE INSERT ON sync_snapshot_rows
-WHEN (SELECT state FROM sync_snapshots WHERE snapshot_id=NEW.snapshot_id) IS NOT 'pending'
-BEGIN SELECT RAISE(ABORT,'snapshot is already materialized'); END;
-CREATE TRIGGER sync_snapshot_rows_delete_aborted BEFORE DELETE ON sync_snapshot_rows
-WHEN (SELECT state FROM sync_snapshots WHERE snapshot_id=OLD.snapshot_id) IS NOT 'aborted'
-BEGIN SELECT RAISE(ABORT,'snapshot is retained'); END;
-CREATE TRIGGER sync_snapshots_no_delete BEFORE DELETE ON sync_snapshots
-BEGIN SELECT RAISE(ABORT,'snapshot retirement needs reviewed retention'); END;
-CREATE TRIGGER sync_snapshot_transition BEFORE UPDATE ON sync_snapshots
-WHEN OLD.state IN ('ready','aborted') OR NEW.snapshot_id<>OLD.snapshot_id
-  OR NEW.profile<>OLD.profile OR NEW.requested_at<>OLD.requested_at
-  OR NOT ((OLD.state='pending' AND NEW.state IN ('materialized','aborted'))
-       OR (OLD.state='materialized' AND NEW.state IN ('ready','aborted')))
-  OR (OLD.state='materialized' AND (NEW.boundary_bytes IS NOT OLD.boundary_bytes
-       OR NEW.row_count<>OLD.row_count OR NEW.total_bytes<>OLD.total_bytes))
-BEGIN SELECT RAISE(ABORT,'invalid snapshot transition'); END;
 
 CREATE TRIGGER sync_observe_projects_insert AFTER INSERT ON projects
 BEGIN
@@ -1143,30 +1098,6 @@ END;
 CREATE TRIGGER sync_quota_sync_entity_heads_ad AFTER DELETE ON sync_entity_heads
 BEGIN
     UPDATE sync_quota SET metadata=metadata-(coalesce(length(CAST(OLD.entity_kind AS BLOB)),0)+coalesce(length(CAST(OLD.entity_key AS BLOB)),0)+coalesce(length(CAST(OLD.facet AS BLOB)),0)+coalesce(length(CAST(OLD.event_id AS BLOB)),0)+coalesce(length(CAST(OLD.state_hash AS BLOB)),0)) WHERE singleton=1;
-END;
-CREATE TRIGGER sync_quota_sync_snapshots_ai AFTER INSERT ON sync_snapshots
-BEGIN
-    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.snapshot_id AS BLOB)),0)+coalesce(length(CAST(NEW.state AS BLOB)),0)+coalesce(length(CAST(NEW.profile AS BLOB)),0)+coalesce(length(CAST(NEW.requested_at AS BLOB)),0)+coalesce(length(CAST(NEW.boundary_bytes AS BLOB)),0)+CASE WHEN NEW.row_count IS NULL THEN 0 ELSE 8 END+CASE WHEN NEW.total_bytes IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(NEW.manifest_bytes AS BLOB)),0)+coalesce(length(CAST(NEW.manifest_hash AS BLOB)),0)) WHERE singleton=1;
-END;
-CREATE TRIGGER sync_quota_sync_snapshots_au AFTER UPDATE ON sync_snapshots
-BEGIN
-    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.snapshot_id AS BLOB)),0)+coalesce(length(CAST(NEW.state AS BLOB)),0)+coalesce(length(CAST(NEW.profile AS BLOB)),0)+coalesce(length(CAST(NEW.requested_at AS BLOB)),0)+coalesce(length(CAST(NEW.boundary_bytes AS BLOB)),0)+CASE WHEN NEW.row_count IS NULL THEN 0 ELSE 8 END+CASE WHEN NEW.total_bytes IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(NEW.manifest_bytes AS BLOB)),0)+coalesce(length(CAST(NEW.manifest_hash AS BLOB)),0))-(coalesce(length(CAST(OLD.snapshot_id AS BLOB)),0)+coalesce(length(CAST(OLD.state AS BLOB)),0)+coalesce(length(CAST(OLD.profile AS BLOB)),0)+coalesce(length(CAST(OLD.requested_at AS BLOB)),0)+coalesce(length(CAST(OLD.boundary_bytes AS BLOB)),0)+CASE WHEN OLD.row_count IS NULL THEN 0 ELSE 8 END+CASE WHEN OLD.total_bytes IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.manifest_bytes AS BLOB)),0)+coalesce(length(CAST(OLD.manifest_hash AS BLOB)),0)) WHERE singleton=1;
-END;
-CREATE TRIGGER sync_quota_sync_snapshots_ad AFTER DELETE ON sync_snapshots
-BEGIN
-    UPDATE sync_quota SET metadata=metadata-(coalesce(length(CAST(OLD.snapshot_id AS BLOB)),0)+coalesce(length(CAST(OLD.state AS BLOB)),0)+coalesce(length(CAST(OLD.profile AS BLOB)),0)+coalesce(length(CAST(OLD.requested_at AS BLOB)),0)+coalesce(length(CAST(OLD.boundary_bytes AS BLOB)),0)+CASE WHEN OLD.row_count IS NULL THEN 0 ELSE 8 END+CASE WHEN OLD.total_bytes IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.manifest_bytes AS BLOB)),0)+coalesce(length(CAST(OLD.manifest_hash AS BLOB)),0)) WHERE singleton=1;
-END;
-CREATE TRIGGER sync_quota_sync_snapshot_rows_ai AFTER INSERT ON sync_snapshot_rows
-BEGIN
-    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.snapshot_id AS BLOB)),0)+CASE WHEN NEW.ordinal IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(NEW.entity_kind AS BLOB)),0)+coalesce(length(CAST(NEW.entity_key AS BLOB)),0)+coalesce(length(CAST(NEW.row_hash AS BLOB)),0)) WHERE singleton=1;
-END;
-CREATE TRIGGER sync_quota_sync_snapshot_rows_au AFTER UPDATE ON sync_snapshot_rows
-BEGIN
-    UPDATE sync_quota SET metadata=metadata+(coalesce(length(CAST(NEW.snapshot_id AS BLOB)),0)+CASE WHEN NEW.ordinal IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(NEW.entity_kind AS BLOB)),0)+coalesce(length(CAST(NEW.entity_key AS BLOB)),0)+coalesce(length(CAST(NEW.row_hash AS BLOB)),0))-(coalesce(length(CAST(OLD.snapshot_id AS BLOB)),0)+CASE WHEN OLD.ordinal IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.entity_kind AS BLOB)),0)+coalesce(length(CAST(OLD.entity_key AS BLOB)),0)+coalesce(length(CAST(OLD.row_hash AS BLOB)),0)) WHERE singleton=1;
-END;
-CREATE TRIGGER sync_quota_sync_snapshot_rows_ad AFTER DELETE ON sync_snapshot_rows
-BEGIN
-    UPDATE sync_quota SET metadata=metadata-(coalesce(length(CAST(OLD.snapshot_id AS BLOB)),0)+CASE WHEN OLD.ordinal IS NULL THEN 0 ELSE 8 END+coalesce(length(CAST(OLD.entity_kind AS BLOB)),0)+coalesce(length(CAST(OLD.entity_key AS BLOB)),0)+coalesce(length(CAST(OLD.row_hash AS BLOB)),0)) WHERE singleton=1;
 END;
 -- END GENERATED sync_quota triggers
 

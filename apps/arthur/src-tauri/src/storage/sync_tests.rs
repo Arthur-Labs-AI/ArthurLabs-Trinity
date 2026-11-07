@@ -726,20 +726,6 @@ fn d15_frozen_guards_and_historical_review_evidence_archived_children_are_honest
     b.reopen();
 }
 #[test]
-fn d16_existing_snapshot_v2_source_verification_rejects_tamper_no_bootstrap_claim() {
-    let a = Peer::new(A, B);
-    let b = Peer::new(B, A);
-    f::captures(&a.store, &["Snapshot source"]);
-    let id = "bbbbbbbb-1111-4111-8111-111111111111";
-    f::snapshot(&a.store, id);
-    assert!(f::verify_snapshot(&a.store, id));
-    assert!(f::snapshot_tamper_rejected(&a.store, id));
-    assert_eq!(b.count("captures"), 0);
-    assert_eq!(b.count("import_events"), 0);
-    a.reopen();
-    b.reopen();
-}
-#[test]
 fn d17_synthetic_extension_limits_immutable_evidence_and_never_registers_production_schema() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);

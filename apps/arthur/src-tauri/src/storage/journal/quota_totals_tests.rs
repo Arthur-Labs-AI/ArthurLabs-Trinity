@@ -7,21 +7,20 @@
 //! * `committed_trigger_sql_equals_the_generated_text` fails if a column is added to one of
 //!   the seven tables without regenerating (`generate_quota_trigger_sql -- --ignored`);
 //! * the differential tests compare the running totals with a full recount after real
-//!   workloads, rollbacks and snapshot activity.
+//!   workloads, rollbacks.
 use super::storage::{check_quota_for_test, Fault, JournalKernel, Limits, Stage};
 use super::storage_tests::upgrade;
 use crate::storage::capture_store::{CaptureStore, CreateCaptureInput};
 use rusqlite::Connection;
 
-/// Tables counted by the quota, in the order the original scan used.
-pub(super) const TABLES: [&str; 7] = [
+/// Tables counted by the quota, in the order the original scan used (the two
+/// snapshot tables left with the local snapshot v2 machinery).
+pub(super) const TABLES: [&str; 5] = [
     "sync_origins",
     "sync_local",
     "sync_bundles",
     "sync_commit_fences",
     "sync_entity_heads",
-    "sync_snapshots",
-    "sync_snapshot_rows",
 ];
 const BEGIN: &str = "-- BEGIN GENERATED sync_quota triggers (see quota_totals_tests.rs)";
 const END: &str = "-- END GENERATED sync_quota triggers";
@@ -218,9 +217,6 @@ fn q1_totals_are_exact_after_real_workloads_rollbacks_and_snapshots() {
             );
             assert_exact(&s, "after a rolled back write");
         }
-        // Snapshot rows and snapshot metadata are counted too.
-        super::sync_fixtures::snapshot(&s, "aaaaaaaa-1111-4111-8111-111111111111");
-        assert_exact(&s, "after a snapshot");
     }
     // The payload and metadata limits still trip exactly as before.
     let c = s.connection.lock().unwrap();

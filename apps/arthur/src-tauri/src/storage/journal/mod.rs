@@ -28,7 +28,6 @@ pub(crate) mod cross_device_qualification;
 mod expiry;
 pub(super) mod g3;
 pub(super) mod import_view;
-mod snapshot;
 mod sql_effects;
 mod storage;
 mod stream;
@@ -54,9 +53,6 @@ mod scale_bench;
 mod expiry_tests;
 #[cfg(test)]
 mod fault_io;
-
-#[cfg(test)]
-mod snapshot_tests;
 
 #[cfg(test)]
 mod writer_tests;
