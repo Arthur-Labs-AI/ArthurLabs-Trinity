@@ -1,0 +1,86 @@
+# M05 Sync Simplification Inventory
+
+Date: 2026-11-07. Read-only analysis of branch `cleanup/m05-remove-g4-physical-admission` (nothing was changed to produce it). The goal set by the owner: **the whole sync functionality should be simple and robust.** This document sorts every sync area into keep, simplify, defer or remove, against the acceptance scenarios, so nothing stays only because it exists.
+
+## 1. Method and limits
+
+- Sizes are line counts of Rust and SQL files; "test" means test, lab, fixture and qualification files by name. Production figures were summed from the file sizes; test figures are rough estimates (about plus or minus 20 percent).
+- "Reachable from production" comes from the compiler: a non-test `cargo check --lib` reports **458 dead-code warnings**, concentrated in `storage/journal` (138), `sync/security` (129), `bootstrap_store` (32), `sync_api/reducer` (27), `signed_import` (23) and `sync_store` (21). In addition, `mod sync` carries a blanket `allow(dead_code)`, which hides more. No Tauri command and no startup path calls the sync stack. **All of it is dormant.**
+- Verdicts marked VERIFIED were checked by searching for users; the others are judgments from reading, and the "unknowns" in section 6 say what still has to be traced before acting.
+- Correction to an earlier statement: the "nine candidate SQL files" are not the complexity. Eight of them are 8 to 38 lines each. The SQL weight is `m05_v10.sql` (1,201 lines, of which about 1,000 are 36 hand-written observer triggers). The importer complexity lives in Rust.
+
+## 2. The filter: acceptance scenarios
+
+From the original handoff, what sync must demonstrably do:
+
+| | Scenario |
+|---|---|
+| S1 | An offline capture arrives on the other device with identical id, content, source, timestamp and project |
+| S2 | Objects, provenance and revisions arrive intact; replaying an event creates zero duplicates |
+| S3 | Concurrent edits keep both revision branches |
+| S4 | A replicated pending proposal never auto-applies |
+| S5 | A user relation is preserved; a model relation cannot overwrite it |
+| S6 | An interrupted sync resumes without loss |
+| S7 | A revoked device cannot read or write; credentials never enter payloads |
+| S8 | Disabling sync leaves capture, recall and editing working |
+| S9 | No paid model calls in routine acceptance |
+
+Anything that serves none of these is a candidate to remove or defer.
+
+## 3. Inventory
+
+| Area | Production lines | Test lines | Serves | Verdict |
+|---|---|---|---|---|
+| Journal core: `storage.rs`, `stream.rs`, `writers.rs`, `sql_effects`, `anchor`, reducer (1,255), codec (2,148), core tables and observers in `m05_v10.sql` | about 6,700 Rust + 1,200 SQL | about 10,000 | S1-S6, S8 | **KEEP.** Simplify the 36 hand-written observer triggers by generating them from the entity catalog (as the quota triggers already are). |
+| Local snapshot v2: `journal/snapshot.rs`, `sync_snapshots` and `sync_snapshot_rows` tables, their guard triggers, the writer adapters | 1,125 + schema | 1,327 | none | **REMOVE (VERIFIED).** The bootstrap builds its image directly from the event log. No code outside the journal reads these tables, and no production caller invokes the four writer adapters. |
+| Expiry executor: `journal/expiry.rs` and its writer adapter | 144 | 1,008 | none | **REMOVE (re-add if the owner approves an expiry policy).** Policy is unapproved and nothing schedules it; the v9 reporting path stays. |
+| Importer ledger and layered profiles: `sync_store.rs` (1,205), `g3.rs` (1,103), `g3_d4.rs` (512), `import_view`, candidate, G3, history and D4 SQL | about 2,900 | about 4,300 | S1-S5 | **SIMPLIFY.** Collapse the create-only, history and D4 layers into one profile with one installer. How much depends on the v1 scope decision (section 5). The highest-risk area; do it only with the existing tests as the safety net. |
+| Bootstrap and baseline: `bootstrap_store.rs` (1,268), `sync_api/bootstrap.rs`, baseline code in `signed_import` | about 1,700 | about 2,000 | S1, S2 (new device) | **KEEP.** Bounded to 64 events today; paginated units only when real use demands them. |
+| Bootstrap diagnostics: `bootstrap_trace.rs` (R9 capture diagnostics via an environment variable) | 108 | 0 | none | **REMOVE.** An R9 leftover. |
+| Signed layer and trust: `signed_import`, `signed`, `registry_verification`, `enrollment_store`, `enrollment`, `composition`, `possession`, `pairing_qr`, identity stores, `windows`/`android` key signing, `tls_identity` | about 4,700 | about 5,000 | S6, S7 | **KEEP.** This is the security core. The pairing proof still needs the external review. |
+| Transport core: `tls`, `transport`, `transport_candidate` (637), `connected_endpoint`, engine (673), `trust`, protocol, ports | about 2,300 | about 4,000 | S1-S6 | **KEEP.** |
+| LAN route policy and network monitoring: `route_candidate` (275), `route_observer` (147), `route_windows` (325), `network_watch` (373), `watch_android` (139), `watch_windows` (187), `runtime/lan_candidate` (971) | about 2,400 | about 1,100 | none directly | **DEFER (not yet traced).** It decides which route to dial and reacts to network changes. A QR code that carries address hints plus a user-initiated "Sync now" needs far less. Confirm separability from `transport_candidate` first. |
+| Unsigned `LedgerCandidate` profile | small | most importer tests use it | none in production | **SIMPLIFY.** Keep only as a test double and mark it test-only; production speaks the signed profile. |
+| Labs and harnesses: `tls_lab`, `tls_socket_lab`, `native_io_lab`, `tls_qualification`, `cross_device_qualification`, Android scripts | 0 | about 5,700 + 540 script lines | test infrastructure | **KEEP for now;** re-evaluate after pruning. |
+| Test-only gates: 65 `cfg(test or android-identity-tests)` and 31 `allow(dead_code)` markers | n/a | n/a | n/a | These disappear when the stack is wired in. Do not add more. |
+| App surface: `ArthurClient` sync contract, Tauri commands, pairing and status UI | 0 | 0 | S8 and the whole product | **MISSING.** The thing that makes all of the above real. |
+
+## 4. Ranked simplification candidates
+
+By lines removed times confidence:
+
+1. **Local snapshot v2** (about 2,450 lines of code and tests, two tables, their triggers; also shrinks the quota trigger block from seven tables to five). Verified unused. Highest confidence.
+2. **Expiry executor** (about 1,150 lines). Verified unused, no approved policy.
+3. **R9 leftovers** (`bootstrap_trace.rs`, R9-named tests). Trivial.
+4. **LAN route and monitoring layer** (about 2,400 lines of code). Medium confidence until the dependency trace is done.
+5. **Layered importer collapse** (size unknown). High value for simplicity, high risk; second to the scope decision.
+6. **Generate the 36 observer triggers** (about 1,000 lines of SQL become a generator and a drift test). Maintainability win with an existing proof pattern.
+
+Roughly 3,700 lines of high-confidence removal (items 1 to 3), about 6,000 with item 4.
+
+## 5. The scope lever
+
+The biggest driver of importer complexity is the v1 decision to replicate proposals, identity decisions and reviews. The importer supports open proposals and claims; review transitions and historical reconstruction are not supported and are expensive to finish. A simpler rule that still meets S4 is to replicate them as pending items to review locally and never reconstruct a review history on the receiving device. That would let the importer drop the D4 mutable-transition and approval-reconstruction machinery. It contradicts the earlier scope answer, so it is the owner's call; the inventory in section 3 notes where it would apply.
+
+## 6. Unknowns to resolve before cutting
+
+- Dependency trace of the LAN route layer against `transport_candidate`, the engine and the runtime coordinator.
+- Whether any journal test oracle relies on `snapshot.rs` types beyond the test files named above (expected: no).
+- Exact importer size after collapsing the layers; needs a per-function trace through `g3.rs` and `g3_d4.rs`.
+- Android: none of the sync pieces has run on a phone since R9 was removed.
+
+## 7. Rules proposed to keep it simple
+
+1. Nothing ships that serves none of S1 to S9.
+2. One importer profile, one installer, one schema migration.
+3. No candidate or lab type reachable outside test gates, and no new gate added.
+4. Every feature must be explainable in a paragraph and have an end-to-end test through the real transport.
+5. Measure before adding machinery (the scale work shows why: two ceilings were found only by measuring).
+
+## 8. Proposed order
+
+1. Remove items 1 to 3 in section 4 (low risk, large win), one commit each with the full suite.
+2. Trace and then defer the LAN route layer.
+3. Decide the scope lever (section 5), then collapse the importer layers.
+4. Fold the schema into one v10 migration and generate the observers.
+5. Build the thin end-to-end path (a capture on the phone reaching the desktop) through the app surface, so what remains is exercised for real.
