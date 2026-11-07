@@ -25,7 +25,6 @@ pub mod reducer;
     any(test, all(target_os = "android", feature = "android-identity-tests"))
 ))]
 pub(crate) mod cross_device_qualification;
-mod expiry;
 pub(super) mod g3;
 pub(super) mod import_view;
 mod sql_effects;
@@ -49,8 +48,6 @@ mod quota_totals_tests;
 #[cfg(test)]
 mod scale_bench;
 
-#[cfg(test)]
-mod expiry_tests;
 #[cfg(test)]
 mod fault_io;
 

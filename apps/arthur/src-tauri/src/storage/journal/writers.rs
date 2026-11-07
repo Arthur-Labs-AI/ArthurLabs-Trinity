@@ -566,25 +566,6 @@ impl Writers<'_, '_> {
             Ok(out)
         })
     }
-    /// Dormant explicit execution candidate; not called by a runtime or timer.
-    pub(super) fn execute_due_expiry(
-        &mut self,
-        request: super::expiry::DormantExpiryRequest,
-    ) -> Result<Vec<identity::PendingResolution>> {
-        self.operation(|this| {
-            let claims = this.step(|c| super::expiry::select(c, &request))?;
-            let mut resolved = Vec::new();
-            for claim in claims {
-                if this
-                    .step(|c| super::expiry::recheck(c, &request, &claim.id))?
-                    .is_some()
-                {
-                    resolved.push(this.separate_pending_claim(&claim.id, "expiry")?);
-                }
-            }
-            Ok(resolved)
-        })
-    }
     pub(super) fn separate_pending_claim(
         &mut self,
         id: &str,
