@@ -336,7 +336,7 @@ fn capture_traced(
     }
     trace.phase("cores")?;
     let mut image = SnapshotImage {
-        profile: BOOTSTRAP_D4_PROFILE.into(),
+        profile: BOOTSTRAP_PROFILE.into(),
         version: 1,
         id: id.to_string(),
         network: s.binding().network.to_string(),
@@ -382,12 +382,11 @@ fn capture_traced(
     let mut creations = BTreeSet::new();
     for (index, event) in events.iter().enumerate() {
         let validated = &checked[index];
-        if image.profile == BOOTSTRAP_D4_PROFILE
-            && validated
-                .core()
-                .operations
-                .iter()
-                .any(|op| matches!(op,Operation::FacetUpdate(u) if u.review_proof.is_some()))
+        if validated
+            .core()
+            .operations
+            .iter()
+            .any(|op| matches!(op,Operation::FacetUpdate(u) if u.review_proof.is_some()))
         {
             image.origin_metadata.push(serde_json::json!({"kind":"review_attestation","event":event.identity.event.to_string(),"provenance":"legacy_attested"}));
         }
@@ -405,7 +404,7 @@ fn capture_traced(
         } else {
             "legacy_attested"
         };
-        if image.profile == BOOTSTRAP_D4_PROFILE {
+        {
             for f in codec::facets_of(entity) {
                 let (hash, event) = import_view::facet(c, entity, &key, f.name, &record)?;
                 if let Some(event) = event {
@@ -436,7 +435,7 @@ fn capture_traced(
             "sealed": r.get::<_,Option<String>>(6).map_err(sql)?
         }));
     }
-    if image.profile == BOOTSTRAP_D4_PROFILE {
+    {
         let mut q = c
             .prepare("SELECT event FROM import_d4_commits ORDER BY event LIMIT 65")
             .map_err(sql)?;
@@ -771,9 +770,6 @@ fn metadata(
                 format!("origin:{origin}:{inc}")
             }
             "materialization" | "d4_materialization" => {
-                if kind == "d4_materialization" && image.profile != BOOTSTRAP_D4_PROFILE {
-                    return Err(Error::Integrity);
-                }
                 if fields.len() != 3 || text("version")? != "1" {
                     return Err(Error::Integrity);
                 }
@@ -786,7 +782,7 @@ fn metadata(
                 format!("{kind}:{id}")
             }
             "facet" => {
-                if image.profile != BOOTSTRAP_D4_PROFILE || fields.len() != 6 {
+                if fields.len() != 6 {
                     return Err(Error::Integrity);
                 }
                 let entity = EntityKind::from_str(text("entity")?).map_err(|_| Error::Integrity)?;
@@ -848,10 +844,7 @@ fn metadata(
                 )
             }
             "review_attestation" => {
-                if image.profile != BOOTSTRAP_D4_PROFILE
-                    || fields.len() != 3
-                    || text("provenance")? != "legacy_attested"
-                {
+                if fields.len() != 3 || text("provenance")? != "legacy_attested" {
                     return Err(Error::Integrity);
                 }
                 let id = text("event")?;
@@ -916,7 +909,7 @@ fn metadata(
             return Err(Error::Integrity);
         }
     }
-    if image.profile == BOOTSTRAP_D4_PROFILE {
+    {
         for v in validated {
             if v.core()
                 .operations
@@ -1148,7 +1141,7 @@ pub(super) fn publish_verified(
             });
         }
         let mut outcome = Outcome::CleanlyApplied;
-        if image.profile == BOOTSTRAP_D4_PROFILE && !super::journal::g3::installed(c)? {
+        if !super::journal::g3::installed(c)? {
             outcome = Outcome::UnsupportedImportPolicy;
         }
         if !image.conflicts.is_empty() || image.cores.iter().any(|c| c.outcome == "conflict") {

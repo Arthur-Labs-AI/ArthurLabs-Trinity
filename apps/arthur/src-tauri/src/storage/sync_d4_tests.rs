@@ -371,7 +371,7 @@ fn d4_12_13_supported_snapshot_merges_existing_knowledge_and_foreign_provenance(
     f::open_proposal(&a.store);
     let (snapshot, _, s) = capture(&a, &b, 4012);
     let image = decode(&snapshot.bytes).unwrap();
-    assert_eq!(image.profile, BOOTSTRAP_D4_PROFILE);
+    assert_eq!(image.profile, BOOTSTRAP_PROFILE);
     assert!(image.origin_metadata.iter().any(|m| m["kind"] == "facet"));
     assert!(image
         .origin_metadata
