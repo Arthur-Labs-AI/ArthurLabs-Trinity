@@ -1228,8 +1228,8 @@ fn g3_11_large_local_inventory_remains_available() {
 fn g3_01_02_03_04_07_16_real_domain_union_original_provenance_and_local_continuation() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&a.store);
-    f::install_g3(&b.store);
+    f::install_import(&a.store);
+    f::install_import(&b.store);
     let (pa, ca) = f::project_and_capture(&a.store, "Project A", "А́ 😀\u{200d}🚀\n原文\tß");
     let (pb, cb) = f::project_and_capture(&b.store, "Project B", "B original");
     let original_a = test_events(&a.store);
@@ -1311,7 +1311,7 @@ fn g3_05_10_reprocess_is_atomic_resumable_and_epoch_bound() {
         Outcome::UnsupportedImportPolicy
     );
     let b = b.reopen();
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     assert!(crate::storage::sync_store::test_refuses(
         &b.store,
         "UPDATE import_events SET outcome='applied'"
@@ -1364,7 +1364,7 @@ fn g3_05_10_reprocess_is_atomic_resumable_and_epoch_bound() {
 fn g3_06_17_guards_dependency_order_and_no_import_privilege_in_local_sql() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     let (project, _) = f::project_and_capture(&a.store, "Causal project", "child");
     let events = test_events(&a.store);
     let allowed = origins(&a, &b);
@@ -1401,7 +1401,7 @@ fn g3_06_17_guards_dependency_order_and_no_import_privilege_in_local_sql() {
 fn g3_07_long_lived_local_kernel_observes_committed_foreign_dependencies() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     let (project, _) = f::project_and_capture(&a.store, "Live owner project", "source");
     let events = test_events(&a.store);
     let s = context(&b, &origins(&a, &b));
@@ -1418,7 +1418,7 @@ fn g3_07_long_lived_local_kernel_observes_committed_foreign_dependencies() {
 fn g3_11_paginated_257_source_disconnect_resume_and_exact_storage_pause() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::captures(&a.store, &vec!["bounded source"; 257]);
     let allowed = origins(&a, &b);
     let clock = Clock::default();
@@ -1481,7 +1481,7 @@ fn g3_11_paginated_257_source_disconnect_resume_and_exact_storage_pause() {
 fn g3_12_durable_origin_revocation_blocks_existing_session_before_mutation() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::captures(&a.store, &["origin revoked"]);
     let event = test_events(&a.store).remove(0);
     let s = context(&b, &origins(&a, &b));
@@ -1510,7 +1510,7 @@ fn g3_14_recall_polling_after_import_never_embeds_captures_or_calls_models() {
     use std::sync::Arc;
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::captures(&a.store, &["no automatic work"]);
     let embedder = Arc::new(ConceptEmbedder::plain(64));
     let settings = Arc::new(SemanticSettings::new(b.dir.path().join("semantic.json")));
@@ -1545,7 +1545,7 @@ fn g3_14_recall_polling_after_import_never_embeds_captures_or_calls_models() {
 fn g3_05_commit_failure_rolls_back_real_domain_and_poisons_without_applied_ack() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::captures(&a.store, &["commit must fail"]);
     let s = context(&b, &origins(&a, &b));
     let adapter = CandidateSyncStore::synthetic(&b.store);
@@ -1574,7 +1574,7 @@ fn g3_05_commit_failure_rolls_back_real_domain_and_poisons_without_applied_ack()
 fn g3_17_exact_native_row_capability_cannot_authorize_trigger_fanout() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::captures(&a.store, &["authorized row"]);
     let s = context(&b, &origins(&a, &b));
     let adapter = CandidateSyncStore::synthetic(&b.store);
@@ -1602,7 +1602,7 @@ fn g3_17_exact_native_row_capability_cannot_authorize_trigger_fanout() {
 fn g3_08_09_18_complex_historical_heads_reviews_and_archived_children_remain_blocked() {
     let a = Peer::graph(A, B);
     let b = Peer::graph(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::review_shared(&a.store, true);
     f::review_shared(&b.store, false);
     let s = context(&b, &origins(&a, &b));
@@ -1617,7 +1617,7 @@ fn g3_08_09_18_complex_historical_heads_reviews_and_archived_children_remain_blo
     drop(adapter);
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::project_capture(&a.store);
     f::archive(&b.store);
     let s = context(&b, &origins(&a, &b));
@@ -1652,7 +1652,7 @@ fn g3_10_reprocess_batches_resume_from_disk_without_outcome_only_upgrade() {
             );
         }
     }
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     {
         let adapter = CandidateSyncStore::synthetic(&b.store);
         assert_eq!(
@@ -1717,7 +1717,7 @@ fn g3_05_12_lease_expiry_immediately_before_commit_rolls_back_materialization() 
     let s = context(&b, &origins(&a, &b));
     let adapter = CandidateSyncStore::synthetic(&b.store);
     receive(&adapter, &s, &event);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     let before = f::state(&b.store);
     let clock = Expire(Cell::new(0));
     assert_eq!(
@@ -1734,7 +1734,7 @@ fn g3_05_12_lease_expiry_immediately_before_commit_rolls_back_materialization() 
 fn g3_13_original_unicode_span_outside_capture_is_terminally_rejected() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::review_history(&a.store);
     let events = test_events(&a.store);
     let s = context(&b, &origins(&a, &b));
@@ -1782,7 +1782,7 @@ fn g3_10_reconnect_refreshes_sender_receipts_after_receiver_policy_upgrade() {
     let b = Peer::new(B, A);
     f::captures(&a.store, &vec!["old unsupported receipt"; 5]);
     run_pair(&a, &b, SESSION);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     let allowed = origins(&a, &b);
     let context_b = context(&b, &allowed);
     {
@@ -1823,7 +1823,7 @@ fn g3_10_reconnect_refreshes_sender_receipts_after_receiver_policy_upgrade() {
 fn g3_05_large_chunked_multirow_import_rolls_back_as_one_domain_transaction() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::large(&a.store);
     let event = test_events(&a.store).remove(0);
     assert!(event.bytes.len() > MAX_FRAME);
@@ -1881,7 +1881,7 @@ fn g3_10_forward_d1_upgrade_never_invents_historical_authorization() {
     // Restore exactly the old D1 schema surface: the D2 epoch/grant tables did
     // not exist. Domain data is untouched; the actual old unsupported core stays.
     b.store.execute_sql_for_test("DROP TRIGGER import_event_epoch_fixed;DROP TRIGGER import_event_epoch_retained;DROP TABLE import_event_epochs;DROP TABLE import_origin_permissions;");
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     let s = context(&b, &allowed);
     let adapter = CandidateSyncStore::synthetic(&b.store);
     assert_eq!(

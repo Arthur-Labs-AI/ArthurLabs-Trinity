@@ -490,15 +490,9 @@ fn verify_log_inner(c: &Connection, foreign: &History) -> Result<()> {
     }
     // Imported heads not shadowed by a durable local head must match the foreign history.
     let shadow = "NOT EXISTS(SELECT 1 FROM sync_entity_heads h WHERE h.entity_kind=g.entity AND h.entity_key=g.key_json AND h.facet=g.facet)";
-    let imported = if super::g3::d4_installed(c).map_err(|_| E::Sql)? {
+    let imported = if super::g3::installed(c).map_err(|_| E::Sql)? {
         Some(format!(
             "SELECT entity,key_json,facet,event,hash FROM import_d4_heads g WHERE {shadow}"
-        ))
-    } else if super::g3::history_installed(c).map_err(|_| E::Sql)? {
-        Some(format!("SELECT entity,key_json,facet,event,hash FROM (SELECT * FROM import_g3_heads UNION ALL SELECT * FROM import_history_heads) g WHERE {shadow}"))
-    } else if super::g3::installed(c).map_err(|_| E::Sql)? {
-        Some(format!(
-            "SELECT entity,key_json,facet,event,hash FROM import_g3_heads g WHERE {shadow}"
         ))
     } else {
         None
@@ -619,12 +613,8 @@ pub(super) fn recover_history(c: &Connection, _budget: u64) -> Result<History> {
         return Err(E::CorruptCapability);
     }
     let foreign = super::g3::installed(c).map_err(|_| E::Sql)?;
-    let query = if super::g3::d4_installed(c).map_err(|_| E::Sql)? {
+    let query = if foreign {
         "SELECT entity_kind,entity_key,facet,event_id,state_hash FROM sync_entity_heads UNION ALL SELECT entity,key_json,facet,event,hash FROM import_d4_heads g WHERE NOT EXISTS(SELECT 1 FROM sync_entity_heads h WHERE h.entity_kind=g.entity AND h.entity_key=g.key_json AND h.facet=g.facet)"
-    } else if super::g3::history_installed(c).map_err(|_| E::Sql)? {
-        "SELECT entity_kind,entity_key,facet,event_id,state_hash FROM sync_entity_heads UNION ALL SELECT entity,key_json,facet,event,hash FROM (SELECT * FROM import_g3_heads UNION ALL SELECT * FROM import_history_heads) g WHERE NOT EXISTS(SELECT 1 FROM sync_entity_heads h WHERE h.entity_kind=g.entity AND h.entity_key=g.key_json AND h.facet=g.facet)"
-    } else if foreign {
-        "SELECT entity_kind,entity_key,facet,event_id,state_hash FROM sync_entity_heads UNION ALL SELECT entity,key_json,facet,event,hash FROM import_g3_heads g WHERE NOT EXISTS(SELECT 1 FROM sync_entity_heads h WHERE h.entity_kind=g.entity AND h.entity_key=g.key_json AND h.facet=g.facet)"
     } else {
         "SELECT entity_kind,entity_key,facet,event_id,state_hash FROM sync_entity_heads"
     };
@@ -896,7 +886,6 @@ impl Stream {
                 self.history.add_record(key, reference);
             }
         }
-        let d4 = super::g3::d4_installed(c).map_err(|_| E::Sql)?;
         for key in foreign.removed {
             self.history.add_removed(key);
         }
@@ -906,11 +895,7 @@ impl Stream {
             if local {
                 continue;
             }
-            if d4 {
-                self.history.put_head(key, head);
-            } else {
-                self.history.head_or_insert(key, head);
-            }
+            self.history.put_head(key, head);
         }
         let _ = budget;
         Ok(())

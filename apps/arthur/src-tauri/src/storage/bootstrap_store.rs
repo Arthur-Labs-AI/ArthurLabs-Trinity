@@ -73,7 +73,7 @@ pub(crate) fn maintain(
     x: &Cancellation,
 ) -> Result<()> {
     store.write(s, clock, x, |c| {
-        if !super::journal::g3::d4_installed(c)? {
+        if !super::journal::g3::installed(c)? {
             return Err(Error::ActivationPending);
         }
         let direction: String = c
@@ -336,12 +336,7 @@ fn capture_traced(
     }
     trace.phase("cores")?;
     let mut image = SnapshotImage {
-        profile: if super::journal::g3::d4_installed(c)? {
-            BOOTSTRAP_D4_PROFILE
-        } else {
-            BOOTSTRAP_PROFILE
-        }
-        .into(),
+        profile: BOOTSTRAP_D4_PROFILE.into(),
         version: 1,
         id: id.to_string(),
         network: s.binding().network.to_string(),
@@ -555,7 +550,7 @@ pub(super) fn stage_offer_in(c: &Connection, s: &VerifiedSession, o: &SnapshotOf
         .map_err(sql)?;
     if exists {
         unit(c, s, o, "in")?;
-        if super::journal::g3::d4_installed(c)? {
+        if super::journal::g3::installed(c)? {
             c.execute("UPDATE bootstrap_lifecycle SET state='receiving' WHERE id=?1 AND state IN('interrupted','expired')",[o.id.to_string()]).map_err(sql)?;
         }
         Ok(())
@@ -1153,7 +1148,7 @@ pub(super) fn publish_verified(
             });
         }
         let mut outcome = Outcome::CleanlyApplied;
-        if image.profile == BOOTSTRAP_D4_PROFILE && !super::journal::g3::d4_installed(c)? {
+        if image.profile == BOOTSTRAP_D4_PROFILE && !super::journal::g3::installed(c)? {
             outcome = Outcome::UnsupportedImportPolicy;
         }
         if !image.conflicts.is_empty() || image.cores.iter().any(|c| c.outcome == "conflict") {

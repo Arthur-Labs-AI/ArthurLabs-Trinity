@@ -243,7 +243,7 @@ pub(crate) fn review_shared(s: &CaptureStore, approve: bool) {
     .unwrap();
 }
 // D2 fixtures always create originals through native authoritative adapters.
-pub(crate) fn install_g3(s: &CaptureStore) {
+pub(crate) fn install_import(s: &CaptureStore) {
     super::g3::install(s).unwrap()
 }
 pub(crate) fn project_and_capture(s: &CaptureStore, name: &str, body: &str) -> (String, String) {
@@ -308,10 +308,6 @@ pub(crate) fn domain_state(s: &CaptureStore) -> Vec<(String, Vec<Vec<rusqlite::t
         .collect()
 }
 
-pub(crate) fn install_history(s: &CaptureStore) {
-    super::g3::install_history(s).unwrap();
-    crate::storage::bootstrap_store::install(s).unwrap();
-}
 pub(crate) async fn with_import_fault(
     s: &CaptureStore,
     sync_io: bool,
@@ -326,9 +322,6 @@ pub(crate) async fn with_import_fault(
     let guard = unsafe { super::fault_io::FileFault::install(s, fault) };
     work.await;
     assert_eq!(guard.hits(), 1);
-}
-pub(crate) fn install_d4(s: &CaptureStore) {
-    super::g3::install_d4(s).unwrap();
 }
 pub(crate) fn assert_same_row(
     a: &CaptureStore,

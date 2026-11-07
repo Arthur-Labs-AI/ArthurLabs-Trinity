@@ -167,7 +167,7 @@ pub(super) fn quota(c: &Connection) -> Result<()> {
         }
         bytes = bytes.checked_add(extra).ok_or(Error::StorageLimited)?;
     }
-    if g3::history_installed(c)? {
+    if g3::installed(c)? {
         let (heads,extra):(i64,i64)=c.query_row("SELECT count(*),coalesce(sum(length(entity)+length(CAST(key_json AS BLOB))+length(facet)+length(event)+length(hash)+16),0)+(SELECT count(*)*64 FROM import_recall_suppression) FROM import_history_heads",[],|r|Ok((r.get(0)?,r.get(1)?))).map_err(sql)?;
         let base: i64 = c
             .query_row("SELECT count(*) FROM import_g3_heads", [], |r| r.get(0))
@@ -181,7 +181,7 @@ pub(super) fn quota(c: &Connection) -> Result<()> {
         let extra:i64=c.query_row("SELECT coalesce((SELECT sum(coalesce(length(manifest),0)+512) FROM bootstrap_units),0)+coalesce((SELECT sum(length(bytes)+128) FROM bootstrap_chunks),0)",[],|r|r.get(0)).map_err(sql)?;
         bytes = bytes.checked_add(extra).ok_or(Error::StorageLimited)?;
     }
-    if g3::d4_installed(c)? {
+    if g3::installed(c)? {
         let (heads,extra):(i64,i64)=c.query_row("SELECT count(*),coalesce(sum(length(entity)+length(CAST(key_json AS BLOB))+length(facet)+length(event)+length(hash)+32),0)+(SELECT count(*)*64 FROM import_d4_commits)+(SELECT count(*)*128 FROM bootstrap_lifecycle) FROM import_d4_heads",[],|r|Ok((r.get(0)?,r.get(1)?))).map_err(sql)?;
         if heads > 65536 {
             return Err(Error::StorageLimited);
@@ -466,7 +466,7 @@ fn classify(c: &Connection, v: &ValidatedEvent) -> Result<(Outcome, bool)> {
         let mut related = serde_json::Value::Null;
         match op {
             Operation::RecordCreate(row) => {
-                if g3::d4_installed(c)? && row.entity == EntityKind::Relations {
+                if row.entity == EntityKind::Relations {
                     conflict |= core.operations.iter().any(|op|matches!(op,Operation::RecordCreate(other) if other.entity==EntityKind::Relations&&other.key!=row.key&&["kind","source_object_id","target_object_id"].iter().all(|f|other.after.get(*f)==row.after.get(*f))));
                     let value = |k: &str| match row.after.get(k) {
                         Some(FieldValue::Text(s)) => Ok(s.as_str()),
@@ -542,7 +542,7 @@ fn classify(c: &Connection, v: &ValidatedEvent) -> Result<(Outcome, bool)> {
             }
             Operation::FacetUpdate(update) => {
                 if let Some(actual) = &actual {
-                    if g3::d4_installed(c)? {
+                    {
                         conflict |= actual != &update.before;
                         if update.entity == EntityKind::Projects {
                             if let Some(FieldValue::Text(name)) = update.after.get("name") {

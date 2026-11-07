@@ -9,7 +9,7 @@ pub(super) fn device(id: Uuid, other: Uuid) -> Peer {
     let store = CaptureStore::open_owned(DataRootOwnership::try_acquire(&root).unwrap()).unwrap();
     f::upgrade(&store);
     install_candidate(&store, NETWORK, id, &[(other, 1)]).unwrap();
-    f::install_g3(&store);
+    f::install_import(&store);
     Peer {
         dir,
         store,

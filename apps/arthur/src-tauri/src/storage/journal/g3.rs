@@ -61,17 +61,13 @@ fn image(row: &codec::RowImage) -> Result<serde_json::Value> {
             .collect::<Result<serde_json::Map<String, serde_json::Value>>>()?,
     ))
 }
-fn supported(v: &ValidatedEvent, history: bool, d4: bool) -> Result<bool> {
+fn supported(v: &ValidatedEvent) -> Result<bool> {
     if v.core().operations.len() > 64 {
         return Ok(false);
     }
     for op in &v.core().operations {
         let Operation::RecordCreate(row) = op else {
-            if d4 {
-                continue;
-            } else {
-                return Ok(false);
-            }
+            continue;
         };
         match row.entity {
             EntityKind::Projects => {
@@ -94,7 +90,7 @@ fn supported(v: &ValidatedEvent, history: bool, d4: bool) -> Result<bool> {
                     return Err(Error::Integrity);
                 }
             }
-            EntityKind::KnowledgeObjects | EntityKind::ThoughtRevisions if history => {
+            EntityKind::KnowledgeObjects | EntityKind::ThoughtRevisions => {
                 let title = text(&row.after, "title")?;
                 let body = text(&row.after, "body")?;
                 if title.trim().is_empty()
@@ -108,25 +104,15 @@ fn supported(v: &ValidatedEvent, history: bool, d4: bool) -> Result<bool> {
             EntityKind::DistillationRuns
             | EntityKind::ObjectSources
             | EntityKind::RevisionParents
-            | EntityKind::RevisionEvidence
-                if history => {}
+            | EntityKind::RevisionEvidence => {}
             EntityKind::Relations
             | EntityKind::IdentityDecisions
             | EntityKind::PendingClaims
-            | EntityKind::RevisionProposals
-                if d4 => {}
+            | EntityKind::RevisionProposals => {}
             _ => return Ok(false),
         }
     }
     Ok(true)
-}
-pub(in crate::storage) fn d4_installed(c: &Connection) -> Result<bool> {
-    c.query_row(
-        "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name='import_d4_policy' AND type='table')",
-        [],
-        |r| r.get(0),
-    )
-    .map_err(|_| Error::Storage)
 }
 pub(in crate::storage) fn disclosure_row(entity: EntityKind, row: &codec::RowImage) -> Result<()> {
     if entity == EntityKind::IdentityDecisions {
@@ -358,9 +344,6 @@ mod capture_grant_tests {
         assert_eq!(grants.revoke(), Err(Error::Storage));
         assert_eq!(check("captures", r#"{"id":"exact"}"#).unwrap(), 0);
     }
-}
-pub(in crate::storage) fn history_installed(c: &Connection) -> Result<bool> {
-    c.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name='import_history_policy' AND type='table')",[],|r|r.get(0)).map_err(|_|Error::Storage)
 }
 fn observer(entity: EntityKind, verb: &str) -> Result<String> {
     // Names come exclusively from the closed native catalog, never raw input.
@@ -691,8 +674,7 @@ fn scoped_capture_group(c: &Connection, rows: &[&codec::RecordCreate]) -> Result
     scope.finish()
 }
 pub(in crate::storage) fn materialize(c: &Connection, v: &ValidatedEvent) -> Result<bool> {
-    let d4 = d4_installed(c)?;
-    if !installed(c)? || !supported(v, history_installed(c)?, d4)? || (d4 && !d4::admitted(c, v)?) {
+    if !installed(c)? || !supported(v)? || !d4::admitted(c, v)? {
         return Ok(false);
     }
     if c.is_autocommit() {
@@ -930,7 +912,7 @@ pub(in crate::storage) fn materialize(c: &Connection, v: &ValidatedEvent) -> Res
             scoped_row(c, e, &row.after, None)?;
         }
     }
-    if d4 {
+    {
         d4::apply_transitions(c, v)?;
     }
     for row in rows {
@@ -967,7 +949,7 @@ pub(in crate::storage) fn materialize(c: &Connection, v: &ValidatedEvent) -> Res
         event_id: id.event.to_string(),
         hash: codec::hash_hex(&id.hash),
     };
-    if d4 {
+    {
         c.execute(
             "INSERT INTO import_d4_commits VALUES(?1)",
             [id.event.to_string()],
@@ -977,13 +959,7 @@ pub(in crate::storage) fn materialize(c: &Connection, v: &ValidatedEvent) -> Res
     for ((e, k, f), head) in
         stream::updates(&v.core().operations, &reference).map_err(|_| Error::Storage)?
     {
-        let query = if d4 {
-            "INSERT INTO import_d4_heads(entity,key_json,facet,event,hash) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(entity,key_json,facet) DO UPDATE SET event=excluded.event,hash=excluded.hash"
-        } else if matches!(e, EntityKind::Projects | EntityKind::Captures) {
-            "INSERT INTO import_g3_heads(entity,key_json,facet,event,hash) VALUES(?1,?2,?3,?4,?5)"
-        } else {
-            "INSERT INTO import_history_heads(entity,key_json,facet,event,hash) VALUES(?1,?2,?3,?4,?5)"
-        };
+        let query = "INSERT INTO import_d4_heads(entity,key_json,facet,event,hash) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(entity,key_json,facet) DO UPDATE SET event=excluded.event,hash=excluded.hash";
         c.execute(
             query,
             params![
@@ -1040,13 +1016,8 @@ pub(super) fn head(
     if !installed(c).map_err(|_| super::storage::JournalError::Sql)? {
         return Ok(None);
     }
-    let query = if d4_installed(c).map_err(|_| super::storage::JournalError::Sql)? {
-        "SELECT event,hash FROM import_d4_heads WHERE entity=?1 AND key_json=?2 AND facet=?3"
-    } else if history_installed(c).map_err(|_| super::storage::JournalError::Sql)? {
-        "SELECT event,hash FROM import_g3_heads WHERE entity=?1 AND key_json=?2 AND facet=?3 UNION ALL SELECT event,hash FROM import_history_heads WHERE entity=?1 AND key_json=?2 AND facet=?3"
-    } else {
-        "SELECT event,hash FROM import_g3_heads WHERE entity=?1 AND key_json=?2 AND facet=?3"
-    };
+    let query =
+        "SELECT event,hash FROM import_d4_heads WHERE entity=?1 AND key_json=?2 AND facet=?3";
     c.query_row(
         query,
         params![
@@ -1059,45 +1030,28 @@ pub(super) fn head(
     .optional()
     .map_err(|_| super::storage::JournalError::Sql)
 }
-#[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
+/// The one import profile: create-only base, immutable history, bootstrap
+/// evidence and the mutable-transition layer, installed together.
+#[cfg(any(
+    test,
+    all(
+        target_os = "android",
+        feature = "android-identity-tests",
+        debug_assertions
+    )
+))]
 pub(crate) fn install(store: &super::super::capture_store::CaptureStore) -> Result<()> {
     let mut c = store.connection.lock().map_err(|_| Error::Storage)?;
     let tx = c
         .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
         .map_err(|_| Error::Storage)?;
-    tx.execute_batch(include_str!("../import_g3.sql"))
-        .map_err(|_| Error::Storage)?;
-    tx.commit().map_err(|_| Error::Storage)
-}
-
-#[cfg(any(
-    test,
-    all(
-        target_os = "android",
-        feature = "android-identity-tests",
-        debug_assertions
-    )
-))]
-pub(crate) fn install_history(store: &super::super::capture_store::CaptureStore) -> Result<()> {
-    let mut c = store.connection.lock().map_err(|_| Error::Storage)?;
-    let tx = c.transaction().map_err(|_| Error::Storage)?;
-    tx.execute_batch(include_str!("../import_history.sql"))
-        .map_err(|_| Error::Storage)?;
-    tx.commit().map_err(|_| Error::Storage)
-}
-
-#[cfg(any(
-    test,
-    all(
-        target_os = "android",
-        feature = "android-identity-tests",
-        debug_assertions
-    )
-))]
-pub(crate) fn install_d4(store: &super::super::capture_store::CaptureStore) -> Result<()> {
-    let mut c = store.connection.lock().map_err(|_| Error::Storage)?;
-    let tx = c.transaction().map_err(|_| Error::Storage)?;
-    tx.execute_batch(include_str!("../import_d4.sql"))
-        .map_err(|_| Error::Storage)?;
+    for script in [
+        include_str!("../import_g3.sql"),
+        include_str!("../import_history.sql"),
+        include_str!("../import_bootstrap.sql"),
+        include_str!("../import_d4.sql"),
+    ] {
+        tx.execute_batch(script).map_err(|_| Error::Storage)?;
+    }
     tx.commit().map_err(|_| Error::Storage)
 }

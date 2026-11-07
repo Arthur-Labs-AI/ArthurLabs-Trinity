@@ -2,7 +2,6 @@
 use super::*;
 fn peer(id: Uuid, other: Uuid) -> Peer {
     let p = bare(id, other);
-    f::install_d4(&p.store);
     p
 }
 fn transfer(a: &Peer, b: &Peer) {
@@ -241,9 +240,7 @@ fn d4_10_empty_origin_is_not_implicit_disclosure_authority() {
 #[test]
 fn d4_10_unattributed_legacy_knowledge_cannot_escape_an_empty_scope() {
     let a = Peer::graph(A, B);
-    f::install_g3(&a.store);
-    f::install_history(&a.store);
-    f::install_d4(&a.store);
+    f::install_import(&a.store);
     assert_eq!(a.count("sync_origins"), 0);
     assert!(a.count("knowledge_objects") > 0);
     let s = context(&a, &BTreeSet::new());

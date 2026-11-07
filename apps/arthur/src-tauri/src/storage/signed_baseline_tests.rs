@@ -6,8 +6,6 @@ use super::*;
 fn prepare(lab: &Lab) {
     for peer in [&lab.a, &lab.b] {
         let owner = peer.owner();
-        f::install_history(owner.store());
-        f::install_d4(owner.store());
     }
 }
 async fn bootstrap_between(lab: &Lab, source: &Fixture, target: &Fixture, id: Uuid, lose: bool) {

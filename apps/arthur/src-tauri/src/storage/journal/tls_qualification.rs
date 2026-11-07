@@ -664,9 +664,6 @@ fn knowledge_history() {
         install(&b, &a);
         for f in [&a, &b] {
             let owner = f.owner();
-            super::g3::install_history(owner.store()).unwrap();
-            crate::storage::bootstrap_store::install(owner.store()).unwrap();
-            super::g3::install_d4(owner.store()).unwrap();
         }
         original(a.owner().store(), "A native knowledge");
         original(b.owner().store(), "B native knowledge");

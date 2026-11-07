@@ -702,7 +702,7 @@ fn e06_durable_revocation_and_real_import_share_one_owner_commit_order() {
         let local = admin.public_identity().unwrap().peer_id();
         let peer = remote.public_identity().unwrap().peer_id();
         install_candidate(target.store(), network, local, &[(peer, epoch)]).unwrap();
-        f::install_g3(target.store());
+        f::install_import(target.store());
         crate::storage::sync_store::grant_test_origins(target.store(), peer, &origins);
         target
             .store()

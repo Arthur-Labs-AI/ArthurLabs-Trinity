@@ -483,7 +483,7 @@ impl Integration {
             &[(f.other.public().peer_id(), root.epoch)],
         )
         .unwrap();
-        f::install_g3(f.owner.store());
+        f::install_import(f.owner.store());
         sync_store::grant_test_origins(
             f.owner.store(),
             f.other.public().peer_id(),
