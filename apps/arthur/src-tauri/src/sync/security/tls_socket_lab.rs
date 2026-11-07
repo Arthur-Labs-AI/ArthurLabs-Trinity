@@ -1040,7 +1040,7 @@ fn r4_single_endpoint_stale_completion_after_tls_before_publication() {
 
 #[cfg(all(test, windows))]
 #[test]
-fn r9_endpoint_drains_bounded_output_before_another_engine_turn() {
+fn endpoint_drains_bounded_output_before_another_engine_turn() {
     use super::tls::CertificateRole;
     use crate::storage::security_tls_tests::Fixture;
     use std::future::Future;
@@ -1120,7 +1120,7 @@ fn r9_endpoint_drains_bounded_output_before_another_engine_turn() {
 
 #[cfg(all(test, windows))]
 #[test]
-fn r9_only_complete_outbound_ae01_frames_refresh_the_existing_idle_budget() {
+fn only_complete_outbound_ae01_frames_refresh_the_existing_idle_budget() {
     use super::tls::CertificateRole;
     use crate::storage::security_tls_tests::Fixture;
     native_io_lab::execute(async {

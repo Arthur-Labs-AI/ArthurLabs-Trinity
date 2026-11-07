@@ -299,7 +299,7 @@ impl Drop for CaptureGrants<'_> {
 mod capture_grant_tests {
     use super::*;
     #[test]
-    fn r9_reused_callback_keeps_exact_one_use_grants_and_fails_closed_on_unwind_or_poison() {
+    fn reused_callback_keeps_exact_one_use_grants_and_fails_closed_on_unwind_or_poison() {
         let c = Connection::open_in_memory().unwrap();
         c.execute_batch("BEGIN IMMEDIATE").unwrap();
         let put = |grants: &CaptureGrants<'_>| {

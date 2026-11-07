@@ -245,7 +245,7 @@ fn r6_tls_bootstrap_maximum_native_event_and_row_counts() {
 }
 
 #[test]
-fn r9_bootstrap_observer_scope_count_is_per_event_group_not_per_row() {
+fn bootstrap_observer_scope_count_is_per_event_group_not_per_row() {
     execute(async {
         let ka = Fixture::new().unwrap();
         let kb = Fixture::new().unwrap();
