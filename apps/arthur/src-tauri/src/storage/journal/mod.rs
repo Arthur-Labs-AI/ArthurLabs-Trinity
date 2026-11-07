@@ -43,6 +43,8 @@ mod writers;
 mod anchor_policy_tests;
 
 #[cfg(test)]
+mod observer_triggers_tests;
+#[cfg(test)]
 mod quota_totals_tests;
 
 #[cfg(test)]

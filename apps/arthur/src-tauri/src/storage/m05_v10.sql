@@ -151,6 +151,7 @@ BEGIN SELECT RAISE(ABORT,'an origin may only be sealed once'); END;
 CREATE TRIGGER sync_origins_no_delete BEFORE DELETE ON sync_origins
 BEGIN SELECT RAISE(ABORT,'origin seals must be retained'); END;
 
+-- BEGIN GENERATED sync_observe triggers (see observer_triggers_tests.rs)
 CREATE TRIGGER sync_observe_projects_insert AFTER INSERT ON projects
 BEGIN
     SELECT CASE WHEN NOT EXISTS (
@@ -1026,6 +1027,7 @@ BEGIN
                FROM sync_effects ORDER BY effect_no DESC LIMIT 1)
      WHERE singleton=1;
 END;
+-- END GENERATED sync_observe triggers
 
 -- Running quota totals. The journal quota check reads this singleton instead of
 -- re-scanning seven tables on every write. The triggers below keep it exact inside
