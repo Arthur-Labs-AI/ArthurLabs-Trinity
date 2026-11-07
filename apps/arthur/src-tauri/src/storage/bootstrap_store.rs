@@ -1246,18 +1246,3 @@ pub(super) fn receipt_in(c: &Connection, s: &VerifiedSession, r: &SnapshotReceip
     .map_err(sql)?;
     Ok(())
 }
-#[cfg(any(
-    test,
-    all(
-        target_os = "android",
-        feature = "android-identity-tests",
-        debug_assertions
-    )
-))]
-pub(crate) fn install(store: &super::capture_store::CaptureStore) -> Result<()> {
-    let mut c = store.connection.lock().map_err(|_| Error::Storage)?;
-    let tx = c.transaction().map_err(sql)?;
-    tx.execute_batch(include_str!("import_bootstrap.sql"))
-        .map_err(sql)?;
-    tx.commit().map_err(sql)
-}

@@ -662,9 +662,6 @@ fn knowledge_history() {
         let mut b = Fixture::new().unwrap();
         install(&a, &b);
         install(&b, &a);
-        for f in [&a, &b] {
-            let owner = f.owner();
-        }
         original(a.owner().store(), "A native knowledge");
         original(b.owner().store(), "B native knowledge");
         let allowed = sync_store::test_events(a.owner().store())

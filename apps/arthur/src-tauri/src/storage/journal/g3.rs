@@ -1044,13 +1044,7 @@ pub(crate) fn install(store: &super::super::capture_store::CaptureStore) -> Resu
     let tx = c
         .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
         .map_err(|_| Error::Storage)?;
-    for script in [
-        include_str!("../import_g3.sql"),
-        include_str!("../import_history.sql"),
-        include_str!("../import_bootstrap.sql"),
-        include_str!("../import_d4.sql"),
-    ] {
-        tx.execute_batch(script).map_err(|_| Error::Storage)?;
-    }
+    tx.execute_batch(include_str!("../import_profile.sql"))
+        .map_err(|_| Error::Storage)?;
     tx.commit().map_err(|_| Error::Storage)
 }
