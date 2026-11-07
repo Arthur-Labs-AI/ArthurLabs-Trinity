@@ -84,3 +84,17 @@ The biggest driver of importer complexity is the v1 decision to replicate propos
 3. Decide the scope lever (section 5), then collapse the importer layers.
 4. Fold the schema into one v10 migration and generate the observers.
 5. Build the thin end-to-end path (a capture on the phone reaching the desktop) through the app surface, so what remains is exercised for real.
+
+## 9. LAN route layer trace (2026-11-07)
+
+Result: **not separable by deletion. Do not remove; simplify later, if at all.**
+
+- The layer is `route_candidate` (275), `route_observer` (147), `route_windows` (325), `network_watch` (373), `watch_android` (139), `watch_windows` (187) and `runtime/lan_candidate.rs` (971): about 2,400 lines.
+- It is wired into the transport spine, not hung beside it:
+  - `transport_candidate.rs` holds a `network_watch::Fence` and refuses to run when the fence is invalid (a connection is dropped when the route or interface changes). `connected_endpoint.rs` builds on `route_candidate::Observation`.
+  - `transport.rs` parses the QR/manual address hint with `route_candidate::Hint::parse`; pairing needs it.
+  - `sync/security/android.rs` (the JNI bridge), `native_io_lab`, `tls_socket_lab`, `tls_qualification` and the Android instrumentation scenarios 33 and 34 all call it. `runtime/mod.rs` owns a `lan_candidate::Coordinator`.
+- What it protects: a synced connection must stay on the LAN route that was validated and must end when that route changes. That is a security property (no silent move to another network), so it is part of the transport guarantee, not optional monitoring.
+- Consequence: cutting it means redesigning the connection-validity rule, not deleting files. Candidate simplifications that stay inside the layer: keep `Hint` parsing plus one "route still valid" check, and drop the per-platform watcher variants only if the phone stack proves a single OS callback is enough. That needs Android evidence first.
+- Decision for the inventory: item 4 changes from DEFER to **KEEP for v1, revisit after the Android run**. The removable total from items 1 to 3 stands at about 3,700 lines, now done.
+
