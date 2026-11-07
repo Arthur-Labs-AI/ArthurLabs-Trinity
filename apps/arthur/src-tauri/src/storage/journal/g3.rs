@@ -959,7 +959,7 @@ pub(in crate::storage) fn materialize(c: &Connection, v: &ValidatedEvent) -> Res
     for ((e, k, f), head) in
         stream::updates(&v.core().operations, &reference).map_err(|_| Error::Storage)?
     {
-        let query = "INSERT INTO import_d4_heads(entity,key_json,facet,event,hash) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(entity,key_json,facet) DO UPDATE SET event=excluded.event,hash=excluded.hash";
+        let query = "INSERT INTO import_heads(entity,key_json,facet,event,hash) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(entity,key_json,facet) DO UPDATE SET event=excluded.event,hash=excluded.hash";
         c.execute(
             query,
             params![
@@ -1016,8 +1016,7 @@ pub(super) fn head(
     if !installed(c).map_err(|_| super::storage::JournalError::Sql)? {
         return Ok(None);
     }
-    let query =
-        "SELECT event,hash FROM import_d4_heads WHERE entity=?1 AND key_json=?2 AND facet=?3";
+    let query = "SELECT event,hash FROM import_heads WHERE entity=?1 AND key_json=?2 AND facet=?3";
     c.query_row(
         query,
         params![

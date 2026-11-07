@@ -160,29 +160,12 @@ pub(super) fn quota(c: &Connection) -> Result<()> {
         return Err(Error::StorageLimited);
     }
     let mut bytes:i64=c.query_row("SELECT coalesce((SELECT sum(length(bytes)) FROM import_events),0)+coalesce((SELECT sum(length(bytes)) FROM import_collisions),0)+coalesce((SELECT sum(length(local_row)+length(local_heads)+length(CAST(key_json AS BLOB))) FROM import_conflicts),0)+coalesce((SELECT sum(length(CAST(dependency AS BLOB))) FROM import_pending),0)+coalesce((SELECT sum(length(CAST(key_json AS BLOB))+length(entity)+68) FROM import_creates),0)",[],|r|r.get(0)).map_err(sql)?;
-    if g3::installed(c)? {
-        let (heads,extra):(i64,i64)=c.query_row("SELECT count(*),coalesce(sum(length(CAST(entity AS BLOB))+length(CAST(key_json AS BLOB))+length(facet)+length(event)+length(hash)+16),0) FROM import_g3_heads",[],|r|Ok((r.get(0)?,r.get(1)?))).map_err(sql)?;
-        if heads > 65536 {
-            return Err(Error::StorageLimited);
-        }
-        bytes = bytes.checked_add(extra).ok_or(Error::StorageLimited)?;
-    }
-    if g3::installed(c)? {
-        let (heads,extra):(i64,i64)=c.query_row("SELECT count(*),coalesce(sum(length(entity)+length(CAST(key_json AS BLOB))+length(facet)+length(event)+length(hash)+16),0)+(SELECT count(*)*64 FROM import_recall_suppression) FROM import_history_heads",[],|r|Ok((r.get(0)?,r.get(1)?))).map_err(sql)?;
-        let base: i64 = c
-            .query_row("SELECT count(*) FROM import_g3_heads", [], |r| r.get(0))
-            .map_err(sql)?;
-        if heads + base > 65536 {
-            return Err(Error::StorageLimited);
-        }
-        bytes = bytes.checked_add(extra).ok_or(Error::StorageLimited)?;
-    }
     if super::bootstrap_store::installed(c)? {
         let extra:i64=c.query_row("SELECT coalesce((SELECT sum(coalesce(length(manifest),0)+512) FROM bootstrap_units),0)+coalesce((SELECT sum(length(bytes)+128) FROM bootstrap_chunks),0)",[],|r|r.get(0)).map_err(sql)?;
         bytes = bytes.checked_add(extra).ok_or(Error::StorageLimited)?;
     }
     if g3::installed(c)? {
-        let (heads,extra):(i64,i64)=c.query_row("SELECT count(*),coalesce(sum(length(entity)+length(CAST(key_json AS BLOB))+length(facet)+length(event)+length(hash)+32),0)+(SELECT count(*)*64 FROM import_d4_commits)+(SELECT count(*)*128 FROM bootstrap_lifecycle) FROM import_d4_heads",[],|r|Ok((r.get(0)?,r.get(1)?))).map_err(sql)?;
+        let (heads,extra):(i64,i64)=c.query_row("SELECT count(*),coalesce(sum(length(entity)+length(CAST(key_json AS BLOB))+length(facet)+length(event)+length(hash)+32),0)+(SELECT count(*)*64 FROM import_d4_commits)+(SELECT count(*)*128 FROM bootstrap_lifecycle)+(SELECT count(*)*64 FROM import_recall_suppression) FROM import_heads",[],|r|Ok((r.get(0)?,r.get(1)?))).map_err(sql)?;
         if heads > 65536 {
             return Err(Error::StorageLimited);
         }

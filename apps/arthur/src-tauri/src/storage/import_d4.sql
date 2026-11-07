@@ -4,10 +4,9 @@ CREATE TABLE import_d4_policy(singleton INTEGER PRIMARY KEY CHECK(singleton=1),v
 INSERT INTO import_d4_policy VALUES(1,1);
 CREATE TRIGGER import_d4_policy_fixed BEFORE UPDATE ON import_d4_policy BEGIN SELECT RAISE(ABORT,'fixed D4 policy'); END;
 CREATE TRIGGER import_d4_policy_retained BEFORE DELETE ON import_d4_policy BEGIN SELECT RAISE(ABORT,'D4 policy retained'); END;
-CREATE TABLE import_d4_heads(entity TEXT NOT NULL CHECK(entity IN('projects','captures','distillation_runs','knowledge_objects','object_sources','thought_revisions','revision_parents','relations','identity_decisions','revision_evidence','pending_claims','revision_proposals')),key_json TEXT NOT NULL CHECK(json_valid(key_json)),facet TEXT NOT NULL CHECK(facet IN('record','membership','head','lifecycle')),event TEXT NOT NULL REFERENCES import_g3_commits(event),hash BLOB NOT NULL CHECK(length(hash)=32),PRIMARY KEY(entity,key_json,facet)) STRICT;
-INSERT INTO import_d4_heads SELECT * FROM import_g3_heads UNION ALL SELECT * FROM import_history_heads;
-CREATE TRIGGER import_d4_head_identity_fixed BEFORE UPDATE OF entity,key_json,facet ON import_d4_heads BEGIN SELECT RAISE(ABORT,'fixed head identity'); END;
-CREATE TRIGGER import_d4_head_retained BEFORE DELETE ON import_d4_heads BEGIN SELECT RAISE(ABORT,'D4 heads retained'); END;
+CREATE TABLE import_heads(entity TEXT NOT NULL CHECK(entity IN('projects','captures','distillation_runs','knowledge_objects','object_sources','thought_revisions','revision_parents','relations','identity_decisions','revision_evidence','pending_claims','revision_proposals')),key_json TEXT NOT NULL CHECK(json_valid(key_json)),facet TEXT NOT NULL CHECK(facet IN('record','membership','head','lifecycle')),event TEXT NOT NULL REFERENCES import_g3_commits(event),hash BLOB NOT NULL CHECK(length(hash)=32),PRIMARY KEY(entity,key_json,facet)) STRICT;
+CREATE TRIGGER import_head_identity_fixed BEFORE UPDATE OF entity,key_json,facet ON import_heads BEGIN SELECT RAISE(ABORT,'fixed head identity'); END;
+CREATE TRIGGER import_head_retained BEFORE DELETE ON import_heads BEGIN SELECT RAISE(ABORT,'D4 heads retained'); END;
 CREATE TABLE import_d4_commits(event TEXT PRIMARY KEY REFERENCES import_g3_commits(event)) STRICT;
 CREATE TRIGGER import_d4_commit_fixed BEFORE UPDATE ON import_d4_commits BEGIN SELECT RAISE(ABORT,'immutable D4 proof'); END;
 CREATE TRIGGER import_d4_commit_retained BEFORE DELETE ON import_d4_commits BEGIN SELECT RAISE(ABORT,'D4 proof retained'); END;

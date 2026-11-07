@@ -492,7 +492,7 @@ fn verify_log_inner(c: &Connection, foreign: &History) -> Result<()> {
     let shadow = "NOT EXISTS(SELECT 1 FROM sync_entity_heads h WHERE h.entity_kind=g.entity AND h.entity_key=g.key_json AND h.facet=g.facet)";
     let imported = if super::g3::installed(c).map_err(|_| E::Sql)? {
         Some(format!(
-            "SELECT entity,key_json,facet,event,hash FROM import_d4_heads g WHERE {shadow}"
+            "SELECT entity,key_json,facet,event,hash FROM import_heads g WHERE {shadow}"
         ))
     } else {
         None
@@ -614,7 +614,7 @@ pub(super) fn recover_history(c: &Connection, _budget: u64) -> Result<History> {
     }
     let foreign = super::g3::installed(c).map_err(|_| E::Sql)?;
     let query = if foreign {
-        "SELECT entity_kind,entity_key,facet,event_id,state_hash FROM sync_entity_heads UNION ALL SELECT entity,key_json,facet,event,hash FROM import_d4_heads g WHERE NOT EXISTS(SELECT 1 FROM sync_entity_heads h WHERE h.entity_kind=g.entity AND h.entity_key=g.key_json AND h.facet=g.facet)"
+        "SELECT entity_kind,entity_key,facet,event_id,state_hash FROM sync_entity_heads UNION ALL SELECT entity,key_json,facet,event,hash FROM import_heads g WHERE NOT EXISTS(SELECT 1 FROM sync_entity_heads h WHERE h.entity_kind=g.entity AND h.entity_key=g.key_json AND h.facet=g.facet)"
     } else {
         "SELECT entity_kind,entity_key,facet,event_id,state_hash FROM sync_entity_heads"
     };
