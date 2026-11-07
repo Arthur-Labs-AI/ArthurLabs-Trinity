@@ -98,3 +98,22 @@ Result: **not separable by deletion. Do not remove; simplify later, if at all.**
 - Consequence: cutting it means redesigning the connection-validity rule, not deleting files. Candidate simplifications that stay inside the layer: keep `Hint` parsing plus one "route still valid" check, and drop the per-platform watcher variants only if the phone stack proves a single OS callback is enough. That needs Android evidence first.
 - Decision for the inventory: item 4 changes from DEFER to **KEEP for v1, revisit after the Android run**. The removable total from items 1 to 3 stands at about 3,700 lines, now done.
 
+## 10. Importer layer trace (2026-11-07)
+
+What exists: three stacked, test-installed import profiles, each a superset of the one below, selected at runtime by checking which policy tables exist.
+
+| Layer | Installer | Adds | Heads table |
+|---|---|---|---|
+| G3 create-only | `g3::install` (`import_g3.sql`) | projects and captures, commit proofs, cursor | `import_g3_heads` |
+| D3 history | `g3::install_history` (`import_history.sql`) | immutable history entities (runs, objects, revisions, parents, evidence), recall suppression | `import_history_heads` |
+| D4 | `g3::install_d4` (`import_d4.sql`) | all 12 entities including relations, identity decisions, claims, proposals; bootstrap lifecycle | `import_d4_heads` (a copy of the two above plus its own rows) |
+
+- Nothing production calls an installer; all are `cfg(test)` or Android-test gated. Only the runtime branches exist: `d4_installed` / `history_installed` are tested in about 12 places (`g3.rs` 694 and 1043, `stream.rs` 493, 622, 899, `sync_store.rs` 170, 184, 469, 545).
+- The v1 scope (proposals, identity decisions and reviews replicated) needs the top layer, so the target is **one profile = D4, one installer, one heads table**. The scope lever in section 5 is not needed for this step.
+- Test impact: 65 installer call sites. `sync_tests.rs` (38 tests) and `sync_r6_tests.rs` mostly install only the create-only layer and assert how that narrow profile behaves; `sync_d3_tests.rs` (17) installs create-only plus history. Under one profile, tests that prove "mutable entities are rejected unless D4 is installed" lose their meaning and are deleted or rewritten; the rest only need their fixture call changed.
+- Staged plan, each stage its own commit with the full suite:
+  1. One installer (`install_import_profile`) running all three scripts; fixtures' `install_g3`, `install_history`, `install_d4` collapse to one call; remove the runtime branches; review the tests that fail and delete only those whose subject (a narrower profile) no longer exists.
+  2. Merge the three heads tables into one `import_heads` and drop the UNION reads and the copy in `import_d4.sql`.
+  3. Fold the three SQL files and the three policy tables into the single v10 schema file (this is the "one migration" step of the order in section 8).
+- Risk: highest-risk area. Stage 1 changes what many tests prove, so the list of deleted tests must be reviewed, not auto-pruned.
+
