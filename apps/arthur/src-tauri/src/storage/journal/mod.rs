@@ -17,6 +17,7 @@
 //! typed errors; panics are never used for validation.
 
 mod anchor;
+mod choke;
 pub mod codec;
 pub mod reducer;
 
@@ -30,6 +31,8 @@ pub(super) mod import_view;
 mod sql_effects;
 mod storage;
 mod stream;
+pub(in crate::storage) use choke::{JournalFailure, JournalSlot, JournaledError, WriteScope};
+pub(in crate::storage) use storage::Limits;
 #[cfg(test)]
 pub(crate) mod sync_fixtures;
 #[cfg(all(
@@ -41,6 +44,8 @@ mod writers;
 
 #[cfg(test)]
 mod anchor_policy_tests;
+#[cfg(test)]
+mod choke_tests;
 
 #[cfg(test)]
 mod observer_triggers_tests;

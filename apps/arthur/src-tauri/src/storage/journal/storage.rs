@@ -140,7 +140,7 @@ impl From<rusqlite::Error> for JournalError {
 }
 
 #[derive(Clone, Copy)]
-pub(super) struct Limits {
+pub(in crate::storage) struct Limits {
     pub core: u64,
     pub payload: u64,
     pub metadata: u64,
@@ -393,6 +393,28 @@ impl<'a> JournalKernel<'a> {
 }
 
 impl JournalCore {
+    /// Production activation: keeps the incarnation when the external tip anchor still
+    /// matches the database and rotates when a rollback is suspected (see `anchor`).
+    pub(super) fn open(
+        conn: &Mutex<Connection>,
+        limits: Limits,
+        anchor_path: Option<std::path::PathBuf>,
+    ) -> Result<Self> {
+        let anchor = anchor_path.as_deref().and_then(anchor::Anchor::read);
+        let core = Self::activate(conn, limits, Hooks::default(), anchor.as_ref(), anchor_path)?;
+        {
+            let state = core.state.lock().map_err(|_| JournalError::Unavailable)?;
+            core.persist_anchor(&state.stream);
+        }
+        Ok(core)
+    }
+    pub(super) fn run<T>(
+        &self,
+        conn: &Mutex<Connection>,
+        work: impl FnOnce(&mut JournalTx<'_>) -> Result<T>,
+    ) -> Result<T> {
+        self.run_inner(conn, work, Hooks::default())
+    }
     /// Verify and open the journal stream on `conn`; the result owns no borrow.
     pub(super) fn activate(
         conn: &Mutex<Connection>,

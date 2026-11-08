@@ -88,6 +88,7 @@ impl From<rusqlite::Error> for StoreError {
 
 pub struct CaptureStore {
     pub(super) connection: Mutex<Connection>,
+    pub(super) journal: super::journal::JournalSlot,
     transport:
         std::sync::OnceLock<std::sync::Weak<dyn crate::sync_api::revocation::RevocationNotifier>>,
     // Fields drop in declaration order: close the connection before releasing its root lock.
@@ -148,6 +149,7 @@ impl CaptureStore {
         connection.pragma_update(None, "foreign_keys", "ON")?;
         Ok(Self {
             connection: Mutex::new(connection),
+            journal: Default::default(),
             transport: Default::default(),
             _ownership: Some(ownership),
         })
@@ -177,6 +179,7 @@ impl CaptureStore {
         // releasing the OS lock. The same field drop order applies to a successfully opened store.
         let mut store = Self {
             connection: Mutex::new(connection),
+            journal: Default::default(),
             transport: Default::default(),
             _ownership: ownership,
         };
