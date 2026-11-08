@@ -112,3 +112,93 @@ fn moving_a_knowledge_object_is_one_event() {
     assert_eq!(events(&s), e + 1);
     assert_eq!(s.project_of_object(&object).unwrap(), Some(project.id));
 }
+
+fn seeded() -> CaptureStore {
+    let s = CaptureStore::open_in_memory().unwrap();
+    f::seed_legacy(&s);
+    f::seed_graph(&s);
+    upgrade(&s);
+    s.activate_journal(Limits::candidate(), None).unwrap();
+    s
+}
+
+#[test]
+fn knowledge_graph_writers_are_one_event_each_and_idempotent_repeats_record_none() {
+    use crate::storage::knowledge_store::NewKnowledgeObject;
+    use crate::storage::lineage_store::Changes;
+    use crate::storage::relation_store::NewRelation;
+    let s = seeded();
+    let object = s.query_text_for_test("SELECT id FROM knowledge_objects LIMIT 1");
+    let root = s.query_text_for_test("SELECT current_revision_id FROM knowledge_objects LIMIT 1");
+
+    // Lineage: an edit and a branch are one event each.
+    let e = events(&s);
+    let edit = s
+        .update_object(
+            &object,
+            Changes {
+                kind: None,
+                title: Some("Edited".into()),
+                body: None,
+            },
+        )
+        .unwrap();
+    assert_eq!(events(&s), e + 1);
+    let e = events(&s);
+    s.create_revision_from(
+        &object,
+        &root,
+        Changes {
+            kind: None,
+            title: None,
+            body: Some("branch body".into()),
+        },
+        false,
+    )
+    .unwrap();
+    assert_eq!(events(&s), e + 1);
+    let e = events(&s);
+    s.restore_revision(&object, &root, &edit.id).unwrap();
+    assert_eq!(events(&s), e + 1);
+
+    // A distillation is one event, and repeating it writes nothing.
+    let capture = capture(
+        &s,
+        crate::storage::migrations::INBOX_PROJECT_ID,
+        "Delta Epsilon Zeta",
+    );
+    let object_input = || {
+        vec![NewKnowledgeObject {
+            kind: "idea".into(),
+            title: "Delta".into(),
+            body: "Delta body".into(),
+            source_start: 0,
+            source_end: 5,
+        }]
+    };
+    let e = events(&s);
+    let stored = s.record_distillation(&capture, object_input()).unwrap();
+    assert_eq!(stored.len(), 1);
+    assert_eq!(events(&s), e + 1);
+    let e = events(&s);
+    assert_eq!(
+        s.record_distillation(&capture, object_input())
+            .unwrap()
+            .len(),
+        1
+    );
+    assert_eq!(events(&s), e);
+
+    // Relations: one event, and the same edge again records nothing.
+    let relation = || NewRelation {
+        kind: "related_to".into(),
+        source_object_id: stored[0].id.clone(),
+        target_object_id: object.clone(),
+    };
+    let e = events(&s);
+    s.create_relation(relation(), "user").unwrap();
+    assert_eq!(events(&s), e + 1);
+    let e = events(&s);
+    s.create_relation(relation(), "user").unwrap();
+    assert_eq!(events(&s), e);
+}

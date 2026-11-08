@@ -938,11 +938,18 @@ impl CaptureStore {
         Ok(value)
     }
 
+    /// One atomic write through the journal choke point. Only for writes that change no claim or
+    /// proposal state: those need a registered review context (see `in_identity_transaction`).
+    pub(super) fn in_identity_write<T>(&self, work: impl FnOnce(&Connection) -> Res<T>) -> Res<T> {
+        self.journaled_write(|w| w.domain(work))
+            .map_err(super::journal::JournaledError::flatten)
+    }
+
     pub fn record_identity_decision(
         &self,
         input: &IdentityDecisionInput,
     ) -> Res<(IdentityDecision, bool)> {
-        self.in_identity_transaction(|tx| record_identity_decision_in(tx, input))
+        self.in_identity_write(|tx| record_identity_decision_in(tx, input))
     }
 
     pub fn identity_decisions_for(&self, capture_id: &str) -> Res<Vec<IdentityDecision>> {
@@ -954,7 +961,7 @@ impl CaptureStore {
     }
 
     pub fn stage_uncertain_claim(&self, input: &PendingClaimInput) -> Res<(PendingClaim, bool)> {
-        self.in_identity_transaction(|tx| stage_uncertain_claim_in(tx, input))
+        self.in_identity_write(|tx| stage_uncertain_claim_in(tx, input))
     }
 
     pub fn get_pending_claim(&self, id: &str) -> Res<Option<PendingClaim>> {

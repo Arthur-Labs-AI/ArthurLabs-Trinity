@@ -496,7 +496,7 @@ fn unresolved_view_in(connection: &Connection, claim: &PendingClaim) -> Res<Unre
 impl CaptureStore {
     #[cfg_attr(not(test), allow(dead_code))] // the pipeline stores proposals inside its own transaction (`insert_proposal_in`)
     pub fn insert_revision_proposal(&self, input: &NewProposal) -> Res<(RevisionProposal, bool)> {
-        self.in_identity_transaction(|tx| insert_proposal_in(tx, input))
+        self.in_identity_write(|tx| insert_proposal_in(tx, input))
     }
 
     pub fn get_revision_proposal(&self, id: &str) -> Res<Option<ProposalView>> {

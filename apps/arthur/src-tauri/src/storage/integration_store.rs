@@ -140,14 +140,9 @@ impl CaptureStore {
         write: IntegrationWrite,
     ) -> Result<IntegrationWritten, StoreError> {
         validate_integration(&write)?;
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let written = apply_integration_in(&transaction, write)?;
-        // A stale focus retains the original read-only rollback path.
-        if !written.stale {
-            transaction.commit()?;
-        }
-        Ok(written)
+        // A stale focus returns before any write, so it records nothing.
+        self.journaled_write(|w| w.domain(|c| apply_integration_in(c, write)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 }
 

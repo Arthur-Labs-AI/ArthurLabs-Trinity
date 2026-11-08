@@ -80,14 +80,10 @@ impl CaptureStore {
     ) -> Result<Vec<KnowledgeObject>, StoreError> {
         validate_objects_count(&objects)?;
 
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let (stored, fresh) = record_distillation_in(&transaction, capture_id, objects)?;
-        // Existing retains the original read-only rollback path.
-        if fresh {
-            transaction.commit()?;
-        }
-        Ok(stored)
+        // An existing distillation writes nothing, so the empty write is a no-op.
+        self.journaled_write(|w| w.domain(|c| record_distillation_in(c, capture_id, objects)))
+            .map(|(stored, _fresh)| stored)
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Newest distillation first; within a distillation, in the order the text was written.

@@ -132,11 +132,8 @@ impl CaptureStore {
         relation: NewRelation,
         origin: &str,
     ) -> Result<Relation, StoreError> {
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let result = create_relation_in(&transaction, relation, origin)?;
-        transaction.commit()?;
-        Ok(result)
+        self.journaled_write(|w| w.domain(|c| create_relation_in(c, relation, origin)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Records a whole set of relations, all-or-nothing, and returns only the NEW ones.
@@ -150,11 +147,8 @@ impl CaptureStore {
         origin: &str,
     ) -> Result<Vec<Relation>, StoreError> {
         validate_relations_count(&relations)?;
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let result = record_relations_in(&transaction, relations, origin)?;
-        transaction.commit()?;
-        Ok(result)
+        self.journaled_write(|w| w.domain(|c| record_relations_in(c, relations, origin)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Every relation, oldest first. Fails as a whole if any stored row is malformed or dangling,
