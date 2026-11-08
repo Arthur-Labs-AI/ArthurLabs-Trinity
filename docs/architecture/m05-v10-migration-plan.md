@@ -57,3 +57,36 @@ A proposed single-step order is the table order above, with the signed profile l
 ## 5. Not decided here
 
 The checkpoint and pagination design for histories over 64 events, the Android work (T5), and the screens (T6) are unchanged and stay as scoped in `m05-thin-path-scope.md`.
+
+## 6. Decision recorded 2026-11-08: option A (route every production write through the kernel)
+
+The owner chose A. Observers are therefore part of the v10 migration and always on; every write to the 12 observed tables must run inside a journal write context. This replaces the B-specific parts of section 3 (observers installed on enable, the disable and re-enable reconcile). The shared parts (single migration step, schema/state split, backup, version pins, first CI run) stand.
+
+### 6.1 What the code reading says about doing A
+
+- The kernel needs the store only for its connection lock (about eight uses in `journal/storage.rs`), but `JournalKernel<'a>` borrows `&'a CaptureStore`, so the store cannot own one. Fix: split out an owned `JournalCore` (state, limits, anchor path) whose `run` takes the connection mutex as an argument; `JournalKernel<'a>` stays as a thin wrapper so the existing tests and their `JournalKernel::activate(&store)` calls keep working.
+- Production writes go through about 25 transaction sites in nine store files plus the composed `CaptureStore::write` used by the distillation pipeline. The `*_in(connection, ...)` functions the kernel adapters (`journal/writers.rs`, about 30 of them) already call exist for exactly this, so most store methods can keep their public signature and change how they open the transaction.
+- A composed write (distillation run, decisions, revisions, evidence, pending claims) is one transaction today and becomes one journal event. That matches the event model but must be checked against the per-event limits (64 operations, 4 MiB) for large distillations. UNVERIFIED.
+
+### 6.2 New risk that A creates, and the proposed rule
+
+If the journal cannot be used (activation verification fails, anchor mismatch, `usable=false` after an uncertain commit), the observers still abort every write, so the user could not capture anything. A bug or corruption in sync would block the core product. Proposed rule, needs owner approval: **sync must never block capture.** On a journal failure the app enters a recovery mode that drops the observers, keeps accepting writes, records that the journal is behind, and rebuilds on the next healthy start by the reconcile described under option B in section 2. So A still needs that reconcile; it is the failure path instead of the disable path.
+
+### 6.3 Phases for T1 under A
+
+Each phase is its own commit with the full suite.
+
+1. **P1: decouple the kernel from the borrow.** `JournalCore` owned by `CaptureStore` behind a `OnceLock`; no behavior change; the existing suite is the proof.
+2. **P2: one write choke point on `CaptureStore`.** `journaled_write(work)` runs the closure in the kernel when the journal is active and in a plain transaction when it is not (before the migration, and in recovery mode). Still no store method changed.
+3. **P3: route the simplest paths** (projects, captures) and add a test that proves each routed method produces exactly one event with the same domain result as before.
+4. **P4: route the remaining store files** one at a time (relations, evidence, knowledge, lineage, identity, proposals, integration), each with the same per-method test; then the composed pipeline write.
+5. **P5: guard against misses.** A test that opens a v10 database, runs every public `CaptureStore` write method, and fails if any aborts with `journal context missing`; plus a test that lists all `INSERT/UPDATE/DELETE` statements on observed tables in non-test code and requires each to be under the choke point.
+6. **P6: the migration itself.** `STEPS` gains step 10, the schema/state split, the backup, version pins, activation at startup with the anchor file, and the recovery mode from 6.2. Only now does a real user database change.
+
+P1 to P5 can be done and tested on databases built by the existing test fixtures without touching the production schema version, so the risky one-way change (P6) comes last and is already covered.
+
+### 6.4 Decisions still open
+
+1. Approve the rule in 6.2 (recovery mode keeps writes working when the journal fails).
+2. Backup retention, pairing reviewer and the three product rules from section 4 (unchanged).
+
