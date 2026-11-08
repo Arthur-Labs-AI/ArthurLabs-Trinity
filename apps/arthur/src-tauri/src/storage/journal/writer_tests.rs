@@ -1580,6 +1580,30 @@ fn w01_public_v9_and_dormant_v10_share_domain_rows_results_errors_and_side_effec
     audit(&v10);
 }
 
+#[test]
+fn p5_public_api_on_a_journaled_v10_store_matches_v9_and_leaves_a_verifiable_log() {
+    // The same scenario the kernel adapters are compared with, now through the PUBLIC store API
+    // with the journal on: every routed writer must work on v10 (no "journal context missing"),
+    // give v9's results and errors, and leave a log that replays to the same domain state.
+    let v9 = CaptureStore::open_in_memory().unwrap();
+    let v10 = upgraded();
+    v10.activate_journal(super::Limits::candidate(), None)
+        .unwrap();
+    let errors9 = parity_scenario(&v9, None);
+    let errors10 = parity_scenario(&v10, None);
+    assert_eq!(errors9, errors10);
+    assert_eq!(normalized_domain(&v9), normalized_domain(&v10));
+    assert_eq!(
+        count(&v9, "recall_revision_fts"),
+        count(&v10, "recall_revision_fts")
+    );
+    assert_eq!(
+        count(&v9, "organization_failures"),
+        count(&v10, "organization_failures")
+    );
+    assert!(!audit(&v10).is_empty());
+}
+
 pub(super) fn proposal_for(
     claim_id: &str,
     object_id: &str,

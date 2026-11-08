@@ -51,6 +51,8 @@ mod anchor_policy_tests;
 mod choke_tests;
 #[cfg(test)]
 mod routed_writes_tests;
+#[cfg(test)]
+mod routing_guard_tests;
 
 #[cfg(test)]
 mod observer_triggers_tests;
