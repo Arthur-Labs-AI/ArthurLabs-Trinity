@@ -7,7 +7,7 @@
 //! only through `WriteScope::domain`, so a failed domain step marks the journal event as
 //! failed and the whole transaction rolls back.
 use super::storage::{JournalCore, JournalError, JournalTx, Limits};
-use crate::storage::capture_store::CaptureStore;
+use crate::storage::capture_store::{CaptureStore, StoreError};
 use rusqlite::{Connection, TransactionBehavior};
 use std::sync::OnceLock;
 
@@ -32,6 +32,27 @@ pub(in crate::storage) enum JournaledError<E> {
     Domain(E),
     Journal(JournalFailure),
     Database(rusqlite::Error),
+}
+
+impl<E: From<StoreError>> JournaledError<E> {
+    /// Fold into the caller's own error type. Journal refusals keep the SQLite meaning
+    /// callers already classify (full disk, I/O) and otherwise become named store errors.
+    pub(in crate::storage) fn flatten(self) -> E {
+        let sqlite = |code: i32| {
+            StoreError::Database(rusqlite::Error::SqliteFailure(
+                rusqlite::ffi::Error::new(code),
+                None,
+            ))
+        };
+        match self {
+            Self::Domain(e) => e,
+            Self::Database(e) => StoreError::Database(e).into(),
+            Self::Journal(JournalFailure::Unavailable) => StoreError::Poisoned.into(),
+            Self::Journal(JournalFailure::StorageFull) => sqlite(rusqlite::ffi::SQLITE_FULL).into(),
+            Self::Journal(JournalFailure::StorageIo) => sqlite(rusqlite::ffi::SQLITE_IOERR).into(),
+            Self::Journal(f) => StoreError::Corrupt(format!("journal {f:?}")).into(),
+        }
+    }
 }
 
 pub(in crate::storage) struct WriteScope<'a, 'tx> {

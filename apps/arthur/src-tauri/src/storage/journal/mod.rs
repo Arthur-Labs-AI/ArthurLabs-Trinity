@@ -46,6 +46,8 @@ mod writers;
 mod anchor_policy_tests;
 #[cfg(test)]
 mod choke_tests;
+#[cfg(test)]
+mod routed_writes_tests;
 
 #[cfg(test)]
 mod observer_triggers_tests;

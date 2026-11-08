@@ -161,6 +161,16 @@ impl CaptureStore {
         self.connection.lock().unwrap().execute_batch(sql).unwrap();
     }
 
+    /// Test helper: the single text a query returns.
+    #[cfg(test)]
+    pub fn query_text_for_test(&self, sql: &str) -> String {
+        self.connection
+            .lock()
+            .unwrap()
+            .query_row(sql, [], |row| row.get(0))
+            .unwrap()
+    }
+
     /// Test helper: the single integer a query returns.
     #[cfg(test)]
     pub fn query_i64_for_test(&self, sql: &str) -> i64 {
@@ -197,8 +207,8 @@ impl CaptureStore {
 
     pub fn create(&self, input: CreateCaptureInput) -> Result<Capture, StoreError> {
         let capture = prepare_capture(input)?;
-        let connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        insert_capture_in(&connection, capture)
+        self.journaled_write(|w| w.domain(|c| insert_capture_in(c, capture)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     pub fn get_capture(&self, id: &str) -> Result<Option<Capture>, StoreError> {

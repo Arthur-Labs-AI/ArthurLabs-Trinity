@@ -236,55 +236,37 @@ impl CaptureStore {
 
     pub fn create_project(&self, name: &str) -> Res<Project> {
         let name = clean_name(name)?;
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let result = create_project_in(&transaction, &name)?;
-        transaction.commit()?;
-        Ok(result)
+        self.journaled_write(|w| w.domain(|c| create_project_in(c, &name)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     pub fn rename_project(&self, id: &str, name: &str) -> Res<Project> {
         let name = clean_name(name)?;
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let result = rename_project_in(&transaction, id, &name)?;
-        transaction.commit()?;
-        Ok(result)
+        self.journaled_write(|w| w.domain(|c| rename_project_in(c, id, &name)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Archives a project. Idempotent. If it was the active project the active project becomes the Inbox.
     pub fn archive_project(&self, id: &str) -> Res<Project> {
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let result = archive_project_in(&transaction, id)?;
-        transaction.commit()?;
-        Ok(result)
+        self.journaled_write(|w| w.domain(|c| archive_project_in(c, id)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     pub fn restore_project(&self, id: &str) -> Res<Project> {
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let result = restore_project_in(&transaction, id)?;
-        transaction.commit()?;
-        Ok(result)
+        self.journaled_write(|w| w.domain(|c| restore_project_in(c, id)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Moves a capture. Its content, source and time are untouched, and so are the objects already distilled from it.
     pub fn move_capture(&self, capture_id: &str, project_id: &str) -> Res<Capture> {
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let result = move_capture_in(&transaction, capture_id, project_id)?;
-        transaction.commit()?;
-        Ok(result)
+        self.journaled_write(|w| w.domain(|c| move_capture_in(c, capture_id, project_id)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Moves a knowledge object. One column changes: no revision, no provenance rewrite, no copy, same id.
     pub fn move_knowledge_object(&self, object_id: &str, project_id: &str) -> Res<KnowledgeObject> {
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let result = move_knowledge_object_in(&transaction, object_id, project_id)?;
-        transaction.commit()?;
-        Ok(result)
+        self.journaled_write(|w| w.domain(|c| move_knowledge_object_in(c, object_id, project_id)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     /// The project of an object, or `None` when the object does not exist.

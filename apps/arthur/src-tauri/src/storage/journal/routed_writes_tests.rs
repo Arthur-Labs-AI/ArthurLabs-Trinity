@@ -1,0 +1,114 @@
+//! P3: the project and capture writers go through the choke point. On a journaled store each
+//! effectful call is exactly one event and a failed call leaves no event; on a plain store
+//! the same calls give the same results as before.
+use super::sync_fixtures as f;
+use super::{storage_tests::upgrade, Limits};
+use crate::storage::capture_store::{CaptureStore, CreateCaptureInput};
+use crate::storage::migrations::INBOX_PROJECT_ID;
+
+fn events(s: &CaptureStore) -> i64 {
+    if s.journal_active() {
+        s.query_i64_for_test("SELECT count(*) FROM sync_bundles")
+    } else {
+        0
+    }
+}
+fn journaled() -> CaptureStore {
+    let s = CaptureStore::open_in_memory().unwrap();
+    upgrade(&s);
+    s.activate_journal(Limits::candidate(), None).unwrap();
+    s
+}
+fn capture(s: &CaptureStore, project: &str, text: &str) -> String {
+    s.create(CreateCaptureInput {
+        source: "text".into(),
+        content: text.into(),
+        project_id: Some(project.into()),
+    })
+    .unwrap()
+    .id
+}
+
+/// The same sequence on any store; returns the observable end state without ids or times.
+fn scenario(s: &CaptureStore, expect_events: bool) -> Vec<String> {
+    let step = |s: &CaptureStore, before: i64, effectful: bool| {
+        if expect_events {
+            assert_eq!(events(s), before + i64::from(effectful));
+        }
+    };
+    let mut seen = Vec::new();
+    let e = events(s);
+    let alpha = s.create_project("Alpha").unwrap();
+    step(s, e, true);
+    let e = events(s);
+    s.rename_project(&alpha.id, "Alpha 2").unwrap();
+    step(s, e, true);
+    let e = events(s);
+    let cap = capture(s, &alpha.id, "first note");
+    step(s, e, true);
+    let e = events(s);
+    s.move_capture(&cap, INBOX_PROJECT_ID).unwrap();
+    step(s, e, true);
+    let e = events(s);
+    s.archive_project(&alpha.id).unwrap();
+    step(s, e, true);
+    // Already archived: idempotent, nothing changed, so no event.
+    let e = events(s);
+    s.archive_project(&alpha.id).unwrap();
+    step(s, e, false);
+    let e = events(s);
+    s.restore_project(&alpha.id).unwrap();
+    step(s, e, true);
+    // Failures change nothing and record nothing.
+    let e = events(s);
+    assert!(s.create_project("Alpha 2").is_err());
+    assert!(s.rename_project(INBOX_PROJECT_ID, "x").is_err());
+    assert!(s
+        .create(CreateCaptureInput {
+            source: "text".into(),
+            content: "  ".into(),
+            project_id: None
+        })
+        .is_err());
+    assert!(s.move_capture("missing", INBOX_PROJECT_ID).is_err());
+    step(s, e, false);
+    for p in s.list_projects(true).unwrap() {
+        seen.push(format!("{}|{}", p.name, p.archived_at.is_some()));
+    }
+    for c in s.list().unwrap() {
+        seen.push(format!(
+            "{}|{}|{}",
+            c.content,
+            c.source,
+            c.project_id == INBOX_PROJECT_ID
+        ));
+    }
+    seen.sort();
+    seen
+}
+
+#[test]
+fn a_journaled_store_records_one_event_per_effectful_call_and_none_on_failure() {
+    scenario(&journaled(), true);
+}
+
+#[test]
+fn journaled_and_plain_stores_end_in_the_same_state() {
+    let plain = CaptureStore::open_in_memory().unwrap();
+    assert_eq!(scenario(&plain, false), scenario(&journaled(), true));
+}
+
+#[test]
+fn moving_a_knowledge_object_is_one_event() {
+    let s = CaptureStore::open_in_memory().unwrap();
+    f::seed_legacy(&s);
+    f::seed_graph(&s);
+    upgrade(&s);
+    s.activate_journal(Limits::candidate(), None).unwrap();
+    let object = s.query_text_for_test("SELECT id FROM knowledge_objects LIMIT 1");
+    let project = s.create_project("Target").unwrap();
+    let e = events(&s);
+    s.move_knowledge_object(&object, &project.id).unwrap();
+    assert_eq!(events(&s), e + 1);
+    assert_eq!(s.project_of_object(&object).unwrap(), Some(project.id));
+}
