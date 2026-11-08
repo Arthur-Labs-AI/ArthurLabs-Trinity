@@ -1,0 +1,53 @@
+# M05 Thin End-to-End Path: Scope
+
+Date: 2026-11-08. Branch `cleanup/m05-remove-g4-physical-admission`. Scope only; nothing here is built.
+
+**Goal.** One real capture made on the phone appears on the desktop, with identical id, content, source, timestamp and project, through the real app: pairing by QR code, real transport, real storage. Sync can be switched off and capture, recall and editing keep working (scenarios S1, S6, S7, S8 of the inventory). This is the smallest slice that exercises everything that is now dormant.
+
+**Out of scope for the thin path** (each already has a design or a deferral): history pagination and compaction beyond 64 events, proposals/identity/review replication in the UI, more than two devices, background scheduling, conflict-resolution screens, trusted-tip activation verification, LAN route simplification.
+
+## 1. Where it stands
+
+| Layer | State |
+|---|---|
+| Journal, importer, signed originals, baseline snapshot, TLS transport, pairing proof and QR codec | Built and tested in Rust (1402 tests). Windows keys and Android keys exercised in tests. |
+| Production schema | v9. The sync tables are installed by tests only. |
+| App surface | None: no Tauri command, no `ArthurClient` sync contract, no UI. The command list in `lib.rs` has no sync entry. |
+| Pairing | Closed (`N1_AUDIT_PENDING`): no QR rendering, no scanning, no live listener or dialer. |
+| Android | No sync piece has run on a phone since R9 was removed. The baseline emulator scenario does not exist. |
+
+## 2. Milestones
+
+Sizes are relative effort (S, M, L), not calendar estimates. Each milestone ends in something that can be run and has its own tests.
+
+**T0. Decisions (blockers, no code).**
+- Order of the schema fold: the production v10 migration is designed first, including how `import_candidate.sql`, `signed_profile_candidate.sql`, the enrollment files and `import_profile.sql` become numbered steps, and what the catalog tests and the reviewed DDL doc then pin.
+- Independent review of the pairing design: who reviews it and when. Live pairing cannot be enabled before it.
+- Product rules the owner still has to give: how long an unpaired invitation lives, what the user sees when a device is revoked, whether sync is on by default after pairing.
+
+**T1. Schema v10 activation (L).** One migration (step 10) that creates the journal and import schema; `STEPS` goes from 9 to 10; upgrade from v9 on a real database keeps all existing data; the journal kernel is activated at startup behind a switch that defaults to off. Done when: a v9 database upgrades, the app starts with the switch off and behaves exactly as before, and the existing catalog and migration-proof tests are updated deliberately (they pin `SCHEMA_VERSION == 9` today). Risk: highest. This is a one-way change to user data, so it needs a backup/rollback story and a fixture of a real v9 database.
+
+**T2. Sync service and status contract (M).** A small Rust service that owns enable/disable, the paired devices, the last sync state and errors, plus the `ArthurClient` types (types first, then behaviour) and four Tauri commands: status, enable/disable, start pairing (issue invitation), accept pairing (scan result). Done when: the frontend can call them against a fake transport, and disabling sync leaves capture, recall and editing untouched (S8, tested).
+
+**T3. Pairing end to end on desktop (M).** Issuer side renders the `ARTHUR1:` QR code from the already-written codec; the scanner side takes the decoded text; the live listener and dialer are opened behind the review gate for development builds only. Done when: two desktop instances pair through the real endpoint, the enrollment ledger records both, and revocation closes the session.
+
+**T4. Sync loop (M).** Wire the existing engine to the service: on pairing and on a manual "Sync now", exchange events, apply them, show progress and errors (no silent failure). Done when: a capture on instance A appears on instance B with identical fields, replaying creates no duplicates (S1, S2), and an interrupted sync resumes (S6), all through the app commands rather than test fixtures.
+
+**T5. Android (L).** Camera scanning for the QR code; the Keystore-backed device key and the JNI bridge verified on an emulator, then on a physical ARM64 phone; the baseline-snapshot emulator scenario written (the old `signed-history` one was removed with R9); the foreground/background rule for a sync (v1: only while the app is open). Done when: the phone-to-desktop capture works on a real phone over the home network, and the isolation scripts pass. Risk: this is the least proven area; expect the first real runs to find problems in the JNI bridge and in network-change handling.
+
+**T6. Product pass (S to M).** Screens for sync status, paired devices, revoke, and "Sync is off"; error wording; the privacy statement that credentials never enter payloads (S7); a manual acceptance script for S1-S9. Done when: a person who has not seen the code can pair two devices and sync a capture using only the UI.
+
+## 3. Order and dependencies
+
+T0 first. T1 before everything else touching data. T2 can start as types in parallel with T1. T3 needs T1 and T2; T4 needs T3; T5 needs T4 on desktop first and can start its camera and emulator work alongside T4. T6 last. The critical path is T0, T1, T3, T4, T5.
+
+## 4. What stays honest
+
+- Hosted CI has never run on these commits; the first push is part of T1 so that the migration is checked on a clean machine.
+- The 64-event bootstrap and 256-event signed-origin caps still apply, so the thin path is for a new pair with little history; the checkpoint design is the follow-up before real long-lived use.
+- Import speed (about 50 ms per received event) is unprofiled; measure in T4 before promising behaviour for large syncs.
+- Pairing stays development-only until the independent review is done; shipping to the public is gated on it, not on this scope.
+
+## 5. Proposed first action
+
+Start with T0 (a one-page migration plan) and T2's types, because neither changes user data and both unblock the rest.
