@@ -22,7 +22,7 @@
 
 #![allow(dead_code)] // Phase 2 is storage only: nothing outside the tests calls these yet (Phase 3 wires the pipeline)
 
-use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
+use rusqlite::{params, Connection, OptionalExtension};
 
 use super::capture_store::{now_rfc3339, CaptureStore, StoreError};
 use super::identity_store::IdentityStoreError;

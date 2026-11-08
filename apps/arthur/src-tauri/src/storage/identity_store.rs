@@ -17,7 +17,7 @@
 
 #![allow(dead_code)] // Phase 2 is storage only: nothing outside the tests calls these yet (Phase 3 wires the pipeline)
 
-use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
+use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 use time::format_description::well_known::Rfc3339;
 use time::OffsetDateTime;
@@ -928,19 +928,6 @@ impl CaptureStore {
     /// Runs `work` in ONE write transaction (IMMEDIATE) and commits only if it returns `Ok`; any error rolls everything back. This is the
     /// composition point for the future pipeline: distillation run + decisions + revisions + evidence + pending state in one commit.
     pub fn in_identity_transaction<T>(&self, work: impl FnOnce(&Connection) -> Res<T>) -> Res<T> {
-        let mut connection = self
-            .connection
-            .lock()
-            .map_err(|_| IdentityStoreError::Store(StoreError::Poisoned))?;
-        let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let value = work(&transaction)?;
-        transaction.commit()?;
-        Ok(value)
-    }
-
-    /// One atomic write through the journal choke point. Only for writes that change no claim or
-    /// proposal state: those need a registered review context (see `in_identity_transaction`).
-    pub(super) fn in_identity_write<T>(&self, work: impl FnOnce(&Connection) -> Res<T>) -> Res<T> {
         self.journaled_write(|w| w.domain(work))
             .map_err(super::journal::JournaledError::flatten)
     }
@@ -949,7 +936,7 @@ impl CaptureStore {
         &self,
         input: &IdentityDecisionInput,
     ) -> Res<(IdentityDecision, bool)> {
-        self.in_identity_write(|tx| record_identity_decision_in(tx, input))
+        self.in_identity_transaction(|tx| record_identity_decision_in(tx, input))
     }
 
     pub fn identity_decisions_for(&self, capture_id: &str) -> Res<Vec<IdentityDecision>> {
@@ -961,7 +948,7 @@ impl CaptureStore {
     }
 
     pub fn stage_uncertain_claim(&self, input: &PendingClaimInput) -> Res<(PendingClaim, bool)> {
-        self.in_identity_write(|tx| stage_uncertain_claim_in(tx, input))
+        self.in_identity_transaction(|tx| stage_uncertain_claim_in(tx, input))
     }
 
     pub fn get_pending_claim(&self, id: &str) -> Res<Option<PendingClaim>> {
@@ -1009,18 +996,32 @@ impl CaptureStore {
     }
 
     pub fn defer_pending_claim(&self, id: &str, due_at: Option<&str>) -> Res<PendingClaim> {
+        // A claim state change needs a registered review context: with the journal on, the
+        // writer adapter supplies it.
+        if let Some(result) = self.journaled_defer_claim(id, due_at) {
+            return result;
+        }
         self.in_identity_transaction(|tx| defer_pending_claim_in(tx, id, due_at))
     }
 
     pub fn reopen_pending_claim(&self, id: &str) -> Res<PendingClaim> {
+        if let Some(result) = self.journaled_reopen_claim(id) {
+            return result;
+        }
         self.in_identity_transaction(|tx| reopen_pending_claim_in(tx, id))
     }
 
     pub fn accept_pending_claim(&self, input: &AcceptPendingInput) -> Res<PendingResolution> {
+        if let Some(result) = self.journaled_accept_claim(input) {
+            return result;
+        }
         self.in_identity_transaction(|tx| accept_pending_claim_in(tx, input))
     }
 
     pub fn separate_pending_claim(&self, pending_id: &str, method: &str) -> Res<PendingResolution> {
+        if let Some(result) = self.journaled_separate_claim(pending_id, method) {
+            return result;
+        }
         self.in_identity_transaction(|tx| separate_pending_claim_in(tx, pending_id, method))
     }
 }

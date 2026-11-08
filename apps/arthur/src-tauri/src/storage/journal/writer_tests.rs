@@ -1556,7 +1556,7 @@ fn w15_identity_decision_and_claim_adapters_commit_with_idempotence() {
             decision_for(&cap.id, 0, vec![o[1].id.clone()]),
             vec![o[1].id.clone()]
         ))),
-        Err(E::Identity(_))
+        Err(E::Identity(_) | E::IdentityStore(_))
     ));
     assert_eq!(snapshot(&s), before);
 }
@@ -1649,7 +1649,7 @@ fn w16_proposal_creation_is_idempotent_and_rejects_stale_base() {
             "Stale draft",
             &cap.id
         ))),
-        Err(E::Identity(_)) | Err(E::Journal(_))
+        Err(E::Identity(_) | E::IdentityStore(_)) | Err(E::Journal(_))
     ));
     let first = commit(&s, &k, |w| {
         w.insert_proposal(proposal_for(

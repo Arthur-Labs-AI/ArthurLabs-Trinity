@@ -202,3 +202,101 @@ fn knowledge_graph_writers_are_one_event_each_and_idempotent_repeats_record_none
     s.create_relation(relation(), "user").unwrap();
     assert_eq!(events(&s), e);
 }
+
+/// Seeded v9 store (no journal) and seeded v10 store (journal on): same data.
+fn seeded_plain() -> CaptureStore {
+    let s = CaptureStore::open_in_memory().unwrap();
+    f::seed_legacy(&s);
+    f::seed_graph(&s);
+    s
+}
+fn review_state(s: &CaptureStore) -> String {
+    format!(
+        "{}|{}",
+        s.query_text_for_test("SELECT state FROM pending_claims"),
+        s.query_text_for_test("SELECT state FROM revision_proposals"),
+    )
+}
+
+/// Each scenario changes claim and proposal state; the journal must record one event for
+/// it and the end state must equal the plain path's.
+fn review_scenario(name: &str, run: impl Fn(&CaptureStore)) {
+    let plain = seeded_plain();
+    run(&plain);
+    let journaled = seeded();
+    let e = events(&journaled);
+    run(&journaled);
+    assert_eq!(
+        review_state(&plain),
+        review_state(&journaled),
+        "{name}: end state"
+    );
+    assert!(events(&journaled) > e, "{name}: recorded no event");
+}
+
+#[test]
+fn proposal_review_is_journaled_with_the_same_outcome() {
+    use crate::storage::proposal_store::{ReviewAction, ReviewRequest};
+    review_scenario("approve", |s| {
+        let proposal = s.query_text_for_test("SELECT id FROM revision_proposals");
+        let base = s.query_text_for_test("SELECT base_revision_id FROM revision_proposals");
+        s.review_revision_proposal(&ReviewRequest {
+            proposal_id: proposal,
+            action: ReviewAction::Approve,
+            reviewed_revision_id: Some(base),
+        })
+        .unwrap();
+    });
+    review_scenario("reject", |s| {
+        let proposal = s.query_text_for_test("SELECT id FROM revision_proposals");
+        s.review_revision_proposal(&ReviewRequest {
+            proposal_id: proposal,
+            action: ReviewAction::Reject,
+            reviewed_revision_id: None,
+        })
+        .unwrap();
+    });
+}
+
+#[test]
+fn claim_transitions_are_journaled_with_the_same_outcome() {
+    use crate::storage::proposal_store::ClaimAction;
+    review_scenario("defer then reopen", |s| {
+        let claim = s.query_text_for_test("SELECT id FROM pending_claims");
+        s.defer_pending_claim(&claim, None).unwrap();
+        s.reopen_pending_claim(&claim).unwrap();
+    });
+    review_scenario("keep separate", |s| {
+        let claim = s.query_text_for_test("SELECT id FROM pending_claims");
+        s.separate_pending_claim(&claim, "user").unwrap();
+    });
+    review_scenario("resolve: defer", |s| {
+        let claim = s.query_text_for_test("SELECT id FROM pending_claims");
+        s.resolve_unresolved_claim(&claim, ClaimAction::Defer { due_at: None })
+            .unwrap();
+    });
+}
+
+#[test]
+fn a_failed_review_keeps_its_original_error_and_records_nothing() {
+    use crate::storage::proposal_store::{ReviewAction, ReviewError, ReviewRequest};
+    let s = seeded();
+    let e = events(&s);
+    let r = s.review_revision_proposal(&ReviewRequest {
+        proposal_id: "no-such-proposal".into(),
+        action: ReviewAction::Reject,
+        reviewed_revision_id: None,
+    });
+    assert_eq!(r.unwrap_err(), ReviewError::NotFound);
+    assert_eq!(events(&s), e);
+    let claim = s.query_text_for_test("SELECT id FROM pending_claims");
+    let e = events(&s);
+    let err = s.defer_pending_claim("missing", None).unwrap_err();
+    assert!(matches!(
+        err,
+        crate::storage::identity_store::IdentityStoreError::NotFound(_)
+    ));
+    assert_eq!(events(&s), e);
+    // The claim is untouched and still actionable.
+    s.defer_pending_claim(&claim, None).unwrap();
+}

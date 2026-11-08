@@ -73,7 +73,7 @@ impl WriteScope<'_, '_> {
     }
 }
 
-fn failure(error: JournalError) -> JournalFailure {
+pub(super) fn failure(error: JournalError) -> JournalFailure {
     match error {
         JournalError::StorageFull(_) => JournalFailure::StorageFull,
         JournalError::StorageIo(_) => JournalFailure::StorageIo,
@@ -103,6 +103,10 @@ impl CaptureStore {
 
     pub(in crate::storage) fn journal_active(&self) -> bool {
         self.journal.0.get().is_some()
+    }
+
+    pub(super) fn journal_core(&self) -> Option<&JournalCore> {
+        self.journal.0.get()
     }
 
     /// Run `work` as one atomic write. See the module comment.

@@ -5,7 +5,7 @@ use super::codec::{EntityKind, ReviewAction as JournalAction, ReviewMethod};
 use super::reducer::ReviewContext;
 use super::storage::{self, JournalError, JournalKernel, JournalTx};
 use crate::distillation::evolution;
-use crate::storage::capture_store::{self, Capture, CreateCaptureInput, StoreError};
+use crate::storage::capture_store::{self, Capture, CaptureStore, CreateCaptureInput, StoreError};
 use crate::storage::evidence_store as evidence;
 use crate::storage::identity_store as identity;
 use crate::storage::lineage_store::ReviseConflict;
@@ -46,6 +46,8 @@ pub(super) enum WriterError {
     Project(ProjectError),
     Conflict(Arc<ReviseConflict>),
     Identity(IdentityFailure),
+    /// The original identity error, kept whole so production callers lose nothing.
+    IdentityStore(Arc<identity::IdentityStoreError>),
     Review(Arc<crate::storage::proposal_store::ReviewError>),
     Journal(JournalError),
 }
@@ -54,6 +56,14 @@ impl WriterError {
         use storage::StorageFailure as F;
         match self {
             Self::Journal(e) => e.classification(),
+            Self::IdentityStore(e) => match identity_failure(e) {
+                IdentityFailure::Sqlite(code) => match code.primary {
+                    13 => F::StorageFull,
+                    10 => F::StorageIo,
+                    _ => F::Other,
+                },
+                _ => F::Other,
+            },
             Self::Identity(IdentityFailure::Sqlite(code)) => match code.primary {
                 13 => F::StorageFull,
                 10 => F::StorageIo,
@@ -96,8 +106,13 @@ impl From<ProjectError> for WriterError {
 }
 impl From<identity::IdentityStoreError> for WriterError {
     fn from(e: identity::IdentityStoreError) -> Self {
+        Self::IdentityStore(Arc::new(e))
+    }
+}
+fn identity_failure(e: &identity::IdentityStoreError) -> IdentityFailure {
+    {
         use identity::IdentityStoreError::*;
-        Self::Identity(match e {
+        match e {
             Invalid(_) => IdentityFailure::Invalid,
             NotFound(_) => IdentityFailure::NotFound,
             Conflict(_) => IdentityFailure::Conflict,
@@ -116,7 +131,7 @@ impl From<identity::IdentityStoreError> for WriterError {
                 })
             }
             Store(_) => IdentityFailure::Store,
-        })
+        }
     }
 }
 impl From<crate::storage::proposal_store::ReviewError> for WriterError {
@@ -148,6 +163,14 @@ impl std::fmt::Debug for WriterError {
                 ReviseConflict::Stale { .. } => "Stale",
                 ReviseConflict::Rejected(_) => "Rejected",
                 ReviseConflict::Store(_) => "Storage",
+            }),
+            Self::IdentityStore(e) => f.write_str(match identity_failure(e) {
+                IdentityFailure::Invalid => "Invalid",
+                IdentityFailure::NotFound => "NotFound",
+                IdentityFailure::Conflict => "Conflict",
+                IdentityFailure::Stale => "Stale",
+                IdentityFailure::Blocked => "Blocked",
+                IdentityFailure::Store | IdentityFailure::Sqlite(_) => "Storage",
             }),
             Self::Identity(e) => f.write_str(match e {
                 IdentityFailure::Invalid => "Invalid",
@@ -242,7 +265,8 @@ impl Writers<'_, '_> {
                     &e,
                     WriterError::Project(ProjectError::Storage(_))
                         | WriterError::Identity(IdentityFailure::Store)
-                ) || matches!(&e, WriterError::Review(e) if matches!(e.as_ref(), proposals::ReviewError::Store(_)));
+                ) || matches!(&e, WriterError::IdentityStore(e) if identity_failure(e) == IdentityFailure::Store)
+                    || matches!(&e, WriterError::Review(e) if matches!(e.as_ref(), proposals::ReviewError::Store(_)));
                 if sql_error {
                     if let Some(numeric) = self.tx.sqlite_failure() {
                         e = WriterError::Journal(numeric);
@@ -785,5 +809,105 @@ impl Writers<'_, '_> {
         write: graph::IntegrationWrite,
     ) -> Result<graph::IntegrationWritten> {
         self.operation(|this| this.step(|c| graph::apply_integration_in(c, write)))
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Production entry points that reuse these adapters. The claim and proposal state changes need a
+// registered review context for the kernel, which only the adapters above supply. Each method
+// returns `None` when the journal is off, so the caller keeps its plain transaction path.
+
+fn recover<T>(arc: Arc<T>) -> Option<T> {
+    Arc::try_unwrap(arc).ok()
+}
+fn degraded() -> StoreError {
+    StoreError::Corrupt("the journal write failed".into())
+}
+fn journal_store_error(e: JournalError) -> StoreError {
+    super::choke::JournaledError::<StoreError>::Journal(super::choke::failure(e)).flatten()
+}
+impl WriterError {
+    /// Back into the identity store's own error type, keeping the original whenever it is
+    /// still uniquely owned (it is, once the write has returned).
+    pub(in crate::storage) fn into_identity_error(self) -> identity::IdentityStoreError {
+        use identity::IdentityStoreError as I;
+        match self {
+            Self::IdentityStore(e) => recover(e).unwrap_or_else(|| I::Store(degraded())),
+            Self::Store(e) => I::Store(recover(e).unwrap_or_else(degraded)),
+            Self::Conflict(e) => recover(e).map_or_else(|| I::Store(degraded()), I::Revise),
+            Self::Journal(e) => I::Store(journal_store_error(e)),
+            _ => I::Store(degraded()),
+        }
+    }
+    pub(in crate::storage) fn into_review_error(self) -> proposals::ReviewError {
+        use proposals::ReviewError as R;
+        match self {
+            Self::Review(e) => {
+                recover(e).unwrap_or_else(|| R::Store("the journal write failed".into()))
+            }
+            Self::IdentityStore(e) => {
+                recover(e).map_or_else(|| R::Store("the journal write failed".into()), R::from)
+            }
+            Self::Journal(e) => R::Store(journal_store_error(e).to_string()),
+            _ => R::Store("the journal write failed".into()),
+        }
+    }
+}
+impl CaptureStore {
+    fn run_adapters<T>(
+        &self,
+        work: impl FnOnce(&mut Writers<'_, '_>) -> Result<T>,
+    ) -> Option<Result<T>> {
+        let core = self.journal_core()?;
+        let mut failure = None;
+        let result = core.run(&self.connection, |tx| execute(tx, work, &mut failure));
+        Some(finish(result, failure))
+    }
+    pub(in crate::storage) fn journaled_accept_claim(
+        &self,
+        input: &identity::AcceptPendingInput,
+    ) -> Option<std::result::Result<identity::PendingResolution, identity::IdentityStoreError>>
+    {
+        let r = self.run_adapters(|w| w.accept_pending_claim(input.clone()))?;
+        Some(r.map_err(WriterError::into_identity_error))
+    }
+    pub(in crate::storage) fn journaled_separate_claim(
+        &self,
+        id: &str,
+        method: &str,
+    ) -> Option<std::result::Result<identity::PendingResolution, identity::IdentityStoreError>>
+    {
+        let r = self.run_adapters(|w| w.separate_pending_claim(id, method))?;
+        Some(r.map_err(WriterError::into_identity_error))
+    }
+    pub(in crate::storage) fn journaled_defer_claim(
+        &self,
+        id: &str,
+        due_at: Option<&str>,
+    ) -> Option<std::result::Result<identity::PendingClaim, identity::IdentityStoreError>> {
+        let r = self.run_adapters(|w| w.defer_claim(id, due_at))?;
+        Some(r.map_err(WriterError::into_identity_error))
+    }
+    pub(in crate::storage) fn journaled_reopen_claim(
+        &self,
+        id: &str,
+    ) -> Option<std::result::Result<identity::PendingClaim, identity::IdentityStoreError>> {
+        let r = self.run_adapters(|w| w.reopen_claim(id))?;
+        Some(r.map_err(WriterError::into_identity_error))
+    }
+    pub(in crate::storage) fn journaled_review_proposal(
+        &self,
+        request: &proposals::ReviewRequest,
+    ) -> Option<std::result::Result<proposals::ReviewResult, proposals::ReviewError>> {
+        let r = self.run_adapters(|w| w.review_proposal(request.clone()))?;
+        Some(r.map_err(WriterError::into_review_error))
+    }
+    pub(in crate::storage) fn journaled_resolve_claim(
+        &self,
+        pending_id: &str,
+        action: proposals::ClaimAction,
+    ) -> Option<std::result::Result<proposals::ClaimResolution, proposals::ReviewError>> {
+        let r = self.run_adapters(|w| w.resolve_claim(pending_id, action))?;
+        Some(r.map_err(WriterError::into_review_error))
     }
 }

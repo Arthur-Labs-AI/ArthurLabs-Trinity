@@ -31,7 +31,10 @@ pub(super) mod import_view;
 mod sql_effects;
 mod storage;
 mod stream;
+// Dormant until the migration activates the journal at startup (P6).
+#[allow(unused_imports)]
 pub(in crate::storage) use choke::{JournalFailure, JournalSlot, JournaledError, WriteScope};
+#[allow(unused_imports)]
 pub(in crate::storage) use storage::Limits;
 #[cfg(test)]
 pub(crate) mod sync_fixtures;
