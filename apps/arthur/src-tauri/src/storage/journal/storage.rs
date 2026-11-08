@@ -213,11 +213,23 @@ struct State {
     stream: Stream,
     usable: bool,
 }
-pub(super) struct JournalKernel<'a> {
-    store: &'a CaptureStore,
+/// The kernel state with no borrow of the store: the connection is passed to each call, so a
+/// `CaptureStore` can own one for the life of the process.
+pub(super) struct JournalCore {
     state: Mutex<State>,
     limits: Limits,
     anchor_path: Option<std::path::PathBuf>,
+}
+/// A kernel bound to a borrowed store (the form the tests and writers use).
+pub(super) struct JournalKernel<'a> {
+    store: &'a CaptureStore,
+    core: JournalCore,
+}
+impl std::ops::Deref for JournalKernel<'_> {
+    type Target = JournalCore;
+    fn deref(&self) -> &JournalCore {
+        &self.core
+    }
 }
 pub(super) struct JournalTx<'a> {
     connection: &'a Connection,
@@ -266,28 +278,6 @@ impl<'a> JournalKernel<'a> {
         }
         Ok(kernel)
     }
-    /// Whether activation kept the previous incarnation (no rollback suspected).
-    #[allow(dead_code)]
-    pub(super) fn incarnation_continued(&self) -> bool {
-        self.state
-            .lock()
-            .map(|s| s.stream.continued)
-            .unwrap_or(false)
-    }
-    fn persist_anchor(&self, stream: &Stream) {
-        // Best effort: a lagging anchor is safe (it only ever causes a rotation to
-        // be skipped when the database still contains it); a failed write never
-        // fails a committed save.
-        if let Some(path) = &self.anchor_path {
-            let _ = anchor::Anchor {
-                origin: stream.origin.clone(),
-                incarnation: stream.incarnation.clone(),
-                seq: stream.seq,
-                hash: stream.hash,
-            }
-            .write(path);
-        }
-    }
     fn activate_inner(
         store: &'a CaptureStore,
         limits: Limits,
@@ -295,31 +285,8 @@ impl<'a> JournalKernel<'a> {
         anchor: Option<&anchor::Anchor>,
         anchor_path: Option<std::path::PathBuf>,
     ) -> Result<Self> {
-        limits.validate()?;
-        let mut c = store
-            .connection
-            .lock()
-            .map_err(|_| JournalError::Unavailable)?;
-        stream::policy(&c)?;
-        quota(&c, limits, 0)?;
-        let mut tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let result = (|| {
-            let now = now_rfc3339().map_err(|_| JournalError::Unavailable)?;
-            let stream = stream::initialize(&tx, &now, limits.metadata, anchor)?;
-            quota(&tx, limits, 0)?;
-            hooks.at(Stage::Init)?;
-            Ok(stream)
-        })();
-        let stream = complete(&mut tx, &hooks, result)?;
-        Ok(Self {
-            store,
-            state: Mutex::new(State {
-                stream,
-                usable: true,
-            }),
-            limits,
-            anchor_path,
-        })
+        let core = JournalCore::activate(&store.connection, limits, hooks, anchor, anchor_path)?;
+        Ok(Self { store, core })
     }
     /// Reconcile an uncertain mutation by its persisted event identity after
     /// reopening. None means NOT RECORDED; it is not proof that a local-only or
@@ -337,93 +304,8 @@ impl<'a> JournalKernel<'a> {
         stream::reconcile_event(&c, event_id, metadata_budget)
     }
     pub(super) fn run<T>(&self, work: impl FnOnce(&mut JournalTx<'_>) -> Result<T>) -> Result<T> {
-        self.run_inner(work, Hooks::default())
-    }
-    fn run_inner<T>(
-        &self,
-        work: impl FnOnce(&mut JournalTx<'_>) -> Result<T>,
-        hooks: Hooks,
-    ) -> Result<T> {
-        // Fixed lock order; the original CaptureStore remains the sole owner.
-        let mut state = self.state.lock().map_err(|_| JournalError::Unavailable)?;
-        if !state.usable {
-            return Err(JournalError::Unavailable);
-        }
-        let mut c = self
-            .store
-            .connection
-            .lock()
-            .map_err(|_| JournalError::Unavailable)?;
-        stream::policy(&c)?;
-        state.stream.check(&c)?;
-        let mut tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let mutation_id = Uuid::new_v4();
-        let result = (|| {
-            state.stream.check(&tx)?;
-            state.stream.refresh_imports(&tx, self.limits.metadata)?;
-            hooks.at(Stage::Context)?;
-            let event = mutation_id.to_string();
-            let bundle = Uuid::new_v4().to_string();
-            tx.execute(
-                "INSERT INTO sync_write_context(singleton,event_id) VALUES(1,?1)",
-                [&event],
-            )?;
-            let mut capability = JournalTx {
-                connection: &tx,
-                reviews: ReviewMap::new(),
-                context_bytes: 0,
-                depth: 0,
-                fatal: false,
-            };
-            let value = work(&mut capability)?;
-            if capability.fatal {
-                return Err(JournalError::UnsupportedEffects);
-            }
-            hooks.at(Stage::Domain)?;
-            #[cfg(test)]
-            if hooks.fault == Some(Fault::DeferredCommit) {
-                tx.execute_batch("DELETE FROM sync_effects; DELETE FROM sync_write_context")?;
-                return Ok((value, None));
-            }
-            let pending = finalize(
-                &tx,
-                &state.stream,
-                self.limits,
-                &event,
-                &bundle,
-                &capability.reviews,
-                &hooks,
-            )?;
-            Ok((value, pending))
-        })();
-        let (value, pending) = match complete(&mut tx, &hooks, result) {
-            Ok(v) => v,
-            Err(e) => {
-                if matches!(
-                    e,
-                    JournalError::RecoveryRequired
-                        | JournalError::Rollback
-                        | JournalError::CommitUncertain(_)
-                ) {
-                    state.usable = false;
-                }
-                return Err(match e {
-                    JournalError::CommitUncertain(sqlite) => JournalError::MutationUncertain {
-                        event_id: mutation_id,
-                        sqlite,
-                    },
-                    other => other,
-                });
-            }
-        };
-        // COMMIT and configuration restoration confirmed; local creations, removals and
-        // heads are already persisted in the same transaction, so only the tip advances.
-        if let Some(p) = pending {
-            state.stream.seq += 1;
-            state.stream.hash = p.hash;
-            self.persist_anchor(&state.stream);
-        }
-        Ok(value)
+        self.core
+            .run_inner(&self.store.connection, work, Hooks::default())
     }
     #[cfg(test)]
     pub fn run_fault<T>(
@@ -431,7 +313,8 @@ impl<'a> JournalKernel<'a> {
         fault: Fault,
         work: impl FnOnce(&mut JournalTx<'_>) -> Result<T>,
     ) -> Result<T> {
-        self.run_inner(work, Hooks { fault: Some(fault) })
+        self.core
+            .run_inner(&self.store.connection, work, Hooks { fault: Some(fault) })
     }
     #[cfg(test)]
     pub fn init_fault(store: &'a CaptureStore) -> Result<Self> {
@@ -506,6 +389,144 @@ impl<'a> JournalKernel<'a> {
                 params![key.0.as_str(), sql::key_json(&key.1).unwrap()],
             )
             .unwrap();
+    }
+}
+
+impl JournalCore {
+    /// Verify and open the journal stream on `conn`; the result owns no borrow.
+    pub(super) fn activate(
+        conn: &Mutex<Connection>,
+        limits: Limits,
+        hooks: Hooks,
+        anchor: Option<&anchor::Anchor>,
+        anchor_path: Option<std::path::PathBuf>,
+    ) -> Result<Self> {
+        limits.validate()?;
+        let mut c = conn.lock().map_err(|_| JournalError::Unavailable)?;
+        stream::policy(&c)?;
+        quota(&c, limits, 0)?;
+        let mut tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let result = (|| {
+            let now = now_rfc3339().map_err(|_| JournalError::Unavailable)?;
+            let stream = stream::initialize(&tx, &now, limits.metadata, anchor)?;
+            quota(&tx, limits, 0)?;
+            hooks.at(Stage::Init)?;
+            Ok(stream)
+        })();
+        let stream = complete(&mut tx, &hooks, result)?;
+        Ok(Self {
+            state: Mutex::new(State {
+                stream,
+                usable: true,
+            }),
+            limits,
+            anchor_path,
+        })
+    }
+    /// Whether activation kept the previous incarnation (no rollback suspected).
+    #[allow(dead_code)]
+    pub(super) fn incarnation_continued(&self) -> bool {
+        self.state
+            .lock()
+            .map(|s| s.stream.continued)
+            .unwrap_or(false)
+    }
+    fn persist_anchor(&self, stream: &Stream) {
+        // Best effort: a lagging anchor is safe (it only ever causes a rotation to
+        // be skipped when the database still contains it); a failed write never
+        // fails a committed save.
+        if let Some(path) = &self.anchor_path {
+            let _ = anchor::Anchor {
+                origin: stream.origin.clone(),
+                incarnation: stream.incarnation.clone(),
+                seq: stream.seq,
+                hash: stream.hash,
+            }
+            .write(path);
+        }
+    }
+    pub(super) fn run_inner<T>(
+        &self,
+        conn: &Mutex<Connection>,
+        work: impl FnOnce(&mut JournalTx<'_>) -> Result<T>,
+        hooks: Hooks,
+    ) -> Result<T> {
+        // Fixed lock order; the original CaptureStore remains the sole owner.
+        let mut state = self.state.lock().map_err(|_| JournalError::Unavailable)?;
+        if !state.usable {
+            return Err(JournalError::Unavailable);
+        }
+        let mut c = conn.lock().map_err(|_| JournalError::Unavailable)?;
+        stream::policy(&c)?;
+        state.stream.check(&c)?;
+        let mut tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let mutation_id = Uuid::new_v4();
+        let result = (|| {
+            state.stream.check(&tx)?;
+            state.stream.refresh_imports(&tx, self.limits.metadata)?;
+            hooks.at(Stage::Context)?;
+            let event = mutation_id.to_string();
+            let bundle = Uuid::new_v4().to_string();
+            tx.execute(
+                "INSERT INTO sync_write_context(singleton,event_id) VALUES(1,?1)",
+                [&event],
+            )?;
+            let mut capability = JournalTx {
+                connection: &tx,
+                reviews: ReviewMap::new(),
+                context_bytes: 0,
+                depth: 0,
+                fatal: false,
+            };
+            let value = work(&mut capability)?;
+            if capability.fatal {
+                return Err(JournalError::UnsupportedEffects);
+            }
+            hooks.at(Stage::Domain)?;
+            #[cfg(test)]
+            if hooks.fault == Some(Fault::DeferredCommit) {
+                tx.execute_batch("DELETE FROM sync_effects; DELETE FROM sync_write_context")?;
+                return Ok((value, None));
+            }
+            let pending = finalize(
+                &tx,
+                &state.stream,
+                self.limits,
+                &event,
+                &bundle,
+                &capability.reviews,
+                &hooks,
+            )?;
+            Ok((value, pending))
+        })();
+        let (value, pending) = match complete(&mut tx, &hooks, result) {
+            Ok(v) => v,
+            Err(e) => {
+                if matches!(
+                    e,
+                    JournalError::RecoveryRequired
+                        | JournalError::Rollback
+                        | JournalError::CommitUncertain(_)
+                ) {
+                    state.usable = false;
+                }
+                return Err(match e {
+                    JournalError::CommitUncertain(sqlite) => JournalError::MutationUncertain {
+                        event_id: mutation_id,
+                        sqlite,
+                    },
+                    other => other,
+                });
+            }
+        };
+        // COMMIT and configuration restoration confirmed; local creations, removals and
+        // heads are already persisted in the same transaction, so only the tip advances.
+        if let Some(p) = pending {
+            state.stream.seq += 1;
+            state.stream.hash = p.hash;
+            self.persist_anchor(&state.stream);
+        }
+        Ok(value)
     }
 }
 

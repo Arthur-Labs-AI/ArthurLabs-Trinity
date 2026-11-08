@@ -90,3 +90,7 @@ P1 to P5 can be done and tested on databases built by the existing test fixtures
 1. Approve the rule in 6.2 (recovery mode keeps writes working when the journal fails).
 2. Backup retention, pairing reviewer and the three product rules from section 4 (unchanged).
 
+### 6.5 Progress
+
+P1 done 2026-11-08: `JournalCore` (state, limits, anchor path) is separate from `JournalKernel<'a>`; `JournalCore::activate(conn, ...)` and `JournalCore::run_inner(conn, ...)` take the connection mutex as an argument and borrow nothing, so a `CaptureStore` can own one. `JournalKernel` is a thin wrapper that dereferences to the core, so tests and writers are unchanged. Suite: 1402 passed, 0 failed.
+
