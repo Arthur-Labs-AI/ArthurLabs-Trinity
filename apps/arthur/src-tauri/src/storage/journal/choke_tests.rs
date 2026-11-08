@@ -14,7 +14,7 @@ fn create(s: &CaptureStore, name: &str) -> Result<projects::Project, JournaledEr
 }
 
 fn journaled() -> CaptureStore {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     upgrade(&s);
     s.activate_journal(Limits::candidate(), None).unwrap();
     s
@@ -22,7 +22,7 @@ fn journaled() -> CaptureStore {
 
 #[test]
 fn without_a_journal_it_is_a_plain_transaction() {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     assert!(!s.journal_active());
     let base = count(&s, "projects");
     let p = create(&s, "plain").unwrap();
@@ -78,7 +78,7 @@ fn a_domain_error_rolls_back_the_rows_and_leaves_no_event() {
 
 #[test]
 fn a_v10_store_refuses_unrouted_writes_which_is_why_every_writer_must_use_the_choke_point() {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     upgrade(&s);
     let direct = s.connection.lock().unwrap().execute(
         "INSERT INTO projects(id,name,created_at,updated_at) VALUES('p','x','2026-01-01T00:00:00Z','2026-01-01T00:00:00Z')",
@@ -92,7 +92,7 @@ fn activation_is_idempotent_and_failure_is_named() {
     let s = journaled();
     s.activate_journal(Limits::candidate(), None).unwrap();
     // A store without the v10 schema cannot activate a journal.
-    let plain = CaptureStore::open_in_memory().unwrap();
+    let plain = CaptureStore::open_v9_in_memory().unwrap();
     assert_eq!(
         plain.activate_journal(Limits::candidate(), None),
         Err(JournalFailure::Rejected)

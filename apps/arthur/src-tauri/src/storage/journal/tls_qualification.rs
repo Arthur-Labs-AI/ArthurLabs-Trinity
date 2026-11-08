@@ -50,7 +50,6 @@ fn install(a: &Fixture, b: &Fixture) {
     let owner = a.owner();
     let mut c = owner.store().connection.lock().unwrap();
     let mut steps = migrations::STEPS.to_vec();
-    steps.push((10, include_str!("../m05_v10.sql")));
     migrations::migrate_with(&mut c, &steps).unwrap();
     drop(c);
     sync_store::install_candidate(

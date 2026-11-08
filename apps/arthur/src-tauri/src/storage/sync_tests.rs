@@ -36,7 +36,7 @@ impl Peer {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().canonicalize().unwrap();
         let store =
-            CaptureStore::open_owned(DataRootOwnership::try_acquire(&root).unwrap()).unwrap();
+            CaptureStore::open_owned_v9(DataRootOwnership::try_acquire(&root).unwrap()).unwrap();
         f::seed_legacy(&store);
         if graph {
             f::seed_graph(&store);
@@ -736,7 +736,7 @@ fn d17_synthetic_extension_limits_immutable_evidence_and_never_registers_product
     let db = CandidateSyncStore::synthetic(&b.store);
     receive(&db, &s, &e);
     assert_eq!(b.store.query_i64_for_test("PRAGMA user_version"), 10);
-    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 9);
+    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 10);
     let before = f::state(&b.store);
     assert!(install_candidate(&b.store, NETWORK, B, &[(A, 1)]).is_err());
     assert_eq!(f::state(&b.store), before);

@@ -147,6 +147,17 @@ pub(in crate::storage) struct Limits {
     pub reserve: Option<u64>,
 }
 impl Limits {
+    /// Production policy: the protocol maxima, with 1 MiB of the 64 MiB metadata budget held
+    /// back as headroom for the event being finalized. PROVISIONAL: the reserve is an owner
+    /// decision (`m05-v10-migration-plan.md`, section 6.5).
+    pub fn production() -> Self {
+        Self {
+            core: codec::MAX_CANONICAL_BYTES as u64,
+            payload: 256 * 1024 * 1024,
+            metadata: 64 * 1024 * 1024,
+            reserve: Some(1024 * 1024),
+        }
+    }
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
     pub fn candidate() -> Self {
         Self {

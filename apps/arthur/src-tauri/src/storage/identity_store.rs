@@ -927,8 +927,11 @@ pub(super) fn due_pending_claims_in(
 impl CaptureStore {
     /// Runs `work` in ONE write transaction (IMMEDIATE) and commits only if it returns `Ok`; any error rolls everything back. This is the
     /// composition point for the future pipeline: distillation run + decisions + revisions + evidence + pending state in one commit.
-    pub fn in_identity_transaction<T>(&self, work: impl FnOnce(&Connection) -> Res<T>) -> Res<T> {
-        self.journaled_write(|w| w.domain(work))
+    pub fn in_identity_transaction<T>(
+        &self,
+        mut work: impl FnMut(&Connection) -> Res<T>,
+    ) -> Res<T> {
+        self.journaled_write(|w| w.domain(&mut work))
             .map_err(super::journal::JournaledError::flatten)
     }
 

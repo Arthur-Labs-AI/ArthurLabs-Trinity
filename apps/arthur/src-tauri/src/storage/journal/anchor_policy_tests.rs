@@ -13,7 +13,7 @@ struct Disk {
 impl Disk {
     fn new() -> (Self, CaptureStore) {
         let dir = tempfile::tempdir().unwrap();
-        let store = CaptureStore::open(&dir.path().join("synthetic-v10.db")).unwrap();
+        let store = CaptureStore::open_v9(&dir.path().join("synthetic-v10.db")).unwrap();
         upgrade(&store);
         (Self { dir }, store)
     }
@@ -36,7 +36,7 @@ impl Disk {
         );
         c.pragma_update(None, "foreign_keys", true).unwrap();
         c.pragma_update(None, "synchronous", "FULL").unwrap();
-        let store = CaptureStore::open_in_memory().unwrap();
+        let store = CaptureStore::open_v9_in_memory().unwrap();
         *store.connection.lock().unwrap() = c;
         store
     }

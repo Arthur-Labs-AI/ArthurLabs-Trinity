@@ -130,7 +130,7 @@ fn scalar(c: &Connection, sql: &str) -> i64 {
 
 fn v9() -> Connection {
     // Actual native setup, including the application's FULL/FK connection policy.
-    let store = CaptureStore::open_in_memory().unwrap();
+    let store = CaptureStore::open_v9_in_memory().unwrap();
     let c = store.connection.into_inner().unwrap();
     assert_eq!(scalar(&c, "PRAGMA user_version"), 9);
     assert_eq!(scalar(&c, "PRAGMA foreign_keys"), 1);
@@ -138,10 +138,9 @@ fn v9() -> Connection {
     c
 }
 
+/// Production steps: 1 to 9 are v9, step 10 is the journal schema under test.
 fn candidate_steps() -> Vec<migrations::Step> {
-    let mut steps = migrations::STEPS.to_vec();
-    steps.push((10, CANDIDATE));
-    steps
+    migrations::STEPS.to_vec()
 }
 
 fn install(c: &mut Connection) {
@@ -500,19 +499,17 @@ pub(super) fn populated(c: &Connection) {
 }
 
 #[test]
-fn production_v9_is_dormant_and_ordinary_native_saves_still_work() {
-    assert_eq!(migrations::SCHEMA_VERSION, 9);
+fn steps_one_to_nine_carry_no_sync_schema_and_step_ten_is_the_journal_schema() {
+    assert_eq!(migrations::SCHEMA_VERSION, 10);
     assert_eq!(
         migrations::STEPS.iter().map(|s| s.0).collect::<Vec<_>>(),
-        (1..=9).collect::<Vec<_>>()
+        (1..=10).collect::<Vec<_>>()
     );
-    assert!(migrations::STEPS
+    assert!(migrations::STEPS[..9]
         .iter()
-        .all(|(_, sql)| !sql.contains("sync_observe_")));
-    assert!(migrations::STEPS
-        .iter()
-        .all(|(_, sql)| *sql != CANDIDATE && !sql.contains("CREATE TABLE sync_")));
-    let store = CaptureStore::open_in_memory().unwrap();
+        .all(|(_, sql)| !sql.contains("sync_observe_") && !sql.contains("CREATE TABLE sync_")));
+    assert_eq!(migrations::STEPS[9], (10, CANDIDATE));
+    let store = CaptureStore::open_v9_in_memory().unwrap();
     let saved = store
         .create(CreateCaptureInput {
             source: "text".into(),
@@ -707,10 +704,14 @@ fn candidate_ddl_and_version_bump_are_one_transaction_and_forward_only() {
             .contains("already exists"));
         tx.rollback().unwrap();
     }
+    // The production migrator is a no-op on a v10 database and refuses one from a newer build.
+    migrations::migrate(&mut c).unwrap();
+    c.pragma_update(None, "user_version", 11).unwrap();
     assert!(migrations::migrate(&mut c)
         .unwrap_err()
         .to_string()
         .contains("newer"));
+    c.pragma_update(None, "user_version", 10).unwrap();
     assert_eq!(schema(&c), complete);
     assert_eq!(fingerprint(&c), rows);
     assert_eq!(scalar(&c, "PRAGMA user_version"), 10);
@@ -744,6 +745,7 @@ fn actual_migrator_fault_boundaries_roll_back_all_ddl_and_retry_cleanly() {
             migrations::migrate_with_fault_for_test(&mut c, &candidate_steps(), 10, point)
         } else {
             let mut steps = migrations::STEPS.to_vec();
+            steps.pop();
             steps.push((10, late_ddl));
             migrations::migrate_with(&mut c, &steps)
         }
@@ -1395,7 +1397,7 @@ fn artifact_retains_reviewed_ddl_without_a_second_executable_source() {
 fn synthetic_disk_upgrade_reopens_and_v9_binary_refuses_without_touching_bytes() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("synthetic.db");
-    let store = CaptureStore::open(&path).unwrap();
+    let store = CaptureStore::open_v9(&path).unwrap();
     let mut c = store.connection.into_inner().unwrap();
     populated(&c);
     let before = fingerprint(&c);
@@ -1418,17 +1420,26 @@ fn synthetic_disk_upgrade_reopens_and_v9_binary_refuses_without_touching_bytes()
     assert_exact_candidate_catalog(&reopened);
     healthy(&reopened);
     drop(reopened);
-    // Quiescent file bytes, not a power-loss or packaged-historical-binary proof.
+    // Quiescent file bytes, not a power-loss or packaged-historical-binary proof. A file one
+    // version ahead of this build (11) is refused without a byte changing.
+    {
+        let ahead = Connection::open(&path).unwrap();
+        ahead.pragma_update(None, "user_version", 11).unwrap();
+    }
     let bytes = std::fs::read(&path).unwrap();
     let error = match CaptureStore::open(&path) {
         Err(error) => error,
-        Ok(_) => panic!("production v9 accepted a future schema"),
+        Ok(_) => panic!("production v10 accepted a future schema"),
     };
     assert!(
         matches!(error, super::capture_store::StoreError::Corrupt(ref message)
-        if message == "schema version 10 is newer than the supported version 9")
+        if message == "schema version 11 is newer than the supported version 10")
     );
     assert_eq!(std::fs::read(&path).unwrap(), bytes);
+    {
+        let back = Connection::open(&path).unwrap();
+        back.pragma_update(None, "user_version", 10).unwrap();
+    }
     let refused = Connection::open(&path).unwrap();
     refused.pragma_update(None, "foreign_keys", "ON").unwrap();
     assert_eq!(schema(&refused), installed_schema);

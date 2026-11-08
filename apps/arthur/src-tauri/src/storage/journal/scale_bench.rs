@@ -18,7 +18,7 @@ struct Disk {
 impl Disk {
     fn new() -> (Self, CaptureStore) {
         let dir = tempfile::tempdir().unwrap();
-        let store = CaptureStore::open(&dir.path().join("scale.db")).unwrap();
+        let store = CaptureStore::open_v9(&dir.path().join("scale.db")).unwrap();
         upgrade(&store);
         (Self { dir }, store)
     }

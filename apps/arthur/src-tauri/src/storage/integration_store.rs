@@ -141,7 +141,7 @@ impl CaptureStore {
     ) -> Result<IntegrationWritten, StoreError> {
         validate_integration(&write)?;
         // A stale focus returns before any write, so it records nothing.
-        self.journaled_write(|w| w.domain(|c| apply_integration_in(c, write)))
+        self.journaled_write(|w| w.domain(|c| apply_integration_in(c, write.clone())))
             .map_err(super::journal::JournaledError::flatten)
     }
 }

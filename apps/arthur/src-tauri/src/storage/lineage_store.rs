@@ -202,7 +202,7 @@ impl CaptureStore {
     /// Edits an object: a new revision whose parent is the current one, which becomes current. The old revision is
     /// untouched. A change that changes nothing is rejected.
     pub fn update_object(&self, object_id: &str, changes: Changes) -> Result<Revision, StoreError> {
-        self.journaled_write(|w| w.domain(|c| update_object_in(c, object_id, changes)))
+        self.journaled_write(|w| w.domain(|c| update_object_in(c, object_id, changes.clone())))
             .map_err(super::journal::JournaledError::flatten)
     }
 
@@ -217,7 +217,13 @@ impl CaptureStore {
     ) -> Result<Revision, StoreError> {
         self.journaled_write(|w| {
             w.domain(|c| {
-                create_revision_from_in(c, object_id, parent_revision_id, changes, make_current)
+                create_revision_from_in(
+                    c,
+                    object_id,
+                    parent_revision_id,
+                    changes.clone(),
+                    make_current,
+                )
             })
         })
         .map_err(super::journal::JournaledError::flatten)
@@ -234,7 +240,13 @@ impl CaptureStore {
     ) -> Result<Revision, StoreError> {
         self.journaled_write(|w| {
             w.domain(|c| {
-                merge_revisions_in(c, object_id, parent_revision_ids, result, make_current)
+                merge_revisions_in(
+                    c,
+                    object_id,
+                    parent_revision_ids,
+                    result.clone(),
+                    make_current,
+                )
             })
         })
         .map_err(super::journal::JournaledError::flatten)
@@ -260,8 +272,8 @@ impl CaptureStore {
                     c,
                     object_id,
                     parent_revision_id,
-                    span,
-                    changes,
+                    span.clone(),
+                    changes.clone(),
                     make_current,
                 )
             })
@@ -283,8 +295,10 @@ impl CaptureStore {
         content: RevisionContent,
         origin: CasOrigin,
     ) -> Result<Revision, ReviseConflict> {
-        self.journaled_write(|w| w.domain(|c| revise_if_current_in(c, expected, content, origin)))
-            .map_err(super::journal::JournaledError::flatten)
+        self.journaled_write(|w| {
+            w.domain(|c| revise_if_current_in(c, expected, content.clone(), origin))
+        })
+        .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Undo / restore (M04.7B Phase 5): makes an EARLIER revision's text current again by adding a NEW immutable `merge` revision whose
@@ -981,7 +995,7 @@ mod tests {
 
     /// One capture, distilled into one object (and so one initial revision).
     fn setup() -> (CaptureStore, Capture, KnowledgeObject) {
-        let store = CaptureStore::open_in_memory().unwrap();
+        let store = CaptureStore::open_v9_in_memory().unwrap();
         let capture = store
             .create(CreateCaptureInput {
                 source: "text".into(),
@@ -2006,7 +2020,7 @@ mod tests {
 
     #[test]
     fn spans_count_code_points_so_bulgarian_text_and_emoji_resolve_exactly() {
-        let store = CaptureStore::open_in_memory().unwrap();
+        let store = CaptureStore::open_v9_in_memory().unwrap();
         let first = store
             .create(CreateCaptureInput {
                 source: "text".into(),

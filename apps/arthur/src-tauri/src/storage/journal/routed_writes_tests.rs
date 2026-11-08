@@ -14,7 +14,7 @@ fn events(s: &CaptureStore) -> i64 {
     }
 }
 fn journaled() -> CaptureStore {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     upgrade(&s);
     s.activate_journal(Limits::candidate(), None).unwrap();
     s
@@ -94,13 +94,13 @@ fn a_journaled_store_records_one_event_per_effectful_call_and_none_on_failure() 
 
 #[test]
 fn journaled_and_plain_stores_end_in_the_same_state() {
-    let plain = CaptureStore::open_in_memory().unwrap();
+    let plain = CaptureStore::open_v9_in_memory().unwrap();
     assert_eq!(scenario(&plain, false), scenario(&journaled(), true));
 }
 
 #[test]
 fn moving_a_knowledge_object_is_one_event() {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     f::seed_legacy(&s);
     f::seed_graph(&s);
     upgrade(&s);
@@ -114,7 +114,7 @@ fn moving_a_knowledge_object_is_one_event() {
 }
 
 fn seeded() -> CaptureStore {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     f::seed_legacy(&s);
     f::seed_graph(&s);
     upgrade(&s);
@@ -205,7 +205,7 @@ fn knowledge_graph_writers_are_one_event_each_and_idempotent_repeats_record_none
 
 /// Seeded v9 store (no journal) and seeded v10 store (journal on): same data.
 fn seeded_plain() -> CaptureStore {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     f::seed_legacy(&s);
     f::seed_graph(&s);
     s

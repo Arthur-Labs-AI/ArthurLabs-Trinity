@@ -861,7 +861,19 @@ impl CaptureStore {
         let core = self.journal_core()?;
         let mut failure = None;
         let result = core.run(&self.connection, |tx| execute(tx, work, &mut failure));
-        Some(finish(result, failure))
+        let result = finish(result, failure);
+        if let Err(WriterError::Journal(e)) = &result {
+            if matches!(
+                super::choke::failure(*e),
+                super::choke::JournalFailure::Rejected | super::choke::JournalFailure::Unavailable
+            ) {
+                // Journal-level refusal: fall back to recovery and let the caller's plain path
+                // redo this write.
+                self.enter_recovery(&format!("adapter: {e:?}"));
+                return None;
+            }
+        }
+        Some(result)
     }
     pub(in crate::storage) fn journaled_accept_claim(
         &self,

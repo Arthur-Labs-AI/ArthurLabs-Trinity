@@ -61,7 +61,6 @@ pub(super) fn edge(kind: &str, a: &str, b: &str) -> NewRelation {
 fn upgrade(s: &CaptureStore) {
     let mut c = s.connection.lock().unwrap();
     let mut steps = migrations::STEPS.to_vec();
-    steps.push((10, include_str!("../m05_v10.sql")));
     migrations::migrate_with(&mut c, &steps).unwrap();
 }
 fn v9_graph(
@@ -71,7 +70,7 @@ fn v9_graph(
     crate::storage::capture_store::Capture,
     Vec<KnowledgeObject>,
 ) {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     let cap = s.create(input(None)).unwrap();
     let objects = s
         .record_distillation(
@@ -297,11 +296,10 @@ fn commit<T>(
 }
 
 fn upgraded() -> CaptureStore {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     {
         let mut c = s.connection.lock().unwrap();
         let mut steps = migrations::STEPS.to_vec();
-        steps.push((10, include_str!("../m05_v10.sql")));
         migrations::migrate_with(&mut c, &steps).unwrap();
     }
     s
@@ -1082,11 +1080,11 @@ fn w12_catching_a_partial_domain_failure_cannot_commit_earlier_writes() {
 
 #[test]
 fn w13_production_v9_still_operates_without_any_journal_initialization() {
-    let s = CaptureStore::open_in_memory().unwrap();
-    assert_eq!(migrations::SCHEMA_VERSION, 9);
+    let s = CaptureStore::open_v9_in_memory().unwrap();
+    assert_eq!(migrations::SCHEMA_VERSION, 10);
     assert_eq!(
         migrations::STEPS.iter().map(|s| s.0).collect::<Vec<_>>(),
-        (1..=9).collect::<Vec<_>>()
+        (1..=10).collect::<Vec<_>>()
     );
     let p = s.create_project("Production").unwrap();
     let cap = s.create(input(Some(&p.id))).unwrap();
@@ -1198,7 +1196,7 @@ fn w14_identity_evidence_and_claim_effects_commit_while_unguarded_paths_fail_clo
     .unwrap();
     let core = audit(&s).pop().expect("decision and claim bundle commits");
     assert_eq!(core.operations.len(), 2);
-    let review_store = CaptureStore::open_in_memory().unwrap();
+    let review_store = CaptureStore::open_v9_in_memory().unwrap();
     crate::storage::m05_v10_tests::populated(&review_store.connection.lock().unwrap());
     upgrade(&review_store);
     let review_kernel = JournalKernel::activate(&review_store).unwrap();
@@ -1562,7 +1560,7 @@ fn w15_identity_decision_and_claim_adapters_commit_with_idempotence() {
 }
 #[test]
 fn w01_public_v9_and_dormant_v10_share_domain_rows_results_errors_and_side_effects() {
-    let v9 = CaptureStore::open_in_memory().unwrap();
+    let v9 = CaptureStore::open_v9_in_memory().unwrap();
     let v10 = upgraded();
     let k = JournalKernel::activate(&v10).unwrap();
     let errors9 = parity_scenario(&v9, None);
@@ -1585,7 +1583,7 @@ fn p5_public_api_on_a_journaled_v10_store_matches_v9_and_leaves_a_verifiable_log
     // The same scenario the kernel adapters are compared with, now through the PUBLIC store API
     // with the journal on: every routed writer must work on v10 (no "journal context missing"),
     // give v9's results and errors, and leave a log that replays to the same domain state.
-    let v9 = CaptureStore::open_in_memory().unwrap();
+    let v9 = CaptureStore::open_v9_in_memory().unwrap();
     let v10 = upgraded();
     v10.activate_journal(super::Limits::candidate(), None)
         .unwrap();

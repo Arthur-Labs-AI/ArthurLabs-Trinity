@@ -34,7 +34,6 @@ mod stream;
 // Dormant until the migration activates the journal at startup (P6).
 #[allow(unused_imports)]
 pub(in crate::storage) use choke::{JournalFailure, JournalSlot, JournaledError, WriteScope};
-#[allow(unused_imports)]
 pub(in crate::storage) use storage::Limits;
 #[cfg(test)]
 pub(crate) mod sync_fixtures;
@@ -49,6 +48,8 @@ mod writers;
 mod anchor_policy_tests;
 #[cfg(test)]
 mod choke_tests;
+#[cfg(test)]
+mod recovery_tests;
 #[cfg(test)]
 mod routed_writes_tests;
 #[cfg(test)]

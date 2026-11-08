@@ -113,3 +113,25 @@ P5 done 2026-11-08: two guards. Dynamic: `p5_public_api_on_a_journaled_v10_store
 
 P6 remains: the migration itself, the schema/state split, the backup, the activation at startup with the anchor file, recovery mode (6.2), the production storage reserve in `Limits`, and the first hosted CI run.
 
+### 6.6 P6 done 2026-11-08 (on the branch; not released)
+
+**What changed.** Production schema is now v10. `STEPS` has ten entries (`SCHEMA_V10` = `m05_v10.sql`: the journal, the 36 generated observers, quota, derived history). `CaptureStore::open_connection` migrates, takes a consistent v9 backup first, then activates the journal (`Limits::production()`, anchor file `journal.anchor` in the data root). From here every authoritative write runs through `journaled_write` or a `journaled_*` adapter.
+
+**Findings the whole-suite run produced.**
+1. A real bug, fixed: the sync codec validated any field whose name ends in `_id` as a UUID, including `model_id`. Production writes `jev-1.13.0`, so with the journal on, every real identity decision would have been rejected and the distillation pipeline could not commit. `model_id` is now a free-form label (`sync_api/codec.rs`).
+2. Activation can fail on legacy data (a row the codec cannot represent). With observers installed that would make the database unopenable, so recovery mode exists (below).
+3. Two-step legacy flows (a system revision followed by a separate evidence attach) are rejected by the journal by design; production uses the single-event pipeline, and the tests that exercise the legacy flow now use a v9 store.
+
+**Recovery mode ("sync must never block capture").** If the journal cannot start, or a write is rejected for a journal reason (unrepresentable data, over quota, journal lost its footing), the store drops the 36 observers, records `sync_recovery(reason, at)`, and the same write is retried as a plain transaction (the failed attempt rolled back; the adapters return `None` so their plain path runs). The record survives restarts: a recovered database stays journal-off. Storage-full, storage I/O and uncertain-commit errors are not treated as journal failures and are returned as errors. Store write closures became `FnMut` and clone their inputs so the retry can run them again.
+
+**Backup.** Before a v9 database is upgraded, `arthur.db.v9.bak` is written with `VACUUM INTO` (skipped when it already exists or the database is new); a failed backup refuses the upgrade. An older build cannot open v10, so this copy is the only way back. Retention is undecided (kept indefinitely for now).
+
+**Tests.** `recovery_tests.rs` (open-time and runtime recovery, claim transitions, domain errors do not trigger it), the runtime upgrade test now covers a real populated v9 to v10 upgrade with the backup, and the migration-proof tests moved to the ten-step list. Suite: 1422 passed, 0 failed, 33 ignored; architecture tests 88/88; `cargo fmt --check` and library clippy clean. Many store-level fixtures moved to `open_v9_in_memory()` / `open_v9()` because they seed rows by raw SQL, use fake ids or exercise the legacy flow.
+
+**Not done or not verified.**
+- Recovery is one-way: a recovered database stays journal-off. There is no repair that re-enables the journal, and re-activating after observers were dropped (the journal would be behind the domain tables) was not designed or tested.
+- The journal has finite budgets (256 MiB of payload, 64 MiB of metadata, and the unbuilt checkpoint design for 64 bootstrap events). A heavy user who reaches them silently drops into recovery and sync can no longer be enabled for that database. This is a ship blocker for sync as a feature, though not for capture. The production metadata reserve (1 MiB) is provisional.
+- Per-write cost was not measured: every write now has an event, a hash chain step and an anchor file write.
+- Not run: hosted CI, the Android build, `npm run typecheck` and the frontend suite. The Android instrumentation files were edited by the same scripted replacements and only compiled for the desktop target.
+- The distillation pipeline's single combined write is tested through the existing evolution tests (they all pass with the journal on), but a very large distillation against the 64-operation and 4 MiB event limits was not tested.
+

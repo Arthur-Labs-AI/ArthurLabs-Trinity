@@ -14,18 +14,17 @@ fn id(n: u32) -> String {
 pub(super) fn upgrade(store: &CaptureStore) {
     let mut c = store.connection.lock().unwrap();
     let mut steps = migrations::STEPS.to_vec();
-    steps.push((10, include_str!("../m05_v10.sql")));
     migrations::migrate_with(&mut c, &steps).unwrap();
 }
 
 fn upgraded() -> CaptureStore {
-    let store = CaptureStore::open_in_memory().unwrap();
+    let store = CaptureStore::open_v9_in_memory().unwrap();
     upgrade(&store);
     store
 }
 
 fn historical() -> CaptureStore {
-    let store = CaptureStore::open_in_memory().unwrap();
+    let store = CaptureStore::open_v9_in_memory().unwrap();
     crate::storage::m05_v10_tests::populated(&store.connection.lock().unwrap());
     upgrade(&store);
     store
@@ -165,7 +164,7 @@ fn head(
 
 #[test]
 fn k01_wrong_schema_policy_pointer_and_committed_transients_are_rejected() {
-    let v9 = CaptureStore::open_in_memory().unwrap();
+    let v9 = CaptureStore::open_v9_in_memory().unwrap();
     assert!(matches!(JournalKernel::activate(&v9), Err(E::WrongSchema)));
     let store = upgraded();
     let k = JournalKernel::activate(&store).unwrap();
@@ -259,14 +258,14 @@ fn k02_restored_older_synthetic_disk_uses_a_fresh_incarnation() {
         let c = Connection::open(path).unwrap();
         c.pragma_update(None, "foreign_keys", true).unwrap();
         c.pragma_update(None, "synchronous", "FULL").unwrap();
-        let s = CaptureStore::open_in_memory().unwrap();
+        let s = CaptureStore::open_v9_in_memory().unwrap();
         *s.connection.lock().unwrap() = c;
         upgrade(&s);
         s
     }
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("synthetic.db");
-    let s = CaptureStore::open(&path).unwrap();
+    let s = CaptureStore::open_v9(&path).unwrap();
     upgrade(&s);
     let k = JournalKernel::activate(&s).unwrap();
     k.run(|t| insert(t, 1)).unwrap();
@@ -765,7 +764,7 @@ fn k12_modern_model_removal_retains_creation_and_non_model_deletion_is_rejected(
     );
     assert!(head(&s, K::Relations, vec![edge], "record").is_some());
     for origin in ["user", "system"] {
-        let s = CaptureStore::open_in_memory().unwrap();
+        let s = CaptureStore::open_v9_in_memory().unwrap();
         crate::storage::m05_v10_tests::populated(&s.connection.lock().unwrap());
         // Historical relations are immutable: use a distinct valid v9 INSERT.
         s.execute_sql_for_test(&format!("INSERT INTO relations(id,kind,source_object_id,target_object_id,origin,created_at) VALUES('{}','depends_on','{}','{}','{origin}','{NOW}')",id(900),fixture_id(13),fixture_id(50)));
@@ -928,7 +927,7 @@ fn k01_valid_upgraded_owner_can_initialize_private_kernel() {
 
 #[test]
 fn k14_dependency_256_admitted_257_rejected_and_context_memory_is_bounded() {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     for n in 0..257 {
         s.execute_sql_for_test(&format!(
             "INSERT INTO projects(id,name,created_at,updated_at) VALUES('{}','Historical','{NOW}','{NOW}')", id(40000+n)

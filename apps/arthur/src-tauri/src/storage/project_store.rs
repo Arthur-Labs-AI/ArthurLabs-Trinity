@@ -486,7 +486,7 @@ mod tests {
     use crate::storage::relation_store::NewRelation;
 
     fn store() -> CaptureStore {
-        CaptureStore::open_in_memory().unwrap()
+        CaptureStore::open_v9_in_memory().unwrap()
     }
 
     fn capture_in(store: &CaptureStore, project: Option<&str>, text: &str) -> Capture {
@@ -690,12 +690,12 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("arthur.db");
         let nexus = {
-            let store = CaptureStore::open(&path).unwrap();
+            let store = CaptureStore::open_v9(&path).unwrap();
             let nexus = store.create_project("Nexus").unwrap();
             assert_eq!(store.set_active_project(&nexus.id).unwrap(), nexus.id);
             nexus
         };
-        let reopened = CaptureStore::open(&path).unwrap();
+        let reopened = CaptureStore::open_v9(&path).unwrap();
         assert_eq!(
             reopened.active_project_id().unwrap(),
             nexus.id,

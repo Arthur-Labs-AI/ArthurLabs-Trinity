@@ -150,7 +150,7 @@ fn assert_exact(s: &CaptureStore, when: &str) {
 #[test]
 #[ignore = "generator: prints the SQL block to paste into m05_v10.sql"]
 fn generate_quota_trigger_sql() {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     upgrade(&s);
     let block = generate(&s.connection.lock().unwrap());
     match std::env::var("QUOTA_SQL_OUT") {
@@ -161,7 +161,7 @@ fn generate_quota_trigger_sql() {
 
 #[test]
 fn committed_trigger_sql_equals_the_generated_text() {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     upgrade(&s);
     let generated = generate(&s.connection.lock().unwrap());
     let sql = include_str!("../m05_v10.sql").replace("\r\n", "\n");
@@ -183,7 +183,7 @@ fn capture(k: &JournalKernel<'_>, text: &str) {
 
 #[test]
 fn q1_totals_are_exact_after_real_workloads_rollbacks_and_snapshots() {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     upgrade(&s);
     assert_exact(&s, "empty");
     // Knowledge history: captures, objects, revisions, branches, selected edits.
@@ -237,7 +237,7 @@ fn q1_totals_are_exact_after_real_workloads_rollbacks_and_snapshots() {
 fn c1_runtime_memory_does_not_grow_with_local_rows() {
     use crate::storage::knowledge_store::NewKnowledgeObject;
     // Pre-journal ("legacy") rows exist before the first activation.
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     super::sync_fixtures::seed_legacy(&s);
     upgrade(&s);
     super::sync_fixtures::history_with_selected_edit(&s);
@@ -281,7 +281,7 @@ fn c1_runtime_memory_does_not_grow_with_local_rows() {
 #[test]
 fn d1_persisted_records_and_removals_equal_the_in_memory_history() {
     use crate::storage::{knowledge_store::NewKnowledgeObject, relation_store::NewRelation};
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     upgrade(&s);
     let k = JournalKernel::activate(&s).unwrap();
     assert!(k.derived_matches_history_for_test(), "empty");
@@ -375,7 +375,7 @@ fn d1_persisted_records_and_removals_equal_the_in_memory_history() {
 #[test]
 fn e1_removals_are_persisted_and_recovery_from_the_log_agrees_with_the_tables() {
     use crate::storage::{knowledge_store::NewKnowledgeObject, relation_store::NewRelation};
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     upgrade(&s);
     let relation = {
         let k = JournalKernel::activate(&s).unwrap();
@@ -429,7 +429,7 @@ fn e1_removals_are_persisted_and_recovery_from_the_log_agrees_with_the_tables() 
 /// A store with creations, edits and a model-relation removal, activated once.
 fn tamper_fixture() -> CaptureStore {
     use crate::storage::{knowledge_store::NewKnowledgeObject, relation_store::NewRelation};
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     upgrade(&s);
     let relation = {
         let k = JournalKernel::activate(&s).unwrap();

@@ -5,7 +5,8 @@ mod d4;
 fn bare(id: Uuid, other: Uuid) -> Peer {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().canonicalize().unwrap();
-    let store = CaptureStore::open_owned(DataRootOwnership::try_acquire(&root).unwrap()).unwrap();
+    let store =
+        CaptureStore::open_owned_v9(DataRootOwnership::try_acquire(&root).unwrap()).unwrap();
     f::upgrade(&store);
     install_candidate(&store, NETWORK, id, &[(other, 1)]).unwrap();
     f::install_import(&store);

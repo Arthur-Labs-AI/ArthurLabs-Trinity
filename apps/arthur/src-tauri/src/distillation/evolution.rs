@@ -416,6 +416,7 @@ impl Parts {
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Planning (no lock held).
 
+#[derive(Clone)]
 pub(crate) enum Plan {
     /// `None`: a classifier ran and found no referent (verified NEW). `Some(reason)`: identity was NOT established.
     New(Option<&'static str>),
@@ -439,6 +440,7 @@ pub(crate) enum Plan {
 }
 
 /// Everything a proposal stores, decided before the transaction (the claim's id is only known inside it).
+#[derive(Clone)]
 pub(crate) struct ProposalDraft {
     pub(crate) change: &'static str,
     pub(crate) kind: String,
@@ -451,6 +453,7 @@ pub(crate) struct ProposalDraft {
     pub(crate) mode: &'static str,
 }
 
+#[derive(Clone)]
 pub(crate) struct Planned {
     pub(crate) plan: Plan,
     pub(crate) parts: Parts,
@@ -1319,7 +1322,7 @@ pub async fn commit_with_identity(
                 tx,
                 capture_id,
                 &claims,
-                planned,
+                planned.clone(),
                 &pipeline.limits,
                 &allowed,
                 review_first,

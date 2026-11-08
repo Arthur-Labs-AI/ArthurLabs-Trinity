@@ -105,7 +105,7 @@ pub(super) fn generate(c: &Connection) -> String {
 #[test]
 #[ignore = "generator: writes the SQL block to paste into m05_v10.sql"]
 fn generate_observer_trigger_sql() {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     upgrade(&s);
     let block = generate(&s.connection.lock().unwrap());
     match std::env::var("OBSERVER_SQL_OUT") {
@@ -116,7 +116,7 @@ fn generate_observer_trigger_sql() {
 
 #[test]
 fn committed_observer_sql_equals_the_generated_text() {
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     upgrade(&s);
     let generated = generate(&s.connection.lock().unwrap());
     let sql = include_str!("../m05_v10.sql").replace("\r\n", "\n");

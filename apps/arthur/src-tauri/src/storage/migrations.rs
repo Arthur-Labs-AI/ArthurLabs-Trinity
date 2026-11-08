@@ -768,10 +768,14 @@ BEGIN
 END;
 ";
 
+/// The journal schema (sync log, observers, quota, derived history). Every authoritative writer
+/// runs inside a journal context from this version on (see `journal::choke`).
+pub const SCHEMA_V10: &str = include_str!("m05_v10.sql");
+
 pub type Step = (i64, &'static str);
 
 /// Ordered migration steps: `(version after the step, SQL)`.
-pub const STEPS: [Step; 9] = [
+pub const STEPS: [Step; 10] = [
     (1, SCHEMA_V1),
     (2, SCHEMA_V2),
     (3, SCHEMA_V3),
@@ -781,11 +785,12 @@ pub const STEPS: [Step; 9] = [
     (7, SCHEMA_V7),
     (8, SCHEMA_V8),
     (9, SCHEMA_V9),
+    (10, SCHEMA_V10),
 ];
 
 /// The version `STEPS` ends at; asserted against `STEPS` by a test.
 #[cfg(test)]
-pub const SCHEMA_VERSION: i64 = 9;
+pub const SCHEMA_VERSION: i64 = 10;
 
 pub fn migrate(connection: &mut Connection) -> Result<(), StoreError> {
     migrate_with(connection, &STEPS)
@@ -1686,7 +1691,7 @@ mod tests {
     #[test]
     fn the_inbox_cannot_be_deleted_archived_or_renamed_and_a_project_that_owns_rows_cannot_be_deleted(
     ) {
-        let store = CaptureStore::open_in_memory().unwrap();
+        let store = CaptureStore::open_v9_in_memory().unwrap();
         let connection = store.connection.lock().unwrap();
         assert!(connection
             .execute("DELETE FROM projects WHERE id = ?1", [INBOX_PROJECT_ID])
@@ -2126,7 +2131,7 @@ mod tests {
         let path = dir.path().join("arthur.db");
         v6_database(&path);
         let before = v6_fingerprint(&Connection::open(&path).unwrap());
-        CaptureStore::open(&path).unwrap();
+        CaptureStore::open_v9(&path).unwrap();
 
         // Throw every retrieval object away and step the version back: the next open recreates them from authoritative data alone.
         {
@@ -2515,7 +2520,7 @@ mod tests {
     fn a_fresh_database_goes_straight_to_v9_with_every_v9_object_and_an_empty_proposals_table() {
         let store = CaptureStore::open_in_memory().unwrap();
         let connection = store.connection.lock().unwrap();
-        assert_eq!(user_version(&connection), 9);
+        assert_eq!(user_version(&connection), 10);
         for (kind, name) in V9_OBJECTS {
             assert!(has_object(&connection, kind, name), "{kind} {name}");
         }
@@ -2543,7 +2548,7 @@ mod tests {
 
         let store = CaptureStore::open(&path).unwrap();
         let connection = Connection::open(&path).unwrap();
-        assert_eq!(user_version(&connection), 9);
+        assert_eq!(user_version(&connection), 10);
         assert_eq!(v8_fingerprint(&connection), before, "captures, objects, revisions, relations, projects, identity decisions, pending claims and the search index are byte-identical");
         for (kind, name) in V9_OBJECTS {
             assert!(has_object(&connection, kind, name), "{kind} {name}");
@@ -2578,7 +2583,7 @@ mod tests {
         for _ in 0..3 {
             CaptureStore::open(&path).unwrap();
         }
-        assert_eq!(user_version(&Connection::open(&path).unwrap()), 9);
+        assert_eq!(user_version(&Connection::open(&path).unwrap()), 10);
     }
 
     #[test]
@@ -2637,7 +2642,7 @@ mod tests {
         drop(connection);
         CaptureStore::open(&path).unwrap();
         let connection = Connection::open(&path).unwrap();
-        assert_eq!(user_version(&connection), 9);
+        assert_eq!(user_version(&connection), 10);
         assert_eq!(v8_fingerprint(&connection), before);
         assert!(V9_OBJECTS
             .iter()

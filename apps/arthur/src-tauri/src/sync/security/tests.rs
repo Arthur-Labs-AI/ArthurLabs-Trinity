@@ -419,8 +419,8 @@ fn e19_e22_registry_uses_runtime_owner_and_production_remains_closed() {
         CandidateSyncStore::production(a.store()),
         Err(Error::ActivationPending)
     ));
-    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 9);
-    assert_eq!(enrollment_store::schema_version(a.store()), 9);
+    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 10);
+    assert_eq!(enrollment_store::schema_version(a.store()), 10);
 }
 #[test]
 fn e09_memory_deadline_cannot_extend_the_durable_challenge() {

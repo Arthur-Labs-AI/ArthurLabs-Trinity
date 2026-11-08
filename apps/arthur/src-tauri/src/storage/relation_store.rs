@@ -132,7 +132,7 @@ impl CaptureStore {
         relation: NewRelation,
         origin: &str,
     ) -> Result<Relation, StoreError> {
-        self.journaled_write(|w| w.domain(|c| create_relation_in(c, relation, origin)))
+        self.journaled_write(|w| w.domain(|c| create_relation_in(c, relation.clone(), origin)))
             .map_err(super::journal::JournaledError::flatten)
     }
 
@@ -147,7 +147,7 @@ impl CaptureStore {
         origin: &str,
     ) -> Result<Vec<Relation>, StoreError> {
         validate_relations_count(&relations)?;
-        self.journaled_write(|w| w.domain(|c| record_relations_in(c, relations, origin)))
+        self.journaled_write(|w| w.domain(|c| record_relations_in(c, relations.clone(), origin)))
             .map_err(super::journal::JournaledError::flatten)
     }
 
@@ -448,7 +448,7 @@ mod tests {
 
     /// A store holding four knowledge objects from one capture. Ids are in creation order.
     fn graph() -> (CaptureStore, Vec<String>) {
-        let store = CaptureStore::open_in_memory().unwrap();
+        let store = CaptureStore::open_v9_in_memory().unwrap();
         let capture = store
             .create(CreateCaptureInput {
                 source: "text".into(),

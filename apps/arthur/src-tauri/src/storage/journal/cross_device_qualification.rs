@@ -264,7 +264,6 @@ fn prepare() {
     {
         let mut c = owner.store().connection.lock().unwrap();
         let mut steps = migrations::STEPS.to_vec();
-        steps.push((10, include_str!("../m05_v10.sql")));
         migrations::migrate_with(&mut c, &steps).unwrap();
     }
     sync_store::install_candidate(owner.store(), NETWORK, f.public.peer_id(), &[]).unwrap();

@@ -18,7 +18,7 @@ type Rows = Vec<(String, Vec<Vec<Value>>)>;
 
 fn fixture() -> (tempfile::TempDir, CaptureStore) {
     let dir = tempfile::tempdir().unwrap();
-    let s = CaptureStore::open(&dir.path().join("synthetic-v10.db")).unwrap();
+    let s = CaptureStore::open_v9(&dir.path().join("synthetic-v10.db")).unwrap();
     upgrade(&s);
     (dir, s)
 }
@@ -103,7 +103,7 @@ fn reopen(path: &Path, before: &Rows) -> CaptureStore {
     );
     c.pragma_update(None, "foreign_keys", true).unwrap();
     c.pragma_update(None, "synchronous", "FULL").unwrap();
-    let s = CaptureStore::open_in_memory().unwrap();
+    let s = CaptureStore::open_v9_in_memory().unwrap();
     *s.connection.lock().unwrap() = c;
     clean(&s);
     assert_eq!(&state(&s), before);
