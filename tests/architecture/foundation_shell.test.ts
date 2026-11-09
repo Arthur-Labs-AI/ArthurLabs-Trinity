@@ -159,6 +159,7 @@ test("every IPC command agrees between the TypeScript client and the Rust handle
   const commandSources: Record<string, string> = {
     get_runtime_info: "src/commands/runtime_info.rs",
     get_sync_status: "src/commands/sync.rs",
+    set_sync_enabled: "src/commands/sync.rs",
     create_capture: "src/commands/captures.rs",
     list_captures: "src/commands/captures.rs",
     start_voice_capture: "src/commands/voice.rs",
@@ -197,7 +198,7 @@ test("every IPC command agrees between the TypeScript client and the Rust handle
     retry_voice_transcription: "src/commands/voice.rs",
   };
   for (const [command, rustFile] of Object.entries(commandSources)) {
-    assert.match(ipc, new RegExp(`(?:call|relationCall|lineageCall|projectCall|invokeWith)\\(\\s*(?:call,\\s*)?"${command}"`), `${command} is not called by tauri-ipc.ts`);
+    assert.match(ipc, new RegExp(`(?:call|relationCall|lineageCall|projectCall|syncCall|invokeWith)\\(\\s*(?:call,\\s*)?"${command}"`), `${command} is not called by tauri-ipc.ts`);
     assert.match(readText(tauriDir, rustFile), new RegExp(`pub (async )?fn ${command}\\(`));
     assert.match(libRs, new RegExp(`commands::\\w+::${command}\\b`), `${command} is not registered in lib.rs`);
   }

@@ -38,6 +38,8 @@ export type SyncPairingState = (typeof SYNC_PAIRING_STATES)[number];
  * in "recovery" the change log failed and the app keeps working without it.
  */
 export interface SyncStatus {
+  /** The saved switch. Off until a person turns it on. */
+  enabled: boolean;
   journal: JournalState;
   /** Present only when `journal` is "recovery". */
   recoveryReason?: SyncRecoveryReason;
@@ -49,6 +51,17 @@ export interface SyncStatus {
   lastSyncAt: string | null;
 }
 
+/** Why a sync setting could not be changed. */
+export const SYNC_ERROR_CODES = ["journal_unavailable", "not_saved"] as const;
+export type SyncErrorCode = (typeof SYNC_ERROR_CODES)[number];
+
+/** The native layer rejects with `{ code, message }`; `message` is safe to show. */
+export function isSyncErrorPayload(value: unknown): value is { code: SyncErrorCode; message: string } {
+  if (typeof value !== "object" || value === null) return false;
+  const c = value as Record<string, unknown>;
+  return typeof c.code === "string" && (SYNC_ERROR_CODES as readonly string[]).includes(c.code) && typeof c.message === "string";
+}
+
 const oneOf = <T extends string>(allowed: readonly T[], value: unknown): value is T => typeof value === "string" && (allowed as readonly string[]).includes(value);
 
 export function isSyncStatus(value: unknown): value is SyncStatus {
@@ -56,6 +69,7 @@ export function isSyncStatus(value: unknown): value is SyncStatus {
   const c = value as Record<string, unknown>;
   const recovering = c.journal === "recovery";
   return (
+    typeof c.enabled === "boolean" &&
     oneOf(JOURNAL_STATES, c.journal) &&
     oneOf(SYNC_PAIRING_STATES, c.pairing) &&
     Number.isInteger(c.pairedDevices) &&

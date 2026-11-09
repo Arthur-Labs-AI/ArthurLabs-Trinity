@@ -32,6 +32,7 @@ import {
   describeProjectNameProblem,
   isRelationErrorPayload,
   isRuntimeInfo,
+  isSyncErrorPayload,
   isSyncStatus,
   isVoiceCaptureErrorPayload,
   describeReviewInputProblem,
@@ -85,7 +86,7 @@ import {
   type RuntimeInfo,
   type SyncStatus,
 } from "@arthur/contracts";
-import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, VoiceCaptureError } from "./arthur-client";
+import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, SyncError, VoiceCaptureError } from "./arthur-client";
 
 /**
  * The single module allowed to import `@tauri-apps/*`.
@@ -103,6 +104,23 @@ export async function fetchRuntimeInfo(call: Invoke = invoke): Promise<RuntimeIn
   if (!isRuntimeInfo(payload)) {
     throw new Error("Native layer returned an invalid runtime info payload");
   }
+  return payload;
+}
+
+/** The native layer rejects a sync setting with `{ code, message }`; anything else is passed through. */
+async function syncCall(command: string, args: Record<string, unknown> | undefined, call: Invoke): Promise<unknown> {
+  try {
+    return await invokeWith(call, command, args);
+  } catch (failure) {
+    if (isSyncErrorPayload(failure)) throw new SyncError(failure.code, failure.message);
+    throw failure;
+  }
+}
+
+/** Saves the sync switch; the answer is the new status. Starts no network activity. */
+export async function setSyncEnabledOverIpc(enabled: boolean, call: Invoke = invoke): Promise<SyncStatus> {
+  const payload = await syncCall("set_sync_enabled", { enabled: enabled === true }, call);
+  if (!isSyncStatus(payload)) throw new Error("Native layer returned an invalid sync status payload");
   return payload;
 }
 

@@ -1,13 +1,13 @@
-import { fireEvent, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import type { SyncStatus } from "@arthur/contracts";
 import { createPreviewClient } from "../../client/preview-client";
 import { NOTHING, renderApp, renderMobile } from "../../test/render";
 import { usePhoneViewport } from "../../test/viewport";
-import { SYNC_RECORD_ON, SYNC_RECORD_STOPPED, SYNC_REASONS, SYNC_UNAVAILABLE } from "./SyncSettings";
+import { SYNC_ON_NOTE, SYNC_RECORD_ON, SYNC_RECORD_STOPPED, SYNC_REASONS, SYNC_SWITCH_BLOCKED, SYNC_SWITCH_LABEL, SYNC_SWITCH_NOTE, SYNC_UNAVAILABLE } from "./SyncSettings";
 
 const phone = usePhoneViewport(390);
-const base = { pairing: "unavailable", pairedDevices: 0, lastSyncAt: null } as const;
+const base = { enabled: false, pairing: "unavailable", pairedDevices: 0, lastSyncAt: null } as const;
 const states = {
   off: { ...base, journal: "off" },
   active: { ...base, journal: "active" },
@@ -57,12 +57,63 @@ describe("Sync section of Settings (desktop)", () => {
     expect((await within(section).findByRole("alert")).textContent).toContain("ipc down");
   });
 
-  it("offers no control: nothing in the section can start, pair or change anything", async () => {
+  const toggle = (section: HTMLElement) => within(section).getByRole("switch", { name: new RegExp(SYNC_SWITCH_LABEL) }) as HTMLInputElement;
+
+  it("has exactly one control, the switch, which is off by default and described honestly", async () => {
     renderApp(client(states.active), "settings");
     const section = await sync();
     await within(section).findByText(new RegExp(SYNC_RECORD_ON));
     expect(within(section).queryAllByRole("button")).toHaveLength(0);
-    expect(within(section).queryAllByRole("switch")).toHaveLength(0);
+    expect(within(section).getAllByRole("switch")).toHaveLength(1);
+    expect(toggle(section).checked).toBe(false);
+    expect(toggle(section).disabled).toBe(false);
+    expect(within(section).getByText(new RegExp(SYNC_SWITCH_NOTE))).toBeTruthy();
+    expect(within(section).queryByText(/pair a device|scan|QR/i)).toBeNull();
+  });
+
+  it("turns on and off, saves each choice and says nothing is shared yet", async () => {
+    const c = client(states.active);
+    const spy = vi.spyOn(c, "setSyncEnabled");
+    renderApp(c, "settings");
+    const section = await sync();
+    await within(section).findByText(new RegExp(SYNC_RECORD_ON));
+    fireEvent.click(toggle(section));
+    await waitFor(() => expect(toggle(section).checked).toBe(true));
+    expect(spy).toHaveBeenLastCalledWith(true);
+    expect(within(section).getByText(new RegExp(SYNC_ON_NOTE))).toBeTruthy();
+    expect(within(section).getByText("On")).toBeTruthy();
+    fireEvent.click(toggle(section));
+    await waitFor(() => expect(toggle(section).checked).toBe(false));
+    expect(spy).toHaveBeenLastCalledWith(false);
+  });
+
+  it("cannot be turned on when there is no change record, and says why only when it stopped", async () => {
+    renderApp(client(states.startFailed), "settings");
+    const section = await sync();
+    await within(section).findByText(new RegExp(SYNC_RECORD_STOPPED));
+    expect(toggle(section).disabled).toBe(true);
+    expect(within(section).getByText(new RegExp(SYNC_SWITCH_BLOCKED))).toBeTruthy();
+  });
+
+  it("can still be turned off after the change record stopped", async () => {
+    renderApp(client({ ...states.startFailed, enabled: true }), "settings");
+    const section = await sync();
+    await within(section).findByText(new RegExp(SYNC_RECORD_STOPPED));
+    expect(toggle(section).checked).toBe(true);
+    expect(toggle(section).disabled).toBe(false);
+    fireEvent.click(toggle(section));
+    await waitFor(() => expect(toggle(section).checked).toBe(false));
+  });
+
+  it("shows the reason when saving fails and keeps the switch where it was", async () => {
+    const c = client(states.active);
+    c.setSyncEnabled = () => Promise.reject(new Error("The setting could not be saved."));
+    renderApp(c, "settings");
+    const section = await sync();
+    await within(section).findByText(new RegExp(SYNC_RECORD_ON));
+    fireEvent.click(toggle(section));
+    expect((await within(section).findByRole("alert")).textContent).toContain("could not be saved");
+    expect(toggle(section).checked).toBe(false);
   });
 });
 

@@ -39,6 +39,8 @@ pub enum PairingState {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SyncStatus {
+    /// The saved switch. OFF until a person turns it on; filled in by the command layer.
+    pub enabled: bool,
     pub journal: JournalState,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub recovery_reason: Option<RecoveryReason>,
@@ -82,6 +84,7 @@ impl CaptureStore {
             (JournalState::Off, None, None)
         };
         SyncStatus {
+            enabled: false,
             journal,
             recovery_reason,
             recovered_at,

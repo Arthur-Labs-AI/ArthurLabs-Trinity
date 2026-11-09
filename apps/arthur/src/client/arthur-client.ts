@@ -36,6 +36,7 @@ import type {
   RevisionChanges,
   RevisionDiff,
   RuntimeInfo,
+  SyncErrorCode,
   SyncStatus,
   ThoughtRevision,
   VoiceCaptureErrorCode,
@@ -127,6 +128,17 @@ export class EvolutionError extends Error {
   }
 }
 
+/** A sync setting could not be changed. `code` says why; `message` is safe to show. */
+export class SyncError extends Error {
+  readonly code: SyncErrorCode;
+
+  constructor(code: SyncErrorCode, message: string) {
+    super(message);
+    this.name = "SyncError";
+    this.code = code;
+  }
+}
+
 /** A project operation failed. `code` says why; `message` is safe to show. */
 export class ProjectError extends Error {
   readonly code: ProjectErrorCode;
@@ -184,6 +196,11 @@ export interface ArthurClient {
   getRuntimeInfo(): Promise<RuntimeInfo>;
   /** Whether the local change log is on and whether pairing is available. Read-only. */
   getSyncStatus(): Promise<SyncStatus>;
+  /**
+   * Saves the sync switch (off by default). Turning it on needs the local change record to be running (`journal_unavailable`
+   * otherwise); turning it off always works. It stores a choice only: it starts no network activity and pairs nothing.
+   */
+  setSyncEnabled(enabled: boolean): Promise<SyncStatus>;
   /** Persists a capture before resolving; the store assigns its id and timestamp. */
   createCapture(input: CreateCaptureInput): Promise<Capture>;
   /**

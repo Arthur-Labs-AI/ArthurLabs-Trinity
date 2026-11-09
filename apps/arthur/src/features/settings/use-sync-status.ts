@@ -7,10 +7,34 @@ export type SyncStatusState =
   | { status: "ready"; sync: SyncStatus }
   | { status: "error"; message: string };
 
+export interface SyncControl {
+  state: SyncStatusState;
+  /** True while a change to the switch is being saved. */
+  saving: boolean;
+  /** Why the last change failed (safe to show); cleared by the next attempt. */
+  problem: string | null;
+  setEnabled(enabled: boolean): Promise<void>;
+}
+
 /** Read once when the screen opens; nothing here starts a sync or touches the network. */
-export function useSyncStatus(): SyncStatusState {
+export function useSyncStatus(): SyncControl {
   const client = useArthurClient();
   const [state, setState] = useState<SyncStatusState>({ status: "loading" });
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const setEnabled = async (enabled: boolean) => {
+    setSaving(true);
+    setProblem(null);
+    try {
+      const sync = await client.setSyncEnabled(enabled);
+      setState({ status: "ready", sync });
+    } catch (error: unknown) {
+      setProblem(error instanceof Error ? error.message : String(error));
+    } finally {
+      setSaving(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -28,5 +52,5 @@ export function useSyncStatus(): SyncStatusState {
     };
   }, [client]);
 
-  return state;
+  return { state, saving, problem, setEnabled };
 }

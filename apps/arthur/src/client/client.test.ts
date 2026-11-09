@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import type { SyncStatus } from "@arthur/contracts";
 import { createArthurClient, selectClientKind } from "./index";
-import { DistillationError, VoiceCaptureError } from "./arthur-client";
+import { DistillationError, SyncError, VoiceCaptureError } from "./arthur-client";
 import { createPreviewClient } from "./preview-client";
 import type { Invoke } from "./tauri-ipc";
 
@@ -57,8 +58,8 @@ describe("createArthurClient", () => {
 });
 
 describe("sync status", () => {
-  const active = { journal: "active", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null };
-  const recovery = { journal: "recovery", recoveryReason: "start_failed", recoveredAt: "2026-11-09T09:00:00Z", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null };
+  const active = { enabled: false, journal: "active", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null } satisfies SyncStatus;
+  const recovery = { enabled: false, journal: "recovery", recoveryReason: "start_failed", recoveredAt: "2026-11-09T09:00:00Z", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null } satisfies SyncStatus;
 
   it.each([
     ["desktop", { isTauri: true, tauriPlatform: "linux" }],
@@ -74,7 +75,7 @@ describe("sync status", () => {
   it("rejects a malformed or inconsistent native payload", async () => {
     const env = { isTauri: true, tauriPlatform: "linux" };
     const bad = [
-      null, "active", {}, { ...active, journal: "broken" }, { ...active, pairing: "ready" }, { ...active, pairedDevices: -1 }, { ...active, pairedDevices: 1.5 },
+      null, "active", {}, { ...active, enabled: undefined }, { ...active, enabled: "yes" }, { ...active, journal: "broken" }, { ...active, pairing: "ready" }, { ...active, pairedDevices: -1 }, { ...active, pairedDevices: 1.5 },
       { ...active, lastSyncAt: "" }, { ...active, lastSyncAt: undefined },
       // a reason without recovery, recovery without a reason, an unknown reason, a recovery time without recovery
       { ...active, recoveryReason: "start_failed" }, { ...recovery, recoveryReason: undefined }, { ...recovery, recoveryReason: "disk on fire" }, { ...active, recoveredAt: "2026-11-09T09:00:00Z" },
@@ -85,10 +86,49 @@ describe("sync status", () => {
     }
   });
 
+  it.each([
+    ["desktop", { isTauri: true, tauriPlatform: "linux" }],
+    ["mobile", { isTauri: true, tauriPlatform: "android" }],
+  ] as const)("saves the sync switch over IPC for the %s client and returns the new status", async (_kind, env) => {
+    for (const enabled of [true, false]) {
+      const payload = { ...active, enabled };
+      const call = vi.fn<Invoke>().mockResolvedValue(payload);
+      await expect(createArthurClient(env, call).setSyncEnabled(enabled)).resolves.toEqual(payload);
+      expect(call).toHaveBeenCalledExactlyOnceWith("set_sync_enabled", { enabled });
+    }
+  });
+
+  it("sends a strict boolean and turns a native rejection into a SyncError with its code", async () => {
+    const env = { isTauri: true, tauriPlatform: "linux" };
+    const call = vi.fn<Invoke>().mockRejectedValue({ code: "journal_unavailable", message: "Arthur is not keeping its change record." });
+    const client = createArthurClient(env, call);
+    await expect(client.setSyncEnabled(true)).rejects.toMatchObject({ name: "SyncError", code: "journal_unavailable", message: "Arthur is not keeping its change record." });
+    await expect(client.setSyncEnabled(true)).rejects.toBeInstanceOf(SyncError);
+    // anything that is not a known error shape passes through untouched
+    const other = createArthurClient(env, vi.fn<Invoke>().mockRejectedValue(new Error("ipc down")));
+    await expect(other.setSyncEnabled(true)).rejects.toThrow("ipc down");
+    const unknown = createArthurClient(env, vi.fn<Invoke>().mockRejectedValue({ code: "nope", message: "x" }));
+    await expect(unknown.setSyncEnabled(false)).rejects.not.toBeInstanceOf(SyncError);
+  });
+
+  it("rejects a malformed answer to a change instead of passing it to the UI", async () => {
+    const client = createArthurClient({ isTauri: true, tauriPlatform: "linux" }, vi.fn<Invoke>().mockResolvedValue({ journal: "active" }));
+    await expect(client.setSyncEnabled(true)).rejects.toThrow("invalid sync status");
+  });
+
+  it("lets the preview client switch on only when its change record is running, and always off", async () => {
+    const off = createPreviewClient({});
+    await expect(off.setSyncEnabled(true)).rejects.toMatchObject({ code: "journal_unavailable" });
+    const running = createPreviewClient({ syncStatus: active });
+    await expect(running.setSyncEnabled(true)).resolves.toMatchObject({ enabled: true });
+    await expect(running.getSyncStatus()).resolves.toMatchObject({ enabled: true });
+    await expect(running.setSyncEnabled(false)).resolves.toMatchObject({ enabled: false });
+  });
+
   it("reports the preview client's change log as off and exposes no way to start a sync", async () => {
     const client = createArthurClient({ isTauri: false });
-    await expect(client.getSyncStatus()).resolves.toEqual({ journal: "off", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null });
-    expect(Object.keys(client).filter((name) => /sync/i.test(name))).toEqual(["getSyncStatus"]);
+    await expect(client.getSyncStatus()).resolves.toEqual({ enabled: false, journal: "off", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null });
+    expect(Object.keys(client).filter((name) => /sync/i.test(name)).sort()).toEqual(["getSyncStatus", "setSyncEnabled"]);
   });
 });
 

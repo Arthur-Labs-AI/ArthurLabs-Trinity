@@ -64,11 +64,11 @@ import {
   type UnresolvedClaim,
   describeReviewInputProblem,
 } from "@arthur/contracts";
-import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, VoiceCaptureError, type ArthurClient } from "./arthur-client";
+import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, SyncError, VoiceCaptureError, type ArthurClient } from "./arthur-client";
 
 const DEFAULT_PREVIEW_INFO: RuntimeInfo = { appVersion: "0.0.0-preview", platform: "unknown" };
 /** The preview has no change log, so it says so. Tests pass other states through `PreviewClientOptions.syncStatus`. */
-const DEFAULT_PREVIEW_SYNC: SyncStatus = { journal: "off", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null };
+const DEFAULT_PREVIEW_SYNC: SyncStatus = { enabled: false, journal: "off", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null };
 
 export interface PreviewVoiceOptions {
   /** Transcript the fake speech service "hears". Default: a fixed sentence. */
@@ -195,7 +195,7 @@ export interface PreviewClientOptions {
 /** Native-free client for `vite dev` in a plain browser and for tests. Everything lives in memory only. */
 export function createPreviewClient(options: PreviewClientOptions = {}): ArthurClient {
   const info = options.info ?? DEFAULT_PREVIEW_INFO;
-  const syncStatus = options.syncStatus ?? DEFAULT_PREVIEW_SYNC;
+  let syncStatus: SyncStatus = options.syncStatus ?? DEFAULT_PREVIEW_SYNC;
   const newId = options.newId ?? (() => globalThis.crypto.randomUUID());
   const now = options.now ?? (() => new Date());
   const voice = options.voice ?? {};
@@ -730,6 +730,14 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
     capabilities: { voiceCapture: true, speechOutput: true },
     getRuntimeInfo: () => Promise.resolve(info),
     getSyncStatus: () => Promise.resolve(syncStatus),
+    setSyncEnabled: (enabled) => {
+      // Like the native layer: turning it on needs the change record to be running; turning it off always works.
+      if (enabled && syncStatus.journal !== "active") {
+        return Promise.reject(new SyncError("journal_unavailable", "Arthur is not keeping its change record on this device, so this cannot be turned on."));
+      }
+      syncStatus = { ...syncStatus, enabled };
+      return Promise.resolve(syncStatus);
+    },
     createCapture: (input) => {
       const problem = describeCreateCaptureInputProblem(input);
       if (problem) return Promise.reject(new Error(`Invalid capture: ${problem}`));

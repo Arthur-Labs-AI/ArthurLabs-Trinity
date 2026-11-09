@@ -24,6 +24,7 @@ mod stt;
 #[allow(dead_code)] // M05 dormant sync candidate; no production composition/ingress.
 mod sync;
 mod sync_api;
+mod sync_settings;
 #[allow(dead_code)]
 // M04.7B: only `evolution_runtime` builds synthesis and verification (review-first); parts are exercised by tests alone
 mod synthesis;
@@ -108,6 +109,10 @@ pub fn run() {
             let runtime = NativeRuntime::acquire(&data_dir)?;
             let data_dir = runtime.data_root().to_path_buf();
             app.manage(runtime);
+            // Sync is OFF until a person turns it on (see `sync_settings`).
+            app.manage(std::sync::Arc::new(sync_settings::SyncSettings::new(
+                data_dir.join("sync").join("settings.json"),
+            )));
 
             // Provider credentials live in secure storage (Android Keystore on Android) and are resolved per capability on every
             // request; they never reach the frontend, the database or the settings files.
@@ -207,6 +212,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::runtime_info::get_runtime_info,
             commands::sync::get_sync_status,
+            commands::sync::set_sync_enabled,
             commands::ai::get_ai_config,
             commands::ai::set_provider_credential,
             commands::ai::has_provider_credential,
