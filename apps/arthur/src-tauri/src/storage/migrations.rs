@@ -772,10 +772,13 @@ END;
 /// runs inside a journal context from this version on (see `journal::choke`).
 pub const SCHEMA_V10: &str = include_str!("m05_v10.sql");
 
+/// The device identity record, the network registry and the pairing ledger (tables only).
+pub const SCHEMA_V11: &str = include_str!("m05_v11.sql");
+
 pub type Step = (i64, &'static str);
 
 /// Ordered migration steps: `(version after the step, SQL)`.
-pub const STEPS: [Step; 10] = [
+pub const STEPS: [Step; 11] = [
     (1, SCHEMA_V1),
     (2, SCHEMA_V2),
     (3, SCHEMA_V3),
@@ -786,11 +789,12 @@ pub const STEPS: [Step; 10] = [
     (8, SCHEMA_V8),
     (9, SCHEMA_V9),
     (10, SCHEMA_V10),
+    (11, SCHEMA_V11),
 ];
 
 /// The version `STEPS` ends at; asserted against `STEPS` by a test.
 #[cfg(test)]
-pub const SCHEMA_VERSION: i64 = 10;
+pub const SCHEMA_VERSION: i64 = 11;
 
 pub fn migrate(connection: &mut Connection) -> Result<(), StoreError> {
     migrate_with(connection, &STEPS)
@@ -2520,7 +2524,7 @@ mod tests {
     fn a_fresh_database_goes_straight_to_v9_with_every_v9_object_and_an_empty_proposals_table() {
         let store = CaptureStore::open_in_memory().unwrap();
         let connection = store.connection.lock().unwrap();
-        assert_eq!(user_version(&connection), 10);
+        assert_eq!(user_version(&connection), 11);
         for (kind, name) in V9_OBJECTS {
             assert!(has_object(&connection, kind, name), "{kind} {name}");
         }
@@ -2548,7 +2552,7 @@ mod tests {
 
         let store = CaptureStore::open(&path).unwrap();
         let connection = Connection::open(&path).unwrap();
-        assert_eq!(user_version(&connection), 10);
+        assert_eq!(user_version(&connection), 11);
         assert_eq!(v8_fingerprint(&connection), before, "captures, objects, revisions, relations, projects, identity decisions, pending claims and the search index are byte-identical");
         for (kind, name) in V9_OBJECTS {
             assert!(has_object(&connection, kind, name), "{kind} {name}");
@@ -2583,7 +2587,7 @@ mod tests {
         for _ in 0..3 {
             CaptureStore::open(&path).unwrap();
         }
-        assert_eq!(user_version(&Connection::open(&path).unwrap()), 10);
+        assert_eq!(user_version(&Connection::open(&path).unwrap()), 11);
     }
 
     #[test]
@@ -2642,7 +2646,7 @@ mod tests {
         drop(connection);
         CaptureStore::open(&path).unwrap();
         let connection = Connection::open(&path).unwrap();
-        assert_eq!(user_version(&connection), 10);
+        assert_eq!(user_version(&connection), 11);
         assert_eq!(v8_fingerprint(&connection), before);
         assert!(V9_OBJECTS
             .iter()

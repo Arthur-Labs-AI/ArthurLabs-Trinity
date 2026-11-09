@@ -766,21 +766,6 @@ pub(crate) fn schema_version(owner: &CaptureStore) -> i64 {
     owner.query_i64_for_test("PRAGMA user_version")
 }
 #[cfg(test)]
-pub(crate) fn install(owner: &CaptureStore) {
-    owner
-        .connection
-        .lock()
-        .unwrap()
-        .execute_batch(include_str!("enrollment_candidate.sql"))
-        .unwrap();
-    owner
-        .connection
-        .lock()
-        .unwrap()
-        .execute_batch(include_str!("enrollment_e2.sql"))
-        .unwrap();
-}
-#[cfg(test)]
 pub(crate) fn import_with_barrier(
     owner: &CaptureStore,
     session: &crate::sync_api::VerifiedSession,

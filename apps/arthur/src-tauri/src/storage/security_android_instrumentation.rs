@@ -38,21 +38,6 @@ fn disposable(work: impl FnOnce(&Arc<NativeRuntime>) -> Result<()>) -> Result<()
     std::fs::create_dir(&root).map_err(|_| E::Storage)?;
     let outcome = (|| {
         let owner = NativeRuntime::acquire(&root).map_err(|_| E::Storage)?;
-        // Explicit disposable fixture installation only. No production migration.
-        owner
-            .store()
-            .connection
-            .lock()
-            .map_err(|_| E::Storage)?
-            .execute_batch(include_str!("enrollment_candidate.sql"))
-            .map_err(|_| E::Storage)?;
-        owner
-            .store()
-            .connection
-            .lock()
-            .map_err(|_| E::Storage)?
-            .execute_batch(include_str!("enrollment_e2.sql"))
-            .map_err(|_| E::Storage)?;
         work(&owner)
     })();
     // root is generated here under the dedicated test application's cache only.
@@ -310,7 +295,7 @@ fn scenario(case: jint) -> Result<()> {
                     .map_err(|_| E::Storage)?
                     .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
                     .map_err(|_| E::Storage)?
-                    == 10,
+                    == 11,
             )
         }),
         10 => disposable(|owner| {
@@ -406,8 +391,6 @@ fn scenario(case: jint) -> Result<()> {
                     {
                         let owner = NativeRuntime::acquire(&root).map_err(|_| E::Storage)?;
                         let c = owner.store().connection.lock().map_err(|_| E::Storage)?;
-                        c.execute_batch(include_str!("enrollment_candidate.sql"))
-                            .map_err(|_| E::Storage)?;
                         c.execute(
                             "INSERT INTO e_identity VALUES(1,?1,NULL,'creating')",
                             [cleanup.0.metadata_slot().to_string()],
@@ -598,7 +581,7 @@ fn upgrade_scenario() -> Result<()> {
             // The app's own opener: backup, v10 schema, journal.
             let owner = storage(NativeRuntime::acquire(root))?;
             let store = owner.store();
-            require(user_version(store)? == 10)?;
+            require(user_version(store)? == 11)?;
             require(visible(store)? == before)?;
             require(store.sync_status().journal == JournalState::Active)?;
             // The backup is a consistent v9 copy of what the user had.
@@ -646,7 +629,7 @@ fn recovery_scenario() -> Result<()> {
                 require(status.journal == JournalState::Recovery)?;
                 require(status.recovery_reason == Some(RecoveryReason::StartFailed))?;
                 require(status.recovered_at.is_some())?;
-                require(user_version(store)? == 10)?;
+                require(user_version(store)? == 11)?;
                 require(root.join("arthur.db.v9.bak").exists())?;
                 require(visible(store)? == before)?;
                 require(scalar(store, "SELECT count(*) FROM sqlite_master WHERE type='trigger' AND name LIKE 'sync_observe_%'")? == 0)?;
@@ -697,25 +680,11 @@ fn restart(phase: jint) -> Result<()> {
     if phase == 1 {
         std::fs::create_dir(&root).map_err(|_| E::Storage)?;
         let owner = NativeRuntime::acquire(&root).map_err(|_| E::Storage)?;
-        owner
-            .store()
-            .connection
-            .lock()
-            .map_err(|_| E::Storage)?
-            .execute_batch(include_str!("enrollment_candidate.sql"))
-            .map_err(|_| E::Storage)?;
         let identity = OwnedDeviceIdentity::initialize(owner.store())?;
         let public = identity.public_identity()?;
         let signature = identity.sign_domain_separated(Domain::Registry, b"synthetic restart")?;
         verify(&public, Domain::Registry, b"synthetic restart", &signature)?;
         restart_tls(owner.clone(), public.clone())?;
-        owner
-            .store()
-            .connection
-            .lock()
-            .map_err(|_| E::Storage)?
-            .execute_batch(include_str!("enrollment_e2.sql"))
-            .map_err(|_| E::Storage)?;
         let registry = super::enrollment_store::NetworkRegistry::candidate(owner.store())?;
         registry.create_network(&identity)?;
         let boot = registry.startup()?;

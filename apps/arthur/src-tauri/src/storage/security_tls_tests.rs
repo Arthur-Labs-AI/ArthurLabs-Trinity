@@ -66,13 +66,6 @@ impl Fixture {
                 public,
             });
         }
-        {
-            let c = owner.store().connection.lock().map_err(|_| E::Storage)?;
-            c.execute_batch(include_str!("enrollment_candidate.sql"))
-                .map_err(|_| E::Storage)?;
-            c.execute_batch(include_str!("enrollment_e2.sql"))
-                .map_err(|_| E::Storage)?;
-        }
         let identity = OwnedDeviceIdentity::initialize(owner.store())?;
         let public = identity.public_identity()?;
         let slot = owner
@@ -448,7 +441,7 @@ pub(crate) fn mutual_tls() -> Result<()> {
         .map_err(|_| E::Storage)?
         .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
         .map_err(|_| E::Storage)?;
-    require(version == 10)
+    require(version == 11)
 }
 pub(crate) fn composition_checks() -> Result<()> {
     use composition::lab::{Attempt, SyntheticPossessionProof};

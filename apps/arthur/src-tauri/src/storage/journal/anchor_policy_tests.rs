@@ -32,7 +32,7 @@ impl Disk {
         assert_eq!(
             c.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
                 .unwrap(),
-            10
+            11
         );
         c.pragma_update(None, "foreign_keys", true).unwrap();
         c.pragma_update(None, "synchronous", "FULL").unwrap();

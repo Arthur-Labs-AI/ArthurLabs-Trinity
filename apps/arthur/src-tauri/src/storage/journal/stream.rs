@@ -168,7 +168,8 @@ pub(super) fn policy(c: &Connection) -> Result<()> {
     let version: i64 = c
         .query_row("PRAGMA user_version", [], |r| r.get(0))
         .map_err(|_| E::WrongSchema)?;
-    if version != 10 {
+    // The journal schema arrived in v10; later versions only add tables it does not observe.
+    if !(10..=crate::storage::migrations::STEPS.len() as i64).contains(&version) {
         return Err(E::WrongSchema);
     }
     for (pragma, expected) in [

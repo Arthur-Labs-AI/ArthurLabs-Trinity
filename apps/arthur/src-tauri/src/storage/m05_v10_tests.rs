@@ -138,9 +138,9 @@ fn v9() -> Connection {
     c
 }
 
-/// Production steps: 1 to 9 are v9, step 10 is the journal schema under test.
+/// Production steps 1 to 10: 1 to 9 are v9, step 10 is the journal schema under test.
 fn candidate_steps() -> Vec<migrations::Step> {
-    migrations::STEPS.to_vec()
+    migrations::STEPS[..10].to_vec()
 }
 
 fn install(c: &mut Connection) {
@@ -500,15 +500,16 @@ pub(super) fn populated(c: &Connection) {
 
 #[test]
 fn steps_one_to_nine_carry_no_sync_schema_and_step_ten_is_the_journal_schema() {
-    assert_eq!(migrations::SCHEMA_VERSION, 10);
+    assert_eq!(migrations::SCHEMA_VERSION, 11);
     assert_eq!(
         migrations::STEPS.iter().map(|s| s.0).collect::<Vec<_>>(),
-        (1..=10).collect::<Vec<_>>()
+        (1..=11).collect::<Vec<_>>()
     );
     assert!(migrations::STEPS[..9]
         .iter()
         .all(|(_, sql)| !sql.contains("sync_observe_") && !sql.contains("CREATE TABLE sync_")));
     assert_eq!(migrations::STEPS[9], (10, CANDIDATE));
+    assert_eq!(migrations::STEPS[10], (11, migrations::SCHEMA_V11));
     let store = CaptureStore::open_v9_in_memory().unwrap();
     let saved = store
         .create(CreateCaptureInput {
@@ -705,9 +706,9 @@ fn candidate_ddl_and_version_bump_are_one_transaction_and_forward_only() {
         tx.rollback().unwrap();
     }
     // The production migrator is a no-op on a v10 database and refuses one from a newer build.
-    migrations::migrate(&mut c).unwrap();
+    migrations::migrate_with(&mut c, &candidate_steps()).unwrap();
     c.pragma_update(None, "user_version", 11).unwrap();
-    assert!(migrations::migrate(&mut c)
+    assert!(migrations::migrate_with(&mut c, &candidate_steps())
         .unwrap_err()
         .to_string()
         .contains("newer"));
@@ -744,7 +745,7 @@ fn actual_migrator_fault_boundaries_roll_back_all_ddl_and_retry_cleanly() {
         let error = if let Some(point) = fault {
             migrations::migrate_with_fault_for_test(&mut c, &candidate_steps(), 10, point)
         } else {
-            let mut steps = migrations::STEPS.to_vec();
+            let mut steps = candidate_steps();
             steps.pop();
             steps.push((10, late_ddl));
             migrations::migrate_with(&mut c, &steps)
@@ -1421,10 +1422,10 @@ fn synthetic_disk_upgrade_reopens_and_v9_binary_refuses_without_touching_bytes()
     healthy(&reopened);
     drop(reopened);
     // Quiescent file bytes, not a power-loss or packaged-historical-binary proof. A file one
-    // version ahead of this build (11) is refused without a byte changing.
+    // version ahead of this build (12) is refused without a byte changing.
     {
         let ahead = Connection::open(&path).unwrap();
-        ahead.pragma_update(None, "user_version", 11).unwrap();
+        ahead.pragma_update(None, "user_version", 12).unwrap();
     }
     let bytes = std::fs::read(&path).unwrap();
     let error = match CaptureStore::open(&path) {
@@ -1433,7 +1434,7 @@ fn synthetic_disk_upgrade_reopens_and_v9_binary_refuses_without_touching_bytes()
     };
     assert!(
         matches!(error, super::capture_store::StoreError::Corrupt(ref message)
-        if message == "schema version 11 is newer than the supported version 10")
+        if message == "schema version 12 is newer than the supported version 11")
     );
     assert_eq!(std::fs::read(&path).unwrap(), bytes);
     {
@@ -1513,4 +1514,62 @@ fn seal_and_new_incarnation_keep_old_tip_and_cannot_reactivate_it() {
     );
     rejects(&c,&format!("INSERT INTO sync_origins(origin_id,incarnation,status,opened_at) VALUES('{}','{}','active','{NOW}')",id(1),id(4)),"UNIQUE");
     healthy(&c);
+}
+
+#[test]
+fn step_eleven_adds_only_the_pairing_tables_to_a_v10_database_and_keeps_every_row() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("v10.db");
+    let store = CaptureStore::open_v9(&path).unwrap();
+    let mut c = store.connection.into_inner().unwrap();
+    populated(&c);
+    install(&mut c);
+    assert_eq!(scalar(&c, "PRAGMA user_version"), 10);
+    let before = fingerprint(&c);
+    let counts_before = counts(&c);
+    let tables_before = names(&c, "table", "*");
+    drop(c);
+    // The production opener takes the v10 file to v11 and starts the journal on it.
+    let store = CaptureStore::open(&path).unwrap();
+    let c = store.connection.lock().unwrap();
+    assert_eq!(scalar(&c, "PRAGMA user_version"), 11);
+    assert_eq!(fingerprint(&c), before);
+    assert_eq!(counts(&c), counts_before);
+    let added: BTreeSet<String> = names(&c, "table", "*")
+        .difference(&tables_before)
+        .cloned()
+        .collect();
+    assert_eq!(
+        added,
+        [
+            "e2_enrollment_clock",
+            "e2_network_pin",
+            "e2_origin_seals",
+            "e2_originals",
+            "e2_quarantine",
+            "e_abuse",
+            "e_enrollments",
+            "e_identity",
+            "e_members",
+            "e_origins",
+            "e_registry",
+            "e_updates",
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect::<BTreeSet<_>>()
+    );
+    // Fresh tables are empty: no identity, no network, no invitation until the person pairs.
+    for table in &added {
+        assert_eq!(
+            scalar(&c, &format!("SELECT count(*) FROM {table}")),
+            0,
+            "{table}"
+        );
+    }
+    drop(c);
+    assert_eq!(
+        store.sync_status().journal,
+        crate::storage::journal::JournalState::Active
+    );
 }

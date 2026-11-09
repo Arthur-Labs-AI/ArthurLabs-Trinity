@@ -735,8 +735,8 @@ fn d17_synthetic_extension_limits_immutable_evidence_and_never_registers_product
     let s = context(&b, &ids);
     let db = CandidateSyncStore::synthetic(&b.store);
     receive(&db, &s, &e);
-    assert_eq!(b.store.query_i64_for_test("PRAGMA user_version"), 10);
-    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 10);
+    assert_eq!(b.store.query_i64_for_test("PRAGMA user_version"), 11);
+    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 11);
     let before = f::state(&b.store);
     assert!(install_candidate(&b.store, NETWORK, B, &[(A, 1)]).is_err());
     assert_eq!(f::state(&b.store), before);

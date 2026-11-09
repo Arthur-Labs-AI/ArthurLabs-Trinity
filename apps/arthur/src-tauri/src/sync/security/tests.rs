@@ -47,7 +47,6 @@ fn owner() -> (tempfile::TempDir, Arc<NativeRuntime>) {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().canonicalize().unwrap();
     let owner = NativeRuntime::acquire(&root).unwrap();
-    enrollment_store::install(owner.store());
     (dir, owner)
 }
 #[cfg(windows)]
@@ -411,16 +410,15 @@ fn e19_e22_registry_uses_runtime_owner_and_production_remains_closed() {
     let a = NativeRuntime::acquire(&root).unwrap();
     let b = NativeRuntime::acquire(&root).unwrap();
     assert!(Arc::ptr_eq(&a, &b));
-    assert!(matches!(
-        NetworkRegistry::candidate(a.store()),
-        Err(SecurityError::ActivationPending)
-    ));
+    // From schema v11 the registry tables exist in every database; only the live pairing and the
+    // LAN transport stay closed.
+    assert!(NetworkRegistry::candidate(a.store()).is_ok());
     assert!(matches!(
         CandidateSyncStore::production(a.store()),
         Err(Error::ActivationPending)
     ));
-    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 10);
-    assert_eq!(enrollment_store::schema_version(a.store()), 10);
+    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 11);
+    assert_eq!(enrollment_store::schema_version(a.store()), 11);
 }
 #[test]
 fn e09_memory_deadline_cannot_extend_the_durable_challenge() {
@@ -599,7 +597,7 @@ fn e02_public_registry_has_no_private_key_or_code_material_and_survives_reopen()
         r.root().unwrap().admin.device_id(),
         a.public_identity().unwrap().device_id()
     );
-    let schema = include_str!("../../storage/enrollment_candidate.sql");
+    let schema = include_str!("../../storage/m05_v11.sql");
     for forbidden in ["private_key", "password", "code_hash", "secret", "pake"] {
         assert!(!schema.contains(forbidden));
     }

@@ -170,7 +170,7 @@ impl CaptureStore {
     ) -> Result<Self, StoreError> {
         let connection = Connection::open(ownership.data_root().join("arthur.db"))?;
         let version: i64 = connection.query_row("PRAGMA user_version", [], |r| r.get(0))?;
-        if version != 10 {
+        if !(10..=super::migrations::STEPS.len() as i64).contains(&version) {
             return Err(StoreError::Invalid("expected synthetic v10".into()));
         }
         connection.pragma_update(None, "synchronous", "FULL")?;
