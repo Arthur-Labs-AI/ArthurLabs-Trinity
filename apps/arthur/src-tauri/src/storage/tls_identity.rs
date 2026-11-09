@@ -26,15 +26,9 @@ impl fmt::Debug for OwnedTlsKey {
     }
 }
 impl OwnedTlsKey {
+    /// The device's own TLS key, signing through the OS key bound to this store. It checks the
+    /// public key against the stored identity now, and again on every signature.
     pub fn production(
-        _: Arc<NativeRuntime>,
-        _: PublicIdentity,
-        _: CertificateRole,
-    ) -> Result<Arc<Self>> {
-        Err(E::ActivationPending)
-    }
-    #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
-    pub fn lab(
         owner: Arc<NativeRuntime>,
         public: PublicIdentity,
         role: CertificateRole,
@@ -47,6 +41,14 @@ impl OwnedTlsKey {
         };
         key.check()?;
         Ok(Arc::new(key))
+    }
+    #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
+    pub fn lab(
+        owner: Arc<NativeRuntime>,
+        public: PublicIdentity,
+        role: CertificateRole,
+    ) -> Result<Arc<Self>> {
+        Self::production(owner, public, role)
     }
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
     pub(crate) fn owner(&self) -> &Arc<NativeRuntime> {

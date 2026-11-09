@@ -27,6 +27,8 @@ pub mod migrations;
 pub mod organization_store;
 pub(crate) mod ownership;
 pub(crate) mod pairing_ceremony;
+#[cfg(any(windows, target_os = "android"))]
+pub(crate) mod pairing_endpoint;
 pub mod project_store;
 pub mod proposal_store;
 #[cfg(test)]
@@ -40,6 +42,8 @@ mod revision_cas_tests;
 mod security_android_instrumentation;
 #[cfg(test)]
 mod security_pairing_ceremony_tests;
+#[cfg(test)]
+mod security_pairing_endpoint_tests;
 #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
 pub(crate) mod security_pairing_tests;
 #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]

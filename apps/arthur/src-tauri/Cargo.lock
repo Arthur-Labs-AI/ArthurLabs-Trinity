@@ -67,6 +67,7 @@ dependencies = [
  "tempfile",
  "time",
  "tokio",
+ "tokio-rustls",
  "unicode-normalization",
  "uuid",
  "windows",

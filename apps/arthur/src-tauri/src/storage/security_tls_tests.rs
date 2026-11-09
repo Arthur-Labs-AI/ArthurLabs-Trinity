@@ -405,8 +405,11 @@ pub(crate) fn mutual_tls() -> Result<()> {
         )
         .is_err(),
     )?;
+    // The device's own TLS key is real now (the pairing endpoint uses it); a key for a public key
+    // the store does not hold is still refused.
+    require(OwnedTlsKey::production(a.owner(), a.public.clone(), CertificateRole::Server).is_ok())?;
     require(
-        OwnedTlsKey::production(a.owner(), a.public.clone(), CertificateRole::Server).is_err(),
+        OwnedTlsKey::production(a.owner(), b.public.clone(), CertificateRole::Server).is_err(),
     )?;
     let h = PeerHello {
         network: Uuid::new_v4(),

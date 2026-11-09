@@ -27,7 +27,8 @@ getrandom = "=0.3.4"
 zeroize = "=1.9.0"
 rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std"] }
 ring = "=0.17.14"
-tokio = { version = "1", features = ["time", "sync"] }
+tokio = { version = "1", features = ["time", "sync", "net", "io-util", "rt"] }
+tokio-rustls = { version = "=0.26.6", default-features = false }
 reqwest = { version = "0.12", default-features = false, features = ["multipart", "json", "rustls-tls-webpki-roots"] }
 unicode-normalization = "0.1"
 
