@@ -206,6 +206,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::runtime_info::get_runtime_info,
+            commands::sync::get_sync_status,
             commands::ai::get_ai_config,
             commands::ai::set_provider_credential,
             commands::ai::has_provider_credential,

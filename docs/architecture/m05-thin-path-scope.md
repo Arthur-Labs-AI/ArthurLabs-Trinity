@@ -51,3 +51,12 @@ T0 first. T1 before everything else touching data. T2 can start as types in para
 ## 5. Proposed first action
 
 Start with T0 (a one-page migration plan) and T2's types, because neither changes user data and both unblock the rest.
+
+## 6. Progress
+
+**T1 (schema v10 activation)** is done on the branch: see `m05-v10-migration-plan.md` sections 6.5 to 6.7.
+
+**T2, slice 1 (2026-11-09): a read-only `get_sync_status` command.** Rust: `CaptureStore::sync_status()` (`storage/journal/status.rs`) and the command `commands/sync.rs`, registered in `lib.rs`. Contract: `SyncStatus` and `isSyncStatus` in `packages/contracts/api.ts`; `fetchSyncStatus` in `tauri-ipc.ts`; `ArthurClient.getSyncStatus()` on the desktop, mobile and preview clients. It reports only what is true today: `journal` is `active`, `recovery` (with a coarse reason `start_failed`, `write_refused` or `unknown`, and a time) or `off`; `pairing` is always `unavailable`, `pairedDevices` is 0 and `lastSyncAt` is `null`. It starts no network activity and exposes no way to start a sync. Tests: Rust (all four journal states, the serialized shape, the reason surviving a restart), client (IPC round trip for desktop and mobile, 13 malformed or inconsistent payloads rejected, preview reports `off`), and the architecture test that every IPC command matches a Rust handler. Suites: Rust 1427 passed, frontend 565 passed, architecture 88/88.
+
+Still open in T2: enable and disable, the paired-device list, and start/accept pairing. Each needs a stored sync state (a schema step after v10) and, for pairing, the independent review and the live endpoint, so they are not started.
+

@@ -108,3 +108,57 @@ fn claim_transitions_fall_back_to_the_plain_path_when_the_journal_refuses() {
         "open"
     );
 }
+
+mod status {
+    use super::*;
+    use crate::storage::journal::status::{JournalState, RecoveryReason};
+
+    #[test]
+    fn an_ordinary_database_reports_an_active_journal_and_no_pairing() {
+        let status = CaptureStore::open_in_memory().unwrap().sync_status();
+        assert_eq!(status.journal, JournalState::Active);
+        assert_eq!((status.recovery_reason, status.recovered_at), (None, None));
+        assert_eq!((status.paired_devices, status.last_sync_at), (0, None));
+    }
+
+    #[test]
+    fn a_store_without_the_journal_schema_reports_off() {
+        let status = CaptureStore::open_v9_in_memory().unwrap().sync_status();
+        assert_eq!(status.journal, JournalState::Off);
+    }
+
+    #[test]
+    fn a_failed_start_reports_recovery_with_a_coarse_reason_and_a_time() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("arthur.db");
+        {
+            let v9 = CaptureStore::open_v9(&path).unwrap();
+            v9.execute_sql_for_test(&format!(
+                "INSERT INTO captures(id,source,content,created_at,project_id) VALUES('not-a-uuid','text','legacy','2026-01-01T00:00:00Z','{}')",
+                crate::storage::migrations::INBOX_PROJECT_ID
+            ));
+        }
+        let status = CaptureStore::open(&path).unwrap().sync_status();
+        assert_eq!(status.journal, JournalState::Recovery);
+        assert_eq!(status.recovery_reason, Some(RecoveryReason::StartFailed));
+        assert!(status.recovered_at.is_some_and(|t| t.contains('T')));
+        // The same answer after a restart, from the recorded reason.
+        let again = CaptureStore::open(&path).unwrap().sync_status();
+        assert_eq!(again.recovery_reason, Some(RecoveryReason::StartFailed));
+    }
+
+    #[test]
+    fn a_refused_write_reports_recovery_with_the_write_reason() {
+        let s = CaptureStore::open_v9_in_memory().unwrap();
+        upgrade(&s);
+        let tiny = Limits {
+            payload: 1,
+            ..Limits::candidate()
+        };
+        s.activate_journal(tiny, None).unwrap();
+        save(&s, "triggers the refusal");
+        let status = s.sync_status();
+        assert_eq!(status.journal, JournalState::Recovery);
+        assert_eq!(status.recovery_reason, Some(RecoveryReason::WriteRefused));
+    }
+}

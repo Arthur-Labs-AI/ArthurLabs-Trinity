@@ -56,6 +56,42 @@ describe("createArthurClient", () => {
   });
 });
 
+describe("sync status", () => {
+  const active = { journal: "active", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null };
+  const recovery = { journal: "recovery", recoveryReason: "start_failed", recoveredAt: "2026-11-09T09:00:00Z", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null };
+
+  it.each([
+    ["desktop", { isTauri: true, tauriPlatform: "linux" }],
+    ["mobile", { isTauri: true, tauriPlatform: "android" }],
+  ] as const)("reads the sync status over IPC for the %s client, with no arguments", async (_kind, env) => {
+    for (const payload of [active, recovery]) {
+      const call = vi.fn<Invoke>().mockResolvedValue(payload);
+      await expect(createArthurClient(env, call).getSyncStatus()).resolves.toEqual(payload);
+      expect(call).toHaveBeenCalledExactlyOnceWith("get_sync_status");
+    }
+  });
+
+  it("rejects a malformed or inconsistent native payload", async () => {
+    const env = { isTauri: true, tauriPlatform: "linux" };
+    const bad = [
+      null, "active", {}, { ...active, journal: "broken" }, { ...active, pairing: "ready" }, { ...active, pairedDevices: -1 }, { ...active, pairedDevices: 1.5 },
+      { ...active, lastSyncAt: "" }, { ...active, lastSyncAt: undefined },
+      // a reason without recovery, recovery without a reason, an unknown reason, a recovery time without recovery
+      { ...active, recoveryReason: "start_failed" }, { ...recovery, recoveryReason: undefined }, { ...recovery, recoveryReason: "disk on fire" }, { ...active, recoveredAt: "2026-11-09T09:00:00Z" },
+    ];
+    for (const payload of bad) {
+      const client = createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(payload));
+      await expect(client.getSyncStatus()).rejects.toThrow("invalid sync status");
+    }
+  });
+
+  it("reports the preview client's change log as off and exposes no way to start a sync", async () => {
+    const client = createArthurClient({ isTauri: false });
+    await expect(client.getSyncStatus()).resolves.toEqual({ journal: "off", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null });
+    expect(Object.keys(client).filter((name) => /sync/i.test(name))).toEqual(["getSyncStatus"]);
+  });
+});
+
 const stored = { id: "0b8f3c1e-0000-4000-8000-000000000001", source: "text", content: "idea", createdAt: "2026-10-04T12:00:00.123456789Z", projectId: "00000000-0000-4000-8000-000000000001" };
 const androidEnv = { isTauri: true, tauriPlatform: "android" };
 

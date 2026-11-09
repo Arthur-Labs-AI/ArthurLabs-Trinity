@@ -32,6 +32,7 @@ import {
   describeProjectNameProblem,
   isRelationErrorPayload,
   isRuntimeInfo,
+  isSyncStatus,
   isVoiceCaptureErrorPayload,
   describeReviewInputProblem,
   isApprovalInfo,
@@ -82,6 +83,7 @@ import {
   type ProjectScope,
   type RelationFilter,
   type RuntimeInfo,
+  type SyncStatus,
 } from "@arthur/contracts";
 import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, VoiceCaptureError } from "./arthur-client";
 
@@ -100,6 +102,15 @@ export async function fetchRuntimeInfo(call: Invoke = invoke): Promise<RuntimeIn
   const payload = await call("get_runtime_info");
   if (!isRuntimeInfo(payload)) {
     throw new Error("Native layer returned an invalid runtime info payload");
+  }
+  return payload;
+}
+
+/** Read-only: asks whether the change log is on; starts no network activity. */
+export async function fetchSyncStatus(call: Invoke = invoke): Promise<SyncStatus> {
+  const payload = await call("get_sync_status");
+  if (!isSyncStatus(payload)) {
+    throw new Error("Native layer returned an invalid sync status payload");
   }
   return payload;
 }

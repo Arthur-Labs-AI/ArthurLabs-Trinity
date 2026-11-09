@@ -158,6 +158,7 @@ test("every IPC command agrees between the TypeScript client and the Rust handle
   const ipc = readText(app, "src/client/tauri-ipc.ts");
   const commandSources: Record<string, string> = {
     get_runtime_info: "src/commands/runtime_info.rs",
+    get_sync_status: "src/commands/sync.rs",
     create_capture: "src/commands/captures.rs",
     list_captures: "src/commands/captures.rs",
     start_voice_capture: "src/commands/voice.rs",

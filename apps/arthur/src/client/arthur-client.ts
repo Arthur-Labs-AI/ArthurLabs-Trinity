@@ -36,6 +36,7 @@ import type {
   RevisionChanges,
   RevisionDiff,
   RuntimeInfo,
+  SyncStatus,
   ThoughtRevision,
   VoiceCaptureErrorCode,
   ApprovalInfo,
@@ -181,6 +182,8 @@ export interface ArthurClient {
   readonly kind: ArthurClientKind;
   readonly capabilities: ArthurClientCapabilities;
   getRuntimeInfo(): Promise<RuntimeInfo>;
+  /** Whether the local change log is on and whether pairing is available. Read-only. */
+  getSyncStatus(): Promise<SyncStatus>;
   /** Persists a capture before resolving; the store assigns its id and timestamp. */
   createCapture(input: CreateCaptureInput): Promise<Capture>;
   /**

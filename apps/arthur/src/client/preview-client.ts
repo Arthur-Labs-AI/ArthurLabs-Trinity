@@ -724,6 +724,8 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
     kind: "preview",
     capabilities: { voiceCapture: true, speechOutput: true },
     getRuntimeInfo: () => Promise.resolve(info),
+    // The preview has no change log: report it honestly as off.
+    getSyncStatus: () => Promise.resolve({ journal: "off", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null }),
     createCapture: (input) => {
       const problem = describeCreateCaptureInputProblem(input);
       if (problem) return Promise.reject(new Error(`Invalid capture: ${problem}`));
