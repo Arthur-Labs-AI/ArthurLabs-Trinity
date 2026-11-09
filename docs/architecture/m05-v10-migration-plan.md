@@ -149,3 +149,16 @@ Device: Samsung Galaxy S22 (SM-S901B), arm64-v8a, Android API 36, USB debugging;
 
 **Harness caveats.** `verify-cross-device.ps1` assumes PowerShell 7. On Windows PowerShell 5.1 it fails for reasons unrelated to the code: a `cargo` stderr redirect under `$ErrorActionPreference='Stop'`, an empty `ExitCode` for a hidden `Start-Process`, and native output decoded in the console codepage (this corrupted non-ASCII row text from the phone and looked like a data mismatch; hashes and bytes were identical). The passing run used a temporary copy with those three workarounds; the repo script is unchanged. Also, the LAN mode needs `verify-network.ps1` to be run first, because the LAN tests live in the separate `qualification-network` source set. The dedicated test packages `dev.kaloyan.arthur.identitytest` and `.test` remain installed on the phone.
 
+### 6.8 The v9 to v10 upgrade and recovery on the physical device (2026-11-09)
+
+Two scenarios were added to the Android instrumentation (`security_android_instrumentation.rs` cases 51 and 52, Java hooks in `NativeIdentityBridgeTest`) and passed on the Galaxy S22 (arm64-v8a, Android API 36) with the rest of the suite: 51 of 51 tests, 0 failures, 0 skipped (Gradle result file; the two new tests took 0.34 s and 0.22 s).
+
+- **Upgrade (51).** A v9 database is built on the phone with the public store API (a project, a capture with Bulgarian text and an emoji, a distillation into two objects, an edit). The app's own opener (`NativeRuntime::acquire`) then upgrades it. Verified on the device: `user_version` 10; every capture and object identical to before; `arthur.db.v9.bak` exists, opens as v9 and equals the original; the journal is active; one new write is exactly one `sync_bundles` row; after a restart the journal and data are intact, the bundle count is unchanged and a further write adds exactly one.
+- **Recovery (52).** The same data plus a capture whose id is not a UUID. Verified on the device: the app still opens; the status is `recovery` with reason `start_failed` and a time; the observers are gone; user-visible data is unchanged; a new capture succeeds; the backup exists; the recovery survives a restart and writes still work.
+
+**What this closes.** The one-way schema change and the recovery path have now run on real ARM64 hardware with the Android SQLite build, not only on Windows.
+
+**What it does not.** The data is a small synthetic set built through the app's API, not a real user's history: no large database, no low-storage condition, no interruption of the upgrade mid-way, and no measurement of how long the upgrade takes on a populated phone database (the desktop figure of about 200 microseconds per row for activation was not re-measured on the device).
+
+The routing guard (`routing_guard_tests.rs`) now exempts file names containing `instrumentation`, because the Android harness seeds a legacy row with literal SQL; those files refuse to compile in release builds.
+

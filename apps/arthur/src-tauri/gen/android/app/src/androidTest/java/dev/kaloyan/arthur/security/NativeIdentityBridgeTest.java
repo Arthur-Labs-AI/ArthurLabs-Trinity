@@ -38,6 +38,8 @@ public final class NativeIdentityBridgeTest {
     @Test public void e3a_tls_composition_binding() { assertTrue(runScenario(18)); }
     @Test public void pairing_possession_confirms_the_exact_session() { assertTrue(runScenario(19)); }
     @Test public void pairing_possession_negatives() { assertTrue(runScenario(20)); }
+    @Test public void upgrade_v9_database_to_v10_keeps_data_backs_up_and_journals() { assertTrue(runScenario(51)); }
+    @Test public void upgrade_with_an_unrecordable_row_falls_back_to_recovery_and_keeps_capturing() { assertTrue(runScenario(52)); }
     @Test public void pairing_five_wrong_secrets_durable() { assertTrue(runScenario(21)); }
     @Test public void e3a2_concurrent_reservation_and_restart() { assertTrue(runScenario(22)); }
     @Test public void e3a2_exact_approval_and_atomic_grant() { assertTrue(runScenario(23)); }

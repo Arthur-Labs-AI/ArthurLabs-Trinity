@@ -482,8 +482,186 @@ fn scenario(case: jint) -> Result<()> {
             crate::sync::security::native_io_lab::qualify_selected_network(owner)
         }),
         43..=46 | 49 | 50 => super::journal::cross_device_qualification::run(case),
+        51 => upgrade_scenario(),
+        52 => recovery_scenario(),
         _ => Err(E::Invalid),
     }
+}
+
+// ---- v9 to v10 upgrade on the device -------------------------------------------------------------
+// A real v9 database is built on the phone with the public store API, then the app's own opener
+// upgrades it. Everything lives under the dedicated test application's cache and is removed.
+fn storage<T, X>(result: std::result::Result<T, X>) -> Result<T> {
+    result.map_err(|_| E::Storage)
+}
+fn user_version(store: &crate::storage::capture_store::CaptureStore) -> Result<i64> {
+    storage(
+        storage(store.connection.lock())?
+            .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0)),
+    )
+}
+fn scalar(store: &crate::storage::capture_store::CaptureStore, sql: &str) -> Result<i64> {
+    storage(storage(store.connection.lock())?.query_row(sql, [], |r| r.get::<_, i64>(0)))
+}
+fn upgrade_fixture(
+    seed: impl FnOnce(&crate::storage::capture_store::CaptureStore) -> Result<()>,
+    work: impl FnOnce(&std::path::Path) -> Result<()>,
+) -> Result<()> {
+    let root = android::bridge()?.test_directory()?;
+    storage(std::fs::create_dir(&root))?;
+    let outcome = (|| {
+        {
+            let v9 = storage(crate::storage::capture_store::CaptureStore::open_v9(
+                &root.join("arthur.db"),
+            ))?;
+            seed(&v9)?;
+        }
+        work(&root)
+    })();
+    let _ = std::fs::remove_dir_all(root);
+    outcome
+}
+fn seed_knowledge(v9: &crate::storage::capture_store::CaptureStore) -> Result<()> {
+    use crate::storage::{
+        capture_store::CreateCaptureInput, knowledge_store::NewKnowledgeObject,
+        lineage_store::Changes,
+    };
+    let project = storage(v9.create_project("Alpha"))?;
+    let capture = storage(v9.create(CreateCaptureInput {
+        source: "text".into(),
+        content: "Android upgrade \u{1f980} \u{043f}\u{044a}\u{0440}\u{0432}\u{0430} \u{043c}\u{0438}\u{0441}\u{043b}. Second thought.".into(),
+        project_id: Some(project.id),
+    }))?;
+    let objects = storage(v9.record_distillation(
+        &capture.id,
+        vec![
+            NewKnowledgeObject {
+                kind: "idea".into(),
+                title: "First".into(),
+                body: "First idea".into(),
+                source_start: 0,
+                source_end: 7,
+            },
+            NewKnowledgeObject {
+                kind: "task".into(),
+                title: "Second".into(),
+                body: "Second task".into(),
+                source_start: 8,
+                source_end: 14,
+            },
+        ],
+    ))?;
+    storage(v9.update_object(
+        &objects[0].id,
+        Changes {
+            title: Some("First edited".into()),
+            ..Default::default()
+        },
+    ))?;
+    Ok(())
+}
+fn save(store: &crate::storage::capture_store::CaptureStore, text: &str) -> Result<()> {
+    storage(
+        store.create(crate::storage::capture_store::CreateCaptureInput {
+            source: "text".into(),
+            content: text.into(),
+            project_id: None,
+        }),
+    )
+    .map(|_| ())
+}
+/// Everything the user can see, to compare before and after.
+fn visible(
+    store: &crate::storage::capture_store::CaptureStore,
+) -> Result<(
+    Vec<crate::storage::capture_store::Capture>,
+    Vec<crate::storage::knowledge_store::KnowledgeObject>,
+)> {
+    Ok((
+        storage(store.list())?,
+        storage(store.list_knowledge_objects())?,
+    ))
+}
+
+fn upgrade_scenario() -> Result<()> {
+    use crate::storage::{capture_store::CaptureStore, journal::JournalState};
+    upgrade_fixture(seed_knowledge, |root| {
+        let db = root.join("arthur.db");
+        let before = {
+            let v9 = storage(CaptureStore::open_v9(&db))?;
+            require(user_version(&v9)? == 9)?;
+            visible(&v9)?
+        };
+        let bytes = std::fs::metadata(&db).map(|m| m.len()).unwrap_or(0);
+        require(bytes > 0 && !root.join("arthur.db.v9.bak").exists())?;
+        let events = {
+            // The app's own opener: backup, v10 schema, journal.
+            let owner = storage(NativeRuntime::acquire(root))?;
+            let store = owner.store();
+            require(user_version(store)? == 10)?;
+            require(visible(store)? == before)?;
+            require(store.sync_status().journal == JournalState::Active)?;
+            // The backup is a consistent v9 copy of what the user had.
+            let backup = storage(CaptureStore::open_v9(&root.join("arthur.db.v9.bak")))?;
+            require(user_version(&backup)? == 9 && visible(&backup)? == before)?;
+            // A new write is exactly one journal event.
+            let e0 = scalar(store, "SELECT count(*) FROM sync_bundles")?;
+            save(store, "written after the upgrade")?;
+            require(scalar(store, "SELECT count(*) FROM sync_bundles")? == e0 + 1)?;
+            e0 + 1
+        };
+        // A restart keeps the journal and the data, and writes still work.
+        let owner = storage(NativeRuntime::acquire(root))?;
+        let store = owner.store();
+        require(store.sync_status().journal == JournalState::Active)?;
+        require(scalar(store, "SELECT count(*) FROM sync_bundles")? == events)?;
+        require(storage(store.list())?.len() == before.0.len() + 1)?;
+        save(store, "written after the restart")?;
+        require(scalar(store, "SELECT count(*) FROM sync_bundles")? == events + 1)
+    })
+}
+
+fn recovery_scenario() -> Result<()> {
+    use crate::storage::{
+        capture_store::CaptureStore,
+        journal::{JournalState, RecoveryReason},
+    };
+    upgrade_fixture(
+        |v9| {
+            seed_knowledge(v9)?;
+            // A row the journal cannot record (its id is not a UUID): the upgrade must not lose
+            // the app, only the journal.
+            storage(storage(v9.connection.lock())?.execute(
+                "INSERT INTO captures(id,source,content,created_at,project_id) VALUES('not-a-uuid','text','legacy','2026-01-01T00:00:00Z',?1)",
+                [crate::storage::migrations::INBOX_PROJECT_ID],
+            ))
+            .map(|_| ())
+        },
+        |root| {
+            let before = visible(&storage(CaptureStore::open_v9(&root.join("arthur.db")))?)?;
+            {
+                let owner = storage(NativeRuntime::acquire(root))?;
+                let store = owner.store();
+                let status = store.sync_status();
+                require(status.journal == JournalState::Recovery)?;
+                require(status.recovery_reason == Some(RecoveryReason::StartFailed))?;
+                require(status.recovered_at.is_some())?;
+                require(user_version(store)? == 10)?;
+                require(root.join("arthur.db.v9.bak").exists())?;
+                require(visible(store)? == before)?;
+                require(scalar(store, "SELECT count(*) FROM sqlite_master WHERE type='trigger' AND name LIKE 'sync_observe_%'")? == 0)?;
+                // Capture keeps working without the journal.
+                save(store, "still saving in recovery")?;
+                require(storage(store.list())?.len() == before.0.len() + 1)?;
+            }
+            // The recovery survives a restart; writes still work.
+            let owner = storage(NativeRuntime::acquire(root))?;
+            let store = owner.store();
+            require(store.sync_status().journal == JournalState::Recovery)?;
+            save(store, "and after the restart")?;
+            require(storage(store.list())?.len() == before.0.len() + 2)
+        },
+    )
 }
 #[no_mangle]
 pub extern "system" fn Java_dev_kaloyan_arthur_security_NativeIdentityBridgeTest_runScenario(

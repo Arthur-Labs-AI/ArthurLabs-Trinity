@@ -248,7 +248,9 @@ fn no_other_source_file_writes_the_observed_tables() {
             || rel.starts_with("storage/journal/")
             || name.contains("test")
             || name.contains("_lab")
-            || name.contains("fixtures");
+            || name.contains("fixtures")
+            // Android instrumentation is test-only (it refuses to compile in release builds).
+            || name.contains("instrumentation");
         if allowed {
             continue;
         }

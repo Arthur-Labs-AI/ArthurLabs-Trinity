@@ -153,8 +153,8 @@ impl CaptureStore {
     }
 
     /// Test-only: open an on-disk database at v9 without the journal.
-    #[cfg(test)]
-    pub fn open_v9(path: &Path) -> Result<Self, StoreError> {
+    #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
+    pub fn open_v9(path: &std::path::Path) -> Result<Self, StoreError> {
         Self::open_connection(Connection::open(path)?, None, 9)
     }
 
