@@ -135,3 +135,17 @@ P6 remains: the migration itself, the schema/state split, the backup, the activa
 - Not run: hosted CI, the Android build, `npm run typecheck` and the frontend suite. The Android instrumentation files were edited by the same scripted replacements and only compiled for the desktop target.
 - The distillation pipeline's single combined write is tested through the existing evolution tests (they all pass with the journal on), but a very large distillation against the 64-operation and 4 MiB event limits was not tested.
 
+### 6.7 Evidence on a physical device (2026-11-09)
+
+Device: Samsung Galaxy S22 (SM-S901B), arm64-v8a, Android API 36, USB debugging; laptop Windows 11 on the same Wi-Fi (an iPhone hotspot, Private profile). Branch at `fd5e2d8` plus `188371f`.
+
+- **CI:** `m05.yml` run 42513072899 on the branch passed (one Windows job: check, fmt, clippy, 1422 library tests, architecture tests, `arthur:check`). It does not build or run anything for Android.
+- **Android build:** `verify-identity.ps1 -Target aarch64 -BuildOnly` passed (JDK 21 from Android Studio, NDK 29.0.14206865). Needs `JAVA_HOME`, `ANDROID_HOME` and `NDK_HOME`; none were set on this machine.
+- **On-device identity suite:** 49 instrumentation tests passed on the phone. The first run had one failure, `eb20_actual_identity_cannot_open_production_trust`: the Android-only scenario still asserted `user_version == 9` (my earlier search missed `== 9,` on its own line). Fixed in `188371f`.
+- **Network probes:** `verify-network.ps1` passed 4/4 only once the phone was a Wi-Fi client. While the phone hosted the hotspot, `r4_actual_owned_socket_selected_network_binding` failed because Android exposes no bindable Wi-Fi network in that mode.
+- **Cross-device (laptop 172.20.10.7, phone 172.20.10.6):** `verify-cross-device.ps1 -Physical` passed both phases: pinned mutual TLS 1.3, exact bidirectional originals and rows, pending receipts 2 then 0, both process restarts, persisted OS public keys, no duplicates, no ADB reverse data path.
+
+**What this does and does not show.** The journal-active v10 build runs on a real ARM64 device, and the existing laptop-to-phone transport and ledger qualification still passes after the cleanup. It does not show the app syncing: those scripts drive a test ledger profile (`m05-ledger-candidate`), not the app's journal, and the journal on a phone with real user data, the v9 to v10 upgrade and recovery mode on Android were not exercised.
+
+**Harness caveats.** `verify-cross-device.ps1` assumes PowerShell 7. On Windows PowerShell 5.1 it fails for reasons unrelated to the code: a `cargo` stderr redirect under `$ErrorActionPreference='Stop'`, an empty `ExitCode` for a hidden `Start-Process`, and native output decoded in the console codepage (this corrupted non-ASCII row text from the phone and looked like a data mismatch; hashes and bytes were identical). The passing run used a temporary copy with those three workarounds; the repo script is unchanged. Also, the LAN mode needs `verify-network.ps1` to be run first, because the LAN tests live in the separate `qualification-network` source set. The dedicated test packages `dev.kaloyan.arthur.identitytest` and `.test` remain installed on the phone.
+
