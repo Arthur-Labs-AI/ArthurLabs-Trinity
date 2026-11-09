@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SyncStatus } from "@arthur/contracts";
 import { createArthurClient, selectClientKind } from "./index";
-import { DistillationError, SyncError, VoiceCaptureError } from "./arthur-client";
+import { DistillationError, PairingError, SyncError, VoiceCaptureError } from "./arthur-client";
 import { createPreviewClient } from "./preview-client";
 import type { Invoke } from "./tauri-ipc";
 
@@ -456,5 +456,50 @@ describe("preview client distillation", () => {
     await client.distillCapture(first.id);
     await client.distillCapture(second.id);
     expect((await client.listKnowledgeObjects()).map((o) => o.provenance.captureId)).toEqual([second.id, first.id]);
+  });
+});
+
+describe("add a device", () => {
+  const env = { isTauri: true, tauriPlatform: "linux" };
+  const waiting = { state: "waiting", code: "ARTHUR1:00", secondsLeft: 300 };
+  const asking = { state: "approval", code: "ARTHUR1:00", secondsLeft: 100, pending: { name: "Phone", fingerprint: "AB12" } };
+
+  it("calls the four commands with exactly their arguments", async () => {
+    const call = vi.fn<Invoke>().mockResolvedValue(waiting);
+    const client = createArthurClient(env, call);
+    await expect(client.startPairing()).resolves.toEqual(waiting);
+    expect(call).toHaveBeenLastCalledWith("start_pairing");
+    await client.getPairingStatus();
+    expect(call).toHaveBeenLastCalledWith("get_pairing_status");
+    await client.cancelPairing();
+    expect(call).toHaveBeenLastCalledWith("cancel_pairing");
+    call.mockResolvedValue({ state: "paired" });
+    await client.decidePairing(true);
+    expect(call).toHaveBeenLastCalledWith("decide_pairing", { approve: true });
+    await client.decidePairing(false);
+    expect(call).toHaveBeenLastCalledWith("decide_pairing", { approve: false });
+  });
+
+  it("accepts the approval state and rejects payloads that contradict their state", async () => {
+    await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(asking)).getPairingStatus()).resolves.toEqual(asking);
+    for (const bad of [
+      { state: "waiting" },
+      { state: "idle", code: "ARTHUR1:00" },
+      { state: "approval", code: "ARTHUR1:00", secondsLeft: 1 },
+      { state: "approval", code: "ARTHUR1:00", secondsLeft: 1, pending: { name: "x", fingerprint: "" } },
+      { state: "paired", pending: { name: "x", fingerprint: "AB12" } },
+      { state: "nonsense" },
+      null,
+    ]) {
+      await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).getPairingStatus()).rejects.toThrow("invalid pairing payload");
+    }
+  });
+
+  it("turns a native rejection into a PairingError and passes anything else through", async () => {
+    const rejected = createArthurClient(env, vi.fn<Invoke>().mockRejectedValue({ code: "sync_off", message: "Turn it on." }));
+    await expect(rejected.startPairing()).rejects.toMatchObject({ name: "PairingError", code: "sync_off", message: "Turn it on." });
+    await expect(rejected.startPairing()).rejects.toBeInstanceOf(PairingError);
+    const other = createArthurClient(env, vi.fn<Invoke>().mockRejectedValue(new Error("ipc down")));
+    await expect(other.decidePairing(true)).rejects.toThrow("ipc down");
   });
 });

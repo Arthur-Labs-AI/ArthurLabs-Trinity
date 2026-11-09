@@ -29,8 +29,8 @@ export type JournalState = (typeof JOURNAL_STATES)[number];
 export const SYNC_RECOVERY_REASONS = ["start_failed", "write_refused", "unknown"] as const;
 export type SyncRecoveryReason = (typeof SYNC_RECOVERY_REASONS)[number];
 
-/** Pairing a second device is not available in this build. */
-export const SYNC_PAIRING_STATES = ["unavailable"] as const;
+/** Whether this device can add another one right now (sync is on, the change record is running, and the system supports it). */
+export const SYNC_PAIRING_STATES = ["unavailable", "available"] as const;
 export type SyncPairingState = (typeof SYNC_PAIRING_STATES)[number];
 
 /**
@@ -62,6 +62,36 @@ export function isSyncErrorPayload(value: unknown): value is { code: SyncErrorCo
   return typeof c.code === "string" && (SYNC_ERROR_CODES as readonly string[]).includes(c.code) && typeof c.message === "string";
 }
 
+/** Adding a device from this one. The code is shown only while the invitation is live. */
+export const PAIRING_PHASES = ["idle", "waiting", "approval", "paired", "rejected", "expired", "cancelled", "closed"] as const;
+export type PairingPhase = (typeof PAIRING_PHASES)[number];
+
+/** The device that is asking to join. `name` is whatever that device calls itself: untrusted text. */
+export interface PairingPending {
+  name: string;
+  /** A short fingerprint of the new device's key. */
+  fingerprint: string;
+}
+
+export interface PairingView {
+  state: PairingPhase;
+  /** The invitation to enter on the new device; present only while `state` is "waiting" or "approval". */
+  code?: string;
+  secondsLeft?: number;
+  /** Present only while `state` is "approval". */
+  pending?: PairingPending;
+}
+
+export const PAIRING_ERROR_CODES = ["sync_off", "no_address", "already_running", "not_admin", "nothing_to_approve", "failed", "unavailable"] as const;
+export type PairingErrorCode = (typeof PAIRING_ERROR_CODES)[number];
+
+/** The native layer rejects with `{ code, message }`; `message` is safe to show. */
+export function isPairingErrorPayload(value: unknown): value is { code: PairingErrorCode; message: string } {
+  if (typeof value !== "object" || value === null) return false;
+  const c = value as Record<string, unknown>;
+  return typeof c.code === "string" && (PAIRING_ERROR_CODES as readonly string[]).includes(c.code) && typeof c.message === "string";
+}
+
 const oneOf = <T extends string>(allowed: readonly T[], value: unknown): value is T => typeof value === "string" && (allowed as readonly string[]).includes(value);
 
 export function isSyncStatus(value: unknown): value is SyncStatus {
@@ -77,6 +107,21 @@ export function isSyncStatus(value: unknown): value is SyncStatus {
     (c.lastSyncAt === null || (typeof c.lastSyncAt === "string" && c.lastSyncAt.length > 0)) &&
     (recovering ? oneOf(SYNC_RECOVERY_REASONS, c.recoveryReason) : c.recoveryReason === undefined) &&
     (c.recoveredAt === undefined ? true : recovering && typeof c.recoveredAt === "string" && c.recoveredAt.length > 0)
+  );
+}
+
+export function isPairingView(value: unknown): value is PairingView {
+  if (typeof value !== "object" || value === null) return false;
+  const c = value as Record<string, unknown>;
+  if (!oneOf(PAIRING_PHASES, c.state)) return false;
+  const live = c.state === "waiting" || c.state === "approval";
+  const pending = c.pending as Record<string, unknown> | undefined;
+  return (
+    (live ? typeof c.code === "string" && c.code.length > 0 : c.code === undefined) &&
+    (live ? Number.isInteger(c.secondsLeft) && (c.secondsLeft as number) >= 0 : c.secondsLeft === undefined) &&
+    (c.state === "approval"
+      ? typeof pending === "object" && pending !== null && typeof pending.name === "string" && typeof pending.fingerprint === "string" && pending.fingerprint.length > 0
+      : pending === undefined)
   );
 }
 

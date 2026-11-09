@@ -61,6 +61,17 @@ fn verify_grant(
 // Same-boot monotone observation, in the reservation/proof/approval transaction.
 // Live issuance has no release producer; a future producer must use a monotonic
 // boot clock, never SystemTime. Any observed regression durably expires the code.
+/// The other devices in this group: enabled members minus this one (zero before any pairing).
+pub(crate) fn paired_devices(owner: &CaptureStore) -> u32 {
+    let Ok(c) = owner.connection.lock() else {
+        return 0;
+    };
+    c.query_row("SELECT count(*) FROM e_members WHERE enabled=1", [], |r| {
+        r.get::<_, i64>(0)
+    })
+    .map(|n| n.saturating_sub(1).max(0) as u32)
+    .unwrap_or(0)
+}
 /// How long an invitation lives: five minutes, counted on the issuer's monotonic clock.
 pub(crate) const ENROLLMENT_LIFETIME: u64 = 300;
 fn observe(c: &Connection, id: Uuid, now: u64) -> Result<bool> {

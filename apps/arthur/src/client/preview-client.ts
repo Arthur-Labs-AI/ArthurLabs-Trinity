@@ -43,6 +43,7 @@ import {
   type RevisionOrigin,
   type RuntimeInfo,
   type SyncStatus,
+  type PairingView,
   type SemanticRecallStatus,
   type AiCapability,
   type AiConfig,
@@ -64,7 +65,7 @@ import {
   type UnresolvedClaim,
   describeReviewInputProblem,
 } from "@arthur/contracts";
-import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, SyncError, VoiceCaptureError, type ArthurClient } from "./arthur-client";
+import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, SyncError, PairingError, VoiceCaptureError, type ArthurClient } from "./arthur-client";
 
 const DEFAULT_PREVIEW_INFO: RuntimeInfo = { appVersion: "0.0.0-preview", platform: "unknown" };
 /** The preview has no change log, so it says so. Tests pass other states through `PreviewClientOptions.syncStatus`. */
@@ -177,9 +178,15 @@ export interface PreviewEvolutionOptions {
   controller?: PreviewEvolutionController;
 }
 
+/** What the pretend new device shows when an invitation is started in the preview; omit it to stay "waiting". */
+export interface PreviewPairingOptions {
+  asks?: { name: string; fingerprint: string };
+}
+
 export interface PreviewClientOptions {
   info?: RuntimeInfo;
   syncStatus?: SyncStatus;
+  pairing?: PreviewPairingOptions;
   evolution?: PreviewEvolutionOptions;
   recall?: PreviewRecallOptions;
   ai?: PreviewAiOptions;
@@ -196,6 +203,9 @@ export interface PreviewClientOptions {
 export function createPreviewClient(options: PreviewClientOptions = {}): ArthurClient {
   const info = options.info ?? DEFAULT_PREVIEW_INFO;
   let syncStatus: SyncStatus = options.syncStatus ?? DEFAULT_PREVIEW_SYNC;
+  // Add-a-device: a small in-memory copy of the native behaviour (one invitation at a time).
+  let pairing: PairingView = { state: "idle" };
+  const finished = (state: PairingView["state"]): PairingView => ({ state });
   const newId = options.newId ?? (() => globalThis.crypto.randomUUID());
   const now = options.now ?? (() => new Date());
   const voice = options.voice ?? {};
@@ -737,6 +747,26 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
       }
       syncStatus = { ...syncStatus, enabled };
       return Promise.resolve(syncStatus);
+    },
+    startPairing: () => {
+      if (!syncStatus.enabled) return Promise.reject(new PairingError("sync_off", "Turn on \"Prepare this device for sync\" first."));
+      if (pairing.state === "waiting" || pairing.state === "approval") return Promise.reject(new PairingError("already_running", "A device is already being added. Cancel it first to start a new code."));
+      const asks = options.pairing?.asks;
+      pairing = asks
+        ? { state: "approval", code: "ARTHUR1:PREVIEW", secondsLeft: 300, pending: asks }
+        : { state: "waiting", code: "ARTHUR1:PREVIEW", secondsLeft: 300 };
+      return Promise.resolve(pairing);
+    },
+    getPairingStatus: () => Promise.resolve(pairing),
+    decidePairing: (approve) => {
+      if (pairing.state !== "approval") return Promise.reject(new PairingError("nothing_to_approve", "No device is waiting for approval."));
+      pairing = finished(approve ? "paired" : "rejected");
+      if (approve) syncStatus = { ...syncStatus, pairedDevices: syncStatus.pairedDevices + 1 };
+      return Promise.resolve(pairing);
+    },
+    cancelPairing: () => {
+      pairing = pairing.state === "waiting" || pairing.state === "approval" ? finished("cancelled") : { state: "idle" };
+      return Promise.resolve(pairing);
     },
     createCapture: (input) => {
       const problem = describeCreateCaptureInputProblem(input);

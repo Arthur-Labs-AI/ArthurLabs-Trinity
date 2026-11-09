@@ -33,6 +33,8 @@ import {
   isRelationErrorPayload,
   isRuntimeInfo,
   isSyncErrorPayload,
+  isPairingErrorPayload,
+  isPairingView,
   isSyncStatus,
   isVoiceCaptureErrorPayload,
   describeReviewInputProblem,
@@ -85,8 +87,9 @@ import {
   type RelationFilter,
   type RuntimeInfo,
   type SyncStatus,
+  type PairingView,
 } from "@arthur/contracts";
-import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, SyncError, VoiceCaptureError } from "./arthur-client";
+import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, SyncError, PairingError, VoiceCaptureError } from "./arthur-client";
 
 /**
  * The single module allowed to import `@tauri-apps/*`.
@@ -116,6 +119,25 @@ async function syncCall(command: string, args: Record<string, unknown> | undefin
     throw failure;
   }
 }
+
+/** The native layer rejects an add-a-device action with `{ code, message }`; anything else is passed through. */
+async function pairingCall(command: string, args: Record<string, unknown> | undefined, call: Invoke): Promise<unknown> {
+  try {
+    return await invokeWith(call, command, args);
+  } catch (failure) {
+    if (isPairingErrorPayload(failure)) throw new PairingError(failure.code, failure.message);
+    throw failure;
+  }
+}
+async function pairingView(command: string, args: Record<string, unknown> | undefined, call: Invoke): Promise<PairingView> {
+  const payload = await pairingCall(command, args, call);
+  if (!isPairingView(payload)) throw new Error("Native layer returned an invalid pairing payload");
+  return payload;
+}
+export const startPairingOverIpc = (call: Invoke = invoke): Promise<PairingView> => pairingView("start_pairing", undefined, call);
+export const fetchPairingStatus = (call: Invoke = invoke): Promise<PairingView> => pairingView("get_pairing_status", undefined, call);
+export const decidePairingOverIpc = (approve: boolean, call: Invoke = invoke): Promise<PairingView> => pairingView("decide_pairing", { approve: approve === true }, call);
+export const cancelPairingOverIpc = (call: Invoke = invoke): Promise<PairingView> => pairingView("cancel_pairing", undefined, call);
 
 /** Saves the sync switch; the answer is the new status. Starts no network activity. */
 export async function setSyncEnabledOverIpc(enabled: boolean, call: Invoke = invoke): Promise<SyncStatus> {

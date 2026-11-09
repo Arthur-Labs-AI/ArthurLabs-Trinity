@@ -37,6 +37,8 @@ import type {
   RevisionDiff,
   RuntimeInfo,
   SyncErrorCode,
+  PairingErrorCode,
+  PairingView,
   SyncStatus,
   ThoughtRevision,
   VoiceCaptureErrorCode,
@@ -139,6 +141,17 @@ export class SyncError extends Error {
   }
 }
 
+/** Adding a device could not be done. `code` says why; `message` is safe to show. */
+export class PairingError extends Error {
+  readonly code: PairingErrorCode;
+
+  constructor(code: PairingErrorCode, message: string) {
+    super(message);
+    this.name = "PairingError";
+    this.code = code;
+  }
+}
+
 /** A project operation failed. `code` says why; `message` is safe to show. */
 export class ProjectError extends Error {
   readonly code: ProjectErrorCode;
@@ -201,6 +214,17 @@ export interface ArthurClient {
    * otherwise); turning it off always works. It stores a choice only: it starts no network activity and pairs nothing.
    */
   setSyncEnabled(enabled: boolean): Promise<SyncStatus>;
+  /**
+   * Starts a five-minute invitation to add another device (needs the sync switch on) and returns the code to enter on it.
+   * Opens a listener only until the invitation ends.
+   */
+  startPairing(): Promise<PairingView>;
+  /** The current invitation, for the screen to poll. Read-only. */
+  getPairingStatus(): Promise<PairingView>;
+  /** The person's answer for the device that is asking to join. */
+  decidePairing(approve: boolean): Promise<PairingView>;
+  /** Ends a live invitation, or clears the result of one that ended. */
+  cancelPairing(): Promise<PairingView>;
   /** Persists a capture before resolving; the store assigns its id and timestamp. */
   createCapture(input: CreateCaptureInput): Promise<Capture>;
   /**

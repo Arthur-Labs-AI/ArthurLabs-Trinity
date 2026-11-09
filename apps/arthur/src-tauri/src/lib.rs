@@ -109,6 +109,7 @@ pub fn run() {
             let runtime = NativeRuntime::acquire(&data_dir)?;
             let data_dir = runtime.data_root().to_path_buf();
             app.manage(runtime);
+            app.manage(commands::pairing::PairingService::default());
             // Sync is OFF until a person turns it on (see `sync_settings`).
             app.manage(std::sync::Arc::new(sync_settings::SyncSettings::new(
                 data_dir.join("sync").join("settings.json"),
@@ -213,6 +214,10 @@ pub fn run() {
             commands::runtime_info::get_runtime_info,
             commands::sync::get_sync_status,
             commands::sync::set_sync_enabled,
+            commands::pairing::start_pairing,
+            commands::pairing::get_pairing_status,
+            commands::pairing::decide_pairing,
+            commands::pairing::cancel_pairing,
             commands::ai::get_ai_config,
             commands::ai::set_provider_credential,
             commands::ai::has_provider_credential,

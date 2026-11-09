@@ -32,8 +32,10 @@ pub enum RecoveryReason {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum PairingState {
-    /// Pairing a second device is not available in this build.
+    /// Pairing a second device is not available in this build or on this device.
     Unavailable,
+    /// This device can add another one (sync is on and the change record is running).
+    Available,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

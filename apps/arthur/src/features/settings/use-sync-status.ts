@@ -14,6 +14,8 @@ export interface SyncControl {
   /** Why the last change failed (safe to show); cleared by the next attempt. */
   problem: string | null;
   setEnabled(enabled: boolean): Promise<void>;
+  /** Reads the status again (for example after a device was added). */
+  refresh(): void;
 }
 
 /** Read once when the screen opens; nothing here starts a sync or touches the network. */
@@ -36,9 +38,10 @@ export function useSyncStatus(): SyncControl {
     }
   };
 
+  const [reads, setReads] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    setState({ status: "loading" });
+    if (reads === 0) setState({ status: "loading" });
     client.getSyncStatus().then(
       (sync) => {
         if (!cancelled) setState({ status: "ready", sync });
@@ -50,7 +53,7 @@ export function useSyncStatus(): SyncControl {
     return () => {
       cancelled = true;
     };
-  }, [client]);
+  }, [client, reads]);
 
-  return { state, saving, problem, setEnabled };
+  return { state, saving, problem, setEnabled, refresh: () => setReads((n) => n + 1) };
 }

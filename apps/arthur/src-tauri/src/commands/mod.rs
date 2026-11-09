@@ -5,6 +5,7 @@ pub mod evolution;
 pub mod graph;
 pub mod integration;
 pub mod lineage;
+pub mod pairing;
 pub mod projects;
 pub mod recall;
 pub mod runtime_info;

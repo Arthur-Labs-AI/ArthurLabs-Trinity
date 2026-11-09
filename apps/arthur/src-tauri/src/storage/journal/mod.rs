@@ -32,7 +32,7 @@ mod sql_effects;
 mod status;
 mod storage;
 mod stream;
-pub use status::{JournalState, RecoveryReason, SyncStatus};
+pub use status::{JournalState, PairingState, RecoveryReason, SyncStatus};
 // Dormant until the migration activates the journal at startup (P6).
 #[allow(unused_imports)]
 pub(in crate::storage) use choke::{JournalFailure, JournalSlot, JournaledError, WriteScope};

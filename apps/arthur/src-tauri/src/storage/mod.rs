@@ -44,6 +44,8 @@ mod security_android_instrumentation;
 mod security_pairing_ceremony_tests;
 #[cfg(test)]
 mod security_pairing_endpoint_tests;
+#[cfg(test)]
+mod security_pairing_service_tests;
 #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
 pub(crate) mod security_pairing_tests;
 #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]

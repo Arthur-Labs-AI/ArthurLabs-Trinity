@@ -5,7 +5,7 @@ use tauri::State;
 
 use crate::runtime::RuntimeHandle;
 use crate::storage::capture_store::CaptureStore;
-use crate::storage::journal::{JournalState, SyncStatus};
+use crate::storage::journal::{JournalState, PairingState, SyncStatus};
 use crate::sync_settings::SyncSettings;
 
 /// Why a sync setting could not be changed. The native layer rejects with `{ code, message }`;
@@ -31,10 +31,27 @@ impl SyncError {
 
 /// What the app can say now: the journal's state plus the saved switch.
 pub fn status(store: &CaptureStore, settings: &SyncSettings) -> SyncStatus {
+    let base = store.sync_status();
+    let can_pair = cfg!(windows) && settings.enabled() && base.journal == JournalState::Active;
     SyncStatus {
         enabled: settings.enabled(),
-        ..store.sync_status()
+        pairing: if can_pair {
+            PairingState::Available
+        } else {
+            PairingState::Unavailable
+        },
+        paired_devices: paired_devices(store),
+        ..base
     }
+}
+
+#[cfg(any(windows, target_os = "android"))]
+fn paired_devices(store: &CaptureStore) -> u32 {
+    crate::storage::enrollment_store::paired_devices(store)
+}
+#[cfg(not(any(windows, target_os = "android")))]
+fn paired_devices(_: &CaptureStore) -> u32 {
+    0
 }
 
 /// Turning sync ON needs the change record to be running; turning it OFF always works. This stores
