@@ -74,3 +74,28 @@ Still open in T2: enable and disable, the paired-device list, and start/accept p
 
 **Known intermittent test (not from this work):** `IdeasScreen.test.tsx` "says so when the original text cannot be found" passes and fails on alternating runs, including on the commit before this change; it waits the default 5 seconds for an alert. It needs its own look.
 
+## 8. T3 (pairing on desktop): what exists, what does not, and the order (2026-11-09)
+
+Reading the code before starting showed that the pieces of pairing exist and are well tested **separately**, but the ceremony has never existed as a flow between two devices:
+
+| Piece | State |
+|---|---|
+| Enrollment ledger (`enrollment_store.rs`: issue, reserve, attempts, record proof, approve, consume, receipt) | Database-backed and thoroughly tested, but named and installed as a fixture (`issue_fixture`, `NetworkRegistry::candidate`; the `e_*` and `e2_*` tables are installed by tests, not by a migration). Lifetime is 120 seconds; the owner chose 5 minutes. |
+| Possession proof (`possession.rs`) | Was a lab shortcut: one call ran both directions. **Now split into per-role halves** (step 3a below). |
+| Channel-binding context (`composition.rs`) | Built from the lab TLS channel (`tls_lab::LabChannel`), not from a real session. |
+| Pending device (`lab::QualifiedPending`) | Built from the lab channel plus the combined proof. |
+| Transport | `ClosedLan.listen/dial` always refuse; real sockets exist only in qualification code (`native_io_lab`, `tls_socket_lab`). |
+| Wire messages, issuer and joiner services, commands, UI | Do not exist. |
+| Production schema for the registry, enrollment and membership tables | Does not exist (the files are test-installed), so no membership can be stored by a real build yet. |
+
+**Steps**
+- **3a. Role-separated possession proof. DONE** (this commit): `JoinerSide::{new, proof, confirm}` and `Verifier::answer`; `authenticate` is kept as a test oracle built from the same parts. New two-party cases check that each side ends with the same approval digest, and that a wrong secret, a replayed proof, a reflected tag, a bent tag, and a wrong enrollment or issuer are all refused; they also run on the phone through the existing scenarios 19 and 20 (not re-run on the device yet). A mutation check (the issuer skipping the proof verification) makes the suite fail.
+- **3b. Binding from a real TLS session**: produce the context digest inputs (both public keys, exporter value, nonces) from the production TLS session instead of the lab channel.
+- **3c. Wire protocol and state machines**: versioned, size-limited messages (joiner hello, issuer challenge, proofs, pending, decision with the signed grant) and the issuer and joiner drivers over an abstract stream, tested between two in-process instances; lifetime changed to 5 minutes (ledger constant and its tests).
+- **3d. Production schema (v11)**: the registry, enrollment, import and signed-profile tables as a migration step; installers become row-only; version pins; on-device upgrade test. One more one-way step for user databases, with its own backup (the v9 backup rule already covers pre-journal databases only).
+- **3e. Production endpoint**: a TCP and TLS listener and dialer that start only on a user action and stop at the invitation's end, replacing the always-closed `ClosedLan` and `live_pairing()` gates for pairing only.
+- **3f. Commands and UI**: issuer screen (QR image, countdown, pending device with its key fingerprint, approve or reject), joiner entry (paste on desktop, camera scan on the phone later), devices list, revoke (a fresh 5-minute invitation to rejoin).
+- **3g. Physical test**: laptop and S22 pair over Wi-Fi and a capture crosses.
+
+Not reviewed: the owner has accepted that no independent review will be done. Everything above is internally tested only.
+
