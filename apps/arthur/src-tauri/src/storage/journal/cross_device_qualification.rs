@@ -263,7 +263,7 @@ fn prepare() {
     let owner = f.owner();
     {
         let mut c = owner.store().connection.lock().unwrap();
-        let mut steps = migrations::STEPS.to_vec();
+        let steps = migrations::STEPS.to_vec();
         migrations::migrate_with(&mut c, &steps).unwrap();
     }
     sync_store::install_candidate(owner.store(), NETWORK, f.public.peer_id(), &[]).unwrap();

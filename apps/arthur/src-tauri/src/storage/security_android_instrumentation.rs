@@ -310,7 +310,7 @@ fn scenario(case: jint) -> Result<()> {
                     .map_err(|_| E::Storage)?
                     .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
                     .map_err(|_| E::Storage)?
-                    == 9,
+                    == 10,
             )
         }),
         10 => disposable(|owner| {
