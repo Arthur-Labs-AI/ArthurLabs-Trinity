@@ -42,6 +42,24 @@ fn usable(addr: &SocketAddr) -> bool {
 }
 
 impl Invitation {
+    /// The invitation for a live challenge: the issuer (the admin device) puts its own key, the
+    /// network and the challenge's fresh secret in the code. Fails once the secret has been erased.
+    pub fn issue(
+        challenge: &super::enrollment::Challenge,
+        network: Uuid,
+        issuer: PublicIdentity,
+        hints: Vec<SocketAddr>,
+    ) -> Result<Self> {
+        let secret = challenge.code.as_ref().ok_or(E::State)?;
+        Ok(Self {
+            network,
+            admin: issuer.device_id(),
+            issuer,
+            enrollment: challenge.id,
+            secret: PairingSecret::from_bytes(*secret.expose())?,
+            hints,
+        })
+    }
     pub fn encode(&self) -> Result<String> {
         if self.hints.len() > MAX_HINTS
             || !self.hints.iter().all(usable)

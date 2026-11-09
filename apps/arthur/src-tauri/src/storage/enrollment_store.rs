@@ -61,12 +61,14 @@ fn verify_grant(
 // Same-boot monotone observation, in the reservation/proof/approval transaction.
 // Live issuance has no release producer; a future producer must use a monotonic
 // boot clock, never SystemTime. Any observed regression durably expires the code.
+/// How long an invitation lives: five minutes, counted on the issuer's monotonic clock.
+pub(crate) const ENROLLMENT_LIFETIME: u64 = 300;
 fn observe(c: &Connection, id: Uuid, now: u64) -> Result<bool> {
     let (started, seen): (i64, i64) = c.query_row(
         "SELECT e.started,t.seen FROM e_enrollments e JOIN e2_enrollment_clock t ON t.enrollment=e.id WHERE e.id=?1",
         [id.to_string()], |r| Ok((r.get(0)?,r.get(1)?)),
     ).map_err(|_| E::State)?;
-    if now < started as u64 || now < seen as u64 || now - started as u64 >= 120 {
+    if now < started as u64 || now < seen as u64 || now - started as u64 >= ENROLLMENT_LIFETIME {
         c.execute("UPDATE e_enrollments SET state='expired',ticket=NULL WHERE id=?1 AND state IN('issued','reserved','approval')",[id.to_string()]).map_err(sql)?;
         return Ok(false);
     }
@@ -205,6 +207,19 @@ impl<'a> NetworkRegistry<'a> {
         authorize_binding(&c, &binding, now)?;
         Ok(binding)
     }
+    /// Every signed update from genesis, oldest first: what a newly approved device verifies and stores.
+    pub fn history(&self) -> Result<Vec<SignedUpdate>> {
+        let c = self.owner.connection.lock().map_err(|_| E::Storage)?;
+        let mut q = c
+            .prepare("SELECT bytes FROM e_updates ORDER BY epoch")
+            .map_err(sql)?;
+        let rows = q.query_map([], |r| r.get::<_, Vec<u8>>(0)).map_err(sql)?;
+        let mut out = Vec::new();
+        for bytes in rows {
+            out.push(SignedUpdate::decode(&bytes.map_err(sql)?)?);
+        }
+        Ok(out)
+    }
     pub fn original_author(&self, origin: Uuid) -> Result<PublicIdentity> {
         let c = self.owner.connection.lock().map_err(|_| E::Storage)?;
         let registry = super::registry_verification::verified(&c)?;
@@ -221,6 +236,11 @@ impl<'a> NetworkRegistry<'a> {
     }
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
     pub fn issue_fixture(&self, boot: Uuid, now: u64) -> Result<Challenge> {
+        self.issue(boot, now)
+    }
+    /// A new invitation: a fresh secret and enrollment id, at most eight per boot and five failed
+    /// attempts device-wide.
+    pub fn issue(&self, boot: Uuid, now: u64) -> Result<Challenge> {
         let code = PairingSecret::generate()?;
         let id = Uuid::new_v4();
         let n = i64::try_from(now).map_err(|_| E::Invalid)?;
@@ -320,8 +340,7 @@ impl<'a> NetworkRegistry<'a> {
             Err(E::Expired)
         }
     }
-    // Test/debug qualification seam ONLY. It consumes a verified QR possession proof,
-    // uses the SAME reservation/approval ledger and never creates a live producer.
+    // Test/debug qualification seam: the lab pending object, delegating to `record_confirmed`.
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
     pub fn record_qualification(
         &self,
@@ -330,8 +349,21 @@ impl<'a> NetworkRegistry<'a> {
         pending: crate::sync_api::security::composition::lab::QualifiedPending,
         now: u64,
     ) -> Result<[u8; 32]> {
+        let (context, hash) = pending.into_lab_parts();
+        self.record_confirmed(ch, ticket, context, hash, now)
+    }
+    /// Records that the joiner proved possession of the invitation secret inside this exact
+    /// session (`digest` is the confirmed exchange's approval digest) and moves the enrollment to
+    /// human approval. It uses the SAME reservation/approval ledger as everything else.
+    pub fn record_confirmed(
+        &self,
+        ch: &mut Challenge,
+        ticket: Attempt,
+        context: crate::sync_api::security::composition::Context,
+        hash: [u8; 32],
+        now: u64,
+    ) -> Result<[u8; 32]> {
         let result = (|| {
-            let (context, hash) = pending.into_lab_parts();
             if context.enrollment != ch.id
                 || context.reservation != ticket.nonce
                 || ticket.enrollment != ch.id
@@ -600,22 +632,46 @@ fn apply(c: &Connection, u: &SignedUpdate) -> Result<()> {
     super::registry_verification::verified(c)?;
     Ok(())
 }
+/// The joiner's side of a successful pairing: verify the signed history the issuer sent against what
+/// the invitation said (network and admin), then pin that genesis with the local OS key and store
+/// every update. The history must contain the grant for THIS enrollment and THIS device. No
+/// private key crosses.
+pub(crate) fn accept_enrollment(
+    owner: &CaptureStore,
+    local: Uuid,
+    network: Uuid,
+    admin: [u8; 32],
+    enrollment: Uuid,
+    history: &[SignedUpdate],
+) -> Result<()> {
+    let genesis = history.first().ok_or(E::Trust)?;
+    match &genesis.body.action {
+        Action::Genesis { admin: a }
+            if a.device_id() == admin && genesis.body.network == network => {}
+        _ => return Err(E::Trust),
+    }
+    let granted = history.iter().any(|u| {
+        u.body.network == network
+            && matches!(&u.body.action, Action::Grant { device, enrollment: e, .. }
+                if *e == enrollment && device.peer_id() == local)
+    });
+    if !granted {
+        return Err(E::Trust);
+    }
+    accept_history(owner, local, history)
+}
 /// Explicit public signed-history fixture acceptance, never enrollment or TLS
 /// trust conversion. The local OS key pins the chosen genesis; the existing
 /// verifier checks every update and its projections. No private key crosses.
-#[cfg(any(
-    test,
-    all(
-        target_os = "android",
-        feature = "android-identity-tests",
-        debug_assertions
-    )
-))]
+#[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
 pub(crate) fn accept_qualification_history(
     owner: &CaptureStore,
     local: Uuid,
     history: &[SignedUpdate],
 ) -> Result<()> {
+    accept_history(owner, local, history)
+}
+fn accept_history(owner: &CaptureStore, local: Uuid, history: &[SignedUpdate]) -> Result<()> {
     if history.is_empty() || history.len() > 4096 {
         return Err(E::Limit);
     }

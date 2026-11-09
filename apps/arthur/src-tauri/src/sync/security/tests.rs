@@ -77,7 +77,7 @@ fn e09_expired_proof_and_approval_commit_expired_state() {
     let ticket = r.reserve(&mut ch, 11).unwrap();
     let proof = CandidateProof::fixture(ticket, transcript(&root, &ch, &joiner));
     assert_eq!(
-        r.record_proof(&mut ch, proof, 130),
+        r.record_proof(&mut ch, proof, 310),
         Err(SecurityError::Expired)
     );
     assert_eq!(
@@ -95,7 +95,7 @@ fn e09_expired_proof_and_approval_commit_expired_state() {
             ch.id,
             &joiner.public_identity().unwrap(),
             hash,
-            320,
+            510,
             &admin.0
         ),
         Err(SecurityError::Expired)
@@ -290,7 +290,7 @@ fn e09_expiry_backward_clock_and_cancel_erase_code_without_clearing_abuse() {
     let boot = r.startup().unwrap();
     let mut ch = r.issue_fixture(boot, 10).unwrap();
     assert!(matches!(
-        r.reserve(&mut ch, 130),
+        r.reserve(&mut ch, 310),
         Err(SecurityError::Expired)
     ));
     r.cancel(&mut ch).unwrap();

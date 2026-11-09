@@ -223,14 +223,14 @@ pub(crate) fn expiry_and_native_key_loss() -> Result<()> {
         let pending = qualified(&a, &b, &ch, &ticket, root.network, false)?;
         if mode == 0 {
             require(matches!(
-                registry.record_qualification(&mut ch, ticket, pending, 130),
+                registry.record_qualification(&mut ch, ticket, pending, 310),
                 Err(E::Expired)
             ))?;
             require(ch.code.is_none())?;
         } else if mode == 1 {
             let hash = registry.record_qualification(&mut ch, ticket, pending, 12)?;
             require(matches!(
-                registry.approve(ch.id, &b.public, hash, 130, &admin),
+                registry.approve(ch.id, &b.public, hash, 310, &admin),
                 Err(E::Expired)
             ))?;
         } else if mode >= 4 {

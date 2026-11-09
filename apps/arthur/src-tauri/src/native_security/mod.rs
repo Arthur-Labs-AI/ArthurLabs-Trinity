@@ -33,7 +33,6 @@ pub(crate) mod native_io_lab;
 pub(crate) mod network_watch;
 #[path = "../sync/security/pairing_qr.rs"]
 pub(crate) mod pairing_qr;
-#[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
 #[path = "../sync/security/possession.rs"]
 pub(crate) mod possession;
 #[path = "../sync/security/route_candidate.rs"]

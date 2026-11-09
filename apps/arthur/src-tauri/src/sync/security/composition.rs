@@ -75,6 +75,34 @@ impl Context {
         Ok(hash.finalize().into())
     }
 }
+/// What a finished TLS 1.3 session tells both ends, whichever of them dialled: the two raw public
+/// keys that took part and the exporter value (RFC 9266 `EXPORTER-Channel-Binding`). The TLS adapter
+/// fills it from the live connection; tests fill it from the lab channel.
+#[derive(Clone)]
+pub(crate) struct SessionFacts {
+    pub server: PublicIdentity,
+    pub client: PublicIdentity,
+    pub exporter: [u8; 32],
+}
+/// The proof binding for this ceremony in this session. It fails unless the session's two keys are
+/// exactly the two parties the context names, in the TLS roles the context says.
+pub(crate) fn binding(
+    context: &Context,
+    session: &SessionFacts,
+) -> Result<super::possession::Binding> {
+    let (server, client) = match context.tls_server {
+        Endpoint::Sponsor => (&context.sponsor, &context.joiner),
+        Endpoint::Joiner => (&context.joiner, &context.sponsor),
+    };
+    if server != &session.server || client != &session.client {
+        return Err(E::Trust);
+    }
+    Ok(super::possession::Binding {
+        context: context.digest(&session.exporter)?,
+        enrollment: *context.enrollment.as_bytes(),
+        issuer: context.issuer.device_id(),
+    })
+}
 pub(crate) fn reviewed_pairing_adapter() -> Result<()> {
     Err(E::N1AuditPending)
 }
