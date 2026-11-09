@@ -4,6 +4,7 @@ import { AiVoiceSettings } from "../setup/AiVoiceSettings";
 import { SemanticRecallSettings } from "../recall/SemanticRecallSettings";
 import { EvolutionSettings } from "../evolution/EvolutionSettings";
 import { useNavigation } from "../../app/navigation";
+import { SyncSettings } from "./SyncSettings";
 import { useRuntimeInfo } from "./use-runtime-info";
 import "./settings.css";
 
@@ -54,6 +55,13 @@ export function SettingsScreen() {
           <h3 id="evolution-heading">Thought Evolution</h3>
         </div>
         <EvolutionSettings variant="desktop" onOpenReview={() => go("review")} />
+      </section>
+
+      <section className="sec" style={{ paddingLeft: 0, paddingRight: 0 }} aria-labelledby="sync-heading">
+        <div className="sec-h">
+          <h3 id="sync-heading">Sync</h3>
+        </div>
+        <SyncSettings variant="desktop" />
       </section>
 
       <section className="sec" style={{ paddingLeft: 0, paddingRight: 0 }} aria-labelledby="about-heading">

@@ -42,6 +42,7 @@ import {
   type RevisionChanges,
   type RevisionOrigin,
   type RuntimeInfo,
+  type SyncStatus,
   type SemanticRecallStatus,
   type AiCapability,
   type AiConfig,
@@ -66,6 +67,8 @@ import {
 import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, VoiceCaptureError, type ArthurClient } from "./arthur-client";
 
 const DEFAULT_PREVIEW_INFO: RuntimeInfo = { appVersion: "0.0.0-preview", platform: "unknown" };
+/** The preview has no change log, so it says so. Tests pass other states through `PreviewClientOptions.syncStatus`. */
+const DEFAULT_PREVIEW_SYNC: SyncStatus = { journal: "off", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null };
 
 export interface PreviewVoiceOptions {
   /** Transcript the fake speech service "hears". Default: a fixed sentence. */
@@ -176,6 +179,7 @@ export interface PreviewEvolutionOptions {
 
 export interface PreviewClientOptions {
   info?: RuntimeInfo;
+  syncStatus?: SyncStatus;
   evolution?: PreviewEvolutionOptions;
   recall?: PreviewRecallOptions;
   ai?: PreviewAiOptions;
@@ -191,6 +195,7 @@ export interface PreviewClientOptions {
 /** Native-free client for `vite dev` in a plain browser and for tests. Everything lives in memory only. */
 export function createPreviewClient(options: PreviewClientOptions = {}): ArthurClient {
   const info = options.info ?? DEFAULT_PREVIEW_INFO;
+  const syncStatus = options.syncStatus ?? DEFAULT_PREVIEW_SYNC;
   const newId = options.newId ?? (() => globalThis.crypto.randomUUID());
   const now = options.now ?? (() => new Date());
   const voice = options.voice ?? {};
@@ -724,8 +729,7 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
     kind: "preview",
     capabilities: { voiceCapture: true, speechOutput: true },
     getRuntimeInfo: () => Promise.resolve(info),
-    // The preview has no change log: report it honestly as off.
-    getSyncStatus: () => Promise.resolve({ journal: "off", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null }),
+    getSyncStatus: () => Promise.resolve(syncStatus),
     createCapture: (input) => {
       const problem = describeCreateCaptureInputProblem(input);
       if (problem) return Promise.reject(new Error(`Invalid capture: ${problem}`));

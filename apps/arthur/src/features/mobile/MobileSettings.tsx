@@ -4,6 +4,7 @@ import { useArthurClient } from "../../hooks/use-arthur-client";
 import { AiVoiceSettings } from "../setup/AiVoiceSettings";
 import { SemanticRecallSettings } from "../recall/SemanticRecallSettings";
 import { EvolutionSettings } from "../evolution/EvolutionSettings";
+import { SyncSettings } from "../settings/SyncSettings";
 import { useRuntimeInfo } from "../settings/use-runtime-info";
 import { useMobileNav } from "./mobile-nav";
 
@@ -46,6 +47,10 @@ export function MobileSettings() {
         <section className="m-set" aria-labelledby="m-set-evolution">
           <h2 id="m-set-evolution">Thought Evolution</h2>
           <EvolutionSettings variant="mobile" onOpenReview={openReview} />
+        </section>
+        <section className="m-set" aria-labelledby="m-set-sync">
+          <h2 id="m-set-sync">Sync</h2>
+          <SyncSettings variant="mobile" />
         </section>
         <section className="m-set" aria-labelledby="m-set-about">
           <h2 id="m-set-about">About</h2>
