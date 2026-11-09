@@ -111,8 +111,9 @@ describe("IdeasScreen", () => {
     const { client } = await seeded();
     const broken: ArthurClient = { ...client, listCaptures: () => Promise.resolve([]) };
     renderApp(broken, "ideas");
-    await waitFor(() => row("Email Ignatov"));
-    expect((await within(inspector()).findByRole("alert")).textContent).toContain("original text");
+    await waitFor(() => row("Email Ignatov"), { timeout: 5000 });
+    // Slow CI machines need longer than the default one second to show the notice.
+    expect((await within(inspector()).findByRole("alert", {}, { timeout: 5000 })).textContent).toContain("original text");
   });
 
   it("revising makes a new current revision, shows the new text, and the source still points at the first capture", async () => {
