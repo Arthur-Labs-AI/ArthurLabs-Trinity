@@ -47,10 +47,10 @@ export function AddDevice({ onPaired }: { onPaired?: () => void }) {
           <p role="timer" className="note">
             Expires in {clock(view.secondsLeft ?? 0)}
           </p>
-          <button type="button" disabled={busy} onClick={() => void pairing.decide(true)}>
+          <button type="button" className="btn" disabled={busy} onClick={() => void pairing.decide(true)}>
             Approve
           </button>{" "}
-          <button type="button" disabled={busy} onClick={() => void pairing.decide(false)}>
+          <button type="button" className="btn" disabled={busy} onClick={() => void pairing.decide(false)}>
             Refuse
           </button>
         </div>
@@ -63,11 +63,11 @@ export function AddDevice({ onPaired }: { onPaired?: () => void }) {
       )}
       <p>
         {live ? (
-          <button type="button" disabled={busy} onClick={() => void pairing.cancel()}>
+          <button type="button" className="btn" disabled={busy} onClick={() => void pairing.cancel()}>
             Cancel
           </button>
         ) : (
-          <button type="button" disabled={busy} onClick={() => void pairing.start()}>
+          <button type="button" className="btn" disabled={busy} onClick={() => void pairing.start()}>
             {view.state === "idle" ? "Add a device" : "Add another device"}
           </button>
         )}

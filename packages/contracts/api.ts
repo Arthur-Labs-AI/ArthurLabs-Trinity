@@ -111,7 +111,7 @@ export interface PairedDevice {
   /** The name the device gave itself, if this device was told it. Untrusted text. */
   name?: string;
   thisDevice: boolean;
-  /** Where the device was last seen on the network. */
+  /** For another device: where it was last seen on the network. For this device: its own address on the local network. */
   address?: string;
 }
 
@@ -129,6 +129,23 @@ export interface ConnectionTest {
   millis?: number;
   /** Present only when `result` is "failed". */
   reason?: TestReason;
+}
+
+export const ADDRESS_PROBLEMS = ["invalid_address", "not_paired"] as const;
+export type AddressProblem = (typeof ADDRESS_PROBLEMS)[number];
+
+/** The answer to typing in a paired device's address by hand. */
+export interface AddressSaved {
+  saved: boolean;
+  /** Present only when `saved` is false. */
+  reason?: AddressProblem;
+}
+
+export function isAddressSaved(value: unknown): value is AddressSaved {
+  if (typeof value !== "object" || value === null) return false;
+  const c = value as Record<string, unknown>;
+  if (typeof c.saved !== "boolean") return false;
+  return c.saved ? c.reason === undefined : (ADDRESS_PROBLEMS as readonly unknown[]).includes(c.reason);
 }
 
 export function isPairedDevicesView(value: unknown): value is PairedDevicesView {

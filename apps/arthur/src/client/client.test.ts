@@ -546,6 +546,18 @@ describe("paired devices", () => {
     expect(call).toHaveBeenLastCalledWith("test_connection", { fingerprint: "1111 2222 3333 4444" });
   });
 
+  it("sends a typed address and understands the answer", async () => {
+    const call = vi.fn<Invoke>().mockResolvedValue({ saved: true });
+    const client = createArthurClient(env, call);
+    await expect(client.setPeerAddress("1111 2222 3333 4444", "192.168.1.20")).resolves.toEqual({ saved: true });
+    expect(call).toHaveBeenLastCalledWith("set_peer_address", { fingerprint: "1111 2222 3333 4444", address: "192.168.1.20" });
+    call.mockResolvedValue({ saved: false, reason: "invalid_address" });
+    await expect(client.setPeerAddress("x", "8.8.8.8")).resolves.toEqual({ saved: false, reason: "invalid_address" });
+    for (const bad of [null, {}, { saved: "yes" }, { saved: true, reason: "other" }, { saved: false }, { saved: false, reason: "x" }]) {
+      await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).setPeerAddress("x", "y")).rejects.toThrow("invalid address payload");
+    }
+  });
+
   it("rejects payloads that do not fit the contract", async () => {
     for (const bad of [null, {}, { listening: "maybe", devices: [] }, { listening: "on", devices: [{ fingerprint: "", thisDevice: true }] }, { listening: "on", devices: [{ fingerprint: "ab12", thisDevice: "yes" }] }, { listening: "on" }]) {
       await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).listPairedDevices()).rejects.toThrow("invalid paired devices payload");

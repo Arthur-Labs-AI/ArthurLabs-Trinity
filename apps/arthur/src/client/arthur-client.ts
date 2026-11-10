@@ -42,6 +42,7 @@ import type {
   JoinView,
   PairedDevicesView,
   ConnectionTest,
+  AddressSaved,
   SyncStatus,
   ThoughtRevision,
   VoiceCaptureErrorCode,
@@ -237,6 +238,8 @@ export interface ArthurClient {
   listPairedDevices(): Promise<PairedDevicesView>;
   /** Connects to one paired device and checks that it answers as that device. Moves no user data. */
   testConnection(fingerprint: string): Promise<ConnectionTest>;
+  /** Saves the network address a person typed for a paired device (only a private one, and only for a paired device). */
+  setPeerAddress(fingerprint: string, address: string): Promise<AddressSaved>;
   /** Persists a capture before resolving; the store assigns its id and timestamp. */
   createCapture(input: CreateCaptureInput): Promise<Capture>;
   /**

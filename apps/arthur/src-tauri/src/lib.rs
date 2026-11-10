@@ -237,6 +237,7 @@ pub fn run() {
             commands::pairing::cancel_join,
             commands::link::list_paired_devices,
             commands::link::test_connection,
+            commands::link::set_peer_address,
             commands::ai::get_ai_config,
             commands::ai::set_provider_credential,
             commands::ai::has_provider_credential,

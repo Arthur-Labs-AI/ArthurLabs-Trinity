@@ -34,6 +34,9 @@ describe("Paired devices (desktop Settings)", () => {
     expect(items).toHaveLength(2);
     expect(within(items[0]!).getByText(PAIRED_THIS_DEVICE)).toBeTruthy();
     expect(within(items[0]!).getByText("AB12 CD34 EF56 7890")).toBeTruthy();
+    // This device shows its own address so it can be typed on the other device.
+    expect(within(items[0]!).getByText("Address")).toBeTruthy();
+    expect(within(items[0]!).getByText("192.168.1.5")).toBeTruthy();
     expect(within(items[0]!).queryByRole("button")).toBeNull();
     expect(within(items[1]!).getByText("Pixel phone")).toBeTruthy();
     expect(within(items[1]!).getByText("1111 2222 3333 4444")).toBeTruthy();
@@ -73,6 +76,33 @@ describe("Paired devices (desktop Settings)", () => {
     const list = await section();
     fireEvent.click(await within(list).findByRole("button", { name: "Test connection" }));
     expect((await within(list).findByRole("status")).textContent).toBe(words);
+  });
+
+  it("lets a person type where the other device is, and shows it once saved", async () => {
+    renderApp(client(paired, { peer: { name: "Pixel phone", fingerprint: "1111 2222 3333 4444" } }), "settings");
+    const list = await section();
+    const items = await within(list).findAllByRole("listitem");
+    expect(within(items[1]!).queryByText("Last seen at")).toBeNull();
+    fireEvent.change(within(items[1]!).getByLabelText("Address of the other device"), { target: { value: "192.168.1.20" } });
+    fireEvent.click(within(items[1]!).getByRole("button", { name: "Save address" }));
+    expect((await within(list).findByRole("status")).textContent).toBe("Saved. Press Test connection to try it.");
+    expect(await within(list).findByText("192.168.1.20")).toBeTruthy();
+  });
+
+  it("refuses an address that is not a private network address", async () => {
+    renderApp(client(paired), "settings");
+    const list = await section();
+    const items = await within(list).findAllByRole("listitem");
+    fireEvent.change(within(items[1]!).getByLabelText("Address of the other device"), { target: { value: "8.8.8.8" } });
+    fireEvent.click(within(items[1]!).getByRole("button", { name: "Save address" }));
+    expect((await within(list).findByRole("alert")).textContent).toContain("not a private network address");
+  });
+
+  it("keeps Save address off until something is typed", async () => {
+    renderApp(client(paired, { peer: { fingerprint: "1111 2222 3333 4444" } }), "settings");
+    const list = await section();
+    const items = await within(list).findAllByRole("listitem");
+    expect((within(items[1]!).getByRole("button", { name: "Save address" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("does not test by itself", async () => {

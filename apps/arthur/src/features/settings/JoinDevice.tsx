@@ -53,11 +53,11 @@ export function JoinDevice({ onPaired }: { onPaired?: () => void }) {
       {view.state === "paired" ? null : (
         <p>
           {live ? (
-            <button type="button" disabled={busy} onClick={() => void join.cancel()}>
+            <button type="button" className="btn" disabled={busy} onClick={() => void join.cancel()}>
               Cancel
             </button>
           ) : (
-            <button type="button" disabled={busy || code.trim().length === 0} onClick={() => void join.join(code, name)}>
+            <button type="button" className="btn" disabled={busy || code.trim().length === 0} onClick={() => void join.join(code, name)}>
               {view.state === "idle" ? "Join" : "Try again"}
             </button>
           )}

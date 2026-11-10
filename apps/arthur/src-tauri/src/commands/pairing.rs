@@ -591,7 +591,7 @@ mod imp {
     }
 }
 
-pub use imp::{JoinService, PairingService};
+pub use imp::{local_addresses, JoinService, PairingService};
 
 use crate::runtime::RuntimeHandle;
 use crate::sync_settings::SyncSettings;

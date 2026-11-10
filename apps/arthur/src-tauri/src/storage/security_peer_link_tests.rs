@@ -9,7 +9,9 @@ use super::{
     security_tls_tests::Fixture,
     tls_identity::OwnedTlsKey,
 };
-use crate::commands::link::{devices, remember, LinkService, ListenState};
+use crate::commands::link::{
+    devices, remember, set_address, AddressProblem, LinkService, ListenState,
+};
 use crate::commands::pairing::{JoinPhase, JoinService, PairingPhase, PairingService};
 use crate::native_security::{identity::DeviceIdentityStore, tls::CertificateRole};
 use crate::sync_peers::PeerBook;
@@ -221,4 +223,43 @@ fn the_listener_follows_the_switch_and_reports_a_busy_port() {
     assert_eq!(service.state(), ListenState::On);
     service.reconcile(&a.owner(), &book, false, busy);
     assert_eq!(service.state(), ListenState::Off);
+}
+
+#[test]
+fn a_typed_address_is_kept_only_for_a_paired_device_and_only_if_it_is_private() {
+    let (a, b, c) = (
+        Fixture::new().unwrap(),
+        Fixture::new().unwrap(),
+        Fixture::new().unwrap(),
+    );
+    pair(&a, &b);
+    let book = PeerBook::in_memory();
+    let saved = set_address(&a.owner(), &book, &print(&b), " 192.168.1.20 ");
+    assert!(saved.saved && saved.reason.is_none());
+    assert_eq!(
+        book.get(&print(&b)).unwrap().address,
+        Some(IpAddr::from([192, 168, 1, 20]))
+    );
+    for bad in [
+        "8.8.8.8",
+        "0.0.0.0",
+        "224.0.0.1",
+        "not an ip",
+        "",
+        "192.168.1.20:47631",
+    ] {
+        let answer = set_address(&a.owner(), &book, &print(&b), bad);
+        assert!(!answer.saved, "{bad}");
+        assert_eq!(answer.reason, Some(AddressProblem::InvalidAddress), "{bad}");
+    }
+    assert_eq!(
+        book.get(&print(&b)).unwrap().address,
+        Some(IpAddr::from([192, 168, 1, 20]))
+    );
+    // Not a device of this group, and not this device itself either.
+    for other in [print(&c), print(&a)] {
+        let answer = set_address(&a.owner(), &book, &other, "192.168.1.21");
+        assert_eq!(answer.reason, Some(AddressProblem::NotPaired));
+    }
+    assert!(book.get(&print(&c)).is_none());
 }

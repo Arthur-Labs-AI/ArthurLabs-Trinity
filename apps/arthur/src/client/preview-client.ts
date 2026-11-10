@@ -46,6 +46,7 @@ import {
   type PairingView,
   type JoinView,
   type ConnectionTest,
+  type AddressSaved,
   type PairedDevicesView,
   type SemanticRecallStatus,
   type AiCapability,
@@ -224,6 +225,8 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
   const finished = (state: PairingView["state"]): PairingView => ({ state });
   // Joining another device's group: one attempt at a time.
   let join: JoinView = { state: "idle" };
+  // The pretend paired device (its address can be changed by hand).
+  let linkPeer: { name?: string; fingerprint: string; address?: string } = options.link?.peer ?? { name: "Pixel phone", fingerprint: "1111 2222 3333 4444", address: "192.168.1.7" };
   const newId = options.newId ?? (() => globalThis.crypto.randomUUID());
   const now = options.now ?? (() => new Date());
   const voice = options.voice ?? {};
@@ -809,12 +812,17 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
       return Promise.resolve(join);
     },
     listPairedDevices: () => {
-      const peer = options.link?.peer ?? { name: "Pixel phone", fingerprint: "1111 2222 3333 4444", address: "192.168.1.7" };
       const view: PairedDevicesView =
         syncStatus.pairedDevices > 0
-          ? { listening: syncStatus.enabled ? "on" : "off", devices: [{ fingerprint: "AB12 CD34 EF56 7890", thisDevice: true }, { ...peer, thisDevice: false }] }
+          ? { listening: syncStatus.enabled ? "on" : "off", devices: [{ fingerprint: "AB12 CD34 EF56 7890", thisDevice: true, address: "192.168.1.5" }, { ...linkPeer, thisDevice: false }] }
           : { listening: "off", devices: [] };
       return Promise.resolve(view);
+    },
+    setPeerAddress: (fingerprint, address) => {
+      const ok = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)\d{1,3}\.\d{1,3}(\.\d{1,3})?$/.test(address.trim()) || address.trim() === "127.0.0.1";
+      const answer: AddressSaved = fingerprint.length === 0 ? { saved: false, reason: "not_paired" } : ok ? { saved: true } : { saved: false, reason: "invalid_address" };
+      if (answer.saved) linkPeer = { ...linkPeer, address: address.trim() };
+      return Promise.resolve(answer);
     },
     testConnection: (fingerprint) => {
       const how = options.link?.test ?? "ok";

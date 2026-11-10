@@ -80,6 +80,31 @@ impl ConnectionTestView {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AddressProblem {
+    /// Not a private network address (such as 192.168.1.20).
+    InvalidAddress,
+    /// That fingerprint is not a paired device of this group.
+    NotPaired,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AddressSavedView {
+    pub saved: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<AddressProblem>,
+}
+impl AddressSavedView {
+    fn refused(reason: AddressProblem) -> Self {
+        Self {
+            saved: false,
+            reason: Some(reason),
+        }
+    }
+}
+
 /// Remembers a device that was just paired with. Cosmetic: it never decides who is trusted.
 pub fn remember(peers: &PeerBook, paired: Option<PairedPeer>) {
     if let Some(peer) = paired {
@@ -155,6 +180,11 @@ mod imp {
         peers: &PeerBook,
         listening: ListenState,
     ) -> PairedDevicesView {
+        // This device's own address on the local network, so a person can read it here and type it
+        // on the other device.
+        let own = crate::commands::pairing::local_addresses()
+            .first()
+            .map(|ip| ip.to_string());
         let mut devices: Vec<PairedDeviceView> = group_members(runtime.store())
             .unwrap_or_default()
             .into_iter()
@@ -169,7 +199,11 @@ mod imp {
                     fingerprint: print,
                     name: known.as_ref().and_then(|p| p.name.clone()),
                     this_device: member.local,
-                    address: known.and_then(|p| p.address).map(|ip| ip.to_string()),
+                    address: if member.local {
+                        own.clone()
+                    } else {
+                        known.and_then(|p| p.address).map(|ip| ip.to_string())
+                    },
                 }
             })
             .collect();
@@ -223,6 +257,39 @@ mod imp {
         }
     }
 
+    /// Saves the address a person typed for a paired device. Only a private network address of a
+    /// device that is in this group is kept.
+    pub fn set_address(
+        runtime: &RuntimeHandle,
+        peers: &PeerBook,
+        fingerprint_text: &str,
+        address: &str,
+    ) -> AddressSavedView {
+        let wanted = crate::sync_peers::key_of(fingerprint_text);
+        let paired = group_members(runtime.store()).is_ok_and(|members| {
+            members
+                .iter()
+                .any(|m| !m.local && crate::sync_peers::key_of(&fingerprint(&m.key)) == wanted)
+        });
+        if !paired {
+            return AddressSavedView::refused(AddressProblem::NotPaired);
+        }
+        match address.trim().parse::<std::net::IpAddr>() {
+            Ok(ip)
+                if crate::storage::pairing_endpoint::local_network(ip)
+                    && !ip.is_unspecified()
+                    && !ip.is_multicast() =>
+            {
+                peers.record(&wanted, None, Some(ip));
+                AddressSavedView {
+                    saved: true,
+                    reason: None,
+                }
+            }
+            _ => AddressSavedView::refused(AddressProblem::InvalidAddress),
+        }
+    }
+
     pub const PORT: u16 = LINK_PORT;
 }
 
@@ -249,10 +316,13 @@ mod imp {
     pub async fn test(_: RuntimeHandle, _: Arc<PeerBook>, _: String, _: u16) -> ConnectionTestView {
         ConnectionTestView::failed(TestReason::Other)
     }
+    pub fn set_address(_: &RuntimeHandle, _: &PeerBook, _: &str, _: &str) -> AddressSavedView {
+        AddressSavedView::refused(AddressProblem::NotPaired)
+    }
     pub const PORT: u16 = 0;
 }
 
-pub use imp::{list as devices, LinkService};
+pub use imp::{list as devices, set_address, LinkService};
 
 use crate::runtime::RuntimeHandle;
 use crate::sync_settings::SyncSettings;
@@ -309,9 +379,38 @@ pub async fn test_connection(
     Ok(imp::test(runtime, peers, fingerprint, imp::PORT).await)
 }
 
+/// Saves the address a person typed for a paired device (the phone and the laptop can each be told
+/// where the other is). Changes nothing else.
+#[tauri::command]
+pub fn set_peer_address(
+    runtime: State<'_, RuntimeHandle>,
+    peers: State<'_, Arc<PeerBook>>,
+    fingerprint: String,
+    address: String,
+) -> AddressSavedView {
+    set_address(&runtime, &peers, &fingerprint, &address)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_address_answer_serializes_to_the_contract_shape() {
+        assert_eq!(
+            serde_json::to_value(AddressSavedView {
+                saved: true,
+                reason: None
+            })
+            .unwrap(),
+            serde_json::json!({ "saved": true })
+        );
+        assert_eq!(
+            serde_json::to_value(AddressSavedView::refused(AddressProblem::InvalidAddress))
+                .unwrap(),
+            serde_json::json!({ "saved": false, "reason": "invalid_address" })
+        );
+    }
 
     #[test]
     fn the_views_serialize_to_the_contract_shape() {

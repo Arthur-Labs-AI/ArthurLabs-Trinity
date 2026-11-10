@@ -38,6 +38,7 @@ import {
   isJoinView,
   isPairedDevicesView,
   isConnectionTest,
+  isAddressSaved,
   isSyncStatus,
   isVoiceCaptureErrorPayload,
   describeReviewInputProblem,
@@ -94,6 +95,7 @@ import {
   type JoinView,
   type PairedDevicesView,
   type ConnectionTest,
+  type AddressSaved,
 } from "@arthur/contracts";
 import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, SyncError, PairingError, VoiceCaptureError } from "./arthur-client";
 
@@ -157,6 +159,11 @@ export const cancelJoinOverIpc = (call: Invoke = invoke): Promise<JoinView> => j
 export async function listPairedDevicesOverIpc(call: Invoke = invoke): Promise<PairedDevicesView> {
   const payload = await invokeWith(call, "list_paired_devices", undefined);
   if (!isPairedDevicesView(payload)) throw new Error("Native layer returned an invalid paired devices payload");
+  return payload;
+}
+export async function setPeerAddressOverIpc(fingerprint: string, address: string, call: Invoke = invoke): Promise<AddressSaved> {
+  const payload = await invokeWith(call, "set_peer_address", { fingerprint, address });
+  if (!isAddressSaved(payload)) throw new Error("Native layer returned an invalid address payload");
   return payload;
 }
 export async function testConnectionOverIpc(fingerprint: string, call: Invoke = invoke): Promise<ConnectionTest> {

@@ -11,6 +11,8 @@ export interface PairedDevicesControl {
   testing: string | null;
   problem: string | null;
   test(fingerprint: string): Promise<void>;
+  /** Saves an address typed by hand; resolves with the words to show when it was refused, else `null`. */
+  saveAddress(fingerprint: string, address: string): Promise<string | null>;
 }
 
 /**
@@ -58,5 +60,21 @@ export function usePairedDevices(refreshKey: number): PairedDevicesControl {
     [client],
   );
 
-  return { view, results, testing, problem, test };
+  const saveAddress = useCallback(
+    async (fingerprint: string, address: string): Promise<string | null> => {
+      try {
+        const answer = await client.setPeerAddress(fingerprint, address);
+        if (!answer.saved) return answer.reason === "not_paired" ? "That device is not paired with this one." : "That is not a private network address such as 192.168.1.20.";
+        // The next test uses it; forget the old result, which was about the old address.
+        setResults((previous) => ({ ...previous, [fingerprint]: undefined }));
+        client.listPairedDevices().then(setView, () => undefined);
+        return null;
+      } catch (error: unknown) {
+        return error instanceof Error ? error.message : String(error);
+      }
+    },
+    [client],
+  );
+
+  return { view, results, testing, problem, test, saveAddress };
 }
