@@ -39,6 +39,7 @@ import {
   isPairedDevicesView,
   isConnectionTest,
   isAddressSaved,
+  isSyncRun,
   isSyncStatus,
   isVoiceCaptureErrorPayload,
   describeReviewInputProblem,
@@ -96,6 +97,7 @@ import {
   type PairedDevicesView,
   type ConnectionTest,
   type AddressSaved,
+  type SyncRun,
 } from "@arthur/contracts";
 import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, SyncError, PairingError, VoiceCaptureError } from "./arthur-client";
 
@@ -166,6 +168,14 @@ export async function setPeerAddressOverIpc(fingerprint: string, address: string
   if (!isAddressSaved(payload)) throw new Error("Native layer returned an invalid address payload");
   return payload;
 }
+async function syncRun(command: string, args: Record<string, unknown> | undefined, call: Invoke): Promise<SyncRun> {
+  const payload = await invokeWith(call, command, args);
+  if (!isSyncRun(payload)) throw new Error("Native layer returned an invalid sync payload");
+  return payload;
+}
+export const startSyncOverIpc = (fingerprint: string, call: Invoke = invoke): Promise<SyncRun> => syncRun("start_sync", { fingerprint }, call);
+export const fetchSyncRun = (call: Invoke = invoke): Promise<SyncRun> => syncRun("get_sync_run", undefined, call);
+export const clearSyncRunOverIpc = (call: Invoke = invoke): Promise<SyncRun> => syncRun("clear_sync_run", undefined, call);
 export async function testConnectionOverIpc(fingerprint: string, call: Invoke = invoke): Promise<ConnectionTest> {
   const payload = await invokeWith(call, "test_connection", { fingerprint });
   if (!isConnectionTest(payload)) throw new Error("Native layer returned an invalid connection test payload");

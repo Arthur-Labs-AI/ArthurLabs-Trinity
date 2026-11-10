@@ -125,10 +125,11 @@ describe("sync status", () => {
     await expect(running.setSyncEnabled(false)).resolves.toMatchObject({ enabled: false });
   });
 
-  it("reports the preview client's change log as off and exposes no way to start a sync", async () => {
+  it("reports the preview client's change log as off and starts a sync only through the manual calls", async () => {
     const client = createArthurClient({ isTauri: false });
     await expect(client.getSyncStatus()).resolves.toEqual({ enabled: false, journal: "off", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null });
-    expect(Object.keys(client).filter((name) => /sync/i.test(name)).sort()).toEqual(["getSyncStatus", "setSyncEnabled"]);
+    // Sync starts only from a click: the status, the switch and the manual Sync now calls are all there is.
+    expect(Object.keys(client).filter((name) => /sync/i.test(name)).sort()).toEqual(["clearSyncRun", "getSyncRun", "getSyncStatus", "setSyncEnabled", "startSync"]);
   });
 });
 
@@ -566,5 +567,30 @@ describe("paired devices", () => {
       await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).testConnection("x")).rejects.toThrow("invalid connection test payload");
     }
     await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue({ result: "failed", reason: "unreachable" })).testConnection("x")).resolves.toEqual({ result: "failed", reason: "unreachable" });
+  });
+});
+
+describe("sync now", () => {
+  const env = { isTauri: true, tauriPlatform: "linux" };
+
+  it("calls the three commands with exactly their arguments", async () => {
+    const call = vi.fn<Invoke>().mockResolvedValue({ state: "running" });
+    const client = createArthurClient(env, call);
+    await expect(client.startSync("1111 2222 3333 4444")).resolves.toEqual({ state: "running" });
+    expect(call).toHaveBeenLastCalledWith("start_sync", { fingerprint: "1111 2222 3333 4444" });
+    await client.getSyncRun();
+    expect(call).toHaveBeenLastCalledWith("get_sync_run");
+    await client.clearSyncRun();
+    expect(call).toHaveBeenLastCalledWith("clear_sync_run");
+  });
+
+  it("accepts a result only with the fields its state allows", async () => {
+    const done = { state: "done", received: 2, sent: 1, needsAttention: false };
+    const failed = { state: "failed", reason: "unreachable" };
+    await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(done)).getSyncRun()).resolves.toEqual(done);
+    await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(failed)).getSyncRun()).resolves.toEqual(failed);
+    for (const bad of [null, {}, { state: "running", received: 1 }, { state: "idle", reason: "other" }, { state: "done" }, { state: "done", received: -1, sent: 0, needsAttention: false }, { state: "done", received: 1, sent: 0 }, { state: "failed" }, { state: "failed", reason: "x" }, { state: "failed", reason: "other", received: 1 }]) {
+      await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).getSyncRun()).rejects.toThrow("invalid sync payload");
+    }
   });
 });

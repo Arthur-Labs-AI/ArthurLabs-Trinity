@@ -17,8 +17,28 @@ pub(crate) struct CandidateSyncStore<'a> {
     usable: AtomicBool,
 }
 impl<'a> CandidateSyncStore<'a> {
-    pub fn production(_store: &'a CaptureStore) -> Result<Self> {
-        Err(Error::ActivationPending)
+    /// The store a real sync session uses. It exists from schema 12, once the journal is running; a
+    /// database from before the import ledger (or without the G3 policy) still refuses.
+    pub fn production(store: &'a CaptureStore) -> Result<Self> {
+        let c = store.connection.lock().map_err(|_| Error::Storage)?;
+        let tables: bool = c
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='import_candidate')",
+                [],
+                |r| r.get(0),
+            )
+            .map_err(sql)?;
+        if !tables
+            || !g3::installed(&c).map_err(|_| Error::ActivationPending)?
+            || import_view::ready(&c).is_err()
+        {
+            return Err(Error::ActivationPending);
+        }
+        drop(c);
+        Ok(Self {
+            store,
+            usable: AtomicBool::new(true),
+        })
     }
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
     pub fn synthetic(store: &'a CaptureStore) -> Self {
@@ -105,6 +125,114 @@ impl<'a> CandidateSyncStore<'a> {
 }
 fn sql(_: rusqlite::Error) -> Error {
     Error::Storage
+}
+/// How many received originals have been applied here so far (what a session adds to is its news).
+pub(crate) fn applied_count(store: &CaptureStore) -> u64 {
+    store
+        .connection
+        .lock()
+        .ok()
+        .and_then(|c| {
+            c.query_row(
+                "SELECT count(*) FROM import_events WHERE outcome='applied'",
+                [],
+                |r| r.get::<_, i64>(0),
+            )
+            .ok()
+        })
+        .map_or(0, |n| n.max(0) as u64)
+}
+/// How many originals this device has offered to paired devices so far.
+pub(crate) fn sent_count(store: &CaptureStore) -> u64 {
+    store
+        .connection
+        .lock()
+        .ok()
+        .and_then(|c| {
+            c.query_row("SELECT count(*) FROM import_sent", [], |r| {
+                r.get::<_, i64>(0)
+            })
+            .ok()
+        })
+        .map_or(0, |n| n.max(0) as u64)
+}
+#[cfg(any(windows, target_os = "android"))]
+fn untrusted<E>(_: E) -> Error {
+    Error::Trust
+}
+/// Brings the import ledger in line with the signed group: this device's identity and network, each
+/// other enabled member at the group's current epoch, and the journal origins registered to this device
+/// and to each member (a session moves the changes of both). A member that left the group is disabled,
+/// never deleted: what it sent stays retained. Safe to run before every session.
+#[cfg(any(windows, target_os = "android"))]
+pub(crate) fn align_with_group(store: &CaptureStore) -> Result<()> {
+    use super::{
+        device_identity_store::OwnedDeviceIdentity,
+        enrollment_store::{group_members, NetworkRegistry},
+    };
+    use crate::native_security::identity::DeviceIdentityStore;
+    let registry = NetworkRegistry::candidate(store).map_err(untrusted)?;
+    let root = registry.root().map_err(untrusted)?;
+    let me = OwnedDeviceIdentity::reopen(store).map_err(untrusted)?;
+    let mine = me.public_identity().map_err(untrusted)?;
+    let local = mine.peer_id();
+    let ours = registry.origins_of(&mine).map_err(untrusted)?;
+    let mut others = Vec::new();
+    for member in group_members(store).map_err(untrusted)? {
+        if !member.local {
+            let origins = registry.origins_of(&member.key).map_err(untrusted)?;
+            others.push((member.key.peer_id(), origins));
+        }
+    }
+    let mut c = store.connection.lock().map_err(|_| Error::Storage)?;
+    let tx = c
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(sql)?;
+    let current: Option<(String, String)> = tx
+        .query_row(
+            "SELECT local_id,network FROM import_candidate WHERE singleton=1",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()
+        .map_err(sql)?;
+    match current {
+        None => {
+            tx.execute(
+                "INSERT INTO import_candidate VALUES(1,1,?1,?2)",
+                params![local.to_string(), root.network.to_string()],
+            )
+            .map_err(sql)?;
+        }
+        Some((id, network)) if id == local.to_string() && network == root.network.to_string() => {}
+        // A ledger bound to another device or another group is never rebound.
+        Some(_) => return Err(Error::Trust),
+    }
+    tx.execute("UPDATE import_members SET enabled=0", [])
+        .map_err(sql)?;
+    for (peer, origins) in &others {
+        tx.execute(
+            "INSERT INTO import_members(peer,epoch,enabled) VALUES(?1,?2,1) \
+             ON CONFLICT(peer) DO UPDATE SET epoch=excluded.epoch,enabled=1",
+            params![peer.to_string(), root.epoch],
+        )
+        .map_err(sql)?;
+        for origin in origins.iter().chain(ours.iter()) {
+            tx.execute(
+                "INSERT INTO import_origin_permissions(peer,origin,epoch,enabled) VALUES(?1,?2,?3,1) \
+                 ON CONFLICT(peer,origin) DO UPDATE SET epoch=excluded.epoch,enabled=1",
+                params![peer.to_string(), origin.to_string(), root.epoch],
+            )
+            .map_err(sql)?;
+        }
+    }
+    tx.execute(
+        "UPDATE import_origin_permissions SET enabled=0 \
+         WHERE peer NOT IN (SELECT peer FROM import_members WHERE enabled=1)",
+        [],
+    )
+    .map_err(sql)?;
+    tx.commit().map_err(sql)
 }
 pub(super) fn authorize(
     c: &Connection,
@@ -1021,8 +1149,18 @@ pub(crate) fn install_candidate(
     let tx = c
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(sql)?;
-    tx.execute_batch(include_str!("import_candidate.sql"))
+    // From schema 12 the tables already exist (empty); a database from before it gets them here.
+    let tables: bool = tx
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='import_candidate')",
+            [],
+            |r| r.get(0),
+        )
         .map_err(sql)?;
+    if !tables {
+        tx.execute_batch(include_str!("import_candidate.sql"))
+            .map_err(sql)?;
+    }
     tx.execute(
         "INSERT INTO import_candidate VALUES(1,1,?1,?2)",
         params![local.to_string(), network.to_string()],

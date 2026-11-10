@@ -1044,7 +1044,17 @@ pub(crate) fn install(store: &super::super::capture_store::CaptureStore) -> Resu
     let tx = c
         .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
         .map_err(|_| Error::Storage)?;
-    tx.execute_batch(include_str!("../import_profile.sql"))
+    // From schema 12 the profile's tables already exist; a database from before it gets them here.
+    let installed: bool = tx
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='import_g3_policy')",
+            [],
+            |r| r.get(0),
+        )
         .map_err(|_| Error::Storage)?;
+    if !installed {
+        tx.execute_batch(include_str!("../import_profile.sql"))
+            .map_err(|_| Error::Storage)?;
+    }
     tx.commit().map_err(|_| Error::Storage)
 }

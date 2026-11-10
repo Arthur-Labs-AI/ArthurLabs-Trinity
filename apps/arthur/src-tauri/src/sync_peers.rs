@@ -19,6 +19,22 @@ pub struct Peer {
     pub name: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub address: Option<IpAddr>,
+    /// When a sync with this device last finished (RFC 3339).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub synced: Option<String>,
+}
+
+/// The current time as RFC 3339, for "last sync".
+pub fn now_rfc3339() -> String {
+    time::OffsetDateTime::now_utc()
+        .format(&time::format_description::well_known::Rfc3339)
+        .unwrap_or_default()
+}
+
+fn clean_time(text: &str) -> Option<String> {
+    time::OffsetDateTime::parse(text, &time::format_description::well_known::Rfc3339)
+        .ok()
+        .map(|_| text.to_string())
 }
 
 /// A fingerprint as the registry shows it ("ab12 cd34 ..."), reduced to one spelling.
@@ -55,11 +71,13 @@ fn parse(bytes: &[u8]) -> BTreeMap<String, Peer> {
         .take(MAX_PEERS)
         .map(|(key, peer)| {
             let name = peer.name.as_deref().and_then(clean_name);
+            let synced = peer.synced.as_deref().and_then(clean_time);
             (
                 key,
                 Peer {
                     name,
                     address: peer.address,
+                    synced,
                 },
             )
         })
@@ -93,6 +111,45 @@ impl PeerBook {
 
     pub fn get(&self, fingerprint: &str) -> Option<Peer> {
         self.peers.lock().ok()?.get(&key_of(fingerprint)).cloned()
+    }
+
+    /// Remembers that a sync with this device just finished.
+    pub fn record_synced(&self, fingerprint: &str, at: &str) {
+        let key = key_of(fingerprint);
+        let (Some(at), true) = (clean_time(at), is_key(&key)) else {
+            return;
+        };
+        {
+            let Ok(mut peers) = self.peers.lock() else {
+                return;
+            };
+            if !peers.contains_key(&key) && peers.len() >= MAX_PEERS {
+                return;
+            }
+            peers.entry(key).or_default().synced = Some(at);
+        }
+        self.save();
+    }
+
+    /// The most recent sync with any device.
+    pub fn last_synced(&self) -> Option<String> {
+        let peers = self.peers.lock().ok()?;
+        peers.values().filter_map(|p| p.synced.clone()).max()
+    }
+
+    fn save(&self) {
+        let (Some(path), Ok(peers)) = (&self.path, self.peers.lock()) else {
+            return;
+        };
+        // Best effort: this is a convenience, so a failed write changes nothing else.
+        let _ = (|| -> std::io::Result<()> {
+            if let Some(parent) = path.parent() {
+                std::fs::create_dir_all(parent)?;
+            }
+            let temporary = path.with_extension("tmp");
+            std::fs::write(&temporary, serde_json::to_vec(&*peers).unwrap_or_default())?;
+            std::fs::rename(&temporary, path)
+        })();
     }
 
     /// Remembers what is given; `None` never erases what is already known.

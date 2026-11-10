@@ -504,7 +504,10 @@ impl<'a> NetworkRegistry<'a> {
                 role: Role::Member,
                 capabilities: 3,
                 enrollment: id,
-                expires: now.checked_add(3600).ok_or(E::Limit)?,
+                // A paired device stays paired until it is revoked. (The grant used to expire an hour
+                // after it was signed, counted on the app's own clock, which restarts with the app: a
+                // device would have stopped being trusted after about an hour of the app running.)
+                expires: i64::MAX as u64,
                 origins,
             },
             admin,

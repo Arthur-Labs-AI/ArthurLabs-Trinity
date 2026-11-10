@@ -295,3 +295,30 @@ fn pairing_registers_each_devices_journal_origin_to_it_on_both_devices() {
     registry.register_admin_origin(&admin, origin_a).unwrap();
     assert_eq!(registry.root().unwrap().epoch, epoch);
 }
+
+#[test]
+fn a_paired_device_stays_trusted_until_it_is_revoked_not_for_an_hour() {
+    let (a, b) = (Fixture::new().unwrap(), Fixture::new().unwrap());
+    pair(&a, &b);
+    for device in [&a, &b] {
+        let owner = device.owner();
+        // Every member of the group, the new one included, has no expiry.
+        assert_eq!(
+            owner
+                .store()
+                .query_i64_for_test("SELECT min(expires) FROM e_members"),
+            i64::MAX
+        );
+        // So it is still trusted a day, a month or a year of app running time later.
+        let registry = NetworkRegistry::candidate(owner.store()).unwrap();
+        let other = if device.public == a.public {
+            &b.public
+        } else {
+            &a.public
+        };
+        let local = device.public.peer_id();
+        for later in [3_601u64, 86_400, 31_536_000] {
+            registry.binding(local, other, later).unwrap();
+        }
+    }
+}

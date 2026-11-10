@@ -117,6 +117,7 @@ pub fn run() {
                 data_dir.join("sync").join("peers.json"),
             )));
             app.manage(commands::link::LinkService::default());
+            app.manage(commands::sync_run::SyncService::default());
             // Sync is OFF until a person turns it on (see `sync_settings`).
             app.manage(std::sync::Arc::new(sync_settings::SyncSettings::new(
                 data_dir.join("sync").join("settings.json"),
@@ -238,6 +239,9 @@ pub fn run() {
             commands::link::list_paired_devices,
             commands::link::test_connection,
             commands::link::set_peer_address,
+            commands::sync_run::start_sync,
+            commands::sync_run::get_sync_run,
+            commands::sync_run::clear_sync_run,
             commands::ai::get_ai_config,
             commands::ai::set_provider_credential,
             commands::ai::has_provider_credential,

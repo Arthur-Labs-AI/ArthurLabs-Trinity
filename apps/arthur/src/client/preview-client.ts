@@ -47,6 +47,7 @@ import {
   type JoinView,
   type ConnectionTest,
   type AddressSaved,
+  type SyncRun,
   type PairedDevicesView,
   type SemanticRecallStatus,
   type AiCapability,
@@ -192,6 +193,11 @@ export interface PreviewJoinOptions {
   answer?: "paired" | "rejected" | "failed";
 }
 
+/** How a manual sync ends in the preview; omit it for "done" with two items received and none sent. */
+export interface PreviewSyncOptions {
+  end?: SyncRun;
+}
+
 /** The pretend paired device, and how a connection test to it ends; omit it for "ok". */
 export interface PreviewLinkOptions {
   peer?: { name?: string; fingerprint: string; address?: string };
@@ -204,6 +210,7 @@ export interface PreviewClientOptions {
   pairing?: PreviewPairingOptions;
   join?: PreviewJoinOptions;
   link?: PreviewLinkOptions;
+  sync?: PreviewSyncOptions;
   evolution?: PreviewEvolutionOptions;
   recall?: PreviewRecallOptions;
   ai?: PreviewAiOptions;
@@ -225,6 +232,9 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
   const finished = (state: PairingView["state"]): PairingView => ({ state });
   // Joining another device's group: one attempt at a time.
   let join: JoinView = { state: "idle" };
+  // One manual sync at a time; it finishes on the first look after it starts.
+  let run: SyncRun = { state: "idle" };
+  let runEnds: SyncRun | null = null;
   // The pretend paired device (its address can be changed by hand).
   let linkPeer: { name?: string; fingerprint: string; address?: string } = options.link?.peer ?? { name: "Pixel phone", fingerprint: "1111 2222 3333 4444", address: "192.168.1.7" };
   const newId = options.newId ?? (() => globalThis.crypto.randomUUID());
@@ -823,6 +833,26 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
       const answer: AddressSaved = fingerprint.length === 0 ? { saved: false, reason: "not_paired" } : ok ? { saved: true } : { saved: false, reason: "invalid_address" };
       if (answer.saved) linkPeer = { ...linkPeer, address: address.trim() };
       return Promise.resolve(answer);
+    },
+    startSync: (fingerprint) => {
+      if (run.state === "running") return Promise.resolve(run);
+      if (!syncStatus.enabled) return Promise.resolve((run = { state: "failed", reason: "sync_off" }));
+      if (fingerprint.length === 0) return Promise.resolve((run = { state: "failed", reason: "not_paired" }));
+      runEnds = options.sync?.end ?? { state: "done", received: 2, sent: 0, needsAttention: false };
+      run = { state: "running" };
+      return Promise.resolve(run);
+    },
+    getSyncRun: () => {
+      if (run.state === "running" && runEnds !== null) {
+        run = runEnds;
+        runEnds = null;
+        if (run.state === "done") syncStatus = { ...syncStatus, lastSyncAt: "2026-11-10T12:00:00Z" };
+      }
+      return Promise.resolve(run);
+    },
+    clearSyncRun: () => {
+      if (run.state !== "running") run = { state: "idle" };
+      return Promise.resolve(run);
     },
     testConnection: (fingerprint) => {
       const how = options.link?.test ?? "ok";

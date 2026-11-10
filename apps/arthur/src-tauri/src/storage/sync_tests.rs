@@ -735,8 +735,10 @@ fn d17_synthetic_extension_limits_immutable_evidence_and_never_registers_product
     let s = context(&b, &ids);
     let db = CandidateSyncStore::synthetic(&b.store);
     receive(&db, &s, &e);
+    // The fixture was upgraded to step 11 and installed its own candidate ledger: installing it never
+    // registers a schema version, so the file stays at 11 while production is at 12.
     assert_eq!(b.store.query_i64_for_test("PRAGMA user_version"), 11);
-    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 11);
+    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 12);
     let before = f::state(&b.store);
     assert!(install_candidate(&b.store, NETWORK, B, &[(A, 1)]).is_err());
     assert_eq!(f::state(&b.store), before);
@@ -1627,10 +1629,9 @@ fn g3_08_09_18_complex_historical_heads_reviews_and_archived_children_remain_blo
         Outcome::ConflictRetained
     );
     assert_eq!(b.count("captures"), 0);
-    assert!(matches!(
-        CandidateSyncStore::production(&b.store),
-        Err(Error::ActivationPending)
-    ));
+    // The ledger and the G3 policy are installed here, so the real sync store opens (it refuses on a
+    // database without them); trust is what stays closed without a session.
+    assert!(CandidateSyncStore::production(&b.store).is_ok());
     assert!(matches!(
         ClosedTrust.verify(&b.hello(SESSION)),
         Err(Error::Trust)

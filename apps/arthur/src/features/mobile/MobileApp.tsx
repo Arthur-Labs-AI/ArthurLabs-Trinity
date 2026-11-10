@@ -9,6 +9,7 @@ import { MobileEvolution } from "./MobileEvolution";
 import { MobileHome } from "./MobileHome";
 import { MobileIdeaDetail } from "./MobileIdeaDetail";
 import { MobileIdeas } from "./MobileIdeas";
+import { RefreshButton } from "../../components/RefreshButton";
 import { ProjectChip, ProjectSheet } from "./MobileProjects";
 import { MobileAsk } from "../recall/MobileAsk";
 import { isAskShortcut } from "../../app/shortcuts";
@@ -34,6 +35,7 @@ export function SettingsButton() {
   return (
     <>
       <ProjectChip />
+      <RefreshButton variant="mobile" />
       <button type="button" className="m-iconbtn" aria-label="Settings" onClick={openSettings}>
         <Icon name="settings" />
       </button>

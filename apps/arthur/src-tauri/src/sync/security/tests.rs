@@ -348,7 +348,9 @@ fn e11_e12_metadata_approval_exact_key_transcript_and_same_key_receipt_resume() 
         .sign_domain_separated(Domain::EnrollmentReceipt, &receipt)
         .unwrap();
     r.receipt(ch.id, &p, &grant, 14, channel, &sig).unwrap();
-    assert!(r.receipt(ch.id, &p, &grant, 5000, channel, &sig).is_err());
+    // A grant no longer expires an hour after it was signed (a paired device stays trusted until it is
+    // revoked), so the same receipt is still accepted at a much later time on the app's clock.
+    assert!(r.receipt(ch.id, &p, &grant, 5000, channel, &sig).is_ok());
     assert_eq!(
         o.store()
             .query_i64_for_test("SELECT count(*) FROM e_updates"),
@@ -413,12 +415,11 @@ fn e19_e22_registry_uses_runtime_owner_and_production_remains_closed() {
     // From schema v11 the registry tables exist in every database; only the live pairing and the
     // LAN transport stay closed.
     assert!(NetworkRegistry::candidate(a.store()).is_ok());
-    assert!(matches!(
-        CandidateSyncStore::production(a.store()),
-        Err(Error::ActivationPending)
-    ));
-    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 11);
-    assert_eq!(enrollment_store::schema_version(a.store()), 11);
+    // From schema v12 the import ledger exists in every database, so the real sync store opens;
+    // trust (`ClosedTrust`) and the LAN transport are what stay closed until a session builds them.
+    assert!(CandidateSyncStore::production(a.store()).is_ok());
+    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 12);
+    assert_eq!(enrollment_store::schema_version(a.store()), 12);
 }
 #[test]
 fn e09_memory_deadline_cannot_extend_the_durable_challenge() {

@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useCaptures } from "../features/capture/captures-context";
 import { useKnowledge } from "../features/knowledge/knowledge-context";
+import { RefreshButton } from "../components/RefreshButton";
 import { ProjectSwitcher } from "../features/projects/ProjectSwitcher";
 import { Icon, Mark, type IconName } from "../components/icons";
 import { useNavigation, type Screen } from "./navigation";
@@ -93,6 +94,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
         <div className="rail-spacer" />
         <nav className="nav" aria-label="Secondary">
+          <RefreshButton variant="rail" />
           <button type="button" aria-current={screen === "settings" ? "page" : undefined} onClick={() => go("settings")}>
             <Icon name="settings" />
             Settings

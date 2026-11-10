@@ -43,6 +43,7 @@ import type {
   PairedDevicesView,
   ConnectionTest,
   AddressSaved,
+  SyncRun,
   SyncStatus,
   ThoughtRevision,
   VoiceCaptureErrorCode,
@@ -240,6 +241,12 @@ export interface ArthurClient {
   testConnection(fingerprint: string): Promise<ConnectionTest>;
   /** Saves the network address a person typed for a paired device (only a private one, and only for a paired device). */
   setPeerAddress(fingerprint: string, address: string): Promise<AddressSaved>;
+  /** Starts one manual sync with a paired device (both apps open, same network, sync on). Returns at once; poll `getSyncRun`. */
+  startSync(fingerprint: string): Promise<SyncRun>;
+  /** The sync in progress, or the result of the last one. Read-only. */
+  getSyncRun(): Promise<SyncRun>;
+  /** Clears the result of a finished sync. */
+  clearSyncRun(): Promise<SyncRun>;
   /** Persists a capture before resolving; the store assigns its id and timestamp. */
   createCapture(input: CreateCaptureInput): Promise<Capture>;
   /**

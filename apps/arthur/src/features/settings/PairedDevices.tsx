@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ConnectionTest, ListenState, TestReason } from "@arthur/contracts";
+import type { ConnectionTest, ListenState, SyncRun, SyncRunFailure, TestReason } from "@arthur/contracts";
 import { groupFingerprint } from "./fingerprint";
 import { usePairedDevices } from "./use-paired-devices";
 
@@ -22,6 +22,28 @@ export const TEST_FAILED: Record<TestReason, string> = {
   other: "The test did not work. Try again.",
 };
 export const ADDRESS_HELP = "On the other device, its own address is shown under This device. Type it here only if the test cannot find it.";
+
+export const SYNC_RUNNING = "Syncing. Keep both apps open.";
+export const SYNC_RUN_FAILED: Record<SyncRunFailure, string> = {
+  sync_off: "Turn on sync first.",
+  not_paired: "That device is not paired with this one.",
+  no_address: "This device does not know where the other one is yet. Type its address below, or press Test connection from the other device first.",
+  unreachable: "Could not reach the other device. Open Arthur on it, check that both are on the same Wi-Fi and that its address below is right.",
+  not_trusted: "Something answered, but it is not that paired device. Nothing was shared.",
+  too_large: "There was too much to move at once. Press Sync now again to continue.",
+  other: "The sync did not work. Try again.",
+};
+export const SYNC_ATTENTION = "Something needs a look: a conflict was kept as a separate branch, nothing was overwritten.";
+
+export function describeRun(run: SyncRun): string {
+  if (run.state === "running") return SYNC_RUNNING;
+  if (run.state === "failed") return SYNC_RUN_FAILED[run.reason ?? "other"];
+  if (run.state !== "done") return "";
+  const received = run.received ?? 0;
+  const sent = run.sent ?? 0;
+  const moved = received === 0 && sent === 0 ? "Nothing new on either device." : `${received} new here, ${sent} sent to the other device.`;
+  return `Done. ${moved}${run.needsAttention === true ? ` ${SYNC_ATTENTION}` : ""}`;
+}
 
 export const describeTest = (test: ConnectionTest): string =>
   test.result === "ok" ? `Connected in ${test.millis ?? 0} ms. It is the paired device.` : TEST_FAILED[test.reason ?? "other"];
@@ -79,8 +101,8 @@ function AddressEditor({ current, onSave }: { current: string | undefined; onSav
 }
 
 /** The paired devices with their key fingerprints, and a Test connection button for each other device. */
-export function PairedDevices({ refreshKey }: { refreshKey: number }) {
-  const { view, results, testing, problem, test, saveAddress } = usePairedDevices(refreshKey);
+export function PairedDevices({ refreshKey, onSynced }: { refreshKey: number; onSynced?: () => void }) {
+  const { view, results, testing, problem, test, saveAddress, syncFor, run, syncing, sync } = usePairedDevices(refreshKey, onSynced);
   if (view === null && problem === null) return null;
   return (
     <section aria-labelledby="paired-devices-heading" className="add-device">
@@ -108,10 +130,18 @@ export function PairedDevices({ refreshKey }: { refreshKey: number }) {
                 {!device.thisDevice && (
                   <>
                     <p>
+                      <button type="button" className="btn primary" disabled={syncing} onClick={() => void sync(device.fingerprint)}>
+                        {syncing && syncFor === device.fingerprint ? "Syncing…" : "Sync now"}
+                      </button>{" "}
                       <button type="button" className="btn" disabled={testing !== null} onClick={() => void test(device.fingerprint)}>
                         {testing === device.fingerprint ? "Testing…" : "Test connection"}
                       </button>
                     </p>
+                    {run !== null && syncFor === device.fingerprint && (
+                      <p role="status" className={run.state === "failed" ? "alert" : undefined}>
+                        {describeRun(run)}
+                      </p>
+                    )}
                     {result !== undefined && (
                       <p role="status" className={result.result === "ok" ? undefined : "alert"}>
                         {describeTest(result)}

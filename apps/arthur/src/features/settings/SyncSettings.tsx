@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useProjects } from "../projects/projects-context";
 import type { SyncRecoveryReason, SyncStatus } from "@arthur/contracts";
 import { useSyncStatus, type SyncControl } from "./use-sync-status";
 import { AddDevice } from "./AddDevice";
@@ -17,6 +18,8 @@ export const SYNC_SWITCH_NOTE = "Off by default. When you turn it on, this devic
 export const SYNC_ON_NOTE = "On. No other device is paired, and pairing is not available yet, so nothing is shared.";
 export const SYNC_ON_NOTE_PAIRING = "On. You can add another device below. Nothing is shared between devices yet.";
 export const SYNC_ON_NOTE_JOIN = "On. You can join another device below. Nothing is shared between devices yet.";
+export const SYNC_MANUAL = "Sync is manual for now: open Arthur on both paired devices on the same Wi-Fi and press Sync now. Nothing syncs by itself.";
+export const SYNC_ON_NOTE_MANUAL = "On. Nothing is shared until you press Sync now on a paired device below.";
 export const SYNC_SWITCH_BLOCKED = "It cannot be turned on while Arthur is not keeping its change record.";
 export const SYNC_REASONS: Record<SyncRecoveryReason, string | null> = {
   start_failed: "It could not start when Arthur opened.",
@@ -29,6 +32,7 @@ const day = (rfc3339: string): string => (Number.isNaN(Date.parse(rfc3339)) ? rf
 
 function Detail({ sync, variant, control }: { sync: SyncStatus; variant: "desktop" | "mobile"; control: SyncControl }) {
   const [joinedHere, setJoinedHere] = useState(false);
+  const { reloadAll } = useProjects();
   const reason = sync.recoveryReason ? SYNC_REASONS[sync.recoveryReason] : null;
   const blocked = !sync.enabled && sync.journal !== "active";
   return (
@@ -39,7 +43,7 @@ function Detail({ sync, variant, control }: { sync: SyncStatus; variant: "deskto
         </p>
       ) : (
         <p className={variant === "mobile" ? undefined : "note"}>
-          {SYNC_UNAVAILABLE} {sync.journal === "active" ? SYNC_RECORD_ON : null}
+          {sync.pairing === "available" && sync.pairedDevices > 0 ? SYNC_MANUAL : SYNC_UNAVAILABLE} {sync.journal === "active" ? SYNC_RECORD_ON : null}
         </p>
       )}
       <label className="sr-toggle">
@@ -48,7 +52,15 @@ function Detail({ sync, variant, control }: { sync: SyncStatus; variant: "deskto
         <b className="sr-onoff">{sync.enabled ? "On" : "Off"}</b>
       </label>
       <p role="note" className={variant === "mobile" ? undefined : "note"}>
-        {sync.enabled ? (sync.pairing === "available" ? (variant === "mobile" ? SYNC_ON_NOTE_JOIN : SYNC_ON_NOTE_PAIRING) : SYNC_ON_NOTE) : SYNC_SWITCH_NOTE} {blocked && sync.journal === "recovery" ? SYNC_SWITCH_BLOCKED : null}
+        {sync.enabled
+          ? sync.pairing === "available"
+            ? sync.pairedDevices > 0
+              ? SYNC_ON_NOTE_MANUAL
+              : variant === "mobile"
+                ? SYNC_ON_NOTE_JOIN
+                : SYNC_ON_NOTE_PAIRING
+            : SYNC_ON_NOTE
+          : SYNC_SWITCH_NOTE} {blocked && sync.journal === "recovery" ? SYNC_SWITCH_BLOCKED : null}
       </p>
       {control.problem && (
         <p role="alert" className={variant === "mobile" ? "m-note-block err" : "alert"}>
@@ -65,7 +77,14 @@ function Detail({ sync, variant, control }: { sync: SyncStatus; variant: "deskto
           }}
         />
       )}
-      {sync.pairing === "available" && sync.pairedDevices > 0 && <PairedDevices refreshKey={sync.pairedDevices} />}
+      {sync.pairing === "available" && sync.pairedDevices > 0 && <PairedDevices
+          refreshKey={sync.pairedDevices}
+          onSynced={() => {
+            // Items that just arrived must show without relaunching the app.
+            control.refresh();
+            void reloadAll();
+          }}
+        />}
       <dl className={variant === "mobile" ? "m-kv" : "kv"}>
         <dt>Other devices</dt>
         <dd>{sync.pairedDevices === 0 ? "None paired" : `${sync.pairedDevices} paired`}</dd>

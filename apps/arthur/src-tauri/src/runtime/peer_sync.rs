@@ -20,6 +20,7 @@ use crate::storage::{
     enrollment_store::NetworkRegistry, pairing_endpoint::now,
 };
 use crate::sync::{trust::RegistryTrust, SyncEngine};
+use crate::sync_api::trust::TrustVerifier;
 use crate::sync_api::{
     AuthenticatedTransport, Cancellation, Error, Message, Payload, PeerHello, Result, SyncClock,
     SyncStatus, SyncStore, CHUNK,
@@ -255,6 +256,8 @@ fn trust_for(
     peer: &PublicIdentity,
     session: Uuid,
 ) -> Result<(PeerHello, RegistryTrust)> {
+    // The import ledger follows the signed group before anything is trusted or exchanged.
+    crate::storage::sync_store::align_with_group(owner)?;
     let registry = NetworkRegistry::candidate(owner).map_err(|_| Error::Trust)?;
     let me = OwnedDeviceIdentity::reopen(owner).map_err(|_| Error::Trust)?;
     let mine = me.public_identity().map_err(|_| Error::Trust)?;
@@ -293,6 +296,7 @@ fn drive(
         .map_err(|_| Error::Disconnected)?;
     let control = Arc::new(Control::default());
     let cancel = Cancellation::default();
+    let session_hello = hello.clone();
     let mut engine = SyncEngine::start(
         store,
         LinkTransport {
@@ -306,11 +310,23 @@ fn drive(
     )?;
     let started = Instant::now();
     let mut quiet = 0u32;
-    let report =
-        |engine: &SyncEngine<'_, dyn SyncStore, LinkTransport, MonotonicClock>| SyncReport {
-            status: engine.status,
-            needs_attention: engine.needs_attention,
-        };
+    // What the engine last heard from the peer can be stale when the session ends, so the report is
+    // what this device's own ledger says now.
+    let report = |_: &SyncEngine<'_, dyn SyncStore, LinkTransport, MonotonicClock>| -> SyncReport {
+        match trust
+            .verify(&session_hello)
+            .and_then(|session| store.summary(&session, &MonotonicClock, &cancel))
+        {
+            Ok(summary) => SyncReport {
+                status: summary.status,
+                needs_attention: summary.needs_attention,
+            },
+            Err(_) => SyncReport {
+                status: SyncStatus::StorageLimited,
+                needs_attention: true,
+            },
+        }
+    };
     loop {
         if started.elapsed() > MAX_SESSION {
             return Err(Error::Limit);

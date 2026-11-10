@@ -11,9 +11,18 @@ const NOW: &str = "2026-10-22T00:00:00Z";
 fn id(n: u32) -> String {
     format!("{n:08x}-1234-4abc-8def-{n:012x}")
 }
+/// Migrates to the schema just before the import ledger (step 12): the fixtures that use this install
+/// their own candidate ledger (or none) afterwards, as they did before the ledger became a step.
 pub(super) fn upgrade(store: &CaptureStore) {
     let mut c = store.connection.lock().unwrap();
-    let mut steps = migrations::STEPS.to_vec();
+    // A store that is already newer (opened by the production runtime) is left as it is.
+    let version: i64 = c
+        .query_row("PRAGMA user_version", [], |r| r.get(0))
+        .unwrap();
+    if version > 11 {
+        return;
+    }
+    let steps = migrations::STEPS[..11].to_vec();
     migrations::migrate_with(&mut c, &steps).unwrap();
 }
 

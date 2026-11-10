@@ -40,6 +40,11 @@ export interface ProjectsState {
   moveObject: (objectId: string, projectId: string) => Promise<boolean>;
   /** Re-reads the project list (counts included), e.g. when a selector opens. */
   refresh: () => Promise<void>;
+  /**
+   * Re-reads everything the screens show (the project list and, through `dataVersion`, the captures, ideas, connections
+   * and review). For data that changed without this screen doing it, for example items another device just synced in.
+   */
+  reloadAll: () => Promise<void>;
   /** The name of a project, from what is loaded. */
   nameOf: (projectId: string) => string | undefined;
 }
@@ -158,6 +163,14 @@ export function useProjectsState(): ProjectsState {
       /* the list on screen stays; the next operation reports a real failure */
     }
   }, [read]);
+  const reloadAll = useCallback(async () => {
+    try {
+      await read();
+    } catch {
+      /* the lists on screen stay; the next operation reports a real failure */
+    }
+    if (alive.current) setDataVersion((version) => version + 1);
+  }, [read]);
   const clearError = useCallback(() => setError(null), []);
 
   const names = useMemo(() => new Map([...projects, ...archived].map((project) => [project.id, project.name])), [projects, archived]);
@@ -165,5 +178,5 @@ export function useProjectsState(): ProjectsState {
 
   const readOnlyProject = archived.find((project) => project.id === readOnlyId) ?? null;
 
-  return { status, projects, archived, active, activeProjectId: active?.id ?? null, readOnlyProject, openArchived, closeArchived, dataVersion, error, clearError, switchTo, create, rename, archive, restore, moveCapture, moveObject, refresh, nameOf };
+  return { status, projects, archived, active, activeProjectId: active?.id ?? null, readOnlyProject, openArchived, closeArchived, dataVersion, error, clearError, switchTo, create, rename, archive, restore, moveCapture, moveObject, refresh, reloadAll, nameOf };
 }

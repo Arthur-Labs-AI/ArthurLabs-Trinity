@@ -500,16 +500,17 @@ pub(super) fn populated(c: &Connection) {
 
 #[test]
 fn steps_one_to_nine_carry_no_sync_schema_and_step_ten_is_the_journal_schema() {
-    assert_eq!(migrations::SCHEMA_VERSION, 11);
+    assert_eq!(migrations::SCHEMA_VERSION, 12);
     assert_eq!(
         migrations::STEPS.iter().map(|s| s.0).collect::<Vec<_>>(),
-        (1..=11).collect::<Vec<_>>()
+        (1..=12).collect::<Vec<_>>()
     );
     assert!(migrations::STEPS[..9]
         .iter()
         .all(|(_, sql)| !sql.contains("sync_observe_") && !sql.contains("CREATE TABLE sync_")));
     assert_eq!(migrations::STEPS[9], (10, CANDIDATE));
     assert_eq!(migrations::STEPS[10], (11, migrations::SCHEMA_V11));
+    assert_eq!(migrations::STEPS[11], (12, migrations::SCHEMA_V12));
     let store = CaptureStore::open_v9_in_memory().unwrap();
     let saved = store
         .create(CreateCaptureInput {
@@ -1422,10 +1423,10 @@ fn synthetic_disk_upgrade_reopens_and_v9_binary_refuses_without_touching_bytes()
     healthy(&reopened);
     drop(reopened);
     // Quiescent file bytes, not a power-loss or packaged-historical-binary proof. A file one
-    // version ahead of this build (12) is refused without a byte changing.
+    // version ahead of this build (13) is refused without a byte changing.
     {
         let ahead = Connection::open(&path).unwrap();
-        ahead.pragma_update(None, "user_version", 12).unwrap();
+        ahead.pragma_update(None, "user_version", 13).unwrap();
     }
     let bytes = std::fs::read(&path).unwrap();
     let error = match CaptureStore::open(&path) {
@@ -1434,7 +1435,7 @@ fn synthetic_disk_upgrade_reopens_and_v9_binary_refuses_without_touching_bytes()
     };
     assert!(
         matches!(error, super::capture_store::StoreError::Corrupt(ref message)
-        if message == "schema version 12 is newer than the supported version 11")
+        if message == "schema version 13 is newer than the supported version 12")
     );
     assert_eq!(std::fs::read(&path).unwrap(), bytes);
     {
@@ -1517,7 +1518,8 @@ fn seal_and_new_incarnation_keep_old_tip_and_cannot_reactivate_it() {
 }
 
 #[test]
-fn step_eleven_adds_only_the_pairing_tables_to_a_v10_database_and_keeps_every_row() {
+fn steps_eleven_and_twelve_add_only_the_pairing_and_import_tables_to_a_v10_database_and_keep_every_row(
+) {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("v10.db");
     let store = CaptureStore::open_v9(&path).unwrap();
@@ -1529,41 +1531,48 @@ fn step_eleven_adds_only_the_pairing_tables_to_a_v10_database_and_keeps_every_ro
     let counts_before = counts(&c);
     let tables_before = names(&c, "table", "*");
     drop(c);
-    // The production opener takes the v10 file to v11 and starts the journal on it.
+    // The production opener takes the v10 file to v12 and starts the journal on it.
     let store = CaptureStore::open(&path).unwrap();
     let c = store.connection.lock().unwrap();
-    assert_eq!(scalar(&c, "PRAGMA user_version"), 11);
+    assert_eq!(scalar(&c, "PRAGMA user_version"), 12);
     assert_eq!(fingerprint(&c), before);
     assert_eq!(counts(&c), counts_before);
     let added: BTreeSet<String> = names(&c, "table", "*")
         .difference(&tables_before)
         .cloned()
         .collect();
-    assert_eq!(
-        added,
-        [
-            "e2_enrollment_clock",
-            "e2_network_pin",
-            "e2_origin_seals",
-            "e2_originals",
-            "e2_quarantine",
-            "e_abuse",
-            "e_enrollments",
-            "e_identity",
-            "e_members",
-            "e_origins",
-            "e_registry",
-            "e_updates",
-        ]
-        .iter()
-        .map(|s| s.to_string())
-        .collect::<BTreeSet<_>>()
-    );
-    // Fresh tables are empty: no identity, no network, no invitation until the person pairs.
+    // Step 11 adds the pairing tables; step 12 adds every table its SQL creates.
+    let mut expected: BTreeSet<String> = [
+        "e2_enrollment_clock",
+        "e2_network_pin",
+        "e2_origin_seals",
+        "e2_originals",
+        "e2_quarantine",
+        "e_abuse",
+        "e_enrollments",
+        "e_identity",
+        "e_members",
+        "e_origins",
+        "e_registry",
+        "e_updates",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect();
+    for line in migrations::SCHEMA_V12.lines() {
+        if let Some(rest) = line.strip_prefix("CREATE TABLE ") {
+            expected.insert(rest.split('(').next().unwrap().trim().to_string());
+        }
+    }
+    assert_eq!(expected.len(), 12 + 21);
+    assert_eq!(added, expected);
+    // Fresh tables are empty (no identity, no network, no invitation, nothing received) except the
+    // one fixed G3 policy row.
     for table in &added {
+        let want = i64::from(table == "import_g3_policy");
         assert_eq!(
             scalar(&c, &format!("SELECT count(*) FROM {table}")),
-            0,
+            want,
             "{table}"
         );
     }

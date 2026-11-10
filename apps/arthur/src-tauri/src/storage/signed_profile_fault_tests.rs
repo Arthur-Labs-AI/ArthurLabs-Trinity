@@ -494,8 +494,8 @@ fn r8_s22_test_trust_is_not_signed_membership_and_production_stays_closed() {
     assert!(crate::sync_api::security::transport::ClosedLan
         .dial("192.168.1.2:7431")
         .is_err());
-    assert_eq!(super::super::migrations::SCHEMA_VERSION, 11);
-    assert_eq!(super::super::migrations::STEPS.len(), 11);
+    assert_eq!(super::super::migrations::SCHEMA_VERSION, 12);
+    assert_eq!(super::super::migrations::STEPS.len(), 12);
 }
 
 #[test]

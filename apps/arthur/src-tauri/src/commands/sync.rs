@@ -81,7 +81,10 @@ pub fn get_sync_status(
 ) -> SyncStatus {
     // The listener for paired devices follows the saved switch and the group.
     crate::commands::link::reconcile(&link, &store, &peers, &settings);
-    status(&store, &settings)
+    SyncStatus {
+        last_sync_at: peers.last_synced(),
+        ..status(&store, &settings)
+    }
 }
 
 #[tauri::command]
@@ -94,7 +97,10 @@ pub fn set_sync_enabled(
 ) -> Result<SyncStatus, SyncError> {
     let saved = set_enabled(&store, &settings, enabled)?;
     crate::commands::link::reconcile(&link, &store, &peers, &settings);
-    Ok(saved)
+    Ok(SyncStatus {
+        last_sync_at: peers.last_synced(),
+        ..saved
+    })
 }
 
 #[cfg(test)]

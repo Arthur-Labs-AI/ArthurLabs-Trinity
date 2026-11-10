@@ -31,6 +31,7 @@ const PATHS = {
       <circle cx="9" cy="17" r="2" />
     </>
   ),
+  refresh: <path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" />,
   mic: (
     <>
       <rect x="9" y="3" width="6" height="11" rx="3" />

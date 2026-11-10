@@ -131,6 +131,34 @@ export interface ConnectionTest {
   reason?: TestReason;
 }
 
+/** One manual sync with one paired device. */
+export const SYNC_RUN_STATES = ["idle", "running", "done", "failed"] as const;
+export type SyncRunState = (typeof SYNC_RUN_STATES)[number];
+export const SYNC_RUN_FAILURES = ["sync_off", "not_paired", "no_address", "unreachable", "not_trusted", "too_large", "other"] as const;
+export type SyncRunFailure = (typeof SYNC_RUN_FAILURES)[number];
+
+export interface SyncRun {
+  state: SyncRunState;
+  /** Present only when `state` is "failed". */
+  reason?: SyncRunFailure;
+  /** New items that arrived on this device; present only when `state` is "done". */
+  received?: number;
+  /** Items this device offered to the other one; present only when `state` is "done". */
+  sent?: number;
+  /** Something needs a look, for example a conflict kept as a branch; present only when `state` is "done". */
+  needsAttention?: boolean;
+}
+
+export function isSyncRun(value: unknown): value is SyncRun {
+  if (typeof value !== "object" || value === null) return false;
+  const c = value as Record<string, unknown>;
+  if (!(SYNC_RUN_STATES as readonly unknown[]).includes(c.state)) return false;
+  const count = (n: unknown) => Number.isInteger(n) && (n as number) >= 0;
+  if (c.state === "done") return count(c.received) && count(c.sent) && typeof c.needsAttention === "boolean" && c.reason === undefined;
+  if (c.state === "failed") return (SYNC_RUN_FAILURES as readonly unknown[]).includes(c.reason) && c.received === undefined && c.sent === undefined && c.needsAttention === undefined;
+  return c.reason === undefined && c.received === undefined && c.sent === undefined && c.needsAttention === undefined;
+}
+
 export const ADDRESS_PROBLEMS = ["invalid_address", "not_paired"] as const;
 export type AddressProblem = (typeof ADDRESS_PROBLEMS)[number];
 

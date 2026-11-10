@@ -232,7 +232,10 @@ async fn answer(
             .await;
         peers.record(&fingerprint(&client), None, Some(from));
         return match finished {
-            Ok(Ok(_)) => Ok(()),
+            Ok(Ok(_)) => {
+                peers.record_synced(&fingerprint(&client), &crate::sync_peers::now_rfc3339());
+                Ok(())
+            }
             _ => Err(E::State),
         };
     }

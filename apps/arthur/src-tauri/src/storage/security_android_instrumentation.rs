@@ -295,7 +295,7 @@ fn scenario(case: jint) -> Result<()> {
                     .map_err(|_| E::Storage)?
                     .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
                     .map_err(|_| E::Storage)?
-                    == 11,
+                    == 12,
             )
         }),
         10 => disposable(|owner| {
@@ -581,7 +581,7 @@ fn upgrade_scenario() -> Result<()> {
             // The app's own opener: backup, v10 schema, journal.
             let owner = storage(NativeRuntime::acquire(root))?;
             let store = owner.store();
-            require(user_version(store)? == 11)?;
+            require(user_version(store)? == 12)?;
             require(visible(store)? == before)?;
             require(store.sync_status().journal == JournalState::Active)?;
             // The backup is a consistent v9 copy of what the user had.
@@ -629,7 +629,7 @@ fn recovery_scenario() -> Result<()> {
                 require(status.journal == JournalState::Recovery)?;
                 require(status.recovery_reason == Some(RecoveryReason::StartFailed))?;
                 require(status.recovered_at.is_some())?;
-                require(user_version(store)? == 11)?;
+                require(user_version(store)? == 12)?;
                 require(root.join("arthur.db.v9.bak").exists())?;
                 require(visible(store)? == before)?;
                 require(scalar(store, "SELECT count(*) FROM sqlite_master WHERE type='trigger' AND name LIKE 'sync_observe_%'")? == 0)?;

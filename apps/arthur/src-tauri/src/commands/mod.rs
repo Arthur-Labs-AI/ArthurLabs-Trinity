@@ -12,4 +12,5 @@ pub mod recall;
 pub mod runtime_info;
 pub mod speech;
 pub mod sync;
+pub mod sync_run;
 pub mod voice;

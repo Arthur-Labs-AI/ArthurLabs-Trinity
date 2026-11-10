@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import type { ConnectionTest, PairedDevicesView } from "@arthur/contracts";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ConnectionTest, PairedDevicesView, SyncRun } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 
 export interface PairedDevicesControl {
@@ -11,6 +11,13 @@ export interface PairedDevicesControl {
   testing: string | null;
   problem: string | null;
   test(fingerprint: string): Promise<void>;
+  /** The device the latest sync was started for, and how it is going or ended. */
+  syncFor: string | null;
+  run: SyncRun | null;
+  /** True from the click until the sync is done. */
+  syncing: boolean;
+  /** Starts one manual sync with a paired device. */
+  sync(fingerprint: string): Promise<void>;
   /** Saves an address typed by hand; resolves with the words to show when it was refused, else `null`. */
   saveAddress(fingerprint: string, address: string): Promise<string | null>;
 }
@@ -19,8 +26,13 @@ export interface PairedDevicesControl {
  * The paired devices. It reads the list when the screen opens and whenever `refreshKey` changes (for example when the
  * count of paired devices does); a test runs only when a person asks for it.
  */
-export function usePairedDevices(refreshKey: number): PairedDevicesControl {
+export function usePairedDevices(refreshKey: number, onSynced?: () => void): PairedDevicesControl {
   const client = useArthurClient();
+  const [syncFor, setSyncFor] = useState<string | null>(null);
+  const [run, setRun] = useState<SyncRun | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const notify = useRef(onSynced);
+  notify.current = onSynced;
   const [view, setView] = useState<PairedDevicesView | null>(null);
   const [results, setResults] = useState<Record<string, ConnectionTest | undefined>>({});
   const [testing, setTesting] = useState<string | null>(null);
@@ -60,6 +72,43 @@ export function usePairedDevices(refreshKey: number): PairedDevicesControl {
     [client],
   );
 
+  const sync = useCallback(
+    async (fingerprint: string) => {
+      setProblem(null);
+      setSyncFor(fingerprint);
+      setRun({ state: "running" });
+      setSyncing(true);
+      try {
+        const started = await client.startSync(fingerprint);
+        setRun(started);
+        if (started.state !== "running") setSyncing(false);
+      } catch (error: unknown) {
+        setRun(null);
+        setSyncing(false);
+        setProblem(error instanceof Error ? error.message : String(error));
+      }
+    },
+    [client],
+  );
+
+  // While a sync runs, ask how it is going once a second; nothing else polls.
+  useEffect(() => {
+    if (!syncing) return;
+    const timer = setInterval(() => {
+      client.getSyncRun().then(
+        (next) => {
+          setRun(next);
+          if (next.state === "running") return;
+          setSyncing(false);
+          if (next.state === "done") notify.current?.();
+          client.listPairedDevices().then(setView, () => undefined);
+        },
+        () => undefined,
+      );
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [client, syncing]);
+
   const saveAddress = useCallback(
     async (fingerprint: string, address: string): Promise<string | null> => {
       try {
@@ -76,5 +125,5 @@ export function usePairedDevices(refreshKey: number): PairedDevicesControl {
     [client],
   );
 
-  return { view, results, testing, problem, test, saveAddress };
+  return { view, results, testing, problem, test, saveAddress, syncFor, run, syncing, sync };
 }

@@ -1,15 +1,16 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import type { SyncStatus } from "@arthur/contracts";
-import { createPreviewClient, type PreviewLinkOptions } from "../../client/preview-client";
+import { createPreviewClient, type PreviewLinkOptions, type PreviewSyncOptions } from "../../client/preview-client";
 import { NOTHING, renderApp, renderMobile } from "../../test/render";
 import { usePhoneViewport } from "../../test/viewport";
 import { groupFingerprint } from "./fingerprint";
-import { PAIRED_LISTENING, PAIRED_THIS_DEVICE, PAIRED_UNKNOWN_NAME, TEST_FAILED } from "./PairedDevices";
+import { PAIRED_LISTENING, PAIRED_THIS_DEVICE, PAIRED_UNKNOWN_NAME, SYNC_ATTENTION, SYNC_RUN_FAILED, SYNC_RUNNING, TEST_FAILED } from "./PairedDevices";
+import { SYNC_MANUAL, SYNC_ON_NOTE_MANUAL } from "./SyncSettings";
 
 const phone = usePhoneViewport(390);
 const paired = { enabled: true, journal: "active", pairing: "available", pairedDevices: 1, lastSyncAt: null } satisfies SyncStatus;
-const client = (syncStatus: SyncStatus, link?: PreviewLinkOptions) => createPreviewClient({ distillation: NOTHING, syncStatus, link });
+const client = (syncStatus: SyncStatus, link?: PreviewLinkOptions, sync?: PreviewSyncOptions) => createPreviewClient({ distillation: NOTHING, syncStatus, link, sync });
 const section = () => screen.findByRole("heading", { name: "Paired devices" }).then((h) => h.closest("section") as HTMLElement);
 
 describe("fingerprints", () => {
@@ -130,5 +131,61 @@ describe("Paired devices (phone Settings)", () => {
     expect(await within(list).findByText("1111 2222 3333 4444")).toBeTruthy();
     fireEvent.click(within(list).getByRole("button", { name: "Test connection" }));
     expect((await within(list).findByRole("status")).textContent).toContain("It is the paired device");
+  });
+});
+
+describe("Sync now (desktop Settings)", () => {
+  const press = async () => {
+    const list = await section();
+    fireEvent.click(await within(list).findByRole("button", { name: "Sync now" }));
+    return list;
+  };
+
+  it("says in plain words that sync is manual once a device is paired", async () => {
+    renderApp(client(paired), "settings");
+    await section();
+    expect(screen.getByText(new RegExp(SYNC_MANUAL))).toBeTruthy();
+    expect(screen.getByText(new RegExp(SYNC_ON_NOTE_MANUAL))).toBeTruthy();
+  });
+
+  it("shows that it is syncing, then what moved, and refreshes Last sync", async () => {
+    renderApp(client(paired), "settings");
+    expect(await screen.findByText("Never")).toBeTruthy();
+    const list = await press();
+    expect((await within(list).findByRole("status")).textContent).toBe(SYNC_RUNNING);
+    expect((await within(list).findByText("Done. 2 new here, 0 sent to the other device.", {}, { timeout: 4000 })).textContent).toBeTruthy();
+    // The status line is read again and now shows a date.
+    await waitFor(() => expect(screen.getByText("2026-11-10")).toBeTruthy());
+    expect(within(list).getByRole("button", { name: "Sync now" })).toBeTruthy();
+  });
+
+  it("says so when nothing was new on either device", async () => {
+    renderApp(client(paired, undefined, { end: { state: "done", received: 0, sent: 0, needsAttention: false } }), "settings");
+    const list = await press();
+    expect(await within(list).findByText("Done. Nothing new on either device.", {}, { timeout: 4000 })).toBeTruthy();
+  });
+
+  it("says when something needs a look and that nothing was overwritten", async () => {
+    renderApp(client(paired, undefined, { end: { state: "done", received: 1, sent: 1, needsAttention: true } }), "settings");
+    const list = await press();
+    const done = await within(list).findByText(/^Done\. 1 new here/, {}, { timeout: 4000 });
+    expect(done.textContent).toContain(SYNC_ATTENTION);
+  });
+
+  it.each([
+    ["unreachable", SYNC_RUN_FAILED.unreachable],
+    ["not_trusted", SYNC_RUN_FAILED.not_trusted],
+    ["too_large", SYNC_RUN_FAILED.too_large],
+  ] as const)("says why a sync failed (%s)", async (reason, words) => {
+    renderApp(client(paired, undefined, { end: { state: "failed", reason } }), "settings");
+    const list = await press();
+    expect(await within(list).findByText(words, {}, { timeout: 4000 })).toBeTruthy();
+  });
+
+  it("does not start by itself", async () => {
+    renderApp(client(paired), "settings");
+    const list = await section();
+    await within(list).findAllByRole("listitem");
+    expect(within(list).queryByText(SYNC_RUNNING)).toBeNull();
   });
 });
