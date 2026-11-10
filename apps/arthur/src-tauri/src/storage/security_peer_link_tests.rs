@@ -37,7 +37,7 @@ fn wait(mut done: impl FnMut() -> bool) {
 
 /// Pairs `b` into `a`'s group through the services the screens use, remembering each other the way the
 /// commands do. Returns (a's book, b's book).
-fn pair(a: &Fixture, b: &Fixture) -> (Arc<PeerBook>, Arc<PeerBook>) {
+pub(in crate::storage) fn pair(a: &Fixture, b: &Fixture) -> (Arc<PeerBook>, Arc<PeerBook>) {
     let (book_a, book_b) = (
         Arc::new(PeerBook::in_memory()),
         Arc::new(PeerBook::in_memory()),

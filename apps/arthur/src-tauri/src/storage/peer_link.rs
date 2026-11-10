@@ -15,8 +15,14 @@ use super::{
     },
     tls_identity::OwnedTlsKey,
 };
-use crate::native_security::{identity::DeviceIdentityStore, tls::CertificateRole};
-use crate::runtime::NativeRuntime;
+use crate::native_security::{
+    identity::{DeviceIdentityStore, PublicIdentity},
+    tls::CertificateRole,
+};
+use crate::runtime::{
+    peer_sync::{self, StoreFactory, SyncChannel, SyncReport, SYNC_HELLO},
+    NativeRuntime,
+};
 use crate::sync_api::security::{Result, SecurityError as E};
 use crate::sync_peers::PeerBook;
 use rustls::pki_types::ServerName;
@@ -42,6 +48,52 @@ const PONG: &[u8; 17] = b"ARTHUR-LINK-PONG1";
 /// At most this many connections are served at once; more are dropped.
 const MAX_OPEN: usize = 8;
 
+/// A finished TLS stream as the bytes of a sync session, whichever side of the handshake it was.
+struct TlsChannel<C, S>(rustls::StreamOwned<C, std::net::TcpStream>)
+where
+    C: std::ops::DerefMut<Target = rustls::ConnectionCommon<S>>,
+    S: rustls::SideData;
+impl<C, S> SyncChannel for TlsChannel<C, S>
+where
+    C: std::ops::DerefMut<Target = rustls::ConnectionCommon<S>> + Send,
+    S: rustls::SideData,
+{
+    fn write_all(&mut self, bytes: &[u8]) -> std::io::Result<()> {
+        use std::io::Write;
+        self.0.write_all(bytes)?;
+        self.0.flush()
+    }
+    fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
+        use std::io::Read;
+        self.0.read(buffer)
+    }
+    fn set_read_timeout(&mut self, wait: std::time::Duration) -> std::io::Result<()> {
+        self.0.sock.set_read_timeout(Some(wait))
+    }
+    fn exporter(&self) -> crate::sync_api::Result<[u8; 32]> {
+        use crate::sync_api::Error as SyncError;
+        if self.0.conn.protocol_version() != Some(rustls::ProtocolVersion::TLSv1_3) {
+            return Err(SyncError::Trust);
+        }
+        let exported = self
+            .0
+            .conn
+            .export_keying_material([0u8; 32], b"EXPORTER-Channel-Binding", Some(&[]))
+            .map_err(|_| SyncError::Trust)?;
+        if exported == [0; 32] {
+            return Err(SyncError::Trust);
+        }
+        Ok(exported)
+    }
+}
+
+fn production_store(
+    store: &crate::storage::capture_store::CaptureStore,
+) -> crate::sync_api::Result<Box<dyn crate::sync_api::SyncStore + '_>> {
+    crate::storage::sync_store::CandidateSyncStore::production(store)
+        .map(|s| Box::new(s) as Box<dyn crate::sync_api::SyncStore + '_>)
+}
+
 /// Whether a key belongs to an enabled device of this device's group, other than this device.
 fn paired_peer(runtime: &Arc<NativeRuntime>) -> Allow {
     let runtime = runtime.clone();
@@ -62,6 +114,15 @@ pub(crate) struct LinkHost {
 impl LinkHost {
     /// Starts listening on `port` (0 picks a free one). Fails if the port cannot be bound.
     pub fn start(runtime: Arc<NativeRuntime>, peers: Arc<PeerBook>, port: u16) -> Result<Self> {
+        Self::start_with(runtime, peers, port, production_store)
+    }
+    /// As `start`, with the store that sync sessions on this listener use.
+    pub(crate) fn start_with(
+        runtime: Arc<NativeRuntime>,
+        peers: Arc<PeerBook>,
+        port: u16,
+        factory: StoreFactory,
+    ) -> Result<Self> {
         let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::UNSPECIFIED, port))
             .and_then(|l| l.set_nonblocking(true).map(|_| l))
             .map_err(|_| E::State)?;
@@ -75,7 +136,7 @@ impl LinkHost {
                     .enable_all()
                     .build()
                 {
-                    rt.block_on(serve(runtime, peers, listener, stop));
+                    rt.block_on(serve(runtime, peers, listener, stop, factory));
                 }
             })
             .map_err(|_| E::State)?;
@@ -96,6 +157,7 @@ async fn serve(
     peers: Arc<PeerBook>,
     listener: std::net::TcpListener,
     cancel: Arc<Notify>,
+    factory: StoreFactory,
 ) {
     let Ok(listener) = TcpListener::from_std(listener) else {
         return;
@@ -113,7 +175,7 @@ async fn serve(
         open.fetch_add(1, Ordering::SeqCst);
         let (runtime, peers, open) = (runtime.clone(), peers.clone(), open.clone());
         tokio::spawn(async move {
-            let _ = answer(&runtime, &peers, socket, from.ip()).await;
+            let _ = answer(&runtime, &peers, socket, from.ip(), factory).await;
             open.fetch_sub(1, Ordering::SeqCst);
         });
     }
@@ -125,6 +187,7 @@ async fn answer(
     peers: &PeerBook,
     socket: TcpStream,
     from: IpAddr,
+    factory: StoreFactory,
 ) -> Result<()> {
     let me = OwnedDeviceIdentity::reopen(runtime.store())?;
     let key = OwnedTlsKey::production(
@@ -147,6 +210,32 @@ async fn answer(
         wait: PEER_WAIT,
     };
     let frame = wire.recv().await?;
+    if let Some(rest) = frame.strip_prefix(&SYNC_HELLO[..]) {
+        // A sync session: the rest of it is blocking, on its own thread.
+        let session = uuid::Uuid::from_slice(rest).map_err(|_| E::Invalid)?;
+        let (tcp, connection) = wire.stream.into_inner();
+        let tcp = tcp.into_std().map_err(|_| E::State)?;
+        tcp.set_nonblocking(false).map_err(|_| E::State)?;
+        let owner = runtime.clone();
+        let who = client.clone();
+        let finished =
+            tokio::task::spawn_blocking(move || -> crate::sync_api::Result<SyncReport> {
+                let store = factory(owner.store())?;
+                peer_sync::serve_blocking(
+                    owner.store(),
+                    &*store,
+                    Box::new(TlsChannel(rustls::StreamOwned::new(connection, tcp))),
+                    &who,
+                    session,
+                )
+            })
+            .await;
+        peers.record(&fingerprint(&client), None, Some(from));
+        return match finished {
+            Ok(Ok(_)) => Ok(()),
+            _ => Err(E::State),
+        };
+    }
     let nonce = frame.strip_prefix(&PING[..]).ok_or(E::Invalid)?;
     if nonce.len() != 16 {
         return Err(E::Invalid);
@@ -157,6 +246,45 @@ async fn answer(
     // Seeing a paired device connect is the best news about where it is.
     peers.record(&fingerprint(&client), None, Some(from));
     Ok(())
+}
+
+// ---- a sync session ----------------------------------------------------------------------------
+
+/// Dials a paired device and runs one sync session with it (blocking). The server key is pinned to
+/// `peer`, a member of this device's group.
+pub(crate) fn sync_with(
+    runtime: &Arc<NativeRuntime>,
+    store: &dyn crate::sync_api::SyncStore,
+    peer: &PublicIdentity,
+    address: SocketAddr,
+) -> crate::sync_api::Result<SyncReport> {
+    use crate::sync_api::Error as SyncError;
+    let me = OwnedDeviceIdentity::reopen(runtime.store()).map_err(|_| SyncError::Trust)?;
+    let mine = me.public_identity().map_err(|_| SyncError::Trust)?;
+    let key = OwnedTlsKey::production(runtime.clone(), mine, CertificateRole::Client)
+        .map_err(|_| SyncError::Trust)?;
+    let config = client_config_for(key, peer, LINK_ALPN).map_err(|_| SyncError::Trust)?;
+    let name = ServerName::try_from("arthur.invalid").map_err(|_| SyncError::Trust)?;
+    let mut connection =
+        rustls::ClientConnection::new(config, name).map_err(|_| SyncError::Trust)?;
+    let mut socket = std::net::TcpStream::connect_timeout(&address, CONNECT_WAIT)
+        .map_err(|_| SyncError::Disconnected)?;
+    socket
+        .set_read_timeout(Some(HANDSHAKE_WAIT))
+        .and_then(|_| socket.set_write_timeout(Some(HANDSHAKE_WAIT)))
+        .map_err(|_| SyncError::Disconnected)?;
+    while connection.is_handshaking() {
+        // A pin that does not match, or a server that does not know this key, ends here.
+        connection
+            .complete_io(&mut socket)
+            .map_err(|_| SyncError::Trust)?;
+    }
+    peer_sync::dial_blocking(
+        runtime.store(),
+        store,
+        Box::new(TlsChannel(rustls::StreamOwned::new(connection, socket))),
+        peer,
+    )
 }
 
 // ---- the connection test -----------------------------------------------------------------------

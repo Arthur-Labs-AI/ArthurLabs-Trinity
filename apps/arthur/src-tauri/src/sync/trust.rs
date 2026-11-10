@@ -53,28 +53,14 @@ impl TrustVerifier for ClosedTrust {
 // Explicit isolated fixture composition only. TLS independently checks the same
 // hello and pinned endpoint keys; this value is not release channel evidence.
 // Every store access revalidates this registry binding under the owner lock.
-#[cfg(any(
-    test,
-    all(
-        target_os = "android",
-        feature = "android-identity-tests",
-        debug_assertions
-    )
-))]
+#[cfg(any(test, windows, target_os = "android"))]
 pub(crate) struct RegistryTrust {
     hello: PeerHello,
     binding: super::security::enrollment::MembershipBinding,
     expires: u64,
     origins: BTreeSet<Uuid>,
 }
-#[cfg(any(
-    test,
-    all(
-        target_os = "android",
-        feature = "android-identity-tests",
-        debug_assertions
-    )
-))]
+#[cfg(any(test, windows, target_os = "android"))]
 impl RegistryTrust {
     pub fn qualification(
         hello: PeerHello,
@@ -92,15 +78,20 @@ impl RegistryTrust {
             origins,
         })
     }
+    /// The trust for a live session with a paired device. Only `storage::peer_sync` builds it, and
+    /// only after the TLS session proved the peer's key and both sides agreed on the exporter-bound
+    /// hello; `binding` is the signed registry's membership of both devices and `origins` are the
+    /// journal origins that registry says the peer writes under.
+    pub(crate) fn paired(
+        hello: PeerHello,
+        binding: super::security::enrollment::MembershipBinding,
+        expires: u64,
+        origins: BTreeSet<Uuid>,
+    ) -> Result<Self> {
+        Self::qualification(hello, binding, expires, origins)
+    }
 }
-#[cfg(any(
-    test,
-    all(
-        target_os = "android",
-        feature = "android-identity-tests",
-        debug_assertions
-    )
-))]
+#[cfg(any(test, windows, target_os = "android"))]
 impl TrustVerifier for RegistryTrust {
     fn verify(&self, hello: &PeerHello) -> Result<VerifiedSession> {
         if hello != &self.hello || !self.binding.matches(hello) {

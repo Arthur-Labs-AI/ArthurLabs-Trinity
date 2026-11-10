@@ -61,7 +61,7 @@ const EXPORTER_LABEL: &[u8] = b"EXPORTER-Channel-Binding";
 use super::pairing_ceremony::MAX_FRAME;
 
 /// Seconds on a monotonic clock that starts with the process.
-fn now() -> u64 {
+pub(crate) fn now() -> u64 {
     static START: OnceLock<Instant> = OnceLock::new();
     START.get_or_init(Instant::now).elapsed().as_secs() + 1
 }

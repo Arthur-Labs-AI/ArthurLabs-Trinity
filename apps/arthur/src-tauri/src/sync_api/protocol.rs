@@ -56,15 +56,8 @@ pub(crate) enum Error {
     SnapshotTooLarge,
 }
 pub(crate) type Result<T> = std::result::Result<T, Error>;
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(serde::Serialize, serde::Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) enum Outcome {
     CleanlyApplied,
     ConflictRetained,
@@ -96,15 +89,8 @@ impl Outcome {
         matches!(self, Self::CleanlyApplied | Self::ConflictRetained)
     }
 }
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(serde::Serialize, serde::Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) enum SyncStatus {
     Syncing,
     CleanlyApplied,
@@ -126,15 +112,8 @@ impl From<Outcome> for SyncStatus {
         }
     }
 }
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(serde::Serialize, serde::Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Identity {
     pub event: Uuid,
     pub bundle: Uuid,
@@ -151,15 +130,8 @@ pub(crate) struct Envelope {
 }
 // Opaque canonical SignedOriginal bytes; the atomic store verifies the author.
 // Never Debug: metadata is not diagnostic output.
-#[derive(Clone)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(serde::Serialize, serde::Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct SignedMetadata {
     pub identity: Identity,
     pub bytes: Vec<u8>,
@@ -168,15 +140,8 @@ pub(crate) struct SignedExport {
     pub event: Envelope,
     pub metadata: SignedMetadata,
 }
-#[derive(Debug, Clone, PartialEq, Eq)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(serde::Serialize, serde::Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Progress {
     pub origin: Uuid,
     pub incarnation: Uuid,
@@ -184,15 +149,8 @@ pub(crate) struct Progress {
     pub integrated: i64,
     pub applied: i64,
 }
-#[derive(Clone)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(serde::Serialize, serde::Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Summary {
     pub known: Vec<Identity>,
     pub next: Option<PageKey>,
@@ -200,15 +158,8 @@ pub(crate) struct Summary {
     pub needs_attention: bool,
     pub status: SyncStatus,
 }
-#[derive(Clone)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(serde::Serialize, serde::Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Chunk {
     pub identity: Identity,
     pub index: usize,
@@ -217,28 +168,14 @@ pub(crate) struct Chunk {
     pub digest: [u8; 32],
     pub bytes: Vec<u8>,
 }
-#[derive(Clone)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(serde::Serialize, serde::Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Receipt {
     pub identity: Identity,
     pub outcome: Outcome,
 }
-#[derive(Clone)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(serde::Serialize, serde::Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) enum Payload {
     Hello {
         version: u32,
@@ -257,15 +194,8 @@ pub(crate) enum Payload {
     Receipt(Receipt),
     Request(Vec<Uuid>),
 }
-#[derive(Clone)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(serde::Serialize, serde::Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Message {
     pub network: Uuid,
     pub session: Uuid,
@@ -273,15 +203,8 @@ pub(crate) struct Message {
     pub to: Uuid,
     pub payload: Payload,
 }
-#[derive(Debug, Clone, PartialEq, Eq)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(serde::Serialize, serde::Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct PeerHello {
     pub network: Uuid,
     pub session: Uuid,
