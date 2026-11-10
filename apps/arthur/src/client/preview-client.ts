@@ -44,6 +44,7 @@ import {
   type RuntimeInfo,
   type SyncStatus,
   type PairingView,
+  type JoinView,
   type SemanticRecallStatus,
   type AiCapability,
   type AiConfig,
@@ -183,10 +184,16 @@ export interface PreviewPairingOptions {
   asks?: { name: string; fingerprint: string };
 }
 
+/** How the pretend group answers a join request; omit it to stay "connecting". */
+export interface PreviewJoinOptions {
+  answer?: "paired" | "rejected" | "failed";
+}
+
 export interface PreviewClientOptions {
   info?: RuntimeInfo;
   syncStatus?: SyncStatus;
   pairing?: PreviewPairingOptions;
+  join?: PreviewJoinOptions;
   evolution?: PreviewEvolutionOptions;
   recall?: PreviewRecallOptions;
   ai?: PreviewAiOptions;
@@ -206,6 +213,8 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
   // Add-a-device: a small in-memory copy of the native behaviour (one invitation at a time).
   let pairing: PairingView = { state: "idle" };
   const finished = (state: PairingView["state"]): PairingView => ({ state });
+  // Joining another device's group: one attempt at a time.
+  let join: JoinView = { state: "idle" };
   const newId = options.newId ?? (() => globalThis.crypto.randomUUID());
   const now = options.now ?? (() => new Date());
   const voice = options.voice ?? {};
@@ -767,6 +776,28 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
     cancelPairing: () => {
       pairing = pairing.state === "waiting" || pairing.state === "approval" ? finished("cancelled") : { state: "idle" };
       return Promise.resolve(pairing);
+    },
+    joinPairing: (code, name) => {
+      if (!syncStatus.enabled) return Promise.reject(new PairingError("sync_off", "Turn on \"Prepare this device for sync\" first."));
+      if (name.trim().length === 0 || name.trim().length > 48) return Promise.reject(new PairingError("name_needed", "Give this device a name of up to 48 characters."));
+      if (!/^ARTHUR1:\S+$/.test(code.replace(/\s+/g, ""))) return Promise.reject(new PairingError("invalid_code", "That code is not valid. Check that all of it was pasted."));
+      if (join.state === "connecting") return Promise.reject(new PairingError("already_running", "This device is already trying to join. Cancel that first to try again."));
+      if (syncStatus.pairedDevices > 0) return Promise.reject(new PairingError("already_paired", "This device already belongs to a group of devices, so it cannot join another."));
+      join = { state: "connecting" };
+      return Promise.resolve(join);
+    },
+    getJoinStatus: () => {
+      // The pretend other device answers on the first look after the request.
+      const answer = options.join?.answer;
+      if (join.state === "connecting" && answer !== undefined) {
+        join = answer === "failed" ? { state: "failed", reason: "unreachable" } : { state: answer };
+        if (answer === "paired") syncStatus = { ...syncStatus, pairedDevices: 1 };
+      }
+      return Promise.resolve(join);
+    },
+    cancelJoin: () => {
+      join = join.state === "connecting" ? { state: "cancelled" } : { state: "idle" };
+      return Promise.resolve(join);
     },
     createCapture: (input) => {
       const problem = describeCreateCaptureInputProblem(input);

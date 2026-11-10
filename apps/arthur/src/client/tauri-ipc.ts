@@ -35,6 +35,7 @@ import {
   isSyncErrorPayload,
   isPairingErrorPayload,
   isPairingView,
+  isJoinView,
   isSyncStatus,
   isVoiceCaptureErrorPayload,
   describeReviewInputProblem,
@@ -88,6 +89,7 @@ import {
   type RuntimeInfo,
   type SyncStatus,
   type PairingView,
+  type JoinView,
 } from "@arthur/contracts";
 import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, SyncError, PairingError, VoiceCaptureError } from "./arthur-client";
 
@@ -138,6 +140,15 @@ export const startPairingOverIpc = (call: Invoke = invoke): Promise<PairingView>
 export const fetchPairingStatus = (call: Invoke = invoke): Promise<PairingView> => pairingView("get_pairing_status", undefined, call);
 export const decidePairingOverIpc = (approve: boolean, call: Invoke = invoke): Promise<PairingView> => pairingView("decide_pairing", { approve: approve === true }, call);
 export const cancelPairingOverIpc = (call: Invoke = invoke): Promise<PairingView> => pairingView("cancel_pairing", undefined, call);
+
+async function joinView(command: string, args: Record<string, unknown> | undefined, call: Invoke): Promise<JoinView> {
+  const payload = await pairingCall(command, args, call);
+  if (!isJoinView(payload)) throw new Error("Native layer returned an invalid join payload");
+  return payload;
+}
+export const joinPairingOverIpc = (code: string, name: string, call: Invoke = invoke): Promise<JoinView> => joinView("join_pairing", { code, name }, call);
+export const fetchJoinStatus = (call: Invoke = invoke): Promise<JoinView> => joinView("get_join_status", undefined, call);
+export const cancelJoinOverIpc = (call: Invoke = invoke): Promise<JoinView> => joinView("cancel_join", undefined, call);
 
 /** Saves the sync switch; the answer is the new status. Starts no network activity. */
 export async function setSyncEnabledOverIpc(enabled: boolean, call: Invoke = invoke): Promise<SyncStatus> {

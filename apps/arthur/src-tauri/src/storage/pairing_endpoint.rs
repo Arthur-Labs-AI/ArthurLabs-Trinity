@@ -377,6 +377,90 @@ pub(crate) async fn join(
     Err(last)
 }
 
+/// Why a join did not finish, in the few ways a screen can tell a person about.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum JoinFailure {
+    /// No address in the code answered.
+    Unreachable,
+    /// The device that answered is not the one the code came from.
+    Trust,
+    /// The code ran out, or nothing answered in time.
+    Expired,
+    Other,
+}
+
+/// How a started join ended.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum JoinEnd {
+    Paired,
+    /// The person at the other device refused.
+    Rejected,
+    Cancelled,
+    Failed(JoinFailure),
+}
+
+/// One join in progress on its own thread, so a screen can poll it and cancel it. Dropping the
+/// handle cancels it.
+pub(crate) struct PairingJoin {
+    cancel: Arc<Notify>,
+    outcome: Arc<Mutex<Option<JoinEnd>>>,
+}
+impl PairingJoin {
+    pub fn start(
+        runtime: Arc<NativeRuntime>,
+        invitation: Invitation,
+        name: String,
+    ) -> Result<Self> {
+        let cancel = Arc::new(Notify::new());
+        let outcome = Arc::new(Mutex::new(None));
+        {
+            let (cancel, outcome) = (cancel.clone(), outcome.clone());
+            std::thread::Builder::new()
+                .name("arthur-pairing-join".into())
+                .spawn(move || {
+                    let end = tokio::runtime::Builder::new_current_thread()
+                        .enable_all()
+                        .build()
+                        .map(|rt| {
+                            rt.block_on(async {
+                                match race(cancel.notified(), join(&runtime, &invitation, &name))
+                                    .await
+                                {
+                                    Race::First(()) => JoinEnd::Cancelled,
+                                    Race::Second(Ok(JoinerOutcome::Paired)) => JoinEnd::Paired,
+                                    Race::Second(Ok(JoinerOutcome::Rejected)) => JoinEnd::Rejected,
+                                    Race::Second(Err(error)) => JoinEnd::Failed(match error {
+                                        E::Trust => JoinFailure::Trust,
+                                        E::State => JoinFailure::Unreachable,
+                                        E::Expired => JoinFailure::Expired,
+                                        _ => JoinFailure::Other,
+                                    }),
+                                }
+                            })
+                        })
+                        .unwrap_or(JoinEnd::Failed(JoinFailure::Other));
+                    if let Ok(mut slot) = outcome.lock() {
+                        *slot = Some(end);
+                    }
+                })
+                .map_err(|_| E::State)?;
+        }
+        Ok(Self { cancel, outcome })
+    }
+    /// `None` while the join is still going.
+    pub fn outcome(&self) -> Option<JoinEnd> {
+        self.outcome.lock().ok().and_then(|slot| *slot)
+    }
+    pub fn cancel(&self) {
+        self.cancel.notify_one();
+    }
+}
+impl Drop for PairingJoin {
+    fn drop(&mut self) {
+        self.cancel.notify_one();
+    }
+}
+
 // ---- the issuer --------------------------------------------------------------------------------
 
 /// How a hosted invitation ended.

@@ -110,6 +110,7 @@ pub fn run() {
             let data_dir = runtime.data_root().to_path_buf();
             app.manage(runtime);
             app.manage(commands::pairing::PairingService::default());
+            app.manage(commands::pairing::JoinService::default());
             // Sync is OFF until a person turns it on (see `sync_settings`).
             app.manage(std::sync::Arc::new(sync_settings::SyncSettings::new(
                 data_dir.join("sync").join("settings.json"),
@@ -218,6 +219,9 @@ pub fn run() {
             commands::pairing::get_pairing_status,
             commands::pairing::decide_pairing,
             commands::pairing::cancel_pairing,
+            commands::pairing::join_pairing,
+            commands::pairing::get_join_status,
+            commands::pairing::cancel_join,
             commands::ai::get_ai_config,
             commands::ai::set_provider_credential,
             commands::ai::has_provider_credential,

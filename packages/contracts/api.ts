@@ -82,7 +82,26 @@ export interface PairingView {
   pending?: PairingPending;
 }
 
-export const PAIRING_ERROR_CODES = ["sync_off", "no_address", "already_running", "not_admin", "nothing_to_approve", "failed", "unavailable"] as const;
+/** Joining a group of devices from this device with a pasted code. */
+export const JOIN_PHASES = ["idle", "connecting", "paired", "rejected", "cancelled", "failed"] as const;
+export type JoinPhase = (typeof JOIN_PHASES)[number];
+export const JOIN_REASONS = ["unreachable", "trust", "expired", "other"] as const;
+export type JoinReason = (typeof JOIN_REASONS)[number];
+
+export interface JoinView {
+  state: JoinPhase;
+  /** Present only while `state` is "failed". */
+  reason?: JoinReason;
+}
+
+export function isJoinView(value: unknown): value is JoinView {
+  if (typeof value !== "object" || value === null) return false;
+  const c = value as Record<string, unknown>;
+  if (!(JOIN_PHASES as readonly unknown[]).includes(c.state)) return false;
+  return c.state === "failed" ? (JOIN_REASONS as readonly unknown[]).includes(c.reason) : c.reason === undefined;
+}
+
+export const PAIRING_ERROR_CODES = ["sync_off", "no_address", "already_running", "not_admin", "nothing_to_approve", "failed", "unavailable", "invalid_code", "name_needed", "already_paired"] as const;
 export type PairingErrorCode = (typeof PAIRING_ERROR_CODES)[number];
 
 /** The native layer rejects with `{ code, message }`; `message` is safe to show. */

@@ -32,7 +32,9 @@ impl SyncError {
 /// What the app can say now: the journal's state plus the saved switch.
 pub fn status(store: &CaptureStore, settings: &SyncSettings) -> SyncStatus {
     let base = store.sync_status();
-    let can_pair = cfg!(windows) && settings.enabled() && base.journal == JournalState::Active;
+    let can_pair = cfg!(any(windows, target_os = "android"))
+        && settings.enabled()
+        && base.journal == JournalState::Active;
     SyncStatus {
         enabled: settings.enabled(),
         pairing: if can_pair {

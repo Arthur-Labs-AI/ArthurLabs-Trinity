@@ -503,3 +503,31 @@ describe("add a device", () => {
     await expect(other.decidePairing(true)).rejects.toThrow("ipc down");
   });
 });
+
+describe("join another device", () => {
+  const env = { isTauri: true, tauriPlatform: "android" };
+
+  it("calls the three commands with exactly their arguments", async () => {
+    const call = vi.fn<Invoke>().mockResolvedValue({ state: "connecting" });
+    const client = createArthurClient(env, call);
+    await expect(client.joinPairing("ARTHUR1:00", "My phone")).resolves.toEqual({ state: "connecting" });
+    expect(call).toHaveBeenLastCalledWith("join_pairing", { code: "ARTHUR1:00", name: "My phone" });
+    await client.getJoinStatus();
+    expect(call).toHaveBeenLastCalledWith("get_join_status");
+    await client.cancelJoin();
+    expect(call).toHaveBeenLastCalledWith("cancel_join");
+  });
+
+  it("accepts a failure only with its reason and rejects payloads that contradict their state", async () => {
+    const failed = { state: "failed", reason: "unreachable" };
+    await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(failed)).getJoinStatus()).resolves.toEqual(failed);
+    for (const bad of [{ state: "failed" }, { state: "failed", reason: "x" }, { state: "paired", reason: "other" }, { state: "waiting" }, null]) {
+      await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).getJoinStatus()).rejects.toThrow("invalid join payload");
+    }
+  });
+
+  it("turns a native rejection into a PairingError", async () => {
+    const rejected = createArthurClient(env, vi.fn<Invoke>().mockRejectedValue({ code: "invalid_code", message: "That code is not valid." }));
+    await expect(rejected.joinPairing("x", "y")).rejects.toMatchObject({ name: "PairingError", code: "invalid_code" });
+  });
+});

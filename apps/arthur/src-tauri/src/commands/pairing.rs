@@ -38,6 +38,26 @@ impl PairingError {
         code: "failed",
         message: "Adding a device could not be started.",
     };
+    #[cfg(any(windows, target_os = "android"))]
+    const JOIN_RUNNING: Self = Self {
+        code: "already_running",
+        message: "This device is already trying to join. Cancel that first to try again.",
+    };
+    #[cfg(any(windows, target_os = "android"))]
+    const INVALID_CODE: Self = Self {
+        code: "invalid_code",
+        message: "That code is not valid. Check that all of it was pasted.",
+    };
+    #[cfg(any(windows, target_os = "android"))]
+    const NAME_NEEDED: Self = Self {
+        code: "name_needed",
+        message: "Give this device a name of up to 48 characters.",
+    };
+    #[cfg(any(windows, target_os = "android"))]
+    const ALREADY_PAIRED: Self = Self {
+        code: "already_paired",
+        message: "This device already belongs to a group of devices, so it cannot join another.",
+    };
     #[cfg(not(any(windows, target_os = "android")))]
     const UNAVAILABLE: Self = Self {
         code: "unavailable",
@@ -92,13 +112,57 @@ impl PairingView {
     }
 }
 
+/// Joining a group of devices from this device.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum JoinPhase {
+    Idle,
+    /// Connected or connecting; the person at the other device may still have to approve.
+    Connecting,
+    Paired,
+    /// The person at the other device refused.
+    Rejected,
+    Cancelled,
+    Failed,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum JoinReason {
+    Unreachable,
+    Trust,
+    Expired,
+    Other,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct JoinView {
+    pub state: JoinPhase,
+    /// Only with `state: "failed"`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<JoinReason>,
+}
+impl JoinView {
+    fn idle() -> Self {
+        Self {
+            state: JoinPhase::Idle,
+            reason: None,
+        }
+    }
+}
+
 #[cfg(any(windows, target_os = "android"))]
 mod imp {
     use super::*;
     use crate::async_util::BoxFuture;
+    use crate::native_security::pairing_qr::Invitation;
     use crate::runtime::RuntimeHandle;
+    use crate::storage::enrollment_store::NetworkRegistry;
     use crate::storage::pairing_ceremony::{Approver, PendingDevice};
-    use crate::storage::pairing_endpoint::{HostOutcome, PairingHost};
+    use crate::storage::pairing_endpoint::{
+        HostOutcome, JoinEnd, JoinFailure, PairingHost, PairingJoin,
+    };
     use crate::sync_api::security::SecurityError;
     use std::net::IpAddr;
     use std::sync::{Arc, Mutex};
@@ -250,6 +314,97 @@ mod imp {
         }
     }
 
+    /// This device asking to join a group, started by a person with a pasted code.
+    #[derive(Default)]
+    pub struct JoinService {
+        active: Mutex<Option<PairingJoin>>,
+    }
+
+    impl JoinService {
+        pub fn join(
+            &self,
+            runtime: RuntimeHandle,
+            sync_enabled: bool,
+            code: &str,
+            name: &str,
+        ) -> Result<JoinView, PairingError> {
+            if !sync_enabled {
+                return Err(PairingError::SYNC_OFF);
+            }
+            let name = name.trim();
+            if name.is_empty() || name.chars().count() > 48 || name.chars().any(char::is_control) {
+                return Err(PairingError::NAME_NEEDED);
+            }
+            // A code is long; a copy can add spaces or line breaks.
+            let code: String = code.chars().filter(|c| !c.is_whitespace()).collect();
+            let invitation = Invitation::decode(&code).map_err(|_| PairingError::INVALID_CODE)?;
+            let mut slot = self.active.lock().map_err(|_| PairingError::FAILED)?;
+            if slot.as_ref().is_some_and(|j| j.outcome().is_none()) {
+                return Err(PairingError::JOIN_RUNNING);
+            }
+            if NetworkRegistry::candidate(runtime.store())
+                .and_then(|registry| registry.root())
+                .is_ok()
+            {
+                return Err(PairingError::ALREADY_PAIRED);
+            }
+            *slot = Some(
+                PairingJoin::start(runtime, invitation, name.to_string())
+                    .map_err(|_| PairingError::FAILED)?,
+            );
+            Ok(join_view(slot.as_ref()))
+        }
+
+        pub fn status(&self) -> JoinView {
+            match self.active.lock() {
+                Ok(slot) => join_view(slot.as_ref()),
+                Err(_) => JoinView::idle(),
+            }
+        }
+
+        /// Stops a join in progress; on one that ended, clears the result.
+        pub fn cancel(&self) -> JoinView {
+            if let Ok(mut slot) = self.active.lock() {
+                match slot.as_ref() {
+                    Some(join) if join.outcome().is_none() => {
+                        join.cancel();
+                        for _ in 0..40 {
+                            if join.outcome().is_some() {
+                                break;
+                            }
+                            std::thread::sleep(Duration::from_millis(25));
+                        }
+                    }
+                    Some(_) => *slot = None,
+                    None => {}
+                }
+            }
+            self.status()
+        }
+    }
+
+    fn join_view(active: Option<&PairingJoin>) -> JoinView {
+        let Some(join) = active else {
+            return JoinView::idle();
+        };
+        let (state, reason) = match join.outcome() {
+            None => (JoinPhase::Connecting, None),
+            Some(JoinEnd::Paired) => (JoinPhase::Paired, None),
+            Some(JoinEnd::Rejected) => (JoinPhase::Rejected, None),
+            Some(JoinEnd::Cancelled) => (JoinPhase::Cancelled, None),
+            Some(JoinEnd::Failed(why)) => (
+                JoinPhase::Failed,
+                Some(match why {
+                    JoinFailure::Unreachable => JoinReason::Unreachable,
+                    JoinFailure::Trust => JoinReason::Trust,
+                    JoinFailure::Expired => JoinReason::Expired,
+                    JoinFailure::Other => JoinReason::Other,
+                }),
+            ),
+        };
+        JoinView { state, reason }
+    }
+
     fn view(active: Option<&Active>) -> PairingView {
         let Some(active) = active else {
             return PairingView::idle();
@@ -339,9 +494,29 @@ mod imp {
     pub fn local_addresses() -> Vec<IpAddr> {
         Vec::new()
     }
+
+    #[derive(Default)]
+    pub struct JoinService;
+    impl JoinService {
+        pub fn join(
+            &self,
+            _: RuntimeHandle,
+            _: bool,
+            _: &str,
+            _: &str,
+        ) -> Result<JoinView, PairingError> {
+            Err(PairingError::UNAVAILABLE)
+        }
+        pub fn status(&self) -> JoinView {
+            JoinView::idle()
+        }
+        pub fn cancel(&self) -> JoinView {
+            JoinView::idle()
+        }
+    }
 }
 
-pub use imp::PairingService;
+pub use imp::{JoinService, PairingService};
 
 use crate::runtime::RuntimeHandle;
 use crate::sync_settings::SyncSettings;
@@ -380,6 +555,29 @@ pub fn decide_pairing(
 
 #[tauri::command]
 pub fn cancel_pairing(service: State<'_, PairingService>) -> PairingView {
+    service.cancel()
+}
+
+/// Asks to join the group of the device that showed `code`. Returns at once; the screen polls
+/// [`get_join_status`]. Needs the sync switch ON.
+#[tauri::command]
+pub fn join_pairing(
+    runtime: State<'_, RuntimeHandle>,
+    settings: State<'_, Arc<SyncSettings>>,
+    service: State<'_, JoinService>,
+    code: String,
+    name: String,
+) -> Result<JoinView, PairingError> {
+    service.join(runtime.inner().clone(), settings.enabled(), &code, &name)
+}
+
+#[tauri::command]
+pub fn get_join_status(service: State<'_, JoinService>) -> JoinView {
+    service.status()
+}
+
+#[tauri::command]
+pub fn cancel_join(service: State<'_, JoinService>) -> JoinView {
     service.cancel()
 }
 

@@ -1,6 +1,8 @@
+import { useState } from "react";
 import type { SyncRecoveryReason, SyncStatus } from "@arthur/contracts";
 import { useSyncStatus, type SyncControl } from "./use-sync-status";
 import { AddDevice } from "./AddDevice";
+import { JoinDevice } from "./JoinDevice";
 
 /**
  * Using Arthur across devices is not available yet, and this section says so (and never words it as if sync worked: a test guards that). What it can truthfully add is whether Arthur
@@ -13,6 +15,7 @@ export const SYNC_SWITCH_LABEL = "Prepare this device for sync";
 export const SYNC_SWITCH_NOTE = "Off by default. When you turn it on, this device is ready to be paired with another one. Pairing is not available yet, so nothing is shared.";
 export const SYNC_ON_NOTE = "On. No other device is paired, and pairing is not available yet, so nothing is shared.";
 export const SYNC_ON_NOTE_PAIRING = "On. You can add another device below. Nothing is shared between devices yet.";
+export const SYNC_ON_NOTE_JOIN = "On. You can join another device below. Nothing is shared between devices yet.";
 export const SYNC_SWITCH_BLOCKED = "It cannot be turned on while Arthur is not keeping its change record.";
 export const SYNC_REASONS: Record<SyncRecoveryReason, string | null> = {
   start_failed: "It could not start when Arthur opened.",
@@ -24,6 +27,7 @@ export const SYNC_REASONS: Record<SyncRecoveryReason, string | null> = {
 const day = (rfc3339: string): string => (Number.isNaN(Date.parse(rfc3339)) ? rfc3339 : new Date(rfc3339).toISOString().slice(0, 10));
 
 function Detail({ sync, variant, control }: { sync: SyncStatus; variant: "desktop" | "mobile"; control: SyncControl }) {
+  const [joinedHere, setJoinedHere] = useState(false);
   const reason = sync.recoveryReason ? SYNC_REASONS[sync.recoveryReason] : null;
   const blocked = !sync.enabled && sync.journal !== "active";
   return (
@@ -43,7 +47,7 @@ function Detail({ sync, variant, control }: { sync: SyncStatus; variant: "deskto
         <b className="sr-onoff">{sync.enabled ? "On" : "Off"}</b>
       </label>
       <p role="note" className={variant === "mobile" ? undefined : "note"}>
-        {sync.enabled ? (sync.pairing === "available" ? SYNC_ON_NOTE_PAIRING : SYNC_ON_NOTE) : SYNC_SWITCH_NOTE} {blocked && sync.journal === "recovery" ? SYNC_SWITCH_BLOCKED : null}
+        {sync.enabled ? (sync.pairing === "available" ? (variant === "mobile" ? SYNC_ON_NOTE_JOIN : SYNC_ON_NOTE_PAIRING) : SYNC_ON_NOTE) : SYNC_SWITCH_NOTE} {blocked && sync.journal === "recovery" ? SYNC_SWITCH_BLOCKED : null}
       </p>
       {control.problem && (
         <p role="alert" className={variant === "mobile" ? "m-note-block err" : "alert"}>
@@ -51,6 +55,15 @@ function Detail({ sync, variant, control }: { sync: SyncStatus; variant: "deskto
         </p>
       )}
       {variant === "desktop" && sync.pairing === "available" && <AddDevice onPaired={control.refresh} />}
+      {variant === "mobile" && sync.pairing === "available" && (sync.pairedDevices === 0 || joinedHere) && (
+        <JoinDevice
+          onPaired={() => {
+            // Keep the section (and its "joined" message) after the count goes up.
+            setJoinedHere(true);
+            control.refresh();
+          }}
+        />
+      )}
       <dl className={variant === "mobile" ? "m-kv" : "kv"}>
         <dt>Other devices</dt>
         <dd>{sync.pairedDevices === 0 ? "None paired" : `${sync.pairedDevices} paired`}</dd>

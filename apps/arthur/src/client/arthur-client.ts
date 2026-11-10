@@ -39,6 +39,7 @@ import type {
   SyncErrorCode,
   PairingErrorCode,
   PairingView,
+  JoinView,
   SyncStatus,
   ThoughtRevision,
   VoiceCaptureErrorCode,
@@ -225,6 +226,11 @@ export interface ArthurClient {
   decidePairing(approve: boolean): Promise<PairingView>;
   /** Ends a live invitation, or clears the result of one that ended. */
   cancelPairing(): Promise<PairingView>;
+  /** Asks to join the group of the device that showed `code`. Returns at once; poll `getJoinStatus`. Needs sync on. */
+  joinPairing(code: string, name: string): Promise<JoinView>;
+  getJoinStatus(): Promise<JoinView>;
+  /** Stops a join in progress, or clears the result of one that ended. */
+  cancelJoin(): Promise<JoinView>;
   /** Persists a capture before resolving; the store assigns its id and timestamp. */
   createCapture(input: CreateCaptureInput): Promise<Capture>;
   /**

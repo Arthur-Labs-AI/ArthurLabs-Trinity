@@ -164,6 +164,9 @@ test("every IPC command agrees between the TypeScript client and the Rust handle
     get_pairing_status: "src/commands/pairing.rs",
     decide_pairing: "src/commands/pairing.rs",
     cancel_pairing: "src/commands/pairing.rs",
+    join_pairing: "src/commands/pairing.rs",
+    get_join_status: "src/commands/pairing.rs",
+    cancel_join: "src/commands/pairing.rs",
     create_capture: "src/commands/captures.rs",
     list_captures: "src/commands/captures.rs",
     start_voice_capture: "src/commands/voice.rs",
@@ -202,7 +205,7 @@ test("every IPC command agrees between the TypeScript client and the Rust handle
     retry_voice_transcription: "src/commands/voice.rs",
   };
   for (const [command, rustFile] of Object.entries(commandSources)) {
-    assert.match(ipc, new RegExp(`(?:call|relationCall|lineageCall|projectCall|syncCall|pairingView|invokeWith)\\(\\s*(?:call,\\s*)?"${command}"`), `${command} is not called by tauri-ipc.ts`);
+    assert.match(ipc, new RegExp(`(?:call|relationCall|lineageCall|projectCall|syncCall|pairingView|joinView|invokeWith)\\(\\s*(?:call,\\s*)?"${command}"`), `${command} is not called by tauri-ipc.ts`);
     assert.match(readText(tauriDir, rustFile), new RegExp(`pub (async )?fn ${command}\\(`));
     assert.match(libRs, new RegExp(`commands::\\w+::${command}\\b`), `${command} is not registered in lib.rs`);
   }
