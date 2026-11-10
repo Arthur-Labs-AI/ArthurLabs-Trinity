@@ -3,6 +3,7 @@ import type { SyncRecoveryReason, SyncStatus } from "@arthur/contracts";
 import { useSyncStatus, type SyncControl } from "./use-sync-status";
 import { AddDevice } from "./AddDevice";
 import { JoinDevice } from "./JoinDevice";
+import { PairedDevices } from "./PairedDevices";
 
 /**
  * Using Arthur across devices is not available yet, and this section says so (and never words it as if sync worked: a test guards that). What it can truthfully add is whether Arthur
@@ -64,6 +65,7 @@ function Detail({ sync, variant, control }: { sync: SyncStatus; variant: "deskto
           }}
         />
       )}
+      {sync.pairing === "available" && sync.pairedDevices > 0 && <PairedDevices refreshKey={sync.pairedDevices} />}
       <dl className={variant === "mobile" ? "m-kv" : "kv"}>
         <dt>Other devices</dt>
         <dd>{sync.pairedDevices === 0 ? "None paired" : `${sync.pairedDevices} paired`}</dd>

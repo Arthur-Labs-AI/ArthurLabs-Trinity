@@ -218,6 +218,43 @@ fn a_refused_join_says_so_and_a_join_can_be_cancelled() {
     assert_eq!(join.cancel().state, JoinPhase::Idle);
 }
 
+/// A real device has no identity until a person first adds or joins a device; both must create it.
+#[test]
+fn a_device_with_no_identity_yet_creates_it_when_adding_or_joining() {
+    use crate::runtime::NativeRuntime;
+    use crate::storage::device_identity_store::OwnedDeviceIdentity;
+    use crate::sync_api::security::identity::DeviceIdentityStore;
+    let fresh = || {
+        let root = std::env::temp_dir().join(format!("arthur-fresh-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir(&root).unwrap();
+        NativeRuntime::acquire(&root).unwrap()
+    };
+    let has_identity =
+        |r: &crate::runtime::RuntimeHandle| OwnedDeviceIdentity::reopen(r.store()).is_ok();
+    let host_runtime = fresh();
+    assert!(!has_identity(&host_runtime));
+    let host = PairingService::default();
+    let code = host
+        .start(host_runtime.clone(), true, &loopback(), LIFETIME)
+        .unwrap()
+        .code
+        .unwrap();
+    assert!(has_identity(&host_runtime));
+    let phone = fresh();
+    assert!(!has_identity(&phone));
+    let join = JoinService::default();
+    join.join(phone.clone(), true, &code, "Pixel phone")
+        .unwrap();
+    wait_for(&host, PairingPhase::Approval);
+    assert_eq!(host.decide(true).unwrap().state, PairingPhase::Paired);
+    join_wait(&join, JoinPhase::Paired);
+    assert!(has_identity(&phone));
+    // The test keys are the test's own: remove them from the OS store.
+    for runtime in [&host_runtime, &phone] {
+        let _ = OwnedDeviceIdentity::reopen(runtime.store()).and_then(|i| i.invalidate_identity());
+    }
+}
+
 #[test]
 fn the_countdown_ends_the_invitation() {
     let a = Fixture::new().unwrap();

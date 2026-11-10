@@ -167,6 +167,8 @@ test("every IPC command agrees between the TypeScript client and the Rust handle
     join_pairing: "src/commands/pairing.rs",
     get_join_status: "src/commands/pairing.rs",
     cancel_join: "src/commands/pairing.rs",
+    list_paired_devices: "src/commands/link.rs",
+    test_connection: "src/commands/link.rs",
     create_capture: "src/commands/captures.rs",
     list_captures: "src/commands/captures.rs",
     start_voice_capture: "src/commands/voice.rs",

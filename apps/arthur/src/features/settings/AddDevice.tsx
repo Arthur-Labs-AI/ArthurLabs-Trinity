@@ -1,5 +1,6 @@
 import type { PairingPhase } from "@arthur/contracts";
 import { usePairing } from "./use-pairing";
+import { groupFingerprint } from "./fingerprint";
 
 export const ADD_DEVICE_HEADING = "Add a device";
 export const ADD_DEVICE_INTRO = "Show a code here, then enter it on the other device. The code works once and only for five minutes.";
@@ -15,9 +16,6 @@ export const ADD_DEVICE_ENDED: Partial<Record<PairingPhase, string>> = {
 
 /** m:ss for the countdown. */
 export const clock = (seconds: number): string => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-
-/** The fingerprint in groups of four, easier to compare by eye. */
-const grouped = (fingerprint: string): string => fingerprint.replace(/(.{4})/g, "$1 ").trim();
 
 /** Adding another device from this one. Shown only when native says it is available. */
 export function AddDevice({ onPaired }: { onPaired?: () => void }) {
@@ -44,7 +42,7 @@ export function AddDevice({ onPaired }: { onPaired?: () => void }) {
             <dt>Name</dt>
             <dd>{view.pending.name}</dd>
             <dt>Key fingerprint</dt>
-            <dd>{grouped(view.pending.fingerprint)}</dd>
+            <dd>{groupFingerprint(view.pending.fingerprint)}</dd>
           </dl>
           <p role="timer" className="note">
             Expires in {clock(view.secondsLeft ?? 0)}

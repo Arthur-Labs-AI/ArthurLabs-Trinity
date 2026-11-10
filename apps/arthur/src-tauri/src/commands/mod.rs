@@ -5,6 +5,7 @@ pub mod evolution;
 pub mod graph;
 pub mod integration;
 pub mod lineage;
+pub mod link;
 pub mod pairing;
 pub mod projects;
 pub mod recall;

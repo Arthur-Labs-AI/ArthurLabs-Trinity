@@ -51,12 +51,12 @@ use tokio::{
 
 const ALPN: &[u8] = b"arthur-pairing-v1";
 /// The TLS handshake of one connection must finish within this.
-const HANDSHAKE_WAIT: Duration = Duration::from_secs(10);
+pub(super) const HANDSHAKE_WAIT: Duration = Duration::from_secs(10);
 /// The joiner is a program: each frame it owes the issuer arrives within this.
-const PEER_WAIT: Duration = Duration::from_secs(30);
+pub(super) const PEER_WAIT: Duration = Duration::from_secs(30);
 /// The joiner may wait for a person to approve; never longer than the invitation lives plus slack.
 const APPROVAL_WAIT: Duration = Duration::from_secs(ENROLLMENT_LIFETIME + 30);
-const CONNECT_WAIT: Duration = Duration::from_secs(5);
+pub(super) const CONNECT_WAIT: Duration = Duration::from_secs(5);
 const EXPORTER_LABEL: &[u8] = b"EXPORTER-Channel-Binding";
 use super::pairing_ceremony::MAX_FRAME;
 
@@ -85,7 +85,11 @@ pub(crate) fn local_network(ip: IpAddr) -> bool {
 struct Pin {
     spki: Option<Vec<u8>>,
     role: CertificateRole,
+    /// An extra rule on the key (for example "is a member of the group"); `None` adds none.
+    allow: Option<Allow>,
 }
+/// Whether a peer's key may connect.
+pub(super) type Allow = Arc<dyn Fn(&PublicIdentity) -> bool + Send + Sync>;
 impl fmt::Debug for Pin {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("PairingPin")
@@ -95,7 +99,7 @@ fn refused() -> rustls::Error {
     rustls::Error::General("pairing_tls_refused".into())
 }
 /// The raw key a peer sent, as a checked identity.
-fn identity_of(spki: &[u8]) -> Result<PublicIdentity> {
+pub(super) fn identity_of(spki: &[u8]) -> Result<PublicIdentity> {
     let prefix = &tls::SPKI_PREFIX;
     if spki.len() != prefix.len() + 65 || spki[..prefix.len()] != *prefix {
         return Err(E::Invalid);
@@ -115,9 +119,13 @@ impl Pin {
         }
         match &self.spki {
             Some(pinned) if certificate.as_ref() != pinned.as_slice() => Err(refused()),
-            _ => identity_of(certificate.as_ref())
-                .map(|_| ())
-                .map_err(|_| refused()),
+            _ => {
+                let identity = identity_of(certificate.as_ref()).map_err(|_| refused())?;
+                match &self.allow {
+                    Some(allow) if !allow(&identity) => Err(refused()),
+                    _ => Ok(()),
+                }
+            }
         }
     }
     fn signature(
@@ -218,6 +226,14 @@ fn certified(key: Arc<OwnedTlsKey>) -> Arc<CertifiedKey> {
     ))
 }
 fn server_config(key: Arc<OwnedTlsKey>) -> Result<Arc<rustls::ServerConfig>> {
+    server_config_for(key, None, ALPN)
+}
+/// The server side for a protocol name; `allow` limits which client keys may connect.
+pub(super) fn server_config_for(
+    key: Arc<OwnedTlsKey>,
+    allow: Option<Allow>,
+    alpn: &[u8],
+) -> Result<Arc<rustls::ServerConfig>> {
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let mut config = rustls::ServerConfig::builder_with_provider(provider)
         .with_protocol_versions(&[&rustls::version::TLS13])
@@ -225,18 +241,27 @@ fn server_config(key: Arc<OwnedTlsKey>) -> Result<Arc<rustls::ServerConfig>> {
         .with_client_cert_verifier(Arc::new(Pin {
             spki: None,
             role: CertificateRole::Client,
+            allow,
         }))
         .with_cert_resolver(Arc::new(
             rustls::server::AlwaysResolvesServerRawPublicKeys::new(certified(key)),
         ));
     config.send_tls13_tickets = 0;
     config.max_early_data_size = 0;
-    config.alpn_protocols = vec![ALPN.to_vec()];
+    config.alpn_protocols = vec![alpn.to_vec()];
     Ok(Arc::new(config))
 }
 fn client_config(
     key: Arc<OwnedTlsKey>,
     issuer: &PublicIdentity,
+) -> Result<Arc<rustls::ClientConfig>> {
+    client_config_for(key, issuer, ALPN)
+}
+/// The client side for a protocol name, pinned to exactly one server key.
+pub(super) fn client_config_for(
+    key: Arc<OwnedTlsKey>,
+    issuer: &PublicIdentity,
+    alpn: &[u8],
 ) -> Result<Arc<rustls::ClientConfig>> {
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let mut config = rustls::ClientConfig::builder_with_provider(provider)
@@ -246,21 +271,22 @@ fn client_config(
         .with_custom_certificate_verifier(Arc::new(Pin {
             spki: Some(tls::spki(issuer)),
             role: CertificateRole::Server,
+            allow: None,
         }))
         .with_client_cert_resolver(Arc::new(
             rustls::client::AlwaysResolvesClientRawPublicKeys::new(certified(key)),
         ));
     config.resumption = rustls::client::Resumption::disabled();
     config.enable_early_data = false;
-    config.alpn_protocols = vec![ALPN.to_vec()];
+    config.alpn_protocols = vec![alpn.to_vec()];
     Ok(Arc::new(config))
 }
 // ---- framing -----------------------------------------------------------------------------------
 
 /// Length-prefixed frames (u32, big endian) over any async byte stream.
-struct Frames<S> {
-    stream: S,
-    wait: Duration,
+pub(super) struct Frames<S> {
+    pub(super) stream: S,
+    pub(super) wait: Duration,
 }
 impl<S: AsyncRead + AsyncWrite + Unpin + Send> Wire for Frames<S> {
     fn send<'a>(&'a mut self, frame: Vec<u8>) -> BoxFuture<'a, Result<()>> {
@@ -320,7 +346,7 @@ fn export<T>(connection: &rustls::ConnectionCommon<T>) -> Result<[u8; 32]> {
     }
     Ok(exported)
 }
-fn peer_key<T>(connection: &rustls::ConnectionCommon<T>) -> Result<PublicIdentity> {
+pub(super) fn peer_key<T>(connection: &rustls::ConnectionCommon<T>) -> Result<PublicIdentity> {
     match connection.peer_certificates() {
         Some([only]) => identity_of(only.as_ref()),
         _ => Err(E::Trust),
@@ -336,7 +362,7 @@ pub(crate) async fn join(
     invitation: &Invitation,
     name: &str,
 ) -> Result<JoinerOutcome> {
-    let me = OwnedDeviceIdentity::reopen(runtime.store())?;
+    let me = OwnedDeviceIdentity::open_or_create(runtime.store())?;
     let mine = me.public_identity()?;
     let key = OwnedTlsKey::production(runtime.clone(), mine.clone(), CertificateRole::Client)?;
     let connector = tokio_rustls::TlsConnector::from(client_config(key, &invitation.issuer)?);
@@ -482,6 +508,8 @@ pub(crate) enum HostOutcome {
 pub(crate) struct PairingHost {
     cancel: Arc<Notify>,
     outcome: Arc<Mutex<Option<HostOutcome>>>,
+    /// The address of the device that last connected (the one that paired, once it has).
+    peer: Arc<Mutex<Option<IpAddr>>>,
     thread: Option<std::thread::JoinHandle<()>>,
 }
 impl PairingHost {
@@ -518,7 +546,7 @@ impl PairingHost {
         }
         let (invitation, challenge, listener) = {
             let registry = NetworkRegistry::candidate(runtime.store())?;
-            let admin = OwnedDeviceIdentity::reopen(runtime.store())?;
+            let admin = OwnedDeviceIdentity::open_or_create(runtime.store())?;
             let root = match registry.root() {
                 Ok(root) => root,
                 Err(_) => registry.create_network(&admin)?,
@@ -560,8 +588,9 @@ impl PairingHost {
         };
         let cancel = Arc::new(Notify::new());
         let outcome = Arc::new(Mutex::new(None));
+        let peer = Arc::new(Mutex::new(None));
         let thread = {
-            let (cancel, outcome) = (cancel.clone(), outcome.clone());
+            let (cancel, outcome, peer) = (cancel.clone(), outcome.clone(), peer.clone());
             std::thread::Builder::new()
                 .name("arthur-pairing-host".into())
                 .spawn(move || {
@@ -570,7 +599,7 @@ impl PairingHost {
                         .build()
                         .map(|rt| {
                             rt.block_on(serve(
-                                runtime, approver, listener, challenge, lifetime, cancel,
+                                runtime, approver, listener, challenge, lifetime, cancel, peer,
                             ))
                         })
                         .unwrap_or(HostOutcome::Closed);
@@ -584,6 +613,7 @@ impl PairingHost {
             Self {
                 cancel,
                 outcome,
+                peer,
                 thread: Some(thread),
             },
             invitation,
@@ -592,6 +622,10 @@ impl PairingHost {
     /// `None` while the invitation is still live.
     pub fn outcome(&self) -> Option<HostOutcome> {
         self.outcome.lock().ok().and_then(|slot| *slot)
+    }
+    /// Where the device that last connected was.
+    pub fn last_peer(&self) -> Option<IpAddr> {
+        self.peer.lock().ok().and_then(|slot| *slot)
     }
     /// Stops hosting: the socket closes and the secret is erased.
     pub fn cancel(&self) {
@@ -618,6 +652,7 @@ async fn serve(
     mut challenge: crate::native_security::enrollment::Challenge,
     lifetime: Duration,
     cancel: Arc<Notify>,
+    last_peer: Arc<Mutex<Option<IpAddr>>>,
 ) -> HostOutcome {
     let Ok(listener) = TcpListener::from_std(listener) else {
         return end(&runtime, &mut challenge, HostOutcome::Closed);
@@ -631,6 +666,9 @@ async fn serve(
         };
         if !local_network(peer.ip()) {
             continue;
+        }
+        if let Ok(mut slot) = last_peer.lock() {
+            *slot = Some(peer.ip());
         }
         // One connection at a time; a slow or silent one is cut off by its own timeouts, and the
         // time left on the invitation or a cancel interrupts it too.
@@ -696,12 +734,12 @@ async fn serve_one(
     .await
 }
 
-enum Race<A, B> {
+pub(super) enum Race<A, B> {
     First(A),
     Second(B),
 }
 /// Whichever future finishes first (the first one wins a tie); the other is dropped.
-async fn race<A: Future, B: Future>(a: A, b: B) -> Race<A::Output, B::Output> {
+pub(super) async fn race<A: Future, B: Future>(a: A, b: B) -> Race<A::Output, B::Output> {
     let mut a = Box::pin(a);
     let mut b = Box::pin(b);
     std::future::poll_fn(|cx| {

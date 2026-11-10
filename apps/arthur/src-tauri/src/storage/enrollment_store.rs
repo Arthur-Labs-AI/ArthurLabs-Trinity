@@ -72,6 +72,29 @@ pub(crate) fn paired_devices(owner: &CaptureStore) -> u32 {
     .map(|n| n.saturating_sub(1).max(0) as u32)
     .unwrap_or(0)
 }
+/// A device in this device's verified group (itself included).
+#[cfg(any(windows, target_os = "android"))]
+pub(crate) struct GroupMember {
+    pub key: PublicIdentity,
+    /// This device itself.
+    pub local: bool,
+}
+/// The enabled devices of the verified group, read from the signed registry (never from a
+/// projection alone). Empty when this device belongs to no group.
+#[cfg(any(windows, target_os = "android"))]
+pub(crate) fn group_members(owner: &CaptureStore) -> Result<Vec<GroupMember>> {
+    let c = owner.connection.lock().map_err(|_| E::Storage)?;
+    let registry = super::registry_verification::verified(&c)?;
+    Ok(registry
+        .members
+        .values()
+        .filter(|m| m.enabled)
+        .map(|m| GroupMember {
+            local: m.key == registry.local_key,
+            key: m.key.clone(),
+        })
+        .collect())
+}
 /// How long an invitation lives: five minutes, counted on the issuer's monotonic clock.
 pub(crate) const ENROLLMENT_LIFETIME: u64 = 300;
 fn observe(c: &Connection, id: Uuid, now: u64) -> Result<bool> {

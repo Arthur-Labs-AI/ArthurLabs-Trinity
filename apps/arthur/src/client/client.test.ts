@@ -531,3 +531,28 @@ describe("join another device", () => {
     await expect(rejected.joinPairing("x", "y")).rejects.toMatchObject({ name: "PairingError", code: "invalid_code" });
   });
 });
+
+describe("paired devices", () => {
+  const env = { isTauri: true, tauriPlatform: "linux" };
+  const list = { listening: "on", devices: [{ fingerprint: "ab12 cd34 ef56 7890", thisDevice: true }, { fingerprint: "1111 2222 3333 4444", name: "Pixel phone", thisDevice: false, address: "192.168.1.7" }] };
+
+  it("calls the two commands with exactly their arguments", async () => {
+    const call = vi.fn<Invoke>().mockResolvedValue(list);
+    const client = createArthurClient(env, call);
+    await expect(client.listPairedDevices()).resolves.toEqual(list);
+    expect(call).toHaveBeenLastCalledWith("list_paired_devices");
+    call.mockResolvedValue({ result: "ok", millis: 12 });
+    await expect(client.testConnection("1111 2222 3333 4444")).resolves.toEqual({ result: "ok", millis: 12 });
+    expect(call).toHaveBeenLastCalledWith("test_connection", { fingerprint: "1111 2222 3333 4444" });
+  });
+
+  it("rejects payloads that do not fit the contract", async () => {
+    for (const bad of [null, {}, { listening: "maybe", devices: [] }, { listening: "on", devices: [{ fingerprint: "", thisDevice: true }] }, { listening: "on", devices: [{ fingerprint: "ab12", thisDevice: "yes" }] }, { listening: "on" }]) {
+      await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).listPairedDevices()).rejects.toThrow("invalid paired devices payload");
+    }
+    for (const bad of [null, { result: "ok" }, { result: "ok", millis: -1 }, { result: "ok", millis: 1, reason: "other" }, { result: "failed" }, { result: "failed", reason: "x" }, { result: "failed", reason: "other", millis: 1 }, { result: "maybe" }]) {
+      await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).testConnection("x")).rejects.toThrow("invalid connection test payload");
+    }
+    await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue({ result: "failed", reason: "unreachable" })).testConnection("x")).resolves.toEqual({ result: "failed", reason: "unreachable" });
+  });
+});

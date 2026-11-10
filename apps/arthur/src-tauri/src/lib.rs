@@ -24,6 +24,7 @@ mod stt;
 #[allow(dead_code)] // M05 dormant sync candidate; no production composition/ingress.
 mod sync;
 mod sync_api;
+mod sync_peers;
 mod sync_settings;
 #[allow(dead_code)]
 // M04.7B: only `evolution_runtime` builds synthesis and verification (review-first); parts are exercised by tests alone
@@ -111,10 +112,22 @@ pub fn run() {
             app.manage(runtime);
             app.manage(commands::pairing::PairingService::default());
             app.manage(commands::pairing::JoinService::default());
+            // What this device remembers about its paired devices, for people to read (see `sync_peers`).
+            app.manage(std::sync::Arc::new(sync_peers::PeerBook::new(
+                data_dir.join("sync").join("peers.json"),
+            )));
+            app.manage(commands::link::LinkService::default());
             // Sync is OFF until a person turns it on (see `sync_settings`).
             app.manage(std::sync::Arc::new(sync_settings::SyncSettings::new(
                 data_dir.join("sync").join("settings.json"),
             )));
+            // A paired device listens for its other devices while sync is ON (never otherwise).
+            commands::link::reconcile(
+                &app.state::<commands::link::LinkService>(),
+                &app.state::<runtime::RuntimeHandle>(),
+                &app.state::<std::sync::Arc<sync_peers::PeerBook>>(),
+                &app.state::<std::sync::Arc<sync_settings::SyncSettings>>(),
+            );
 
             // Provider credentials live in secure storage (Android Keystore on Android) and are resolved per capability on every
             // request; they never reach the frontend, the database or the settings files.
@@ -222,6 +235,8 @@ pub fn run() {
             commands::pairing::join_pairing,
             commands::pairing::get_join_status,
             commands::pairing::cancel_join,
+            commands::link::list_paired_devices,
+            commands::link::test_connection,
             commands::ai::get_ai_config,
             commands::ai::set_provider_credential,
             commands::ai::has_provider_credential,

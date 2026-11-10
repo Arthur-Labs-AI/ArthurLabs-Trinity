@@ -76,7 +76,11 @@ pub fn set_enabled(
 pub fn get_sync_status(
     store: State<'_, RuntimeHandle>,
     settings: State<'_, Arc<SyncSettings>>,
+    peers: State<'_, Arc<crate::sync_peers::PeerBook>>,
+    link: State<'_, crate::commands::link::LinkService>,
 ) -> SyncStatus {
+    // The listener for paired devices follows the saved switch and the group.
+    crate::commands::link::reconcile(&link, &store, &peers, &settings);
     status(&store, &settings)
 }
 
@@ -84,9 +88,13 @@ pub fn get_sync_status(
 pub fn set_sync_enabled(
     store: State<'_, RuntimeHandle>,
     settings: State<'_, Arc<SyncSettings>>,
+    peers: State<'_, Arc<crate::sync_peers::PeerBook>>,
+    link: State<'_, crate::commands::link::LinkService>,
     enabled: bool,
 ) -> Result<SyncStatus, SyncError> {
-    set_enabled(&store, &settings, enabled)
+    let saved = set_enabled(&store, &settings, enabled)?;
+    crate::commands::link::reconcile(&link, &store, &peers, &settings);
+    Ok(saved)
 }
 
 #[cfg(test)]

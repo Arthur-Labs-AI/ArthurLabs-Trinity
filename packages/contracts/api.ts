@@ -101,6 +101,61 @@ export function isJoinView(value: unknown): value is JoinView {
   return c.state === "failed" ? (JOIN_REASONS as readonly unknown[]).includes(c.reason) : c.reason === undefined;
 }
 
+/** The devices this one is paired with, this device first. `fingerprint` is what a person compares across devices. */
+export const LISTEN_STATES = ["off", "on", "unavailable"] as const;
+export type ListenState = (typeof LISTEN_STATES)[number];
+
+export interface PairedDevice {
+  /** Sixteen hex digits of the device key's id, in groups of four. */
+  fingerprint: string;
+  /** The name the device gave itself, if this device was told it. Untrusted text. */
+  name?: string;
+  thisDevice: boolean;
+  /** Where the device was last seen on the network. */
+  address?: string;
+}
+
+export interface PairedDevicesView {
+  listening: ListenState;
+  devices: PairedDevice[];
+}
+
+export const TEST_REASONS = ["sync_off", "no_address", "unreachable", "not_trusted", "timeout", "not_paired", "other"] as const;
+export type TestReason = (typeof TEST_REASONS)[number];
+
+export interface ConnectionTest {
+  result: "ok" | "failed";
+  /** The round trip time; present only when `result` is "ok". */
+  millis?: number;
+  /** Present only when `result` is "failed". */
+  reason?: TestReason;
+}
+
+export function isPairedDevicesView(value: unknown): value is PairedDevicesView {
+  if (typeof value !== "object" || value === null) return false;
+  const c = value as Record<string, unknown>;
+  if (!(LISTEN_STATES as readonly unknown[]).includes(c.listening) || !Array.isArray(c.devices)) return false;
+  return c.devices.every((d: unknown) => {
+    if (typeof d !== "object" || d === null) return false;
+    const e = d as Record<string, unknown>;
+    return (
+      typeof e.fingerprint === "string" &&
+      e.fingerprint.length > 0 &&
+      typeof e.thisDevice === "boolean" &&
+      (e.name === undefined || typeof e.name === "string") &&
+      (e.address === undefined || typeof e.address === "string")
+    );
+  });
+}
+
+export function isConnectionTest(value: unknown): value is ConnectionTest {
+  if (typeof value !== "object" || value === null) return false;
+  const c = value as Record<string, unknown>;
+  if (c.result === "ok") return Number.isInteger(c.millis) && (c.millis as number) >= 0 && c.reason === undefined;
+  if (c.result === "failed") return (TEST_REASONS as readonly unknown[]).includes(c.reason) && c.millis === undefined;
+  return false;
+}
+
 export const PAIRING_ERROR_CODES = ["sync_off", "no_address", "already_running", "not_admin", "nothing_to_approve", "failed", "unavailable", "invalid_code", "name_needed", "already_paired"] as const;
 export type PairingErrorCode = (typeof PAIRING_ERROR_CODES)[number];
 

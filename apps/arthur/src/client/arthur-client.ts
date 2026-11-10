@@ -40,6 +40,8 @@ import type {
   PairingErrorCode,
   PairingView,
   JoinView,
+  PairedDevicesView,
+  ConnectionTest,
   SyncStatus,
   ThoughtRevision,
   VoiceCaptureErrorCode,
@@ -231,6 +233,10 @@ export interface ArthurClient {
   getJoinStatus(): Promise<JoinView>;
   /** Stops a join in progress, or clears the result of one that ended. */
   cancelJoin(): Promise<JoinView>;
+  /** The devices this one is paired with (this device first) and whether it is listening for them. Read-only. */
+  listPairedDevices(): Promise<PairedDevicesView>;
+  /** Connects to one paired device and checks that it answers as that device. Moves no user data. */
+  testConnection(fingerprint: string): Promise<ConnectionTest>;
   /** Persists a capture before resolving; the store assigns its id and timestamp. */
   createCapture(input: CreateCaptureInput): Promise<Capture>;
   /**

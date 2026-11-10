@@ -36,6 +36,8 @@ import {
   isPairingErrorPayload,
   isPairingView,
   isJoinView,
+  isPairedDevicesView,
+  isConnectionTest,
   isSyncStatus,
   isVoiceCaptureErrorPayload,
   describeReviewInputProblem,
@@ -90,6 +92,8 @@ import {
   type SyncStatus,
   type PairingView,
   type JoinView,
+  type PairedDevicesView,
+  type ConnectionTest,
 } from "@arthur/contracts";
 import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, SyncError, PairingError, VoiceCaptureError } from "./arthur-client";
 
@@ -149,6 +153,17 @@ async function joinView(command: string, args: Record<string, unknown> | undefin
 export const joinPairingOverIpc = (code: string, name: string, call: Invoke = invoke): Promise<JoinView> => joinView("join_pairing", { code, name }, call);
 export const fetchJoinStatus = (call: Invoke = invoke): Promise<JoinView> => joinView("get_join_status", undefined, call);
 export const cancelJoinOverIpc = (call: Invoke = invoke): Promise<JoinView> => joinView("cancel_join", undefined, call);
+
+export async function listPairedDevicesOverIpc(call: Invoke = invoke): Promise<PairedDevicesView> {
+  const payload = await invokeWith(call, "list_paired_devices", undefined);
+  if (!isPairedDevicesView(payload)) throw new Error("Native layer returned an invalid paired devices payload");
+  return payload;
+}
+export async function testConnectionOverIpc(fingerprint: string, call: Invoke = invoke): Promise<ConnectionTest> {
+  const payload = await invokeWith(call, "test_connection", { fingerprint });
+  if (!isConnectionTest(payload)) throw new Error("Native layer returned an invalid connection test payload");
+  return payload;
+}
 
 /** Saves the sync switch; the answer is the new status. Starts no network activity. */
 export async function setSyncEnabledOverIpc(enabled: boolean, call: Invoke = invoke): Promise<SyncStatus> {

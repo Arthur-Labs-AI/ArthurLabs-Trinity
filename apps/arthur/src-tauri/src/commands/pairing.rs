@@ -152,6 +152,16 @@ impl JoinView {
     }
 }
 
+/// A device that has just been paired with, for the saved list of paired devices.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PairedPeer {
+    /// The key fingerprint, as the registry shows it.
+    pub fingerprint: String,
+    /// The name the device gave itself, when this device was told it.
+    pub name: Option<String>,
+    pub address: Option<std::net::IpAddr>,
+}
+
 #[cfg(any(windows, target_os = "android"))]
 mod imp {
     use super::*;
@@ -174,6 +184,8 @@ mod imp {
     struct Shared {
         pending: Mutex<Option<PendingView>>,
         answer: Mutex<Option<oneshot::Sender<bool>>>,
+        /// The device the person approved (kept so it can be remembered once it has paired).
+        approved: Mutex<Option<PendingView>>,
     }
     struct Screen(Arc<Shared>);
     impl Approver for Screen {
@@ -181,19 +193,25 @@ mod imp {
             let shared = self.0.clone();
             Box::pin(async move {
                 let (send, receive) = oneshot::channel();
+                let asking = PendingView {
+                    name: device.name,
+                    fingerprint: device.fingerprint,
+                };
                 if let (Ok(mut pending), Ok(mut answer)) =
                     (shared.pending.lock(), shared.answer.lock())
                 {
-                    *pending = Some(PendingView {
-                        name: device.name,
-                        fingerprint: device.fingerprint,
-                    });
+                    *pending = Some(asking.clone());
                     *answer = Some(send);
                 }
                 // A cancelled or expired invitation drops this future; a closed channel is "no".
                 let approved = receive.await.unwrap_or(false);
                 if let Ok(mut pending) = shared.pending.lock() {
                     *pending = None;
+                }
+                if approved {
+                    if let Ok(mut slot) = shared.approved.lock() {
+                        *slot = Some(asking);
+                    }
                 }
                 approved
             })
@@ -208,6 +226,8 @@ mod imp {
         shared: Arc<Shared>,
         /// Set once the person cancels, so the screen shows "cancelled" rather than "closed".
         cancelled: bool,
+        /// Set once the paired device was handed out by `take_paired`.
+        recorded: bool,
     }
 
     #[derive(Default)]
@@ -252,6 +272,7 @@ mod imp {
                 lifetime,
                 shared,
                 cancelled: false,
+                recorded: false,
             });
             Ok(view(slot.as_ref()))
         }
@@ -261,6 +282,22 @@ mod imp {
                 Ok(slot) => view(slot.as_ref()),
                 Err(_) => PairingView::idle(),
             }
+        }
+
+        /// The device that has just paired, once: for the saved list of paired devices.
+        pub fn take_paired(&self) -> Option<PairedPeer> {
+            let mut slot = self.active.lock().ok()?;
+            let active = slot.as_mut()?;
+            if active.recorded || active.host.outcome() != Some(HostOutcome::Paired) {
+                return None;
+            }
+            active.recorded = true;
+            let approved = active.shared.approved.lock().ok()?.clone()?;
+            Some(PairedPeer {
+                fingerprint: approved.fingerprint,
+                name: Some(approved.name),
+                address: active.host.last_peer(),
+            })
         }
 
         /// The person's answer for the device that is waiting.
@@ -317,7 +354,14 @@ mod imp {
     /// This device asking to join a group, started by a person with a pasted code.
     #[derive(Default)]
     pub struct JoinService {
-        active: Mutex<Option<PairingJoin>>,
+        active: Mutex<Option<JoinActive>>,
+    }
+    struct JoinActive {
+        join: PairingJoin,
+        /// The device being joined: its key fingerprint and the address its code named.
+        issuer: String,
+        address: Option<std::net::IpAddr>,
+        recorded: bool,
     }
 
     impl JoinService {
@@ -339,7 +383,7 @@ mod imp {
             let code: String = code.chars().filter(|c| !c.is_whitespace()).collect();
             let invitation = Invitation::decode(&code).map_err(|_| PairingError::INVALID_CODE)?;
             let mut slot = self.active.lock().map_err(|_| PairingError::FAILED)?;
-            if slot.as_ref().is_some_and(|j| j.outcome().is_none()) {
+            if slot.as_ref().is_some_and(|a| a.join.outcome().is_none()) {
                 return Err(PairingError::JOIN_RUNNING);
             }
             if NetworkRegistry::candidate(runtime.store())
@@ -348,24 +392,49 @@ mod imp {
             {
                 return Err(PairingError::ALREADY_PAIRED);
             }
-            *slot = Some(
-                PairingJoin::start(runtime, invitation, name.to_string())
-                    .map_err(|_| PairingError::FAILED)?,
-            );
-            Ok(join_view(slot.as_ref()))
+            let issuer = crate::storage::pairing_ceremony::fingerprint(&invitation.issuer);
+            let address = invitation
+                .hints
+                .iter()
+                .map(|hint| hint.ip())
+                .find(|ip| crate::storage::pairing_endpoint::local_network(*ip));
+            let join = PairingJoin::start(runtime, invitation, name.to_string())
+                .map_err(|_| PairingError::FAILED)?;
+            *slot = Some(JoinActive {
+                join,
+                issuer,
+                address,
+                recorded: false,
+            });
+            Ok(join_view(slot.as_ref().map(|a| &a.join)))
         }
 
         pub fn status(&self) -> JoinView {
             match self.active.lock() {
-                Ok(slot) => join_view(slot.as_ref()),
+                Ok(slot) => join_view(slot.as_ref().map(|a| &a.join)),
                 Err(_) => JoinView::idle(),
             }
+        }
+
+        /// The device this one has just joined, once: for the saved list of paired devices.
+        pub fn take_paired(&self) -> Option<PairedPeer> {
+            let mut slot = self.active.lock().ok()?;
+            let active = slot.as_mut()?;
+            if active.recorded || active.join.outcome() != Some(JoinEnd::Paired) {
+                return None;
+            }
+            active.recorded = true;
+            Some(PairedPeer {
+                fingerprint: active.issuer.clone(),
+                name: None,
+                address: active.address,
+            })
         }
 
         /// Stops a join in progress; on one that ended, clears the result.
         pub fn cancel(&self) -> JoinView {
             if let Ok(mut slot) = self.active.lock() {
-                match slot.as_ref() {
+                match slot.as_ref().map(|a| &a.join) {
                     Some(join) if join.outcome().is_none() => {
                         join.cancel();
                         for _ in 0..40 {
@@ -490,6 +559,9 @@ mod imp {
         pub fn cancel(&self) -> PairingView {
             PairingView::idle()
         }
+        pub fn take_paired(&self) -> Option<PairedPeer> {
+            None
+        }
     }
     pub fn local_addresses() -> Vec<IpAddr> {
         Vec::new()
@@ -512,6 +584,9 @@ mod imp {
         }
         pub fn cancel(&self) -> JoinView {
             JoinView::idle()
+        }
+        pub fn take_paired(&self) -> Option<PairedPeer> {
+            None
         }
     }
 }
@@ -540,17 +615,26 @@ pub fn start_pairing(
 }
 
 #[tauri::command]
-pub fn get_pairing_status(service: State<'_, PairingService>) -> PairingView {
-    service.status()
+pub fn get_pairing_status(
+    service: State<'_, PairingService>,
+    peers: State<'_, Arc<crate::sync_peers::PeerBook>>,
+) -> PairingView {
+    let view = service.status();
+    // A device that has just paired is remembered by name and address, for the list people read.
+    crate::commands::link::remember(&peers, service.take_paired());
+    view
 }
 
 /// The person's answer for the device that is asking.
 #[tauri::command]
 pub fn decide_pairing(
     service: State<'_, PairingService>,
+    peers: State<'_, Arc<crate::sync_peers::PeerBook>>,
     approve: bool,
 ) -> Result<PairingView, PairingError> {
-    service.decide(approve)
+    let view = service.decide(approve)?;
+    crate::commands::link::remember(&peers, service.take_paired());
+    Ok(view)
 }
 
 #[tauri::command]
@@ -572,8 +656,13 @@ pub fn join_pairing(
 }
 
 #[tauri::command]
-pub fn get_join_status(service: State<'_, JoinService>) -> JoinView {
-    service.status()
+pub fn get_join_status(
+    service: State<'_, JoinService>,
+    peers: State<'_, Arc<crate::sync_peers::PeerBook>>,
+) -> JoinView {
+    let view = service.status();
+    crate::commands::link::remember(&peers, service.take_paired());
+    view
 }
 
 #[tauri::command]

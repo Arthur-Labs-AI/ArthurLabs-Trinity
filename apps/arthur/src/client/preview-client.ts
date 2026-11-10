@@ -45,6 +45,8 @@ import {
   type SyncStatus,
   type PairingView,
   type JoinView,
+  type ConnectionTest,
+  type PairedDevicesView,
   type SemanticRecallStatus,
   type AiCapability,
   type AiConfig,
@@ -189,11 +191,18 @@ export interface PreviewJoinOptions {
   answer?: "paired" | "rejected" | "failed";
 }
 
+/** The pretend paired device, and how a connection test to it ends; omit it for "ok". */
+export interface PreviewLinkOptions {
+  peer?: { name?: string; fingerprint: string; address?: string };
+  test?: "ok" | "unreachable" | "not_trusted" | "no_address";
+}
+
 export interface PreviewClientOptions {
   info?: RuntimeInfo;
   syncStatus?: SyncStatus;
   pairing?: PreviewPairingOptions;
   join?: PreviewJoinOptions;
+  link?: PreviewLinkOptions;
   evolution?: PreviewEvolutionOptions;
   recall?: PreviewRecallOptions;
   ai?: PreviewAiOptions;
@@ -798,6 +807,19 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
     cancelJoin: () => {
       join = join.state === "connecting" ? { state: "cancelled" } : { state: "idle" };
       return Promise.resolve(join);
+    },
+    listPairedDevices: () => {
+      const peer = options.link?.peer ?? { name: "Pixel phone", fingerprint: "1111 2222 3333 4444", address: "192.168.1.7" };
+      const view: PairedDevicesView =
+        syncStatus.pairedDevices > 0
+          ? { listening: syncStatus.enabled ? "on" : "off", devices: [{ fingerprint: "AB12 CD34 EF56 7890", thisDevice: true }, { ...peer, thisDevice: false }] }
+          : { listening: "off", devices: [] };
+      return Promise.resolve(view);
+    },
+    testConnection: (fingerprint) => {
+      const how = options.link?.test ?? "ok";
+      const answer: ConnectionTest = how === "ok" ? { result: "ok", millis: 12 } : { result: "failed", reason: how };
+      return fingerprint.length > 0 ? Promise.resolve(answer) : Promise.resolve({ result: "failed", reason: "not_paired" });
     },
     createCapture: (input) => {
       const problem = describeCreateCaptureInputProblem(input);
