@@ -74,6 +74,9 @@ enum Message {
         joiner: PublicIdentity,
         nonce: [u8; 32],
         name: String,
+        /// The journal origin the new device writes under, for the admin to register in its grant.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        origin: Option<Uuid>,
     },
     Challenge {
         reservation: Uuid,
@@ -225,6 +228,7 @@ async fn issuer(
         joiner,
         nonce: joiner_nonce,
         name,
+        origin: joiner_origin,
     } = first
     else {
         return Err(E::Invalid);
@@ -310,7 +314,14 @@ async fn issuer(
         return Ok(IssuerOutcome::Rejected);
     }
     // 5. Only now does the admin sign a grant, for exactly this key and this exchange.
-    let grant = registry.approve(challenge.id, &joiner, hash, clock(), admin)?;
+    let grant = registry.approve_with_origins(
+        challenge.id,
+        &joiner,
+        hash,
+        clock(),
+        admin,
+        joiner_origin.into_iter().collect(),
+    )?;
     let history = registry
         .history()?
         .iter()
@@ -376,6 +387,7 @@ pub(crate) async fn run_joiner(
             joiner: joiner.clone(),
             nonce,
             name,
+            origin: owner.journal_origin(),
         },
     )
     .await?;
@@ -434,8 +446,11 @@ pub(crate) async fn run_joiner(
     let grant = history
         .iter()
         .find(|u| {
-            matches!(&u.body.action, Action::Grant { device, enrollment, .. }
-                if *enrollment == invitation.enrollment && *device == joiner)
+            // The grant must register the origin this device announced, if it announced one.
+            matches!(&u.body.action, Action::Grant { device, enrollment, origins, .. }
+                if *enrollment == invitation.enrollment
+                    && *device == joiner
+                    && owner.journal_origin().is_none_or(|own| origins.contains(&own)))
         })
         .ok_or(E::Trust)?
         .bytes()?;

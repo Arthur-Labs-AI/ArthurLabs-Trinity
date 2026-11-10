@@ -225,6 +225,38 @@ impl<'a> NetworkRegistry<'a> {
             admin,
         )
     }
+    /// The admin registers its own journal origin (idempotent: nothing is added when it is already
+    /// registered to this device). Signed like every other registry update.
+    pub fn register_admin_origin(
+        &self,
+        admin: &dyn DeviceIdentityStore,
+        origin: Uuid,
+    ) -> Result<()> {
+        let device = admin.public_identity()?;
+        if self.origins_of(&device)?.contains(&origin) {
+            return Ok(());
+        }
+        let update = self.next(
+            Action::Origins {
+                device,
+                origins: vec![origin],
+            },
+            admin,
+        )?;
+        self.apply(&update).map(|_| ())
+    }
+    /// The journal origins the signed registry says `device` writes under.
+    pub fn origins_of(&self, device: &PublicIdentity) -> Result<Vec<Uuid>> {
+        let c = self.owner.connection.lock().map_err(|_| E::Storage)?;
+        let registry = super::registry_verification::verified(&c)?;
+        let id = device.peer_id().to_string();
+        registry
+            .origins
+            .iter()
+            .filter(|(_, owner)| **owner == id)
+            .map(|(origin, _)| Uuid::parse_str(origin).map_err(|_| E::Trust))
+            .collect()
+    }
     pub fn binding(
         &self,
         local: Uuid,
@@ -454,6 +486,18 @@ impl<'a> NetworkRegistry<'a> {
         now: u64,
         admin: &dyn DeviceIdentityStore,
     ) -> Result<Vec<u8>> {
+        self.approve_with_origins(id, expected, transcript, now, admin, vec![])
+    }
+    /// As `approve`, and the grant also registers the journal `origins` the new device writes under.
+    pub fn approve_with_origins(
+        &self,
+        id: Uuid,
+        expected: &PublicIdentity,
+        transcript: [u8; 32],
+        now: u64,
+        admin: &dyn DeviceIdentityStore,
+        origins: Vec<Uuid>,
+    ) -> Result<Vec<u8>> {
         let update = self.next(
             Action::Grant {
                 device: expected.clone(),
@@ -461,7 +505,7 @@ impl<'a> NetworkRegistry<'a> {
                 capabilities: 3,
                 enrollment: id,
                 expires: now.checked_add(3600).ok_or(E::Limit)?,
-                origins: vec![],
+                origins,
             },
             admin,
         )?;
@@ -634,6 +678,25 @@ fn apply(c: &Connection, u: &SignedUpdate) -> Result<()> {
                 ],
             )
             .map_err(|_| E::Trust)?;
+            for origin in origins {
+                c.execute(
+                    "INSERT INTO e_origins VALUES(?1,?2)",
+                    params![origin.to_string(), device.peer_id().to_string()],
+                )
+                .map_err(|_| E::Trust)?;
+            }
+        }
+        Action::Origins { device, origins } => {
+            let enabled: bool = c
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM e_members WHERE device=?1 AND key=?2 AND enabled=1)",
+                    params![device.peer_id().to_string(), device.sec1()],
+                    |r| r.get(0),
+                )
+                .map_err(sql)?;
+            if !enabled {
+                return Err(E::Trust);
+            }
             for origin in origins {
                 c.execute(
                     "INSERT INTO e_origins VALUES(?1,?2)",

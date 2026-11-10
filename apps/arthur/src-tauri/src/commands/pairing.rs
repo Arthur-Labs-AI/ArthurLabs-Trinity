@@ -39,6 +39,11 @@ impl PairingError {
         message: "Adding a device could not be started.",
     };
     #[cfg(any(windows, target_os = "android"))]
+    const NO_JOURNAL: Self = Self {
+        code: "journal_off",
+        message: "Arthur is not keeping its change record on this device, so it cannot be paired.",
+    };
+    #[cfg(any(windows, target_os = "android"))]
     const JOIN_RUNNING: Self = Self {
         code: "already_running",
         message: "This device is already trying to join. Cancel that first to try again.",
@@ -249,6 +254,10 @@ mod imp {
             if addresses.is_empty() {
                 return Err(PairingError::NO_ADDRESS);
             }
+            // A device is registered by the journal origin it writes under, so it needs one.
+            if runtime.store().journal_origin().is_none() {
+                return Err(PairingError::NO_JOURNAL);
+            }
             let mut slot = self.active.lock().map_err(|_| PairingError::FAILED)?;
             if slot.as_ref().is_some_and(|a| a.host.outcome().is_none()) {
                 return Err(PairingError::ALREADY_RUNNING);
@@ -374,6 +383,9 @@ mod imp {
         ) -> Result<JoinView, PairingError> {
             if !sync_enabled {
                 return Err(PairingError::SYNC_OFF);
+            }
+            if runtime.store().journal_origin().is_none() {
+                return Err(PairingError::NO_JOURNAL);
             }
             let name = name.trim();
             if name.is_empty() || name.chars().count() > 48 || name.chars().any(char::is_control) {

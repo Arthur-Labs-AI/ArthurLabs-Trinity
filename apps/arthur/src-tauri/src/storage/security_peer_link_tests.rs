@@ -3,6 +3,7 @@
 #![cfg(any(windows, target_os = "android"))]
 use super::{
     device_identity_store::OwnedDeviceIdentity,
+    enrollment_store::NetworkRegistry,
     pairing_ceremony::fingerprint,
     pairing_endpoint::{client_config_for, Frames},
     peer_link::{test, LinkHost, TestFailure, TestResult, LINK_ALPN},
@@ -262,4 +263,35 @@ fn a_typed_address_is_kept_only_for_a_paired_device_and_only_if_it_is_private() 
         assert_eq!(answer.reason, Some(AddressProblem::NotPaired));
     }
     assert!(book.get(&print(&c)).is_none());
+}
+
+#[test]
+fn pairing_registers_each_devices_journal_origin_to_it_on_both_devices() {
+    let (a, b) = (Fixture::new().unwrap(), Fixture::new().unwrap());
+    let origin_a = a
+        .owner()
+        .store()
+        .journal_origin()
+        .expect("a journal origin");
+    let origin_b = b
+        .owner()
+        .store()
+        .journal_origin()
+        .expect("a journal origin");
+    assert_ne!(origin_a, origin_b);
+    pair(&a, &b);
+    // Both devices hold the same signed history, so both can say who writes under which origin.
+    for device in [&a, &b] {
+        let owner = device.owner();
+        let registry = NetworkRegistry::candidate(owner.store()).unwrap();
+        assert_eq!(registry.origins_of(&a.public).unwrap(), vec![origin_a]);
+        assert_eq!(registry.origins_of(&b.public).unwrap(), vec![origin_b]);
+    }
+    // Registering the admin's origin again changes nothing (no new signed update).
+    let owner = a.owner();
+    let registry = NetworkRegistry::candidate(owner.store()).unwrap();
+    let epoch = registry.root().unwrap().epoch;
+    let admin = OwnedDeviceIdentity::reopen(owner.store()).unwrap();
+    registry.register_admin_origin(&admin, origin_a).unwrap();
+    assert_eq!(registry.root().unwrap().epoch, epoch);
 }

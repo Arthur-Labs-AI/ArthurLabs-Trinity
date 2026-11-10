@@ -173,7 +173,7 @@ export function isConnectionTest(value: unknown): value is ConnectionTest {
   return false;
 }
 
-export const PAIRING_ERROR_CODES = ["sync_off", "no_address", "already_running", "not_admin", "nothing_to_approve", "failed", "unavailable", "invalid_code", "name_needed", "already_paired"] as const;
+export const PAIRING_ERROR_CODES = ["sync_off", "no_address", "already_running", "not_admin", "nothing_to_approve", "failed", "unavailable", "invalid_code", "name_needed", "already_paired", "journal_off"] as const;
 export type PairingErrorCode = (typeof PAIRING_ERROR_CODES)[number];
 
 /** The native layer rejects with `{ code, message }`; `message` is safe to show. */

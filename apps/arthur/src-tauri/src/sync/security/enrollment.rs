@@ -41,6 +41,12 @@ pub(crate) enum Action {
     Revoke {
         device: PublicIdentity,
     },
+    /// The admin registers journal origins for an existing member, so the events that device writes
+    /// under them can be told apart from anyone else's.
+    Origins {
+        device: PublicIdentity,
+        origins: Vec<Uuid>,
+    },
 }
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -94,6 +100,20 @@ impl Update {
                 }
             }
             Action::Revoke { device } => verify_identity(device)?,
+            Action::Origins { device, origins } => {
+                verify_identity(device)?;
+                if origins.is_empty()
+                    || origins.len() > 64
+                    || origins.iter().any(Uuid::is_nil)
+                    || origins
+                        .iter()
+                        .collect::<std::collections::BTreeSet<_>>()
+                        .len()
+                        != origins.len()
+                {
+                    return Err(E::Invalid);
+                }
+            }
         }
         Ok(())
     }

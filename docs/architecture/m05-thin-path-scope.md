@@ -99,3 +99,39 @@ Reading the code before starting showed that the pieces of pairing exist and are
 
 Not reviewed: the owner has accepted that no independent review will be done. Everything above is internally tested only.
 
+## 9. T4 (the sync loop): what exists, what is locked, and the order (2026-11-10)
+
+**Owner decision, 2026-11-10: the update rule is confirmed.** The device with the newer changes sends its events first and the other device applies them. Nothing is ever overwritten or deleted: if the other device had its own different edits, they stay as a separate branch. The owner chose to unlock the real engine (not a separate captures-only exchange).
+
+**What 3g and the link work proved (on a laptop and an S22).** Pairing works, the pairing is saved on both sides, each device lists the other with a key fingerprint, and a real TLS 1.3 connection between the two paired devices works in both directions and checks the other side's key against the signed group (`storage/peer_link.rs`, `commands/link.rs`). No user data crosses that link yet.
+
+**What the sync loop is built from, and why it cannot simply be switched on.** Reading the code showed that the engine is complete in design but every layer is still a gated candidate:
+
+| Piece | State |
+|---|---|
+| Engine (`sync/engine.rs`) over the `SyncStore` port (`sync_api/ports.rs`) | Built, tested with fakes and in lab qualification. Needs an `AuthenticatedTransport` and a `TrustVerifier`. |
+| Store side (`storage/sync_store.rs` `CandidateSyncStore`, `signed_import.rs`) | `CandidateSyncStore::production` returns `ActivationPending` on purpose. Everything else exists, installed by tests. |
+| Trust (`sync/trust.rs`) | `RegistryTrust` and `TestTrust` exist only under `cfg(test)` or the Android test feature. Release has only `ClosedTrust`, which refuses everything. A production verifier must be written inside that module (it alone may mint a session). |
+| Import ledger tables | `import_candidate.sql`, `import_profile.sql` (G3 create-only policy, bootstrap units, D4 mutable-heads layer) and `signed_profile_candidate.sql`: installed only by tests, **not** in `STEPS`. Several carry notes such as "No activation" and "requires reviewed release". |
+| Transport | The TLS socket labs (`tls_socket_lab`, `native_io_lab`, `transport_candidate`) are lab code; the production TLS link is the new `peer_link.rs`, which speaks only a ping. The engine's `AuthenticatedTransport` has no production implementation. |
+| Limits | 64-event bootstrap and 256-event signed-origin caps; checkpoint design is a DRAFT. Import speed is unmeasured. |
+
+**First slice: create-only.** The G3 policy creates rows from received events (a capture, an idea, a revision) and never changes or deletes an existing row. That is exactly the thin-path goal ("a capture made on the phone appears on the desktop"), and it is the part that is safe to activate first. Edits that need the D4 mutable layer (changing an existing idea) and the conflict-branch behaviour are the second slice and need their own sign-off.
+
+**Order (each stage ends in something that runs and is tested):**
+- **A. Prove the production wiring before freezing schema.** An `AuthenticatedTransport` over the TLS link (`peer_link`), and a production `TrustVerifier` built from the verified registry and the live TLS session. Run the real engine between two real devices in one test process, still on the test-installed import tables. Done when a capture on device A appears on device B with identical fields and replay creates no duplicates (S1, S2).
+- **B. Freeze schema v12.** Only after A shows which tables and indexes the loop really needs: one more one-way step for user databases, with the usual pins, an upgrade test from v11 and the Android pins. `CandidateSyncStore::production` stops refusing once v12 is present and the journal is active.
+- **C. Commands and UI.** "Sync now" (manual, only while both apps are open), progress and errors, "Last sync". Needs the sync switch ON and at least one paired device.
+- **D. Interruption and resume (S6), measurement of import speed, and the physical run on the S22.**
+- **E. Second slice** (edits as conflict branches), after the owner signs off the D4 layer; and the checkpoint design before long-lived use.
+
+**Honest size.** This is the largest remaining piece of M05: stage A alone touches the trust module (security-sensitive), a new transport adapter and a two-device integration test, and stage B is a one-way data change. None of it is started.
+
+**Stage A findings (2026-11-10), before any code was kept.**
+1. **Wire format is test-only.** `Message`, `Payload` and the types inside them derive `Serialize`/`Deserialize` only under `cfg(test)` (28 gated derives in `sync_api/protocol.rs` and `bootstrap.rs`). A production codec means lifting that gate (it compiles when lifted) and bounding frames; the lab uses 64 KiB records, and a 256 KiB chunk does not fit that as JSON.
+2. **No production `AuthenticatedTransport`.** The lab transport (`tls_socket_lab::TlsTransport`) has the right rules to copy: check the network, session, from and to of every message, size limits per payload kind, and an exporter-bound `Binding{hello, exporter}` exchange by both sides before the engine starts. The engine is synchronous and polls `receive()`, so a production adapter needs a pump between the async TLS stream and the engine thread.
+3. **Release trust cannot be built yet, because pairing registers no journal origins.** `authorize_binding` and the import ledger require every origin the peer authors to be registered to that device. The pairing grant is issued with `origins: vec![]` (`enrollment_store.rs`), so the signed registry has no link from a device to its journal origin, and the engine would refuse every event as untrusted. A device's journal origin must be carried in the joiner's hello, signed into its grant, and the admin's own origin must be registered too (an extra registry action). That is a change to the pairing ceremony and the signed registry, which are already shipped, tested and paired on real devices.
+4. **Profile.** The ledger profile is what the in-process lab proves (two engines over real TLS, captures and projects arrive identical, replay adds nothing). The signed-original profile adds per-event author signatures and the 256-event cap.
+
+So the order becomes: **A0 (new first step): register journal origins in the pairing ceremony and registry**, then the codec and transport adapter, then a production `RegistryTrust` constructor, then the two-device test. Devices paired before A0 would need to be paired again, or get their origins registered by an extra admin action.
+

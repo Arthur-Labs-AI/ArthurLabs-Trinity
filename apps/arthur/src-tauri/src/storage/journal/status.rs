@@ -66,6 +66,20 @@ fn reason_of(text: &str) -> RecoveryReason {
 }
 
 impl CaptureStore {
+    /// The journal origin this device writes its changes under, once the change record has been
+    /// started. It is what a paired device is registered to, so its changes can be told apart.
+    pub(crate) fn journal_origin(&self) -> Option<uuid::Uuid> {
+        let c = self.connection.lock().ok()?;
+        let text: String = c
+            .query_row(
+                "SELECT origin_id FROM sync_local WHERE singleton=1",
+                [],
+                |r| r.get(0),
+            )
+            .ok()?;
+        uuid::Uuid::parse_str(&text).ok()
+    }
+
     pub fn sync_status(&self) -> SyncStatus {
         let (journal, recovery_reason, recovered_at) = if self.in_recovery() {
             let recorded = self.connection.lock().ok().and_then(|c| {

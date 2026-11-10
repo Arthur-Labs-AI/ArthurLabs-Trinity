@@ -551,6 +551,11 @@ impl PairingHost {
                 Ok(root) => root,
                 Err(_) => registry.create_network(&admin)?,
             };
+            // The admin's own journal origin is registered to it, so what it writes can be
+            // attributed (a group made before this existed gets it now).
+            if let Some(origin) = runtime.store().journal_origin() {
+                registry.register_admin_origin(&admin, origin)?;
+            }
             if root.admin.device_id() != admin.public_identity()?.device_id() {
                 // Only the admin device invites (delegation is a later, separate decision).
                 return Err(E::Trust);
