@@ -1418,6 +1418,8 @@ fn g3_07_long_lived_local_kernel_observes_committed_foreign_dependencies() {
 }
 #[test]
 fn g3_11_paginated_257_source_disconnect_resume_and_exact_storage_pause() {
+    // The limit is 2000 received items in production; this test proves the exact pause at 256.
+    let _cap = crate::storage::sync_store::TestEventCap::set(256);
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
     f::install_import(&b.store);

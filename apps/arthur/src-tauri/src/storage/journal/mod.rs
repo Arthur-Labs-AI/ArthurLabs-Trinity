@@ -53,6 +53,8 @@ mod choke_tests;
 #[cfg(test)]
 mod peer_sync_tests;
 #[cfg(test)]
+mod privacy_tests;
+#[cfg(test)]
 mod recovery_tests;
 #[cfg(test)]
 mod routed_writes_tests;

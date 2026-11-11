@@ -23,12 +23,17 @@ export const TEST_FAILED: Record<TestReason, string> = {
 };
 export const ADDRESS_HELP = "On the other device, its own address is shown under This device. Type it here only if the test cannot find it.";
 
+export const SYNC_SCOPE = "For now only new items sync: new captures, ideas and connections. A change to an item both devices already have stays on the device where you made it, and nothing is overwritten.";
+/** A device can keep a limited number of received items in all; until the long-history design exists it says so. */
+export const receivedLine = (used: number, limit: number): string => `${used} of ${limit} received items kept on this device.`;
+export const RECEIVED_NEAR = "This device is close to the number of received items it can keep. Once it is reached, new items from other devices can no longer be received here.";
+export const RECEIVED_FULL = "This device has reached the number of received items it can keep, so new items from other devices can no longer be received here. Items made on this device still reach the others.";
 export const SYNC_RUNNING = "Syncing. Keep both apps open.";
 export const SYNC_RUN_FAILED: Record<SyncRunFailure, string> = {
   sync_off: "Turn on sync first.",
   not_paired: "That device is not paired with this one.",
   no_address: "This device does not know where the other one is yet. Type its address below, or press Test connection from the other device first.",
-  unreachable: "Could not reach the other device. Open Arthur on it, check that both are on the same Wi-Fi and that its address below is right.",
+  unreachable: "Could not reach the other device, or it stopped the sync. Open Arthur on it, check that both are on the same Wi-Fi, that its address below is right and that it has not reached its limit of received items (shown in its Settings).",
   not_trusted: "Something answered, but it is not that paired device. Nothing was shared.",
   too_large: "There was too much to move at once. Press Sync now again to continue.",
   other: "The sync did not work. Try again.",
@@ -108,6 +113,13 @@ export function PairedDevices({ refreshKey, onSynced }: { refreshKey: number; on
     <section aria-labelledby="paired-devices-heading" className="add-device">
       <h4 id="paired-devices-heading">{PAIRED_HEADING}</h4>
       {view !== null && view.devices.length > 0 && <p className="note">{PAIRED_INTRO}</p>}
+      {view !== null && view.devices.length > 1 && <p className="note">{SYNC_SCOPE}</p>}
+      {view !== null && view.devices.length > 1 && view.receivedLimit > 0 && (
+        <p className="note">
+          {receivedLine(view.receivedUsed, view.receivedLimit)}
+          {view.receivedUsed >= view.receivedLimit ? ` ${RECEIVED_FULL}` : view.receivedUsed * 10 >= view.receivedLimit * 8 ? ` ${RECEIVED_NEAR}` : ""}
+        </p>
+      )}
       {view !== null && <p className="note">{PAIRED_LISTENING[view.listening]}</p>}
       {view !== null && view.devices.length > 0 && (
         <ul className="paired-list">

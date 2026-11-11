@@ -38,6 +38,9 @@ pub struct PairedDeviceView {
 pub struct PairedDevicesView {
     pub listening: ListenState,
     pub devices: Vec<PairedDeviceView>,
+    /// Received items this device keeps, and how many it can keep in all.
+    pub received_used: u64,
+    pub received_limit: u64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -213,7 +216,12 @@ mod imp {
                 .cmp(&a.this_device)
                 .then_with(|| a.fingerprint.cmp(&b.fingerprint))
         });
-        PairedDevicesView { listening, devices }
+        PairedDevicesView {
+            listening,
+            devices,
+            received_used: crate::storage::sync_store::received_count(runtime.store()),
+            received_limit: crate::storage::sync_store::RECEIVE_LIMIT,
+        }
     }
 
     /// Runs the test on its own thread so no caller waits on a socket.
@@ -311,6 +319,8 @@ mod imp {
         PairedDevicesView {
             listening,
             devices: Vec::new(),
+            received_used: 0,
+            received_limit: 0,
         }
     }
     pub async fn test(_: RuntimeHandle, _: Arc<PeerBook>, _: String, _: u16) -> ConnectionTestView {
@@ -415,6 +425,8 @@ mod tests {
     #[test]
     fn the_views_serialize_to_the_contract_shape() {
         let list = serde_json::to_value(PairedDevicesView {
+            received_used: 12,
+            received_limit: 2000,
             listening: ListenState::On,
             devices: vec![
                 PairedDeviceView {
@@ -436,6 +448,8 @@ mod tests {
             list,
             serde_json::json!({
                 "listening": "on",
+                "receivedUsed": 12,
+                "receivedLimit": 2000,
                 "devices": [
                     { "fingerprint": "ab12 cd34 ef56 7890", "thisDevice": true },
                     { "fingerprint": "1111 2222 3333 4444", "name": "Pixel phone", "thisDevice": false, "address": "192.168.1.7" }

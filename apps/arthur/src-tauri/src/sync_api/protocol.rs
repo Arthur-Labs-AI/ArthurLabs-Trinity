@@ -2,7 +2,13 @@ use super::codec;
 use std::sync::atomic::{AtomicBool, Ordering};
 use uuid::Uuid;
 
-pub(crate) const MAX_EVENTS: usize = 256; // receiver retained-event budget
+/// Received originals one device keeps in its import ledger, for the whole life of the ledger (received
+/// history is retained, never deleted). Raised from 256, which a few dozen captures could reach; the other
+/// ledger tables are capped at 2048 rows, so this stays below that. The real fix is checkpoint and
+/// compaction (see the scope doc); until then a device that reaches it stops receiving and says so.
+pub(crate) const MAX_EVENTS: usize = 2000;
+/// The signed-original profile keeps its own 256: its tables have `seq BETWEEN 1 AND 256` checks.
+pub(crate) const MAX_SIGNED_EVENTS: usize = 256;
 pub(crate) const SUMMARY_PAGE: usize = 64;
 pub(crate) const REPROCESS_BATCH: usize = 16;
 pub(crate) type PageKey = (Uuid, Uuid, i64);

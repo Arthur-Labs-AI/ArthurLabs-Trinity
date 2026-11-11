@@ -535,7 +535,7 @@ describe("join another device", () => {
 
 describe("paired devices", () => {
   const env = { isTauri: true, tauriPlatform: "linux" };
-  const list = { listening: "on", devices: [{ fingerprint: "ab12 cd34 ef56 7890", thisDevice: true }, { fingerprint: "1111 2222 3333 4444", name: "Pixel phone", thisDevice: false, address: "192.168.1.7" }] };
+  const list = { listening: "on", receivedUsed: 12, receivedLimit: 2000, devices: [{ fingerprint: "ab12 cd34 ef56 7890", thisDevice: true }, { fingerprint: "1111 2222 3333 4444", name: "Pixel phone", thisDevice: false, address: "192.168.1.7" }] };
 
   it("calls the two commands with exactly their arguments", async () => {
     const call = vi.fn<Invoke>().mockResolvedValue(list);
@@ -560,7 +560,7 @@ describe("paired devices", () => {
   });
 
   it("rejects payloads that do not fit the contract", async () => {
-    for (const bad of [null, {}, { listening: "maybe", devices: [] }, { listening: "on", devices: [{ fingerprint: "", thisDevice: true }] }, { listening: "on", devices: [{ fingerprint: "ab12", thisDevice: "yes" }] }, { listening: "on" }]) {
+    for (const bad of [null, {}, { listening: "maybe", devices: [] }, { listening: "on", devices: [{ fingerprint: "", thisDevice: true }] }, { listening: "on", devices: [{ fingerprint: "ab12", thisDevice: "yes" }] }, { listening: "on" }, { listening: "on", devices: [], receivedLimit: 2000 }, { listening: "on", devices: [], receivedUsed: -1, receivedLimit: 2000 }, { listening: "on", devices: [], receivedUsed: 1.5, receivedLimit: 2000 }]) {
       await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).listPairedDevices()).rejects.toThrow("invalid paired devices payload");
     }
     for (const bad of [null, { result: "ok" }, { result: "ok", millis: -1 }, { result: "ok", millis: 1, reason: "other" }, { result: "failed" }, { result: "failed", reason: "x" }, { result: "failed", reason: "other", millis: 1 }, { result: "maybe" }]) {

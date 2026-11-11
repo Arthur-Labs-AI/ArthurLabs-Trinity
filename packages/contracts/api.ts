@@ -118,6 +118,9 @@ export interface PairedDevice {
 export interface PairedDevicesView {
   listening: ListenState;
   devices: PairedDevice[];
+  /** Received items this device keeps, and how many it can keep in all (a device that reaches it can no longer receive). */
+  receivedUsed: number;
+  receivedLimit: number;
 }
 
 export const TEST_REASONS = ["sync_off", "no_address", "unreachable", "not_trusted", "timeout", "not_paired", "other"] as const;
@@ -180,6 +183,7 @@ export function isPairedDevicesView(value: unknown): value is PairedDevicesView 
   if (typeof value !== "object" || value === null) return false;
   const c = value as Record<string, unknown>;
   if (!(LISTEN_STATES as readonly unknown[]).includes(c.listening) || !Array.isArray(c.devices)) return false;
+  if (!Number.isInteger(c.receivedUsed) || (c.receivedUsed as number) < 0 || !Number.isInteger(c.receivedLimit) || (c.receivedLimit as number) < 0) return false;
   return c.devices.every((d: unknown) => {
     if (typeof d !== "object" || d === null) return false;
     const e = d as Record<string, unknown>;

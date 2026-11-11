@@ -196,6 +196,8 @@ export interface PreviewJoinOptions {
 /** How a manual sync ends in the preview; omit it for "done" with two items received and none sent. */
 export interface PreviewSyncOptions {
   end?: SyncRun;
+  /** How many received items the pretend device already keeps. */
+  receivedUsed?: number;
 }
 
 /** The pretend paired device, and how a connection test to it ends; omit it for "ok". */
@@ -824,8 +826,8 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
     listPairedDevices: () => {
       const view: PairedDevicesView =
         syncStatus.pairedDevices > 0
-          ? { listening: syncStatus.enabled ? "on" : "off", devices: [{ fingerprint: "AB12 CD34 EF56 7890", thisDevice: true, address: "192.168.1.5" }, { ...linkPeer, thisDevice: false }] }
-          : { listening: "off", devices: [] };
+          ? { listening: syncStatus.enabled ? "on" : "off", devices: [{ fingerprint: "AB12 CD34 EF56 7890", thisDevice: true, address: "192.168.1.5" }, { ...linkPeer, thisDevice: false }], receivedUsed: options.sync?.receivedUsed ?? 12, receivedLimit: 2000 }
+          : { listening: "off", devices: [], receivedUsed: 0, receivedLimit: 2000 };
       return Promise.resolve(view);
     },
     setPeerAddress: (fingerprint, address) => {

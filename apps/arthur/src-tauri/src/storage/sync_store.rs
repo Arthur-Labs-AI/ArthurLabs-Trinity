@@ -142,6 +142,22 @@ pub(crate) fn applied_count(store: &CaptureStore) -> u64 {
         })
         .map_or(0, |n| n.max(0) as u64)
 }
+/// How many received originals this device keeps in its import ledger (what the limit counts).
+pub(crate) fn received_count(store: &CaptureStore) -> u64 {
+    store
+        .connection
+        .lock()
+        .ok()
+        .and_then(|c| {
+            c.query_row("SELECT count(*) FROM import_events", [], |r| {
+                r.get::<_, i64>(0)
+            })
+            .ok()
+        })
+        .map_or(0, |n| n.max(0) as u64)
+}
+/// How many received originals one device can keep (see `MAX_EVENTS`).
+pub(crate) const RECEIVE_LIMIT: u64 = MAX_EVENTS as u64;
 /// How many originals this device has offered to paired devices so far.
 pub(crate) fn sent_count(store: &CaptureStore) -> u64 {
     store
@@ -272,6 +288,34 @@ pub(crate) fn quota_for_test(store: &CaptureStore) -> Result<()> {
     let c = store.connection.lock().map_err(|_| Error::Storage)?;
     quota(&c)
 }
+#[cfg(test)]
+thread_local! {
+    static TEST_EVENT_CAP: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
+}
+/// Test-only: lowers the received-item limit for the current test thread until dropped, so a test can
+/// prove the exact pause at a small number instead of creating thousands of items.
+#[cfg(test)]
+pub(crate) struct TestEventCap;
+#[cfg(test)]
+impl TestEventCap {
+    pub(crate) fn set(cap: usize) -> Self {
+        TEST_EVENT_CAP.with(|c| c.set(Some(cap)));
+        Self
+    }
+}
+#[cfg(test)]
+impl Drop for TestEventCap {
+    fn drop(&mut self) {
+        TEST_EVENT_CAP.with(|c| c.set(None));
+    }
+}
+fn event_cap() -> usize {
+    #[cfg(test)]
+    if let Some(cap) = TEST_EVENT_CAP.with(|c| c.get()) {
+        return cap;
+    }
+    MAX_EVENTS
+}
 pub(super) fn quota(c: &Connection) -> Result<()> {
     // Logical candidate quotas only. No physical admission bypass is available
     // in release builds: production() cannot construct this adapter.
@@ -284,7 +328,7 @@ pub(super) fn quota(c: &Connection) -> Result<()> {
     let members: i64 = c
         .query_row("SELECT count(*) FROM import_members", [], |r| r.get(0))
         .map_err(sql)?;
-    if events > MAX_EVENTS as i64 || collisions > 16 || members > 8 {
+    if events > event_cap() as i64 || collisions > 16 || members > 8 {
         return Err(Error::StorageLimited);
     }
     let mut bytes:i64=c.query_row("SELECT coalesce((SELECT sum(length(bytes)) FROM import_events),0)+coalesce((SELECT sum(length(bytes)) FROM import_collisions),0)+coalesce((SELECT sum(length(local_row)+length(local_heads)+length(CAST(key_json AS BLOB))) FROM import_conflicts),0)+coalesce((SELECT sum(length(CAST(dependency AS BLOB))) FROM import_pending),0)+coalesce((SELECT sum(length(CAST(key_json AS BLOB))+length(entity)+68) FROM import_creates),0)",[],|r|r.get(0)).map_err(sql)?;

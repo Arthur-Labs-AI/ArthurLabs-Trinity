@@ -295,3 +295,128 @@ fn sync_now_runs_in_the_background_and_says_what_moved() {
     let done = finish(&service);
     assert_eq!((done.received, done.sent), (Some(0), Some(0)));
 }
+
+fn project_name(device: &Fixture, id: &str) -> String {
+    device
+        .owner()
+        .store()
+        .query_text_for_test(&format!("SELECT name FROM projects WHERE id='{id}'"))
+}
+
+/// Exploratory: what a change to an EXISTING item does today, on one device and on both. It prints what
+/// happened so the behaviour is known, and asserts the one property that must always hold: no device's
+/// own value is overwritten or lost by a sync.
+#[test]
+fn a_change_to_an_existing_item_never_overwrites_the_other_device() {
+    let (a, b) = (Fixture::new().unwrap(), Fixture::new().unwrap());
+    pair(&a, &b);
+    let (oa, ob) = (a.owner(), b.owner());
+    let ka = JournalKernel::activate(oa.store()).unwrap();
+    let _kb = JournalKernel::activate(ob.store()).unwrap();
+    let host_b = LinkHost::start(ob.clone(), Arc::new(PeerBook::in_memory()), 0).unwrap();
+    let to_b = SocketAddr::new(IpAddr::from([127, 0, 0, 1]), host_b.port());
+    let store_a = CandidateSyncStore::production(oa.store()).unwrap();
+    let project = ka.write(|w| w.create_project("Original name")).unwrap();
+    sync_with(&oa, &store_a, &b.public, to_b).unwrap();
+    assert_eq!(project_name(&b, &project.id), "Original name");
+    drop(ka);
+
+    // One device renames the project (an update of a row the other already holds).
+    oa.store()
+        .rename_project(&project.id, "Renamed on A")
+        .unwrap();
+    let report = sync_with(&oa, &store_a, &b.public, to_b).unwrap();
+    eprintln!(
+        "ONE-SIDED EDIT: status={:?} attention={} | A={} B={} | B outcomes: applied={} conflict={} deferred={} unsupported={} rejected={}",
+        report.status,
+        report.needs_attention,
+        project_name(&a, &project.id),
+        project_name(&b, &project.id),
+        imported(&b, "applied"),
+        imported(&b, "conflict"),
+        imported(&b, "deferred"),
+        imported(&b, "unsupported"),
+        imported(&b, "rejected"),
+    );
+    // Today only new items sync: a change to an item both devices hold stays where it was made (the screen
+    // says so). Edits that become merged branches wait for the owner's sign-off on the mutable-history layer.
+    assert_eq!(project_name(&a, &project.id), "Renamed on A");
+    assert_eq!(project_name(&b, &project.id), "Original name");
+
+    // Both devices rename it differently before the next sync.
+    ob.store()
+        .rename_project(&project.id, "Renamed on B")
+        .unwrap();
+    oa.store()
+        .rename_project(&project.id, "Renamed again on A")
+        .unwrap();
+    let report = sync_with(&oa, &store_a, &b.public, to_b).unwrap();
+    eprintln!(
+        "BOTH EDIT: status={:?} attention={} | A={} B={} | A outcomes: applied={} conflict={} deferred={} unsupported={}",
+        report.status,
+        report.needs_attention,
+        project_name(&a, &project.id),
+        project_name(&b, &project.id),
+        imported(&a, "applied"),
+        imported(&a, "conflict"),
+        imported(&a, "deferred"),
+        imported(&a, "unsupported"),
+    );
+    // Nothing a device wrote is overwritten or lost by the other one's change.
+    assert_eq!(project_name(&a, &project.id), "Renamed again on A");
+    assert_eq!(project_name(&b, &project.id), "Renamed on B");
+}
+
+/// Exploratory: a few hundred items against the engine's size limits. Prints how many arrive per press.
+#[test]
+#[ignore = "slow (about 100 s in a debug build): run with --ignored to measure the size limit"]
+fn a_few_hundred_captures_arrive_over_a_few_presses_and_nothing_is_lost_or_doubled() {
+    const COUNT: usize = 300;
+    let (a, b) = (Fixture::new().unwrap(), Fixture::new().unwrap());
+    pair(&a, &b);
+    let (oa, ob) = (a.owner(), b.owner());
+    let ka = JournalKernel::activate(oa.store()).unwrap();
+    let _kb = JournalKernel::activate(ob.store()).unwrap();
+    let host_b = LinkHost::start(ob.clone(), Arc::new(PeerBook::in_memory()), 0).unwrap();
+    let to_b = SocketAddr::new(IpAddr::from([127, 0, 0, 1]), host_b.port());
+    let store_a = CandidateSyncStore::production(oa.store()).unwrap();
+    for n in 0..COUNT {
+        ka.write(|w| {
+            w.create_capture(CreateCaptureInput {
+                source: "text".into(),
+                content: format!("capture number {n}"),
+                project_id: None,
+            })
+        })
+        .unwrap();
+    }
+    let started = std::time::Instant::now();
+    let mut presses = 0;
+    let mut last = 0;
+    loop {
+        presses += 1;
+        let result = sync_with(&oa, &store_a, &b.public, to_b);
+        let on_b = captures(&b).len();
+        eprintln!(
+            "PRESS {presses}: {:?} | on B: {on_b} | applied={} elapsed={:?}",
+            result.as_ref().map(|r| (r.status, r.needs_attention)),
+            imported(&b, "applied"),
+            started.elapsed()
+        );
+        if on_b == COUNT || presses >= 12 || (result.is_ok() && on_b == last) {
+            break;
+        }
+        last = on_b;
+    }
+    eprintln!(
+        "DONE after {presses} presses: on B {} of {COUNT}",
+        captures(&b).len()
+    );
+    // Nothing is lost or doubled: B holds exactly the captures A holds (those that arrived are identical).
+    let (on_a, on_b) = (captures(&a), captures(&b));
+    assert!(on_b.iter().all(|row| on_a.contains(row)));
+    assert_eq!(
+        on_b.len(),
+        on_b.iter().collect::<std::collections::BTreeSet<_>>().len()
+    );
+}

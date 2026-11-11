@@ -442,7 +442,7 @@ fn baseline(
         return Ok(None);
     };
     let incarnation = Uuid::parse_str(&incarnation).map_err(|_| Error::Integrity)?;
-    if key != author.sec1() || !(1..=MAX_EVENTS as i64).contains(&seq) || hash.len() != 32 {
+    if key != author.sec1() || !(1..=MAX_SIGNED_EVENTS as i64).contains(&seq) || hash.len() != 32 {
         return Err(Error::Integrity);
     }
     let bytes = baseline_bytes(network, origin, incarnation, author, seq, &hash)?;
@@ -501,7 +501,7 @@ fn prefix(
         return Ok(None);
     };
     let incarnation = Uuid::parse_str(&incarnation).map_err(|_| Error::Integrity)?;
-    if key != author.sec1() || !(1..=MAX_EVENTS as i64).contains(&seq) || hash.len() != 32 {
+    if key != author.sec1() || !(1..=MAX_SIGNED_EVENTS as i64).contains(&seq) || hash.len() != 32 {
         return Err(Error::Integrity);
     }
     let bytes = seal_bytes(network, origin, incarnation, author, seq, &hash)?;
@@ -543,7 +543,7 @@ fn prefix(
     for row in rows {
         let (id, position, saved_hash, original) = row.map_err(sql)?;
         count += 1;
-        if count > MAX_EVENTS || position != base_seq + count as i64 {
+        if count > MAX_SIGNED_EVENTS || position != base_seq + count as i64 {
             return Err(Error::Integrity);
         }
         let id = Uuid::parse_str(&id).map_err(|_| Error::Integrity)?;
@@ -766,7 +766,7 @@ impl<'a> Admission<'a> {
             || member.expires <= now
             || member.capabilities != 3
             || id.seq != sequence
-            || id.seq > MAX_EVENTS as i64
+            || id.seq > MAX_SIGNED_EVENTS as i64
             || reused
             || value.core().previous_event_hash != codec::hash_hex(&previous)
         {
@@ -798,7 +798,7 @@ impl<'a> Admission<'a> {
                     |r| r.get(0),
                 )
                 .map_err(sql)?;
-            if count >= MAX_EVENTS as i64 && !exists {
+            if count >= MAX_SIGNED_EVENTS as i64 && !exists {
                 return Err(Error::StorageLimited);
             }
             c.execute(
@@ -927,7 +927,7 @@ impl<'a> Admission<'a> {
                         r.get(0)
                     })
                     .map_err(sql)?;
-                if count >= MAX_EVENTS as i64 {
+                if count >= MAX_SIGNED_EVENTS as i64 {
                     return Err(Error::StorageLimited);
                 }
                 #[cfg(any(windows, target_os = "android"))]
@@ -1005,7 +1005,7 @@ fn cached_prefix(
     if let Some(value) = cache.get(&origin) {
         return Ok(*value);
     }
-    if cache.len() >= MAX_EVENTS {
+    if cache.len() >= MAX_SIGNED_EVENTS {
         return Err(Error::Limit);
     }
     let value = prefix(c, network, local, origin, author)?;
@@ -1075,7 +1075,7 @@ fn seal_baselines(
         let incarnation = Uuid::parse_str(incarnation).map_err(|_| Error::Integrity)?;
         let seq: i64 = seq.parse().map_err(|_| Error::Integrity)?;
         let hash = crate::sync_api::bootstrap::unhex(hash)?;
-        if hash.len() != 32 || !(1..=MAX_EVENTS as i64).contains(&seq) {
+        if hash.len() != 32 || !(1..=MAX_SIGNED_EVENTS as i64).contains(&seq) {
             return Err(Error::Limit);
         }
         let owner = admission

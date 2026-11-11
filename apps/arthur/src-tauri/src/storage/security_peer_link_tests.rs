@@ -322,3 +322,38 @@ fn a_paired_device_stays_trusted_until_it_is_revoked_not_for_an_hour() {
         }
     }
 }
+
+#[test]
+fn turning_sync_off_closes_the_listener_and_the_device_keeps_working_as_before() {
+    let (a, b) = (Fixture::new().unwrap(), Fixture::new().unwrap());
+    let (_, book_b) = pair(&a, &b);
+    let ob = b.owner();
+    let service = LinkService::default();
+    // Sync on and a paired device: this device listens for it.
+    service.reconcile(&ob, &book_b, true, 0);
+    let port = service.port().expect("listening");
+    let address = std::net::SocketAddr::new(loopback(), port);
+    assert!(std::net::TcpStream::connect_timeout(&address, Duration::from_secs(2)).is_ok());
+    // The switch goes off: nothing listens any more.
+    service.reconcile(&ob, &book_b, false, 0);
+    assert_eq!(service.state(), ListenState::Off);
+    let mut closed = false;
+    for _ in 0..100 {
+        if std::net::TcpStream::connect_timeout(&address, Duration::from_millis(200)).is_err() {
+            closed = true;
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(30));
+    }
+    assert!(closed, "the listener must close when sync is turned off");
+    // Capture and reading keep working exactly as without sync (the journal keeps recording).
+    let saved = ob
+        .store()
+        .create(crate::storage::capture_store::CreateCaptureInput {
+            source: "text".into(),
+            content: "written with sync off".into(),
+            project_id: None,
+        })
+        .unwrap();
+    assert!(ob.store().list().unwrap().iter().any(|c| c.id == saved.id));
+}

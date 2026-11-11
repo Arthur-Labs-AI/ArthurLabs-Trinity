@@ -5,7 +5,7 @@ import { createPreviewClient, type PreviewLinkOptions, type PreviewSyncOptions }
 import { NOTHING, renderApp, renderMobile } from "../../test/render";
 import { usePhoneViewport } from "../../test/viewport";
 import { groupFingerprint } from "./fingerprint";
-import { PAIRED_LISTENING, PAIRED_THIS_DEVICE, PAIRED_UNKNOWN_NAME, SYNC_ATTENTION, SYNC_RUN_FAILED, SYNC_RUNNING, TEST_FAILED } from "./PairedDevices";
+import { PAIRED_LISTENING, PAIRED_THIS_DEVICE, PAIRED_UNKNOWN_NAME, RECEIVED_FULL, RECEIVED_NEAR, SYNC_ATTENTION, SYNC_RUN_FAILED, SYNC_RUNNING, SYNC_SCOPE, TEST_FAILED, receivedLine } from "./PairedDevices";
 import { SYNC_MANUAL, SYNC_ON_NOTE_MANUAL } from "./SyncSettings";
 
 const phone = usePhoneViewport(390);
@@ -26,6 +26,14 @@ describe("Paired devices (desktop Settings)", () => {
     renderApp(client({ ...paired, pairedDevices: 0 }), "settings");
     await screen.findByRole("heading", { name: "Sync" });
     expect(screen.queryByRole("heading", { name: "Paired devices" })).toBeNull();
+  });
+
+  it("offers no Sync now, no test and no list while sync is off, even with a device paired", async () => {
+    renderApp(client({ ...paired, enabled: false, pairing: "unavailable" }), "settings");
+    await screen.findByRole("heading", { name: "Sync" });
+    expect(screen.queryByRole("heading", { name: "Paired devices" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Sync now" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Test connection" })).toBeNull();
   });
 
   it("lists this device first and each other device with its name and key fingerprint", async () => {
@@ -115,7 +123,7 @@ describe("Paired devices (desktop Settings)", () => {
 
   it("says when this device cannot listen", async () => {
     const c = client(paired);
-    c.listPairedDevices = () => Promise.resolve({ listening: "unavailable", devices: [{ fingerprint: "AB12 CD34 EF56 7890", thisDevice: true }] });
+    c.listPairedDevices = () => Promise.resolve({ listening: "unavailable", receivedUsed: 0, receivedLimit: 2000, devices: [{ fingerprint: "AB12 CD34 EF56 7890", thisDevice: true }] });
     renderApp(c, "settings");
     const list = await section();
     expect(await within(list).findByText(PAIRED_LISTENING.unavailable)).toBeTruthy();
@@ -140,6 +148,30 @@ describe("Sync now (desktop Settings)", () => {
     fireEvent.click(await within(list).findByRole("button", { name: "Sync now" }));
     return list;
   };
+
+  it("says plainly that only new items sync, and that nothing is overwritten", async () => {
+    renderApp(client(paired), "settings");
+    const list = await section();
+    expect(await within(list).findByText(SYNC_SCOPE)).toBeTruthy();
+  });
+
+  it("shows how many received items this device keeps, and warns near and at the limit", async () => {
+    const withUsed = (receivedUsed: number) => createPreviewClient({ distillation: NOTHING, syncStatus: paired, sync: { receivedUsed } });
+    const first = renderApp(withUsed(12), "settings");
+    let list = await section();
+    const plain = await within(list).findByText(receivedLine(12, 2000));
+    expect(plain.textContent).not.toContain(RECEIVED_NEAR);
+    first.unmount();
+    const second = renderApp(withUsed(1700), "settings");
+    list = await section();
+    expect((await within(list).findByText(new RegExp(`^${receivedLine(1700, 2000)}`))).textContent).toContain(RECEIVED_NEAR);
+    second.unmount();
+    renderApp(withUsed(2000), "settings");
+    list = await section();
+    const full = await within(list).findByText(new RegExp(`^${receivedLine(2000, 2000)}`));
+    expect(full.textContent).toContain(RECEIVED_FULL);
+    expect(full.textContent).not.toContain(RECEIVED_NEAR);
+  });
 
   it("says in plain words that sync is manual once a device is paired", async () => {
     renderApp(client(paired), "settings");
