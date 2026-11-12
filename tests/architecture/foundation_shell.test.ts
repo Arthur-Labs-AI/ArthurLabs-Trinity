@@ -206,6 +206,7 @@ test("every IPC command agrees between the TypeScript client and the Rust handle
     get_active_project: "src/commands/projects.rs",
     set_active_project: "src/commands/projects.rs",
     get_project_graph: "src/commands/projects.rs",
+    export_project_master: "src/commands/project_master.rs",
     list_organization_states: "src/commands/distill.rs",
     get_knowledge_summaries: "src/commands/distill.rs",
     retry_voice_transcription: "src/commands/voice.rs",

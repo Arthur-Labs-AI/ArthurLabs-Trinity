@@ -7,6 +7,7 @@ pub mod integration;
 pub mod lineage;
 pub mod link;
 pub mod pairing;
+pub mod project_master;
 pub mod projects;
 pub mod recall;
 pub mod runtime_info;

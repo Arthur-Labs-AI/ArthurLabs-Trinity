@@ -619,6 +619,17 @@ export async function getProjectGraphOverIpc(projectId: string, call: Invoke = i
   return payload;
 }
 
+export async function exportProjectMasterOverIpc(projectId: string, call: Invoke = invoke): Promise<string> {
+  let path: unknown;
+  try {
+    path = await call("export_project_master", { projectId: requireId(projectId, "project id") });
+  } catch (failure) {
+    throw typeof failure === "string" ? new Error(failure) : failure;
+  }
+  if (typeof path !== "string" || !path.trim()) throw new Error("Native layer returned an invalid export path");
+  return path;
+}
+
 /** Ask Arthur. The scope is explicit and passed through untouched: this layer never substitutes the active project. */
 export async function askOverIpc(query: CognitiveQuery, call: Invoke = invoke): Promise<CognitiveAnswer> {
   const problem = describeCognitiveQueryProblem(query);

@@ -306,6 +306,7 @@ pub fn run() {
             commands::projects::get_active_project,
             commands::projects::set_active_project,
             commands::projects::get_project_graph,
+            commands::project_master::export_project_master,
             commands::recall::recall_retrieve,
             commands::recall::ask,
             commands::recall::get_semantic_recall_status,

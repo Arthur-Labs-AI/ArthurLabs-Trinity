@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { ProjectMasterExport } from "../projects/ProjectMasterExport";
 import type { Capture, KnowledgeObject } from "@arthur/contracts";
 import { useNavigation } from "../../app/navigation";
 import { Icon, KIND_LABELS, KindGlyph, SOURCE_LABELS, SourceIcon } from "../../components/icons";
@@ -219,6 +220,7 @@ export function HomeScreen() {
       </h1>
       <p className="hello-sub">{spaceSummary(objects.length, index.usable.length)}</p>
       <CaptureComposer />
+      {active && <ProjectMasterExport key={active.id} projectId={active.id} projectName={active.name} />}
       <AiOffNotice variant="desktop" onOpenSettings={() => go("settings")} />
       <ReviewNotice variant="desktop" onOpen={() => go("review")} />
 

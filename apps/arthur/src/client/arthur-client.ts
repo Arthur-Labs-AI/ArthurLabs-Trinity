@@ -435,6 +435,7 @@ export interface ArthurClient {
   setActiveProject(projectId: string): Promise<Project>;
   /** One project's graph: its objects, every relation touching them, and the far ends of cross-project relations. */
   getProjectGraph(projectId: string): Promise<ProjectGraph>;
+  exportProjectMaster?(projectId: string): Promise<string>;
 
   // --- Cognitive Recall (Ask Arthur) -----------------------------------------------------------------------------------
   // A focused query -> result. Nothing is kept between questions.

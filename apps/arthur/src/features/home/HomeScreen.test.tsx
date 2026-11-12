@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createPreviewClient } from "../../client/preview-client";
-import { TEXT, TWO_OBJECTS, renderApp, seeded } from "../../test/render";
+import { TEXT, TWO_OBJECTS, deferred, renderApp, seeded } from "../../test/render";
 import { spaceSummary } from "./HomeScreen";
 
 describe("spaceSummary", () => {
@@ -13,6 +13,23 @@ describe("spaceSummary", () => {
 });
 
 describe("HomeScreen", () => {
+  it("generates the master document for the active project only on request", async () => {
+    const client = createPreviewClient();
+    const project = await client.createProject("Bean Shop");
+    await client.setActiveProject(project.id);
+    const request = deferred<string>();
+    const exportProjectMaster = vi.fn(() => request.promise);
+    renderApp({ ...client, exportProjectMaster });
+
+    const button = await screen.findByRole("button", { name: "Generate master Markdown" });
+    expect(exportProjectMaster).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    expect(exportProjectMaster).toHaveBeenCalledWith(project.id);
+    expect((button as HTMLButtonElement).disabled).toBe(true);
+    request.resolve("/Downloads/bean-shop-master.md");
+    expect(await screen.findByText("/Downloads/bean-shop-master.md")).toBeTruthy();
+  });
+
   it("groups the ideas under the capture they came from, with the original words", async () => {
     const { client } = await seeded();
     renderApp(client);
