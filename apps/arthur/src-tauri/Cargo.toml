@@ -49,3 +49,7 @@ android-identity-tests = ["tokio/net", "tokio/io-util", "tokio/rt"]
 [dev-dependencies]
 tokio = { version = "1", features = ["net", "io-util", "rt"] }
 tempfile = "3.27.0"
+
+[[example]]
+name = "cognitive_graph_bench"
+test = true
