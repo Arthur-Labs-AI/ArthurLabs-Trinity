@@ -58,6 +58,7 @@ import {
   setSemanticRecallEnabledOverIpc,
   getProjectGraphOverIpc,
   exportProjectMasterOverIpc,
+  nexusStudioOverIpc,
   getProjectOverIpc,
   listProjectsOverIpc,
   moveCaptureOverIpc,
@@ -162,6 +163,9 @@ export function createDesktopClient(call?: Invoke): ArthurClient {
     setActiveProject: (projectId) => setActiveProjectOverIpc(projectId, call),
     getProjectGraph: (projectId) => getProjectGraphOverIpc(projectId, call),
     exportProjectMaster: (projectId) => exportProjectMasterOverIpc(projectId, call),
+    nexusStudio: import.meta.env.VITE_MAC_APP_STORE === "true"
+      ? undefined
+      : (projectId, request) => nexusStudioOverIpc(projectId, request, call),
     ask: (query) => askOverIpc(query, call),
     getGraphIntegration: () => getGraphIntegrationOverIpc(call),
     getGraphIntegrationDiagnostics: () => getGraphIntegrationDiagnosticsOverIpc(call),

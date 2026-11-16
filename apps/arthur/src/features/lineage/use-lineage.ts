@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { KnowledgeObjectKind, ObjectLineage, RevisionChanges, RevisionDiff, ThoughtRevision } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
+import { translate } from "../../i18n";
 
 export interface LineageState {
   status: "idle" | "loading" | "ready" | "error";
@@ -114,15 +115,15 @@ export function useLineage(objectId: string | null, selectedRevisionId: string |
     [busy, reload, onChanged],
   );
 
-  const edit = useCallback((changes: RevisionChanges) => (objectId === null ? Promise.resolve(false) : run(() => client.updateKnowledgeObject(objectId, changes), "New revision saved.")), [client, objectId, run]);
+  const edit = useCallback((changes: RevisionChanges) => (objectId === null ? Promise.resolve(false) : run(() => client.updateKnowledgeObject(objectId, changes), translate("New revision saved."))), [client, objectId, run]);
   const branch = useCallback(
     (parentRevisionId: string, changes: RevisionChanges) =>
-      objectId === null ? Promise.resolve(false) : run(() => client.createRevisionFrom({ objectId, parentRevisionId, changes, makeCurrent: false }), "Branch saved. The current revision is unchanged."),
+      objectId === null ? Promise.resolve(false) : run(() => client.createRevisionFrom({ objectId, parentRevisionId, changes, makeCurrent: false }), translate("Branch saved. The current revision is unchanged.")),
     [client, objectId, run],
   );
   const merge = useCallback(
     (parentRevisionIds: string[], result: { kind: KnowledgeObjectKind; title: string; body: string }, makeCurrent: boolean) =>
-      objectId === null ? Promise.resolve(false) : run(() => client.mergeRevisions({ objectId, parentRevisionIds, result, makeCurrent }), "Merge saved."),
+      objectId === null ? Promise.resolve(false) : run(() => client.mergeRevisions({ objectId, parentRevisionIds, result, makeCurrent }), translate("Merge saved.")),
     [client, objectId, run],
   );
 
@@ -130,7 +131,7 @@ export function useLineage(objectId: string | null, selectedRevisionId: string |
     (targetRevisionId: string) => {
       const currentId = lineage?.currentRevisionId;
       if (objectId === null || currentId === undefined) return Promise.resolve(false);
-      return run(() => client.restoreRevision(objectId, targetRevisionId, currentId), "Brought the earlier version back as a new revision. Nothing was deleted.");
+      return run(() => client.restoreRevision(objectId, targetRevisionId, currentId), translate("Brought the earlier version back as a new revision. Nothing was deleted."));
     },
     [client, objectId, lineage, run],
   );

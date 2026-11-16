@@ -1,0 +1,14 @@
+{
+  "build": {
+    "beforeBuildCommand": "VITE_MAC_APP_STORE=true npm run build -- --outDir src-tauri/target/frontend-mac-app-store",
+    "frontendDist": "target/frontend-mac-app-store",
+    "features": ["mac-app-store"]
+  },
+  "bundle": {
+    "category": "Productivity",
+    "macOS": {
+      "bundleVersion": "1",
+      "entitlements": "AppStore.entitlements"
+    }
+  }
+}

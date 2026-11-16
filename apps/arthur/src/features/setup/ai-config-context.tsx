@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { isCapabilityReady, type AiCapability, type AiConfig, type AiProviderId, type ProviderTestResult } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
+import { translate } from "../../i18n";
 
 export interface AiConfigState {
   /** `loading` until the first read resolves. `error` means the configuration could not be read at all. */
@@ -19,7 +20,7 @@ export interface AiConfigState {
 
 const AiConfigContext = createContext<AiConfigState | null>(null);
 
-const messageOf = (failure: unknown): string => (failure instanceof Error ? failure.message : "Something went wrong.");
+const messageOf = (failure: unknown): string => (failure instanceof Error ? failure.message : translate("Something went wrong."));
 
 /**
  * What the native layer says is configured. It holds no secret: the credential is passed straight to `setCredential` and

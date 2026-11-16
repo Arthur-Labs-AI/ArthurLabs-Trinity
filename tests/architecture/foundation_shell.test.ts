@@ -207,6 +207,7 @@ test("every IPC command agrees between the TypeScript client and the Rust handle
     set_active_project: "src/commands/projects.rs",
     get_project_graph: "src/commands/projects.rs",
     export_project_master: "src/commands/project_master.rs",
+    nexus_studio: "src/commands/nexus_studio.rs",
     list_organization_states: "src/commands/distill.rs",
     get_knowledge_summaries: "src/commands/distill.rs",
     retry_voice_transcription: "src/commands/voice.rs",
@@ -784,7 +785,7 @@ test("M04D: Ask Arthur is a UI over `ask`: one place builds the scope, nothing i
 
   // Mobile keeps its five primary tabs: Ask Arthur is a pushed page reached from Home, never a sixth tab.
   const mobile = code(path.join(src, "features/mobile/MobileApp.tsx"));
-  assert.equal([...mobile.matchAll(/\{ screen: "\w+", label: "[A-Za-z ]+", icon: "\w+" \}/g)].length, 4, "four tabs plus the central Capture action");
+  assert.equal([...mobile.matchAll(/\{ screen: "\w+", label: msg\("[A-Za-z ]+"\), icon: "\w+" \}/g)].length, 4, "four tabs plus the central Capture action");
   assert.match(mobile, /kind === "ask"/);
   // An archived project opened read-only is never made the active project; it only supplies the scope of Ask.
   const projectsState = code(path.join(src, "features/projects/use-projects.ts"));

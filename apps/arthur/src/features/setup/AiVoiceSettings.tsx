@@ -8,6 +8,7 @@ import { useAiConfig } from "./ai-config-context";
 import { CAPABILITY_FALLBACK, CAPABILITY_LABEL, OUTCOME_DETAIL, OUTCOME_LABEL } from "./ai-copy";
 import { KeyForm } from "./KeyForm";
 import "./ai.css";
+import { useT, translate } from "../../i18n";
 
 type Variant = "desktop" | "mobile";
 
@@ -17,6 +18,7 @@ type Variant = "desktop" | "mobile";
  * reconstructed: only "configured" is shown.
  */
 export function AiVoiceSettings({ variant }: { variant: Variant }) {
+  const t = useT();
   const client = useArthurClient();
   const ai = useAiConfig();
   const [editing, setEditing] = useState<string | null>(null);
@@ -26,11 +28,11 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
   const mobile = variant === "mobile";
   const btn = mobile ? "m-pbtn" : "btn";
 
-  if (ai.status === "loading") return <p role="status">Reading the AI settings…</p>;
+  if (ai.status === "loading") return <p role="status">{t("Reading the AI settings…")}</p>;
   if (ai.status === "error" || !ai.config) {
     return (
       <p role="alert" className={mobile ? "m-note-block err" : "alert"}>
-        Could not read the AI settings.
+        {t("Could not read the AI settings.")}
       </p>
     );
   }
@@ -57,15 +59,15 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
       setTests({});
       setConfirmRemove(null);
     } catch (failure) {
-      setRemoveError(failure instanceof Error ? failure.message : "The key could not be removed.");
+      setRemoveError(failure instanceof Error ? failure.message : translate("The key could not be removed."));
     }
   };
 
   return (
     <div className="ai" data-variant={variant}>
-      <p className="ai-lead">Your knowledge stays on this device. Arthur uses an AI provider only for the requests below.</p>
-      {client.capabilities.voiceCapture && <p>Speech is transcribed by a cloud speech service. The recording is deleted once it has been transcribed; only the text is kept.</p>}
-      <p>Organizing a capture, and finding connections, send the text of your captures and ideas to a cloud model.</p>
+      <p className="ai-lead">{t("Your knowledge stays on this device. Arthur uses an AI provider only for the requests below.")}</p>
+      {client.capabilities.voiceCapture && <p>{t("Speech is transcribed by a cloud speech service. The recording is deleted once it has been transcribed; only the text is kept.")}</p>}
+      <p>{t("Organizing a capture, and finding connections, send the text of your captures and ideas to a cloud model.")}</p>
 
       {config.providers.map((provider) => {
         const sharing = rows.filter((row) => row.provider === provider.id);
@@ -75,27 +77,27 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
             <div className="ai-provider-h">
               <b>{provider.name}</b>
               <span className="ai-key-state" data-configured={provider.hasCredential}>
-                {provider.hasCredential ? `${provider.name} key •••••••• configured` : `No ${provider.name} key`}
+                {provider.hasCredential ? translate("{name} key •••••••• configured", { name: provider.name }) : translate("No {name} key", { name: provider.name })}
               </span>
             </div>
             {open ? (
-              <KeyForm provider={provider.id} providerName={provider.name} variant={variant} submitLabel={provider.hasCredential ? "Replace key" : "Save key"} onSaved={() => { setEditing(null); setTests({}); }} onCancel={() => setEditing(null)} />
+              <KeyForm provider={provider.id} providerName={provider.name} variant={variant} submitLabel={provider.hasCredential ? translate("Replace key") : translate("Save key")} onSaved={() => { setEditing(null); setTests({}); }} onCancel={() => setEditing(null)} />
             ) : (
               <div className="ai-actions">
                 <button type="button" className={btn} onClick={() => setEditing(provider.id)}>
-                  {provider.hasCredential ? "Change key" : "Add key"}
+                  {provider.hasCredential ? translate("Change key") : translate("Add key")}
                 </button>
                 {provider.hasCredential && confirmRemove !== provider.id && (
                   <button type="button" className={`${btn} ghost`} onClick={() => setConfirmRemove(provider.id)}>
-                    Remove key
+                    {t("Remove key")}
                   </button>
                 )}
               </div>
             )}
             {confirmRemove === provider.id && (
-              <div className="ai-confirm" role="group" aria-label={`Remove the ${provider.name} key`}>
+              <div className="ai-confirm" role="group" aria-label={translate("Remove the {name} key", { name: provider.name })}>
                 <p>
-                  Remove the {provider.name} key? {sharing.map((row) => CAPABILITY_LABEL[row.capability]).join(", ")} will stop working until you add a key. Your captures and ideas stay exactly as they are.
+                  {t("Remove the")} {provider.name} {t("key?")} {sharing.map((row) => CAPABILITY_LABEL[row.capability]).join(", ")} {t("will stop working until you add a key. Your captures and ideas stay exactly as they are.")}
                 </p>
                 {removeError && (
                   <p role="alert" className={mobile ? "m-note-block err" : "alert"}>
@@ -104,10 +106,10 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
                 )}
                 <div className="ai-actions">
                   <button type="button" className={`${btn} primary`} onClick={() => void remove(provider.id)}>
-                    Remove key
+                    {t("Remove key")}
                   </button>
                   <button type="button" className={`${btn} ghost`} onClick={() => setConfirmRemove(null)}>
-                    Keep
+                    {t("Keep")}
                   </button>
                 </div>
               </div>
@@ -128,6 +130,7 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
 }
 
 function CapabilityRow({ row, provider, variant, test, onChange, onTest }: { row: AiCapabilityStatus; provider: AiProviderStatus | undefined; variant: Variant; test: ProviderTestResult | "running" | "failed" | undefined; onChange: () => void; onTest: () => void }) {
+  const t = useT();
   const mobile = variant === "mobile";
   const btn = mobile ? "m-pbtn" : "btn";
   const ready = row.status === "ready";
@@ -138,30 +141,30 @@ function CapabilityRow({ row, provider, variant, test, onChange, onTest }: { row
       <div className="ai-row-h">
         <h3>{label}</h3>
         <span className="ai-status" data-ready={ready}>
-          {ready ? "Ready" : "Needs a key"}
+          {ready ? translate("Ready") : translate("Needs a key")}
         </span>
       </div>
       <dl className="ai-kv">
-        <dt>Provider</dt>
+        <dt>{t("Provider")}</dt>
         <dd>{row.providerName}</dd>
-        <dt>Model</dt>
+        <dt>{t("Model")}</dt>
         <dd>{row.models.join(", ")}</dd>
         {row.voice && (
           <>
-            <dt>Voice</dt>
+            <dt>{t("Voice")}</dt>
             <dd>{row.voice}</dd>
           </>
         )}
       </dl>
-      {row.capability === "tts" && <p className="ai-fine">Listening sends the text of the answer you choose to {row.providerName} to be spoken. Nothing is sent until you tap Listen or Test voice, and the audio is deleted as it plays.</p>}
+      {row.capability === "tts" && <p className="ai-fine">{t("Listening sends the text of the answer you choose to")} {row.providerName} {t("to be spoken. Nothing is sent until you tap Listen or Test voice, and the audio is deleted as it plays.")}</p>}
       {row.capability === "embeddings" && <ConsentLine ready={ready} providerName={row.providerName} />}
       {!ready && <p className="ai-fallback">{CAPABILITY_FALLBACK[row.capability]}</p>}
       <div className="ai-actions">
-        <button type="button" className={btn} onClick={onChange} aria-label={`Change the ${row.providerName} key used for ${label}`}>
-          {provider?.hasCredential ? "Change" : "Add key"}
+        <button type="button" className={btn} onClick={onChange} aria-label={translate("Change the {providerName} key used for {label}", { providerName: row.providerName, label: label })}>
+          {provider?.hasCredential ? translate("Change") : translate("Add key")}
         </button>
-        <button type="button" className={btn} onClick={onTest} disabled={test === "running" || !ready} aria-label={`Test ${label}`}>
-          {test === "running" ? "Testing…" : "Test"}
+        <button type="button" className={btn} onClick={onTest} disabled={test === "running" || !ready} aria-label={translate("Test {label}", { label: label })}>
+          {test === "running" ? translate("Testing…") : translate("Test")}
         </button>
       </div>
       <TestResult result={test} variant={variant} />
@@ -178,7 +181,7 @@ function TestVoice({ ready, variant }: { ready: boolean; variant: Variant }) {
     <>
       <div className="ai-actions">
         <button type="button" className={btn} disabled={!ready} onClick={() => void (speech.active ? speech.stop() : speech.test())}>
-          {speech.active ? "Stop" : "Test voice"}
+          {speech.active ? translate("Stop") : translate("Test voice")}
         </button>
       </div>
       {speech.error && (
@@ -192,22 +195,24 @@ function TestVoice({ ready, variant }: { ready: boolean; variant: Variant }) {
 
 /** Semantic Recall is the user's own choice and is never implied by a connection, so the two facts are shown separately. */
 function ConsentLine({ ready, providerName }: { ready: boolean; providerName: string }) {
+  const t = useT();
   const { value } = useSemanticRecall();
   const on = value?.enabled ?? false;
   return (
     <p className="ai-consent" role="status">
-      {ready ? `${providerName} connected` : `No ${providerName} key`} · Semantic Recall {on ? "On" : "Off"}
-      {ready && !on ? ". Connecting doesn’t turn it on; that is its own setting below." : ""}
+      {ready ? translate("{providerName} connected", { providerName: providerName }) : translate("No {providerName} key", { providerName: providerName })} {t("· Semantic Recall")} {on ? "On" : translate("Off")}
+      {ready && !on ? translate(". Connecting doesn’t turn it on; that is its own setting below.") : ""}
     </p>
   );
 }
 
 export function TestResult({ result, variant }: { result: ProviderTestResult | "running" | "failed" | undefined; variant: Variant }) {
+  const t = useT();
   if (!result || result === "running") return null;
   if (result === "failed") {
     return (
       <p role="alert" className={variant === "mobile" ? "m-note-block err" : "alert"}>
-        The test couldn’t run.
+        {t("The test couldn’t run.")}
       </p>
     );
   }

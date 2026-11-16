@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ConnectionTest, PairedDevicesView, SyncRun } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
+import { translate } from "../../i18n";
 
 export interface PairedDevicesControl {
   /** `null` until the first answer (or if it could not be read). */
@@ -113,7 +114,7 @@ export function usePairedDevices(refreshKey: number, onSynced?: () => void): Pai
     async (fingerprint: string, address: string): Promise<string | null> => {
       try {
         const answer = await client.setPeerAddress(fingerprint, address);
-        if (!answer.saved) return answer.reason === "not_paired" ? "That device is not paired with this one." : "That is not a private network address such as 192.168.1.20.";
+        if (!answer.saved) return answer.reason === "not_paired" ? translate("That device is not paired with this one.") : translate("That is not a private network address such as 192.168.1.20.");
         // The next test uses it; forget the old result, which was about the old address.
         setResults((previous) => ({ ...previous, [fingerprint]: undefined }));
         client.listPairedDevices().then(setView, () => undefined);

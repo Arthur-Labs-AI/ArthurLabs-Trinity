@@ -135,6 +135,8 @@ pub async fn export_project_master(
 
     let path = save_markdown(&downloads, &project_name, markdown)
         .map_err(|_| "Arthur couldn't save the Markdown file to Downloads.".to_string())?;
+    #[cfg(not(any(mobile, feature = "mac-app-store")))]
+    let _ = super::nexus_studio::remember_export(store.data_root(), &project_id, &path);
     Ok(path.to_string_lossy().into_owned())
 }
 

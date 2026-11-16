@@ -6,6 +6,8 @@ pub mod graph;
 pub mod integration;
 pub mod lineage;
 pub mod link;
+#[cfg(not(any(mobile, feature = "mac-app-store")))]
+pub mod nexus_studio;
 pub mod pairing;
 pub mod project_master;
 pub mod projects;

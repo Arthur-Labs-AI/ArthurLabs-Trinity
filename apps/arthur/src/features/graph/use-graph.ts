@@ -3,6 +3,7 @@ import type { CognitiveRelation, CreateRelationInput, ExternalObject } from "@ar
 import { describeEmptyInference } from "./inference-message";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useProjects } from "../projects/projects-context";
+import { translate } from "../../i18n";
 
 export interface GraphState {
   status: "loading" | "ready" | "error";
@@ -98,7 +99,7 @@ export function useGraph(): GraphState {
         const manual = await client.getGraphIntegrationDiagnostics().then((d) => d.lastManual, () => null);
         setNotice(describeEmptyInference(manual));
       } else {
-        setNotice(`Added ${added.length} ${added.length === 1 ? "connection" : "connections"}.`);
+        setNotice(added.length === 1 ? translate("Added 1 connection.") : translate("Added {length} connections.", { length: added.length }));
       }
       await refresh();
     } catch (failure) {
@@ -116,7 +117,7 @@ export function useGraph(): GraphState {
       setNotice(null);
       try {
         await client.createRelation(input);
-        setNotice("Connection saved.");
+        setNotice(translate("Connection saved."));
         await refresh();
         return true;
       } catch (failure) {

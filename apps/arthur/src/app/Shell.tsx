@@ -2,20 +2,22 @@ import { useEffect, type ReactNode } from "react";
 import { useCaptures } from "../features/capture/captures-context";
 import { useKnowledge } from "../features/knowledge/knowledge-context";
 import { RefreshButton } from "../components/RefreshButton";
+import { useArthurClient } from "../hooks/use-arthur-client";
 import { ProjectSwitcher } from "../features/projects/ProjectSwitcher";
 import { Icon, Mark, type IconName } from "../components/icons";
 import { useNavigation, type Screen } from "./navigation";
 import { useAsk } from "../features/recall/ask-context";
 import { useReview } from "../features/review/review-context";
 import { isAskShortcut, isMod, modLabel } from "./shortcuts";
+import { useT, translate, msg } from "../i18n";
 
 const ITEMS: { screen: Exclude<Screen, "settings">; label: string; icon: IconName }[] = [
-  { screen: "home", label: "Home", icon: "home" },
-  { screen: "ideas", label: "Ideas", icon: "ideas" },
-  { screen: "connections", label: "Connections", icon: "connections" },
-  { screen: "evolution", label: "Evolution", icon: "evolution" },
-  { screen: "review", label: "Review", icon: "check" },
-  { screen: "ask", label: "Ask Arthur", icon: "ask" },
+  { screen: "home", label: msg("Home"), icon: "home" },
+  { screen: "ideas", label: msg("Ideas"), icon: "ideas" },
+  { screen: "connections", label: msg("Connections"), icon: "connections" },
+  { screen: "evolution", label: msg("Evolution"), icon: "evolution" },
+  { screen: "review", label: msg("Review"), icon: "check" },
+  { screen: "ask", label: msg("Ask Arthur"), icon: "ask" },
 ];
 
 /**
@@ -23,7 +25,9 @@ const ITEMS: { screen: Exclude<Screen, "settings">; label: string; icon: IconNam
  * and a shortcut, not a page.
  */
 export function Shell({ children }: { children: ReactNode }) {
+  const t = useT();
   const { screen, go, openCapture, captureOpen } = useNavigation();
+  const { nexusStudio } = useArthurClient();
   const { objects, jobs, distilling } = useKnowledge();
   const { voiceState, stopVoice } = useCaptures();
   const { requestFocus } = useAsk();
@@ -55,69 +59,75 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="app">
-      <aside className="rail" aria-label="Sidebar">
+      <aside className="rail" aria-label={t("Sidebar")}>
         <div className="brand">
           <Mark />
-          <b>Arthur</b>
+          <b>{t("Arthur Studio")}</b>
         </div>
         <ProjectSwitcher />
         <button type="button" className="capture-btn" onClick={openCapture}>
           <Icon name="plus" />
-          Capture
-          <kbd>{modLabel()} N</kbd>
+          {t("Capture")}
+          <kbd>{modLabel()} {t("N")}</kbd>
         </button>
         {showRecording && (
           <div className="rec-pill">
             <i className="dot" aria-hidden="true" />
-            <span>{voiceState === "transcribing" ? "Transcribing" : "Recording"}</span>
+            <span>{voiceState === "transcribing" ? translate("Transcribing") : translate("Recording")}</span>
             {voiceState === "recording" && (
-              <button type="button" className="btn" onClick={() => void stopVoice()} aria-label="Stop recording from the sidebar">
-                Stop
+              <button type="button" className="btn" onClick={() => void stopVoice()} aria-label={t("Stop recording from the sidebar")}>
+                {t("Stop")}
               </button>
             )}
           </div>
         )}
-        <nav className="nav" aria-label="Primary">
+        <nav className="nav" aria-label={t("Primary")}>
           {ITEMS.map((item) => (
             <button key={item.screen} type="button" aria-current={screen === item.screen ? "page" : undefined} onClick={() => go(item.screen)}>
               <Icon name={item.icon} />
-              {item.label}
+              {translate(item.label)}
               {item.screen === "ideas" && objects.length > 0 && <span className="count">{objects.length}</span>}
               {item.screen === "review" && review.count > 0 && (
-                <span className="count" aria-label={`${review.count} waiting`}>
+                <span className="count" aria-label={translate("{count} waiting", { count: review.count })}>
                   {review.count}
                 </span>
               )}
-              {item.screen === "ask" && <kbd className="nav-kbd">{modLabel()} K</kbd>}
+              {item.screen === "ask" && <kbd className="nav-kbd">{modLabel()} {t("K")}</kbd>}
             </button>
           ))}
+          {nexusStudio && (
+            <button type="button" aria-current={screen === "studio" ? "page" : undefined} onClick={() => go("studio")}>
+              <Icon name="connections" />
+              {t("Arthur Studio")}
+            </button>
+          )}
         </nav>
         <div className="rail-spacer" />
-        <nav className="nav" aria-label="Secondary">
+        <nav className="nav" aria-label={t("Secondary")}>
           <RefreshButton variant="rail" />
           <button type="button" aria-current={screen === "settings" ? "page" : undefined} onClick={() => go("settings")}>
             <Icon name="settings" />
-            Settings
+            {t("Settings")}
           </button>
         </nav>
         <div className="rail-foot">
           {failed > 0 ? (
             <button type="button" className="foot-alert" onClick={() => go("home")}>
               <i className="dot err" aria-hidden="true" />
-              {failed === 1 ? "1 capture couldn't be organized" : `${failed} captures couldn't be organized`}
+              {failed === 1 ? translate("1 capture couldn't be organized") : translate("{failed} captures couldn't be organized", { failed: failed })}
             </button>
           ) : distilling !== null ? (
             <b role="status">
               <i className="dot pulse" aria-hidden="true" />
-              Organizing…
+              {t("Organizing…")}
             </b>
           ) : (
             <b>
               <i className="dot" aria-hidden="true" />
-              Ready
+              {t("Ready")}
             </b>
           )}
-          <span>Knowledge stored locally</span>
+          <span>{t("Knowledge stored locally")}</span>
         </div>
       </aside>
       <main className="main" id="main">

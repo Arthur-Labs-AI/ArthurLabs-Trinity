@@ -7,6 +7,7 @@ import { WaitingNote } from "./WaitingNote";
 import { CHANGE_LABELS, excerpt } from "./review-copy";
 import { useReview } from "./review-context";
 import "./review.css";
+import { useT, translate } from "../../i18n";
 
 type Item = { id: string; kind: "suggestion"; proposal: RevisionProposal } | { id: string; kind: "note"; entry: UnresolvedClaim };
 
@@ -27,17 +28,18 @@ export function itemTitle(item: Item): string {
 }
 
 export function itemLine(item: Item): string {
-  return item.kind === "suggestion" ? `${CHANGE_LABELS[item.proposal.change]} · ${excerpt(item.proposal.claim.body, 70)}` : `No suggested text · ${excerpt(item.entry.claim.body, 70)}`;
+  return item.kind === "suggestion" ? `${CHANGE_LABELS[item.proposal.change]} · ${excerpt(item.proposal.claim.body, 70)}` : translate("No suggested text · {p0}", { p0: excerpt(item.entry.claim.body, 70) });
 }
 
 export function itemFlag(item: Item): string | null {
-  if (item.kind === "suggestion") return item.proposal.state === "deferred" ? "Later" : item.proposal.stale ? "Idea changed" : null;
-  return item.entry.claim.state === "deferred" ? "Later" : null;
+  if (item.kind === "suggestion") return item.proposal.state === "deferred" ? translate("Later") : item.proposal.stale ? translate("Idea changed") : null;
+  return item.entry.claim.state === "deferred" ? translate("Later") : null;
 }
 
 export type { Item as ReviewItem };
 
 export function ReviewScreen() {
+  const t = useT();
   const review = useReview();
   const items = useReviewItems();
   const { go } = useNavigation();
@@ -57,31 +59,31 @@ export function ReviewScreen() {
     <div className="review">
       <div className="page-head" style={{ padding: 0 }}>
         <div>
-          <h1>Review</h1>
-          <p>Suggestions Arthur wrote from your new notes. Nothing changes until you approve it.</p>
+          <h1>{t("Review")}</h1>
+          <p>{t("Suggestions Arthur wrote from your new notes. Nothing changes until you approve it.")}</p>
         </div>
       </div>
 
-      {review.status === "loading" && <p role="status">Loading what’s waiting…</p>}
+      {review.status === "loading" && <p role="status">{t("Loading what’s waiting…")}</p>}
       {review.status === "error" && (
         <p role="alert" className="alert">
-          Could not read the review list: {review.error}
+          {t("Could not read the review list:")} {review.error}
         </p>
       )}
 
       {review.status === "ready" && items.length === 0 && (
         <div className="state">
-          <h2>Nothing is waiting for you</h2>
-          <p>When a new note adds to, corrects or replaces one of your ideas, Arthur can write a suggested new version and it will appear here. You can turn this on in Settings. Your ideas stay exactly as they are until you approve a change.</p>
+          <h2>{t("Nothing is waiting for you")}</h2>
+          <p>{t("When a new note adds to, corrects or replaces one of your ideas, Arthur can write a suggested new version and it will appear here. You can turn this on in Settings. Your ideas stay exactly as they are until you approve a change.")}</p>
           <button type="button" className="btn" onClick={() => go("settings")}>
-            Open Settings
+            {t("Open Settings")}
           </button>
         </div>
       )}
 
       {items.length > 0 && (
         <div className="rv-grid">
-          <nav className="rv-list" aria-label="Waiting for review">
+          <nav className="rv-list" aria-label={t("Waiting for review")}>
             <ul>
               {items.map((item) => {
                 const flag = itemFlag(item);
@@ -100,7 +102,7 @@ export function ReviewScreen() {
               })}
             </ul>
           </nav>
-          <section aria-label="Decide">
+          <section aria-label={t("Decide")}>
             {notice && notice.kind === "ok" && (
               <p className="rv-banner" role="status" data-testid="review-notice">
                 {notice.text}

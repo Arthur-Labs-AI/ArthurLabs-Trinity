@@ -4,6 +4,7 @@ import { RelationMarkers } from "../../components/RelationArt";
 import { layoutGraph, type GraphNode, type GraphScale } from "./graph-layout";
 import { RELATION_GEOMETRY, RELATION_LABELS } from "./relation-style";
 import "./graph.css";
+import { translate } from "../../i18n";
 
 export type Selection = { type: "node"; id: string } | { type: "edge"; id: string } | null;
 
@@ -73,7 +74,7 @@ export function GraphCanvas({
   enabledKinds,
   isShown,
   scale = "full",
-  label = "Knowledge map",
+  label = translate("Knowledge map"),
 }: {
   objects: readonly GraphNode[];
   /** Nodes that belong to ANOTHER project, by id, with that project's name. They are drawn as marked, and are not ideas of this map. */
@@ -142,7 +143,7 @@ export function GraphCanvas({
         const colour = `var(--rel-${relation.kind})`;
         const prefix = mini ? "mm" : "m";
         const marker = geometry.arrow ? `url(#${prefix}-${relation.kind})` : undefined;
-        const name = `Edge: ${titles.get(relation.sourceObjectId) ?? "?"} ${RELATION_LABELS[relation.kind]} ${titles.get(relation.targetObjectId) ?? "?"}`;
+        const name = translate("Edge: {p0} {p1} {p2}", { p0: titles.get(relation.sourceObjectId) ?? "?", p1: RELATION_LABELS[relation.kind], p2: titles.get(relation.targetObjectId) ?? "?" });
         const select = () => onSelect?.({ type: "edge", id: relation.id });
         return (
           <g key={relation.id} className={`edge${dim ? " dim" : ""}${selected ? " selected" : ""}`} data-kind={relation.kind}>
@@ -177,7 +178,7 @@ export function GraphCanvas({
             key={object.id}
             className={`node${selected ? " selected" : ""}${dim ? " dim" : ""}${project !== undefined ? " external" : ""}`}
             transform={`translate(${node.x},${node.y})`}
-            {...(interactive ? { role: "button", tabIndex: 0, "aria-label": project !== undefined ? `Node: ${object.title}, in ${project}` : `Node: ${object.title}`, "aria-pressed": selected, onClick: (event: MouseEvent) => { event.stopPropagation(); select(); }, onKeyDown: activate(select) } : {})}
+            {...(interactive ? { role: "button", tabIndex: 0, "aria-label": project !== undefined ? translate("Node: {title}, in {project}", { title: object.title, project: project }) : translate("Node: {title}", { title: object.title }), "aria-pressed": selected, onClick: (event: MouseEvent) => { event.stopPropagation(); select(); }, onKeyDown: activate(select) } : {})}
           >
             {selected && <circle r={node.r + 11} fill="var(--accent)" opacity={0.13} />}
             <g className="shape" data-kind={object.kind}>

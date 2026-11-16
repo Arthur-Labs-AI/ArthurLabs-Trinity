@@ -5,6 +5,7 @@ import { RelationMarkers } from "../../components/RelationArt";
 import { NodeShape, wrap } from "../graph/GraphCanvas";
 import { layoutGraph, type GraphNode } from "../graph/graph-layout";
 import { RELATION_GEOMETRY, RELATION_LABELS } from "../graph/relation-style";
+import { useT, translate } from "../../i18n";
 
 export type MapSelection = { type: "node"; id: string } | { type: "edge"; id: string } | null;
 
@@ -58,6 +59,7 @@ export function MobileMap({
   /** Height covered by a sheet, so the focused idea is centred in what is still visible. */
   bottomInset: number;
 }) {
+  const t = useT();
   const layout = useMemo(() => layoutGraph(objects, relations, "full"), [objects, relations]);
   const edgeLayout = useMemo(() => new Map(layout.edges.map((edge) => [edge.id, edge])), [layout]);
   const titles = useMemo(() => new Map(objects.map((object) => [object.id, object.title])), [objects]);
@@ -286,7 +288,7 @@ export function MobileMap({
         ref={svgRef}
         className="m-mapsvg"
         role="group"
-        aria-label="Connections map. Drag to pan, pinch or use the zoom buttons to zoom."
+        aria-label={t("Connections map. Drag to pan, pinch or use the zoom buttons to zoom.")}
         data-zoom={zoomBand(view.k)}
         style={{ ["--m-inv" as string]: (1 / view.k).toFixed(3) }}
       >
@@ -300,7 +302,7 @@ export function MobileMap({
             const dim = focus !== null && !focus.edges.has(relation.id);
             const colour = `var(--rel-${relation.kind})`;
             const marker = geometry.arrow ? `url(#mob-${relation.kind})` : undefined;
-            const name = `Edge: ${titles.get(relation.sourceObjectId) ?? "?"} ${RELATION_LABELS[relation.kind]} ${titles.get(relation.targetObjectId) ?? "?"}`;
+            const name = translate("Edge: {p0} {p1} {p2}", { p0: titles.get(relation.sourceObjectId) ?? "?", p1: RELATION_LABELS[relation.kind], p2: titles.get(relation.targetObjectId) ?? "?" });
             const select = () => onSelect({ type: "edge", id: relation.id });
             return (
               <g key={relation.id} className={`m-edge${dim ? " dim" : ""}${selected ? " selected" : ""}`} data-kind={relation.kind} data-edge={relation.id}>
@@ -320,7 +322,7 @@ export function MobileMap({
             const lines = wrap(object.title, 18);
             const project = externals?.get(object.id);
             return (
-              <g key={object.id} className={`m-node${selected ? " selected" : ""}${dim ? " dim" : ""}${project !== undefined ? " external" : ""}`} transform={`translate(${node.x},${node.y})`} data-node={object.id} role="button" tabIndex={0} aria-label={project !== undefined ? `Node: ${object.title}, in ${project}` : `Node: ${object.title}`} aria-pressed={selected} onKeyDown={activate(select)}>
+              <g key={object.id} className={`m-node${selected ? " selected" : ""}${dim ? " dim" : ""}${project !== undefined ? " external" : ""}`} transform={`translate(${node.x},${node.y})`} data-node={object.id} role="button" tabIndex={0} aria-label={project !== undefined ? translate("Node: {title}, in {project}", { title: object.title, project: project }) : translate("Node: {title}", { title: object.title })} aria-pressed={selected} onKeyDown={activate(select)}>
                 {selected && <circle r={node.r + 11} fill="var(--accent)" opacity={0.13} />}
                 <g className="m-shape" data-kind={object.kind}>
                   <NodeShape kind={object.kind} r={node.r} />
@@ -364,11 +366,11 @@ export function MobileMap({
         </g>
       </svg>
 
-      <div className="m-mapctl" role="group" aria-label="Zoom">
-        <button type="button" aria-label="Zoom in" onClick={() => zoomBy(1.3)}>
+      <div className="m-mapctl" role="group" aria-label={t("Zoom")}>
+        <button type="button" aria-label={t("Zoom in")} onClick={() => zoomBy(1.3)}>
           <Icon name="plus" />
         </button>
-        <button type="button" aria-label="Zoom out" onClick={() => zoomBy(1 / 1.3)}>
+        <button type="button" aria-label={t("Zoom out")} onClick={() => zoomBy(1 / 1.3)}>
           <Icon name="minus" />
         </button>
       </div>

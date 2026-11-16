@@ -3,11 +3,13 @@ import { useNavigation } from "../../app/navigation";
 import { Icon } from "../../components/icons";
 import { CaptureComposer } from "./CaptureComposer";
 import { useCaptures } from "./captures-context";
+import { useT } from "../../i18n";
 
 const FOCUSABLE = 'button:not([disabled]), textarea, input, select, [href], [tabindex]:not([tabindex="-1"])';
 
 /** Capture from anywhere (Ctrl/⌘ N). Closes itself once a capture has been saved, typed or spoken. */
 export function CaptureDialog() {
+  const t = useT();
   const { captureOpen, closeCapture } = useNavigation();
   const { voiceState, subscribe } = useCaptures();
   const dialog = useRef<HTMLDivElement>(null);
@@ -49,10 +51,10 @@ export function CaptureDialog() {
 
   return (
     <div className="scrim" onMouseDown={(event) => event.target === event.currentTarget && !busy && closeCapture()}>
-      <div ref={dialog} className="dialog" role="dialog" aria-modal="true" aria-label="Capture a thought" onKeyDown={handleKeyDown}>
+      <div ref={dialog} className="dialog" role="dialog" aria-modal="true" aria-label={t("Capture a thought")} onKeyDown={handleKeyDown}>
         <div className="dialog-head">
-          <h2>New capture</h2>
-          <button type="button" className="btn icon ghost" aria-label="Close" onClick={closeCapture} disabled={busy}>
+          <h2>{t("New capture")}</h2>
+          <button type="button" className="btn icon ghost" aria-label={t("Close")} onClick={closeCapture} disabled={busy}>
             <Icon name="x" />
           </button>
         </div>

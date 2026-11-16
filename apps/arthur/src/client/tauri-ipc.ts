@@ -1,3 +1,4 @@
+import type { NexusRequest, NexusStudioState } from "./arthur-client";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
@@ -628,6 +629,14 @@ export async function exportProjectMasterOverIpc(projectId: string, call: Invoke
   }
   if (typeof path !== "string" || !path.trim()) throw new Error("Native layer returned an invalid export path");
   return path;
+}
+
+export async function nexusStudioOverIpc(projectId: string, request: NexusRequest, call: Invoke = invoke): Promise<NexusStudioState> {
+  try {
+    return await call("nexus_studio", { projectId: requireId(projectId, "project id"), request }) as NexusStudioState;
+  } catch (failure) {
+    throw typeof failure === "string" ? new Error(failure) : failure;
+  }
 }
 
 /** Ask Arthur. The scope is explicit and passed through untouched: this layer never substitutes the active project. */

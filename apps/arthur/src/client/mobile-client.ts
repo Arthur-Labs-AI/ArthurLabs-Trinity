@@ -89,15 +89,16 @@ import {
 } from "./tauri-ipc";
 
 /**
- * Tauri-backed client for Android (later iOS).
+ * Tauri-backed client for Android and iOS.
  * Captures are persisted by the native layer in the app's private SQLite database.
  * Voice capture records the microphone natively, transcribes in the cloud, and stores
  * only the transcript. BLE and the sync outbox will diverge from the desktop client here.
  */
 export function createMobileClient(call?: Invoke): ArthurClient {
+  const nativeAudio = import.meta.env.TAURI_ENV_PLATFORM !== "ios";
   return {
     kind: "mobile",
-    capabilities: { voiceCapture: true, speechOutput: true },
+    capabilities: { voiceCapture: nativeAudio, speechOutput: nativeAudio },
     getRuntimeInfo: () => fetchRuntimeInfo(call),
     getSyncStatus: () => fetchSyncStatus(call),
     setSyncEnabled: (enabled) => setSyncEnabledOverIpc(enabled, call),

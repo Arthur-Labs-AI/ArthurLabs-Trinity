@@ -2,72 +2,74 @@ import { useState } from "react";
 import type { ConnectionTest, ListenState, SyncRun, SyncRunFailure, TestReason } from "@arthur/contracts";
 import { groupFingerprint } from "./fingerprint";
 import { usePairedDevices } from "./use-paired-devices";
+import { useT, translate, msg, lazyMessages } from "../../i18n";
 
-export const PAIRED_HEADING = "Paired devices";
-export const PAIRED_INTRO = "Compare the key fingerprints: the same device shows the same fingerprint on both screens.";
-export const PAIRED_THIS_DEVICE = "This device";
-export const PAIRED_UNKNOWN_NAME = "Paired device";
-export const PAIRED_LISTENING: Record<ListenState, string> = {
-  on: "Listening for your paired devices while this app is open and sync is on.",
-  off: "Not listening for other devices right now.",
-  unavailable: "This device could not start listening, so other devices cannot reach it. Another program may be using the port.",
-};
-export const TEST_FAILED: Record<TestReason, string> = {
-  sync_off: "Turn on sync first.",
-  no_address: "This device does not know where the other one is yet. Type its address below (it shows its own address under This device), or test from the other device first.",
-  unreachable: "Nothing answered. Check that both devices are on the same Wi-Fi network, that Arthur is open on the other one and that its address below is right.",
-  not_trusted: "Something answered, but it is not that paired device. Nothing was shared.",
-  timeout: "It connected but did not answer in time. Try again.",
-  not_paired: "That device is not paired with this one.",
-  other: "The test did not work. Try again.",
-};
-export const ADDRESS_HELP = "On the other device, its own address is shown under This device. Type it here only if the test cannot find it.";
+export const PAIRED_HEADING = msg("Paired devices");
+export const PAIRED_INTRO = msg("Compare the key fingerprints: the same device shows the same fingerprint on both screens.");
+export const PAIRED_THIS_DEVICE = msg("This device");
+export const PAIRED_UNKNOWN_NAME = msg("Paired device");
+export const PAIRED_LISTENING: Record<ListenState, string> = lazyMessages({
+  on: msg("Listening for your paired devices while this app is open and sync is on."),
+  off: msg("Not listening for other devices right now."),
+  unavailable: msg("This device could not start listening, so other devices cannot reach it. Another program may be using the port."),
+});
+export const TEST_FAILED: Record<TestReason, string> = lazyMessages({
+  sync_off: msg("Turn on sync first."),
+  no_address: msg("This device does not know where the other one is yet. Type its address below (it shows its own address under This device), or test from the other device first."),
+  unreachable: msg("Nothing answered. Check that both devices are on the same Wi-Fi network, that Arthur is open on the other one and that its address below is right."),
+  not_trusted: msg("Something answered, but it is not that paired device. Nothing was shared."),
+  timeout: msg("It connected but did not answer in time. Try again."),
+  not_paired: msg("That device is not paired with this one."),
+  other: msg("The test did not work. Try again."),
+});
+export const ADDRESS_HELP = msg("On the other device, its own address is shown under This device. Type it here only if the test cannot find it.");
 
-export const SYNC_SCOPE = "For now only new items sync: new captures, ideas and connections. A change to an item both devices already have stays on the device where you made it, and nothing is overwritten.";
+export const SYNC_SCOPE = msg("For now only new items sync: new captures, ideas and connections. A change to an item both devices already have stays on the device where you made it, and nothing is overwritten.");
 /** A device can keep a limited number of received items in all; until the long-history design exists it says so. */
-export const receivedLine = (used: number, limit: number): string => `${used} of ${limit} received items kept on this device.`;
-export const RECEIVED_NEAR = "This device is close to the number of received items it can keep. Once it is reached, new items from other devices can no longer be received here.";
-export const RECEIVED_FULL = "This device has reached the number of received items it can keep, so new items from other devices can no longer be received here. Items made on this device still reach the others.";
-export const SYNC_RUNNING = "Syncing. Keep both apps open.";
-export const SYNC_RUN_FAILED: Record<SyncRunFailure, string> = {
-  sync_off: "Turn on sync first.",
-  not_paired: "That device is not paired with this one.",
-  no_address: "This device does not know where the other one is yet. Type its address below, or press Test connection from the other device first.",
-  unreachable: "Could not reach the other device, or it stopped the sync. Open Arthur on it, check that both are on the same Wi-Fi, that its address below is right and that it has not reached its limit of received items (shown in its Settings).",
-  not_trusted: "Something answered, but it is not that paired device. Nothing was shared.",
-  too_large: "There was too much to move at once. Press Sync now again to continue.",
-  other: "The sync did not work. Try again.",
-};
-export const SYNC_ATTENTION = "Something needs a look: a conflict was kept as a separate branch, nothing was overwritten.";
+export const receivedLine = (used: number, limit: number): string => translate("{used} of {limit} received items kept on this device.", { used: used, limit: limit });
+export const RECEIVED_NEAR = msg("This device is close to the number of received items it can keep. Once it is reached, new items from other devices can no longer be received here.");
+export const RECEIVED_FULL = msg("This device has reached the number of received items it can keep, so new items from other devices can no longer be received here. Items made on this device still reach the others.");
+export const SYNC_RUNNING = msg("Syncing. Keep both apps open.");
+export const SYNC_RUN_FAILED: Record<SyncRunFailure, string> = lazyMessages({
+  sync_off: msg("Turn on sync first."),
+  not_paired: msg("That device is not paired with this one."),
+  no_address: msg("This device does not know where the other one is yet. Type its address below, or press Test connection from the other device first."),
+  unreachable: msg("Could not reach the other device, or it stopped the sync. Open Arthur on it, check that both are on the same Wi-Fi, that its address below is right and that it has not reached its limit of received items (shown in its Settings)."),
+  not_trusted: msg("Something answered, but it is not that paired device. Nothing was shared."),
+  too_large: msg("There was too much to move at once. Press Sync now again to continue."),
+  other: msg("The sync did not work. Try again."),
+});
+export const SYNC_ATTENTION = msg("Something needs a look: a conflict was kept as a separate branch, nothing was overwritten.");
 
 export function describeRun(run: SyncRun): string {
-  if (run.state === "running") return SYNC_RUNNING;
+  if (run.state === "running") return translate(SYNC_RUNNING);
   if (run.state === "failed") return SYNC_RUN_FAILED[run.reason ?? "other"];
   if (run.state !== "done") return "";
   const received = run.received ?? 0;
   const sent = run.sent ?? 0;
-  const moved = received === 0 && sent === 0 ? "Nothing new on either device." : `${received} new here, ${sent} sent to the other device.`;
-  return `Done. ${moved}${run.needsAttention === true ? ` ${SYNC_ATTENTION}` : ""}`;
+  const moved = received === 0 && sent === 0 ? translate("Nothing new on either device.") : translate("{received} new here, {sent} sent to the other device.", { received: received, sent: sent });
+  return translate("Done. {moved}{p1}", { moved: moved, p1: run.needsAttention === true ? ` ${translate(SYNC_ATTENTION)}` : "" });
 }
 
 export const describeTest = (test: ConnectionTest): string =>
-  test.result === "ok" ? `Connected in ${test.millis ?? 0} ms. It is the paired device.` : TEST_FAILED[test.reason ?? "other"];
+  test.result === "ok" ? translate("Connected in {p0} ms. It is the paired device.", { p0: test.millis ?? 0 }) : TEST_FAILED[test.reason ?? "other"];
 
 /** Typing in where another device is, for when it cannot be found by itself. */
 function AddressEditor({ current, onSave }: { current: string | undefined; onSave: (address: string) => Promise<string | null> }) {
+  const t = useT();
   const [text, setText] = useState(current ?? "");
   const [problem, setProblem] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   return (
     <details>
-      <summary>Set its address by hand</summary>
-      <p className="note">{ADDRESS_HELP}</p>
+      <summary>{t("Set its address by hand")}</summary>
+      <p className="note">{translate(ADDRESS_HELP)}</p>
       <label>
-        Address of the other device
+        {t("Address of the other device")}
         <input
           type="text"
           inputMode="decimal"
-          aria-label="Address of the other device"
+          aria-label={t("Address of the other device")}
           placeholder="192.168.1.20"
           spellCheck={false}
           autoCapitalize="off"
@@ -92,10 +94,10 @@ function AddressEditor({ current, onSave }: { current: string | undefined; onSav
             });
           }}
         >
-          Save address
+          {t("Save address")}
         </button>
       </p>
-      {saved && <p role="status">Saved. Press Test connection to try it.</p>}
+      {saved && <p role="status">{t("Saved. Press Test connection to try it.")}</p>}
       {problem !== null && (
         <p role="alert" className="alert">
           {problem}
@@ -107,17 +109,18 @@ function AddressEditor({ current, onSave }: { current: string | undefined; onSav
 
 /** The paired devices with their key fingerprints, and a Test connection button for each other device. */
 export function PairedDevices({ refreshKey, onSynced }: { refreshKey: number; onSynced?: () => void }) {
+  const t = useT();
   const { view, results, testing, problem, test, saveAddress, syncFor, run, syncing, sync } = usePairedDevices(refreshKey, onSynced);
   if (view === null && problem === null) return null;
   return (
     <section aria-labelledby="paired-devices-heading" className="add-device">
-      <h4 id="paired-devices-heading">{PAIRED_HEADING}</h4>
-      {view !== null && view.devices.length > 0 && <p className="note">{PAIRED_INTRO}</p>}
-      {view !== null && view.devices.length > 1 && <p className="note">{SYNC_SCOPE}</p>}
+      <h4 id="paired-devices-heading">{translate(PAIRED_HEADING)}</h4>
+      {view !== null && view.devices.length > 0 && <p className="note">{translate(PAIRED_INTRO)}</p>}
+      {view !== null && view.devices.length > 1 && <p className="note">{translate(SYNC_SCOPE)}</p>}
       {view !== null && view.devices.length > 1 && view.receivedLimit > 0 && (
         <p className="note">
           {receivedLine(view.receivedUsed, view.receivedLimit)}
-          {view.receivedUsed >= view.receivedLimit ? ` ${RECEIVED_FULL}` : view.receivedUsed * 10 >= view.receivedLimit * 8 ? ` ${RECEIVED_NEAR}` : ""}
+          {view.receivedUsed >= view.receivedLimit ? ` ${translate(RECEIVED_FULL)}` : view.receivedUsed * 10 >= view.receivedLimit * 8 ? ` ${translate(RECEIVED_NEAR)}` : ""}
         </p>
       )}
       {view !== null && <p className="note">{PAIRED_LISTENING[view.listening]}</p>}
@@ -128,13 +131,13 @@ export function PairedDevices({ refreshKey, onSynced }: { refreshKey: number; on
             return (
               <li key={device.fingerprint}>
                 <dl className="kv">
-                  <dt>Name</dt>
-                  <dd>{device.thisDevice ? PAIRED_THIS_DEVICE : (device.name ?? PAIRED_UNKNOWN_NAME)}</dd>
-                  <dt>Key fingerprint</dt>
+                  <dt>{t("Name")}</dt>
+                  <dd>{device.thisDevice ? translate(PAIRED_THIS_DEVICE) : (device.name ?? translate(PAIRED_UNKNOWN_NAME))}</dd>
+                  <dt>{t("Key fingerprint")}</dt>
                   <dd>{groupFingerprint(device.fingerprint)}</dd>
                   {device.address !== undefined && (
                     <>
-                      <dt>{device.thisDevice ? "Address" : "Last seen at"}</dt>
+                      <dt>{device.thisDevice ? translate("Address") : translate("Last seen at")}</dt>
                       <dd>{device.address}</dd>
                     </>
                   )}
@@ -143,10 +146,10 @@ export function PairedDevices({ refreshKey, onSynced }: { refreshKey: number; on
                   <>
                     <p>
                       <button type="button" className="btn primary" disabled={syncing} onClick={() => void sync(device.fingerprint)}>
-                        {syncing && syncFor === device.fingerprint ? "Syncing…" : "Sync now"}
+                        {syncing && syncFor === device.fingerprint ? translate("Syncing…") : translate("Sync now")}
                       </button>{" "}
                       <button type="button" className="btn" disabled={testing !== null} onClick={() => void test(device.fingerprint)}>
-                        {testing === device.fingerprint ? "Testing…" : "Test connection"}
+                        {testing === device.fingerprint ? translate("Testing…") : translate("Test connection")}
                       </button>
                     </p>
                     {run !== null && syncFor === device.fingerprint && (

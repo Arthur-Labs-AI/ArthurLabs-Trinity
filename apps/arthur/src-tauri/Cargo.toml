@@ -42,6 +42,7 @@ libc = "0.2"
 jni = "=0.21.1"
 
 [features]
+mac-app-store = []
 # Explicit debug instrumentation harness; rejected in release builds.
 android-identity-tests = ["tokio/net", "tokio/io-util", "tokio/rt"]
 

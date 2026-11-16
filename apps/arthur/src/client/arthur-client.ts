@@ -66,6 +66,64 @@ import type {
  * - `mobile`: Tauri shell on Android (later iOS).
  * - `preview`: plain browser or tests, no native layer.
  */
+export const NEXUS_SENTRY_AGENTS = [
+  { id: "opencode", name: "OpenCode" },
+  { id: "deepseek", name: "DeepSeek" },
+  { id: "glm", name: "GLM" },
+  { id: "chatgpt", name: "ChatGPT" },
+] as const;
+
+export interface NexusConfig {
+  nodePath: string;
+  cliPath: string;
+  projectsRoot: string;
+  workspace: string;
+  promptPath: string;
+}
+
+export interface NexusAction {
+  id: string;
+  revision: string;
+  label: string;
+  choices: { id: string; label: string }[];
+}
+
+export interface NexusSnapshot {
+  status: string;
+  statusReason?: string;
+  revision: string;
+  verification?: { state: string; required: boolean };
+  review?: { state: string; required: boolean };
+  sentryQa?: { status: string; runId?: string; findings?: number; repairAttempts?: number; agentIds?: string[]; agentProgress?: { active: number; completed: number }; reportPath?: string; error?: string };
+  operatorActions?: NexusAction[];
+  reply?: { text?: string };
+  summary?: string;
+  turn?: { reason?: string; error?: { message?: string } };
+}
+
+export interface NexusStudioState {
+  defaults: NexusConfig;
+  latestExport: string | null;
+  run: {
+    id: string;
+    mode: string;
+    config: NexusConfig;
+    submittedAt: string;
+    workspaceId: string;
+    taskId: string | null;
+    sessionId: string | null;
+    snapshot: NexusSnapshot | null;
+    error: string | null;
+    rejected: boolean;
+    workspaceMissing?: boolean;
+  } | null;
+}
+
+export type NexusRequest =
+  | { kind: "load" | "retry" | "refresh" | "cancel" }
+  | { kind: "submit"; config: NexusConfig }
+  | { kind: "respond"; actionId: string; revision: string; choiceId: string };
+
 export type ArthurClientKind = "desktop" | "mobile" | "preview";
 
 /** What this client can do, so the UI can adapt without knowing which platform it is on. */
@@ -436,6 +494,7 @@ export interface ArthurClient {
   /** One project's graph: its objects, every relation touching them, and the far ends of cross-project relations. */
   getProjectGraph(projectId: string): Promise<ProjectGraph>;
   exportProjectMaster?(projectId: string): Promise<string>;
+  nexusStudio?(projectId: string, request: NexusRequest): Promise<NexusStudioState>;
 
   // --- Cognitive Recall (Ask Arthur) -----------------------------------------------------------------------------------
   // A focused query -> result. Nothing is kept between questions.

@@ -12,12 +12,13 @@ import { useGraphState } from "./graph-context";
 import { useRelationIndex } from "./relation-index";
 import { ORIGIN_LABELS, RELATION_LABELS, RELATION_MEANINGS, relationVerbFrom } from "./relation-style";
 import "./connections.css";
+import { useT, translate, msg } from "../../i18n";
 
 type OriginFilter = "all" | "yours" | "arthur";
 const ORIGIN_FILTERS: { value: OriginFilter; label: string }[] = [
-  { value: "all", label: "All links" },
-  { value: "yours", label: "Yours" },
-  { value: "arthur", label: "Arthur's" },
+  { value: "all", label: msg("All links") },
+  { value: "yours", label: msg("Yours") },
+  { value: "arthur", label: msg("Arthur's") },
 ];
 
 const matchesOrigin = (relation: CognitiveRelation, filter: OriginFilter): boolean => filter === "all" || (filter === "yours" ? relation.origin === "user" : relation.origin !== "user");
@@ -28,6 +29,7 @@ function OriginDot({ relation }: { relation: CognitiveRelation }) {
 
 /** Create a connection FROM the selected idea: "<this idea> <relation> <other idea>". */
 function ConnectForm({ from, others, creating, onCreate }: { from: KnowledgeObject; others: KnowledgeObject[]; creating: boolean; onCreate: (kind: CognitiveRelationKind, targetId: string) => Promise<boolean> }) {
+  const t = useT();
   const [kind, setKind] = useState<CognitiveRelationKind>("related_to");
   const [target, setTarget] = useState("");
   const targetId = others.some((o) => o.id === target) ? target : (others[0]?.id ?? "");
@@ -39,14 +41,14 @@ function ConnectForm({ from, others, creating, onCreate }: { from: KnowledgeObje
   }
 
   return (
-    <form className="form" aria-label="Add a connection" onSubmit={handleSubmit}>
+    <form className="form" aria-label={t("Add a connection")} onSubmit={handleSubmit}>
       <p className="note">
         <span className="serif" style={{ color: "var(--ink)" }}>
           {from.title}
         </span>
       </p>
       <label className="field">
-        Relation
+        {t("Relation")}
         <select
           value={kind}
           onChange={(event) => {
@@ -61,7 +63,7 @@ function ConnectForm({ from, others, creating, onCreate }: { from: KnowledgeObje
         </select>
       </label>
       <label className="field">
-        To
+        {t("To")}
         <select value={targetId} onChange={(event) => setTarget(event.target.value)}>
           {others.map((object) => (
             <option key={object.id} value={object.id}>
@@ -73,7 +75,7 @@ function ConnectForm({ from, others, creating, onCreate }: { from: KnowledgeObje
       <p className="note">{RELATION_MEANINGS[kind]}</p>
       <div className="row-actions">
         <button type="submit" className="btn" disabled={targetId === "" || creating}>
-          {creating ? "Saving…" : "Add connection"}
+          {creating ? translate("Saving…") : translate("Add connection")}
         </button>
       </div>
     </form>
@@ -81,6 +83,7 @@ function ConnectForm({ from, others, creating, onCreate }: { from: KnowledgeObje
 }
 
 export function ConnectionsScreen() {
+  const t = useT();
   const { objects, status: knowledgeStatus } = useKnowledge();
   const { status, inferring, creating, notice, error, refresh, infer, create } = useGraphState();
   const { byObject } = useLineageSummaries();
@@ -97,7 +100,7 @@ export function ConnectionsScreen() {
   // The far ends of cross-project relations are drawn too, marked with their project. Nothing else from other projects is.
   const nodes = useMemo(() => [...objects, ...index.external], [objects, index.external]);
   const externals = useMemo(() => new Map(index.external.map((far) => [far.id, far.projectName])), [index.external]);
-  const titleOf = (id: string): string => byId.get(id)?.title ?? index.externalOf(id)?.title ?? "(unknown idea)";
+  const titleOf = (id: string): string => byId.get(id)?.title ?? index.externalOf(id)?.title ?? translate("(unknown idea)");
   /** A title, followed by "Nexus ↗" when it belongs to another project. */
   const named = (id: string) => {
     const far = index.externalOf(id);
@@ -131,63 +134,63 @@ export function ConnectionsScreen() {
 
   return (
     <div className="conn">
-      <section className="stage" aria-label="Connections">
+      <section className="stage" aria-label={t("Connections")}>
         <div className="page-head">
           <div>
-            <h1>Connections</h1>
+            <h1>{t("Connections")}</h1>
             <p>
-              {objects.length} {objects.length === 1 ? "idea" : "ideas"}, {index.usable.length} {index.usable.length === 1 ? "link" : "links"}
+              {objects.length} {objects.length === 1 ? translate("idea") : translate("ideas")}, {index.usable.length} {index.usable.length === 1 ? translate("link") : translate("links")}
             </p>
           </div>
           <span className="spacer" />
-          <div className="view-toggle" role="group" aria-label="View">
+          <div className="view-toggle" role="group" aria-label={t("View")}>
             <button type="button" className="btn" aria-pressed={view === "map"} onClick={() => setView("map")}>
               <Icon name="graph" small />
-              Map
+              {t("Map")}
             </button>
             <button type="button" className="btn ghost" aria-pressed={view === "list"} onClick={() => setView("list")}>
               <Icon name="list" small />
-              List
+              {t("List")}
             </button>
           </div>
-          <button type="button" className="btn" onClick={() => void infer()} disabled={inferring || objects.length < 2} title="Asks the model to propose links between your ideas">
+          <button type="button" className="btn" onClick={() => void infer()} disabled={inferring || objects.length < 2} title={t("Asks the model to propose links between your ideas")}>
             <Icon name="wand" small />
-            {inferring ? "Finding…" : "Find connections"}
+            {inferring ? translate("Finding…") : translate("Find connections")}
           </button>
           <button type="button" className="btn ghost" onClick={() => void refresh()} disabled={inferring}>
-            Refresh
+            {t("Refresh")}
           </button>
         </div>
 
         <div className="page-head" style={{ paddingTop: 8, minHeight: 20 }} aria-live="polite">
-          {inferring && <p role="status">Looking for connections…</p>}
+          {inferring && <p role="status">{t("Looking for connections…")}</p>}
           {notice && <p role="status">{notice}</p>}
           {error && (
             <p role="alert" className="alert">
               {error}
             </p>
           )}
-          {(status === "loading" || knowledgeStatus === "loading") && <p role="status">Loading connections…</p>}
+          {(status === "loading" || knowledgeStatus === "loading") && <p role="status">{t("Loading connections…")}</p>}
         </div>
 
         {objects.length === 0 && knowledgeStatus === "ready" ? (
           <div className="state">
-            <h2>Nothing to connect yet</h2>
-            <p>Capture a thought. Once Arthur has organized it into ideas, they appear here as a map.</p>
+            <h2>{t("Nothing to connect yet")}</h2>
+            <p>{t("Capture a thought. Once Arthur has organized it into ideas, they appear here as a map.")}</p>
           </div>
         ) : view === "map" ? (
           <div className="canvas" onClick={() => setSelection(null)}>
-            <div className="seg flat origin-filter" role="group" aria-label="Show links by origin" onClick={(event) => event.stopPropagation()}>
+            <div className="seg flat origin-filter" role="group" aria-label={t("Show links by origin")} onClick={(event) => event.stopPropagation()}>
               {ORIGIN_FILTERS.map((option) => (
                 <button key={option.value} type="button" aria-pressed={origin === option.value} onClick={() => setOrigin(option.value)}>
-                  {option.label}
+                  {translate(option.label)}
                 </button>
               ))}
             </div>
             <div className="graph-frame">
               <GraphCanvas objects={nodes} externals={externals} relations={index.usable} selection={selection} onSelect={select} enabledKinds={enabled} isShown={(relation) => matchesOrigin(relation, origin)} />
             </div>
-            <div className="legend" role="group" aria-label="Relation types" onClick={(event) => event.stopPropagation()}>
+            <div className="legend" role="group" aria-label={t("Relation types")} onClick={(event) => event.stopPropagation()}>
               {RELATION_KINDS.map((kind) => (
                 <button key={kind} type="button" aria-pressed={enabled.has(kind)} onClick={() => toggleKind(kind)}>
                   <RelationSwatch kind={kind} />
@@ -198,17 +201,17 @@ export function ConnectionsScreen() {
           </div>
         ) : (
           <div className="listview">
-            <div className="seg flat" role="group" aria-label="Show links by origin" style={{ marginBottom: 8 }}>
+            <div className="seg flat" role="group" aria-label={t("Show links by origin")} style={{ marginBottom: 8 }}>
               {ORIGIN_FILTERS.map((option) => (
                 <button key={option.value} type="button" aria-pressed={origin === option.value} onClick={() => setOrigin(option.value)}>
-                  {option.label}
+                  {translate(option.label)}
                 </button>
               ))}
             </div>
             {shown.length === 0 ? (
-              <p className="note">No connections yet. Use “Find connections”, or select an idea and add one yourself.</p>
+              <p className="note">{t("No connections yet. Use “Find connections”, or select an idea and add one yourself.")}</p>
             ) : (
-              <ul aria-label="Connections">
+              <ul aria-label={t("Connections")}>
                 {shown.map((relation) => (
                   <li key={relation.id}>
                     <button type="button" className="rel" style={{ gridTemplateColumns: "34px minmax(0, 1fr) auto" }} aria-pressed={selection?.type === "edge" && selection.id === relation.id} onClick={() => select({ type: "edge", id: relation.id })}>
@@ -229,20 +232,20 @@ export function ConnectionsScreen() {
         )}
       </section>
 
-      <aside className="inspector" aria-label="Connection details">
+      <aside className="inspector" aria-label={t("Connection details")}>
         {edge ? (
           <>
             <div className="insp-head">
               <div className="meta">
-                <span className="kindname">Connection</span>
+                <span className="kindname">{t("Connection")}</span>
                 <span aria-hidden="true">·</span>
-                <span>{isSymmetricRelationKind(edge.kind) ? "No direction" : "Directional"}</span>
+                <span>{isSymmetricRelationKind(edge.kind) ? translate("No direction") : translate("Directional")}</span>
               </div>
               <h2 style={{ fontSize: 23 }}>
                 {named(edge.sourceObjectId)} <em style={{ color: `var(--rel-${edge.kind})` }}>{RELATION_LABELS[edge.kind]}</em> {named(edge.targetObjectId)}
               </h2>
             </div>
-            <section className="sec" style={{ marginTop: 22 }} aria-label="Ends">
+            <section className="sec" style={{ marginTop: 22 }} aria-label={t("Ends")}>
               <div className="edge-hero">
                 {[edge.sourceObjectId, edge.targetObjectId].map((id, position) => {
                   const object = byId.get(id) ?? index.externalOf(id);
@@ -265,28 +268,28 @@ export function ConnectionsScreen() {
             </section>
             <section className="sec" aria-labelledby="means-heading">
               <div className="sec-h">
-                <h3 id="means-heading">What this means</h3>
+                <h3 id="means-heading">{t("What this means")}</h3>
               </div>
               <p className="note">{RELATION_MEANINGS[edge.kind]}</p>
             </section>
             <section className="sec" aria-labelledby="origin-heading">
               <div className="sec-h">
-                <h3 id="origin-heading">Origin</h3>
+                <h3 id="origin-heading">{t("Origin")}</h3>
               </div>
               <dl className="kv">
-                <dt>Created by</dt>
+                <dt>{t("Created by")}</dt>
                 <dd>
                   <OriginDot relation={edge} />
                   {ORIGIN_LABELS[edge.origin]}
                 </dd>
-                <dt>Created</dt>
+                <dt>{t("Created")}</dt>
                 <dd>
                   <time dateTime={edge.createdAt}>{formatMoment(edge.createdAt)}</time>
                 </dd>
-                <dt>Direction</dt>
-                <dd>{isSymmetricRelationKind(edge.kind) ? `${titleOf(edge.sourceObjectId)} ↔ ${titleOf(edge.targetObjectId)} (no direction)` : `${titleOf(edge.sourceObjectId)} → ${titleOf(edge.targetObjectId)}`}</dd>
+                <dt>{t("Direction")}</dt>
+                <dd>{isSymmetricRelationKind(edge.kind) ? translate("{p0} ↔ {p1} (no direction)", { p0: titleOf(edge.sourceObjectId), p1: titleOf(edge.targetObjectId) }) : `${titleOf(edge.sourceObjectId)} → ${titleOf(edge.targetObjectId)}`}</dd>
               </dl>
-              {edge.origin === "model" && <p className="note" style={{ marginTop: 12 }}>Arthur proposed this link and checked it twice before saving it. Nothing here changes your ideas.</p>}
+              {edge.origin === "model" && <p className="note" style={{ marginTop: 12 }}>{t("Arthur proposed this link and checked it twice before saving it. Nothing here changes your ideas.")}</p>}
             </section>
           </>
         ) : node ? (
@@ -301,22 +304,22 @@ export function ConnectionsScreen() {
             <p className="insp-body clamp">{node.body}</p>
             <div className="insp-actions">
               <button type="button" className="btn" onClick={() => go("ideas", node.id)}>
-                Open idea <Icon name="arrow" small />
+                {t("Open idea")} <Icon name="arrow" small />
               </button>
               <button type="button" className="btn ghost" onClick={() => go("evolution", node.id)}>
                 <Icon name="rev" small />
-                {byObject.get(node.id)?.revisionCount ?? 1} {(byObject.get(node.id)?.revisionCount ?? 1) === 1 ? "revision" : "revisions"}
+                {byObject.get(node.id)?.revisionCount ?? 1} {(byObject.get(node.id)?.revisionCount ?? 1) === 1 ? translate("revision") : translate("revisions")}
               </button>
             </div>
             <section className="sec" style={{ marginTop: 22 }} aria-labelledby="node-connections-heading">
               <div className="sec-h">
-                <h3 id="node-connections-heading">Connections</h3>
+                <h3 id="node-connections-heading">{t("Connections")}</h3>
                 <span className="n">{index.countOf(node.id)}</span>
                 <button type="button" className="link" onClick={() => void infer([node.id])} disabled={inferring || objects.length < 2}>
-                  Find for this idea
+                  {t("Find for this idea")}
                 </button>
               </div>
-              {index.countOf(node.id) === 0 && <p className="note">No connections yet.</p>}
+              {index.countOf(node.id) === 0 && <p className="note">{t("No connections yet.")}</p>}
               {RELATION_KINDS.map((kind) => {
                 const mine = index.edgesOf(node.id).filter((relation) => relation.kind === kind);
                 if (mine.length === 0) return null;
@@ -352,7 +355,7 @@ export function ConnectionsScreen() {
             {objects.length >= 2 && (
               <section className="sec" aria-labelledby="add-heading">
                 <div className="sec-h">
-                  <h3 id="add-heading">Add a connection</h3>
+                  <h3 id="add-heading">{t("Add a connection")}</h3>
                 </div>
                 <ConnectForm key={node.id} from={node} others={objects.filter((object) => object.id !== node.id)} creating={creating} onCreate={(kind, targetId) => create({ kind, sourceObjectId: node.id, targetObjectId: targetId })} />
               </section>
@@ -365,21 +368,21 @@ export function ConnectionsScreen() {
                 <KindGlyph kind={farNode.kind} />
                 <span className="kindname">{KIND_LABELS[farNode.kind]}</span>
                 <span aria-hidden="true">·</span>
-                <span>In {farNode.projectName} ↗</span>
+                <span>{t("In")} {farNode.projectName} ↗</span>
               </div>
               <h2>{farNode.title}</h2>
             </div>
             <p className="note" style={{ padding: "12px 26px 0" }}>
-              This idea belongs to another project{active ? `, not ${active.name}` : ""}. Only the connection reaches across.
+              {t("This idea belongs to another project")}{active ? translate(", not {name}", { name: active.name }) : ""}{t(". Only the connection reaches across.")}
             </p>
             <div className="insp-actions">
               <button type="button" className="btn" onClick={() => void switchTo(farNode.projectId)}>
-                Open {farNode.projectName} <Icon name="arrow" small />
+                {t("Open")} {farNode.projectName} <Icon name="arrow" small />
               </button>
             </div>
             <section className="sec" style={{ marginTop: 22 }} aria-labelledby="far-connections-heading">
               <div className="sec-h">
-                <h3 id="far-connections-heading">Connections here</h3>
+                <h3 id="far-connections-heading">{t("Connections here")}</h3>
                 <span className="n">{index.countOf(farNode.id)}</span>
               </div>
               {index.edgesOf(farNode.id).map((relation) => {
@@ -399,8 +402,8 @@ export function ConnectionsScreen() {
           </>
         ) : (
           <div className="state">
-            <h2>Pick something on the map</h2>
-            <p>Select an idea to see what it connects to, or a line to see how and why two ideas are linked.</p>
+            <h2>{t("Pick something on the map")}</h2>
+            <p>{t("Select an idea to see what it connects to, or a line to see how and why two ideas are linked.")}</p>
           </div>
         )}
       </aside>

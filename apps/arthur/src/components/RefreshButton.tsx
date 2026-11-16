@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useProjects } from "../features/projects/projects-context";
 import { Icon } from "./icons";
+import { msg, translate } from "../i18n";
 
-export const REFRESH_LABEL = "Refresh";
+export const REFRESH_LABEL = msg("Refresh");
 
 /**
  * Reads everything again from this device's own storage, so items that arrived from another device (or changed behind
@@ -17,7 +18,7 @@ export function RefreshButton({ variant }: { variant: "rail" | "mobile" }) {
   };
   if (variant === "mobile") {
     return (
-      <button type="button" className="m-iconbtn" aria-label={REFRESH_LABEL} disabled={busy} onClick={run}>
+      <button type="button" className="m-iconbtn" aria-label={translate(REFRESH_LABEL)} disabled={busy} onClick={run}>
         <Icon name="refresh" />
       </button>
     );
@@ -25,7 +26,7 @@ export function RefreshButton({ variant }: { variant: "rail" | "mobile" }) {
   return (
     <button type="button" disabled={busy} onClick={run}>
       <Icon name="refresh" />
-      {REFRESH_LABEL}
+      {translate(REFRESH_LABEL)}
     </button>
   );
 }
