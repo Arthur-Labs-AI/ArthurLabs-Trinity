@@ -501,10 +501,10 @@ pub(super) fn populated(c: &Connection) {
 
 #[test]
 fn steps_one_to_nine_carry_no_sync_schema_and_step_ten_is_the_journal_schema() {
-    assert_eq!(migrations::SCHEMA_VERSION, 13);
+    assert_eq!(migrations::SCHEMA_VERSION, 14);
     assert_eq!(
         migrations::STEPS.iter().map(|s| s.0).collect::<Vec<_>>(),
-        (1..=13).collect::<Vec<_>>()
+        (1..=14).collect::<Vec<_>>()
     );
     assert!(migrations::STEPS[..9]
         .iter()
@@ -1436,7 +1436,7 @@ fn synthetic_disk_upgrade_reopens_and_v9_binary_refuses_without_touching_bytes()
     };
     assert!(
         matches!(error, super::capture_store::StoreError::Corrupt(ref message)
-        if message == "schema version 14 is newer than the supported version 13")
+        if message == "schema version 15 is newer than the supported version 14")
     );
     assert_eq!(std::fs::read(&path).unwrap(), bytes);
     {
@@ -1519,7 +1519,7 @@ fn seal_and_new_incarnation_keep_old_tip_and_cannot_reactivate_it() {
 }
 
 #[test]
-fn steps_eleven_through_thirteen_add_the_pairing_import_and_graph_tables_and_keep_every_row(
+fn steps_eleven_through_fourteen_add_the_pairing_import_and_graph_tables_and_keep_every_row(
 ) {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("v10.db");
@@ -1561,12 +1561,12 @@ fn steps_eleven_through_thirteen_add_the_pairing_import_and_graph_tables_and_kee
     .iter()
     .map(|s| s.to_string())
     .collect();
-    for line in migrations::SCHEMA_V12.lines().chain(migrations::SCHEMA_V13.lines()) {
+    for line in migrations::SCHEMA_V12.lines().chain(migrations::SCHEMA_V13.lines()).chain(migrations::SCHEMA_V14.lines()) {
         if let Some(rest) = line.strip_prefix("CREATE TABLE ") {
             expected.insert(rest.split('(').next().unwrap().trim().to_string());
         }
     }
-    assert_eq!(expected.len(), 12 + 21 + 4);
+    assert_eq!(expected.len(), 12 + 21 + 5);
     assert_eq!(added, expected);
     // Fresh tables are empty (no identity, no network, no invitation, nothing received) except the
     // one fixed G3 policy row.

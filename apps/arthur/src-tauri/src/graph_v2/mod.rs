@@ -7,3 +7,6 @@ pub mod project;
 
 pub const ONTOLOGY_VERSION: &str = "cg2.ontology.1";
 pub const CLAIMS_VERSION: &str = "cg2.claims.1";
+
+pub mod retrieval;
+pub mod embedding;

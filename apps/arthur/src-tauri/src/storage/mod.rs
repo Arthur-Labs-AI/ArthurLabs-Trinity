@@ -9,6 +9,8 @@ pub(crate) mod device_identity_store;
 pub(crate) mod enrollment_store;
 pub mod evidence_store;
 pub(crate) mod graph_v2_store;
+#[allow(dead_code)]
+pub(crate) mod graph_v2_index;
 #[allow(dead_code)] // Claim processing is injected by authorized native consumers.
 pub(crate) mod graph_v2_claims;
 #[cfg(test)]

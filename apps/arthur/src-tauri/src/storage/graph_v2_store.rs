@@ -59,7 +59,7 @@ fn set_state(
     Ok(())
 }
 
-fn embedding_in(connection: &Connection, project_id: &str) -> Result<Option<ProjectEmbedding>> {
+pub(super) fn embedding_in(connection: &Connection, project_id: &str) -> Result<Option<ProjectEmbedding>> {
     let Some(raw) = raw_identity(connection, project_id)? else {
         return Ok(None);
     };

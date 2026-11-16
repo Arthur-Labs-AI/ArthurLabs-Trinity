@@ -738,7 +738,7 @@ fn d17_synthetic_extension_limits_immutable_evidence_and_never_registers_product
     // The fixture was upgraded to step 11 and installed its own candidate ledger: installing it never
     // registers a schema version, so the file stays at 11 while production is at 12.
     assert_eq!(b.store.query_i64_for_test("PRAGMA user_version"), 11);
-    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 13);
+    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 14);
     let before = f::state(&b.store);
     assert!(install_candidate(&b.store, NETWORK, B, &[(A, 1)]).is_err());
     assert_eq!(f::state(&b.store), before);
@@ -1916,3 +1916,65 @@ mod mvp1;
 #[cfg(windows)]
 #[path = "sync_tls_tests.rs"]
 mod r1;
+
+#[cfg(test)]
+mod graph_compat_tests {
+    use super::*;
+    use super::super::engine::{guard_graph_snapshot, has_graph_project};
+    use crate::sync_api::bootstrap::{canonical, hex, SnapshotCore, SnapshotImage, SnapshotRow, BOOTSTRAP_PROFILE};
+
+    #[test]
+    fn legacy_bootstrap_guard_accepts_legacy_bytes_and_rejects_project_identity_in_rows_and_history(
+    ) {
+        let store = crate::storage::capture_store::CaptureStore::open_in_memory().unwrap();
+        store.create_project("Legacy").unwrap();
+        let model =
+            crate::providers::graph_embedding::OPTIONS[0].identity("2026-11-16T00:00:00Z".into());
+        let configured = store.create_graph_project("Graph", &model, false).unwrap();
+        let events = crate::storage::sync_store::test_events(&store);
+        let mut image = SnapshotImage {
+            profile: BOOTSTRAP_PROFILE.into(),
+            version: 1,
+            id: Uuid::new_v4().to_string(),
+            network: Uuid::new_v4().to_string(),
+            row_count: 0,
+            core_count: 0,
+            rows: vec![],
+            cores: vec![],
+            high_water: vec![],
+            origin_metadata: vec![],
+            conflicts: vec![],
+        };
+        for event in events {
+            let core = codec::decode_core_strict(&event.bytes).unwrap();
+            assert_eq!(has_graph_project(&core), event.identity.seq == 2);
+            image.cores = vec![SnapshotCore {
+                bytes: hex(&event.bytes),
+                outcome: "applied".into(),
+                materialized: true,
+            }];
+            image.core_count = 1;
+            assert_eq!(
+                guard_graph_snapshot(&canonical(&image).unwrap()),
+                if event.identity.seq == 2 {
+                    Err(Error::Protocol)
+                } else {
+                    Ok(())
+                }
+            );
+        }
+        image.core_count = 0;
+        image.cores.clear();
+        image.row_count = 1;
+        image.rows.push(SnapshotRow {
+            entity: "projects".into(),
+            key: vec![configured.id],
+            image: serde_json::json!({"graph_embedding":serde_json::to_string(&model).unwrap()}),
+            provenance: "m05".into(),
+        });
+        assert_eq!(
+            guard_graph_snapshot(&canonical(&image).unwrap()),
+            Err(Error::Protocol)
+        );
+    }
+}

@@ -15,5 +15,7 @@ pub mod embed;
 pub mod http;
 pub mod probe;
 pub mod graph_embedding;
+#[allow(dead_code)]
+pub(crate) mod graph_embeddings_http;
 pub mod registry;
 pub mod secrets;

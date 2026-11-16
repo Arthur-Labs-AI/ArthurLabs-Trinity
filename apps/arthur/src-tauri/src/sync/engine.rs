@@ -8,6 +8,55 @@ use crate::sync_api::{codec, SyncStore};
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
+// Optional. P1 and earlier peers do not advertise this capability. Keep
+// their original wire profile for legacy-only events and snapshots.
+const GRAPH_PROJECT_IDENTITY: u32 = 1 << 6;
+
+pub(super) fn has_graph_project(event: &codec::JournalEvent) -> bool {
+    let field = codec::PROJECT_EMBEDDING_FIELD;
+    event.operations.iter().any(|op| match op {
+        codec::Operation::RecordCreate(row) => row.after.contains_key(field),
+        codec::Operation::FacetUpdate(row) => {
+            row.after.contains_key(field) || row.before.contains_key(field)
+        }
+        _ => false,
+    })
+}
+
+pub(super) fn guard_graph_snapshot(bytes: &[u8]) -> Result<()> {
+    let snapshot = decode(bytes)?;
+    for row in snapshot.rows {
+        if row.entity == "projects" && row.image.get(codec::PROJECT_EMBEDDING_FIELD).is_some() {
+            return Err(Error::Protocol);
+        }
+    }
+    for core in snapshot.cores {
+        let bytes = unhex(&core.bytes)?;
+        let event = codec::decode_core_strict(&bytes).map_err(|_| Error::Integrity)?;
+        if has_graph_project(&event) {
+            return Err(Error::Protocol);
+        }
+    }
+    // Conflict rows and collision alternatives retain opaque hex-encoded
+    // JSON. Block the optional field there as well, without rewriting bytes.
+    let marker = b"\"graph_embedding\"";
+    for alternative in snapshot.conflicts {
+        if let Some(encoded) = alternative
+            .get("row")
+            .or_else(|| alternative.get("bytes"))
+            .and_then(serde_json::Value::as_str)
+        {
+            if unhex(encoded)?
+                .windows(marker.len())
+                .any(|part| part == marker)
+            {
+                return Err(Error::Protocol);
+            }
+        }
+    }
+    Ok(())
+}
+
 struct Assembly {
     id: Identity,
     total: usize,
@@ -22,6 +71,7 @@ pub(crate) struct SyncEngine<'a, S: SyncStore + ?Sized, T: AuthenticatedTranspor
     cancel: &'a Cancellation,
     session: VerifiedSession,
     negotiated: bool,
+    graph_peer: bool,
     profile: SyncProfile,
     signed_metadata: BTreeMap<Uuid, SignedMetadata>,
     advertised_after: Option<PageKey>,
@@ -65,6 +115,7 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
             cancel,
             session,
             negotiated: false,
+            graph_peer: false,
             profile,
             signed_metadata: BTreeMap::new(),
             advertised_after: None,
@@ -87,7 +138,7 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
         engine.send(Payload::Hello {
             version: profile.version(),
             required: profile.features(),
-            supported: profile.features(),
+            supported: profile.features() | GRAPH_PROJECT_IDENTITY,
             profile: profile.name().into(),
         })?;
         Ok(engine)
@@ -129,6 +180,9 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
         let Some((snapshot, next)) = self.bootstrap.as_ref() else {
             return Ok(());
         };
+        if *next == 0 && !self.graph_peer {
+            guard_graph_snapshot(&snapshot.bytes)?;
+        }
         let done = *next == snapshot.offer.chunks + 1;
         let id = snapshot.offer.id;
         let payload = if *next == 0 {
@@ -232,6 +286,12 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
                 None,
             )
         };
+        if !self.graph_peer {
+            let event = codec::decode_core_strict(&e.bytes).map_err(|_| Error::Integrity)?;
+            if has_graph_project(&event) {
+                return Err(Error::Protocol);
+            }
+        }
         self.store
             .offered(&self.session, id, self.clock, self.cancel)?;
         self.in_flight.insert(id.event);
@@ -393,12 +453,13 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
         {
             if self.negotiated
                 || version != self.profile.version()
-                || required & !self.profile.features() != 0
+                || required & !(self.profile.features() | GRAPH_PROJECT_IDENTITY) != 0
                 || self.profile.features() & !supported != 0
                 || profile != self.profile.name()
             {
                 return Err(Error::Protocol);
             }
+            self.graph_peer = supported & GRAPH_PROJECT_IDENTITY != 0;
             self.negotiated = true;
             if self.bootstrap.is_some() {
                 self.send_bootstrap()?;

@@ -6,6 +6,8 @@ mod evolution_runtime;
 mod graph;
 #[allow(dead_code)] // P0 benchmark and provider-neutral interfaces include later-phase consumers.
 mod graph_v2;
+#[allow(dead_code)] // Explicit native indexing entry point for a later caller.
+mod graph_v2_runtime;
 #[allow(dead_code)]
 // M04.7B: the pure identity core is used through the evolution pipeline; parts are exercised by tests alone
 mod identity;

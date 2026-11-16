@@ -28,6 +28,17 @@ impl CredentialSource for BoundCredential {
     }
 }
 
+struct NamedGraphCredential {
+    provider: ProviderId,
+    store: Arc<dyn SecretStore>,
+}
+
+impl CredentialSource for NamedGraphCredential {
+    fn api_key(&self) -> Option<ApiKey> {
+        self.store.get(self.provider)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ProviderView {
@@ -132,6 +143,10 @@ impl AiService {
     fn with_api_base(mut self, base: &str) -> Self {
         self.api_base = Some(base.to_string());
         self
+    }
+
+    pub(crate) fn named_graph_credential(&self, provider: &str) -> Option<Arc<dyn CredentialSource>> {
+        Some(Arc::new(NamedGraphCredential { provider: ProviderId::parse(provider)?, store: self.store.clone() }))
     }
 
     pub fn credential_for(&self, capability: Capability) -> Arc<dyn CredentialSource> {
