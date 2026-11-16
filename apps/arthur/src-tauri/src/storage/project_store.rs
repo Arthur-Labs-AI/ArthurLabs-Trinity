@@ -20,6 +20,8 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde::ser::SerializeStruct;
 use serde::{Serialize, Serializer};
 
+use crate::graph_v2::project::Availability;
+
 use super::capture_store::{now_rfc3339, Capture, CaptureStore, StoreError};
 use super::knowledge_store::{get_object_in, KnowledgeObject};
 use super::migrations::INBOX_PROJECT_ID;
@@ -65,6 +67,16 @@ pub struct ProjectGraph {
     pub external_objects: Vec<ExternalObject>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MoveConflict {
+    pub relation_id: String,
+    pub kind: String,
+    pub other_object_id: String,
+    pub other_title: String,
+    pub other_project_id: String,
+}
+
 /// Why a project operation failed. `code()` mirrors `PROJECT_ERROR_CODES` in `packages/contracts/projects.ts`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProjectError {
@@ -75,6 +87,11 @@ pub enum ProjectError {
     NameTaken,
     ProjectArchived,
     InboxProtected,
+    EmbeddingSelectionRequired,
+    EmbeddingUnavailable(Availability),
+    EmbeddingLocked,
+    GraphPaused,
+    ManualEdgeConflict(Vec<MoveConflict>),
     Storage(String),
 }
 
@@ -88,6 +105,11 @@ impl ProjectError {
             ProjectError::NameTaken => "project_name_taken",
             ProjectError::ProjectArchived => "project_archived",
             ProjectError::InboxProtected => "inbox_protected",
+            ProjectError::EmbeddingSelectionRequired => "graph_embedding_selection_required",
+            ProjectError::EmbeddingUnavailable(_) => "graph_embedding_unavailable",
+            ProjectError::EmbeddingLocked => "graph_embedding_locked",
+            ProjectError::GraphPaused => "graph_paused",
+            ProjectError::ManualEdgeConflict(_) => "manual_edge_move_conflict",
             ProjectError::Storage(_) => "storage_failed",
         }
     }
@@ -103,6 +125,17 @@ impl ProjectError {
             ProjectError::NameTaken => "Another project already has that name.".into(),
             ProjectError::ProjectArchived => "That project is archived. Restore it first.".into(),
             ProjectError::InboxProtected => "The Inbox cannot be renamed or archived.".into(),
+            ProjectError::EmbeddingSelectionRequired => "Choose an embedding model and confirm the locked selection and any required cloud permission.".into(),
+            ProjectError::EmbeddingUnavailable(status) => match status {
+                Availability::Unsupported => "This installation has no supported local embedding runtime for that model.",
+                Availability::NotConfigured => "Add the provider credential in AI settings, then retry.",
+                Availability::InvalidCredential => "The provider rejected the credential. Update it in AI settings, then retry.",
+                Availability::Unreachable => "The provider could not be reached. Check your connection and retry.",
+                _ => "The embedding model is currently unavailable for this account.",
+            }.into(),
+            ProjectError::EmbeddingLocked => "The embedding model is already locked for this project.".into(),
+            ProjectError::GraphPaused => "Cognitive Graph setup is paused for this project.".into(),
+            ProjectError::ManualEdgeConflict(_) => "This move would leave manual relations across projects. Review the listed relations or choose a destination shared by their ideas.".into(),
             ProjectError::Storage(reason) => format!("The project could not be saved: {reason}"),
         }
     }
@@ -119,9 +152,14 @@ impl std::error::Error for ProjectError {}
 /// Serialized as `{ code, message }`, matching `ProjectErrorPayload`.
 impl Serialize for ProjectError {
     fn serialize<S: Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {
-        let mut state = serializer.serialize_struct("ProjectError", 2)?;
+        let mut state = serializer.serialize_struct("ProjectError", if matches!(self, Self::EmbeddingUnavailable(_) | Self::ManualEdgeConflict(_)) { 3 } else { 2 })?;
         state.serialize_field("code", self.code())?;
         state.serialize_field("message", &self.message())?;
+        match self {
+            Self::EmbeddingUnavailable(status) => state.serialize_field("availability", status)?,
+            Self::ManualEdgeConflict(relations) => state.serialize_field("relations", relations)?,
+            _ => {}
+        }
         state.end()
     }
 }
@@ -171,7 +209,7 @@ fn project_in(connection: &Connection, id: &str) -> Res<Project> {
 }
 
 /// A project that exists and accepts new rows.
-fn open_project_in(connection: &Connection, id: &str) -> Res<Project> {
+pub(super) fn open_project_in(connection: &Connection, id: &str) -> Res<Project> {
     let project = project_in(connection, id)?;
     if project.archived_at.is_some() {
         return Err(ProjectError::ProjectArchived);
@@ -358,14 +396,25 @@ impl CaptureStore {
 
 /// Shared domain body; the caller owns transaction and commit.
 pub(super) fn create_project_in(connection: &Connection, name: &str) -> Res<Project> {
+    create_project_row(connection, name, None)
+}
+
+pub(super) fn create_project_row(connection: &Connection, name: &str, embedding: Option<&str>) -> Res<Project> {
     let name = clean_name(name)?;
     ensure_name_free(connection, &name, None)?;
     let id = uuid::Uuid::new_v4().to_string();
     let now = now_rfc3339()?;
-    connection.execute(
-        "INSERT INTO projects (id, name, created_at, updated_at) VALUES (?1, ?2, ?3, ?3)",
-        params![id, name, now],
-    )?;
+    if let Some(embedding) = embedding {
+        connection.execute(
+            "INSERT INTO projects (id, name, created_at, updated_at, graph_embedding) VALUES (?1, ?2, ?3, ?3, ?4)",
+            params![id, name, now, embedding],
+        )?;
+    } else {
+        connection.execute(
+            "INSERT INTO projects (id, name, created_at, updated_at) VALUES (?1, ?2, ?3, ?3)",
+            params![id, name, now],
+        )?;
+    }
     let project = project_in(connection, &id)?;
     Ok(project)
 }
@@ -456,6 +505,10 @@ pub(super) fn move_knowledge_object_in(
     project_id: &str,
 ) -> Res<KnowledgeObject> {
     open_project_in(connection, project_id)?;
+    let object = get_object_in(connection, object_id)?.ok_or(ProjectError::ObjectNotFound)?;
+    if object.project_id != project_id {
+        super::graph_v2_store::guard_manual_move(connection, &object, project_id)?;
+    }
     let moved = connection.execute(
         "UPDATE knowledge_objects SET project_id = ?2 WHERE id = ?1",
         params![object_id, project_id],

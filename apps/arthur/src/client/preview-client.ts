@@ -33,6 +33,9 @@ import {
   type MicrophonePermissionState,
   type OrganizationState,
   type Project,
+  type GraphEmbeddingOption,
+  type GraphEmbeddingSelection,
+  type ProjectEmbedding,
   type ProjectGraph,
   type ProjectScope,
   type MergeRevisionsInput,
@@ -207,6 +210,7 @@ export interface PreviewLinkOptions {
 }
 
 export interface PreviewClientOptions {
+  graphEmbeddingOptions?: GraphEmbeddingOption[];
   info?: RuntimeInfo;
   syncStatus?: SyncStatus;
   pairing?: PreviewPairingOptions;
@@ -226,6 +230,12 @@ export interface PreviewClientOptions {
 }
 
 /** Native-free client for `vite dev` in a plain browser and for tests. Everything lives in memory only. */
+const PREVIEW_GRAPH_OPTIONS: GraphEmbeddingOption[] = [
+  { id: "qwen3-0.6b", provider: "local-qwen", model: "Qwen/Qwen3-Embedding-0.6B", label: "Qwen3-Embedding-0.6B", revision: null, dimensions: 1024, mode: "local", availability: "unsupported" },
+  { id: "qwen3-4b", provider: "local-qwen", model: "Qwen/Qwen3-Embedding-4B", label: "Qwen3-Embedding-4B", revision: null, dimensions: 2560, mode: "local", availability: "unsupported" },
+  { id: "openai-small", provider: "openai", model: "text-embedding-3-small", label: "OpenAI text-embedding-3-small", revision: null, dimensions: 1536, mode: "cloud", availability: "unchecked" },
+];
+
 export function createPreviewClient(options: PreviewClientOptions = {}): ArthurClient {
   const info = options.info ?? DEFAULT_PREVIEW_INFO;
   let syncStatus: SyncStatus = options.syncStatus ?? DEFAULT_PREVIEW_SYNC;
@@ -283,6 +293,24 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
   const inference = { ...options.inference };
   const captures: Capture[] = [];
   /** Projects in creation order. The Inbox is always first, never archived, never renamed. */
+  const graphOptions = options.graphEmbeddingOptions ?? PREVIEW_GRAPH_OPTIONS;
+  const graphSettings = new Map<string, ProjectEmbedding>();
+  function previewSelection(selection: GraphEmbeddingSelection): ProjectEmbedding {
+    const model = graphOptions.find((item) => item.id === selection.optionId);
+    if (!model || !selection.confirmed || (model.mode === "cloud") !== selection.cloudConsent) {
+      throw projectProblem("graph_embedding_selection_required", "Confirm the locked model and any required cloud permission.");
+    }
+    if (model.availability !== "available" && model.availability !== "unchecked") {
+      throw new ProjectError("graph_embedding_unavailable", "This model is unavailable in preview.", {
+        code: "graph_embedding_unavailable", message: "This model is unavailable in preview.", availability: model.availability,
+      });
+    }
+    const { provider, model: modelId, revision, dimensions, mode } = model;
+    return {
+      identity: { provider, model: modelId, revision, dimensions, mode, distanceMetric: "cosine", inputTemplate: "cg2.embedding.1", selectedAt: now().toISOString() },
+      cloudConsent: selection.cloudConsent, availability: "available", initialization: "pendingIndex",
+    };
+  }
   const projects: { id: string; name: string; createdAt: string; updatedAt: string; archivedAt: string | null }[] = [
     { id: INBOX_PROJECT_ID, name: "Inbox", createdAt: "1970-01-01T00:00:00Z", updatedAt: "1970-01-01T00:00:00Z", archivedAt: null },
   ];
@@ -1191,14 +1219,40 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
         return [...open.filter((project) => project.id === INBOX_PROJECT_ID), ...rest].map(toProject);
       }),
     getProject: (projectId) => projectResult(() => toProject(findProject(projectId))),
-    createProject: (name) =>
+    createProject: (name, selection) =>
       projectResult(() => {
         const trimmed = cleanName(name);
+        const embedding = selection === undefined ? null : previewSelection(selection);
         const at = now().toISOString();
         const project = { id: newId(), name: trimmed, createdAt: at, updatedAt: at, archivedAt: null };
         projects.push(project);
+        if (embedding) graphSettings.set(project.id, embedding);
         return toProject(project);
       }),
+    listGraphEmbeddingOptions: () => Promise.resolve(graphOptions.map((option) => ({ ...option }))),
+    getGraphEmbedding: (projectId) => projectResult(() => {
+      const project = findProject(projectId);
+      const settings = graphSettings.get(projectId);
+      return settings ? { ...settings, identity: { ...settings.identity }, initialization: project.archivedAt ? "paused" : settings.initialization } : null;
+    }),
+    initializeInboxGraph: (selection) => projectResult(() => {
+      if (graphSettings.has(INBOX_PROJECT_ID)) throw projectProblem("graph_embedding_locked", "The Inbox embedding model is already locked.");
+      const settings = previewSelection(selection);
+      graphSettings.set(INBOX_PROJECT_ID, settings);
+      return { ...settings, identity: { ...settings.identity } };
+    }),
+    setGraphEmbeddingConsent: (projectId, enabled) => projectResult(() => {
+      const project = findProject(projectId);
+      const current = graphSettings.get(projectId);
+      if (!current) throw projectProblem("graph_paused", "Cognitive Graph setup is paused.");
+      if (current.identity.mode !== "cloud") throw projectProblem("graph_embedding_selection_required", "Cloud permission applies to cloud models.");
+      const settings: ProjectEmbedding = {
+        ...current, cloudConsent: enabled, availability: enabled ? "available" : "unchecked",
+        initialization: enabled && !project.archivedAt ? "pendingIndex" : "paused",
+      };
+      graphSettings.set(projectId, settings);
+      return { ...settings, identity: { ...settings.identity } };
+    }),
     renameProject: (projectId, name) =>
       projectResult(() => {
         const project = findProject(projectId);
@@ -1236,6 +1290,23 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
         for (const run of runs) {
           const at = run.objects.findIndex((object) => object.id === objectId);
           if (at >= 0) {
+            const object = run.objects[at]!;
+            if (object.projectId !== projectId) {
+              const objects = allObjects();
+              const conflicts = relations.flatMap((relation) => {
+                if (relation.origin !== "user") return [];
+                const otherId = relation.sourceObjectId === objectId ? relation.targetObjectId :
+                  relation.targetObjectId === objectId ? relation.sourceObjectId : null;
+                const peer = objects.find((candidate) => candidate.id === otherId);
+                if (!peer || peer.projectId === projectId ||
+                    ![object.projectId, peer.projectId, projectId].some((id) => graphSettings.has(id))) return [];
+                return [{ relationId: relation.id, kind: relation.kind, otherObjectId: peer.id, otherTitle: peer.title, otherProjectId: peer.projectId }];
+              });
+              if (conflicts.length) {
+                const message = "This move would leave manual relations across projects. Review the listed relations or choose a destination shared by their ideas.";
+                throw new ProjectError("manual_edge_move_conflict", message, { code: "manual_edge_move_conflict", message, relations: conflicts });
+              }
+            }
             run.objects[at] = { ...(run.objects[at] as KnowledgeObject), projectId };
             return run.objects[at] as KnowledgeObject;
           }

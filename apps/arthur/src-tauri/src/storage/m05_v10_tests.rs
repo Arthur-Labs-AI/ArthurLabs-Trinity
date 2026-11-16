@@ -260,15 +260,16 @@ fn fingerprint(c: &Connection) -> Vec<(String, Vec<Vec<Value>>)> {
     catalog()
         .iter()
         .map(|(table, keys, _)| {
-            // Preserve every stored domain column, including device-local seq.
+            // Preserve every pre-P1 domain column, including device-local seq.
             // Catalog projection equality is checked independently below.
             let cols: Vec<String> = c
                 .prepare(&format!("PRAGMA table_info({table})"))
                 .unwrap()
-                .query_map([], |r| r.get(1))
+                .query_map([], |r| r.get::<_, String>(1))
                 .unwrap()
-                .collect::<rusqlite::Result<_>>()
-                .unwrap();
+                .collect::<rusqlite::Result<Vec<_>>>()
+                .unwrap()
+                .into_iter().filter(|column| column != "graph_embedding").collect();
             let mut s = c
                 .prepare(&format!(
                     "SELECT {} FROM {table} ORDER BY {}",
@@ -500,10 +501,10 @@ pub(super) fn populated(c: &Connection) {
 
 #[test]
 fn steps_one_to_nine_carry_no_sync_schema_and_step_ten_is_the_journal_schema() {
-    assert_eq!(migrations::SCHEMA_VERSION, 12);
+    assert_eq!(migrations::SCHEMA_VERSION, 13);
     assert_eq!(
         migrations::STEPS.iter().map(|s| s.0).collect::<Vec<_>>(),
-        (1..=12).collect::<Vec<_>>()
+        (1..=13).collect::<Vec<_>>()
     );
     assert!(migrations::STEPS[..9]
         .iter()
@@ -1423,19 +1424,19 @@ fn synthetic_disk_upgrade_reopens_and_v9_binary_refuses_without_touching_bytes()
     healthy(&reopened);
     drop(reopened);
     // Quiescent file bytes, not a power-loss or packaged-historical-binary proof. A file one
-    // version ahead of this build (13) is refused without a byte changing.
+    // version ahead of this build is refused without a byte changing.
     {
         let ahead = Connection::open(&path).unwrap();
-        ahead.pragma_update(None, "user_version", 13).unwrap();
+        ahead.pragma_update(None, "user_version", migrations::SCHEMA_VERSION + 1).unwrap();
     }
     let bytes = std::fs::read(&path).unwrap();
     let error = match CaptureStore::open(&path) {
         Err(error) => error,
-        Ok(_) => panic!("production v10 accepted a future schema"),
+        Ok(_) => panic!("production accepted a future schema"),
     };
     assert!(
         matches!(error, super::capture_store::StoreError::Corrupt(ref message)
-        if message == "schema version 13 is newer than the supported version 12")
+        if message == "schema version 14 is newer than the supported version 13")
     );
     assert_eq!(std::fs::read(&path).unwrap(), bytes);
     {
@@ -1518,7 +1519,7 @@ fn seal_and_new_incarnation_keep_old_tip_and_cannot_reactivate_it() {
 }
 
 #[test]
-fn steps_eleven_and_twelve_add_only_the_pairing_and_import_tables_to_a_v10_database_and_keep_every_row(
+fn steps_eleven_through_thirteen_add_the_pairing_import_and_graph_tables_and_keep_every_row(
 ) {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("v10.db");
@@ -1531,10 +1532,11 @@ fn steps_eleven_and_twelve_add_only_the_pairing_and_import_tables_to_a_v10_datab
     let counts_before = counts(&c);
     let tables_before = names(&c, "table", "*");
     drop(c);
-    // The production opener takes the v10 file to v12 and starts the journal on it.
+    // The production opener takes the v10 file to the current schema and starts the journal.
     let store = CaptureStore::open(&path).unwrap();
     let c = store.connection.lock().unwrap();
-    assert_eq!(scalar(&c, "PRAGMA user_version"), 12);
+    assert_eq!(scalar(&c, "PRAGMA user_version"), migrations::SCHEMA_VERSION);
+    assert_eq!(scalar(&c, "SELECT count(*) FROM projects WHERE graph_embedding IS NOT NULL"), 0);
     assert_eq!(fingerprint(&c), before);
     assert_eq!(counts(&c), counts_before);
     let added: BTreeSet<String> = names(&c, "table", "*")
@@ -1559,12 +1561,12 @@ fn steps_eleven_and_twelve_add_only_the_pairing_and_import_tables_to_a_v10_datab
     .iter()
     .map(|s| s.to_string())
     .collect();
-    for line in migrations::SCHEMA_V12.lines() {
+    for line in migrations::SCHEMA_V12.lines().chain(migrations::SCHEMA_V13.lines()) {
         if let Some(rest) = line.strip_prefix("CREATE TABLE ") {
             expected.insert(rest.split('(').next().unwrap().trim().to_string());
         }
     }
-    assert_eq!(expected.len(), 12 + 21);
+    assert_eq!(expected.len(), 12 + 21 + 4);
     assert_eq!(added, expected);
     // Fresh tables are empty (no identity, no network, no invitation, nothing received) except the
     // one fixed G3 policy row.

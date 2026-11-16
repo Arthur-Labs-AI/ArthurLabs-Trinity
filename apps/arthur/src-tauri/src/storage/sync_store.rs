@@ -722,6 +722,23 @@ fn classify(c: &Connection, v: &ValidatedEvent) -> Result<(Outcome, bool)> {
                                 }
                             }
                         }
+                        if update.entity == EntityKind::KnowledgeObjects
+                            && update.before.get("project_id") != update.after.get("project_id")
+                        {
+                            if let Some(FieldValue::Text(destination)) = update.after.get("project_id") {
+                                let object = super::knowledge_store::get_object_in(c, &update.key[0])
+                                    .map_err(|_| Error::Storage)?.ok_or(Error::Integrity)?;
+                                match super::graph_v2_store::guard_manual_move(c, &object, destination) {
+                                    Err(super::project_store::ProjectError::ManualEdgeConflict(edges)) => {
+                                        conflict = true;
+                                        related = serde_json::json!({ "manualRelations": edges });
+                                    }
+                                    // The import dependency check handles a destination not received yet.
+                                    Ok(()) | Err(super::project_store::ProjectError::ProjectNotFound) => {}
+                                    Err(_) => return Err(Error::Storage),
+                                }
+                            }
+                        }
                         if update.entity == EntityKind::Projects
                             && update.after.get("archived_at") != Some(&FieldValue::Null)
                             && update.before.get("archived_at") == Some(&FieldValue::Null)

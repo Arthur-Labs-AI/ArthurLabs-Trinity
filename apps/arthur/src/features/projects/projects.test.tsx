@@ -114,11 +114,41 @@ describe("Desktop project selector", () => {
     fireEvent.click(within(menu).getByRole("button", { name: "New project" }));
     const form = screen.getByRole("form", { name: "New project" });
     fireEvent.change(within(form).getByLabelText("Project name"), { target: { value: "A.R.T.H.U.R" } });
-    fireEvent.click(within(form).getByRole("button", { name: "Create" }));
+    const createButton = within(form).getByRole<HTMLButtonElement>("button", { name: "Create" });
+    expect(createButton.disabled).toBe(true);
+    const models = await within(form).findByLabelText("Embedding model");
+    fireEvent.change(models, { target: { value: "qwen3-0.6b" } });
+    expect(within(form).getByText("This installation has no supported runtime for this model.")).toBeTruthy();
+    expect(createButton.disabled).toBe(true);
+    fireEvent.change(models, { target: { value: "openai-small" } });
+    fireEvent.click(within(form).getByLabelText("I understand this project’s embedding model cannot be changed"));
+    expect(createButton.disabled).toBe(true);
+    fireEvent.click(within(form).getByLabelText("Allow cloud embeddings for this project on this device"));
+    fireEvent.click(createButton);
 
     expect(await within(rail()).findByRole("button", { name: "Project: A.R.T.H.U.R" })).toBeTruthy();
     expect((await client.getActiveProject()).name).toBe("A.R.T.H.U.R");
     expect(await screen.findByText(/Capture your first thought for A\.R\.T\.H\.U\.R\./)).toBeTruthy();
+  });
+
+  it("keeps Inbox usable until explicit Graph setup, then locks the model and lets consent be revoked", async () => {
+    const client = createPreviewClient();
+    renderApp(client);
+    const menu = await openMenu();
+    fireEvent.click(within(menu).getByRole("button", { name: "Graph setup" }));
+    expect(await within(menu).findByText(/Inbox Graph setup is paused/)).toBeTruthy();
+    expect((await client.createCapture({ source: "text", content: "Still in Inbox" })).projectId).toBe(INBOX_PROJECT_ID);
+    const model = await within(menu).findByLabelText("Embedding model");
+    fireEvent.change(model, { target: { value: "openai-small" } });
+    fireEvent.click(within(menu).getByLabelText("Allow cloud embeddings for this project on this device"));
+    fireEvent.click(within(menu).getByLabelText("I understand this project’s embedding model cannot be changed"));
+    fireEvent.click(within(menu).getByRole("button", { name: "Lock Inbox model" }));
+    fireEvent.click(await within(menu).findByRole("button", { name: "Revoke cloud embedding permission" }));
+    expect(await within(menu).findByText("Graph setup is paused on this device.")).toBeTruthy();
+    expect(await client.getGraphEmbedding(INBOX_PROJECT_ID)).toMatchObject({
+      cloudConsent: false, identity: { model: "text-embedding-3-small" },
+    });
+    expect(within(menu).queryByLabelText("Embedding model")).toBeNull();
   });
 
   it("refuses a duplicate name with the reason, and changes nothing", async () => {
@@ -127,7 +157,17 @@ describe("Desktop project selector", () => {
     fireEvent.click(await within(rail()).findByRole("button", { name: /^Project:/ }));
     fireEvent.click(screen.getByRole("button", { name: "New project" }));
     fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "nexus" } });
-    fireEvent.click(screen.getByRole("button", { name: "Create" }));
+    const createButton = screen.getByRole<HTMLButtonElement>("button", { name: "Create" });
+    expect(createButton.disabled).toBe(true);
+    const models = await screen.findByLabelText("Embedding model");
+    fireEvent.change(models, { target: { value: "qwen3-0.6b" } });
+    expect(screen.getByText("This installation has no supported runtime for this model.")).toBeTruthy();
+    expect(createButton.disabled).toBe(true);
+    fireEvent.change(models, { target: { value: "openai-small" } });
+    fireEvent.click(screen.getByLabelText("I understand this project’s embedding model cannot be changed"));
+    expect(createButton.disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText("Allow cloud embeddings for this project on this device"));
+    fireEvent.click(createButton);
     expect((await screen.findByRole("alert")).textContent).toContain("Another project already has that name");
     expect((await client.listProjects()).map((p) => p.name)).toEqual(["Inbox", "Nexus"]);
   });

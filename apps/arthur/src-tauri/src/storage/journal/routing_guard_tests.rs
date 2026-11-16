@@ -137,7 +137,7 @@ fn write_sql_on_observed_tables_lives_only_in_reviewed_connection_helpers() {
             "project_store",
             &[
                 "archive_project_in",
-                "create_project_in",
+                "create_project_row",
                 "move_capture_in",
                 "move_knowledge_object_in",
                 "rename_project_in",

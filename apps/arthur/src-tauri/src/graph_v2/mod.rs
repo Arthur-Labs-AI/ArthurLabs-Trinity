@@ -3,6 +3,7 @@ pub mod benchmark;
 pub mod claims;
 pub mod decision;
 pub mod ontology;
+pub mod project;
 
 pub const ONTOLOGY_VERSION: &str = "cg2.ontology.1";
 pub const CLAIMS_VERSION: &str = "cg2.claims.1";

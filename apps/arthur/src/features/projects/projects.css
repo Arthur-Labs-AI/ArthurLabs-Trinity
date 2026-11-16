@@ -55,6 +55,11 @@
   flex-direction: column;
   gap: 6px;
 }
+.proj-menu--setup {
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(70dvh, 640px);
+  overflow-y: auto;
+}
 .proj-list,
 .proj-archived ul {
   list-style: none;
@@ -168,4 +173,53 @@
   color: var(--ink-3);
   font-size: 12px;
   white-space: nowrap;
+}
+
+.cg2-fields,
+.cg2-setup {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cg2-fields {
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  margin: 0;
+  padding: 10px;
+}
+
+.cg2-fields legend {
+  padding-inline: 5px;
+}
+
+.cg2-fields p,
+.cg2-setup p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.cg2-setup {
+  padding: 8px 0;
+}
+
+.cg2-setup > button {
+  justify-self: start;
+}
+
+.cg2-fields select {
+  max-width: 100%;
+}
+
+.cg2-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 0.85rem;
+}
+
+.cg2-check input {
+  flex: none;
+  margin-top: 3px;
 }

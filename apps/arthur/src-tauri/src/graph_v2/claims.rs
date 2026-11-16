@@ -242,3 +242,22 @@ impl Extraction {
         Ok(())
     }
 }
+
+/// Version must identify the provider/model revision and extraction template.
+/// The adapter receives an immutable source snapshot and cannot mutate storage.
+pub trait ClaimExtractor: Send + Sync {
+    fn version(&self) -> &str;
+
+    fn extract<'a>(
+        &'a self,
+        snapshot: &'a Snapshot,
+    ) -> std::pin::Pin<
+        Box<dyn std::future::Future<Output = Result<Extraction, ExtractionFailure>> + Send + 'a>,
+    >;
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ExtractionFailure {
+    Unavailable,
+    MalformedOutput,
+}

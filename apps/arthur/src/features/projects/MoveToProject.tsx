@@ -9,7 +9,7 @@ import { useT, translate } from "../../i18n";
  */
 export function MoveToProject({ currentProjectId, subject, onMove }: { currentProjectId: string; subject: string; onMove: (projectId: string) => Promise<boolean> }) {
   const t = useT();
-  const { projects, nameOf, error } = useProjects();
+  const { projects, nameOf, error, clearError } = useProjects();
   const targets: Project[] = projects.filter((project) => project.id !== currentProjectId);
   const [moving, setMoving] = useState(false);
   const [target, setTarget] = useState("");
@@ -34,7 +34,7 @@ export function MoveToProject({ currentProjectId, subject, onMove }: { currentPr
         {targets.length > 0 && !moving && (
           <>
             {" · "}
-            <button type="button" className="link" onClick={() => setMoving(true)} aria-label={translate("Move {subject} to another project", { subject: subject })}>
+            <button type="button" className="link" onClick={() => { clearError(); setMoving(true); }} aria-label={translate("Move {subject} to another project", { subject: subject })}>
               {t("Move…")}
             </button>
           </>
@@ -66,8 +66,26 @@ export function MoveToProject({ currentProjectId, subject, onMove }: { currentPr
               {error}
             </p>
           )}
+          <ManualMoveConflicts />
         </form>
       )}
     </div>
+  );
+}
+
+
+export function ManualMoveConflicts() {
+  const { moveConflicts, nameOf } = useProjects();
+  if (!moveConflicts.length) return null;
+  return (
+    <ul aria-label={translate("Manual relations that block this move")}>
+      {moveConflicts.map((relation) => (
+        <li key={relation.relationId}>
+          {translate("{kind} with {idea} in {project}", {
+            kind: relation.kind, idea: relation.otherTitle, project: nameOf(relation.otherProjectId) ?? relation.otherProjectId,
+          })}
+        </li>
+      ))}
+    </ul>
   );
 }

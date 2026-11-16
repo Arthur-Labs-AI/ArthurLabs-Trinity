@@ -14,5 +14,6 @@ pub mod credentials;
 pub mod embed;
 pub mod http;
 pub mod probe;
+pub mod graph_embedding;
 pub mod registry;
 pub mod secrets;

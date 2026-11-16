@@ -14,6 +14,10 @@ import type {
   OrganizationState,
   Project,
   ProjectErrorCode,
+  ProjectErrorPayload,
+  GraphEmbeddingOption,
+  GraphEmbeddingSelection,
+  ProjectEmbedding,
   ProjectGraph,
   ProjectScope,
   RecallErrorCode,
@@ -219,7 +223,7 @@ export class PairingError extends Error {
 export class ProjectError extends Error {
   readonly code: ProjectErrorCode;
 
-  constructor(code: ProjectErrorCode, message: string) {
+  constructor(code: ProjectErrorCode, message: string, readonly details?: ProjectErrorPayload) {
     super(message);
     this.name = "ProjectError";
     this.code = code;
@@ -472,7 +476,11 @@ export interface ArthurClient {
   /** Open projects, the Inbox first. `includeArchived` adds archived ones. Counts come from one query. */
   listProjects(options?: { includeArchived?: boolean }): Promise<Project[]>;
   getProject(projectId: string): Promise<Project>;
-  createProject(name: string): Promise<Project>;
+  createProject(name: string, selection?: GraphEmbeddingSelection): Promise<Project>;
+  listGraphEmbeddingOptions(): Promise<GraphEmbeddingOption[]>;
+  getGraphEmbedding(projectId: string): Promise<ProjectEmbedding | null>;
+  initializeInboxGraph(selection: GraphEmbeddingSelection): Promise<ProjectEmbedding>;
+  setGraphEmbeddingConsent(projectId: string, enabled: boolean): Promise<ProjectEmbedding>;
   renameProject(projectId: string, name: string): Promise<Project>;
   /** Archives a project (idempotent). Its data stays; it accepts nothing new. If it was active, the Inbox becomes active. */
   archiveProject(projectId: string): Promise<Project>;

@@ -120,22 +120,18 @@ fn row(r: &SnapshotRow) -> Result<(EntityKind, RowImage)> {
     }
     let fields = r.image.as_object().ok_or(Error::Integrity)?;
     let mut out = RowImage::new();
-    if fields.len() != e.all_fields().len() {
-        return Err(Error::Integrity);
-    }
-    for f in e.all_fields() {
-        let v = fields.get(*f).ok_or(Error::Integrity)?;
+    for (f, v) in fields {
         let field = if v.is_null() {
             FieldValue::Null
         } else {
             let s = v.as_str().ok_or(Error::Integrity)?.to_owned();
-            if e.int_fields().contains(f) {
+            if e.int_fields().contains(&f.as_str()) {
                 FieldValue::Decimal(s)
             } else {
                 FieldValue::Text(s)
             }
         };
-        out.insert((*f).into(), field);
+        out.insert(f.clone(), field);
     }
     codec::validate_row_image(e, &out).map_err(|_| Error::Integrity)?;
     super::journal::g3::disclosure_row(e, &out)?;

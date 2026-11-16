@@ -15,6 +15,11 @@ import {
   isKnowledgeObject,
   isMicrophonePermissionState,
   isOrganizationStatus,
+  isGraphEmbeddingOption,
+  isProjectEmbedding,
+  type GraphEmbeddingOption,
+  type GraphEmbeddingSelection,
+  type ProjectEmbedding,
   isProject,
   isProjectErrorPayload,
   isProjectGraph,
@@ -552,7 +557,7 @@ async function projectCall(command: string, args: Record<string, unknown> | unde
   try {
     return await call(command, args);
   } catch (failure) {
-    if (isProjectErrorPayload(failure)) throw new ProjectError(failure.code, failure.message);
+    if (isProjectErrorPayload(failure)) throw new ProjectError(failure.code, failure.message, failure);
     throw failure;
   }
 }
@@ -578,8 +583,33 @@ export async function getProjectOverIpc(projectId: string, call: Invoke = invoke
   return readProject(await projectCall("get_project", { projectId: requireId(projectId, "project id") }, call));
 }
 
-export async function createProjectOverIpc(name: string, call: Invoke = invoke): Promise<Project> {
-  return readProject(await projectCall("create_project", { name: validName(name) }, call));
+export async function createProjectOverIpc(name: string, call: Invoke = invoke, selection?: GraphEmbeddingSelection): Promise<Project> {
+  const args = { name: validName(name), ...(selection === undefined ? {} : { embeddingSelection: selection }) };
+  return readProject(await projectCall("create_project", args, call));
+}
+
+function readEmbedding(value: unknown): ProjectEmbedding {
+  if (!isProjectEmbedding(value)) throw new Error("Native layer returned invalid Graph embedding settings");
+  return value;
+}
+
+export async function listGraphEmbeddingOptionsOverIpc(call: Invoke = invoke): Promise<GraphEmbeddingOption[]> {
+  const value = await projectCall("list_graph_embedding_options", undefined, call);
+  if (!Array.isArray(value) || !value.every(isGraphEmbeddingOption)) throw new Error("Native layer returned invalid Graph model options");
+  return value;
+}
+
+export async function getGraphEmbeddingOverIpc(projectId: string, call: Invoke = invoke): Promise<ProjectEmbedding | null> {
+  const value = await projectCall("get_graph_embedding", { projectId: requireId(projectId, "project id") }, call);
+  return value === null ? null : readEmbedding(value);
+}
+
+export async function initializeInboxGraphOverIpc(selection: GraphEmbeddingSelection, call: Invoke = invoke): Promise<ProjectEmbedding> {
+  return readEmbedding(await projectCall("initialize_inbox_graph", { selection }, call));
+}
+
+export async function setGraphEmbeddingConsentOverIpc(projectId: string, enabled: boolean, call: Invoke = invoke): Promise<ProjectEmbedding> {
+  return readEmbedding(await projectCall("set_graph_embedding_consent", { projectId: requireId(projectId, "project id"), enabled }, call));
 }
 
 export async function renameProjectOverIpc(projectId: string, name: string, call: Invoke = invoke): Promise<Project> {

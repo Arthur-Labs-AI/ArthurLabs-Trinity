@@ -30,7 +30,7 @@ fn first_acquisition_and_reuse_share_the_same_store() {
     assert!(Arc::ptr_eq(&first, &second));
     assert!(std::ptr::eq(first.store(), second.store()));
     assert_eq!(second.list().unwrap(), vec![capture]);
-    assert_eq!(schema_version(&first), 12);
+    assert_eq!(schema_version(&first), 13);
     assert_eq!(first.query_i64_for_test("PRAGMA foreign_keys"), 1);
     assert_eq!(first.query_i64_for_test("PRAGMA synchronous"), 2);
 }
@@ -215,7 +215,7 @@ fn a_failed_store_open_preserves_the_file_and_releases_both_reservation_and_lock
     // This file belongs only to the temporary fixture; no production recovery deletes a DB.
     fs::remove_file(&db).unwrap();
     let reopened = NativeRuntime::acquire(dir.path()).unwrap();
-    assert_eq!(schema_version(&reopened), 12);
+    assert_eq!(schema_version(&reopened), 13);
 }
 
 #[test]
@@ -307,7 +307,7 @@ fn existing_v9_captures_provenance_and_revision_history_are_unchanged() {
     assert_eq!(runtime.object_lineage(&object.id).unwrap(), lineage);
     // Acquisition upgrades a v9 database to the journal schema; every row it held is unchanged
     // and a second acquisition finds the same data.
-    assert_eq!(schema_version(&runtime), 12);
+    assert_eq!(schema_version(&runtime), 13);
     assert_ne!(
         fs::read(&db).unwrap(),
         before,

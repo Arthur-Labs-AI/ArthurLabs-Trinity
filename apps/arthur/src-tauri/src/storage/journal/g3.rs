@@ -345,7 +345,7 @@ mod capture_grant_tests {
         assert_eq!(check("captures", r#"{"id":"exact"}"#).unwrap(), 0);
     }
 }
-fn observer(entity: EntityKind, verb: &str) -> Result<String> {
+fn observer(c: &Connection, entity: EntityKind, verb: &str) -> Result<String> {
     // Names come exclusively from the closed native catalog, never raw input.
     let action = match verb {
         "update" => "UPDATE",
@@ -358,7 +358,11 @@ fn observer(entity: EntityKind, verb: &str) -> Result<String> {
         entity.as_str(),
         entity.as_str()
     );
-    let source = include_str!("../m05_v10.sql");
+    let source = if sql_effects::has_project_extension(c, entity) {
+        include_str!("../cg2_v13.sql")
+    } else {
+        include_str!("../m05_v10.sql")
+    };
     let tail = &source[source.find(&marker).ok_or(Error::Storage)?..];
     Ok(tail[..tail.find("\nEND;").ok_or(Error::Storage)? + 5].into())
 }
@@ -382,7 +386,7 @@ pub(in crate::storage) fn observers_restored(c: &Connection) -> Result<()> {
                     |r| r.get(0),
                 )
                 .map_err(|_| Error::Storage)?;
-            if actual.trim_end_matches(';') != observer(e, verb)?.trim_end_matches(';') {
+            if actual.trim_end_matches(';') != observer(c, e, verb)?.trim_end_matches(';') {
                 return Err(Error::Storage);
             }
         }
@@ -390,14 +394,24 @@ pub(in crate::storage) fn observers_restored(c: &Connection) -> Result<()> {
     Ok(())
 }
 fn insert_row(c: &Connection, e: EntityKind, row: &codec::RowImage) -> Result<usize> {
-    c.execute(
-        &insert_sql(e),
-        rusqlite::params_from_iter(insert_values(e, row)?),
-    )
-    .map_err(|_| Error::Storage)
+    if let Some(value) = row.get(codec::PROJECT_EMBEDDING_FIELD) {
+        if !sql_effects::has_project_extension(c, e) {
+            return Err(Error::Storage);
+        }
+        let mut fields = e.all_fields().to_vec();
+        fields.push(codec::PROJECT_EMBEDDING_FIELD);
+        let mut values = insert_values(e, row)?;
+        values.push(sql_value(value)?);
+        return c.execute(&insert_fields(e, &fields), rusqlite::params_from_iter(values))
+            .map_err(|_| Error::Storage);
+    }
+    c.execute(&insert_sql(e), rusqlite::params_from_iter(insert_values(e, row)?))
+        .map_err(|_| Error::Storage)
 }
 fn insert_sql(e: EntityKind) -> String {
-    let fields = e.all_fields();
+    insert_fields(e, e.all_fields())
+}
+fn insert_fields(e: EntityKind, fields: &[&str]) -> String {
     format!(
         "INSERT INTO {}({}) VALUES({})",
         e.as_str(),
@@ -487,7 +501,7 @@ fn scoped_effect(
     } else {
         "insert"
     };
-    let original = observer(e, verb)?;
+    let original = observer(c, e, verb)?;
     let name = format!("sync_observe_{}_{verb}", e.as_str());
     let installed: String = c
         .query_row(
@@ -499,18 +513,10 @@ fn scoped_effect(
     if installed.trim_end_matches(';') != original.trim_end_matches(';') {
         return Err(Error::Storage);
     }
-    let json = |prefix: &str| {
-        format!(
-            "json_object({})",
-            e.all_fields()
-                .iter()
-                .map(|f| format!("'{f}',{prefix}.{f}"))
-                .collect::<Vec<_>>()
-                .join(",")
-        )
-    };
-    let prior = if update { json("OLD") } else { "NULL".into() };
-    let after = if deleting { "NULL".into() } else { json("NEW") };
+    let extension = sql_effects::has_project_extension(c, e);
+    let json = |prefix: &str| sql_effects::projection(e, prefix, extension);
+    let prior = if update { json("OLD.") } else { "NULL".into() };
+    let after = if deleting { "NULL".into() } else { json("NEW.") };
     let predicate = format!("arthur_g3_row('{}',{},{} )=0", e.as_str(), after, prior);
     let guarded = if update && !deleting {
         original.replacen("\nWHEN ", &format!("\nWHEN ({predicate}) AND "), 1)
@@ -616,7 +622,7 @@ fn scoped_capture_group(c: &Connection, rows: &[&codec::RecordCreate]) -> Result
         return Err(Error::Storage);
     }
     let e = EntityKind::Captures;
-    let original = observer(e, "insert")?;
+    let original = observer(c, e, "insert")?;
     let actual: String = c.query_row("SELECT sql FROM sqlite_master WHERE name='sync_observe_captures_insert' AND type='trigger'", [], |r| r.get(0)).map_err(|_| Error::Storage)?;
     if actual.trim_end_matches(';') != original.trim_end_matches(';') {
         return Err(Error::Storage);

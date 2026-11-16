@@ -1,7 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { INBOX_PROJECT_ID, type Project } from "@arthur/contracts";
+import { INBOX_PROJECT_ID, type GraphEmbeddingSelection, type Project } from "@arthur/contracts";
 import { Icon } from "../../components/icons";
 import { useProjects } from "../projects/projects-context";
+import { GraphEmbeddingFields, GraphEmbeddingSetup } from "../projects/GraphEmbeddingSetup";
+import { ManualMoveConflicts } from "../projects/MoveToProject";
 import { MobileSheet } from "./MobileSheet";
 import { useMobileNav } from "./mobile-nav";
 import { useT, translate } from "../../i18n";
@@ -34,18 +36,29 @@ export function ProjectSheet() {
   const [managing, setManaging] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(null);
   const [name, setName] = useState("");
+  const [selection, setSelection] = useState<GraphEmbeddingSelection | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [graphSetup, setGraphSetup] = useState(false);
 
   const startDraft = (next: Draft, initial: string) => {
     clearError();
     setDraft(next);
+    setSelection(null);
+    setGraphSetup(false);
     setName(initial);
   };
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!draft) return;
+    if (!draft || saving) return;
     if (draft.kind === "new") {
-      if ((await create(name)) !== null) closeProjectSheet();
+      if (!selection) return;
+      setSaving(true);
+      try {
+        if ((await create(name, { embedding: selection })) !== null) closeProjectSheet();
+      } finally {
+        setSaving(false);
+      }
     } else if (await rename(draft.project.id, name)) {
       setDraft(null);
       setManaging(null);
@@ -114,14 +127,18 @@ export function ProjectSheet() {
           ))}
         </ul>
 
-        {draft?.kind === "new" ? (
+        {graphSetup && active && (
+          <GraphEmbeddingSetup key={active.id} project={active} onClose={() => setGraphSetup(false)} />
+        )}
+        {!graphSetup && (draft?.kind === "new" ? (
           <form onSubmit={submit} aria-label={t("New project")}>
             <label className="m-field">
               <span>{t("Project name")}</span>
               <input value={name} maxLength={80} autoFocus onChange={(event) => setName(event.target.value)} autoComplete="off" />
             </label>
+            <GraphEmbeddingFields onChange={setSelection} disabled={saving} />
             <div className="m-sbar" style={{ padding: "12px 0 0", borderTop: 0 }}>
-              <button type="submit" className="m-pbtn" disabled={name.trim() === ""}>
+              <button type="submit" className="m-pbtn" disabled={name.trim() === "" || !selection || saving}>
                 {t("Create")}
               </button>
               <button type="button" className="m-pbtn ghost" onClick={() => setDraft(null)}>
@@ -130,11 +147,16 @@ export function ProjectSheet() {
             </div>
           </form>
         ) : (
-          <button type="button" className="m-pbtn m-pnew" onClick={() => { setManaging(null); startDraft({ kind: "new" }, ""); }}>
-            <Icon name="plus" small />
-            {t("New project")}
-          </button>
-        )}
+          <div className="m-sbar">
+            <button type="button" className="m-pbtn m-pnew" onClick={() => { setManaging(null); startDraft({ kind: "new" }, ""); }}>
+              <Icon name="plus" small />
+              {t("New project")}
+            </button>
+            {active && <button type="button" className="m-pbtn sm ghost" onClick={() => { clearError(); setManaging(null); setDraft(null); setGraphSetup(true); }}>
+              {t("Graph setup")}
+            </button>}
+          </div>
+        ))}
 
         {archived.length > 0 && (
           <>
@@ -217,6 +239,7 @@ export function MoveSheet({ subject, currentProjectId, onMove, onClose }: { subj
             {error}
           </p>
         )}
+        <ManualMoveConflicts />
       </div>
     </MobileSheet>
   );

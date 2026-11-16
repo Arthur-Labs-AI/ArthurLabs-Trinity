@@ -15,6 +15,7 @@ const AUDITED: [(&str, &[&str]); 12] = [
             "created_at",
             "updated_at",
             "archived_at",
+            "graph_embedding", // Validated model identity only. Device state and credentials are separate.
         ],
     ),
     (

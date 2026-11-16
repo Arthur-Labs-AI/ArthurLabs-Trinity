@@ -4,6 +4,8 @@ mod commands;
 mod distillation;
 mod evolution_runtime;
 mod graph;
+#[allow(dead_code)] // P0 benchmark and provider-neutral interfaces include later-phase consumers.
+mod graph_v2;
 #[allow(dead_code)]
 // M04.7B: the pure identity core is used through the evolution pipeline; parts are exercised by tests alone
 mod identity;
@@ -298,6 +300,10 @@ pub fn run() {
             commands::projects::list_projects,
             commands::projects::get_project,
             commands::projects::create_project,
+            commands::projects::list_graph_embedding_options,
+            commands::projects::get_graph_embedding,
+            commands::projects::initialize_inbox_graph,
+            commands::projects::set_graph_embedding_consent,
             commands::projects::rename_project,
             commands::projects::archive_project,
             commands::projects::restore_project,

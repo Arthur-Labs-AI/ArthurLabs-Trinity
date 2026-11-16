@@ -1,12 +1,12 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { INBOX_PROJECT_ID } from "@arthur/contracts";
+import { INBOX_PROJECT_ID, type GraphEmbeddingSelection } from "@arthur/contracts";
 import { Icon } from "../../components/icons";
 import { useNavigation } from "../../app/navigation";
 import { useProjects } from "./projects-context";
-import "./projects.css";
+import { GraphEmbeddingFields, GraphEmbeddingSetup } from "./GraphEmbeddingSetup";
 import { useT, translate } from "../../i18n";
 
-type Mode = "list" | "new" | "rename";
+type Mode = "list" | "new" | "rename" | "graph";
 
 /**
  * Marginalia Desktop's project selector: a quiet line under the Arthur mark that names the active project and opens a
@@ -20,6 +20,8 @@ export function ProjectSwitcher() {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("list");
   const [draft, setDraft] = useState("");
+  const [selection, setSelection] = useState<GraphEmbeddingSelection | null>(null);
+  const [saving, setSaving] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -29,6 +31,7 @@ export function ProjectSwitcher() {
     setOpen(false);
     setMode("list");
     setDraft("");
+    setSelection(null);
     setShowArchived(false);
     clearError();
   };
@@ -62,9 +65,15 @@ export function ProjectSwitcher() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!active) return;
-    const done = mode === "new" ? (await create(draft)) !== null : await rename(active.id, draft);
-    if (done) close();
+    if (!active || saving) return;
+    if (mode === "new" && !selection) return;
+    setSaving(true);
+    try {
+      const done = mode === "new" ? (await create(draft, { embedding: selection ?? undefined })) !== null : await rename(active.id, draft);
+      if (done) close();
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -76,8 +85,8 @@ export function ProjectSwitcher() {
         </span>
       </button>
       {open && (
-        <div className="proj-menu" id={menuId} role="group" aria-label={t("Projects")}>
-          <ul className="proj-list" aria-label={t("Switch project")}>
+        <div className={mode === "new" || mode === "graph" ? "proj-menu proj-menu--setup" : "proj-menu"} id={menuId} role="group" aria-label={t("Projects")}>
+          {mode === "list" && <ul className="proj-list" aria-label={t("Switch project")}>
             {projects.map((project) => (
               <li key={project.id} className={project.id === INBOX_PROJECT_ID ? "proj-inbox" : undefined}>
                 <button
@@ -94,12 +103,15 @@ export function ProjectSwitcher() {
                 </button>
               </li>
             ))}
-          </ul>
+          </ul>}
 
           {mode === "list" ? (
             <div className="proj-actions">
-              <button type="button" className="link" onClick={() => { clearError(); setDraft(""); setMode("new"); }}>
+              <button type="button" className="link" onClick={() => { clearError(); setDraft(""); setSelection(null); setMode("new"); }}>
                 {t("New project")}
+              </button>
+              <button type="button" className="link" onClick={() => { clearError(); setMode("graph"); }}>
+                {t("Graph setup")}
               </button>
               {!active.isInbox && (
                 <>
@@ -112,14 +124,17 @@ export function ProjectSwitcher() {
                 </>
               )}
             </div>
+          ) : mode === "graph" ? (
+            <GraphEmbeddingSetup key={active.id} project={active} onClose={() => setMode("list")} />
           ) : (
             <form className="proj-form" onSubmit={submit} aria-label={mode === "new" ? translate("New project") : translate("Rename project")}>
               <label className="field">
                 {mode === "new" ? translate("Project name") : translate("New name")}
                 <input ref={field} value={draft} maxLength={80} onChange={(event) => setDraft(event.target.value)} autoComplete="off" />
               </label>
+              {mode === "new" && <GraphEmbeddingFields onChange={setSelection} disabled={saving} />}
               <div className="proj-form-actions">
-                <button type="submit" className="btn" disabled={draft.trim() === ""}>
+                <button type="submit" className="btn" disabled={draft.trim() === "" || saving || (mode === "new" && !selection)}>
                   {mode === "new" ? translate("Create") : translate("Rename")}
                 </button>
                 <button type="button" className="btn ghost" onClick={() => { clearError(); setMode("list"); }}>
@@ -129,7 +144,7 @@ export function ProjectSwitcher() {
             </form>
           )}
 
-          {archived.length > 0 && (
+          {mode === "list" && archived.length > 0 && (
             <div className="proj-archived">
               <button type="button" className="link" aria-expanded={showArchived} onClick={() => setShowArchived((now) => !now)}>
                 {t("Archived (")}{archived.length})
