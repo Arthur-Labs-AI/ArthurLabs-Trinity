@@ -30,7 +30,7 @@ pub(crate) fn descriptor(model: &str, reasoning: bool, mode: ExecutionMode) -> D
         output_microusd_per_million: 1,
     }
 }
-fn policy(one: &Descriptor) -> Policy {
+pub(in crate::storage) fn policy(one: &Descriptor) -> Policy {
     Policy {
         version: "test-policy.1".into(),
         seed: 19,
@@ -54,7 +54,7 @@ fn policy(one: &Descriptor) -> Policy {
         max_retries: 1,
     }
 }
-fn store_seed(lab: &Lab, project: &str, object: &GoldObject) -> String {
+pub(in crate::storage) fn store_seed(lab: &Lab, project: &str, object: &GoldObject) -> String {
     let raw = &object.snapshot;
     let id = lab.object(
         project,
@@ -147,7 +147,7 @@ fn answer(input: &Input, label: Label) -> Answer {
         reason: Reason::PredicateSatisfied,
     }
 }
-enum Script {
+pub(in crate::storage) enum Script {
     Label(Label),
     Malformed,
     Missing,
@@ -157,14 +157,14 @@ enum Script {
     Uncertain,
     HugeUsage,
 }
-struct Scripted<'a> {
+pub(in crate::storage) struct Scripted<'a> {
     descriptor: Descriptor,
     script: Script,
     calls: AtomicUsize,
     during: Option<&'a (dyn Fn() + Send + Sync)>,
 }
 impl Scripted<'_> {
-    fn new(model: &str, reasoning: bool, script: Script) -> Self {
+    pub(in crate::storage) fn new(model: &str, reasoning: bool, script: Script) -> Self {
         Self {
             descriptor: descriptor(model, reasoning, ExecutionMode::Local),
             script,

@@ -71,3 +71,6 @@ pub(crate) mod tls_identity;
 
 #[allow(dead_code)]
 pub(crate) mod graph_v2_classification;
+
+#[cfg(test)]
+mod graph_v2_verification;

@@ -12,3 +12,6 @@ pub mod retrieval;
 pub mod embedding;
 
 pub mod classification;
+
+#[cfg(test)]
+pub mod verification;

@@ -45,10 +45,10 @@ impl From<ProjectionError> for Error {
     }
 }
 pub(crate) type Result<T> = std::result::Result<T, Error>;
-fn encode<T: Serialize>(value: &T) -> Result<String> {
+pub(super) fn encode<T: Serialize>(value: &T) -> Result<String> {
     serde_json::to_string(value).map_err(|_| Failure::Malformed.into())
 }
-fn decode<T: serde::de::DeserializeOwned>(value: &str) -> Result<T> {
+pub(super) fn decode<T: serde::de::DeserializeOwned>(value: &str) -> Result<T> {
     serde_json::from_str(value).map_err(|_| Failure::Malformed.into())
 }
 
@@ -169,7 +169,33 @@ fn permission(
         _ => Err(Failure::Permission.into()),
     }
 }
-fn observation(c: &Connection, run: &str, id: &str) -> Result<Observation> {
+pub(super) fn observation_permissions(
+    c: &Connection,
+    run: &str,
+    manifest: &Manifest,
+    observation: &Observation,
+) -> Result<bool> {
+    for (stage, descriptor) in [(&Stage::One, &manifest.one), (&Stage::Two, &manifest.two)] {
+        let exists = if *stage == Stage::One {
+            observation.one.is_some()
+        } else {
+            observation.two.is_some()
+        };
+        if exists && descriptor.mode == crate::graph_v2::project::ExecutionMode::Cloud {
+            let generation:Option<i64>=c.query_row("SELECT r.permission_generation FROM cg2_semantic_attempts a
+                        JOIN cg2_semantic_requests r ON r.id=a.request_id WHERE a.run_id=?1 AND a.candidate_id=?2 AND a.stage=?3",
+                        params![run,observation.input.pair.id,stage.name()],|row|row.get(0)).optional()?;
+            if generation.is_none()
+                || permission(c, &manifest.project, descriptor, stage).ok() != generation
+            {
+                return Ok(false);
+            }
+        }
+    }
+    Ok(true)
+}
+
+pub(super) fn observation(c: &Connection, run: &str, id: &str) -> Result<Observation> {
     let payload: String = c.query_row(
         "SELECT payload FROM cg2_semantic_observations WHERE run_id=?1 AND candidate_id=?2",
         params![run, id],
@@ -398,7 +424,7 @@ impl CaptureStore {
         self.journaled_write(|writer|writer.domain(|c| {
             open_project_in(c,&manifest.project)?;
             let generation=permission(c,&manifest.project,descriptor,stage)?;
-            let overrun:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM cg2_semantic_requests WHERE run_id=?1 AND json_extract(accounting,'$.failure')='cost_overrun')",[run],|row|row.get(0))?;
+            let overrun:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM cg2_semantic_requests WHERE run_id=?1 AND json_extract(accounting,'$.failure')='cost_overrun') OR EXISTS(SELECT 1 FROM cg2_verification_attempts WHERE run_id=?1 AND state='overrun')",[run],|row|row.get(0))?;
             if overrun {return Err(Failure::Budget.into());}
             let mut query=c.prepare("SELECT payload FROM cg2_semantic_observations WHERE run_id=?1 ORDER BY candidate_id")?;
             let observations=query.query_map([run],|row|row.get::<_,String>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
@@ -579,23 +605,10 @@ impl CaptureStore {
                 observation.effective = None;
                 observation.awaiting_verification = false;
             }
-            for (stage, descriptor) in [(&Stage::One, &manifest.one), (&Stage::Two, &manifest.two)]
-            {
-                let exists = if *stage == Stage::One {
-                    observation.one.is_some()
-                } else {
-                    observation.two.is_some()
-                };
-                if exists && descriptor.mode == crate::graph_v2::project::ExecutionMode::Cloud {
-                    let generation:Option<i64>=c.query_row("SELECT r.permission_generation FROM cg2_semantic_attempts a
-                        JOIN cg2_semantic_requests r ON r.id=a.request_id WHERE a.run_id=?1 AND a.candidate_id=?2 AND a.stage=?3",
-                        params![run,observation.input.pair.id,stage.name()],|row|row.get(0)).optional()?;
-                    if permission(&c, &manifest.project, descriptor, stage).ok() != generation {
-                        observation.failure = Some(Failure::Permission);
-                        observation.effective = None;
-                        observation.awaiting_verification = false;
-                    }
-                }
+            if !observation_permissions(&c, run, &manifest, observation)? {
+                observation.failure = Some(Failure::Permission);
+                observation.effective = None;
+                observation.awaiting_verification = false;
             }
         }
         let (charge, tokens, requests): (i64, i64, u32) = c.query_row(
