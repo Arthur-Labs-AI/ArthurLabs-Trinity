@@ -323,6 +323,20 @@ impl CaptureStore {
         budget: &IndexBudget,
         stop: &AtomicBool,
     ) -> Result<IndexReport> {
+        self.reconcile_graph_index_selection(project, after, None, provider, budget, stop).await
+    }
+
+    #[cfg(test)]
+    pub(super) async fn reconcile_graph_object(
+        &self, project:&str, object:&str, provider:&dyn Provider, budget:&IndexBudget, stop:&AtomicBool,
+    ) -> Result<IndexReport> {
+        self.reconcile_graph_index_selection(project, "", Some(object), provider, budget, stop).await
+    }
+
+    async fn reconcile_graph_index_selection(
+        &self, project:&str, after:&str, object:Option<&str>,
+        provider:&dyn Provider, budget:&IndexBudget, stop:&AtomicBool,
+    ) -> Result<IndexReport> {
         if !(1..=500).contains(&budget.max_objects) || budget.max_requests > 2048 {
             return Err(Failure::Budget.into());
         }
@@ -335,7 +349,10 @@ impl CaptureStore {
             }
             (
                 scope,
-                object_page(&connection, project, after, budget.max_objects + 1)?,
+                match object {
+                    Some(id) => vec![id.to_string()],
+                    None => object_page(&connection, project, after, budget.max_objects + 1)?,
+                },
             )
         };
         let mut report = IndexReport {

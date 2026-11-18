@@ -107,7 +107,7 @@ test("the provider budget: one focused proposal and two verification passes; onl
 });
 
 test("integration stays on the existing relation semantics and schema, and is off by default", () => {
-  assert.match(read("storage/migrations.rs"), /pub const SCHEMA_VERSION: i64 = 16;/); // integration itself added none; v8 and v9 belong to Thought Evolution, v10 to the sync journal
+  assert.match(read("storage/migrations.rs"), /pub const SCHEMA_VERSION: i64 = 17;/); // integration itself added none; v8 and v9 belong to Thought Evolution, v10 to the sync journal
   assert.match(read("graph/integration.rs"), /pub const DEFAULT_ENABLED: bool = false;/);
   const semantics = read("graph/semantics.rs");
   for (const kind of ["related_to", "extends", "depends_on", "contradicts", "derived_from", "duplicates", "supersedes"]) assert.match(semantics, new RegExp(`kind: "${kind}"`));

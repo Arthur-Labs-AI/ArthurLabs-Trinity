@@ -80,6 +80,7 @@ pub enum Reason {
     UserRejected,
     UserCorrected,
     ReviewRequested,
+    Revalidated,
     PriorHumanRejection,
     ExistingPrimary,
     CostOverrun,

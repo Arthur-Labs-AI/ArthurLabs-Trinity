@@ -103,7 +103,7 @@ pub(crate) fn pair_inputs(lab: &Lab, index: usize) -> (String, Vec<Input>) {
     assert_eq!(inputs.len(), 1);
     (project.id, inputs)
 }
-fn answer(input: &Input, label: Label) -> Answer {
+pub(in crate::storage) fn answer(input: &Input, label: Label) -> Answer {
     let (outcome, kind, direction) = match label {
         Label::Relation { kind, direction } => (Outcome::Relation, Some(kind), Some(direction)),
         Label::NoRelation {} => (Outcome::NoRelation, None, None),

@@ -74,3 +74,6 @@ pub(crate) mod graph_v2_classification;
 
 #[cfg(test)]
 mod graph_v2_verification;
+
+#[cfg(test)]
+mod graph_v2_evolution;

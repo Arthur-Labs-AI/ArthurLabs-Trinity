@@ -444,7 +444,7 @@ pub(crate) fn mutual_tls() -> Result<()> {
         .map_err(|_| E::Storage)?
         .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
         .map_err(|_| E::Storage)?;
-    require(version == 16)
+    require(version == 17)
 }
 pub(crate) fn composition_checks() -> Result<()> {
     use composition::lab::{Attempt, SyntheticPossessionProof};

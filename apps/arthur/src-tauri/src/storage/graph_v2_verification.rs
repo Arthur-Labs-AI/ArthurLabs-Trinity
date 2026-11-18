@@ -38,6 +38,8 @@ pub struct Edge {
     pub verifier: Option<Descriptor>,
     pub policy: String,
     pub evidence_signature: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub superseded_by: Option<String>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -124,6 +126,8 @@ pub struct Usage {
     cost_basis: String,
     failure: Option<Failure>,
 }
+type Fence<'a> = dyn Fn(&Connection) -> Result<bool> + Sync + 'a;
+
 struct Work {
     request: Request,
     manifest: Manifest,
@@ -137,7 +141,7 @@ enum Admission {
     Complete(Box<Outcome>),
     Work(Box<Work>),
 }
-fn load_edge(c: &Connection, id: &str) -> Result<Option<Edge>> {
+pub(super) fn load_edge(c: &Connection, id: &str) -> Result<Option<Edge>> {
     let raw: Option<String> = c
         .query_row(
             "SELECT payload FROM cg2_claim_relations WHERE id=?1",
@@ -195,7 +199,7 @@ fn permission(c: &Connection, project: &str, descriptor: &Descriptor) -> Result<
     Ok(c.query_row("SELECT generation FROM cg2_verification_permissions WHERE project_id=?1 AND provider=?2 AND enabled=1",
         params![project,descriptor.provider],|r|r.get(0)).optional()?)
 }
-fn persist(c: &Connection, edge: &mut Edge, expected: Option<i64>) -> Result<()> {
+pub(super) fn persist(c: &Connection, edge: &mut Edge, expected: Option<i64>) -> Result<()> {
     if load_edge(c, &edge.id)?.as_ref().map(|e| e.version) != expected {
         return Err(Failure::Stale.into());
     }
@@ -256,10 +260,21 @@ impl CaptureStore {
         candidate: &str,
         verifier: Option<&dyn Verifier>,
     ) -> Result<Admission> {
+        self.admit_fenced(run, candidate, verifier, &|_| Ok(true))
+    }
+
+    fn admit_fenced(
+        &self,
+        run: &str,
+        candidate: &str,
+        verifier: Option<&dyn Verifier>,
+        fence: &Fence<'_>,
+    ) -> Result<Admission> {
         self.journaled_write(|writer|writer.domain(|c| {
             let manifest = manifest(c,run)?;
             let observation = observation(c,run,candidate)?;
             let outcome = |status, reason| Ok(Admission::Complete(Box::new(Outcome::new(observation.clone(),status,reason,None))));
+            if !fence(c)? { return outcome(Status::Stale,Reason::Stale); }
             if current(c,&observation.input).is_err() { return outcome(Status::Stale,Reason::Stale); }
             if !observation_permissions(c,run,&manifest,&observation)? { return outcome(Status::Deferred,Reason::Permission); }
             if !observation.awaiting_verification || observation.failure.is_some() {
@@ -276,7 +291,7 @@ impl CaptureStore {
             let prior=load_edge(c,&id)?;
             let expected=prior.as_ref().map(|edge|edge.version);
             if let Some(edge)=&prior {
-                if edge.origin==Origin::User || matches!(edge.status,Status::Verified|Status::ReviewRequired|Status::Superseded|Status::Stale) {
+                if edge.origin==Origin::User || matches!(edge.status,Status::Verified|Status::ReviewRequired|Status::Superseded) {
                     if current(c,&edge.observation.input).is_err() {
                         return outcome(Status::Stale,Reason::Stale);
                     }
@@ -295,7 +310,7 @@ impl CaptureStore {
                 id, version:0, run:run.into(), observation:observation.clone(), kind,direction,
                 status:Status::Deferred,origin:Origin::Model,decision_origin:Origin::Model,reason:Reason::ProviderUnavailable,
                 evidence_signature:fingerprint(&(claims,&input.a.publication,&input.b.publication,&evidence)),
-                evidence, assessment:None, verifier:None, policy:POLICY.into(),
+                evidence, assessment:None, verifier:None, policy:POLICY.into(),superseded_by:None,
                 created_at:match &prior {Some(edge)=>edge.created_at.clone(),None=>now_rfc3339()?},
                 updated_at:String::new(),
             };
@@ -397,8 +412,20 @@ impl CaptureStore {
         verifier: Option<&dyn Verifier>,
         stop: &AtomicBool,
     ) -> Result<Outcome> {
+        self.verify_relation_fenced(run, candidate, verifier, stop, &|_| Ok(true))
+            .await
+    }
+
+    pub(super) async fn verify_relation_fenced(
+        &self,
+        run: &str,
+        candidate: &str,
+        verifier: Option<&dyn Verifier>,
+        stop: &AtomicBool,
+        fence: &Fence<'_>,
+    ) -> Result<Outcome> {
         let mut outcome = self
-            .verify_relation_inner(run, candidate, verifier, stop)
+            .verify_relation_inner(run, candidate, verifier, stop, fence)
             .await?;
         outcome.partial |= self.semantic_report(run)?.partial;
         Ok(outcome)
@@ -410,6 +437,7 @@ impl CaptureStore {
         candidate: &str,
         verifier: Option<&dyn Verifier>,
         stop: &AtomicBool,
+        fence: &Fence<'_>,
     ) -> Result<Outcome> {
         if stop.load(Ordering::Relaxed) {
             let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
@@ -420,7 +448,7 @@ impl CaptureStore {
                 None,
             ));
         }
-        let mut work = match self.admit(run, candidate, verifier)? {
+        let mut work = match self.admit_fenced(run, candidate, verifier, fence)? {
             Admission::Complete(outcome) => return Ok(*outcome),
             Admission::Work(work) => *work,
         };
@@ -435,7 +463,11 @@ impl CaptureStore {
         let response = loop {
             let invalid = {
                 let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-                guard(&c, &work, &descriptor)?
+                if fence(&c)? {
+                    guard(&c, &work, &descriptor)?
+                } else {
+                    Some(Reason::Stale)
+                }
             };
             let failure = match invalid {
                 Some(Reason::Stale) => Some(Failure::Stale),
@@ -511,7 +543,7 @@ impl CaptureStore {
             failure,
         };
         self.journaled_write(|writer|writer.domain(|c| {
-            let invalid=guard(c,&work,&descriptor)?;
+            let invalid=if fence(c)? {guard(c,&work,&descriptor)?}else{Some(Reason::Stale)};
             let uncertain=matches!(failure,Some(Failure::Timeout|Failure::UnknownAttempt|Failure::Cancelled|Failure::Stale|Failure::Permission));
             let state=if overrun {"overrun"} else if uncertain {"uncertain"} else if invalid.is_none() && (failure==Some(Failure::Unavailable) || matches!(assessment,Err(Reason::InvalidResponse))) {"retryable"} else {"finished"};
             if c.execute("UPDATE cg2_verification_attempts SET state=?2,accounting=?3 WHERE id=?1 AND state='pending'",
@@ -664,7 +696,10 @@ impl CaptureStore {
             if !matches!(
                 edge.status,
                 Status::Rejected | Status::Superseded | Status::Stale
-            ) && current(&c, &edge.observation.input).is_err()
+            ) && !(edge.status == Status::ReviewRequired
+                && edge.origin == Origin::User
+                && edge.reason == Reason::Stale)
+                && current(&c, &edge.observation.input).is_err()
             {
                 edge.status = Status::Stale;
                 edge.reason = Reason::Stale;
@@ -722,4 +757,4 @@ pub struct RelationPage {
 }
 
 #[path = "graph_v2_verification_tests.rs"]
-mod tests;
+pub(super) mod tests;

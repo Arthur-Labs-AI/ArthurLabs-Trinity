@@ -61,15 +61,15 @@ fn classify(
     .unwrap();
     id
 }
-struct Judge<'a> {
+pub(in crate::storage) struct Judge<'a> {
     descriptor: Descriptor,
     answer: Reason,
     failure: Option<Failure>,
     calls: AtomicUsize,
-    during: Option<&'a (dyn Fn() + Send + Sync)>,
+    pub(in crate::storage) during: Option<&'a (dyn Fn() + Send + Sync)>,
 }
 impl Judge<'_> {
-    fn new(answer: Reason) -> Self {
+    pub(in crate::storage) fn new(answer: Reason) -> Self {
         let mut descriptor = descriptor("independent-verifier", true, ExecutionMode::Local);
         descriptor.revision = Some("verifier.1".into());
         Self {
@@ -910,7 +910,7 @@ fn schema16_migration_rolls_back_history_and_ledger_together() {
     let mut c = Connection::open_in_memory().unwrap();
     migrate_with(&mut c, &STEPS[..15]).unwrap();
     assert!(
-        migrate_with_fault_for_test(&mut c, &STEPS, 16, MigrationFaultPoint::AfterVersionBump)
+        migrate_with_fault_for_test(&mut c, &STEPS[..16], 16, MigrationFaultPoint::AfterVersionBump)
             .is_err()
     );
     assert_eq!(
@@ -927,7 +927,7 @@ fn schema16_migration_rolls_back_history_and_ledger_together() {
         .unwrap(),
         0
     );
-    migrate_with(&mut c, &STEPS).unwrap();
+    migrate_with(&mut c, &STEPS[..16]).unwrap();
     assert_eq!(
         c.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
             .unwrap(),

@@ -1,0 +1,1187 @@
+//! Explicit fixture worker over committed source clocks and the P1–P4 pipeline.
+use super::{
+    capture_store::{CaptureStore, StoreError},
+    graph_v2_claims::{current_source, projection_in},
+    graph_v2_classification::{current, decode, encode, Error, Result},
+    graph_v2_index::IndexBudget,
+    graph_v2_store::has_embedding,
+    graph_v2_verification::{load_edge, persist, Edge},
+    journal::JournaledError,
+};
+use crate::graph_v2::{
+    claims::{Extraction, ExtractionStatus},
+    classification::{
+        audit_metrics, fingerprint, Coverage, Failure, Input, Observation, Policy, Provider,
+    },
+    evolution::{align, Alignment, Change, VERSION},
+    project::ExecutionMode,
+    retrieval::{self, Candidate, Channel, Endpoint, Pair},
+    verification::{Origin, Reason, Status, Verifier},
+    ONTOLOGY_VERSION,
+};
+use rusqlite::{params, Connection, OptionalExtension};
+use serde::{Deserialize, Serialize};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::atomic::{AtomicBool, Ordering},
+};
+
+const MAX_ATTEMPTS: i64 = 3;
+const MAX_IMPACT: usize = 512;
+const MAX_CANDIDATES: usize = 128;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum State {
+    Pending,
+    Running,
+    Partial,
+    Blocked,
+    Deferred,
+    Completed,
+    Failed,
+    Cancelled,
+    Stale,
+}
+impl State {
+    fn code(self) -> &'static str {
+        match self {
+            Self::Pending => "pending",
+            Self::Running => "running",
+            Self::Partial => "partial",
+            Self::Blocked => "blocked",
+            Self::Deferred => "deferred",
+            Self::Completed => "completed",
+            Self::Failed => "failed",
+            Self::Cancelled => "cancelled",
+            Self::Stale => "stale",
+        }
+    }
+    fn retryable(self) -> bool {
+        matches!(self, Self::Pending | Self::Partial | Self::Deferred)
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum Cause {
+    Created,
+    Revision,
+    Claims,
+    MovedOut,
+    MovedIn,
+    Deleted,
+    Initialized,
+    Resumed,
+    Archived,
+    Availability,
+}
+#[derive(Clone, Serialize, Deserialize)]
+struct SourceStamp {
+    revision: String,
+    membership: i64,
+    publication: Option<String>,
+}
+#[derive(Clone, Serialize, Deserialize)]
+struct Event {
+    version: String,
+    ontology: String,
+    project: String,
+    object: String,
+    generation: i64,
+    project_generation: i64,
+    cause: Cause,
+    epoch: String,
+    source: Option<SourceStamp>,
+    previous_revision: Option<String>,
+    coalesced: i64,
+}
+#[derive(Clone, Serialize, Deserialize)]
+struct Previous {
+    source: SourceStamp,
+    complete: Option<Extraction>,
+}
+#[derive(Clone, Serialize, Deserialize)]
+struct Plan {
+    run: Option<String>,
+    clocks: BTreeMap<String, i64>,
+    coverage: Coverage,
+    affected: Vec<String>,
+    alignment: Vec<Alignment>,
+    more_impact: bool,
+    cached: usize,
+    rejections_cached: usize,
+    shared_deferred: usize,
+    shared: Vec<SharedPair>,
+    negative_cached: usize,
+    review_required: usize,
+}
+#[derive(Clone, Serialize, Deserialize)]
+struct SharedPair {
+    run: String,
+    candidate: String,
+}
+#[derive(Clone)]
+struct Lease {
+    id: String,
+    attempt: i64,
+    event: Event,
+    plan: Option<Plan>,
+    previous: Option<Previous>,
+    archived: bool,
+    enabled: bool,
+}
+#[derive(Default, Clone, Serialize, Deserialize)]
+struct Diagnostic {
+    reasons: BTreeSet<String>,
+    alignment: Vec<Alignment>,
+    affected: usize,
+    stale: usize,
+    human_preserved: usize,
+    superseded: usize,
+    retained: usize,
+    provider_pairs_cached: usize,
+    human_rejections_cached: usize,
+    shared_deferred: usize,
+    negative_cached: usize,
+    verified: usize,
+    review_required: usize,
+    rejected: usize,
+    deferred: usize,
+    no_relation: usize,
+    coverage: Option<Coverage>,
+    classification_run: Option<String>,
+    stage_requests: u32,
+    estimated_cost_microusd: u64,
+    negative_audit: Option<serde_json::Value>,
+    index: Option<serde_json::Value>,
+}
+pub(super) struct Pipeline<'a> {
+    pub notices: Option<&'a tokio::sync::broadcast::Sender<Notice>>,
+    pub extractor: Option<&'a dyn crate::graph_v2::claims::ClaimExtractor>,
+    pub one: &'a dyn Provider,
+    pub two: &'a dyn Provider,
+    pub verifier: Option<&'a dyn Verifier>,
+    pub embedding: Option<&'a dyn crate::graph_v2::embedding::Provider>,
+    pub semantic: &'a Policy,
+    pub retrieval: &'a retrieval::Policy,
+}
+#[derive(Clone, Debug, Serialize)]
+pub(super) struct Notice {
+    pub project: String,
+    pub object: String,
+    pub job: String,
+    pub attempt: i64,
+    pub state: State,
+}
+#[derive(Debug, Serialize)]
+pub(super) struct Progress {
+    events: i64,
+    dirty_sources: i64,
+    jobs: BTreeMap<String, i64>,
+    recent: Vec<serde_json::Value>,
+}
+
+fn clock(c: &Connection, project: &str, object: &str) -> Result<Option<i64>> {
+    Ok(c.query_row(
+        "SELECT generation FROM cg2_evolution_sources WHERE project_id=?1 AND object_id=?2",
+        params![project, object],
+        |r| r.get(0),
+    )
+    .optional()?)
+}
+fn pair_key(input: &Input) -> String {
+    let identity = |side: &crate::graph_v2::classification::ClaimSource| {
+        (
+            side.claim.id.0.clone(),
+            side.snapshot.key.object.0.clone(),
+            side.snapshot.key.revision.0.clone(),
+            side.generation,
+            side.publication.clone(),
+        )
+    };
+    let mut ends = [identity(&input.a), identity(&input.b)];
+    ends.sort();
+    fingerprint(&(
+        VERSION,
+        &input.a.snapshot.key.project.0,
+        &input.project_epoch,
+        ends,
+    ))
+}
+
+fn project_clock(c: &Connection, project: &str) -> Result<(i64, String, bool)> {
+    Ok(c.query_row(
+        "SELECT e.generation,p.updated_at,p.archived_at IS NOT NULL
+        FROM cg2_evolution_projects e JOIN projects p ON p.id=e.project_id WHERE p.id=?1",
+        [project],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    )?)
+}
+fn source(
+    c: &Connection,
+    project: &str,
+    object: &str,
+) -> Result<Option<(SourceStamp, Option<Extraction>)>> {
+    let row: Option<(String, i64)> = c
+        .query_row(
+            "SELECT o.current_revision_id,COALESCE(g.generation,0)
+        FROM knowledge_objects o LEFT JOIN cg2_membership_generation g ON g.object_id=o.id
+        WHERE o.id=?1 AND o.project_id=?2 AND o.current_revision_id IS NOT NULL",
+            params![object, project],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?;
+    let Some((revision, membership)) = row else {
+        return Ok(None);
+    };
+    let input = current_source(c, project, object)?;
+    let extraction = projection_in(c, &input)?.map(|p| p.extraction);
+    let publication = extraction.as_ref().map(fingerprint);
+    Ok(Some((
+        SourceStamp {
+            revision,
+            membership,
+            publication,
+        },
+        extraction,
+    )))
+}
+
+fn fenced(c: &Connection, lease: &Lease, clocks: &BTreeMap<String, i64>) -> Result<bool> {
+    let e = &lease.event;
+    let (epoch, updated, _) = project_clock(c, &e.project)?;
+    let owner:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM cg2_evolution_jobs WHERE id=?1 AND attempt=?2 AND state='running')",
+        params![lease.id,lease.attempt],|r|r.get(0))?;
+    if !owner
+        || epoch != e.project_generation
+        || updated != e.epoch
+        || clock(c, &e.project, &e.object)? != Some(e.generation)
+    {
+        return Ok(false);
+    }
+    for (object, expected) in clocks {
+        if clock(c, &e.project, object)? != Some(*expected) {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+impl CaptureStore {
+    pub(super) fn enroll_evolution(&self, project: &str) -> Result<()> {
+        self.journaled_write(|w| {
+            w.domain(|c| {
+                c.execute(
+                    "INSERT OR IGNORE INTO cg2_evolution_projects(project_id) VALUES(?1)",
+                    [project],
+                )?;
+                c.execute(
+                    "INSERT OR IGNORE INTO cg2_evolution_sources(project_id,object_id,cause)
+                SELECT project_id,id,'initialized' FROM knowledge_objects WHERE project_id=?1",
+                    [project],
+                )?;
+                Ok(())
+            })
+        })
+        .map_err(JournaledError::flatten)
+    }
+
+    /// Only the exclusive native owner may call recovery at startup. A newer
+    /// lease fences any older worker. The checkpointed P3/P4 ledgers own resend decisions.
+    pub(super) fn recover_evolution(&self, project: &str) -> Result<usize> {
+        self.journaled_write(|w| w.domain(|c| {
+            c.execute("UPDATE cg2_evolution_attempts SET state='interrupted' WHERE state='running'
+                AND job_id IN (SELECT id FROM cg2_evolution_jobs WHERE project_id=?1 AND state='running')",[project])?;
+            Ok(c.execute("UPDATE cg2_evolution_jobs SET state='pending',due=0
+                WHERE project_id=?1 AND state='running'",[project])?)
+        })).map_err(JournaledError::flatten)
+    }
+
+    fn claim_evolution(&self, project: &str, now: i64) -> Result<Option<Lease>> {
+        self.journaled_write(|w| w.domain(|c| {
+            let (project_generation,epoch,archived)=project_clock(c,project)?;
+            let busy:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM cg2_evolution_jobs WHERE project_id=?1 AND state='running')",[project],|r|r.get(0))?;
+            if busy {return Ok(None);}
+            c.execute("UPDATE cg2_evolution_jobs AS j SET state='stale' WHERE j.project_id=?1
+                AND j.state IN ('pending','partial','deferred','blocked') AND
+                (j.project_generation<>?2 OR j.source_generation<>(SELECT s.generation FROM cg2_evolution_sources s WHERE s.project_id=j.project_id AND s.object_id=j.object_id))",
+                params![project,project_generation])?;
+            let row:Option<(String,i64,i64,String,Option<String>)>=c.query_row(
+                "SELECT s.object_id,s.generation,s.consumed,s.cause,s.previous
+                 FROM cg2_evolution_sources s WHERE s.project_id=?1 AND s.generation>s.consumed
+                 AND NOT EXISTS(SELECT 1 FROM cg2_evolution_jobs j WHERE j.project_id=s.project_id AND j.object_id=s.object_id
+                 AND j.source_generation=s.generation AND j.project_generation=?2 AND j.due>?3)
+                 ORDER BY s.consumed DESC,s.object_id LIMIT 1",
+                params![project,project_generation,now],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?))).optional()?;
+            let Some((object,generation,consumed,cause,previous))=row else {return Ok(None);};
+            let previous:Option<Previous>=previous.map(|raw|decode(&raw)).transpose()?;
+            let (source,invalid)=match source(c,project,&object) {
+                Ok(value)=>(value.map(|(stamp,_)|stamp),false),
+                Err(Error::Projection(_))=>(None,true),
+                Err(error)=>return Err(error),
+            };
+            let enabled=has_embedding(c,project)? && !invalid;
+            let event=Event{version:VERSION.into(),ontology:ONTOLOGY_VERSION.into(),project:project.into(),object,
+                generation,project_generation,epoch,cause:decode(&encode(&cause)?)?,
+                previous_revision:previous.as_ref().map(|p|p.source.revision.clone()),source,
+                coalesced:(generation-consumed-1).max(0)};
+            let id=fingerprint(&(VERSION,project,&event.object,generation,project_generation));
+            let prior:Option<(i64,Option<String>)>=c.query_row("SELECT attempt,plan FROM cg2_evolution_jobs WHERE id=?1",
+                [&id],|r|Ok((r.get(0)?,r.get(1)?))).optional()?;
+            let (attempt,plan)=prior.unwrap_or((0,None));
+            if attempt>=MAX_ATTEMPTS {
+                c.execute("UPDATE cg2_evolution_jobs SET state='failed',diagnostic=?2 WHERE id=?1",params![id,
+                    encode(&Diagnostic{reasons:BTreeSet::from(["attempt_limit".into()]),..Default::default()})?])?;
+                c.execute("UPDATE cg2_evolution_sources SET consumed=generation WHERE project_id=?1 AND object_id=?2",params![project,event.object])?;
+                return Ok(None);
+            }
+
+            let attempt=attempt+1;
+            c.execute("INSERT INTO cg2_evolution_jobs(id,project_id,object_id,source_generation,project_generation,state,attempt,snapshot)
+                VALUES(?1,?2,?3,?4,?5,'running',?6,?7) ON CONFLICT(id) DO UPDATE SET state='running',attempt=excluded.attempt",
+                params![id,project,event.object,generation,project_generation,attempt,encode(&event)?])?;
+            c.execute("INSERT INTO cg2_evolution_attempts VALUES(?1,?2,'running',NULL)",params![id,attempt])?;
+            Ok(Some(Lease{id,attempt,event,plan:plan.map(|raw|decode(&raw)).transpose()?,previous,archived,enabled}))
+        })).map_err(JournaledError::flatten)
+    }
+
+    fn checkpoint_evolution(&self, lease: &Lease, plan: &Plan, inputs: &[Input]) -> Result<bool> {
+        self.journaled_write(|w| {
+            w.domain(|c| {
+                if !fenced(c, lease, &plan.clocks)? {
+                    return Ok(false);
+                }
+                c.execute(
+                    "UPDATE cg2_evolution_jobs SET plan=?2 WHERE id=?1",
+                    params![lease.id, encode(plan)?],
+                )?;
+                if let Some(run) = &plan.run {
+                    for input in inputs {
+                        c.execute(
+                            "INSERT INTO cg2_evolution_pairs VALUES(?1,?2,?3,?4)",
+                            params![pair_key(input), lease.id, run, input.pair.id],
+                        )?;
+                    }
+                }
+                Ok(true)
+            })
+        })
+        .map_err(JournaledError::flatten)
+    }
+
+    fn finish_evolution(
+        &self,
+        lease: &Lease,
+        now: i64,
+        state: State,
+        mut diagnostic: Diagnostic,
+        plan: Option<&Plan>,
+    ) -> Result<State> {
+        self.journaled_write(|w| w.domain(|c| {
+            let event=&lease.event;
+            let empty=BTreeMap::new();
+            let state=if fenced(c,lease,plan.map_or(&empty,|p|&p.clocks))? {state} else {
+                diagnostic.reasons.insert("source_or_lease_changed".into());
+                State::Stale
+            };
+            let retry=state.retryable() && lease.attempt<MAX_ATTEMPTS;
+            let due=if retry {now.saturating_add(2_i64.pow(lease.attempt as u32))}else{0};
+            let encoded=encode(&diagnostic)?;
+            let changed=c.execute("UPDATE cg2_evolution_jobs SET state=?3,due=?4,diagnostic=?5 WHERE id=?1 AND attempt=?2 AND state='running'",
+                params![lease.id,lease.attempt,state.code(),due,encoded])?;
+            if changed==0 {return Ok(State::Stale);}
+            c.execute("UPDATE cg2_evolution_attempts SET state=?3,diagnostic=?4 WHERE job_id=?1 AND attempt=?2",
+                params![lease.id,lease.attempt,state.code(),encoded])?;
+            let current_focus=clock(c,&event.project,&event.object)?==Some(event.generation);
+            if current_focus && state==State::Stale {
+                // A dependency or project epoch changed while the focus remained still.
+                c.execute("UPDATE cg2_evolution_sources SET generation=generation+1 WHERE project_id=?1 AND object_id=?2",
+                    params![event.project,event.object])?;
+            } else if current_focus {
+                let prior=if let Ok(Some((stamp,Some(extraction))))=source(c,&event.project,&event.object) {
+                    if extraction.status==ExtractionStatus::Complete {Some(encode(&Previous{source:stamp,complete:Some(extraction)})?)}else{None}
+                }else{None};
+                c.execute("UPDATE cg2_evolution_sources SET consumed=CASE WHEN ?4 THEN consumed ELSE generation END,previous=COALESCE(?3,previous)
+                    WHERE project_id=?1 AND object_id=?2",params![event.project,event.object,prior,retry])?;
+            }
+            Ok(state)
+        })).map_err(JournaledError::flatten)
+    }
+
+    pub(super) fn retry_evolution(&self, project: &str, object: &str) -> Result<bool> {
+        self.journaled_write(|w|w.domain(|c| {
+            // Reopen the existing identity/plan only. An ambiguous provider attempt stays ambiguous.
+            let changed=c.execute("UPDATE cg2_evolution_sources SET consumed=generation-1 WHERE project_id=?1 AND object_id=?2
+                AND EXISTS(SELECT 1 FROM cg2_evolution_jobs j WHERE j.project_id=?1 AND j.object_id=?2
+                    AND j.source_generation=cg2_evolution_sources.generation AND j.state IN ('blocked','cancelled','deferred','partial','failed')
+                    AND j.attempt<?3)",params![project,object,MAX_ATTEMPTS])?;
+            if changed>0 {
+                c.execute("UPDATE cg2_evolution_jobs SET due=0 WHERE project_id=?1 AND object_id=?2 AND state IN ('blocked','cancelled','deferred','partial','failed')",
+                    params![project,object])?;
+            }
+            Ok(changed>0)
+        })).map_err(JournaledError::flatten)
+    }
+
+    pub(super) fn evolution_progress(&self, project: &str) -> Result<Progress> {
+        let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+        let events = c.query_row(
+            "SELECT events FROM cg2_evolution_projects WHERE project_id=?1",
+            [project],
+            |r| r.get(0),
+        )?;
+        let dirty_sources=c.query_row("SELECT count(*) FROM cg2_evolution_sources WHERE project_id=?1 AND generation>consumed",[project],|r|r.get(0))?;
+        let mut counts = c.prepare(
+            "SELECT state,count(*) FROM cg2_evolution_jobs WHERE project_id=?1 GROUP BY state",
+        )?;
+        let jobs = counts
+            .query_map([project], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?;
+        let mut latest=c.prepare("SELECT id,state,attempt,snapshot,diagnostic FROM cg2_evolution_jobs WHERE project_id=?1 ORDER BY rowid DESC LIMIT 32")?;
+        let rows = latest.query_map([project], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, i64>(2)?,
+                r.get::<_, String>(3)?,
+                r.get::<_, Option<String>>(4)?,
+            ))
+        })?;
+        let recent=rows.map(|row| {
+            let(id,state,attempt,event,diagnostic)=row?;
+            Ok(serde_json::json!({"id":id,"state":state,"attempt":attempt,"event":decode::<Event>(&event)?,
+                "diagnostic":diagnostic.map(|raw|decode::<Diagnostic>(&raw)).transpose()?}))
+        }).collect::<Result<_>>()?;
+        Ok(Progress {
+            events,
+            dirty_sources,
+            jobs,
+            recent,
+        })
+    }
+}
+
+fn incident(
+    c: &Connection,
+    project: &str,
+    object: &str,
+    after: &str,
+    limit: usize,
+) -> Result<Vec<Edge>> {
+    let mut query = c.prepare(
+        "SELECT payload FROM cg2_claim_relations
+        WHERE project_id=?1 AND (object_low=?2 OR object_high=?2) AND id>?3 ORDER BY id LIMIT ?4",
+    )?;
+    let rows = query.query_map(params![project, object, after, limit as i64], |r| {
+        r.get::<_, String>(0)
+    })?;
+    rows.map(|r| decode(&r?)).collect()
+}
+
+fn note(d: &mut Diagnostic, reason: &str) {
+    d.reasons.insert(reason.into());
+}
+
+impl CaptureStore {
+    pub(super) fn evolution_impact_page(
+        &self,
+        project: &str,
+        object: &str,
+        after: &str,
+        limit: usize,
+    ) -> Result<Vec<Edge>> {
+        let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+        incident(&c, project, object, after, limit.clamp(1, 128))
+    }
+
+    fn invalidate_impacts(&self, lease: &Lease, d: &mut Diagnostic) -> Result<(Vec<Edge>, bool)> {
+        // One bounded page per transaction. Every incident record is visited,
+        // including when one object pair spans multiple read API pages.
+        let mut cursor = String::new();
+        let mut affected = Vec::new();
+        loop {
+            let page = self
+                .journaled_write(|w| {
+                    w.domain(|c| {
+                        if !fenced(c, lease, &BTreeMap::new())? {
+                            return Err(Failure::Stale.into());
+                        }
+                        let mut page =
+                            incident(c, &lease.event.project, &lease.event.object, &cursor, 128)?;
+                        for edge in &mut page {
+                            if !matches!(
+                                edge.status,
+                                Status::Stale | Status::Superseded | Status::Rejected
+                            ) && current(c, &edge.observation.input).is_err()
+                            {
+                                let version = edge.version;
+                                edge.status = if edge.origin == Origin::User {
+                                    Status::ReviewRequired
+                                } else {
+                                    Status::Stale
+                                };
+                                if edge.reason != Reason::Stale || edge.origin != Origin::User {
+                                    edge.reason = Reason::Stale;
+                                    edge.decision_origin = Origin::System;
+                                    persist(c, edge, Some(version))?;
+                                }
+                            }
+                        }
+                        Ok::<_, Error>(page)
+                    })
+                })
+                .map_err(JournaledError::flatten)?;
+            let last = page.len() < 128;
+            for edge in page {
+                cursor = edge.id.clone();
+                d.affected += 1;
+                d.stale += usize::from(edge.status == Status::Stale);
+                d.human_preserved += usize::from(edge.origin == Origin::User);
+                if affected.len() < MAX_IMPACT && edge.status != Status::Superseded {
+                    affected.push(edge);
+                }
+            }
+            if last {
+                break;
+            }
+        }
+        Ok((affected, d.affected > MAX_IMPACT))
+    }
+
+    fn add_impact_candidates(
+        &self,
+        lease: &Lease,
+        discovery: &mut retrieval::Discovery,
+        edges: &[Edge],
+    ) -> Result<()> {
+        let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+        if !fenced(&c, lease, &BTreeMap::new())? {
+            return Err(Failure::Stale.into());
+        }
+        let event = &lease.event;
+        let Some((focus, Some(focus_claims))) = source(&c, &event.project, &event.object)? else {
+            return Ok(());
+        };
+        let stamp = discovery.stamp.as_mut().ok_or(Failure::InvalidSource)?;
+        let mut pairs: BTreeSet<Pair> = discovery
+            .candidates
+            .iter()
+            .map(|row| row.pair.clone())
+            .collect();
+        let mut neighbors = BTreeSet::new();
+        for edge in edges {
+            let (a, b) = edge.endpoints();
+            neighbors.insert(if a == event.object { b } else { a });
+        }
+        for (rank, target) in neighbors.into_iter().enumerate() {
+            let Some((other, Some(other_claims))) = source(&c, &event.project, target)? else {
+                continue;
+            };
+            if other_claims.status != ExtractionStatus::Complete {
+                discovery.partial_claims = true;
+                continue;
+            }
+            stamp.objects.insert(
+                target.into(),
+                (other.revision.clone(), other.membership, other.publication),
+            );
+            for a in &focus_claims.claims {
+                for b in &other_claims.claims {
+                    let pair = Pair {
+                        focus: Endpoint {
+                            object: event.object.clone(),
+                            revision: focus.revision.clone(),
+                            claim: Some(a.id.0.clone()),
+                        },
+                        other: Endpoint {
+                            object: target.to_string(),
+                            revision: other.revision.clone(),
+                            claim: Some(b.id.0.clone()),
+                        },
+                    };
+                    if !pairs.insert(pair.clone()) {
+                        continue;
+                    }
+                    if discovery.candidates.len() >= MAX_CANDIDATES {
+                        discovery.partial_budget = true;
+                        return Ok(());
+                    }
+                    discovery.candidates.push(Candidate {
+                        pair,
+                        channels: BTreeMap::from([(Channel::Graph, rank + 1)]),
+                        score: 0.0,
+                    });
+                    *discovery.channel_hits.entry(Channel::Graph).or_default() += 1;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn unresolved_object_only(
+        &self,
+        lease: &Lease,
+        discovery: &retrieval::Discovery,
+    ) -> Result<usize> {
+        let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+        let event = &lease.event;
+        let Some((_, Some(focus))) = source(&c, &event.project, &event.object)? else {
+            return Err(Failure::Stale.into());
+        };
+        let mut nominated = BTreeMap::<&str, usize>::new();
+        let mut object_only = BTreeSet::new();
+        for candidate in &discovery.candidates {
+            let target = candidate.pair.other.object.as_str();
+            if candidate.pair.focus.claim.is_some() && candidate.pair.other.claim.is_some() {
+                *nominated.entry(target).or_default() += 1;
+            } else {
+                object_only.insert(target);
+            }
+        }
+        let mut unresolved = 0;
+        for target in object_only {
+            let complete = source(&c, &event.project, target)?
+                .and_then(|(_, claims)| claims)
+                .filter(|claims| claims.status == ExtractionStatus::Complete);
+            let covered = complete.is_some_and(|target_claims| {
+                focus
+                    .claims
+                    .len()
+                    .saturating_mul(target_claims.claims.len())
+                    <= *nominated.get(target).unwrap_or(&0)
+            });
+            unresolved += usize::from(!covered);
+        }
+        Ok(unresolved)
+    }
+
+    fn supersede_revalidated(
+        &self,
+        lease: &Lease,
+        plan: &Plan,
+        old: &Edge,
+        new: &Edge,
+    ) -> Result<bool> {
+        if old.id == new.id
+            || old.status != Status::Stale
+            || old.origin != Origin::Model
+            || new.origin != Origin::Model
+            || new.status != Status::Verified
+            || old.endpoints() != new.endpoints()
+            || (old.kind != new.kind
+                && new.kind != crate::graph_v2::ontology::RelationKind::Supersedes)
+        {
+            return Ok(false);
+        }
+        let old_input = &old.observation.input;
+        let new_input = &new.observation.input;
+        for before in [&old_input.a, &old_input.b] {
+            let after = if new_input.a.snapshot.key.object == before.snapshot.key.object {
+                &new_input.a
+            } else {
+                &new_input.b
+            };
+            if !align(Some(&before.extraction), Some(&after.extraction))
+                .iter()
+                .any(|item| {
+                    item.old.as_ref() == Some(&before.claim.id)
+                        && item.new.as_ref() == Some(&after.claim.id)
+                })
+            {
+                return Ok(false);
+            }
+        }
+        self.journaled_write(|w| {
+            w.domain(|c| {
+                if !fenced(c, lease, &plan.clocks)? {
+                    return Ok(false);
+                }
+                let Some(mut old_current) = load_edge(c, &old.id)? else {
+                    return Ok(false);
+                };
+                let Some(new_current) = load_edge(c, &new.id)? else {
+                    return Ok(false);
+                };
+                if old_current.version != old.version
+                    || new_current.version != new.version
+                    || current(c, &new_current.observation.input).is_err()
+                {
+                    return Ok(false);
+                }
+                old_current.status = Status::Superseded;
+                old_current.reason = Reason::Revalidated;
+                old_current.superseded_by = Some(new.id.clone());
+                old_current.decision_origin = Origin::System;
+                persist(c, &mut old_current, Some(old.version))?;
+                Ok(true)
+            })
+        })
+        .map_err(JournaledError::flatten)
+    }
+
+    pub(super) async fn step_evolution(
+        &self,
+        project: &str,
+        now: i64,
+        pipeline: &Pipeline<'_>,
+        stop: &AtomicBool,
+    ) -> Result<Option<State>> {
+        let Some(lease) = self.claim_evolution(project, now)? else {
+            return Ok(None);
+        };
+        let mut diagnostic = Diagnostic::default();
+        let mut plan = lease.plan.clone();
+        let result = self
+            .run_evolution(&lease, pipeline, stop, &mut plan, &mut diagnostic)
+            .await;
+        let state = match result {
+            Ok(state) => state,
+            Err(Error::Domain(Failure::Stale)) => State::Stale,
+            Err(Error::Domain(Failure::Budget)) => {
+                note(&mut diagnostic, "budget");
+                State::Deferred
+            }
+            Err(
+                Error::Project(_) | Error::Projection(_) | Error::Domain(Failure::InvalidSource),
+            ) => {
+                note(&mut diagnostic, "source_or_projection_unavailable");
+                State::Deferred
+            }
+            Err(_) => {
+                note(&mut diagnostic, "native_stage_failed");
+                State::Failed
+            }
+        };
+        let state = self.finish_evolution(&lease, now, state, diagnostic, plan.as_ref())?;
+        if let Some(notices) = pipeline.notices {
+            let _ = notices.send(Notice {
+                project: lease.event.project,
+                object: lease.event.object,
+                job: lease.id,
+                attempt: lease.attempt,
+                state,
+            });
+        }
+        Ok(Some(state))
+    }
+
+    async fn run_evolution(
+        &self,
+        lease: &Lease,
+        pipeline: &Pipeline<'_>,
+        stop: &AtomicBool,
+        plan: &mut Option<Plan>,
+        d: &mut Diagnostic,
+    ) -> Result<State> {
+        let e = &lease.event;
+        let (impacts, overflow) = self.invalidate_impacts(lease, d)?;
+        if stop.load(Ordering::Relaxed) {
+            note(d, "cancelled");
+            return Ok(State::Cancelled);
+        }
+        if lease.archived {
+            note(d, "project_archived");
+            return Ok(State::Blocked);
+        }
+        if !lease.enabled {
+            note(d, "graph_paused_or_invalid_projection");
+            return Ok(State::Blocked);
+        }
+        if e.source.is_none() {
+            note(d, "source_left_project");
+            return Ok(State::Completed);
+        }
+        let (stamp, extraction) = {
+            let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+            source(&c, &e.project, &e.object)?.ok_or(Failure::Stale)?
+        };
+        let old = lease.previous.as_ref().and_then(|p| p.complete.as_ref());
+        d.alignment = align(old, extraction.as_ref());
+        if d.alignment.iter().any(|a| a.change == Change::Incomplete) {
+            note(d, "claims_incomplete");
+            if let Some(extractor) = pipeline.extractor {
+                // Publication advances the clock; the next job freezes it.
+                match tokio::time::timeout(
+                    std::time::Duration::from_secs(30),
+                    self.project_graph_claims(&e.project, &e.object, extractor),
+                )
+                .await
+                {
+                    Ok(Ok(_)) => note(d, "claim_projection_published"),
+                    _ => note(d, "claim_extraction_unavailable"),
+                }
+            }
+
+            return Ok(State::Deferred);
+        }
+        if e.source
+            .as_ref()
+            .is_none_or(|expected| fingerprint(expected) != fingerprint(&stamp))
+        {
+            return Err(Failure::Stale.into());
+        }
+        // No paid execution or automatic provider substitution is available in P5.
+        if [pipeline.one.descriptor(), pipeline.two.descriptor()]
+            .into_iter()
+            .chain(pipeline.verifier.map(|v| v.descriptor()))
+            .any(|d| d.mode != ExecutionMode::Local)
+        {
+            note(d, "paid_execution_disabled");
+            return Ok(State::Blocked);
+        }
+        if plan.is_none() {
+            if let Some(provider) = pipeline
+                .embedding
+                .filter(|p| p.identity().mode == ExecutionMode::Local)
+            {
+                let budget = IndexBudget {
+                    max_objects: 1,
+                    max_requests: 4,
+                    max_input_tokens: 100_000,
+                    max_cost_microusd: None,
+                    rate: None,
+                };
+                match self
+                    .reconcile_graph_object(&e.project, &e.object, provider, &budget, stop)
+                    .await
+                {
+                    Ok(report) => {
+                        d.index = serde_json::to_value(report).ok();
+                    }
+                    Err(_) => note(d, "embedding_unavailable"),
+                }
+            }
+            let mut discovery = match self.discover_graph_candidates(
+                &e.project,
+                &e.object,
+                pipeline.retrieval,
+                stop,
+            ) {
+                Ok(discovery) => discovery,
+                Err(_) if stop.load(Ordering::Relaxed) => return Ok(State::Cancelled),
+                Err(_) => {
+                    note(d, "discovery_unavailable");
+                    return Ok(State::Deferred);
+                }
+            };
+            if discovery.candidates.len() > MAX_CANDIDATES {
+                discovery.candidates.truncate(MAX_CANDIDATES);
+                discovery.partial_budget = true;
+            }
+            self.add_impact_candidates(lease, &mut discovery, &impacts)?;
+            let coverage = Coverage {
+                partial_budget: discovery.partial_budget || overflow,
+                partial_claims: discovery.partial_claims,
+                missing_vectors: discovery.missing_vectors,
+                graph_truncated: discovery.graph_truncated,
+                object_only_pairs: self.unresolved_object_only(lease, &discovery)?,
+            };
+            if overflow {
+                note(d, "impact_revalidation_limit");
+            }
+            let clocks = {
+                let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+                let mut clocks = BTreeMap::new();
+                for candidate in &discovery.candidates {
+                    for object in [&candidate.pair.focus.object, &candidate.pair.other.object] {
+                        clocks.insert(
+                            object.clone(),
+                            clock(&c, &e.project, object)?.ok_or(Failure::Stale)?,
+                        );
+                    }
+                }
+                if !fenced(&c, lease, &clocks)? {
+                    return Err(Failure::Stale.into());
+                }
+                clocks
+            };
+            // Preserve historical human intent across changed claim IDs. Until
+            // alignment is reviewed, protect the whole affected object pair.
+            let protected: BTreeSet<_> = impacts
+                .iter()
+                .filter(|edge| {
+                    edge.origin == Origin::User
+                        && edge.status == Status::ReviewRequired
+                        && edge.reason == Reason::Stale
+                })
+                .map(|edge| {
+                    let (a, b) = edge.endpoints();
+                    if a == e.object {
+                        b
+                    } else {
+                        a
+                    }
+                })
+                .collect();
+            discovery.candidates.retain(|candidate| {
+                let keep = !protected.contains(candidate.pair.other.object.as_str());
+                if !keep {
+                    d.review_required += 1;
+                }
+                keep
+            });
+            if d.review_required > 0 {
+                note(d, "human_relation_needs_review");
+            }
+            {
+                let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+                let mut cached = BTreeMap::new();
+                for edge in &impacts {
+                    let input = &edge.observation.input;
+                    let eligible = edge.status == Status::Verified
+                        || (edge.status == Status::Rejected && edge.origin == Origin::User);
+                    if eligible && current(&c, input).is_ok() {
+                        let mut ends = [input.a.claim.id.0.clone(), input.b.claim.id.0.clone()];
+                        ends.sort();
+                        cached.insert(ends, edge.status);
+                    }
+                }
+                discovery.candidates.retain(|candidate| {
+                    let (Some(a), Some(b)) =
+                        (&candidate.pair.focus.claim, &candidate.pair.other.claim)
+                    else {
+                        return true;
+                    };
+                    let mut ends = [a.clone(), b.clone()];
+                    ends.sort();
+                    match cached.get(&ends) {
+                        Some(Status::Verified) => {
+                            d.provider_pairs_cached += 1;
+                            false
+                        }
+                        Some(Status::Rejected) => {
+                            d.human_rejections_cached += 1;
+                            false
+                        }
+                        _ => true,
+                    }
+                });
+            }
+            let mut inputs = self.classification_inputs(&discovery, &pipeline.semantic.version)?;
+            for input in &mut inputs {
+                input.coverage = coverage.clone();
+            }
+            let mut policy = pipeline.semantic.clone();
+            policy.max_requests = policy.max_requests.min(64);
+            policy.max_tokens = policy.max_tokens.min(1_000_000);
+            policy.max_cost_microusd = policy.max_cost_microusd.min(100_000);
+            let mut shared = Vec::new();
+            {
+                let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+                let mut sorted = Vec::with_capacity(inputs.len());
+                for input in inputs {
+                    let existing:Option<(String,String,String,String)>=c.query_row(
+                        "SELECT o.payload,r.manifest,p.run_id,p.candidate_id FROM cg2_evolution_pairs p
+                         JOIN cg2_semantic_observations o ON o.run_id=p.run_id AND o.candidate_id=p.candidate_id
+                         JOIN cg2_semantic_runs r ON r.id=p.run_id WHERE p.id=?1",
+                        [pair_key(&input)],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).optional()?;
+                    if let Some((raw, config, run, candidate)) = existing {
+                        let previous: Observation = decode(&raw)?;
+                        let config: super::graph_v2_classification::Manifest = decode(&config)?;
+                        let negative = previous.effective.as_ref().is_some_and(|answer| {
+                            answer.judgement.verdict
+                                == crate::graph_v2::decision::Verdict::Classified(
+                                    crate::graph_v2::ontology::Label::NO_RELATION,
+                                )
+                        });
+                        let compatible = fingerprint(&policy) == fingerprint(&config.policy)
+                            && pipeline.one.descriptor() == &config.one
+                            && pipeline.two.descriptor() == &config.two;
+                        if compatible
+                            && negative
+                            && previous.failure.is_none()
+                            && current(&c, &previous.input).is_ok()
+                        {
+                            d.negative_cached += 1;
+                        } else if compatible {
+                            shared.push(SharedPair { run, candidate });
+                        } else {
+                            d.shared_deferred += 1;
+                        }
+                    } else {
+                        sorted.push(input);
+                    }
+                }
+                inputs = sorted;
+            }
+            let run = if inputs.is_empty() {
+                None
+            } else {
+                Some(self.begin_semantic_run(
+                    &lease.id,
+                    &e.project,
+                    &inputs,
+                    coverage.clone(),
+                    &policy,
+                    pipeline.one.descriptor(),
+                    pipeline.two.descriptor(),
+                )?)
+            };
+            let created = Plan {
+                run,
+                clocks,
+                coverage,
+                affected: impacts.iter().map(|r| r.id.clone()).collect(),
+                alignment: d.alignment.clone(),
+                more_impact: overflow,
+                review_required: d.review_required,
+                cached: d.provider_pairs_cached,
+                rejections_cached: d.human_rejections_cached,
+                shared_deferred: d.shared_deferred,
+                shared,
+                negative_cached: d.negative_cached,
+            };
+            if !self.checkpoint_evolution(lease, &created, &inputs)? {
+                return Err(Failure::Stale.into());
+            }
+            *plan = Some(created);
+        }
+        let plan = plan.as_ref().expect("persisted plan");
+        d.review_required = plan.review_required;
+        d.provider_pairs_cached = plan.cached;
+        d.human_rejections_cached = plan.rejections_cached;
+        d.shared_deferred = plan.shared_deferred;
+        d.negative_cached = plan.negative_cached;
+        if d.shared_deferred > 0 {
+            note(d, "shared_pair_pending_or_requires_review");
+        }
+        d.retained = plan.cached;
+        d.alignment = plan.alignment.clone();
+        d.coverage = Some(plan.coverage.clone());
+        let mut partial = plan.coverage.incomplete()
+            || plan.more_impact
+            || d.review_required > 0
+            || d.shared_deferred > 0;
+        if plan.coverage.missing_vectors > 0 {
+            note(d, "semantic_retrieval_incomplete");
+        }
+        if plan.coverage.partial_claims {
+            note(d, "discovery_claims_incomplete");
+        }
+        if plan.coverage.partial_budget {
+            note(d, "candidate_coverage_bounded");
+        }
+        let fence = |c: &Connection| fenced(c, lease, &plan.clocks);
+        {
+            let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+            if !fence(&c)? {
+                return Err(Failure::Stale.into());
+            }
+        }
+        for item in &plan.shared {
+            if stop.load(Ordering::Relaxed) {
+                return Ok(State::Cancelled);
+            }
+            let persisted = {
+                let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+                super::graph_v2_classification::observation(&c, &item.run, &item.candidate)?
+            };
+            // A shared pair can use already published classification. Only its
+            // owner can retry classification or resolve a pending request.
+            if persisted.effective.is_none() || persisted.failure.is_some() {
+                d.shared_deferred += 1;
+                note(d, "shared_pair_pending_or_requires_review");
+                partial = true;
+                continue;
+            }
+            let outcome = self
+                .verify_relation_fenced(&item.run, &item.candidate, pipeline.verifier, stop, &fence)
+                .await?;
+            partial |= self.record_outcome(lease, plan, &impacts, outcome, d)?;
+        }
+        let Some(run) = &plan.run else {
+            return Ok(if partial {
+                State::Partial
+            } else {
+                State::Completed
+            });
+        };
+        d.classification_run = Some(run.clone());
+        let classified = crate::graph_v2_classification_runtime::execute(
+            self,
+            run,
+            pipeline.one,
+            pipeline.two,
+            stop,
+        )
+        .await?;
+        partial |= classified.partial;
+        d.negative_audit = serde_json::to_value(audit_metrics(&classified.observations)).ok();
+        for observation in classified.observations {
+            if stop.load(Ordering::Relaxed) {
+                note(d, "cancelled");
+                return Ok(State::Cancelled);
+            }
+            if let Some(failure) = observation.failure {
+                note(d, &format!("classification_{failure:?}"));
+            }
+            if observation.effective.is_none() {
+                d.deferred += 1;
+                note(d, "classification_unresolved");
+                partial = true;
+                continue;
+            }
+            let outcome = self
+                .verify_relation_fenced(
+                    run,
+                    &observation.input.pair.id,
+                    pipeline.verifier,
+                    stop,
+                    &fence,
+                )
+                .await?;
+            partial |= outcome.partial;
+            partial |= self.record_outcome(lease, plan, &impacts, outcome, d)?;
+        }
+        let final_report = self.semantic_report(run)?;
+        d.stage_requests = final_report.requests;
+        d.estimated_cost_microusd = final_report.budget_charged_microusd;
+        Ok(if partial {
+            State::Partial
+        } else {
+            State::Completed
+        })
+    }
+
+    fn record_outcome(
+        &self,
+        lease: &Lease,
+        plan: &Plan,
+        impacts: &[Edge],
+        outcome: super::graph_v2_verification::Outcome,
+        d: &mut Diagnostic,
+    ) -> Result<bool> {
+        let mut partial = false;
+        match (outcome.status, outcome.reason) {
+            (_, Reason::NoRelation) => d.no_relation += 1,
+            (Status::Verified, _) => {
+                d.verified += 1;
+                if let Some(new) = outcome.edge {
+                    if impacts.iter().any(|old| old.id == new.id) {
+                        d.retained += 1;
+                    }
+                    for old in impacts {
+                        if self.supersede_revalidated(lease, plan, old, &new)? {
+                            d.superseded += 1;
+                        }
+                    }
+                }
+            }
+            (Status::Rejected, _) => d.rejected += 1,
+            (Status::ReviewRequired | Status::Suggested, _) => {
+                d.review_required += 1;
+                partial = true;
+            }
+            (Status::Stale, _) => return Err(Failure::Stale.into()),
+            _ => {
+                d.deferred += 1;
+                note(d, &format!("verification_{:?}", outcome.reason));
+                partial = true;
+            }
+        }
+        Ok(partial)
+    }
+}
+
+#[path = "graph_v2_evolution_tests.rs"]
+mod tests;
