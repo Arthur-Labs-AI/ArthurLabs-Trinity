@@ -68,3 +68,6 @@ mod signed_sync_tests;
 pub mod summary_store;
 pub(crate) mod sync_store;
 pub(crate) mod tls_identity;
+
+#[allow(dead_code)]
+pub(crate) mod graph_v2_classification;

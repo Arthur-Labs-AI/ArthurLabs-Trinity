@@ -2,9 +2,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Endpoint {
     pub object: String,
     pub revision: String,
@@ -17,7 +17,7 @@ pub struct Document {
     pub vector: Option<Vec<f32>>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Channel {
     SemanticObject,
@@ -28,7 +28,7 @@ pub enum Channel {
     Exhaustive,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct Pair {
     pub focus: Endpoint,
     pub other: Endpoint,
@@ -42,7 +42,15 @@ pub struct Candidate {
 }
 
 #[derive(Debug, Serialize)]
+pub struct DiscoveryStamp {
+    pub project: String,
+    pub epoch: String,
+    pub objects: BTreeMap<String,(String,i64,Option<String>)>,
+}
+
+#[derive(Debug, Serialize)]
 pub struct Discovery {
+    pub stamp: Option<DiscoveryStamp>,
     pub candidates: Vec<Candidate>,
     pub channel_hits: BTreeMap<Channel, usize>,
     pub ranked_pairs: usize,
@@ -453,6 +461,7 @@ pub fn discover(
         .filter_map(|(index, c)| chosen.contains(&index).then_some(c))
         .collect();
     Ok(Discovery {
+        stamp: None,
         candidates,
         channel_hits,
         ranked_pairs,

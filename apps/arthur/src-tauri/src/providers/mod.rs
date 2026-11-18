@@ -19,3 +19,6 @@ pub mod graph_embedding;
 pub(crate) mod graph_embeddings_http;
 pub mod registry;
 pub mod secrets;
+
+#[allow(dead_code)]
+pub(crate) mod graph_semantic;

@@ -10,3 +10,5 @@ pub const CLAIMS_VERSION: &str = "cg2.claims.1";
 
 pub mod retrieval;
 pub mod embedding;
+
+pub mod classification;

@@ -354,7 +354,7 @@ test("knowledge kinds, limits and error codes agree across the contract, Rust, S
 test("the schema is changed only through ordered, transactional migration steps", () => {
   const migrations = readText(tauriDir, "src/storage/migrations.rs");
   // Match the complete ordered declaration, independent of rustfmt line breaks/trailing comma.
-  assert.match(migrations.replace(/\s/g, ""), /pubconstSTEPS:\[Step;14\]=\[\(1,SCHEMA_V1\),\(2,SCHEMA_V2\),\(3,SCHEMA_V3\),\(4,SCHEMA_V4\),\(5,SCHEMA_V5\),\(6,SCHEMA_V6\),\(7,SCHEMA_V7\),\(8,SCHEMA_V8\),\(9,SCHEMA_V9\),\(10,SCHEMA_V10\),\(11,SCHEMA_V11\),\(12,SCHEMA_V12\),\(13,SCHEMA_V13\),\(14,SCHEMA_V14\),?\];/);
+  assert.match(migrations.replace(/\s/g, ""), /pubconstSTEPS:\[Step;15\]=\[\(1,SCHEMA_V1\),\(2,SCHEMA_V2\),\(3,SCHEMA_V3\),\(4,SCHEMA_V4\),\(5,SCHEMA_V5\),\(6,SCHEMA_V6\),\(7,SCHEMA_V7\),\(8,SCHEMA_V8\),\(9,SCHEMA_V9\),\(10,SCHEMA_V10\),\(11,SCHEMA_V11\),\(12,SCHEMA_V12\),\(13,SCHEMA_V13\),\(14,SCHEMA_V14\),\(15,SCHEMA_V15\),?\];/);
   assert.match(migrations, /connection\.transaction\(\)/);
   for (const table of ["distillation_runs", "knowledge_objects", "object_sources", "relations", "thought_revisions", "revision_parents"]) assert.match(migrations, new RegExp(`CREATE TABLE ${table}\\b`));
   assert.match(migrations, /REFERENCES captures\(id\)/);
@@ -740,7 +740,7 @@ test("M04C: Recall reads only through the store, writes only its own projections
   const migrations = readText(tauriDir, "src/storage/migrations.rs");
   const v7 = migrations.slice(migrations.indexOf("pub const SCHEMA_V7"), migrations.indexOf("pub const SCHEMA_V8"));
   assert.doesNotMatch(migrations, /ask_history|conversation|chat_session|recall_history|recall_answers/i);
-  assert.match(migrations, /pub const SCHEMA_VERSION: i64 = 14;/); // this milestone added no schema of its own; v8 (identity), v9 (review proposals), v10 (the sync journal) and v11 (the pairing tables) came later
+  assert.match(migrations, /pub const SCHEMA_VERSION: i64 = 15;/); // this milestone added no schema of its own; v8 (identity), v9 (review proposals), v10 (the sync journal) and v11 (the pairing tables) came later
   // v7 adds retrieval indexes and nothing else: no existing table is altered, no project copied into an index, no consent in the database.
   assert.doesNotMatch(v7, /ALTER TABLE|DROP |UPDATE |DELETE FROM/);
   assert.deepEqual([...v7.matchAll(/CREATE (?:VIRTUAL )?TABLE (\w+)/g)].map((m) => m[1]), ["recall_revision_fts", "recall_embeddings", "recall_meta"]);
@@ -857,6 +857,6 @@ test("voice output (M04.6): TTS goes through the provider and SecretStore layer,
 
   // The schema is still v7 and nothing speech-related exists in it.
   const migrations = readText(tauriDir, "src/storage/migrations.rs");
-  assert.match(migrations, /pub const SCHEMA_VERSION: i64 = 14;/); // this milestone added no schema of its own; v8 (identity), v9 (review proposals), v10 (the sync journal) and v11 (the pairing tables) came later
+  assert.match(migrations, /pub const SCHEMA_VERSION: i64 = 15;/); // this milestone added no schema of its own; v8 (identity), v9 (review proposals), v10 (the sync journal) and v11 (the pairing tables) came later
   assert.doesNotMatch(migrations, /\b(tts|speech|spoken|utterance|audio_file)\b/i);
 });

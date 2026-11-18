@@ -608,7 +608,7 @@ impl CaptureStore {
             )
         };
         let (documents, statuses) = documents;
-        let result = retrieval::discover(
+        let mut result = retrieval::discover(
             &documents,
             focus,
             &graph,
@@ -637,6 +637,9 @@ impl CaptureStore {
                 return Err(Failure::Stale.into());
             }
         }
+        result.stamp = Some(retrieval::DiscoveryStamp {
+            project: project.into(), epoch: scope.updated, objects: statuses,
+        });
         Ok(result)
     }
 }

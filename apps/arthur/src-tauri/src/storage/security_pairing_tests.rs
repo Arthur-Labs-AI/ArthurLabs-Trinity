@@ -433,7 +433,7 @@ pub(crate) fn dormant_transport_no_effects() -> Result<()> {
     let before = count(&owner, "SELECT total_changes()")?;
     crate::sync::security::n7a_tests::run()?;
     require(count(&owner, "SELECT total_changes()")? == before)?;
-    require(count(&owner, "PRAGMA user_version")? == 14)
+    require(count(&owner, "PRAGMA user_version")? == 15)
 }
 #[cfg(windows)]
 #[test]
@@ -523,7 +523,7 @@ pub(crate) fn n7b_dormant_owner_no_effects() -> Result<()> {
     let before = count(&owner, "SELECT total_changes()")?;
     crate::runtime::lan_candidate::qualify()?;
     require(count(&owner, "SELECT total_changes()")? == before)?;
-    require(count(&owner, "PRAGMA user_version")? == 14)
+    require(count(&owner, "PRAGMA user_version")? == 15)
 }
 #[cfg(windows)]
 #[test]
