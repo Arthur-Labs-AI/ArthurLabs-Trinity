@@ -928,7 +928,7 @@ impl CaptureStore {
                 let mut cached = BTreeMap::new();
                 for edge in &impacts {
                     let input = &edge.observation.input;
-                    let eligible = edge.status == Status::Verified
+                    let eligible = edge.trusted_verified()
                         || (edge.status == Status::Rejected && edge.origin == Origin::User);
                     if eligible && current(&c, input).is_ok() {
                         let mut ends = [input.a.claim.id.0.clone(), input.b.claim.id.0.clone()];

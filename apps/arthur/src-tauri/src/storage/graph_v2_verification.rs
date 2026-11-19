@@ -45,6 +45,10 @@ pub struct Edge {
 }
 
 impl Edge {
+    pub(super) fn trusted_verified(&self) -> bool {
+        self.status == Status::Verified && (self.origin == Origin::User || self.policy == POLICY)
+    }
+
     pub fn endpoints(&self) -> (&str, &str) {
         let input = &self.observation.input;
         self.kind
@@ -291,7 +295,7 @@ impl CaptureStore {
             let prior=load_edge(c,&id)?;
             let expected=prior.as_ref().map(|edge|edge.version);
             if let Some(edge)=&prior {
-                if edge.origin==Origin::User || matches!(edge.status,Status::Verified|Status::ReviewRequired|Status::Superseded) {
+                if edge.origin==Origin::User || edge.trusted_verified() || matches!(edge.status,Status::ReviewRequired|Status::Superseded) {
                     if current(c,&edge.observation.input).is_err() {
                         return outcome(Status::Stale,Reason::Stale);
                     }
@@ -329,6 +333,9 @@ impl CaptureStore {
             }
             if rejected {
                 return record(Status::ReviewRequired,Reason::PriorHumanRejection);
+            }
+            if let Some(reason)=applicability_block(&observation,kind,direction) {
+                return record(Status::Rejected,reason);
             }
             let Some(verifier)=verifier.filter(|v|v.qualified_for(POLICY)) else {
                 return record(Status::Deferred,Reason::ProviderUnavailable);
@@ -495,7 +502,7 @@ impl CaptureStore {
                 let answer = if completion.reported_model == exact {
                     assess(&work.request, &completion.bytes)
                 } else {
-                    Err(Reason::InvalidResponse)
+                    Err(Reason::ModelMismatch)
                 };
                 (
                     answer,
@@ -508,6 +515,17 @@ impl CaptureStore {
                 Err(match error.reason {
                     Failure::Timeout => Reason::Timeout,
                     Failure::Cancelled => Reason::Cancelled,
+                    Failure::UnknownAttempt => Reason::UnknownAttempt,
+                    Failure::Budget => Reason::Budget,
+                    Failure::Permission => Reason::Permission,
+                    Failure::Stale => Reason::Stale,
+                    Failure::Refused => Reason::ProviderRefused,
+                    Failure::Truncated => Reason::Truncated,
+                    Failure::InvalidJson => Reason::InvalidJson,
+                    Failure::InvalidSchema => Reason::InvalidSchema,
+                    Failure::InvalidCitation => Reason::InvalidCitation,
+                    Failure::InvalidAssessment | Failure::Malformed => Reason::InvalidResponse,
+                    Failure::ModelMismatch => Reason::ModelMismatch,
                     _ => Reason::ProviderUnavailable,
                 }),
                 error.input_tokens,
@@ -568,8 +586,8 @@ impl CaptureStore {
                     work.edge.assessment=Some(answer);
                 }
                 Err(reason)=>{
-                    work.edge.status=if reason==Reason::InvalidEvidence {Status::Rejected}else{Status::Deferred};
-                    work.edge.reason=if uncertain && reason==Reason::ProviderUnavailable {Reason::UnknownAttempt}else{reason};
+                    work.edge.status=Status::Deferred;
+                    work.edge.reason=if reason==Reason::InvalidEvidence {Reason::InvalidCitation}else{reason};
                 }
             }
             persist(c,&mut work.edge,work.expected_version)?;
@@ -703,6 +721,10 @@ impl CaptureStore {
             {
                 edge.status = Status::Stale;
                 edge.reason = Reason::Stale;
+            }
+            if edge.status == Status::Verified && !edge.trusted_verified() {
+                edge.status = Status::ReviewRequired;
+                edge.reason = Reason::PolicyChanged;
             }
             let (a, b) = objects(&edge.observation);
             groups

@@ -140,8 +140,9 @@ pub(crate) async fn execute_stages(
                     let parsed = if matched {
                         parse(&output.bytes, &work.request.inputs, descriptor)
                     } else {
-                        Err(Failure::Malformed)
+                        Err(Failure::ModelMismatch)
                     };
+                    let decode_failure = parsed.as_ref().err().copied();
                     let all = parsed.unwrap_or_else(|reason| {
                         work.request
                             .inputs
@@ -154,7 +155,7 @@ pub(crate) async fn execute_stages(
                         &work,
                         output.input_tokens,
                         output.output_tokens,
-                        None,
+                        decode_failure,
                     );
                     usage.reported_model = Some(output.reported_model);
                     (all, usage)

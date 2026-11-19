@@ -143,6 +143,7 @@ impl Verifier for Judge<'_> {
                 predicate,
                 applicability,
                 primary,
+                independent: Some(Label::Relation { kind, direction }),
                 evidence,
                 reason: if self.answer == Reason::InvalidEvidence {
                     Reason::Grounded
@@ -217,7 +218,7 @@ fn valid_spans_do_not_establish_predicate_or_applicability() {
     for (reason, status) in [
         (Reason::PredicateFailed, Status::Rejected),
         (Reason::ApplicabilityMismatch, Status::Rejected),
-        (Reason::InvalidEvidence, Status::Rejected),
+        (Reason::InvalidEvidence, Status::Deferred),
         (Reason::InsufficientEvidence, Status::Suggested),
         (Reason::AmbiguousPrimary, Status::Suggested),
     ] {
@@ -227,7 +228,14 @@ fn valid_spans_do_not_establish_predicate_or_applicability() {
         let id = classify(&lab, &project, &inputs, "negative", k, Script::Label(k), 16);
         let result = verify(&lab, &id, &inputs[0], Some(&Judge::new(reason)));
         assert_eq!(result.status, status);
-        assert_eq!(result.reason, reason);
+        assert_eq!(
+            result.reason,
+            if reason == Reason::InvalidEvidence {
+                Reason::InvalidCitation
+            } else {
+                reason
+            }
+        );
     }
 }
 
@@ -909,10 +917,13 @@ fn schema16_migration_rolls_back_history_and_ledger_together() {
     use crate::storage::migrations::*;
     let mut c = Connection::open_in_memory().unwrap();
     migrate_with(&mut c, &STEPS[..15]).unwrap();
-    assert!(
-        migrate_with_fault_for_test(&mut c, &STEPS[..16], 16, MigrationFaultPoint::AfterVersionBump)
-            .is_err()
-    );
+    assert!(migrate_with_fault_for_test(
+        &mut c,
+        &STEPS[..16],
+        16,
+        MigrationFaultPoint::AfterVersionBump
+    )
+    .is_err());
     assert_eq!(
         c.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
             .unwrap(),
@@ -967,10 +978,15 @@ fn strict_verifier_output_cannot_change_kind_direction_or_submit_reasoning() {
     ] {
         let mut response: serde_json::Value = serde_json::from_slice(&result.bytes).unwrap();
         response[key] = value;
-        assert!(matches!(
-            assess(&work.request, &serde_json::to_vec(&response).unwrap()),
-            Err(Reason::InvalidResponse)
-        ));
+        let expected = if key == "reasoning" {
+            Reason::InvalidSchema
+        } else {
+            Reason::InvalidResponse
+        };
+        assert_eq!(
+            assess(&work.request, &serde_json::to_vec(&response).unwrap()).unwrap_err(),
+            expected
+        );
     }
     let mut response: Assessment = serde_json::from_slice(&result.bytes).unwrap();
     for item in &mut response.evidence {
@@ -980,4 +996,102 @@ fn strict_verifier_output_cannot_change_kind_direction_or_submit_reasoning() {
         assess(&work.request, &serde_json::to_vec(&response).unwrap()),
         Err(Reason::InvalidEvidence)
     ));
+}
+
+#[test]
+fn previous_model_policy_is_review_required_but_history_is_preserved() {
+    let lab = Lab::new();
+    let (project, inputs) = pair_inputs(&lab, 0);
+    let label = positive(RelationKind::Duplicates);
+    let original_run = classify(
+        &lab,
+        &project,
+        &inputs,
+        "legacy",
+        label,
+        Script::Label(label),
+        16,
+    );
+    let judge = Judge::new(Reason::Grounded);
+    let mut legacy = verify(&lab, &original_run, &inputs[0], Some(&judge))
+        .edge
+        .unwrap();
+    legacy.policy = "cg2.evidence.1".into();
+    let current_version = legacy.version;
+    lab.store
+        .journaled_write(|writer| writer.domain(|c| persist(c, &mut legacy, Some(current_version))))
+        .unwrap();
+
+    let page = lab.store.claim_relation_groups(&project, "", 16).unwrap();
+    assert_eq!(page.groups[0].edges[0].status, Status::ReviewRequired);
+    assert_eq!(page.groups[0].edges[0].reason, Reason::PolicyChanged);
+    let old_history = lab
+        .store
+        .claim_relation_history(&project, &legacy.id)
+        .unwrap();
+    assert_eq!(old_history.last().unwrap().status, Status::Verified);
+
+    let new_run = classify(
+        &lab,
+        &project,
+        &inputs,
+        "fresh",
+        label,
+        Script::Label(label),
+        16,
+    );
+    let fresh = verify(&lab, &new_run, &inputs[0], Some(&judge))
+        .edge
+        .unwrap();
+    assert_eq!(fresh.status, Status::Verified);
+    assert_eq!(fresh.policy, POLICY);
+    assert_eq!(fresh.version, legacy.version + 1);
+    assert_eq!(judge.calls.load(Ordering::SeqCst), 2);
+}
+
+#[test]
+fn verifier_protocol_errors_are_deferred_with_their_specific_reason() {
+    for (name, failure, reason) in [
+        ("syntax", Failure::InvalidJson, Reason::InvalidJson),
+        ("schema", Failure::InvalidSchema, Reason::InvalidSchema),
+        (
+            "citations",
+            Failure::InvalidCitation,
+            Reason::InvalidCitation,
+        ),
+        ("length", Failure::Truncated, Reason::Truncated),
+        ("refusal", Failure::Refused, Reason::ProviderRefused),
+        ("transport", Failure::UnknownAttempt, Reason::UnknownAttempt),
+        (
+            "assessment",
+            Failure::InvalidAssessment,
+            Reason::InvalidResponse,
+        ),
+    ] {
+        let lab = Lab::new();
+        let (project, inputs) = pair_inputs(&lab, 0);
+        let label = positive(RelationKind::Duplicates);
+        let id = classify(
+            &lab,
+            &project,
+            &inputs,
+            name,
+            label,
+            Script::Label(label),
+            16,
+        );
+        let mut judge = Judge::new(Reason::Grounded);
+        judge.failure = Some(failure);
+        let result = verify(&lab, &id, &inputs[0], Some(&judge));
+        assert_eq!((result.status, result.reason), (Status::Deferred, reason));
+        let diagnostics = lab
+            .store
+            .verification_attempts(&project, &id, &inputs[0].pair.id)
+            .unwrap();
+        assert_eq!(diagnostics.len(), 1);
+        assert_eq!(
+            diagnostics[0].usage.as_ref().unwrap().failure,
+            Some(failure)
+        );
+    }
 }

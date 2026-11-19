@@ -127,11 +127,17 @@ pub(in crate::storage) fn answer(input: &Input, label: Label) -> Answer {
         .into_iter()
         .flat_map(|side| {
             let source = if side == Side::A { &input.a } else { &input.b };
-            (0..source.claim.context.len()).map(move |index| AnchorRef {
+            let context = (0..source.claim.context.len()).map(move |index| AnchorRef {
                 side,
                 context: true,
                 index,
-            })
+            });
+            let assertions = (0..source.claim.anchors.len()).map(move |index| AnchorRef {
+                side,
+                context: false,
+                index,
+            });
+            context.chain(assertions.filter(move |_| outcome == Outcome::NoRelation))
         })
         .collect();
     Answer {
@@ -144,7 +150,11 @@ pub(in crate::storage) fn answer(input: &Input, label: Label) -> Answer {
         confidence: Some(0.99),
         uncertainties: vec![],
         competing_kinds: BTreeSet::new(),
-        reason: Reason::PredicateSatisfied,
+        reason: if outcome == Outcome::NoRelation {
+            Reason::NoPredicateApplies
+        } else {
+            Reason::PredicateSatisfied
+        },
     }
 }
 pub(in crate::storage) enum Script {

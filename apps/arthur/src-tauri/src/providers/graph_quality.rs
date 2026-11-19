@@ -169,10 +169,11 @@ fn verifier_operation_key(cfg: &Config) -> String {
     fingerprint(&(
         verification::POLICY,
         verification::SYSTEM_INSTRUCTIONS,
-        VERIFIER_INSTRUCTIONS,
         verifier_schema(),
         &cfg.verification,
         include_str!("graph_semantic.rs"),
+        include_str!("graph_verifier_wire.rs"),
+        include_str!("../graph_v2/verification.rs"),
         include_str!("graph_smoke.rs"),
     ))
 }
@@ -395,7 +396,7 @@ fn extraction_grade(value: &Extraction, lines: &[&str]) -> Value {
         }
     }
     json!({"status":value.status,"expected_claims":lines.len(),"output_claims":value.claims.len(),
-        "unique_slots":matched,"exact_sentence_anchors":fully_anchored})
+        "unique_slots":matched,"unmatched_or_split_slots":lines.len()-matched,"exact_sentence_anchors":fully_anchored})
 }
 
 struct BenchProviders<'a> {
@@ -470,10 +471,11 @@ async fn prepare(
         let parsed = extraction(&response.bytes, source.snapshot());
         journal.append(
             json!({"case":case.id,"side":side,"stage":"extraction_grade",
-            "grade":parsed.as_ref().map(|x|extraction_grade(x,lines)),
-            "expected_claims":lines.len(),"extraction":parsed,"malformed":parsed.is_none()}),
+            "grade":parsed.as_ref().ok().map(|x|extraction_grade(x,lines)),
+            "expected_claims":lines.len(),"extraction":parsed.as_ref().ok(),"malformed":parsed.is_err(),
+            "failure":parsed.as_ref().err()}),
         );
-        if let Some(parsed) = parsed {
+        if let Ok(parsed) = parsed {
             lab.store
                 .save_graph_claims(&source, &cfg.extraction.capability_version, parsed)
                 .unwrap();
@@ -574,7 +576,13 @@ async fn prepare(
             input.coverage.partial_budget = true;
         }
     }
+    let aligned_scheduled = candidates
+        .iter()
+        .filter(|candidate| pairs.contains_key(&candidate.pair.id))
+        .count();
     journal.append(json!({"case":case.id,"stage":"retrieval","claim_pairs_nominated":order.len(),
+        "draft_pairs":case.a.len()*case.b.len(),"draft_pairs_aligned_and_scheduled":aligned_scheduled,
+        "unmapped_scheduled_pairs":candidates.len()-aligned_scheduled,
         "claim_pairs_scheduled":candidates.len(),"candidate_limit_truncated":truncated,
         "partial_budget":discovery.partial_budget,"partial_claims":discovery.partial_claims,"missing_vectors":discovery.missing_vectors}));
     drop(lab);
@@ -873,7 +881,10 @@ fn quality_corpus_and_budget_are_bounded_and_cover_all_kinds() {
     );
     println!("verifier operation key {}", verifier_operation_key(&cfg));
     println!("Drex descriptor key {}", graph_drex::descriptor().key());
-    assert!(verifier_receipt_matches(&cfg));
+    assert!(
+        !verifier_receipt_matches(&cfg),
+        "legacy verifier receipt must not qualify the new wire or policy"
+    );
     let mut different = config();
     different.verification.revision = Some("different-model".into());
     assert!(!verifier_receipt_matches(&different));
@@ -959,7 +970,7 @@ impl Verifier for FixtureVerifier {
         Box::pin(async move {
             let (kind, direction, evidence) = verification::proposal(&request.observation).unwrap();
             let assessment = json!({"attempt":request.attempt,"kind":kind,"direction":direction,
-                "predicate":"satisfied","applicability":"satisfied","primary":"satisfied","evidence":evidence,"reason":"grounded"});
+                "predicate":"satisfied","applicability":"satisfied","primary":"satisfied","independent":Label::Relation{kind,direction},"evidence":evidence,"reason":"grounded"});
             Ok(Completion {
                 bytes: assessment.to_string().into_bytes(),
                 reported_model: "verifier-fixture.1".into(),
@@ -1125,4 +1136,155 @@ fn quality_arm_a_keeps_drex_judgement_separate_from_native_verifier_context() {
     ))
     .unwrap();
     assert_eq!(verified.status, Status::Verified);
+}
+
+#[test]
+#[ignore = "offline replay; supply the original private synthetic benchmark JSONL"]
+fn quality_replay_saved_benchmark_failures() {
+    use crate::graph_v2::verification::Assessment;
+    let source = std::env::var_os("ARTHUR_CG2_REPLAY_EVENTS").expect("original events.jsonl path");
+    let data = cases();
+    let events: Vec<Value> = fs::read_to_string(source)
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert_eq!(
+        events[0]["repository_revision"].as_str().unwrap().get(..7),
+        Some("680c6a1")
+    );
+    let mut false_verified = 0;
+    let mut vetoes = BTreeSet::new();
+    let mut scripted_disagreements = 0;
+    let mut malformed = Vec::new();
+    let mut unscheduled = BTreeSet::new();
+    let mut failed_extractions = BTreeSet::new();
+    let mut unsupported_negative_overrides = BTreeSet::new();
+    let mut semantic_failures = BTreeMap::<String, usize>::new();
+    for event in &events {
+        let case_id = event["case"].as_str().unwrap_or("");
+        match event["stage"].as_str() {
+            Some("verification") => {
+                for attempt in event["attempts"].as_array().unwrap() {
+                    if attempt["usage"]["failure"] == "malformed" {
+                        assert_eq!(attempt["state"], "finished");
+                        assert_eq!(event["status"], "deferred");
+                        malformed.push(attempt["usage"]["output_tokens"].as_u64().unwrap());
+                    }
+                }
+            }
+            Some("extraction_grade") if event["malformed"] == true => {
+                failed_extractions.insert((case_id, event["side"].as_u64().unwrap()));
+            }
+            Some("pair_results") if event["arm"] == "A" => {
+                for row in event["rows"].as_array().unwrap() {
+                    let gold: Label = serde_json::from_value(row["gold"].clone()).unwrap();
+                    if row["scheduled"] == false && gold != Label::NO_RELATION {
+                        unscheduled.insert(case_id);
+                    }
+                }
+            }
+            Some("candidate_decision") => {
+                let mut observation: Observation =
+                    serde_json::from_value(event["observation"].clone()).unwrap();
+                if let Some(failure) = observation.failure {
+                    assert_eq!(failure, Failure::Malformed);
+                    *semantic_failures
+                        .entry(event["arm"].as_str().unwrap().to_owned())
+                        .or_default() += 1;
+                    observation.decide();
+                    assert!(!observation.awaiting_verification && observation.effective.is_none());
+                }
+                let Some(slots) = event["slots"].as_array() else {
+                    continue;
+                };
+                let case = data.iter().find(|case| case.id == case_id).unwrap();
+                let gold = case.gold(
+                    slots[0].as_u64().unwrap() as usize,
+                    slots[1].as_u64().unwrap() as usize,
+                );
+                if gold != Label::NO_RELATION
+                    && label(observation.one.as_ref()) == Some(gold)
+                    && label(observation.effective.as_ref()) == Some(Label::NO_RELATION)
+                {
+                    observation.decide();
+                    if observation.effective.is_none() {
+                        unsupported_negative_overrides
+                            .insert((case_id, event["arm"].as_str().unwrap()));
+                    }
+                }
+                if event["verification"]["status"] != "verified" {
+                    continue;
+                }
+                let mut prior: Assessment =
+                    serde_json::from_value(event["verification"]["assessment"].clone()).unwrap();
+                let proposed = Label::Relation {
+                    kind: prior.kind,
+                    direction: prior.direction,
+                };
+                if proposed == gold {
+                    continue;
+                }
+                false_verified += 1;
+                assert!(prior.independent.is_none());
+                let request = verification::Request {
+                    attempt: prior.attempt.clone(),
+                    policy: verification::POLICY,
+                    rubric: verification::rubric(prior.kind),
+                    observation,
+                };
+                let old = serde_json::to_vec(&prior).unwrap();
+                assert!(verification::assess(&request, &old).is_err());
+                prior.independent = Some(proposed);
+                let status = verification::assess(&request, &serde_json::to_vec(&prior).unwrap())
+                    .unwrap()
+                    .0;
+                if status == Status::Rejected {
+                    vetoes.insert((case_id, event["arm"].as_str().unwrap()));
+                }
+                // Counterfactual response from a blind verifier which identifies
+                // the reference predicate. This tests admission, not model quality.
+                let (outcome, kind, direction) = match gold {
+                    Label::Relation { kind, direction } => {
+                        ("relation", Some(kind), Some(direction))
+                    }
+                    Label::NoRelation {} => ("no_relation", None, None),
+                };
+                let wire = json!({"outcome":outcome,"kind":kind,"direction":direction,
+                    "applicability":"satisfied","evidence":[]});
+                let normalized =
+                    verifier_wire::normalize(&serde_json::to_vec(&wire).unwrap(), &request)
+                        .unwrap();
+                assert_eq!(
+                    verification::assess(&request, &normalized).unwrap().0,
+                    Status::Rejected
+                );
+                scripted_disagreements += 1;
+            }
+            _ => {}
+        }
+    }
+    assert_eq!(malformed.len(), 67);
+    assert_eq!(
+        (malformed.iter().min(), malformed.iter().max()),
+        (Some(&145), Some(&242))
+    );
+    assert_eq!(
+        semantic_failures,
+        BTreeMap::from([("B".into(), 9), ("C".into(), 6), ("D".into(), 9)])
+    );
+    assert_eq!(false_verified, 12);
+    assert_eq!(scripted_disagreements, false_verified);
+    assert!(
+        vetoes.contains(&("07", "A"))
+            && vetoes.contains(&("51", "C"))
+            && vetoes.contains(&("51", "D"))
+    );
+    assert_eq!(unscheduled, BTreeSet::from(["05", "30", "35", "38"]));
+    assert_eq!(failed_extractions, BTreeSet::from([("05", 1), ("38", 1)]));
+    assert_eq!(
+        unsupported_negative_overrides,
+        BTreeSet::from([("18", "C"), ("16", "D"), ("17", "D")])
+    );
+    println!("saved replay hard vetoes: {vetoes:?}; unsupported negative overrides now unresolved: {unsupported_negative_overrides:?}");
 }

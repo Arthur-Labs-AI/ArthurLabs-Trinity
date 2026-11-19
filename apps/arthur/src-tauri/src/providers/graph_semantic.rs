@@ -155,18 +155,20 @@ impl OpenAiSemantic {
             }));
         }
         let mut bytes = Vec::new();
-        while let Some(chunk) = response
-            .chunk()
-            .await
-            .map_err(|_| fail(Failure::UnknownAttempt))?
-        {
+        while let Some(chunk) = response.chunk().await.map_err(|error| {
+            fail(if error.is_timeout() {
+                Failure::Timeout
+            } else {
+                Failure::UnknownAttempt
+            })
+        })? {
             if bytes.len().saturating_add(chunk.len()) > 4 * 1024 * 1024 {
                 return Err(fail(Failure::Malformed));
             }
             bytes.extend_from_slice(&chunk);
         }
         let response: Value =
-            serde_json::from_slice(&bytes).map_err(|_| fail(Failure::Malformed))?;
+            serde_json::from_slice(&bytes).map_err(|error| fail(decode_wire_error(&error)))?;
         let input = response
             .pointer("/usage/prompt_tokens")
             .and_then(Value::as_u64);
@@ -188,7 +190,7 @@ impl OpenAiSemantic {
             super::chat::model_matches(actual, model)
         };
         if !compatible {
-            return Err(failure(Failure::Malformed));
+            return Err(failure(Failure::ModelMismatch));
         }
         if !response
             .pointer("/choices/0/message/refusal")
@@ -196,12 +198,14 @@ impl OpenAiSemantic {
         {
             return Err(failure(Failure::Refused));
         }
-        if response
+        match response
             .pointer("/choices/0/finish_reason")
             .and_then(Value::as_str)
-            != Some("stop")
         {
-            return Err(failure(Failure::Malformed));
+            Some("stop") => {}
+            Some("length") => return Err(failure(Failure::Truncated)),
+            Some("content_filter") => return Err(failure(Failure::Refused)),
+            _ => return Err(failure(Failure::InvalidSchema)),
         }
         let content = response
             .pointer("/choices/0/message/content")
@@ -285,7 +289,7 @@ pub(crate) fn schema() -> Value {
         "confidence":{"type":["number","null"]},
         "uncertainties":array(enumeration(&[UncalibratedConfidence,LowConfidence,AmbiguousDirection,CompetingKinds,ScopeOrTime,ComplexConditions,HighConsequence,ExistingVerifiedEdge,MissingEvidence,UntrustedInput,NegativeAudit])),
         "competing_kinds":array(enumeration(&RelationKind::ALL)),
-        "reason":enumeration(&["predicate_satisfied","insufficient_basis","ambiguous_scope","ambiguous_direction","competing_predicates","untrusted_source"])
+        "reason":enumeration(&["predicate_satisfied","insufficient_basis","no_predicate_applies","ambiguous_scope","ambiguous_direction","competing_predicates","untrusted_source"])
     }));
     object(json!({"answers":array(row)}))
 }
@@ -378,9 +382,9 @@ mod tests {
     #[test]
     fn refusal_wrong_revision_and_truncation_fail_closed_with_usage() {
         for (mut value, expected) in [
-            (response("wrong-model"), Failure::Malformed),
+            (response("wrong-model"), Failure::ModelMismatch),
             (response("fixture.1"), Failure::Refused),
-            (response("fixture.1"), Failure::Malformed),
+            (response("fixture.1"), Failure::Truncated),
         ] {
             if expected == Failure::Refused {
                 value["choices"][0]["message"]["refusal"] = json!("refused");

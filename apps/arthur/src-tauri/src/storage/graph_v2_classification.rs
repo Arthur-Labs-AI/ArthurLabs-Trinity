@@ -541,6 +541,7 @@ impl CaptureStore {
                             }
                             Err(failure) => {
                                 observation.failure = Some(failure);
+                                observation.decide();
                             }
                         }
                     }
@@ -674,6 +675,7 @@ impl CaptureStore {
                     };
                     if pending {
                         observation.failure = Some(reason);
+                        observation.decide();
                         save(c, run, &observation)?;
                     }
                 }
