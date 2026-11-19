@@ -3,11 +3,20 @@ use super::*;
 use crate::graph_v2::{embedding, project::EmbeddingIdentity};
 use std::sync::Mutex;
 
+#[path = "graph_standing_spend.rs"]
+mod standing;
+use standing::StandingRun;
+
+pub(super) fn standing_location() -> PathBuf {
+    standing::location()
+}
+
 pub(super) const CEILING: u64 = 5_000_000;
 
 pub(super) struct Budget(Mutex<Ledger>);
 struct Ledger {
     journal: Journal,
+    standing: Option<StandingRun>,
     ceiling: u64,
     spent: u64,
     held: Option<u64>,
@@ -110,6 +119,7 @@ impl Budget {
             .unwrap();
         Self(Mutex::new(Ledger {
             journal,
+            standing: None,
             ceiling,
             spent: 0,
             held: None,
@@ -118,6 +128,19 @@ impl Budget {
             case: String::new(),
             arm: None,
         }))
+    }
+
+    pub(super) fn standing(
+        root: &Path,
+        id: &str,
+        material: &str,
+        ceiling: u64,
+        scheduled: u64,
+    ) -> Result<Self, Failure> {
+        let authority = StandingRun::open(&standing_location(), id, material, ceiling, scheduled)?;
+        let budget = Self::with_ceiling(root, ceiling);
+        budget.0.lock().unwrap().standing = Some(authority);
+        Ok(budget)
     }
 
     // Recover only a completely settled ledger. Callers must acquire the
@@ -152,6 +175,7 @@ impl Budget {
         let journal = Journal(OpenOptions::new().append(true).open(path).unwrap());
         Self(Mutex::new(Ledger {
             journal,
+            standing: None,
             ceiling,
             spent,
             held: None,
@@ -205,6 +229,7 @@ impl Budget {
             .map_err(|_| Failure::Budget)?;
         let Ledger {
             journal,
+            standing,
             ceiling,
             spent,
             held,
@@ -218,6 +243,15 @@ impl Budget {
                 "requested_microusd":amount,"remaining_microusd":*ceiling-*spent}));
             *halted = Some("budget_exhausted");
             return Err(Failure::Budget);
+        }
+        if let Some(authority) = standing {
+            if let Err(reason) = authority.reserve(*next + 1, id, case, stage, bound, amount) {
+                journal.append(
+                    json!({"state":"standing_denied","case":case,"stage":stage,"reason":reason}),
+                );
+                *halted = Some("standing_ledger_denied");
+                return Err(reason);
+            }
         }
         *next += 1;
         journal.append(
@@ -256,6 +290,20 @@ impl Budget {
         } else {
             "overrun"
         };
+        if let Some(authority) = &mut ledger.standing {
+            let charge = if valid {
+                estimated.map(|cost| cost as u64)
+            } else {
+                None
+            };
+            authority.observe(
+                ticket.number,
+                input,
+                output,
+                charge,
+                failure.as_deref().or((!valid).then_some(state)),
+            );
+        }
         ledger.journal.append(json!({"state":state,"number":ticket.number,"stage":ticket.stage,
             "input_tokens":input,"output_tokens":output,"estimated_microusd":estimated,"failure":failure,
             "held_microusd":if valid { 0 } else { reserved }}));

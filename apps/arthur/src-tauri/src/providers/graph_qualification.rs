@@ -58,6 +58,29 @@ impl Provider for FixtureProposal<'_> {
 fn contrast(root: &Path, index: usize, cfg: &Config) -> Focal {
     let id = CASE_NAMES[index];
     let (a, b, kind, _) = CONTRASTS[index];
+    fixture(
+        root,
+        id,
+        a,
+        b,
+        kind,
+        (index < 4).then_some(Label::Relation {
+            kind,
+            direction: Direction::AToB,
+        }),
+        cfg,
+    )
+}
+
+fn fixture(
+    root: &Path,
+    id: &'static str,
+    a: (&str, &str),
+    b: (&str, &str),
+    kind: RelationKind,
+    expected: Option<Label>,
+    cfg: &Config,
+) -> Focal {
     let lab = Lab {
         store: CaptureStore::open(&root.join(format!("{id}.sqlite"))).unwrap(),
     };
@@ -147,12 +170,21 @@ fn contrast(root: &Path, index: usize, cfg: &Config) -> Focal {
         input,
         run: Some(run_id),
         proposed: Some(proposed),
-        expected: (index < 4).then_some(proposed),
+        expected,
         prior: None,
     }
 }
 
 fn prepared(root: &Path, archive: &Path, cfg: &Config) -> Vec<Focal> {
+    let mut plan = (0..CASE_NAMES.len())
+        .map(|index| contrast(root, index, cfg))
+        .collect::<Vec<_>>();
+    plan.extend(saved_cases(root, archive, cfg, &SAVED));
+    check_grants(root, &plan);
+    plan
+}
+
+fn saved_cases(root: &Path, archive: &Path, cfg: &Config, ids: &[&'static str]) -> Vec<Focal> {
     let original = fs::read(archive.join("events.jsonl")).unwrap();
     assert_eq!(crate::graph_v2::benchmark::digest(&original), SAVED_EVENTS);
     let events = std::str::from_utf8(&original)
@@ -161,12 +193,8 @@ fn prepared(root: &Path, archive: &Path, cfg: &Config) -> Vec<Focal> {
         .map(|line| serde_json::from_str::<Value>(line).unwrap())
         .collect::<Vec<_>>();
     let data = cases();
-    let mut plan = Vec::with_capacity(9);
-    for index in 0..CASE_NAMES.len() {
-        plan.push(contrast(root, index, cfg));
-    }
-
-    for id in SAVED {
+    let mut plan = Vec::with_capacity(ids.len());
+    for &id in ids {
         let case = data.iter().find(|case| case.id == id).unwrap();
         let file = format!("{id}.sqlite");
         assert!(!archive.join(format!("{file}-wal")).exists());
@@ -222,9 +250,13 @@ fn prepared(root: &Path, archive: &Path, cfg: &Config) -> Vec<Focal> {
         });
     }
 
+    plan
+}
+
+fn check_grants(root: &Path, plan: &[Focal]) {
     // Check each isolated grant before any paid request. Native semantics and
     // the writer also recheck relevant permission generations at dispatch.
-    for focal in &plan {
+    for focal in plan {
         let conn = rusqlite::Connection::open_with_flags(
             root.join(format!("{}.sqlite", focal.id)),
             rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
@@ -238,7 +270,6 @@ fn prepared(root: &Path, archive: &Path, cfg: &Config) -> Vec<Focal> {
             "SELECT EXISTS(SELECT 1 FROM cg2_semantic_permissions WHERE project_id=?1 AND provider='openai' AND stage='two' AND enabled=1)",
             [project],|row|row.get(0)).unwrap());
     }
-    plan
 }
 
 #[test]
@@ -470,3 +501,6 @@ fn p6a_complete_undispatched_dependency_case() {
     ));
     wire.log(json!({"state":"finished","budget_stop":budget.stop_reason()}));
 }
+
+#[path = "graph_standing_qualification.rs"]
+mod standing_qualification;
