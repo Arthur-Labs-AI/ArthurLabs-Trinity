@@ -49,7 +49,7 @@ impl Basis {
         Self::ExplicitDisplacement,
         Self::RelevantIndependentEvidence,
     ];
-    fn proves(self, kind: RelationKind) -> bool {
+    pub(crate) fn proves(self, kind: RelationKind) -> bool {
         use Basis::*;
         use RelationKind::*;
         matches!(

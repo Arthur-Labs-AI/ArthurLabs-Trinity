@@ -101,6 +101,29 @@ fn p6a_standing_plan_dry() {
     let plan = selected_plan(root.path(), &archive, &cfg, &selected);
     assert_eq!(plan.len(), 6);
     assert_eq!(plan.iter().filter(|f| f.run.is_none()).count(), 1);
+    for focal in &plan {
+        let Some(id) = &focal.run else { continue };
+        let store = CaptureStore::open(&root.path().join(format!("{}.sqlite", focal.id))).unwrap();
+        let report = store.semantic_report(id).unwrap();
+        let observation = report
+            .observations
+            .into_iter()
+            .find(|o| o.input.pair.id == focal.input.pair.id)
+            .unwrap();
+        let (kind, _, _) = verification::proposal(&observation).unwrap();
+        let request = verification::Request {
+            attempt: "offline-admission".into(),
+            policy: verification::POLICY,
+            rubric: verification::rubric(kind),
+            observation,
+        };
+        let body = verifier_wire::body(&cfg.verification, &request);
+        assert!(
+            check_body(&cfg.verification, &body).is_ok(),
+            "P4 wire cap violated for {}",
+            focal.id
+        );
+    }
 }
 
 #[test]

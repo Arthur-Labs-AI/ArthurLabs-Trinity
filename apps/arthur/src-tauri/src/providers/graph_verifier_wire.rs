@@ -2,13 +2,13 @@
 use super::*;
 use crate::graph_v2::{
     claims::Modality,
-    classification::{anchor, decode_wire_error, required_nullable, AnchorRef},
+    classification::{anchor, decode_wire_error, required_nullable, AnchorRef, Side},
     decision::EvidenceRole,
-    semantic_contract::{rivals, Basis, RivalReason, SemanticProof, SubjectLink},
+    semantic_contract::{rivals, Basis, RivalFinding, RivalReason, SemanticProof, SubjectLink},
     verification::{Assessment, ClaimRole, Contrast, Finding, Request, RoleAssessment},
 };
 
-#[derive(Deserialize)]
+#[derive(Deserialize, serde::Serialize)]
 #[serde(deny_unknown_fields)]
 struct Citation {
     anchor: AnchorRef,
@@ -26,8 +26,88 @@ struct IndependentAnswer {
     applicability: Finding,
     roles: RoleAssessment,
     #[serde(deserialize_with = "required_nullable")]
-    proof: Option<SemanticProof>,
+    proof: Option<WireProof>,
     evidence: Vec<Citation>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WireRival {
+    reason: RivalReason,
+    a_evidence: usize,
+    b_evidence: usize,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RivalSlots {
+    duplicates: Option<WireRival>,
+    extends: Option<WireRival>,
+    depends_on: Option<WireRival>,
+    contradicts: Option<WireRival>,
+    derived_from: Option<WireRival>,
+    supersedes: Option<WireRival>,
+    supports: Option<WireRival>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WireProof {
+    #[serde(deserialize_with = "required_nullable")]
+    source: Option<Side>,
+    a_modality: Modality,
+    b_modality: Modality,
+    conditions: Finding,
+    subject: SubjectLink,
+    basis: Basis,
+    rivals: RivalSlots,
+    other_competitor_unresolved: bool,
+}
+
+impl WireProof {
+    fn normalized(self) -> SemanticProof {
+        let rivals = [
+            self.rivals.duplicates,
+            self.rivals.extends,
+            self.rivals.depends_on,
+            self.rivals.contradicts,
+            self.rivals.derived_from,
+            self.rivals.supersedes,
+            self.rivals.supports,
+        ];
+        SemanticProof {
+            source: self.source,
+            a_modality: self.a_modality,
+            b_modality: self.b_modality,
+            conditions: self.conditions,
+            subject: self.subject,
+            basis: self.basis,
+            rivals: RelationKind::ALL
+                .into_iter()
+                .zip(rivals)
+                .filter_map(|(kind, rival)| {
+                    rival.map(|rival| RivalFinding {
+                        kind,
+                        reason: rival.reason,
+                        a_evidence: rival.a_evidence,
+                        b_evidence: rival.b_evidence,
+                    })
+                })
+                .collect(),
+        }
+    }
+}
+
+#[cfg(test)]
+pub(super) fn fixture_proof(proof: &SemanticProof) -> Value {
+    let mut wire = serde_json::to_value(proof).unwrap();
+    let keyed: serde_json::Map<String,Value> = proof.rivals.iter().map(|rival| {
+        let key = serde_json::to_value(rival.kind).unwrap().as_str().unwrap().to_owned();
+        (key,json!({"reason":rival.reason,"a_evidence":rival.a_evidence,"b_evidence":rival.b_evidence}))
+    }).collect();
+    wire["rivals"] = Value::Object(keyed);
+    wire["other_competitor_unresolved"] = Value::Bool(false);
+    wire
 }
 
 pub(super) fn schema() -> Value {
@@ -49,13 +129,23 @@ pub(super) fn schema() -> Value {
         Modality::Question,
         Modality::Hypothesis,
     ]);
-    let rival = object(
-        json!({"kind":en(&RelationKind::ALL),"reason":en(&RivalReason::ALL),
-        "a_evidence":{"type":"integer"},"b_evidence":{"type":"integer"}}),
-    );
+    // Each group fixes the required rival fields and their allowed
+    // discriminants. The native checker ties the group to the selected basis.
+    let groups =
+        RelationKind::ALL.map(|kind| {
+            let keyed = rivals(kind).iter().map(|&rival| {
+            let key = serde_json::to_value(rival).unwrap().as_str().unwrap().to_owned();
+            (key,object(json!({
+                "reason":en(&[RivalReason::exclusion(kind,rival),RivalReason::Unresolved]),
+                "a_evidence":{"type":"integer"},"b_evidence":{"type":"integer"}
+            })))
+        }).collect::<serde_json::Map<_,_>>();
+            object(Value::Object(keyed))
+        });
     let semantic_proof = object(json!({
         "source":nullable(en(&["a","b"])),"a_modality":modalities,"b_modality":modalities,
-        "conditions":finding,"subject":en(&SubjectLink::ALL),"basis":en(&Basis::ALL),"rivals":arr(rival)
+        "conditions":finding,"subject":en(&SubjectLink::ALL),"basis":en(&Basis::ALL),
+        "rivals":{"anyOf":groups},"other_competitor_unresolved":{"type":"boolean"}
     }));
     object(json!({
         "outcome":en(&["relation","no_relation","uncertain"]),
@@ -103,9 +193,15 @@ pub(super) fn body(descriptor: &Descriptor, request: &Request) -> Value {
 
 pub(super) fn sanitized_selection(bytes: &[u8]) -> Option<Value> {
     let reply: IndependentAnswer = serde_json::from_slice(bytes).ok()?;
+    let unresolved = reply
+        .proof
+        .as_ref()
+        .is_some_and(|proof| proof.other_competitor_unresolved);
+    let proof = reply.proof.map(WireProof::normalized);
     Some(
         json!({"outcome":reply.outcome,"kind":reply.kind,"direction":reply.direction,
-        "applicability":reply.applicability,"roles":reply.roles,"proof":reply.proof}),
+        "applicability":reply.applicability,"roles":reply.roles,"proof":proof,
+        "other_competitor_unresolved":unresolved,"citation_references":reply.evidence}),
     )
 }
 
@@ -149,8 +245,14 @@ pub(super) fn normalize(bytes: &[u8], request: &Request) -> Result<Vec<u8>, Fail
     }
 
     let proposed = Label::Relation { kind, direction };
-    let unresolved = wire.roles.contrast == Contrast::Ambiguous
-        || wire.proof.as_ref().is_some_and(|proof| {
+    let additional_unresolved = wire
+        .proof
+        .as_ref()
+        .is_some_and(|proof| proof.other_competitor_unresolved);
+    let proof = wire.proof.map(WireProof::normalized);
+    let unresolved = additional_unresolved
+        || wire.roles.contrast == Contrast::Ambiguous
+        || proof.as_ref().is_some_and(|proof| {
             proof
                 .rivals
                 .iter()
@@ -193,7 +295,7 @@ pub(super) fn normalize(bytes: &[u8], request: &Request) -> Result<Vec<u8>, Fail
         primary,
         independent,
         roles: Some(wire.roles),
-        proof: wire.proof,
+        proof,
         evidence,
         reason,
     };
@@ -210,4 +312,40 @@ pub(super) fn normalize(bytes: &[u8], request: &Request) -> Result<Vec<u8>, Fail
         _ => Failure::InvalidAssessment,
     })?;
     serde_json::to_vec(&checked).map_err(|_| Failure::InvalidSchema)
+}
+
+#[test]
+fn proof_schema_requires_all_rivals_with_an_explicit_unresolved_choice() {
+    let schema = schema();
+    let groups = schema["properties"]["proof"]["anyOf"][0]["properties"]["rivals"]["anyOf"]
+        .as_array()
+        .unwrap();
+    assert_eq!(groups.len(), 7);
+    for (kind, nested) in RelationKind::ALL.into_iter().zip(groups) {
+        let actual: BTreeSet<_> = nested["required"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|item| item.as_str().unwrap().to_owned())
+            .collect();
+        let expected: BTreeSet<_> = rivals(kind)
+            .iter()
+            .map(|&rival| {
+                serde_json::to_value(rival)
+                    .unwrap()
+                    .as_str()
+                    .unwrap()
+                    .to_owned()
+            })
+            .collect();
+        assert_eq!(actual, expected);
+        assert_eq!(nested["additionalProperties"], false);
+        for name in actual {
+            let reasons = nested["properties"][name]["properties"]["reason"]["enum"]
+                .as_array()
+                .unwrap();
+            assert_eq!(reasons.len(), 2);
+            assert!(reasons.contains(&json!("unresolved")));
+        }
+    }
 }

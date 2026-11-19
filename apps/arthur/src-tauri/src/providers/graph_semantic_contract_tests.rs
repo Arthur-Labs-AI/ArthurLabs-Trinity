@@ -330,7 +330,7 @@ fn indexed_citations_preserve_utf8_spans_and_explain_rejection_without_source_te
     update_projection(&mut input.b);
     let (request, expected) = request_and_answer(input, RelationKind::DerivedFrom, Direction::BToA);
     let wire = json!({"outcome":"relation","kind":"derived_from","direction":"b_to_a",
-    "applicability":"satisfied","roles":expected.roles,"proof":expected.proof,
+    "applicability":"satisfied","roles":expected.roles,"proof":verifier_wire::fixture_proof(expected.proof.as_ref().unwrap()),
     "evidence":[
         {"anchor":{"side":"a","context":false,"index":0},"role":"premise"},
         {"anchor":{"side":"b","context":false,"index":0},"role":"assertion"},
@@ -425,7 +425,7 @@ fn replay_saved_semantic_reliability_decisions() {
     let (request, expected) =
         request_and_answer(input.input, RelationKind::DerivedFrom, Direction::BToA);
     let wire = json!({"outcome":"relation","kind":"derived_from","direction":"b_to_a",
-    "applicability":"satisfied","roles":expected.roles,"proof":expected.proof,
+    "applicability":"satisfied","roles":expected.roles,"proof":verifier_wire::fixture_proof(expected.proof.as_ref().unwrap()),
     "evidence":[
         {"anchor":{"side":"a","context":false,"index":0},"role":"premise"},
         {"anchor":{"side":"b","context":false,"index":0},"role":"assertion"},
