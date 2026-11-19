@@ -74,6 +74,14 @@ pub(super) fn body(descriptor: &Descriptor, request: &Request) -> Value {
     )
 }
 
+pub(super) fn sanitized_selection(bytes: &[u8]) -> Option<Value> {
+    let reply: IndependentAnswer = serde_json::from_slice(bytes).ok()?;
+    Some(
+        json!({"outcome":reply.outcome,"kind":reply.kind,"direction":reply.direction,
+        "applicability":reply.applicability,"roles":reply.roles}),
+    )
+}
+
 pub(super) fn normalize(bytes: &[u8], request: &Request) -> Result<Vec<u8>, Failure> {
     use crate::graph_v2::classification::Outcome;
     if bytes.len() > 128 * 1024 {

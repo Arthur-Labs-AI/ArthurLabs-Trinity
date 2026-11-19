@@ -295,6 +295,10 @@ impl Judge<'_> {
             .wire
             .send("verification", &request.attempt, &self.descriptor, &chat)
             .await?;
+        self.wire.log(
+            json!({"state":"independent_reply","attempt":request.attempt,
+            "decision":verifier_wire::sanitized_selection(&response.bytes)}),
+        );
         response.bytes = verifier_wire::normalize(&response.bytes, request).map_err(|reason| {
             ProviderFailure {
                 reason,
@@ -546,7 +550,7 @@ async fn reason_case(
     let run_id = lab
         .store
         .begin_semantic_run(
-            &format!("quality/reliability/{}", case.id),
+            &format!("quality/reliability/{}/{}", verification::POLICY, case.id),
             &project,
             &[input],
             coverage,
@@ -570,6 +574,11 @@ async fn reason_case(
     );
     if wire.budget.stop_reason().is_none() {
         verify_case(wire, judge, lab, case.id, &run_id, observation).await;
+    } else {
+        wire.log(
+            json!({"state":"decision","case":case.id,"status":Status::Deferred,
+            "reason":wire.budget.stop_reason()}),
+        );
     }
 }
 
@@ -808,3 +817,6 @@ fn counted_responses_freezes_prompt_schema_model_and_reserves_the_target_schedul
     );
     assert_eq!(uncounted.err().unwrap().reason, Failure::Budget);
 }
+
+#[path = "graph_qualification.rs"]
+mod qualification;

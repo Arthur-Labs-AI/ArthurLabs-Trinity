@@ -120,6 +120,53 @@ impl Budget {
         }))
     }
 
+    // Recover only a completely settled ledger. Callers must acquire the
+    // isolated run's one-time continuation marker first.
+    pub(super) fn resume_settled(root: &Path, ceiling: u64) -> Self {
+        assert!(ceiling > 0 && ceiling <= CEILING);
+        let path = root.join("spend.jsonl");
+        let bytes = fs::read_to_string(&path).unwrap();
+        assert!(bytes.ends_with('\n'));
+        let events: Vec<Value> = bytes
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        assert!(!events.is_empty() && events.len() % 2 == 0);
+        let mut spent = 0u64;
+        let mut next = 0u64;
+        for pair in events.chunks_exact(2) {
+            let (reservation, settlement) = (&pair[0], &pair[1]);
+            next += 1;
+            assert_eq!(reservation["state"], "reserved");
+            assert_eq!(settlement["state"], "reconciled");
+            assert_eq!(reservation["number"], next);
+            assert_eq!(settlement["number"], next);
+            assert_eq!(settlement["held_microusd"], 0);
+            assert_eq!(reservation["ceiling_microusd"], ceiling);
+            assert_eq!(reservation["settled_before_microusd"], spent);
+            let reserved = reservation["reserved_microusd"].as_u64().unwrap();
+            let charged = settlement["estimated_microusd"].as_u64().unwrap();
+            assert!(reserved <= ceiling - spent && charged <= reserved);
+            spent += charged;
+        }
+        let journal = Journal(OpenOptions::new().append(true).open(path).unwrap());
+        Self(Mutex::new(Ledger {
+            journal,
+            ceiling,
+            spent,
+            held: None,
+            halted: None,
+            next,
+            case: String::new(),
+            arm: None,
+        }))
+    }
+
+    pub(super) fn remaining(&self) -> u64 {
+        let ledger = self.0.lock().unwrap();
+        ledger.ceiling - ledger.spent - ledger.held.unwrap_or(0)
+    }
+
     pub(super) fn validate_config(cfg: &Config) {
         for d in [
             &graph_drex::descriptor(),

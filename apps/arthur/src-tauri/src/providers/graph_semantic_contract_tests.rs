@@ -5,7 +5,7 @@ use crate::graph_v2::{
     verification::{Assessment, Finding, RoleAssessment},
 };
 
-fn input(a: (&str, &str), b: (&str, &str)) -> classification::Input {
+pub(super) fn input(a: (&str, &str), b: (&str, &str)) -> classification::Input {
     let lab = Lab::new();
     let (_, mut inputs) = crate::storage::graph_v2_classification::tests::pair_inputs(&lab, 0);
     let mut input = inputs.remove(0);
@@ -37,7 +37,7 @@ fn update_projection(source: &mut ClaimSource) {
     source.publication = fingerprint(&source.extraction);
 }
 
-fn semantic(input: &classification::Input, label: Label) -> classification::Semantic {
+pub(super) fn answer(input: &classification::Input, label: Label) -> classification::Answer {
     let (outcome, kind, direction) = match label {
         Label::Relation { kind, direction } => (
             classification::Outcome::Relation,
@@ -83,12 +83,12 @@ fn semantic(input: &classification::Input, label: Label) -> classification::Sema
             classification::Reason::NoPredicateApplies
         },
     }
-    .semantic(input, &config().s2)
-    .unwrap()
 }
 
 fn observation(input: classification::Input, label: Label) -> Observation {
-    let answer = semantic(&input, label);
+    let answer = answer(&input, label)
+        .semantic(&input, &config().s2)
+        .unwrap();
     Observation {
         input,
         one: None,
@@ -151,7 +151,7 @@ fn adjudicate(
 
 // Each row supplies new, separate fixture prose, unrelated to the benchmark
 // cases. These specify the admission contract and are not model quality labels.
-const CONTRASTS: [((&str, &str), (&str, &str), RelationKind, bool); 6] = [
+pub(super) const CONTRASTS: [((&str, &str), (&str, &str), RelationKind, bool); 6] = [
     (
         ("The lab logs humidity every morning at 8.", "logs"),
         ("The lab logs humidity every morning.", "logs"),
