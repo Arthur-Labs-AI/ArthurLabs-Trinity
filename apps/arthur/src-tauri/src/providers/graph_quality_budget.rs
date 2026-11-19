@@ -8,6 +8,7 @@ pub(super) const CEILING: u64 = 5_000_000;
 pub(super) struct Budget(Mutex<Ledger>);
 struct Ledger {
     journal: Journal,
+    ceiling: u64,
     spent: u64,
     held: Option<u64>,
     halted: Option<&'static str>,
@@ -89,6 +90,11 @@ struct Ticket {
 
 impl Budget {
     pub(super) fn new(root: &Path) -> Self {
+        Self::with_ceiling(root, CEILING)
+    }
+
+    pub(super) fn with_ceiling(root: &Path, ceiling: u64) -> Self {
+        assert!(ceiling > 0 && ceiling <= CEILING);
         let journal = Journal(
             OpenOptions::new()
                 .create_new(true)
@@ -104,6 +110,7 @@ impl Budget {
             .unwrap();
         Self(Mutex::new(Ledger {
             journal,
+            ceiling,
             spent: 0,
             held: None,
             halted: None,
@@ -136,7 +143,10 @@ impl Budget {
     }
 
     pub(super) fn stop_reason(&self) -> Option<&'static str> {
-        self.0.lock().unwrap().halted
+        let ledger = self.0.lock().unwrap();
+        ledger
+            .halted
+            .or(ledger.held.map(|_| "unsettled_reservation"))
     }
 
     fn reserve(&self, stage: &'static str, id: &str, bound: Bound) -> Result<Ticket, Failure> {
@@ -148,6 +158,7 @@ impl Budget {
             .map_err(|_| Failure::Budget)?;
         let Ledger {
             journal,
+            ceiling,
             spent,
             held,
             halted,
@@ -155,9 +166,9 @@ impl Budget {
             case,
             arm,
         } = &mut *ledger;
-        if amount > CEILING - *spent {
+        if amount > *ceiling - *spent {
             journal.append(json!({"state":"denied","case":case,"arm":arm,"stage":stage,
-                "requested_microusd":amount,"remaining_microusd":CEILING-*spent}));
+                "requested_microusd":amount,"remaining_microusd":*ceiling-*spent}));
             *halted = Some("budget_exhausted");
             return Err(Failure::Budget);
         }
@@ -166,7 +177,7 @@ impl Budget {
             json!({"state":"reserved","number":next,"case":case,"arm":arm,
             "stage":stage,"attempt":id,"provider":bound.provider,"model":bound.model,
             "input_bound":bound.input,"output_bound":bound.output,"reserved_microusd":amount,
-            "settled_before_microusd":spent,"ceiling_microusd":CEILING}),
+            "settled_before_microusd":spent,"ceiling_microusd":*ceiling}),
         );
         *held = Some(amount);
         Ok(Ticket {
@@ -217,9 +228,34 @@ impl Budget {
         desc: &Descriptor,
         dispatch: impl std::future::Future<Output = Result<Completion, ProviderFailure>>,
     ) -> Result<Completion, ProviderFailure> {
-        let ticket = self
-            .reserve(stage, id, Bound::semantic(desc).map_err(fail)?)
-            .map_err(fail)?;
+        self.run_bound(stage, id, Bound::semantic(desc).map_err(fail)?, dispatch)
+            .await
+    }
+
+    pub(super) async fn counted_request(
+        &self,
+        stage: &'static str,
+        id: &str,
+        desc: &Descriptor,
+        input: u64,
+        dispatch: impl std::future::Future<Output = Result<Completion, ProviderFailure>>,
+    ) -> Result<Completion, ProviderFailure> {
+        let mut bound = Bound::semantic(desc).map_err(fail)?;
+        if bound.provider != "openai" || !(1..=24_576).contains(&input) {
+            return Err(fail(Failure::Budget));
+        }
+        bound.input = input;
+        self.run_bound(stage, id, bound, dispatch).await
+    }
+
+    async fn run_bound(
+        &self,
+        stage: &'static str,
+        id: &str,
+        bound: Bound,
+        dispatch: impl std::future::Future<Output = Result<Completion, ProviderFailure>>,
+    ) -> Result<Completion, ProviderFailure> {
+        let ticket = self.reserve(stage, id, bound).map_err(fail)?;
         let result = dispatch.await;
         let (input, output, failure) = match &result {
             Ok(response) => (response.input_tokens, response.output_tokens, None),

@@ -9,6 +9,8 @@ use crate::graph_v2_classification_runtime::execute_stages;
 use crate::storage::graph_v2_classification::RunReport;
 use serde::Serialize;
 
+#[path = "graph_reliability.rs"]
+mod reliability;
 #[path = "graph_quality_budget.rs"]
 mod spending;
 use spending::Budget;
