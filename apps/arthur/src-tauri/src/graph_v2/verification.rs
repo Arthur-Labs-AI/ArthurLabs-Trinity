@@ -10,7 +10,7 @@ use super::semantic_contract::{
 use serde::{Deserialize, Serialize};
 use std::{future::Future, pin::Pin};
 
-pub const POLICY: &str = "cg2.evidence.6";
+pub const POLICY: &str = "cg2.evidence.7";
 
 pub fn rubric(kind: RelationKind) -> &'static str {
     use RelationKind::*;
@@ -389,6 +389,84 @@ fn source_is_strict_word_prefix(source: &Claim, target: &Claim) -> bool {
     source.len() >= 3 && source.len() < target.len() && target.starts_with(&source)
 }
 
+fn required_citation(
+    observation: &Observation,
+    evidence: &[Evidence],
+    kind: RelationKind,
+    direction: Direction,
+) -> Result<(), Reason> {
+    if let Some((side_a, role)) = required_role(kind, direction) {
+        let input = &observation.input;
+        let claim = if side_a {
+            &input.a.claim.id
+        } else {
+            &input.b.claim.id
+        };
+        if !evidence
+            .iter()
+            .any(|item| &item.claim == claim && item.role == role)
+        {
+            return Err(if evidence.iter().any(|item| item.role == role) {
+                Reason::CitationSourceMismatch
+            } else {
+                Reason::CitationRoleMismatch
+            });
+        }
+    }
+    Ok(())
+}
+
+fn semantic_contract_holds(
+    observation: &Observation,
+    answer: &Assessment,
+    kind: RelationKind,
+    direction: Direction,
+) -> bool {
+    let input = &observation.input;
+    answer.roles.is_some_and(|roles| {
+        roles.contrast != Contrast::Ambiguous && roles.confirms(kind, direction)
+    }) && answer
+        .proof
+        .as_ref()
+        .is_some_and(|proof| proof.confirms(input, kind, direction, &answer.evidence))
+        && (kind != RelationKind::Extends || compatible_refinement(input, direction))
+        && (kind != RelationKind::DependsOn || !sufficient_trigger_only(input, direction))
+}
+
+fn disagreement_hold(
+    observation: &Observation,
+    answer: &Assessment,
+    proposed: Label,
+) -> Option<Reason> {
+    match answer.independent {
+        Some(Label::Relation { kind, direction }) if answer.independent != Some(proposed) => {
+            let established = answer.applicability == Finding::Satisfied
+                && grounding(observation, &answer.evidence)
+                && required_citation(observation, &answer.evidence, kind, direction).is_ok()
+                && applicability_block(observation, kind, direction).is_none()
+                && semantic_contract_holds(observation, answer, kind, direction);
+            (!established).then_some(Reason::AmbiguousPrimary)
+        }
+        // A blind negative currently has no typed finding that disproves necessity.
+        // Keep a live prerequisite hypothesis open until it can be adjudicated.
+        Some(Label::NoRelation { .. })
+            if matches!(
+                proposed,
+                Label::Relation {
+                    kind: RelationKind::DependsOn,
+                    ..
+                }
+            ) =>
+        {
+            Some(Reason::DependencyReviewRequired)
+        }
+        Some(Label::NoRelation { .. }) if !grounding(observation, &answer.evidence) => {
+            Some(Reason::InsufficientEvidence)
+        }
+        _ => None,
+    }
+}
+
 pub fn assess(request: &Request, bytes: &[u8]) -> Result<(Status, Assessment), Reason> {
     if request.policy != POLICY || bytes.len() > 128 * 1024 {
         return Err(Reason::InvalidResponse);
@@ -427,29 +505,22 @@ pub fn assess(request: &Request, bytes: &[u8]) -> Result<(Status, Assessment), R
             if !grounding(&request.observation, &answer.evidence) {
                 return Err(Reason::MissingEvidence);
             }
-            if let Some((side_a, role)) = required_role(kind, direction) {
-                let input = &request.observation.input;
-                let claim = if side_a {
-                    &input.a.claim.id
-                } else {
-                    &input.b.claim.id
-                };
-                if !answer
-                    .evidence
-                    .iter()
-                    .any(|item| &item.claim == claim && item.role == role)
-                {
-                    return Err(if answer.evidence.iter().any(|item| item.role == role) {
-                        Reason::CitationSourceMismatch
-                    } else {
-                        Reason::CitationRoleMismatch
-                    });
-                }
-            }
+            required_citation(&request.observation, &answer.evidence, kind, direction)?;
             Status::Verified
         }
-        (Finding::Failed, _, _, Reason::PredicateFailed)
-        | (_, Finding::Failed, _, Reason::ApplicabilityMismatch) => Status::Rejected,
+        (Finding::Failed, _, _, Reason::PredicateFailed) => {
+            if let Some(reason) = disagreement_hold(&request.observation, &answer, proposed) {
+                answer.reason = reason;
+                answer.predicate = Finding::Uncertain;
+                answer.primary = Finding::Uncertain;
+                return Ok((Status::Suggested, answer));
+            }
+            Status::Rejected
+        }
+        (_, Finding::Failed, _, Reason::ApplicabilityMismatch) => Status::Rejected,
+        (Finding::Uncertain, _, Finding::Uncertain, Reason::DependencyReviewRequired) => {
+            Status::Suggested
+        }
         (_, _, Finding::Failed | Finding::Uncertain, Reason::AmbiguousPrimary)
         | (Finding::Uncertain, _, _, Reason::InsufficientEvidence)
         | (_, Finding::Uncertain, _, Reason::InsufficientEvidence) => Status::Suggested,
@@ -464,20 +535,7 @@ pub fn assess(request: &Request, bytes: &[u8]) -> Result<(Status, Assessment), R
             }
             return Ok((Status::Rejected, answer));
         }
-        if !answer.roles.is_some_and(|roles| {
-            roles.contrast != Contrast::Ambiguous && roles.confirms(kind, direction)
-        }) || !answer.proof.as_ref().is_some_and(|proof| {
-            proof.confirms(
-                &request.observation.input,
-                kind,
-                direction,
-                &answer.evidence,
-            )
-        }) || kind == RelationKind::Extends
-            && !compatible_refinement(&request.observation.input, direction)
-            || kind == RelationKind::DependsOn
-                && sufficient_trigger_only(&request.observation.input, direction)
-        {
+        if !semantic_contract_holds(&request.observation, &answer, kind, direction) {
             answer.reason = Reason::AmbiguousPrimary;
             answer.primary = Finding::Uncertain;
             return Ok((Status::Suggested, answer));

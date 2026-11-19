@@ -654,6 +654,98 @@ fn fresh_dependency_contract_distinguishes_sufficiency_and_rejects_reversed_nece
 }
 
 #[test]
+fn blind_negative_keeps_a_proposed_prerequisite_open() {
+    let fixture = input(
+        ("The cabinet must stay locked without a seal.", "must stay locked"),
+        ("Пломбата е поставена.", "е поставена"),
+    );
+    let (request, mut answer) =
+        request_and_answer(fixture, RelationKind::DependsOn, Direction::AToB);
+    answer.independent = Some(Label::NO_RELATION);
+    answer.proof = None;
+    answer.roles = None;
+    answer.predicate = Finding::Failed;
+    answer.primary = Finding::Failed;
+    answer.reason = Reason::PredicateFailed;
+    let (status, normalized) =
+        verification::assess(&request, &serde_json::to_vec(&answer).unwrap()).unwrap();
+    assert_eq!(status, Status::Suggested);
+    assert_eq!(normalized.reason, Reason::DependencyReviewRequired);
+    assert_eq!(
+        adjudicate(&request, &normalized),
+        Ok((status, normalized.reason))
+    );
+}
+
+#[test]
+fn independent_competitor_requires_its_own_roles_and_citations_to_reject() {
+    let fixture = input(CONTRASTS[3].0, CONTRASTS[3].1);
+    let (request, _) =
+        request_and_answer(fixture.clone(), RelationKind::Extends, Direction::AToB);
+    let (_, mut answer) = request_and_answer(fixture, RelationKind::Supports, Direction::AToB);
+    answer.kind = RelationKind::Extends;
+    answer.predicate = Finding::Failed;
+    answer.primary = Finding::Failed;
+    answer.reason = Reason::PredicateFailed;
+    assert_eq!(
+        adjudicate(&request, &answer),
+        Ok((Status::Rejected, Reason::PredicateFailed))
+    );
+    let mut without_proof = answer.clone();
+    without_proof.proof = None;
+    for item in &mut answer.evidence {
+        if item.role == EvidenceRole::Premise {
+            item.role = EvidenceRole::Assertion;
+        }
+    }
+    for incomplete in [without_proof, answer] {
+        assert_eq!(
+            adjudicate(&request, &incomplete),
+            Ok((Status::Suggested, Reason::AmbiguousPrimary))
+        );
+    }
+}
+
+#[test]
+#[ignore = "offline replay of saved standing v6 qualification"]
+fn replay_standing_qualification_v6() {
+    let path =
+        std::env::var_os("ARTHUR_CG2_STANDING_V6_REPLAY_EVENTS").expect("saved v6 events.jsonl");
+    let bytes = fs::read(path).unwrap();
+    assert_eq!(
+        crate::graph_v2::benchmark::digest(&bytes),
+        "cffb62e10918c23de4eafefff6a2db6a6363a9fa1ef2eef10fcb79edd7816ff5"
+    );
+    let expected = [
+        ("17", Status::Suggested, Reason::DependencyReviewRequired),
+        ("26", Status::Suggested, Reason::AmbiguousPrimary),
+        ("41", Status::Suggested, Reason::AmbiguousPrimary),
+        ("en-ambiguous", Status::Suggested, Reason::AmbiguousPrimary),
+        ("bg-report-extension", Status::Verified, Reason::Grounded),
+        ("bg-en-support", Status::Verified, Reason::Grounded),
+    ];
+    let events: Vec<Value> = std::str::from_utf8(&bytes)
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    for (case, status, reason) in expected {
+        let edge = &events
+            .iter()
+            .find(|event| event["state"] == "decision" && event["case"] == case)
+            .unwrap()["edge"];
+        let answer: Assessment = serde_json::from_value(edge["assessment"].clone()).unwrap();
+        let request = verification::Request {
+            attempt: answer.attempt.clone(),
+            policy: verification::POLICY,
+            rubric: verification::rubric(answer.kind),
+            observation: serde_json::from_value(edge["observation"].clone()).unwrap(),
+        };
+        assert_eq!(adjudicate(&request, &answer), Ok((status, reason)), "{case}");
+    }
+}
+
+#[test]
 #[ignore = "offline replay of the saved final v3 qualification"]
 fn replay_final_qualification_v4() {
     let path = std::env::var_os("ARTHUR_CG2_V4_REPLAY_EVENTS").expect("saved v3 events.jsonl");

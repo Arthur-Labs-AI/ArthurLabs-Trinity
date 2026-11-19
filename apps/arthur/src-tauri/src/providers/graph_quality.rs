@@ -1250,8 +1250,8 @@ fn quality_replay_saved_benchmark_failures() {
                 if status == Status::Rejected {
                     vetoes.insert((case_id, event["arm"].as_str().unwrap()));
                 }
-                // Counterfactual response from a blind verifier which identifies
-                // the reference predicate. This tests admission, not model quality.
+                // The right reference label without independent evidence is
+                // insufficient to close the original proposal.
                 let (outcome, kind, direction) = match gold {
                     Label::Relation { kind, direction } => {
                         ("relation", Some(kind), Some(direction))
@@ -1268,7 +1268,7 @@ fn quality_replay_saved_benchmark_failures() {
                 .unwrap();
                 assert_eq!(
                     verification::assess(&request, &normalized).unwrap().0,
-                    Status::Rejected
+                    Status::Suggested
                 );
                 scripted_disagreements += 1;
             }
