@@ -10,7 +10,7 @@ python3 scripts/cg2/audit_smoke.py /tmp/arthur-p6a-approved.VWcpuajm/run
 
 The locked project descriptor was OpenAI `text-embedding-3-small` at 1,536 dimensions. All six vectors matched its space digest and input template. The P2 transport requires the returned API model ID to match the locked ID exactly. The embedding descriptor has no hidden server revision pin. Norms, finiteness, authoritative revision content, the project epoch, membership generations, claim publication hashes, source offsets, SQLite integrity and foreign keys passed. The embedding, Drex S1, OpenAI S2 and independent verifier grants were separate. The extraction grant was a one-shot fixture assertion tied to the project and exact synthetic source. It was never a durable application-wide permission.
 
-**Partial coverage came from the P2-to-P3 handoff.** P2 emits whole-object and claim candidates on separate channels. P3 counts every endpoint without a claim ID as object-only before skipping it for classification. In this small project, A–B and A–C each had fully covered one-by-one claim combinations plus an object candidate. There were no missing vectors, truncated retrieval, partial claims or missing intended claim pairs. The two object hits were retained as diagnostics. They do not show that two claim classifications were deferred. The benchmark logs these lanes separately and computes recall against reviewed claim-pair denominators.
+**Partial coverage came from the P2-to-P3 handoff.** P2 emits whole-object and claim candidates on separate channels. P3 counts every endpoint without a claim ID as object-only before skipping it for classification. In this small project, A–B and A–C each had fully covered one-by-one claim combinations plus an object candidate. There were no missing vectors, truncated retrieval, partial claims or missing intended claim pairs. The two object hits were retained as diagnostics. They do not show that two claim classifications were deferred. The benchmark logs these lanes separately and computes recall against the current claim-pair references.
 
 **The probe and P4 assessment were redundant model work for the same relation.** They served separate functions in the smoke runner. The probe opened the verifier route for that process, while the P4 call was the evidence-admission attempt that could publish. The probe used 3,658 input and 224 output tokens with an estimated cost of $0.009108. P4 used 3,664 and 230 at $0.009168. Omitting the repeated probe would have reduced the smoke's $0.034345 estimate to $0.025237. The quality runner reuses the narrow operation receipt only for the same pinned verifier, strict schema, instructions, bounded transport and P4 policy. Every proposed positive still receives its own P4 assessment. A different model, prompt, response schema, transport or policy invalidates the receipt. This is wire-operation compatibility from the smoke, with broader semantic qualification still open.
 
@@ -48,7 +48,7 @@ The descriptor is the deterministic P3 hash of the pinned Drex descriptor. The o
 
 ## Four comparable arms
 
-P1 extraction and P2 indexing/discovery run once per scenario, on an isolated project. Each arm starts from a clone of the same checkpointed SQLite file and consumes the same ordered candidate list, anchors and ontology. Cap admission at three nominated claim pairs per scenario and report truncation. Report retrieval recall, Recall@3 and scheduled recall separately. Missing, ambiguous, split and unaligned extraction slots remain in the evaluation denominator. Extra accepted edges are counted. Tracked extraction metrics cover anchor alignment, modality, polarity and reviewed qualifiers. Review semantic paraphrase fidelity independently on the retained projected claims.
+P1 extraction and P2 indexing/discovery run once per scenario, on an isolated project. Each arm starts from a clone of the same checkpointed SQLite file and consumes the same ordered candidate list, anchors and ontology. Cap admission at three nominated claim pairs per scenario and report truncation. Report retrieval recall, Recall@3 and scheduled recall separately. Missing, ambiguous, split and unaligned extraction slots remain in the evaluation denominator. Extra accepted edges are counted. The exploratory run tracks source anchor coverage and retains projected claims for later review of meaning, modality, polarity and qualifiers.
 
 | Arm | Semantic proposals | Independent verification |
 |---|---|---|
@@ -65,33 +65,26 @@ Report exact-kind precision/recall/F1, strict label accuracy including direction
 
 The observed smoke usage was $0.034345 estimated. Its singular verifier probe is setup evidence and excluded from expected per-relation cost. Smoke-like usage gives roughly $0.0009 for two extractions, $0.000016 for two embedding requests at the conservative smoke estimate, up to $0.000168 for three S1 batches, $0.043926 for three S2 batches, and $0.036672 for four P4 calls. Those illustrative assumptions sum to about $0.082 per scenario, or about $4.58 for 56. They are planning references only. Reasoning output, extraction size, how many positives reach verification and candidate count can change total cost materially. Run at pinned rates and record request/usage histograms. [Drex models and rates](https://console.nace.ai/docs/drex/reference/models) · [OpenAI S2 rates](https://developers.openai.com/api/docs/models/gpt-5.4-mini) · [Extraction rates](https://developers.openai.com/api/docs/models/gpt-4.1-mini) · [Verifier rates](https://developers.openai.com/api/docs/models/gpt-4.1) · [Embedding rates](https://developers.openai.com/api/docs/models/text-embedding-3-small)
 
-| Scope | Scenarios | Claim pairs | Fixed reservation | Separate approval ceiling |
-|---|---:|---:|---:|---:|
-| Pilot, fixed multi-label slice | 12 | 14 | $13.781316 | **$14** |
-| Full development | 56 | 60 | $64.312808 | **$65** |
+The one-shot development runner uses a **$5 aggregate configured-rate ceiling**. A synced, private spend journal records each reservation before dispatch. One reservation can be active at a time. Reported usage releases the unused amount. Unknown usage or a provider overrun retains the reservation and stops the run. Existing native embedding, P3 and P4 limits remain in force. P3 and P4 permit zero retries. The runner refuses to reopen an existing execution directory.
 
-The full fixed schedule is durably reserved before any dispatch. Each scenario reserves two extractions, two index requests under one cap, up to three Drex and three S2 batches across arms, and up to twelve one-pair verifier calls. The formula uses maximum configured input and output bounds, including the full documented packed-input limit for Drex. P3 and P4 enforce per-arm request/token/spend caps, `max_retries=0`, and durable attempt identities. OpenAI extraction and indexing have separate caps. A failed, unknown or ambiguous request does not trigger a retry. The private output directory cannot be reused. The plan reserves worst case rather than reallocating unused cost. Reservation and usage figures are configured-rate estimates. They are separate from invoice charges.
+The Chat Completions endpoint enforces the configured completion limit, including reasoning, and the pinned model's context window. It exposes no independent request-level input cap. The outer reservation therefore uses the documented model window as a hard input bound and preserves the existing prompt/response limits. It covers up to $2.127920 for one verifier call. The amount is released on metering, but the guard can stop before all $5 is settled if the next verifier reservation does not fit. Drex uses its documented whole packed-input cap and unbilled output. OpenAI embedding uses its per-input and batch limits. No probe is repeated. [Chat completion limit](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create) · [Embedding limits](https://developers.openai.com/api/reference/resources/embeddings/methods/create)
 
-P5 has no production project-wide paid admission or cross-run account cap. That remains a release/recurring-run blocker. The proposed one-shot isolated benchmark has a separate durable fixed-schedule ceiling plus native per-arm caps. It remains gated on independent review, real disjoint calibration, receipt match, and explicit cost approval. Budget for any real calibration collection is a separate request.
+The exploratory runner uses provisional synthetic labels and starts with the fixed 12-scenario pilot order, then continues through the remaining cases in the same authorization. Draft slot alignment is measured against the quoted source. Polarity, modality, qualifier fidelity and semantic accuracy require independent review. With no calibration, C and D use the existing conservative policy. D keeps the negative-audit policy, which requires calibrated confidence for sampling and thus has zero eligible negatives. Report that limitation explicitly. Scores use completed four-arm scenarios, and spending includes any final incomplete scenario.
 
-**Live quality evaluation is NO-GO today** because the review and measured calibration artifacts do not yet exist. After completing those gates, review the pilot's approval separately before considering the full run. The previously approved $1 smoke does not authorize any of these operations.
-
-Proposed pilot command, **after** approval and completion of both review files:
+Only with explicit authorization for one $5 exploratory development run:
 
 ```sh
 run_parent=$(mktemp -d)
-ARTHUR_CG2_QUALITY_PROFILE=pilot \
 ARTHUR_CG2_QUALITY_REVISION="$(git rev-parse HEAD)" \
-ARTHUR_CG2_QUALITY_APPROVAL=cg2-quality-pilot-14-usd \
-ARTHUR_CG2_QUALITY_REVIEW=/absolute/path/reviewed-quality-corpus.json \
-ARTHUR_CG2_QUALITY_CALIBRATION=/absolute/path/reviewed-drex-calibration.json \
+ARTHUR_CG2_QUALITY_APPROVAL=cg2-quality-development-once-5-usd \
 ARTHUR_CG2_QUALITY_RUN_DIR="$run_parent/run" \
 ARTHUR_P6A_ENV_FILE="$HOME/Projects/A.R.T.H.U.R/.env" \
 cargo test --locked --manifest-path apps/arthur/src-tauri/Cargo.toml \
   --lib providers::graph_smoke::quality::p6a_quality_live -- --ignored --exact
+python3 scripts/cg2/summarize_quality.py "$run_parent/run/events.jsonl"
 ```
 
-Use `full` and `cg2-quality-full-65-usd` only for separately approved full development. Read `events.jsonl` with `python3 scripts/cg2/summarize_quality.py "$run_parent/run/events.jsonl"`. Keep the cloned SQLite stores for reproducibility. Output contains synthetic observations and token records, no credential values or raw private prompts.
+The output directory contains synthetic evidence, separate arm stores, the paired results and two journals. Estimated spending uses reported tokens at configured rates. Provider invoices and production project-wide spending controls remain separate.
 
 ## Validation
 
@@ -101,7 +94,7 @@ Use `full` and `cg2-quality-full-65-usd` only for separately approved full devel
 | Final quality-focused tests, overlapping the native run | 3 | 0 | 1 |
 | Standalone graph benchmark contracts | 16 | 0 | 0 |
 
-The focused suite checks corpus composition, reservations, the scoped receipt and model-change invalidation, A's source-context boundary, and native four-arm traversal including a scripted audit-only recovery through P4. It first exposed an audit flag incorrectly retained by A. The final tests confirm that A and C clear audit sampling while D retains it. The sanitized audit reproduced byte-for-byte and the blind packet contained no draft labels. Existing held-out files were unchanged. Live quality, live negative-audit recovery, calibration and invoices remain **NOT_RUN**. No paid requests were made for this work.
+The focused suite checks corpus composition, reservations, the scoped receipt and model-change invalidation, A's source-context boundary, and native four-arm traversal including a scripted audit-only recovery through P4. It first exposed an audit flag incorrectly retained by A. The final tests confirm that A and C clear audit sampling while D retains it. The sanitized audit reproduced byte-for-byte and the blind packet contained no draft labels. Existing held-out files were unchanged. These counts are from the offline preparation at b00797e. The live run records its outcome and audit coverage separately.
 
 ```sh
 cargo test --locked --manifest-path apps/arthur/src-tauri/Cargo.toml \

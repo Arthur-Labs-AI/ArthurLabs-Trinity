@@ -9,6 +9,10 @@ use crate::graph_v2_classification_runtime::execute_stages;
 use crate::storage::graph_v2_classification::RunReport;
 use serde::Serialize;
 
+#[path = "graph_quality_budget.rs"]
+mod spending;
+use spending::Budget;
+
 const CASES: &str =
     include_str!("../../../../../docs/architecture/cognitive-graph-v2/quality/development.tsv");
 const AUDIT: &str =
@@ -84,7 +88,7 @@ enum Arm {
 }
 const ARMS: [Arm; 4] = [Arm::A, Arm::B, Arm::C, Arm::D];
 
-fn policy(arm: Arm, calibration: &Calibration, pilot: bool) -> Policy {
+fn policy(arm: Arm, calibration: Option<&Calibration>, pilot: bool) -> Policy {
     Policy {
         version: BENCHMARK_POLICY.into(),
         seed: 2041,
@@ -104,7 +108,7 @@ fn policy(arm: Arm, calibration: &Calibration, pilot: bool) -> Policy {
             RelationKind::Contradicts,
             RelationKind::Supersedes,
         ]),
-        calibration: Some(calibration.clone()),
+        calibration: calibration.cloned(),
         previous_error_claims: BTreeSet::new(),
         max_requests: 5,
         max_tokens: 350_000,
@@ -129,21 +133,6 @@ fn arm_budget(cfg: &Config, arm: Arm) -> u64 {
         }
 }
 const INDEX_BUDGET: u64 = 5_000;
-fn projected(cfg: &Config, n: usize) -> u64 {
-    let extract = cfg
-        .extraction
-        .reserve(cfg.extraction.max_input_bytes)
-        .unwrap()
-        * 2;
-    (extract
-        + INDEX_BUDGET
-        + ARMS
-            .into_iter()
-            .map(|arm| arm_budget(cfg, arm))
-            .sum::<u64>())
-        * n as u64
-}
-
 async fn classify_arm(
     lab: &Lab,
     run_id: &str,
@@ -176,67 +165,6 @@ async fn classify_arm(
     }
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct Review {
-    dataset_sha256: String,
-    reviewers: [String; 2],
-    adjudication: String,
-    reviewed_cases: BTreeSet<String>,
-    checks: BTreeMap<String, [Vec<ClaimCheck>; 2]>,
-}
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct ClaimCheck {
-    polarity: crate::graph_v2::claims::Polarity,
-    modality: crate::graph_v2::claims::Modality,
-    required_qualifiers: Vec<String>,
-}
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct CalibrationFile {
-    observations_sha256: String,
-    source_ids: BTreeSet<String>,
-    calibration: Calibration,
-}
-fn review_ok(review: &Review, dataset: &[Case<'_>]) -> bool {
-    review.dataset_sha256 == crate::graph_v2::benchmark::digest(CASES.as_bytes())
-        && review.reviewers.iter().all(|id| !id.trim().is_empty())
-        && review.reviewers[0].trim() != review.reviewers[1].trim()
-        && !review.adjudication.trim().is_empty()
-        && review.reviewed_cases == dataset.iter().map(|case| case.id.to_owned()).collect()
-        && review.checks.len() == dataset.len()
-        && dataset.iter().all(|case| {
-            review.checks.get(case.id).is_some_and(|checks| {
-                checks.iter().zip([&case.a, &case.b]).all(|(rows, lines)| {
-                    rows.len() == lines.len()
-                        && rows.iter().zip(lines).all(|(row, line)| {
-                            row.required_qualifiers
-                                .iter()
-                                .all(|q| !q.trim().is_empty() && line.contains(q))
-                        })
-                })
-            })
-        })
-}
-fn calibration_ok(file: &CalibrationFile, dataset: &[Case<'_>]) -> bool {
-    file.source_ids.len() >= 16
-        && dataset.iter().all(|case| {
-            !file.source_ids.contains(case.id)
-                && !file.source_ids.contains(&format!("dev-{}", case.id))
-        })
-        && file.observations_sha256.len() == 64
-        && file
-            .observations_sha256
-            .bytes()
-            .all(|b| b.is_ascii_hexdigit())
-        && file
-            .calibration
-            .probability(&graph_drex::descriptor(), Some(1.0))
-            .is_some()
-        && file.calibration.negative_min > 0.5
-        && policy(Arm::D, &file.calibration, false).valid()
-}
 fn verifier_operation_key(cfg: &Config) -> String {
     fingerprint(&(
         verification::POLICY,
@@ -446,7 +374,7 @@ fn metrics(rows: &[Row], extra_verified: usize) -> Value {
         "exact_verified_audit_recoveries":rows.iter().filter(|r|r.exact_recovery).count()})
 }
 
-fn extraction_grade(value: &Extraction, lines: &[&str], checks: &[ClaimCheck]) -> Value {
+fn extraction_grade(value: &Extraction, lines: &[&str]) -> Value {
     let mut slots = BTreeMap::<usize, Vec<&Claim>>::new();
     for claim in &value.claims {
         if let Some(index) = slot(claim, lines) {
@@ -454,48 +382,20 @@ fn extraction_grade(value: &Extraction, lines: &[&str], checks: &[ClaimCheck]) -
         }
     }
     let mut matched = 0;
-    let mut faithful = 0;
     let mut fully_anchored = 0;
-    for (index, expected) in checks.iter().enumerate() {
+    for (index, line) in lines.iter().enumerate() {
         if let Some([claim]) = slots.get(&index).map(Vec::as_slice) {
             matched += 1;
             fully_anchored += usize::from(
                 claim
                     .anchors
                     .iter()
-                    .any(|span| span.quote.trim() == lines[index].trim()),
+                    .any(|span| span.quote.trim() == line.trim()),
             );
-            if claim.modality == expected.modality
-                && claim.polarity == expected.polarity
-                && expected
-                    .required_qualifiers
-                    .iter()
-                    .all(|q| claim.qualifiers().any(|s| s.quote.contains(q)))
-            {
-                faithful += 1;
-            }
         }
     }
-    json!({"status":value.status,"expected_claims":checks.len(),"output_claims":value.claims.len(),
-        "unique_slots":matched,"exact_sentence_anchors":fully_anchored,"modality_polarity_qualifier_matches":faithful})
-}
-
-fn benchmark_cutoffs(pilot: bool) -> (&'static str, u64) {
-    if pilot {
-        ("cg2-quality-pilot-14-usd", 14_000_000)
-    } else {
-        ("cg2-quality-full-65-usd", 65_000_000)
-    }
-}
-
-fn reserve_extraction(journal: &mut Journal, cfg: &Config, id: &str) {
-    journal.reserve(
-        "extraction",
-        id,
-        cfg.extraction
-            .reserve(cfg.extraction.max_input_bytes)
-            .unwrap(),
-    );
+    json!({"status":value.status,"expected_claims":lines.len(),"output_claims":value.claims.len(),
+        "unique_slots":matched,"exact_sentence_anchors":fully_anchored})
 }
 
 struct BenchProviders<'a> {
@@ -516,11 +416,11 @@ struct Prepared {
 async fn prepare(
     root: &Path,
     case: &Case<'_>,
-    checks: &[Vec<ClaimCheck>; 2],
+    budget: &Budget,
     cfg: &Config,
     p: &BenchProviders<'_>,
     journal: &mut Journal,
-) -> Prepared {
+) -> Result<Prepared, Failure> {
     let file = root.join(format!("{}-shared.sqlite", case.id));
     let lab = Lab {
         store: CaptureStore::open(&file).unwrap(),
@@ -558,21 +458,21 @@ async fn prepare(
             extraction_schema(),
         );
         assert!(check_body(&cfg.extraction, &wire).is_ok());
-        reserve_extraction(journal, cfg, &attempt);
-        let response = checked_usage(
-            journal,
-            "extraction",
-            &attempt,
-            &cfg.extraction,
-            p.extractor.send(&wire, &attempt).await,
-        );
-        assert!(
-            response.input_tokens.is_some() && response.output_tokens.is_some(),
-            "unmetered extraction; stop benchmark"
-        );
+        let response = budget
+            .request(
+                "extraction",
+                &attempt,
+                &cfg.extraction,
+                p.extractor.send(&wire, &attempt),
+            )
+            .await
+            .map_err(|error| error.reason)?;
         let parsed = extraction(&response.bytes, source.snapshot());
-        journal.append(json!({"case":case.id,"side":side,"stage":"extraction_grade",
-            "grade":parsed.as_ref().map(|x|extraction_grade(x,lines,&checks[side])),"malformed":parsed.is_none()}));
+        journal.append(
+            json!({"case":case.id,"side":side,"stage":"extraction_grade",
+            "grade":parsed.as_ref().map(|x|extraction_grade(x,lines)),
+            "expected_claims":lines.len(),"extraction":parsed,"malformed":parsed.is_none()}),
+        );
         if let Some(parsed) = parsed {
             lab.store
                 .save_graph_claims(&source, &cfg.extraction.capability_version, parsed)
@@ -581,12 +481,8 @@ async fn prepare(
         objects.push(object);
     }
     let stop = AtomicBool::new(false);
-    journal.reserve(
-        "embedding",
-        &format!("quality/{}/embedding", case.id),
-        INDEX_BUDGET,
-    );
     let provider = OpenAiGraph::for_project(p.ai, &identity).unwrap();
+    let provider = spending::Embedding(budget, &provider);
     let index = lab
         .store
         .reconcile_graph_index(
@@ -607,11 +503,14 @@ async fn prepare(
         journal.append(
             json!({"case":case.id,"stage":"embedding","state":"failed","reservation_held":true}),
         );
-        panic!("embedding transport or store failure; stop the benchmark");
+        return Err(Failure::UnknownAttempt);
     };
     journal.append(json!({"case":case.id,"stage":"embedding","report":index}));
     // Any missing or ambiguous metering stops further billable calls.
-    assert!(index.failures.is_empty() && index.unmetered_requests == 0);
+    if !index.failures.is_empty() || index.unmetered_requests != 0 || budget.stop_reason().is_some()
+    {
+        return Err(Failure::UnknownAttempt);
+    }
     let discovery = lab
         .store
         .discover_graph_candidates(&project, &objects[0], &Default::default(), &stop)
@@ -682,13 +581,13 @@ async fn prepare(
     // Both SQLite connection and application owner have closed. Do not clone an
     // uncheckpointed store, since the arms must start from the same source state.
     assert!(fs::metadata(format!("{}-wal", file.display())).map_or(true, |m| m.len() == 0));
-    Prepared {
+    Ok(Prepared {
         file,
         project,
         candidates,
         pairs,
         ranks,
-    }
+    })
 }
 
 async fn run_arm(
@@ -697,10 +596,10 @@ async fn run_arm(
     prep: &Prepared,
     arm: Arm,
     p: &BenchProviders<'_>,
-    calibration: &Calibration,
+    budget: &Budget,
     pilot: bool,
     journal: &mut Journal,
-) -> (Vec<Row>, usize) {
+) -> Result<(Vec<Row>, usize), Failure> {
     let mut rows: BTreeMap<_, _> = (0..case.a.len())
         .flat_map(|a| (0..case.b.len()).map(move |b| ((a, b), prototype(case, a, b))))
         .collect();
@@ -708,7 +607,7 @@ async fn run_arm(
         rows.get_mut(key).unwrap().rank = Some(*rank);
     }
     if prep.candidates.is_empty() {
-        return (rows.into_values().collect(), 0);
+        return Ok((rows.into_values().collect(), 0));
     }
     let path = root.join(format!("{}-{arm:?}.sqlite", case.id));
     fs::copy(&prep.file, &path).expect("clone prepared isolated project");
@@ -716,7 +615,7 @@ async fn run_arm(
         store: CaptureStore::open(&path).unwrap(),
     };
     let stop = AtomicBool::new(false);
-    let policy = policy(arm, calibration, pilot);
+    let policy = policy(arm, None, pilot);
     let run = lab
         .store
         .begin_semantic_run(
@@ -731,16 +630,19 @@ async fn run_arm(
         .unwrap();
     let classified = classify_arm(&lab, &run, arm, p.one, p.two, &stop)
         .await
-        .unwrap();
+        .map_err(|_| Failure::UnknownAttempt)?;
+    if budget.stop_reason().is_some() {
+        return Err(Failure::UnknownAttempt);
+    }
     journal.append(json!({"case":case.id,"arm":arm,"stage":"classified","accounting":classified.accounting,
         "charged_microusd":classified.budget_charged_microusd,"audit":audit_metrics(&classified.observations)}));
-    assert!(
-        classified
-            .accounting
-            .iter()
-            .all(|a| !a.estimated && a.failure != Some(Failure::CostOverrun)),
-        "ambiguous paid completion or overrun; stop benchmark"
-    );
+    if classified
+        .accounting
+        .iter()
+        .any(|a| a.estimated || a.failure == Some(Failure::CostOverrun))
+    {
+        return Err(Failure::UnknownAttempt);
+    }
     let mut extra_verified = 0;
     for observation in &classified.observations {
         let id = &observation.input.pair.id;
@@ -759,9 +661,13 @@ async fn run_arm(
                 .unwrap();
             journal.append(json!({"case":case.id,"arm":arm,"candidate":id,"stage":"verification","attempts":attempts,
                 "status":result.as_ref().map(|r|r.status),"reason":result.as_ref().map(|r|r.reason)}));
-            assert!(attempts
-                .iter()
-                .all(|a| a.state != "uncertain" && a.state != "overrun"));
+            if budget.stop_reason().is_some()
+                || attempts
+                    .iter()
+                    .any(|a| matches!(a.state.as_str(), "uncertain" | "overrun"))
+            {
+                return Err(Failure::UnknownAttempt);
+            }
         }
         let persisted = result
             .as_ref()
@@ -771,6 +677,8 @@ async fn run_arm(
                 kind: e.kind,
                 direction: e.direction,
             });
+        journal.append(json!({"case":case.id,"arm":arm,"stage":"candidate_decision",
+            "slots":prep.pairs.get(id),"observation":observation,"verification":result.as_ref().map(|r| &r.edge)}));
         if let Some(row) = row {
             row.scheduled = true;
             row.s1 = label(observation.one.as_ref());
@@ -788,7 +696,7 @@ async fn run_arm(
     let final_report = lab.store.semantic_report(&run).unwrap();
     journal.append(json!({"case":case.id,"arm":arm,"stage":"spend","charged_microusd":final_report.budget_charged_microusd,
         "requests":final_report.requests,"extra_verified":extra_verified}));
-    (rows.into_values().collect(), extra_verified)
+    Ok((rows.into_values().collect(), extra_verified))
 }
 fn apply_audit(row: &mut Row, o: &Observation) {
     row.audit = o.route.as_ref().and_then(|route| route.sample.clone());
@@ -804,31 +712,13 @@ fn apply_audit(row: &mut Row, o: &Observation) {
 }
 
 #[test]
-#[ignore = "future paid benchmark; separate reviewed data, calibration and exact budget approval required"]
+#[ignore = "billable; one isolated provisional development run up to $5 with explicit approval"]
 fn p6a_quality_live() {
-    // This gate precedes credential access and creation of any paid provider.
-    let choice = std::env::var("ARTHUR_CG2_QUALITY_PROFILE").expect("set pilot or full");
-    let pilot = match choice.as_str() {
-        "pilot" => true,
-        "full" => false,
-        _ => panic!("unknown profile"),
-    };
-    let (approval, ceiling) = benchmark_cutoffs(pilot);
     assert_eq!(
         std::env::var("ARTHUR_CG2_QUALITY_APPROVAL").as_deref(),
-        Ok(approval)
+        Ok("cg2-quality-development-once-5-usd")
     );
     let dataset = cases();
-    let review: Review = read_supplied("ARTHUR_CG2_QUALITY_REVIEW");
-    assert!(
-        review_ok(&review, &dataset),
-        "independent review attestation is required for this exact corpus"
-    );
-    let cal: CalibrationFile = read_supplied("ARTHUR_CG2_QUALITY_CALIBRATION");
-    assert!(
-        calibration_ok(&cal, &dataset),
-        "real disjoint measured calibration is required"
-    );
     let cfg = config();
     assert!(
         verifier_receipt_matches(&cfg),
@@ -836,12 +726,8 @@ fn p6a_quality_live() {
     );
     let revision = std::env::var("ARTHUR_CG2_QUALITY_REVISION").expect("checked-out commit SHA");
     assert!(revision.len() == 40 && revision.bytes().all(|b| b.is_ascii_hexdigit()));
-    let selected: Vec<_> = dataset
-        .iter()
-        .filter(|c| !pilot || PILOT.contains(&c.id))
-        .collect();
-    let reserved = projected(&cfg, selected.len());
-    assert!(reserved <= ceiling);
+    Budget::validate_config(&cfg);
+    let selected = pilot_first(&dataset);
     let folder =
         PathBuf::from(std::env::var_os("ARTHUR_CG2_QUALITY_RUN_DIR").expect("fresh output path"));
     let credential_file =
@@ -856,12 +742,13 @@ fn p6a_quality_live() {
             .open(folder.join("events.jsonl"))
             .unwrap(),
     );
-    // The complete fixed schedule is reserved before any provider dispatch.
-    // Every arm's native run enforces its subordinate cap, with no retry.
-    journal.append(json!({"state":"reserved_full_schedule","authorized_ceiling_microusd":ceiling,
-        "reserved_microusd":reserved,"profile":choice,"dataset_sha256":review.dataset_sha256,
-        "repository_revision":revision,"smoke_verifier_operation":verifier_operation_key(&cfg),"model_config_hash":fingerprint(&CONFIG),
-        "calibration_source_sha256":cal.observations_sha256,"case_count":selected.len(),"ontology":ONTOLOGY_VERSION}));
+    let budget = Budget::new(&folder);
+    journal.append(json!({"state":"started","authorized_ceiling_microusd":spending::CEILING,
+        "dataset_sha256":crate::graph_v2::benchmark::digest(CASES.as_bytes()),
+        "repository_revision":revision,"smoke_verifier_operation":verifier_operation_key(&cfg),
+        "model_config_hash":fingerprint(&CONFIG),"label_status":"provisional_synthetic_draft",
+        "calibration":"none_conservative_routing","scenario_order":selected.iter().map(|c|c.id).collect::<Vec<_>>(),
+        "ontology":ONTOLOGY_VERSION}));
     let secret_store = Arc::new(MemorySecretStore::default());
     secret_store.set(ProviderId::OpenAi, &key).unwrap();
     let ai = AiService::new(
@@ -878,6 +765,9 @@ fn p6a_quality_live() {
         transport: OpenAiSemantic::evaluation(cfg.verification.clone(), secret).unwrap(),
         accepted: AtomicBool::new(true),
     };
+    let one = spending::Classifier(&budget, &one, "system_one");
+    let two = spending::Classifier(&budget, &two, "system_two");
+    let verifier = spending::Verifying(&budget, &verifier);
     let providers = BenchProviders {
         ai: &ai,
         extractor: &extractor,
@@ -888,45 +778,67 @@ fn p6a_quality_live() {
     run(async {
         let mut results: [Vec<Row>; 4] = std::array::from_fn(|_| Vec::new());
         let mut extras = [0; 4];
-        for case in selected {
-            let prep = prepare(
-                &folder,
-                case,
-                &review.checks[case.id],
-                &cfg,
-                &providers,
-                &mut journal,
-            )
-            .await;
-            for (idx, arm) in ARMS.into_iter().enumerate() {
-                let (rows, extra) = run_arm(
+        let mut completed = 0;
+        let mut stop_reason = "full_corpus";
+        'cases: for case in &selected {
+            budget.scope(case.id, None);
+            let prep = match prepare(&folder, case, &budget, &cfg, &providers, &mut journal).await {
+                Ok(prep) => prep,
+                Err(reason) => {
+                    stop_reason = budget.stop_reason().unwrap_or("preparation_failure");
+                    journal.append(json!({"state":"stopped","case":case.id,"reason":reason,"stop":stop_reason}));
+                    break;
+                }
+            };
+            let mut paired = Vec::with_capacity(4);
+            for arm in ARMS {
+                budget.scope(case.id, Some(arm));
+                let (rows, extra) = match run_arm(
                     &folder,
                     case,
                     &prep,
                     arm,
                     &providers,
-                    &cal.calibration,
-                    pilot,
+                    &budget,
+                    PILOT.contains(&case.id),
                     &mut journal,
                 )
-                .await;
-                journal
-                    .append(json!({"case":case.id,"arm":arm,"stage":"pair_results","rows":rows}));
+                .await
+                {
+                    Ok(result) => result,
+                    Err(reason) => {
+                        stop_reason = budget.stop_reason().unwrap_or("arm_failure");
+                        journal.append(json!({"state":"stopped","case":case.id,"arm":arm,
+                            "reason":reason,"stop":stop_reason}));
+                        break 'cases;
+                    }
+                };
+                journal.append(json!({"case":case.id,"arm":arm,"stage":"pair_results",
+                    "extra_verified":extra,"rows":rows}));
+                paired.push((rows, extra));
+            }
+            journal.append(json!({"state":"paired_scenario_complete","case":case.id}));
+            for (idx, (rows, extra)) in paired.into_iter().enumerate() {
                 results[idx].extend(rows);
                 extras[idx] += extra;
             }
+            completed += 1;
         }
         for (idx, arm) in ARMS.into_iter().enumerate() {
             journal.append(
                 json!({"state":"scored","arm":arm,"metrics":metrics(&results[idx],extras[idx])}),
             );
         }
+        journal.append(json!({"state":"finished","stop":stop_reason,
+            "completed_scenarios":completed,"completed_pairs":results[0].len(),
+            "planned_scenarios":selected.len()}));
     });
 }
-fn read_supplied<T: serde::de::DeserializeOwned>(key: &str) -> T {
-    let file = std::env::var_os(key).expect("required benchmark artifact path");
-    serde_json::from_slice(&fs::read(file).expect("read benchmark artifact"))
-        .expect("invalid benchmark artifact")
+
+fn pilot_first<'a>(dataset: &'a [Case<'a>]) -> Vec<&'a Case<'a>> {
+    let mut selected: Vec<_> = dataset.iter().collect();
+    selected.sort_by_key(|case| !PILOT.contains(&case.id));
+    selected
 }
 
 #[test]
@@ -949,9 +861,12 @@ fn quality_corpus_and_budget_are_bounded_and_cover_all_kinds() {
         assert!(data.iter().filter(|c| c.language == language).count() >= 16);
     }
     let cfg = config();
-    assert_eq!(projected(&cfg, data.len()), 64_312_808);
-    assert_eq!(projected(&cfg, PILOT.len()), 13_781_316);
-    assert!(projected(&cfg, data.len()) <= benchmark_cutoffs(false).1);
+    Budget::validate_config(&cfg);
+    assert!(pilot_first(&data)[..PILOT.len()]
+        .iter()
+        .all(|case| PILOT.contains(&case.id)));
+    assert!(policy(Arm::D, None, true).valid());
+    assert!(policy(Arm::D, None, true).calibration.is_none());
     assert_eq!(
         data.iter().filter(|case| PILOT.contains(&case.id)).count(),
         PILOT.len()
@@ -962,15 +877,6 @@ fn quality_corpus_and_budget_are_bounded_and_cover_all_kinds() {
     let mut different = config();
     different.verification.revision = Some("different-model".into());
     assert!(!verifier_receipt_matches(&different));
-
-    let draft = Review {
-        dataset_sha256: crate::graph_v2::benchmark::digest(CASES.as_bytes()),
-        reviewers: [String::new(), String::new()],
-        adjudication: String::new(),
-        reviewed_cases: BTreeSet::new(),
-        checks: BTreeMap::new(),
-    };
-    assert!(!review_ok(&draft, &data));
 }
 
 struct Scripted {
@@ -1094,7 +1000,7 @@ fn quality_four_arms_include_an_audit_only_false_negative_recovery_through_p4() 
             negative_min: 0.95,
             bins: vec![(0.0, 0.99)],
         };
-        let policy = policy(arm, &cal, true);
+        let policy = policy(arm, Some(&cal), true);
         for input in &mut inputs {
             input.policy_version = policy.version.clone();
         }
@@ -1178,7 +1084,7 @@ fn quality_arm_a_keeps_drex_judgement_separate_from_native_verifier_context() {
         negative_min: 0.95,
         bins: vec![(0.0, 0.99)],
     };
-    let policy = policy(Arm::A, &cal, true);
+    let policy = policy(Arm::A, Some(&cal), true);
     inputs[0].policy_version = policy.version.clone();
     let id = lab
         .store
