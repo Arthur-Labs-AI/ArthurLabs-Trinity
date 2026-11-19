@@ -2,6 +2,8 @@
 
 [Post-benchmark remediation](post-benchmark-reliability.md) describes the new evidence policy and the pending live qualification. The original run and its commands below are historical. The old verifier receipt is no longer admissible.
 
+[Final semantic remediation](final-semantic-remediation.md) records the v3 admission rules and the follow-up qualification plan.
+
 ## Smoke audit
 
 The original run was read from its isolated SQLite database and append-only diagnostics. [Sanitized audit](smoke-audit.json) can be reproduced without keys, requests or source text in the export.

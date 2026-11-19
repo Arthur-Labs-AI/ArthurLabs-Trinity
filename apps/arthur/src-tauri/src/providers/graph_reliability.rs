@@ -700,6 +700,11 @@ fn journal(path: &Path) -> Journal {
 #[ignore = "one approved $1 live reliability run"]
 fn p6a_reliability_live() {
     assert_eq!(
+        verification::POLICY,
+        "cg2.evidence.2",
+        "historical one-run authorization"
+    );
+    assert_eq!(
         std::env::var("ARTHUR_CG2_RELIABILITY_APPROVAL").as_deref(),
         Ok(APPROVAL_TOKEN)
     );

@@ -330,7 +330,8 @@ fn s2_wins_all_disagreement_directions_and_does_not_create_edges() {
         ),
     ] {
         let lab = Lab::new();
-        let (project, inputs) = pair_inputs(&lab, 2);
+        let fixture = if second == Label::NO_RELATION { 0 } else { 2 };
+        let (project, inputs) = pair_inputs(&lab, fixture);
         let one = Scripted::new("one", false, Script::Label(first));
         let two = Scripted::new("two", true, Script::Label(second));
         let policy = policy(&one.descriptor);

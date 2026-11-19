@@ -838,7 +838,8 @@ fn independent_verifier_blinds_the_proposal_and_validates_indexed_citations() {
         },
     };
     let mut wire = json!({"outcome":"relation","kind":"duplicates","direction":"symmetric",
-        "applicability":"satisfied","evidence":evidence});
+        "applicability":"satisfied","evidence":evidence,
+        "roles":verification::RoleAssessment::fixture(RelationKind::Duplicates,Direction::Symmetric)});
     let completion = |value: &Value| Completion {
         bytes: serde_json::to_vec(value).unwrap(),
         reported_model: cfg.verification.revision.clone().unwrap(),
@@ -884,7 +885,7 @@ fn independent_verifier_blinds_the_proposal_and_validates_indexed_citations() {
     wrong_role["evidence"][0]["role"] = json!("context");
     assert_eq!(
         verifier_wire::normalize(&completion(&wrong_role).bytes, &request),
-        Err(Failure::InvalidCitation)
+        Err(Failure::CitationRoleMismatch)
     );
     let mut negative = wire.clone();
     negative["outcome"] = json!("no_relation");
@@ -898,9 +899,12 @@ fn independent_verifier_blinds_the_proposal_and_validates_indexed_citations() {
     wire["evidence"][0]["anchor"]["index"] = json!(999);
     assert_eq!(
         verifier_wire::normalize(&completion(&wire).bytes, &request),
-        Err(Failure::InvalidCitation)
+        Err(Failure::InvalidSpan)
     );
 }
 
 #[path = "graph_quality.rs"]
 mod quality;
+
+#[path = "graph_semantic_contract_tests.rs"]
+mod semantic_contract_tests;

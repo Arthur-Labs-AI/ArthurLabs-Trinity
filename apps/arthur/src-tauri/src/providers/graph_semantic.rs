@@ -287,7 +287,7 @@ pub(crate) fn schema() -> Value {
         "direction":nullable(enumeration(&[Direction::Symmetric,Direction::AToB,Direction::BToA])),
         "evidence":array(anchor.clone()),"applicability":array(anchor),
         "confidence":{"type":["number","null"]},
-        "uncertainties":array(enumeration(&[UncalibratedConfidence,LowConfidence,AmbiguousDirection,CompetingKinds,ScopeOrTime,ComplexConditions,HighConsequence,ExistingVerifiedEdge,MissingEvidence,UntrustedInput,NegativeAudit])),
+        "uncertainties":array(enumeration(&[UncalibratedConfidence,LowConfidence,AmbiguousDirection,CompetingKinds,ScopeOrTime,ComplexConditions,HighConsequence,ExplicitPrerequisite,ExistingVerifiedEdge,MissingEvidence,UntrustedInput,NegativeAudit])),
         "competing_kinds":array(enumeration(&RelationKind::ALL)),
         "reason":enumeration(&["predicate_satisfied","insufficient_basis","no_predicate_applies","ambiguous_scope","ambiguous_direction","competing_predicates","untrusted_source"])
     }));

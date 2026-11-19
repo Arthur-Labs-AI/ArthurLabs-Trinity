@@ -144,6 +144,7 @@ impl Verifier for Judge<'_> {
                 applicability,
                 primary,
                 independent: Some(Label::Relation { kind, direction }),
+                roles: Some(RoleAssessment::fixture(kind, direction)),
                 evidence,
                 reason: if self.answer == Reason::InvalidEvidence {
                     Reason::Grounded
@@ -190,7 +191,8 @@ fn s2_is_authoritative_and_needs_independent_verification() {
             assert_eq!(again.version, 1);
             assert_eq!(judge.calls.load(Ordering::SeqCst), 1);
         } else {
-            assert_eq!(result.reason, Reason::NoRelation);
+            assert_eq!(result.reason, Reason::DependencyReviewRequired);
+            assert_eq!(result.status, Status::Deferred);
             assert!(result.edge.is_none());
             assert_eq!(judge.calls.load(Ordering::SeqCst), 0);
         }
@@ -231,7 +233,7 @@ fn valid_spans_do_not_establish_predicate_or_applicability() {
         assert_eq!(
             result.reason,
             if reason == Reason::InvalidEvidence {
-                Reason::InvalidCitation
+                Reason::InvalidSpan
             } else {
                 reason
             }
@@ -994,7 +996,7 @@ fn strict_verifier_output_cannot_change_kind_direction_or_submit_reasoning() {
     }
     assert!(matches!(
         assess(&work.request, &serde_json::to_vec(&response).unwrap()),
-        Err(Reason::InvalidEvidence)
+        Err(Reason::CitationRoleMismatch)
     ));
 }
 
@@ -1058,6 +1060,22 @@ fn verifier_protocol_errors_are_deferred_with_their_specific_reason() {
             "citations",
             Failure::InvalidCitation,
             Reason::InvalidCitation,
+        ),
+        (
+            "wrong_role",
+            Failure::CitationRoleMismatch,
+            Reason::CitationRoleMismatch,
+        ),
+        (
+            "wrong_source",
+            Failure::CitationSourceMismatch,
+            Reason::CitationSourceMismatch,
+        ),
+        ("invalid_span", Failure::InvalidSpan, Reason::InvalidSpan),
+        (
+            "missing_evidence",
+            Failure::MissingEvidence,
+            Reason::MissingEvidence,
         ),
         ("length", Failure::Truncated, Reason::Truncated),
         ("refusal", Failure::Refused, Reason::ProviderRefused),

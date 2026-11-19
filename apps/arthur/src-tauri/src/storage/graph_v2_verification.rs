@@ -281,6 +281,9 @@ impl CaptureStore {
             if !fence(c)? { return outcome(Status::Stale,Reason::Stale); }
             if current(c,&observation.input).is_err() { return outcome(Status::Stale,Reason::Stale); }
             if !observation_permissions(c,run,&manifest,&observation)? { return outcome(Status::Deferred,Reason::Permission); }
+            if observation.negative_requires_dependency_review() {
+                return outcome(Status::Deferred,Reason::DependencyReviewRequired);
+            }
             if !observation.awaiting_verification || observation.failure.is_some() {
                 return outcome(Status::Deferred,Reason::PendingClassification);
             }
@@ -524,6 +527,10 @@ impl CaptureStore {
                     Failure::InvalidJson => Reason::InvalidJson,
                     Failure::InvalidSchema => Reason::InvalidSchema,
                     Failure::InvalidCitation => Reason::InvalidCitation,
+                    Failure::CitationRoleMismatch => Reason::CitationRoleMismatch,
+                    Failure::CitationSourceMismatch => Reason::CitationSourceMismatch,
+                    Failure::InvalidSpan => Reason::InvalidSpan,
+                    Failure::MissingEvidence => Reason::MissingEvidence,
                     Failure::InvalidAssessment | Failure::Malformed => Reason::InvalidResponse,
                     Failure::ModelMismatch => Reason::ModelMismatch,
                     _ => Reason::ProviderUnavailable,

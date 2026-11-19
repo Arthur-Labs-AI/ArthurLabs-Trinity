@@ -127,6 +127,7 @@ pub enum EscalationReason {
     ScopeOrTime,
     ComplexConditions,
     HighConsequence,
+    ExplicitPrerequisite,
     ExistingVerifiedEdge,
     MissingEvidence,
     UntrustedInput,

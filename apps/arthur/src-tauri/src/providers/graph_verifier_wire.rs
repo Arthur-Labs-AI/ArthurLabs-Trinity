@@ -3,7 +3,7 @@ use super::*;
 use crate::graph_v2::{
     classification::{anchor, decode_wire_error, required_nullable, AnchorRef},
     decision::EvidenceRole,
-    verification::{Assessment, Finding, Request},
+    verification::{Assessment, ClaimRole, Contrast, Finding, Request, RoleAssessment},
 };
 
 #[derive(Deserialize)]
@@ -22,6 +22,7 @@ struct IndependentAnswer {
     #[serde(deserialize_with = "required_nullable")]
     direction: Option<Direction>,
     applicability: Finding,
+    roles: RoleAssessment,
     evidence: Vec<Citation>,
 }
 
@@ -37,7 +38,8 @@ pub(super) fn schema() -> Value {
         "outcome":en(&["relation","no_relation","uncertain"]),
         "kind":nullable(en(&RelationKind::ALL)),
         "direction":nullable(en(&[Direction::Symmetric,Direction::AToB,Direction::BToA])),
-        "applicability":finding,"evidence":arr(proof)
+        "applicability":finding,"evidence":arr(proof),
+        "roles":object(json!({"a":en(&ClaimRole::ALL),"b":en(&ClaimRole::ALL),"contrast":en(&Contrast::ALL)}))
     }))
 }
 
@@ -46,10 +48,22 @@ pub(super) fn body(descriptor: &Descriptor, request: &Request) -> Value {
     let rubrics = RelationKind::ALL.map(|kind| (kind, verification::rubric(kind)));
     // No proposal, classifier confidence, prior model decisions, requested
     // direction, per-proposal rubric, or echo IDs enter the adjudication.
+    let source_data = |side, source: &crate::graph_v2::classification::ClaimSource| {
+        let citations = [
+            (&source.claim.anchors, false),
+            (&source.claim.context, true),
+        ]
+        .into_iter()
+        .flat_map(|(spans, context)| {
+            spans.iter().enumerate().map(move |(index,span)|
+                json!({"anchor":{"side":side,"context":context,"index":index},"span":span}))
+        })
+        .collect::<Vec<_>>();
+        json!({"title":source.snapshot.title,"body":source.snapshot.body,
+            "claim":source.claim,"citations":citations})
+    };
     let data = json!({
-        "a":{"title":input.a.snapshot.title,"body":input.a.snapshot.body,"claim":input.a.claim},
-        "b":{"title":input.b.snapshot.title,"body":input.b.snapshot.body,"claim":input.b.claim},
-        "rubrics":rubrics
+        "a":source_data("a",&input.a), "b":source_data("b",&input.b), "rubrics":rubrics
     });
     structured_body(
         descriptor,
@@ -87,13 +101,14 @@ pub(super) fn normalize(bytes: &[u8], request: &Request) -> Result<Vec<u8>, Fail
 
     let mut evidence = Vec::new();
     if wire.evidence.len() > 128 {
-        return Err(Failure::InvalidCitation);
+        return Err(Failure::InvalidSpan);
     }
     for citation in wire.evidence {
         if citation.anchor.context != (citation.role == EvidenceRole::Context) {
-            return Err(Failure::InvalidCitation);
+            return Err(Failure::CitationRoleMismatch);
         }
-        let mut item = anchor(&observation.input, &citation.anchor)?;
+        let mut item =
+            anchor(&observation.input, &citation.anchor).map_err(|_| Failure::InvalidSpan)?;
         item.role = citation.role;
         evidence.push(item);
     }
@@ -130,6 +145,7 @@ pub(super) fn normalize(bytes: &[u8], request: &Request) -> Result<Vec<u8>, Fail
         applicability: wire.applicability,
         primary,
         independent,
+        roles: Some(wire.roles),
         evidence,
         reason,
     };
@@ -137,6 +153,10 @@ pub(super) fn normalize(bytes: &[u8], request: &Request) -> Result<Vec<u8>, Fail
     // Validate and normalize using exactly the same native contract as storage.
     let (_, checked) = verification::assess(request, &bytes).map_err(|reason| match reason {
         Reason::InvalidEvidence => Failure::InvalidCitation,
+        Reason::CitationRoleMismatch => Failure::CitationRoleMismatch,
+        Reason::CitationSourceMismatch => Failure::CitationSourceMismatch,
+        Reason::InvalidSpan => Failure::InvalidSpan,
+        Reason::MissingEvidence => Failure::MissingEvidence,
         Reason::InvalidJson => Failure::InvalidJson,
         Reason::InvalidSchema => Failure::InvalidSchema,
         _ => Failure::InvalidAssessment,

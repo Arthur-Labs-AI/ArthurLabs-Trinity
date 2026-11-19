@@ -972,7 +972,7 @@ impl Verifier for FixtureVerifier {
         Box::pin(async move {
             let (kind, direction, evidence) = verification::proposal(&request.observation).unwrap();
             let assessment = json!({"attempt":request.attempt,"kind":kind,"direction":direction,
-                "predicate":"satisfied","applicability":"satisfied","primary":"satisfied","independent":Label::Relation{kind,direction},"evidence":evidence,"reason":"grounded"});
+                "predicate":"satisfied","applicability":"satisfied","primary":"satisfied","independent":Label::Relation{kind,direction},"roles":verification::RoleAssessment::fixture(kind,direction),"evidence":evidence,"reason":"grounded"});
             Ok(Completion {
                 bytes: assessment.to_string().into_bytes(),
                 reported_model: "verifier-fixture.1".into(),
@@ -1238,6 +1238,10 @@ fn quality_replay_saved_benchmark_failures() {
                 let old = serde_json::to_vec(&prior).unwrap();
                 assert!(verification::assess(&request, &old).is_err());
                 prior.independent = Some(proposed);
+                prior.roles = Some(verification::RoleAssessment::fixture(
+                    prior.kind,
+                    prior.direction,
+                ));
                 let status = verification::assess(&request, &serde_json::to_vec(&prior).unwrap())
                     .unwrap()
                     .0;
@@ -1253,7 +1257,8 @@ fn quality_replay_saved_benchmark_failures() {
                     Label::NoRelation {} => ("no_relation", None, None),
                 };
                 let wire = json!({"outcome":outcome,"kind":kind,"direction":direction,
-                    "applicability":"satisfied","evidence":[]});
+                    "applicability":"satisfied","evidence":[],
+                    "roles":verification::RoleAssessment::fixture(prior.kind,prior.direction)});
                 let normalized =
                     verifier_wire::normalize(&serde_json::to_vec(&wire).unwrap(), &request)
                         .unwrap();
