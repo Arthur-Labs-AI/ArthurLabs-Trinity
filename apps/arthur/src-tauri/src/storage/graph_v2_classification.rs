@@ -683,3 +683,66 @@ impl CaptureStore {
         .map_err(JournaledError::flatten)
     }
 }
+
+#[cfg(test)]
+impl CaptureStore {
+    /// Fixed experimental counterfactuals. The regular P3 routing contract is unchanged.
+    pub(crate) fn benchmark_adapt_s1(&self, run: &str, s1_only: bool) -> Result<()> {
+        use crate::graph_v2::{
+            decision::{EscalationReason, Verdict},
+            ontology::Label,
+        };
+        let manifest = self.semantic_manifest(run)?;
+        if !manifest.logical_id.starts_with("quality/") {
+            return Err(Failure::Permission.into());
+        }
+        self.journaled_write(|w| {
+            w.domain(|c| {
+                let mut statement = c.prepare(
+                    "SELECT candidate_id FROM cg2_semantic_observations WHERE run_id=?1",
+                )?;
+                let ids = statement
+                    .query_map([run], |r| r.get::<_, String>(0))?
+                    .collect::<rusqlite::Result<Vec<_>>>()?;
+                for id in ids {
+                    let mut o = observation(c, run, &id)?;
+                    current(c, &o.input)?;
+                    if !observation_permissions(c, run, &manifest, &o)? {
+                        return Err(Failure::Permission.into());
+                    }
+                    if o.two.is_some() {
+                        return Err(Failure::Stale.into());
+                    }
+                    if let Some(route) = &mut o.route {
+                        route.sample = None;
+                        route
+                            .reasons
+                            .retain(|r| *r != EscalationReason::NegativeAudit);
+                    }
+                    if s1_only {
+                        // Source context for independent verification. The original
+                        // S1 judgement and its lack of model citations stay intact.
+                        o.effective = o
+                            .one
+                            .clone()
+                            .filter(|s| matches!(s.judgement.verdict, Verdict::Classified(_)));
+                        if let Some(s) = &mut o.effective {
+                            if matches!(
+                                s.judgement.verdict,
+                                Verdict::Classified(Label::Relation { .. })
+                            ) {
+                                s.judgement.evidence = o.input.evidence();
+                            }
+                        }
+                        o.awaiting_verification = o.effective.is_some();
+                    } else {
+                        o.decide();
+                    }
+                    save(c, run, &o)?;
+                }
+                Ok(())
+            })
+        })
+        .map_err(JournaledError::flatten)
+    }
+}

@@ -310,6 +310,7 @@ fn fail(reason: Failure) -> ProviderFailure {
         output_tokens: None,
     }
 }
+const VERIFIER_INSTRUCTIONS:&str=" Return exact unique quotes with their source field. Use reason grounded for all satisfied findings, predicate_failed or applicability_mismatch for a failed relation, and ambiguous_primary or insufficient_evidence for uncertainty.";
 struct Independent {
     desc: Descriptor,
     transport: OpenAiSemantic,
@@ -318,8 +319,11 @@ struct Independent {
 impl Independent {
     async fn call(&self, request: &verification::Request) -> Result<Completion, ProviderFailure> {
         let schema = verifier_schema();
-        let system=format!("{} Return exact unique quotes with their source field. Use reason grounded for all satisfied findings, predicate_failed or applicability_mismatch for a failed relation, and ambiguous_primary or insufficient_evidence for uncertainty.",
-            verification::SYSTEM_INSTRUCTIONS);
+        let system = format!(
+            "{}{}",
+            verification::SYSTEM_INSTRUCTIONS,
+            VERIFIER_INSTRUCTIONS
+        );
         let data = serde_json::to_string(request).map_err(|_| fail(Failure::Malformed))?;
         let body = structured_body(
             &self.desc,
@@ -852,3 +856,6 @@ fn p6a_smoke_independent_verifier_binds_quotes_to_current_claims() {
     wire["evidence"][0]["claim"] = json!("another-project-claim");
     assert!(grounded_verifier_response(&mut completion(&wire), &request).is_none());
 }
+
+#[path = "graph_quality.rs"]
+mod quality;

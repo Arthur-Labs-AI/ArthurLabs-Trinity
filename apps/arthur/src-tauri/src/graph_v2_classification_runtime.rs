@@ -54,17 +54,33 @@ pub(crate) async fn execute(
     two: &dyn Provider,
     stop: &AtomicBool,
 ) -> Result<RunReport> {
+    execute_stages(store, run, one, two, stop, &[Stage::One, Stage::Two]).await
+}
+
+/// Also used by the isolated comparison harness to run a single stage.
+pub(crate) async fn execute_stages(
+    store: &CaptureStore,
+    run: &str,
+    one: &dyn Provider,
+    two: &dyn Provider,
+    stop: &AtomicBool,
+    stages: &[Stage],
+) -> Result<RunReport> {
     let manifest = store.semantic_manifest(run)?;
     if one.descriptor() != &manifest.one || two.descriptor() != &manifest.two {
         return Err(Failure::Malformed.into());
     }
-    for (stage, provider) in [(Stage::One, one), (Stage::Two, two)] {
+    for stage in stages {
+        let provider = match stage {
+            Stage::One => one,
+            Stage::Two => two,
+        };
         // The durable request cap bounds retry loops and process restarts.
         for _ in 0..=manifest.policy.max_requests {
             if stop.load(Ordering::Relaxed) {
                 break;
             }
-            let work = match store.reserve_semantic_work(run, &stage, provider.descriptor()) {
+            let work = match store.reserve_semantic_work(run, stage, provider.descriptor()) {
                 Ok(Some(work)) => work,
                 Ok(None) => break,
                 Err(Error::Domain(
@@ -73,11 +89,11 @@ pub(crate) async fn execute(
                     | Failure::Stale
                     | Failure::InvalidSource),
                 )) => {
-                    store.defer_semantic_stage(run, &stage, reason)?;
+                    store.defer_semantic_stage(run, stage, reason)?;
                     break;
                 }
                 Err(error @ (Error::Project(_) | Error::Projection(_))) => {
-                    store.defer_semantic_stage(run, &stage, mapped_failure(&error))?;
+                    store.defer_semantic_stage(run, stage, mapped_failure(&error))?;
                     break;
                 }
                 Err(error) => return Err(error),
