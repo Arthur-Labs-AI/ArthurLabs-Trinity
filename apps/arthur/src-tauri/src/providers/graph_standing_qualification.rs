@@ -120,8 +120,9 @@ fn p6a_standing_plan_dry() {
         let body = verifier_wire::body(&cfg.verification, &request);
         assert!(
             check_body(&cfg.verification, &body).is_ok(),
-            "P4 wire cap violated for {}",
-            focal.id
+            "P4 wire cap violated for {}, wire size {}",
+            focal.id,
+            serde_json::to_vec(&body).unwrap().len()
         );
     }
 }

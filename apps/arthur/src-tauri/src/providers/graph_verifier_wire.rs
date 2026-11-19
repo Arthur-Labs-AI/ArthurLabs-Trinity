@@ -17,6 +17,12 @@ struct Citation {
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
+struct WireEnvelope {
+    assessment: IndependentAnswer,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct IndependentAnswer {
     outcome: crate::graph_v2::classification::Outcome,
     #[serde(deserialize_with = "required_nullable")]
@@ -129,31 +135,78 @@ pub(super) fn schema() -> Value {
         Modality::Question,
         Modality::Hypothesis,
     ]);
-    // Each group fixes the required rival fields and their allowed
-    // discriminants. The native checker ties the group to the selected basis.
-    let groups =
-        RelationKind::ALL.map(|kind| {
-            let keyed = rivals(kind).iter().map(|&rival| {
-            let key = serde_json::to_value(rival).unwrap().as_str().unwrap().to_owned();
-            (key,object(json!({
-                "reason":en(&[RivalReason::exclusion(kind,rival),RivalReason::Unresolved]),
-                "a_evidence":{"type":"integer"},"b_evidence":{"type":"integer"}
-            })))
-        }).collect::<serde_json::Map<_,_>>();
-            object(Value::Object(keyed))
-        });
-    let semantic_proof = object(json!({
-        "source":nullable(en(&["a","b"])),"a_modality":modalities,"b_modality":modalities,
-        "conditions":finding,"subject":en(&SubjectLink::ALL),"basis":en(&Basis::ALL),
-        "rivals":{"anyOf":groups},"other_competitor_unresolved":{"type":"boolean"}
-    }));
-    object(json!({
-        "outcome":en(&["relation","no_relation","uncertain"]),
-        "kind":nullable(en(&RelationKind::ALL)),
-        "direction":nullable(en(&[Direction::Symmetric,Direction::AToB,Direction::BToA])),
-        "applicability":finding,"evidence":arr(proof),"proof":nullable(semantic_proof),
+    let reference = |name: &str| json!({"$ref":format!("#/$defs/{name}")});
+    let mut definitions = json!({
+        "finding":finding,"modality":modalities,"subject":en(&SubjectLink::ALL),
+        "source":nullable(en(&["a","b"])),"evidence":arr(proof),
         "roles":object(json!({"a":en(&ClaimRole::ALL),"b":en(&ClaimRole::ALL),"contrast":en(&Contrast::ALL)}))
-    }))
+    });
+    let reason_key = |reason| {
+        serde_json::to_value(reason)
+            .unwrap()
+            .as_str()
+            .unwrap()
+            .to_owned()
+    };
+    for reason in RivalReason::ALL
+        .into_iter()
+        .filter(|reason| *reason != RivalReason::Unresolved)
+    {
+        definitions[reason_key(reason)] = object(json!({
+            "reason":en(&[reason,RivalReason::Unresolved]),
+            "a_evidence":{"type":"integer"},"b_evidence":{"type":"integer"}
+        }));
+    }
+    let assessment = |outcome: Value, kind: Value, direction: Value, semantic_proof: Value| {
+        object(json!({"outcome":outcome,"kind":kind,"direction":direction,
+            "applicability":reference("finding"),"roles":reference("roles"),
+            "evidence":reference("evidence"),"proof":semantic_proof}))
+    };
+    let mut variants = vec![assessment(
+        en(&["no_relation", "uncertain"]),
+        json!({"type":"null"}),
+        json!({"type":"null"}),
+        json!({"type":"null"}),
+    )];
+    for kind in RelationKind::ALL {
+        let keyed = rivals(kind)
+            .iter()
+            .map(|&rival| {
+                let key = serde_json::to_value(rival)
+                    .unwrap()
+                    .as_str()
+                    .unwrap()
+                    .to_owned();
+                (
+                    key,
+                    reference(&reason_key(RivalReason::exclusion(kind, rival))),
+                )
+            })
+            .collect::<serde_json::Map<_, _>>();
+        let bases = Basis::ALL
+            .into_iter()
+            .filter(|basis| basis.proves(kind))
+            .collect::<Vec<_>>();
+        let semantic_proof = object(json!({
+            "source":reference("source"),"a_modality":reference("modality"),"b_modality":reference("modality"),
+            "conditions":reference("finding"),"subject":reference("subject"),"basis":en(&bases),
+            "rivals":object(Value::Object(keyed)),"other_competitor_unresolved":{"type":"boolean"}
+        }));
+        let direction = if kind.symmetric() {
+            en(&[Direction::Symmetric])
+        } else {
+            en(&[Direction::AToB, Direction::BToA])
+        };
+        variants.push(assessment(
+            en(&["relation"]),
+            en(&[kind]),
+            direction,
+            semantic_proof,
+        ));
+    }
+    let mut schema = object(json!({"assessment":{"anyOf":variants}}));
+    schema["$defs"] = definitions;
+    schema
 }
 
 pub(super) fn body(descriptor: &Descriptor, request: &Request) -> Value {
@@ -172,8 +225,10 @@ pub(super) fn body(descriptor: &Descriptor, request: &Request) -> Value {
         ]
         .into_iter()
         .flat_map(|(spans, context)| {
-            spans.iter().enumerate().map(move |(index,span)|
-                json!({"anchor":{"side":side,"context":context,"index":index},"span":span}))
+            spans
+                .iter()
+                .enumerate()
+                .map(move |(index, _)| json!({"side":side,"context":context,"index":index}))
         })
         .collect::<Vec<_>>();
         json!({"title":source.snapshot.title,"body":source.snapshot.body,
@@ -192,7 +247,7 @@ pub(super) fn body(descriptor: &Descriptor, request: &Request) -> Value {
 }
 
 pub(super) fn sanitized_selection(bytes: &[u8]) -> Option<Value> {
-    let reply: IndependentAnswer = serde_json::from_slice(bytes).ok()?;
+    let WireEnvelope { assessment: reply } = serde_json::from_slice(bytes).ok()?;
     let unresolved = reply
         .proof
         .as_ref()
@@ -210,7 +265,7 @@ pub(super) fn normalize(bytes: &[u8], request: &Request) -> Result<Vec<u8>, Fail
     if bytes.len() > 128 * 1024 {
         return Err(Failure::InvalidSchema);
     }
-    let wire: IndependentAnswer =
+    let WireEnvelope { assessment: wire } =
         serde_json::from_slice(bytes).map_err(|error| decode_wire_error(&error))?;
     let observation = &request.observation;
     let (kind, direction, _) =
@@ -317,11 +372,19 @@ pub(super) fn normalize(bytes: &[u8], request: &Request) -> Result<Vec<u8>, Fail
 #[test]
 fn proof_schema_requires_all_rivals_with_an_explicit_unresolved_choice() {
     let schema = schema();
-    let groups = schema["properties"]["proof"]["anyOf"][0]["properties"]["rivals"]["anyOf"]
+    let branches = schema["properties"]["assessment"]["anyOf"]
         .as_array()
         .unwrap();
-    assert_eq!(groups.len(), 7);
-    for (kind, nested) in RelationKind::ALL.into_iter().zip(groups) {
+    assert_eq!(branches.len(), 8);
+    for (kind, branch) in RelationKind::ALL.into_iter().zip(&branches[1..]) {
+        assert_eq!(branch["properties"]["kind"]["enum"], json!([kind]));
+        let proof = &branch["properties"]["proof"];
+        let allowed = Basis::ALL
+            .into_iter()
+            .filter(|basis| basis.proves(kind))
+            .collect::<Vec<_>>();
+        assert_eq!(proof["properties"]["basis"]["enum"], json!(allowed));
+        let nested = &proof["properties"]["rivals"];
         let actual: BTreeSet<_> = nested["required"]
             .as_array()
             .unwrap()
@@ -341,7 +404,12 @@ fn proof_schema_requires_all_rivals_with_an_explicit_unresolved_choice() {
         assert_eq!(actual, expected);
         assert_eq!(nested["additionalProperties"], false);
         for name in actual {
-            let reasons = nested["properties"][name]["properties"]["reason"]["enum"]
+            let definition = nested["properties"][name]["$ref"]
+                .as_str()
+                .unwrap()
+                .strip_prefix("#/$defs/")
+                .unwrap();
+            let reasons = schema["$defs"][definition]["properties"]["reason"]["enum"]
                 .as_array()
                 .unwrap();
             assert_eq!(reasons.len(), 2);

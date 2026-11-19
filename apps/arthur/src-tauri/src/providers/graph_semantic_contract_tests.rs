@@ -336,8 +336,12 @@ fn indexed_citations_preserve_utf8_spans_and_explain_rejection_without_source_te
         {"anchor":{"side":"b","context":false,"index":0},"role":"assertion"},
         {"anchor":{"side":"b","context":true,"index":0},"role":"context"}
     ]});
-    let parse =
-        |wire: &Value| verifier_wire::normalize(&serde_json::to_vec(wire).unwrap(), &request);
+    let parse = |wire: &Value| {
+        verifier_wire::normalize(
+            &serde_json::to_vec(&json!({"assessment":wire})).unwrap(),
+            &request,
+        )
+    };
     let bytes = parse(&wire).unwrap();
     let (status, loaded) = verification::assess(&request, &bytes).unwrap();
     assert_eq!(status, Status::Verified);
@@ -431,7 +435,11 @@ fn replay_saved_semantic_reliability_decisions() {
         {"anchor":{"side":"b","context":false,"index":0},"role":"assertion"},
         {"anchor":{"side":"b","context":true,"index":0},"role":"context"}
     ]});
-    let valid = verifier_wire::normalize(&serde_json::to_vec(&wire).unwrap(), &request).unwrap();
+    let valid = verifier_wire::normalize(
+        &serde_json::to_vec(&json!({"assessment":wire})).unwrap(),
+        &request,
+    )
+    .unwrap();
     let (status, normalized) = verification::assess(&request, &valid).unwrap();
     assert_eq!(status, Status::Verified);
     assert_eq!(

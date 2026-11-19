@@ -1261,9 +1261,11 @@ fn quality_replay_saved_benchmark_failures() {
                 let wire = json!({"outcome":outcome,"kind":kind,"direction":direction,
                     "applicability":"satisfied","evidence":[],"proof":null,
                     "roles":verification::RoleAssessment::fixture(prior.kind,prior.direction)});
-                let normalized =
-                    verifier_wire::normalize(&serde_json::to_vec(&wire).unwrap(), &request)
-                        .unwrap();
+                let normalized = verifier_wire::normalize(
+                    &serde_json::to_vec(&json!({"assessment":wire})).unwrap(),
+                    &request,
+                )
+                .unwrap();
                 assert_eq!(
                     verification::assess(&request, &normalized).unwrap().0,
                     Status::Rejected

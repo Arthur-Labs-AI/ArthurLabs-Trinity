@@ -847,7 +847,7 @@ fn independent_verifier_blinds_the_proposal_and_validates_indexed_citations() {
         "proof":verifier_wire::fixture_proof(&crate::graph_v2::semantic_contract::SemanticProof::fixture(&request.observation.input,RelationKind::Duplicates,Direction::Symmetric,&request.observation.input.evidence())),
         "roles":verification::RoleAssessment::fixture(RelationKind::Duplicates,Direction::Symmetric)});
     let completion = |value: &Value| Completion {
-        bytes: serde_json::to_vec(value).unwrap(),
+        bytes: serde_json::to_vec(&json!({"assessment":value})).unwrap(),
         reported_model: cfg.verification.revision.clone().unwrap(),
         input_tokens: Some(100),
         output_tokens: Some(50),
