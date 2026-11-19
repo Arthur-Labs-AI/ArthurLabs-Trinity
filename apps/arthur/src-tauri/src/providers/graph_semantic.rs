@@ -109,6 +109,20 @@ impl OpenAiSemantic {
         if request.stage == Stage::Two && !self.descriptor.reasoning {
             return Err(fail(Failure::Unsupported));
         }
+        let body = body(&self.descriptor, request).map_err(fail)?;
+        self.send(&body, &request.id).await
+    }
+
+    pub(super) async fn send(
+        &self,
+        body: &Value,
+        attempt: &str,
+    ) -> Result<Completion, ProviderFailure> {
+        let fail = |reason| ProviderFailure {
+            reason,
+            input_tokens: None,
+            output_tokens: None,
+        };
         let key = self
             .credentials
             .api_key()
@@ -118,13 +132,12 @@ impl OpenAiSemantic {
             .revision
             .as_deref()
             .unwrap_or(&self.descriptor.model);
-        let body = body(&self.descriptor, request).map_err(fail)?;
         let mut response = self
             .client
             .post(&self.endpoint)
             .bearer_auth(key.expose())
-            .header("Idempotency-Key", &request.id)
-            .json(&body)
+            .header("Idempotency-Key", attempt)
+            .json(body)
             .send()
             .await
             .map_err(|error| {
@@ -215,23 +228,36 @@ impl Provider for OpenAiSemantic {
 }
 
 pub(crate) fn body(descriptor: &Descriptor, request: &Request) -> Result<Value, Failure> {
+    Ok(structured_body(
+        descriptor,
+        &system_prompt(&request.stage),
+        &serde_json::to_string(request).map_err(|_| Failure::Malformed)?,
+        "cg2_semantic_batch",
+        schema(),
+    ))
+}
+
+pub(super) fn structured_body(
+    descriptor: &Descriptor,
+    system: &str,
+    data: &str,
+    name: &str,
+    schema: Value,
+) -> Value {
     let mut body = json!({
         "model":descriptor.revision.as_deref().unwrap_or(&descriptor.model),
-        "messages":[
-            {"role":"system","content":system_prompt(&request.stage)},
-            {"role":"user","content":serde_json::to_string(request).map_err(|_|Failure::Malformed)?}
-        ],
+        "messages":[{"role":"system","content":system},{"role":"user","content":data}],
         "max_completion_tokens":descriptor.max_output_tokens,
-        "response_format":{"type":"json_schema","json_schema":{"name":"cg2_semantic_batch","strict":true,"schema":schema()}}
+        "response_format":{"type":"json_schema","json_schema":{"name":name,"strict":true,"schema":schema}}
     });
     if descriptor.reasoning {
         body["reasoning_effort"] = json!("medium");
     } else {
         body["temperature"] = json!(0);
     }
-    Ok(body)
+    body
 }
-fn object(properties: Value) -> Value {
+pub(super) fn object(properties: Value) -> Value {
     let required = properties
         .as_object()
         .expect("schema properties")
@@ -240,7 +266,7 @@ fn object(properties: Value) -> Value {
         .collect::<Vec<_>>();
     json!({"type":"object","additionalProperties":false,"properties":properties,"required":required})
 }
-fn enumeration<T: serde::Serialize>(values: &[T]) -> Value {
+pub(super) fn enumeration<T: serde::Serialize>(values: &[T]) -> Value {
     json!({"type":"string","enum":values})
 }
 pub(crate) fn schema() -> Value {
