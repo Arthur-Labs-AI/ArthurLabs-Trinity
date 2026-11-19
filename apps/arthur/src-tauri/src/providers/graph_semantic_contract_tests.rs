@@ -2,6 +2,7 @@ use super::*;
 use crate::graph_v2::{
     classification::{self, ClaimSource, Observation},
     decision::EvidenceRole,
+    semantic_contract::SemanticProof,
     verification::{Assessment, Finding, RoleAssessment},
 };
 
@@ -135,6 +136,12 @@ fn request_and_answer(
         primary: Finding::Satisfied,
         independent: Some(label),
         roles: Some(RoleAssessment::fixture(kind, direction)),
+        proof: Some(SemanticProof::fixture(
+            &request.observation.input,
+            kind,
+            direction,
+            &evidence,
+        )),
         evidence,
         reason: Reason::Grounded,
     };
@@ -247,25 +254,52 @@ fn contrasts_require_bilateral_roles_and_keep_empirical_refinements_admissible()
     }
 }
 
+fn anchored_condition(
+    input: &mut classification::Input,
+    kind: crate::graph_v2::claims::ConditionKind,
+    phrase: &str,
+    prerequisite_subject: &str,
+) {
+    let start = input.a.snapshot.body.find(phrase).unwrap();
+    input
+        .a
+        .claim
+        .conditions
+        .push(crate::graph_v2::claims::Condition {
+            kind,
+            source: Span {
+                field: Field::Body,
+                start_utf8: start,
+                end_utf8: start + phrase.len(),
+                quote: phrase.into(),
+            },
+        });
+    input.b.claim.subject = prerequisite_subject.into();
+    update_projection(&mut input.a);
+    update_projection(&mut input.b);
+}
+
 #[test]
 fn negated_necessary_conditions_hold_negatives_for_review_without_fabricating_edges() {
-    for (a,b,requires_review) in [
+    use crate::graph_v2::claims::ConditionKind::{If, OnlyWhen, Unless};
+    for (a,b,condition,phrase,subject,requires_review) in [
         (("Only if an active temperature probe is present may cooling start.", "may start"),
-         ("An active temperature probe is present.", "is present"), true),
+         ("An active temperature probe is present.", "is present"),OnlyWhen,"active temperature probe is present","temperature probe",true),
         (("The press does not start without a closed safety guard.","does not start"),
-         ("A closed safety guard is in place.","is in place"),true),
+         ("A closed safety guard is in place.","is in place"),Unless,"closed safety guard","safety guard",true),
         (("Помпата не тръгва без поставен предпазен капак.","не тръгва"),
-         ("Предпазен капак е поставен.","е поставен"),true),
-        (("Cooling starts only if an active temperature probe is present.","starts"),
-         ("An active temperature probe is present.","is present"),true),
+         ("Предпазен капак е поставен.","е поставен"),Unless,"поставен предпазен капак","предпазен капак",true),
         (("Cooling starts if an active temperature probe is present, or when the manual switch is pressed.","starts"),
-         ("An active temperature probe is present.","is present"),false),
-        (("Помпата може да работи без предпазен капак.","може да работи"),
-         ("Предпазен капак е поставен.","е поставен"),false),
+         ("An active temperature probe is present.","is present"),If,"active temperature probe is present","temperature probe",false),
         (("The press does not start without a closed safety guard.","does not start"),
-         ("A humidity reading is available.","is available"),false),
+         ("A humidity reading is available.","is available"),Unless,"closed safety guard","humidity reading",false),
     ] {
-        let input = input(a,b);
+        let mut input = input(a,b);
+        anchored_condition(&mut input,condition,phrase,subject);
+        if condition == Unless {
+            input.a.claim.polarity = crate::graph_v2::claims::Polarity::Negative;
+            update_projection(&mut input.a);
+        }
         let mut o = observation(input,Label::NO_RELATION);
         o.decide();
         assert_eq!(o.negative_requires_dependency_review(),requires_review);
@@ -296,7 +330,7 @@ fn indexed_citations_preserve_utf8_spans_and_explain_rejection_without_source_te
     update_projection(&mut input.b);
     let (request, expected) = request_and_answer(input, RelationKind::DerivedFrom, Direction::BToA);
     let wire = json!({"outcome":"relation","kind":"derived_from","direction":"b_to_a",
-    "applicability":"satisfied","roles":expected.roles,
+    "applicability":"satisfied","roles":expected.roles,"proof":expected.proof,
     "evidence":[
         {"anchor":{"side":"a","context":false,"index":0},"role":"premise"},
         {"anchor":{"side":"b","context":false,"index":0},"role":"assertion"},
@@ -391,7 +425,7 @@ fn replay_saved_semantic_reliability_decisions() {
     let (request, expected) =
         request_and_answer(input.input, RelationKind::DerivedFrom, Direction::BToA);
     let wire = json!({"outcome":"relation","kind":"derived_from","direction":"b_to_a",
-    "applicability":"satisfied","roles":expected.roles,
+    "applicability":"satisfied","roles":expected.roles,"proof":expected.proof,
     "evidence":[
         {"anchor":{"side":"a","context":false,"index":0},"role":"premise"},
         {"anchor":{"side":"b","context":false,"index":0},"role":"assertion"},
@@ -419,4 +453,254 @@ fn targeted_follow_up_request_ceiling_fits_one_dollar() {
     let reservation = (CONTRASTS.len() as u128 + 3) * p4 + s2;
     assert_eq!(reservation, 774_144);
     assert!(reservation <= 1_000_000);
+}
+
+#[test]
+fn fresh_evidence_contract_requires_discrimination_scope_and_dual_citations() {
+    use crate::graph_v2::semantic_contract::{RivalReason, SubjectLink};
+    // The test and proposition name their shared technical subject in different languages.
+    let mixed = input(
+        (
+            "Тестовете на помпа P9 показаха поток при ниско налягане.",
+            "показаха поток",
+        ),
+        ("Pump P9 can sustain flow at low pressure.", "sustain flow"),
+    );
+    let (request, valid) = request_and_answer(mixed, RelationKind::Supports, Direction::AToB);
+    assert_eq!(
+        adjudicate(&request, &valid),
+        Ok((Status::Verified, Reason::Grounded))
+    );
+    let mut insufficient = valid.clone();
+    insufficient.proof.as_mut().unwrap().subject = SubjectLink::Unlinked;
+    assert_eq!(
+        adjudicate(&request, &insufficient),
+        Ok((Status::Suggested, Reason::AmbiguousPrimary))
+    );
+    let mut competing = valid.clone();
+    competing.proof.as_mut().unwrap().rivals[0].reason = RivalReason::Unresolved;
+    assert_eq!(
+        adjudicate(&request, &competing),
+        Ok((Status::Suggested, Reason::AmbiguousPrimary))
+    );
+    let mut missing = valid.clone();
+    missing.proof.as_mut().unwrap().rivals.pop();
+    assert_eq!(
+        adjudicate(&request, &missing),
+        Ok((Status::Suggested, Reason::AmbiguousPrimary))
+    );
+    let mut wrong_side = valid.clone();
+    let alternative = &mut wrong_side.proof.as_mut().unwrap().rivals[0];
+    alternative.b_evidence = alternative.a_evidence;
+    assert_eq!(
+        adjudicate(&request, &wrong_side),
+        Ok((Status::Suggested, Reason::AmbiguousPrimary))
+    );
+    let mut scope = valid.clone();
+    scope.proof.as_mut().unwrap().conditions = Finding::Uncertain;
+    assert_eq!(
+        adjudicate(&request, &scope),
+        Ok((Status::Suggested, Reason::AmbiguousPrimary))
+    );
+    let mut modality = valid;
+    modality.proof.as_mut().unwrap().b_modality = crate::graph_v2::claims::Modality::Hypothesis;
+    assert_eq!(
+        adjudicate(&request, &modality),
+        Ok((Status::Suggested, Reason::AmbiguousPrimary))
+    );
+
+    let (request, answer) = request_and_answer(
+        input(
+            (
+                "Измерванията от април отчитат спад от 3 kPa при затворен вентил.",
+                "отчитат спад от 3 kPa",
+            ),
+            (
+                "Измерванията от април отчитат спад от 3 kPa.",
+                "отчитат спад от 3 kPa",
+            ),
+        ),
+        RelationKind::Extends,
+        Direction::AToB,
+    );
+    assert_eq!(
+        adjudicate(&request, &answer),
+        Ok((Status::Verified, Reason::Grounded))
+    );
+
+    let (request, answer) = request_and_answer(
+        input(
+            (
+                "The workshop records ramp temperature with a calibrated thermocouple.",
+                "records ramp temperature",
+            ),
+            (
+                "The workshop records ramp temperature.",
+                "records ramp temperature",
+            ),
+        ),
+        RelationKind::Extends,
+        Direction::AToB,
+    );
+    assert_eq!(
+        adjudicate(&request, &answer),
+        Ok((Status::Verified, Reason::Grounded))
+    );
+}
+
+#[test]
+fn fresh_lineage_veto_rejects_reverse_even_when_roles_and_citations_agree() {
+    let mut target = input(
+        ("The lab selected seal K based on the recorded pressure loss. Уплътнение K намали загубата на налягане.",
+            "selected seal K"),
+        ("Уплътнение K намали загубата на налягане.", "намали загубата"),
+    );
+    let body = target.a.snapshot.body.clone();
+    let start = body.find("Уплътнение").unwrap();
+    target.a.claim.anchors[0].end_utf8 = start - 1;
+    target.a.claim.anchors[0].quote = body[..start - 1].into();
+    target.a.claim.statement = body[..start - 1].into();
+    target.a.claim.context.push(Span {
+        field: Field::Body,
+        start_utf8: start,
+        end_utf8: body.len(),
+        quote: body[start..].into(),
+    });
+    update_projection(&mut target.a);
+    let (right, answer) =
+        request_and_answer(target.clone(), RelationKind::DerivedFrom, Direction::AToB);
+    assert_eq!(
+        adjudicate(&right, &answer),
+        Ok((Status::Verified, Reason::Grounded))
+    );
+    let (wrong, answer) = request_and_answer(target, RelationKind::DerivedFrom, Direction::BToA);
+    assert_eq!(
+        adjudicate(&wrong, &answer),
+        Ok((Status::Rejected, Reason::PredicateFailed))
+    );
+}
+
+#[test]
+fn fresh_dependency_contract_distinguishes_sufficiency_and_rejects_reversed_necessity() {
+    use crate::graph_v2::claims::ConditionKind::{If, OnlyWhen};
+    let mut necessary = input(
+        (
+            "The test cabinet energizes only when a pressure seal is installed.",
+            "energizes",
+        ),
+        ("A pressure seal is installed.", "is installed"),
+    );
+    anchored_condition(
+        &mut necessary,
+        OnlyWhen,
+        "pressure seal is installed",
+        "pressure seal",
+    );
+    let (right, answer) =
+        request_and_answer(necessary.clone(), RelationKind::DependsOn, Direction::AToB);
+    assert_eq!(
+        adjudicate(&right, &answer),
+        Ok((Status::Verified, Reason::Grounded))
+    );
+    let (wrong, answer) = request_and_answer(necessary, RelationKind::DependsOn, Direction::BToA);
+    assert_eq!(
+        adjudicate(&wrong, &answer),
+        Ok((Status::Rejected, Reason::PredicateFailed))
+    );
+    let mut exception = input(
+        (
+            "The shutters close unless the override lever is engaged.",
+            "close",
+        ),
+        ("The override lever is engaged.", "is engaged"),
+    );
+    anchored_condition(
+        &mut exception,
+        crate::graph_v2::claims::ConditionKind::Unless,
+        "override lever is engaged",
+        "override lever",
+    );
+    let mut negative = observation(exception, Label::NO_RELATION);
+    negative.decide();
+    assert!(!negative.negative_requires_dependency_review());
+
+    let mut sufficient = input(
+        (
+            "The isolated circuit starts if the auxiliary switch closes, or if its timer expires.",
+            "starts",
+        ),
+        ("The auxiliary switch closes.", "closes"),
+    );
+    anchored_condition(
+        &mut sufficient,
+        If,
+        "auxiliary switch closes",
+        "auxiliary switch",
+    );
+    let (request, answer) =
+        request_and_answer(sufficient, RelationKind::DependsOn, Direction::AToB);
+    assert_eq!(
+        adjudicate(&request, &answer),
+        Ok((Status::Suggested, Reason::AmbiguousPrimary))
+    );
+}
+
+#[test]
+#[ignore = "offline replay of the saved final v3 qualification"]
+fn replay_final_qualification_v4() {
+    let path = std::env::var_os("ARTHUR_CG2_V4_REPLAY_EVENTS").expect("saved v3 events.jsonl");
+    let bytes = fs::read(path).unwrap();
+    assert_eq!(
+        crate::graph_v2::benchmark::digest(&bytes),
+        "51c81260319e2c50876b5fcc31af11e63ccbbafd34e5d764c266e1ffed3c596c"
+    );
+    let events: Vec<Value> = std::str::from_utf8(&bytes)
+        .unwrap()
+        .lines()
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    let find = |case, state| {
+        events
+            .iter()
+            .rev()
+            .find(|event| event["case"] == case && event["state"] == state)
+            .unwrap()
+    };
+
+    let mut dependency: Observation =
+        serde_json::from_value(find("17", "classification_result")["observation"].clone()).unwrap();
+    dependency.decide();
+    assert!(dependency.negative_requires_dependency_review() && dependency.effective.is_none());
+
+    let lineage: Observation =
+        serde_json::from_value(find("26", "decision")["edge"]["observation"].clone()).unwrap();
+    let (reversed, valid_shape) = request_and_answer(
+        lineage.input.clone(),
+        RelationKind::DerivedFrom,
+        Direction::AToB,
+    );
+    assert_eq!(
+        adjudicate(&reversed, &valid_shape),
+        Ok((Status::Rejected, Reason::PredicateFailed))
+    );
+    let (correct, valid_shape) =
+        request_and_answer(lineage.input, RelationKind::DerivedFrom, Direction::BToA);
+    assert_eq!(
+        adjudicate(&correct, &valid_shape),
+        Ok((Status::Verified, Reason::Grounded))
+    );
+
+    for case in ["41", "en-ambiguous"] {
+        let saved = find(case, "decision");
+        let observation: Observation =
+            serde_json::from_value(saved["edge"]["observation"].clone()).unwrap();
+        let (request, agreeing) =
+            request_and_answer(observation.input, RelationKind::Extends, Direction::AToB);
+        // Even a model answer with compatible role labels and rival slots
+        // cannot override the mismatch in stored predicate structure.
+        assert_eq!(
+            adjudicate(&request, &agreeing),
+            Ok((Status::Suggested, Reason::AmbiguousPrimary))
+        );
+    }
 }

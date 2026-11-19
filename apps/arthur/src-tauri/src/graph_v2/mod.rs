@@ -15,6 +15,7 @@ pub mod classification;
 
 #[cfg(test)]
 pub mod verification;
+pub(crate) mod semantic_contract;
 
 #[cfg(test)]
 pub mod evolution;

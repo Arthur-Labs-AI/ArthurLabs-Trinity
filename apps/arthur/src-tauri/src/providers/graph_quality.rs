@@ -176,6 +176,7 @@ fn verifier_operation_key(cfg: &Config) -> String {
         include_str!("graph_semantic.rs"),
         include_str!("graph_verifier_wire.rs"),
         include_str!("../graph_v2/verification.rs"),
+        include_str!("../graph_v2/semantic_contract.rs"),
         include_str!("graph_smoke.rs"),
     ))
 }
@@ -972,7 +973,8 @@ impl Verifier for FixtureVerifier {
         Box::pin(async move {
             let (kind, direction, evidence) = verification::proposal(&request.observation).unwrap();
             let assessment = json!({"attempt":request.attempt,"kind":kind,"direction":direction,
-                "predicate":"satisfied","applicability":"satisfied","primary":"satisfied","independent":Label::Relation{kind,direction},"roles":verification::RoleAssessment::fixture(kind,direction),"evidence":evidence,"reason":"grounded"});
+                "predicate":"satisfied","applicability":"satisfied","primary":"satisfied","independent":Label::Relation{kind,direction},"roles":verification::RoleAssessment::fixture(kind,direction),
+                "proof":crate::graph_v2::semantic_contract::SemanticProof::fixture(&request.observation.input,kind,direction,&evidence),"evidence":evidence,"reason":"grounded"});
             Ok(Completion {
                 bytes: assessment.to_string().into_bytes(),
                 reported_model: "verifier-fixture.1".into(),
@@ -1257,7 +1259,7 @@ fn quality_replay_saved_benchmark_failures() {
                     Label::NoRelation {} => ("no_relation", None, None),
                 };
                 let wire = json!({"outcome":outcome,"kind":kind,"direction":direction,
-                    "applicability":"satisfied","evidence":[],
+                    "applicability":"satisfied","evidence":[],"proof":null,
                     "roles":verification::RoleAssessment::fixture(prior.kind,prior.direction)});
                 let normalized =
                     verifier_wire::normalize(&serde_json::to_vec(&wire).unwrap(), &request)

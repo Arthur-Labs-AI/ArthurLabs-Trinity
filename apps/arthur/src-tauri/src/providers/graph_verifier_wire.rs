@@ -1,8 +1,10 @@
 //! Strict independent adjudication for the isolated live adapter.
 use super::*;
 use crate::graph_v2::{
+    claims::Modality,
     classification::{anchor, decode_wire_error, required_nullable, AnchorRef},
     decision::EvidenceRole,
+    semantic_contract::{rivals, Basis, RivalReason, SemanticProof, SubjectLink},
     verification::{Assessment, ClaimRole, Contrast, Finding, Request, RoleAssessment},
 };
 
@@ -23,6 +25,8 @@ struct IndependentAnswer {
     direction: Option<Direction>,
     applicability: Finding,
     roles: RoleAssessment,
+    #[serde(deserialize_with = "required_nullable")]
+    proof: Option<SemanticProof>,
     evidence: Vec<Citation>,
 }
 
@@ -34,18 +38,41 @@ pub(super) fn schema() -> Value {
     let proof = object(json!({"anchor":anchor,"role":en(&[
         EvidenceRole::Assertion, EvidenceRole::Context, EvidenceRole::Premise, EvidenceRole::Replacement
     ])}));
+    let modalities = en(&[
+        Modality::Fact,
+        Modality::Assertion,
+        Modality::Plan,
+        Modality::Desire,
+        Modality::Requirement,
+        Modality::Prohibition,
+        Modality::Possibility,
+        Modality::Question,
+        Modality::Hypothesis,
+    ]);
+    let rival = object(
+        json!({"kind":en(&RelationKind::ALL),"reason":en(&RivalReason::ALL),
+        "a_evidence":{"type":"integer"},"b_evidence":{"type":"integer"}}),
+    );
+    let semantic_proof = object(json!({
+        "source":nullable(en(&["a","b"])),"a_modality":modalities,"b_modality":modalities,
+        "conditions":finding,"subject":en(&SubjectLink::ALL),"basis":en(&Basis::ALL),"rivals":arr(rival)
+    }));
     object(json!({
         "outcome":en(&["relation","no_relation","uncertain"]),
         "kind":nullable(en(&RelationKind::ALL)),
         "direction":nullable(en(&[Direction::Symmetric,Direction::AToB,Direction::BToA])),
-        "applicability":finding,"evidence":arr(proof),
+        "applicability":finding,"evidence":arr(proof),"proof":nullable(semantic_proof),
         "roles":object(json!({"a":en(&ClaimRole::ALL),"b":en(&ClaimRole::ALL),"contrast":en(&Contrast::ALL)}))
     }))
 }
 
 pub(super) fn body(descriptor: &Descriptor, request: &Request) -> Value {
     let input = &request.observation.input;
-    let rubrics = RelationKind::ALL.map(|kind| (kind, verification::rubric(kind)));
+    let rubrics = RelationKind::ALL.map(|kind| json!({
+        "kind":kind,"rule":verification::rubric(kind),
+        "rivals":rivals(kind).iter().map(|&rival|
+            json!({"kind":rival,"exclusion_if_applicable":RivalReason::exclusion(kind,rival)})).collect::<Vec<_>>()
+    }));
     // No proposal, classifier confidence, prior model decisions, requested
     // direction, per-proposal rubric, or echo IDs enter the adjudication.
     let source_data = |side, source: &crate::graph_v2::classification::ClaimSource| {
@@ -78,7 +105,7 @@ pub(super) fn sanitized_selection(bytes: &[u8]) -> Option<Value> {
     let reply: IndependentAnswer = serde_json::from_slice(bytes).ok()?;
     Some(
         json!({"outcome":reply.outcome,"kind":reply.kind,"direction":reply.direction,
-        "applicability":reply.applicability,"roles":reply.roles}),
+        "applicability":reply.applicability,"roles":reply.roles,"proof":reply.proof}),
     )
 }
 
@@ -122,7 +149,19 @@ pub(super) fn normalize(bytes: &[u8], request: &Request) -> Result<Vec<u8>, Fail
     }
 
     let proposed = Label::Relation { kind, direction };
+    let unresolved = wire.roles.contrast == Contrast::Ambiguous
+        || wire.proof.as_ref().is_some_and(|proof| {
+            proof
+                .rivals
+                .iter()
+                .any(|rival| rival.reason == RivalReason::Unresolved)
+        });
     let (predicate, primary, reason) = match (independent, wire.applicability) {
+        (_, _) if unresolved => (
+            Finding::Uncertain,
+            Finding::Uncertain,
+            Reason::AmbiguousPrimary,
+        ),
         (None, _) => (
             Finding::Uncertain,
             Finding::Uncertain,
@@ -154,6 +193,7 @@ pub(super) fn normalize(bytes: &[u8], request: &Request) -> Result<Vec<u8>, Fail
         primary,
         independent,
         roles: Some(wire.roles),
+        proof: wire.proof,
         evidence,
         reason,
     };

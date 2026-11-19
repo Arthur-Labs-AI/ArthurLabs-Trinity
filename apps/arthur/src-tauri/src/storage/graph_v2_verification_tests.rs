@@ -145,6 +145,12 @@ impl Verifier for Judge<'_> {
                 primary,
                 independent: Some(Label::Relation { kind, direction }),
                 roles: Some(RoleAssessment::fixture(kind, direction)),
+                proof: Some(crate::graph_v2::semantic_contract::SemanticProof::fixture(
+                    &request.observation.input,
+                    kind,
+                    direction,
+                    &evidence,
+                )),
                 evidence,
                 reason: if self.answer == Reason::InvalidEvidence {
                     Reason::Grounded
@@ -177,6 +183,7 @@ fn s2_is_authoritative_and_needs_independent_verification() {
         ),
         (Label::NO_RELATION, positive(RelationKind::Contradicts)),
         (positive(RelationKind::Contradicts), Label::NO_RELATION),
+        (positive(RelationKind::DependsOn), Label::NO_RELATION),
     ] {
         let lab = Lab::new();
         let (project, inputs) = pair_inputs(&lab, 2);
@@ -191,8 +198,12 @@ fn s2_is_authoritative_and_needs_independent_verification() {
             assert_eq!(again.version, 1);
             assert_eq!(judge.calls.load(Ordering::SeqCst), 1);
         } else {
-            assert_eq!(result.reason, Reason::DependencyReviewRequired);
-            assert_eq!(result.status, Status::Deferred);
+            let (reason, status) = if a == positive(RelationKind::DependsOn) {
+                (Reason::DependencyReviewRequired, Status::Deferred)
+            } else {
+                (Reason::NoRelation, Status::Rejected)
+            };
+            assert_eq!((result.reason, result.status), (reason, status));
             assert!(result.edge.is_none());
             assert_eq!(judge.calls.load(Ordering::SeqCst), 0);
         }
