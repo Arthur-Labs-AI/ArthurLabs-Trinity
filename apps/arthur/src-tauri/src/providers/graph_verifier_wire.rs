@@ -316,7 +316,7 @@ pub(super) fn combine_reading(
     reading: Reading,
     proof: Option<&[u8]>,
     request: &Request,
-) -> Result<Vec<u8>, Failure> {
+) -> Result<(Vec<u8>, Option<ReviewDiagnostics>), Failure> {
     #[derive(Deserialize)]
     #[serde(deny_unknown_fields)]
     struct Review {
@@ -330,20 +330,29 @@ pub(super) fn combine_reading(
         reviewed_b_context: Vec<usize>,
     }
 
-    let proof = if let Some(bytes) = proof {
+    let (proof, diagnostics) = if let Some(bytes) = proof {
         let review: Review =
             serde_json::from_slice(bytes).map_err(|error| decode_wire_error(&error))?;
-        let unresolved = review.reading_applicability != Finding::Satisfied
-            || review.other_competitor_unresolved
-            || review.reviewed_a_context != reading.a.context
-            || review.reviewed_b_context != reading.b.context;
-        Some(ScrProof {
-            a_modality: review.a_modality,
-            b_modality: review.b_modality,
-            subject: review.subject,
-            rivals: review.rivals,
-            other_competitor_unresolved: unresolved,
-        })
+        let diagnostics = ReviewDiagnostics {
+            applicability: review.reading_applicability,
+            other_competitor_unresolved: review.other_competitor_unresolved,
+            a_context_complete: review.reviewed_a_context == reading.a.context,
+            b_context_complete: review.reviewed_b_context == reading.b.context,
+        };
+        let unresolved = diagnostics.applicability != Finding::Satisfied
+            || diagnostics.other_competitor_unresolved
+            || !diagnostics.a_context_complete
+            || !diagnostics.b_context_complete;
+        (
+            Some(ScrProof {
+                a_modality: review.a_modality,
+                b_modality: review.b_modality,
+                subject: review.subject,
+                rivals: review.rivals,
+                other_competitor_unresolved: unresolved,
+            }),
+            Some(diagnostics),
+        )
     } else {
         if matches!(
             reading.label(&request.observation.input)?,
@@ -351,12 +360,21 @@ pub(super) fn combine_reading(
         ) {
             return Err(Failure::InvalidAssessment);
         }
-        None
+        (None, None)
     };
-    serde_json::to_vec(&ScrEnvelope {
+    let bytes = serde_json::to_vec(&ScrEnvelope {
         assessment: ScrAnswer { reading, proof },
     })
-    .map_err(|_| Failure::InvalidSchema)
+    .map_err(|_| Failure::InvalidSchema)?;
+    Ok((bytes, diagnostics))
+}
+
+#[derive(Debug, PartialEq, Eq, serde::Serialize)]
+pub(super) struct ReviewDiagnostics {
+    pub(super) applicability: Finding,
+    pub(super) other_competitor_unresolved: bool,
+    pub(super) a_context_complete: bool,
+    pub(super) b_context_complete: bool,
 }
 
 pub(super) fn scr_selection(bytes: &[u8], request: &Request) -> Option<Value> {

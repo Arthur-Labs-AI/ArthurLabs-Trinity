@@ -337,11 +337,12 @@ impl Judge<'_> {
         } else {
             None
         };
-        response.bytes = verifier_wire::combine_reading(reading, proof_reply.as_deref(), request)
+        let (combined, review) = verifier_wire::combine_reading(reading, proof_reply.as_deref(), request)
             .map_err(|reason| failed(reason, &response))?;
+        response.bytes = combined;
         self.wire.log(
             json!({"state":"independent_reply","attempt":request.attempt,
-            "decision":verifier_wire::scr_selection(&response.bytes, request)}),
+            "decision":verifier_wire::scr_selection(&response.bytes, request),"review":review}),
         );
         response.bytes = verifier_wire::scr_normalize(&response.bytes, request).map_err(|reason| {
             ProviderFailure {

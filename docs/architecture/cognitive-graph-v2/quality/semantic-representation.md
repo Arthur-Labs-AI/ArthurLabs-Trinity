@@ -44,3 +44,30 @@ The saved run isolated two different failures. P3 recovered 26's correct premise
 Policy `cg2.evidence.9` first elicits a neutral frame in a standalone blinded request. A frame selects a semantic link and the side bearing the link's named reference role. For inference that reference is the originating premise, which maps to the graph target. The counterpart role and edge direction follow from the frame. The second blinded request can assess applicability, reject rivals or leave the independent frame unresolved. It receives the verifier's own frame and the original sources. Both payloads exclude the classifier's proposal. P1 context is carried by the frame as an input obligation. Before a positive P4 result can qualify, the proof must explicitly report all reviewed context slots.
 
 The revised plan allows up to six neutral P4 readings, six P4 proof reviews and three fresh S2 calls. Each P4 operation is capped at **12,288 input and 2,048 output tokens**. S2 stays capped at **24,576 input and 4,096 output tokens**. Each separate request uses exact provider counting before dispatch and reserves its configured-rate cost in the same ledger. The worst-case sum remains **$0.602112** under the **$0.65** run ceiling.
+
+## Qualification result
+
+**P6-B remains NO-GO for trusted model-generated relations.** The new representation recovers exact directional and contextual evidence on 26. The latest bounded live run produced no incorrect Verified edge and missed all five expected positives. The proof review and the interpretation of dependencies and empirical evidence remain unqualified.
+
+| Revision | Paid requests | Provider input / output tokens | Configured-rate cost | Correct / false Verified | Missed positives | Suggested / Deferred |
+|---|---:|---:|---:|---:|---:|---:|
+| Single-response SCR · `c21b952` | 7 | 17,881 / 2,857 | $0.047193 | 1 / 0 | 4 | 3 / 2 |
+| Split P4, first attempt · `9f53672` | 3 | 4,673 / 1,736 | $0.011318 | 0 / 0 | 5 | 0 / 6 |
+| Split P4, bounded admission · `34f231b` | 13 | 17,320 / 3,890 | $0.050195 | 0 / 0 | 5 | 5 / 1 |
+
+The first split run made three paid System Two calls. The ledger refused all six P4 generations before dispatch because its descriptor check still required a 4,096-token output cap. The fix accepts a positive lower output limit only on the counted path and reserves the exact enforced limit. Offline preflight now validates that counted descriptor before any case can execute. The following live run dispatched five neutral P4 readings, five proof reviews and three S2 calls. Its highest settled-plus-reserved amount was $0.065067. The runs produced no malformed paid replies or unsettled usage.
+
+| Case | Expected relation or state | Latest P3 proposal | Independent reading | Persisted outcome |
+|---|---|---|---|---|
+| 17 | `depends_on` A→B | `no_relation` | P4 skipped because P3 kept dependency review open | Deferred for dependency review. No edge was written. |
+| 26 | `derived_from` B→A | `derived_from` B→A with context | `derived_from` B→A with the exact premise and conclusion context | Suggested. Proof stayed unresolved. |
+| 41 | `supports` A→B | `extends` B→A | `extends` B→A | Suggested. The incorrect proposal did not qualify. |
+| Bulgarian report refinement | `extends` A→B | Frozen `extends` A→B | `extends` A→B | Suggested. Proof stayed unresolved. |
+| Bulgarian–English support | `supports` A→B | Frozen `supports` A→B | `derived_from` B→A | Suggested for interpretation mismatch. |
+| English overlap | Suggested or Deferred | Frozen `extends` A→B | `extends` A→B | Suggested. |
+
+The architecture did not resolve semantic variation in the pinned models. The latest proof diagnostics preserved whether proof remained unresolved, but had combined applicability, context checks and the competing-interpretation flag into one field. The final offline instrumentation records those three causes separately alongside the cited rival findings. Earlier outcomes cannot be disaggregated retrospectively from the saved diagnostics. No further requests were made for the diagnostic-only change.
+
+Configured-rate spend on SCR was **$0.108706** across 23 requests. The shared standing ledger totals **$0.271532** across 43 requests, with **$0 outstanding** and **$4.728468 remaining**. The totals use provider-reported usage at configured rates. Provider invoices were unavailable. The exact count, output cap, rates, reservations and reconciliation were independently checked against the durable journal. The 18 new case databases passed SQLite integrity checks.
+
+The final offline suite passed 91 native tests, two exact-source v6 replays and the six-case admission dry run. The prior databases and corpora were preserved. A useful next experiment would independently adjudicate the underlying proposition and governed-action interpretations before choosing an inter-claim link, then measure which disagreements represent genuine ambiguity and which reflect model error. Another unchanged run cannot establish that distinction.

@@ -1037,9 +1037,14 @@ mod scr {
             (json!([]), (Status::Suggested, Reason::AmbiguousPrimary)),
             (json!([0]), (Status::Verified, Reason::Grounded)),
         ] {
-            proof["reviewed_b_context"] = reviewed;
+            proof["reviewed_b_context"] = reviewed.clone();
             let bytes = serde_json::to_vec(&proof).unwrap();
-            let combined = verifier_wire::combine_reading(independent.clone(), Some(&bytes), &request).unwrap();
+            let (combined, diagnostics) = verifier_wire::combine_reading(independent.clone(), Some(&bytes), &request).unwrap();
+            let diagnostics = diagnostics.unwrap();
+            assert!(diagnostics.a_context_complete);
+            assert_eq!(diagnostics.b_context_complete, reviewed == json!([0]));
+            assert_eq!(diagnostics.applicability, Finding::Satisfied);
+            assert!(!diagnostics.other_competitor_unresolved);
             assert_eq!(verify(&request, serde_json::from_slice(&combined).unwrap()), Ok(expected));
         }
     }
