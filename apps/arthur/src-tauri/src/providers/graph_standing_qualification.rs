@@ -189,6 +189,7 @@ fn selected_plan(root: &Path, archive: &Path, cfg: &Config, selected: &[String])
 fn schedule(cfg: &Config, selected: &[String]) -> u64 {
     let full = |d: &Descriptor| estimated_cost(d, INPUT_CAP, d.max_output_tokens.into()) as u64;
     let verifier = scr_verifier_descriptor(&cfg.verification);
+    Budget::validate_counted_descriptor(&verifier);
     let stage = estimated_cost(
         &verifier,
         SCR_P4_INPUT_CAP,
@@ -208,6 +209,7 @@ fn material(cfg: &Config) -> String {
         include_str!("../graph_v2/semantic_representation.rs"),
         include_str!("graph_scr.rs"),
         include_str!("graph_standing_qualification.rs"),
+        include_str!("graph_quality_budget.rs"),
         include_str!("../graph_v2/classification.rs"),
         include_str!("graph_reliability.rs"),
     ))

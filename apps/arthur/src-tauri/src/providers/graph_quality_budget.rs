@@ -42,6 +42,10 @@ impl Bound {
     }
 
     fn semantic(d: &Descriptor) -> Result<Self, Failure> {
+        Self::semantic_bound(d, false)
+    }
+
+    fn semantic_bound(d: &Descriptor, counted: bool) -> Result<Self, Failure> {
         // Use provider-enforced context limits. Chat Completions has no separate
         // server-side input cap and its private framing/schema overhead can vary.
         let (provider, model, input, output, input_rate, output_rate) =
@@ -77,7 +81,14 @@ impl Bound {
             };
         if input_rate != d.input_microusd_per_million
             || output_rate != d.output_microusd_per_million
-            || output.is_some_and(|limit| limit != u64::from(d.max_output_tokens))
+            || output.is_some_and(|limit| {
+                let enforced = u64::from(d.max_output_tokens);
+                if counted {
+                    enforced == 0 || enforced > limit
+                } else {
+                    limit != enforced
+                }
+            })
         {
             return Err(Failure::Unsupported);
         }
@@ -85,7 +96,7 @@ impl Bound {
             provider,
             model,
             input,
-            output,
+            output: output.map(|_| u64::from(d.max_output_tokens)),
             input_rate,
             output_rate,
         })
@@ -204,6 +215,10 @@ impl Budget {
             );
         }
         assert_eq!(cfg.embedding.rate, 20_000);
+    }
+
+    pub(super) fn validate_counted_descriptor(descriptor: &Descriptor) {
+        assert!(Bound::semantic_bound(descriptor, true).is_ok());
     }
 
     pub(super) fn scope(&self, case: &str, arm: Option<Arm>) {
@@ -335,7 +350,7 @@ impl Budget {
         input: u64,
         dispatch: impl std::future::Future<Output = Result<Completion, ProviderFailure>>,
     ) -> Result<Completion, ProviderFailure> {
-        let mut bound = Bound::semantic(desc).map_err(fail)?;
+        let mut bound = Bound::semantic_bound(desc, true).map_err(fail)?;
         if bound.provider != "openai" || !(1..=24_576).contains(&input) {
             return Err(fail(Failure::Budget));
         }
@@ -443,6 +458,20 @@ impl embedding::Provider for Embedding<'_> {
                 Err(embedding::Failure::Interrupted)
             }
         })
+    }
+}
+
+#[test]
+fn counted_reservation_uses_the_enforced_lower_output_cap() {
+    let mut verifier = config().verification;
+    verifier.max_output_tokens = 2_048;
+    let bound = Bound::semantic_bound(&verifier, true).unwrap();
+    assert_eq!(bound.output, Some(2_048));
+    assert_eq!(bound.cost(12_288, 2_048), 40_960);
+    assert!(Bound::semantic(&verifier).is_err());
+    for invalid in [0, 4_097] {
+        verifier.max_output_tokens = invalid;
+        assert!(Bound::semantic_bound(&verifier, true).is_err());
     }
 }
 
