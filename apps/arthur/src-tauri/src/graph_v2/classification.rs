@@ -13,7 +13,7 @@ use super::retrieval::Channel;
 use super::ONTOLOGY_VERSION;
 
 pub const PIPELINE: &str = "cg2.classification.1";
-pub const PROMPT: &str = "cg2.semantic-prompt.6";
+pub const PROMPT: &str = "cg2.semantic-prompt.7";
 
 pub fn fingerprint(value: &impl Serialize) -> String {
     digest(&serde_json::to_vec(value).expect("typed contract serialization"))

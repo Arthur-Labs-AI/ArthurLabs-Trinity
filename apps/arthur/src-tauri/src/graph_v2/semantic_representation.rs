@@ -51,26 +51,6 @@ pub enum Role {
 }
 
 impl Role {
-    pub(crate) const ALL: [Self; 17] = [
-        Self::EquivalentProposition,
-        Self::IncompatibleProposition,
-        Self::RefinedProposition,
-        Self::BaseProposition,
-        Self::GovernedAction,
-        Self::RequiredCondition,
-        Self::SufficientTrigger,
-        Self::InferredConclusion,
-        Self::OriginatingPremise,
-        Self::ReplacementRule,
-        Self::ReplacedRule,
-        Self::ObservedEvidence,
-        Self::Rationale,
-        Self::SupportedProposition,
-        Self::Other,
-        Self::Unknown,
-        Self::Ambiguous,
-    ];
-
     fn unresolved(self) -> bool {
         matches!(self, Self::Unknown | Self::Ambiguous)
     }
@@ -144,8 +124,14 @@ impl Link {
         })
     }
 
-    pub(crate) fn kind(self) -> Option<RelationKind> {
-        self.positive().map(|(kind, _, _)| kind)
+    pub(crate) fn reference_role(self) -> Option<Role> {
+        match self {
+            Link::ExplicitInference | Link::SubstantiveInference => Some(Role::OriginatingPremise),
+            Link::ConditionSufficientOnly => Some(Role::SufficientTrigger),
+            _ => self
+                .positive()
+                .and_then(|(kind, source, _)| (!kind.symmetric()).then_some(source)),
+        }
     }
 }
 
@@ -175,6 +161,86 @@ pub struct Reading {
     pub scope: Scope,
 }
 
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Frame {
+    pub link: Link,
+    pub scope: Scope,
+    #[serde(deserialize_with = "super::classification::required_nullable")]
+    pub reference_side: Option<Side>,
+    pub a: AssertionSlots,
+    pub b: AssertionSlots,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct AssertionSlots {
+    pub assertion: usize,
+    pub additional_assertions: Vec<usize>,
+}
+
+impl Frame {
+    #[cfg(test)]
+    pub(crate) fn scripted(reading: &Reading) -> Self {
+        let slots = |endpoint: &Endpoint| AssertionSlots {
+            assertion: endpoint.assertion,
+            additional_assertions: endpoint.additional_assertions.clone(),
+        };
+        let reference_side = reading.link.reference_role().map(|role| {
+            if reading.a.role == role {
+                Side::A
+            } else {
+                Side::B
+            }
+        });
+        Self {
+            link: reading.link,
+            scope: reading.scope,
+            reference_side,
+            a: slots(&reading.a),
+            b: slots(&reading.b),
+        }
+    }
+
+    pub(crate) fn into_reading(self, input: &Input) -> Result<Reading, Failure> {
+        let roles = match (self.link.positive(), self.link, self.reference_side) {
+            (Some((kind, source, target)), _, None) if kind.symmetric() => (source, target),
+            (Some((kind, source, target)), _, Some(side)) if !kind.symmetric() => {
+                let reference_is_source = self.link.reference_role() == Some(source);
+                if (side == Side::A) == reference_is_source {
+                    (source, target)
+                } else {
+                    (target, source)
+                }
+            }
+            (None, Link::ConditionSufficientOnly, Some(Side::A)) => {
+                (Role::SufficientTrigger, Role::GovernedAction)
+            }
+            (None, Link::ConditionSufficientOnly, Some(Side::B)) => {
+                (Role::GovernedAction, Role::SufficientTrigger)
+            }
+            (None, Link::Distinct, None) => (Role::Other, Role::Other),
+            (None, Link::Unresolved, None) => (Role::Ambiguous, Role::Ambiguous),
+            _ => return Err(Failure::InvalidAssessment),
+        };
+        let endpoint = |role, slots: AssertionSlots, source: &ClaimSource| Endpoint {
+            role,
+            assertion: slots.assertion,
+            additional_assertions: slots.additional_assertions,
+            // Context is a revision-bound input obligation, independent of the
+            // model's optional selection of additional supporting assertions.
+            context: (0..source.claim.context.len()).collect(),
+        };
+        let reading = Reading {
+            a: endpoint(roles.0, self.a, &input.a),
+            b: endpoint(roles.1, self.b, &input.b),
+            link: self.link,
+            scope: self.scope,
+        };
+        reading.label(input)?;
+        Ok(reading)
+    }
+}
 impl Reading {
     pub(crate) fn references(&self) -> Vec<AnchorRef> {
         [Side::A, Side::B]
@@ -246,4 +312,4 @@ impl Reading {
     }
 }
 
-pub(crate) const READING_INSTRUCTIONS: &str = "Interpret both source sides independently before determining their link. The projection is an extraction hypothesis; the exact assertion and context are authoritative text, and a projected qualifier may be missing. Anchor each role to a zero-based projection assertion. List additional assertions and separate context indexes used, or empty arrays. Scope is applicable only if temporal, conditional, subject and modality restrictions allow the link. Preserve negation, quantifiers and attributed speech. Do not invent a stronger commitment. For a governed action, evaluate what happens with the condition absent, keeping scope fixed. If the rule forbids the action in that case, choose action_forbidden_without_condition, even when no actual action or installed condition is reported. A condition that can trigger the outcome without being required is sufficient only. With explicit or substantive inference, label the inferred decision or conclusion and the originating premise; the originating premise can be quoted in the conclusion's context. For observation or rationale, compare the proposition to the event or reason offered as evidence. If the target proposition could still hold if that particular evidence event had not happened, consider independent evidence; then check that the same subject and conditions make it applicable. If both sides describe the same report or proposition, decide whether one actually preserves and refines the other. Use an unresolved link or ambiguous roles when there are materially different readings. Positional roles A and B determine direction in code. Do not output a direction or a new claim.";
+pub(crate) const READING_INSTRUCTIONS: &str = "Interpret both source sides independently before determining their link. The projection is an extraction hypothesis; the exact assertion and context are authoritative text, and a projected qualifier may be missing. Anchor each side to a zero-based projection assertion. List additional assertion indexes if needed. The full context on each side is mandatory input to the reading. Scope is applicable only if temporal, conditional, subject and modality restrictions allow the link. Preserve negation, quantifiers and attributed speech. Do not invent a stronger commitment. For a governed action, evaluate what happens with the condition absent, keeping scope fixed. If the rule forbids the action in that case, choose action_forbidden_without_condition, even when no actual action or installed condition is reported. A condition that can trigger the outcome without being required is sufficient only. With explicit or substantive inference, label the inferred decision or conclusion and the originating premise; the originating premise can be quoted in the conclusion's context. For observation or rationale, compare the proposition to the event or reason offered as evidence. If the target proposition could still hold if that particular evidence event had not happened, consider independent evidence; then check that the same subject and conditions make it applicable. If both sides describe the same report or proposition, decide whether one actually preserves and refines the other. Use unresolved when materially different readings remain. reference_side identifies the semantic role listed for the selected link in reference_roles. For inference, identify the originating premise, not the conclusion. Use null when the link has no reference role. Do not output an edge direction or a new claim.";

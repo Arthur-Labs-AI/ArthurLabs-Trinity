@@ -11,7 +11,7 @@ use super::semantic_representation::{Link, Reading};
 use serde::{Deserialize, Serialize};
 use std::{future::Future, pin::Pin};
 
-pub const POLICY: &str = "cg2.evidence.8";
+pub const POLICY: &str = "cg2.evidence.9";
 
 pub fn rubric(kind: RelationKind) -> &'static str {
     use RelationKind::*;

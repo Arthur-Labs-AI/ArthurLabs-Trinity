@@ -809,7 +809,7 @@ fn replay_final_qualification_v4() {
 
 mod scr {
     use super::*;
-    use crate::graph_v2::semantic_representation::{Endpoint, Link, Reading, Role, Scope};
+    use crate::graph_v2::semantic_representation::{Endpoint, Frame, Link, Reading, Role, Scope};
     use crate::providers::graph_semantic;
 
     fn reading(link: Link, a: Role, b: Role, input: &classification::Input) -> Reading {
@@ -841,7 +841,7 @@ mod scr {
         let provider = config().s2;
         let reply = Completion {
             bytes: serde_json::to_vec(&json!({"answers":[{
-                "candidate_id":input.pair.id,"reading":reading
+                "candidate_id":input.pair.id,"reading":Frame::scripted(reading)
             }]})).unwrap(),
             reported_model: provider.revision.clone().unwrap(),
             input_tokens: Some(0),
@@ -997,8 +997,51 @@ mod scr {
         assert_eq!(sufficiency.label(&trigger), Ok(None));
 
         let (other, _) = request_and_answer(source, RelationKind::Extends, Direction::BToA);
-        assert_eq!(verifier_wire::scr_body(&config().verification, &request),
-            verifier_wire::scr_body(&config().verification, &other));
+        assert_eq!(verifier_wire::reading_body(&config().verification, &request),
+            verifier_wire::reading_body(&config().verification, &other));
+        assert_eq!(
+            verifier_wire::proof_body(&config().verification, &request, &observation, RelationKind::Supports),
+            verifier_wire::proof_body(&config().verification, &other, &observation, RelationKind::Supports),
+        );
+    }
+
+    #[test]
+    fn neutral_reading_carries_context_but_proof_must_review_it() {
+        let mut source = input(
+            ("The prototype moved three millimeters.", "moved"),
+            ("Since the prototype moved three millimeters, the team chose a wider spacer.", "chose"),
+        );
+        let statement = &source.b.snapshot.body;
+        let split = statement.find("the team").unwrap();
+        source.b.claim.anchors[0].start_utf8 = split;
+        source.b.claim.anchors[0].quote = statement[split..].into();
+        source.b.claim.statement = statement[split..].into();
+        source.b.claim.context.push(Span {
+            field: Field::Body, start_utf8: 0, end_utf8: split - 1, quote: statement[..split - 1].into(),
+        });
+        update_projection(&mut source.b);
+        let interpreted = reading(
+            Link::ExplicitInference, Role::OriginatingPremise, Role::InferredConclusion, &source,
+        );
+        let (request, _) = classified(source, &interpreted);
+        let response = serde_json::to_vec(&json!({"reading":Frame::scripted(&interpreted)})).unwrap();
+        let independent = verifier_wire::decode_reading(&response, &request).unwrap();
+        assert_eq!(independent.b.context, vec![0]);
+        assert_eq!(independent, interpreted);
+        assert_eq!(verifier_wire::combine_reading(independent.clone(), None, &request), Err(Failure::InvalidAssessment));
+
+        let mut proof = provider_reply(&request, &independent)["assessment"]["proof"].clone();
+        proof["reading_applicability"] = json!("satisfied");
+        proof["reviewed_a_context"] = json!([]);
+        for (reviewed, expected) in [
+            (json!([]), (Status::Suggested, Reason::AmbiguousPrimary)),
+            (json!([0]), (Status::Verified, Reason::Grounded)),
+        ] {
+            proof["reviewed_b_context"] = reviewed;
+            let bytes = serde_json::to_vec(&proof).unwrap();
+            let combined = verifier_wire::combine_reading(independent.clone(), Some(&bytes), &request).unwrap();
+            assert_eq!(verify(&request, serde_json::from_slice(&combined).unwrap()), Ok(expected));
+        }
     }
 
     #[test]

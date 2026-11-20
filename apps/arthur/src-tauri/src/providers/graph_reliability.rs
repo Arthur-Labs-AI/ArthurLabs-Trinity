@@ -5,6 +5,8 @@ use std::{sync::Mutex, time::Duration};
 
 const CEILING: u64 = 1_000_000;
 const INPUT_CAP: u64 = 24_576;
+const SCR_P4_INPUT_CAP: u64 = 12_288;
+const SCR_P4_OUTPUT_CAP: u32 = 2_048;
 const PLAN: [(&str, Arm); 7] = [
     ("41", Arm::C),
     ("07", Arm::A),
@@ -114,6 +116,17 @@ impl Responses<'_> {
         desc: &Descriptor,
         chat: &Value,
     ) -> Result<Completion, ProviderFailure> {
+        self.send_bounded(operation, attempt, desc, chat, INPUT_CAP).await
+    }
+
+    async fn send_bounded(
+        &self,
+        operation: &'static str,
+        attempt: &str,
+        desc: &Descriptor,
+        chat: &Value,
+        input_cap: u64,
+    ) -> Result<Completion, ProviderFailure> {
         if self.budget.stop_reason().is_some() {
             return Err(fail(Failure::Budget));
         }
@@ -127,6 +140,9 @@ impl Responses<'_> {
             )
             .await?;
         let input = validate_count(&counted).map_err(fail)?;
+        if input > input_cap {
+            return Err(fail(Failure::Budget));
+        }
         self.log(json!({"state":"input_counted","attempt":attempt,"operation":operation,
             "input_tokens":input,"output_bound":desc.max_output_tokens,"body_sha256":fingerprint(&generation)}));
         // The priced operation uses the same frozen, stateless input and strict
@@ -292,11 +308,37 @@ struct Judge<'a> {
 }
 impl Judge<'_> {
     async fn call(&self, request: &verification::Request) -> Result<Completion, ProviderFailure> {
-        let chat = verifier_wire::scr_body(&self.descriptor, request);
+        let desc = scr_verifier_descriptor(&self.descriptor);
+        let chat = verifier_wire::reading_body(&desc, request);
         let mut response = self
             .wire
-            .send("verification", &request.attempt, &self.descriptor, &chat)
+            .send_bounded("verification_reading", &format!("{}-reading", request.attempt),
+                &desc, &chat, SCR_P4_INPUT_CAP)
             .await?;
+        let failed = |reason, completion: &Completion| ProviderFailure {
+            reason, input_tokens: completion.input_tokens, output_tokens: completion.output_tokens,
+        };
+        let reading = verifier_wire::decode_reading(&response.bytes, request)
+            .map_err(|reason| failed(reason, &response))?;
+        let label = reading.label(&request.observation.input)
+            .map_err(|reason| failed(reason, &response))?;
+        self.wire.log(json!({"state":"independent_reading","attempt":request.attempt,"reading":reading,"label":label}));
+        let proof_reply = if let Some(Label::Relation { kind, .. }) = label {
+            let chat = verifier_wire::proof_body(&desc, request, &reading, kind);
+            let proof = self.wire.send_bounded("verification", &request.attempt,
+                &desc, &chat, SCR_P4_INPUT_CAP).await.map_err(|mut failure| {
+                    failure.input_tokens = sum_usage(response.input_tokens, failure.input_tokens);
+                    failure.output_tokens = sum_usage(response.output_tokens, failure.output_tokens);
+                    failure
+                })?;
+            response.input_tokens = sum_usage(response.input_tokens, proof.input_tokens);
+            response.output_tokens = sum_usage(response.output_tokens, proof.output_tokens);
+            Some(proof.bytes)
+        } else {
+            None
+        };
+        response.bytes = verifier_wire::combine_reading(reading, proof_reply.as_deref(), request)
+            .map_err(|reason| failed(reason, &response))?;
         self.wire.log(
             json!({"state":"independent_reply","attempt":request.attempt,
             "decision":verifier_wire::scr_selection(&response.bytes, request)}),
@@ -316,6 +358,18 @@ impl Judge<'_> {
         self.qualified.store(true, Ordering::SeqCst);
         Ok(())
     }
+}
+
+fn scr_verifier_descriptor(descriptor: &Descriptor) -> Descriptor {
+    let mut bounded = descriptor.clone();
+    assert_eq!(bounded.max_output_tokens, 2 * SCR_P4_OUTPUT_CAP);
+    bounded.max_output_tokens = SCR_P4_OUTPUT_CAP;
+    bounded
+}
+
+fn sum_usage(a: Option<u64>, b: Option<u64>) -> Option<u64> {
+    let (a,b) = a.zip(b)?;
+    a.checked_add(b)
 }
 impl Verifier for Judge<'_> {
     fn descriptor(&self) -> &Descriptor {

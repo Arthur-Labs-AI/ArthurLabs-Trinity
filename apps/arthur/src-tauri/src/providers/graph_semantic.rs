@@ -4,7 +4,7 @@ use super::{ai::AiService, credentials::CredentialSource, http};
 use crate::graph_v2::classification::*;
 use crate::graph_v2::ontology::Label;
 use crate::graph_v2::project::ExecutionMode;
-use crate::graph_v2::semantic_representation::{Link, Reading, SourceClaim, READING_INSTRUCTIONS};
+use crate::graph_v2::semantic_representation::{Frame, SourceClaim, READING_INSTRUCTIONS};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::sync::Arc;
@@ -255,11 +255,11 @@ pub(crate) fn body(descriptor: &Descriptor, request: &Request) -> Result<Value, 
     Ok(structured_body(
         descriptor,
         &system,
-        &json!({"pairs":pairs}).to_string(),
+        &json!({"pairs":pairs,"reference_roles":super::graph_scr::reference_roles()}).to_string(),
         "cg2_scr_classification",
         object(json!({"answers":{"type":"array","items":object(json!({
             "candidate_id":{"type":"string"},
-            "reading":super::graph_scr::reading_schema(&Link::ALL)
+            "reading":super::graph_scr::frames()
         }))}})),
     ))
 }
@@ -272,7 +272,7 @@ pub(super) fn normalize_scr(
     #[serde(deny_unknown_fields)]
     struct Row {
         candidate_id: String,
-        reading: Reading,
+        reading: Frame,
     }
     #[derive(Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -296,8 +296,9 @@ pub(super) fn normalize_scr(
             .iter()
             .find(|input| input.pair.id == row.candidate_id)
             .ok_or_else(|| fail(Failure::InvalidSource))?;
-        let label = row.reading.label(input).map_err(fail)?;
-        let references = row.reading.references();
+        let reading = row.reading.into_reading(input).map_err(fail)?;
+        let label = reading.label(input).map_err(fail)?;
+        let references = reading.references();
         let (outcome, kind, direction, evidence, applicability, reason) = match label {
             Some(Label::Relation { kind, direction }) => (
                 Outcome::Relation,
@@ -335,7 +336,7 @@ pub(super) fn normalize_scr(
             uncertainties: vec![],
             competing_kinds: Default::default(),
             reason,
-            reading: Some(row.reading),
+            reading: Some(reading),
         });
     }
     completion.bytes = serde_json::to_vec(&json!({"answers":answers}))

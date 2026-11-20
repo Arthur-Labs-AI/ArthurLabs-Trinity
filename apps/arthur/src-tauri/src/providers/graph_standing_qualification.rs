@@ -188,7 +188,13 @@ fn selected_plan(root: &Path, archive: &Path, cfg: &Config, selected: &[String])
 
 fn schedule(cfg: &Config, selected: &[String]) -> u64 {
     let full = |d: &Descriptor| estimated_cost(d, INPUT_CAP, d.max_output_tokens.into()) as u64;
-    selected.len() as u64 * full(&cfg.verification)
+    let verifier = scr_verifier_descriptor(&cfg.verification);
+    let stage = estimated_cost(
+        &verifier,
+        SCR_P4_INPUT_CAP,
+        verifier.max_output_tokens.into(),
+    ) as u64;
+    selected.len() as u64 * 2 * stage
         + selected
             .iter()
             .filter(|case| FRESH.contains(&case.as_str()))
@@ -284,13 +290,23 @@ fn p6a_standing_plan_dry() {
             rubric: verification::rubric(kind),
             observation,
         };
-        let body = verifier_wire::scr_body(&cfg.verification, &request);
+        let desc = scr_verifier_descriptor(&cfg.verification);
+        let body = verifier_wire::reading_body(&desc, &request);
         assert!(
-            check_body(&cfg.verification, &body).is_ok(),
+            check_body(&desc, &body).is_ok(),
             "P4 wire cap violated for {}, wire size {}",
             focal.id,
             serde_json::to_vec(&body).unwrap().len()
         );
+        let (slots, scope) = (
+            serde_json::json!({"assertion":0,"additional_assertions":[]}),
+            "applicable",
+        );
+        let decoded = verifier_wire::decode_reading(&serde_json::to_vec(&json!({
+            "reading":{"a":slots,"b":slots,"link":"same_proposition_refined","scope":scope,"reference_side":"a"}
+        })).unwrap(), &request).unwrap();
+        let proof = verifier_wire::proof_body(&desc, &request, &decoded, kind);
+        assert!(check_body(&desc, &proof).is_ok());
     }
 }
 
