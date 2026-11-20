@@ -915,3 +915,6 @@ mod quality;
 
 #[path = "graph_semantic_contract_tests.rs"]
 mod semantic_contract_tests;
+
+#[path = "graph_adjudication.rs"]
+mod adjudication;
