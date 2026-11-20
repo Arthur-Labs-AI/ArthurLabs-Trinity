@@ -815,6 +815,7 @@ fn independent_verifier_blinds_the_proposal_and_validates_indexed_citations() {
     }
     let cfg = config();
     let semantic = Answer {
+        reading: None,
         candidate_id: input.pair.id.clone(),
         outcome: Outcome::Relation,
         kind: Some(RelationKind::Duplicates),
@@ -845,7 +846,7 @@ fn independent_verifier_blinds_the_proposal_and_validates_indexed_citations() {
     let mut wire = json!({"outcome":"relation","kind":"duplicates","direction":"symmetric",
         "applicability":"satisfied","evidence":evidence,
         "proof":verifier_wire::fixture_proof(&crate::graph_v2::semantic_contract::SemanticProof::fixture(&request.observation.input,RelationKind::Duplicates,Direction::Symmetric,&request.observation.input.evidence())),
-        "roles":verification::RoleAssessment::fixture(RelationKind::Duplicates,Direction::Symmetric)});
+        "roles":verification::RoleAssessment::for_relation(RelationKind::Duplicates,Direction::Symmetric)});
     let completion = |value: &Value| Completion {
         bytes: serde_json::to_vec(&json!({"assessment":value})).unwrap(),
         reported_model: cfg.verification.revision.clone().unwrap(),

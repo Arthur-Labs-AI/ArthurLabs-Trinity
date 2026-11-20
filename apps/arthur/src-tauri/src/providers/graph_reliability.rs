@@ -227,9 +227,10 @@ impl Provider for Reasoner<'_> {
             }
             let chat =
                 crate::providers::graph_semantic::body(&self.descriptor, request).map_err(fail)?;
-            self.wire
+            let response = self.wire
                 .send("system_two", &request.id, &self.descriptor, &chat)
-                .await
+                .await?;
+            crate::providers::graph_semantic::normalize_scr(response, request)
         })
     }
 }
@@ -259,6 +260,7 @@ impl Provider for SavedOne {
                 return Err(fail(Failure::InvalidAssessment));
             };
             let answer = Answer {
+                reading: None,
                 candidate_id: request.inputs[0].pair.id.clone(),
                 outcome: Proposal::Relation,
                 kind: Some(kind),
@@ -290,16 +292,16 @@ struct Judge<'a> {
 }
 impl Judge<'_> {
     async fn call(&self, request: &verification::Request) -> Result<Completion, ProviderFailure> {
-        let chat = verifier_wire::body(&self.descriptor, request);
+        let chat = verifier_wire::scr_body(&self.descriptor, request);
         let mut response = self
             .wire
             .send("verification", &request.attempt, &self.descriptor, &chat)
             .await?;
         self.wire.log(
             json!({"state":"independent_reply","attempt":request.attempt,
-            "decision":verifier_wire::sanitized_selection(&response.bytes)}),
+            "decision":verifier_wire::scr_selection(&response.bytes, request)}),
         );
-        response.bytes = verifier_wire::normalize(&response.bytes, request).map_err(|reason| {
+        response.bytes = verifier_wire::scr_normalize(&response.bytes, request).map_err(|reason| {
             ProviderFailure {
                 reason,
                 input_tokens: response.input_tokens,

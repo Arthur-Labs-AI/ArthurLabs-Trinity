@@ -7,10 +7,11 @@ use super::semantic_contract::{
     compatible_refinement, reversed_lineage, reversed_prerequisite, sufficient_trigger_only,
     SemanticProof,
 };
+use super::semantic_representation::{Link, Reading};
 use serde::{Deserialize, Serialize};
 use std::{future::Future, pin::Pin};
 
-pub const POLICY: &str = "cg2.evidence.7";
+pub const POLICY: &str = "cg2.evidence.8";
 
 pub fn rubric(kind: RelationKind) -> &'static str {
     use RelationKind::*;
@@ -148,8 +149,7 @@ impl RoleAssessment {
         }
     }
 
-    #[cfg(test)]
-    pub fn fixture(kind: RelationKind, direction: Direction) -> Self {
+    pub fn for_relation(kind: RelationKind, direction: Direction) -> Self {
         use ClaimRole::*;
         let (source, target, contrast) = match kind {
             RelationKind::Extends => (
@@ -204,6 +204,8 @@ pub struct Assessment {
     pub proof: Option<SemanticProof>,
     pub evidence: Vec<Evidence>,
     pub reason: Reason,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reading: Option<Reading>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -244,6 +246,7 @@ pub enum Reason {
     Truncated,
     ProviderRefused,
     ModelMismatch,
+    SemanticInterpretationMismatch,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -492,6 +495,46 @@ pub fn assess(request: &Request, bytes: &[u8]) -> Result<(Status, Assessment), R
         .map_err(|_| Reason::InvalidResponse)?;
     }
     validate_citations(&request.observation, &answer.evidence)?;
+    let classifier = request
+        .observation
+        .effective
+        .as_ref()
+        .and_then(|semantic| semantic.reading.as_ref());
+    if let Some(reading) = &answer.reading {
+        let input = &request.observation.input;
+        if reading.label(input).map_err(|_| Reason::InvalidSpan)? != answer.independent {
+            return Err(Reason::InvalidResponse);
+        }
+        for reference in reading.references() {
+            let citation = super::classification::anchor(input, &reference)
+                .map_err(|_| Reason::InvalidSpan)?;
+            if !answer.evidence.iter().any(|item| {
+                item.claim == citation.claim && item.span == citation.span
+                    && (item.role == EvidenceRole::Context) == reference.context
+            }) {
+                return Err(Reason::MissingEvidence);
+            }
+        }
+        let conflicting_link = classifier.is_some_and(|classifier| {
+            use Link::{ActionForbiddenWithoutCondition, ActionRequiresCondition};
+            reading.link != classifier.link && !matches!(
+                (reading.link, classifier.link),
+                (ActionForbiddenWithoutCondition, ActionRequiresCondition)
+                    | (ActionRequiresCondition, ActionForbiddenWithoutCondition)
+            )
+        });
+        if answer.independent != Some(proposed) || conflicting_link {
+            answer.predicate = Finding::Uncertain;
+            answer.primary = Finding::Uncertain;
+            answer.reason = Reason::SemanticInterpretationMismatch;
+            return Ok((Status::Suggested, answer));
+        }
+    } else if classifier.is_some() {
+        answer.predicate = Finding::Uncertain;
+        answer.primary = Finding::Uncertain;
+        answer.reason = Reason::SemanticInterpretationMismatch;
+        return Ok((Status::Suggested, answer));
+    }
     let status = match (
         answer.predicate,
         answer.applicability,
@@ -519,6 +562,9 @@ pub fn assess(request: &Request, bytes: &[u8]) -> Result<(Status, Assessment), R
         }
         (_, Finding::Failed, _, Reason::ApplicabilityMismatch) => Status::Rejected,
         (Finding::Uncertain, _, Finding::Uncertain, Reason::DependencyReviewRequired) => {
+            Status::Suggested
+        }
+        (Finding::Uncertain, _, Finding::Uncertain, Reason::SemanticInterpretationMismatch) => {
             Status::Suggested
         }
         (_, _, Finding::Failed | Finding::Uncertain, Reason::AmbiguousPrimary)

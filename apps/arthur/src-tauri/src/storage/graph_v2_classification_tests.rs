@@ -141,6 +141,7 @@ pub(in crate::storage) fn answer(input: &Input, label: Label) -> Answer {
         })
         .collect();
     Answer {
+        reading: None,
         candidate_id: input.pair.id.clone(),
         outcome,
         kind,

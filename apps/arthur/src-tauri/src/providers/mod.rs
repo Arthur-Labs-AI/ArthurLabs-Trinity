@@ -28,3 +28,5 @@ mod graph_drex;
 
 #[cfg(all(test, unix))]
 mod graph_smoke;
+
+mod graph_scr;

@@ -137,6 +137,7 @@ impl Verifier for Judge<'_> {
                 _ => (Finding::Satisfied, Finding::Satisfied, Finding::Satisfied),
             };
             let answer = Assessment {
+                reading: None,
                 attempt: request.attempt.clone(),
                 kind,
                 direction,
@@ -144,7 +145,7 @@ impl Verifier for Judge<'_> {
                 applicability,
                 primary,
                 independent: Some(Label::Relation { kind, direction }),
-                roles: Some(RoleAssessment::fixture(kind, direction)),
+                roles: Some(RoleAssessment::for_relation(kind, direction)),
                 proof: Some(crate::graph_v2::semantic_contract::SemanticProof::fixture(
                     &request.observation.input,
                     kind,

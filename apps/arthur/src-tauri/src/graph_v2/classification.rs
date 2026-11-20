@@ -13,7 +13,7 @@ use super::retrieval::Channel;
 use super::ONTOLOGY_VERSION;
 
 pub const PIPELINE: &str = "cg2.classification.1";
-pub const PROMPT: &str = "cg2.semantic-prompt.5";
+pub const PROMPT: &str = "cg2.semantic-prompt.6";
 
 pub fn fingerprint(value: &impl Serialize) -> String {
     digest(&serde_json::to_vec(value).expect("typed contract serialization"))
@@ -260,6 +260,8 @@ pub struct Answer {
     pub uncertainties: Vec<EscalationReason>,
     pub competing_kinds: BTreeSet<RelationKind>,
     pub reason: Reason,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reading: Option<super::semantic_representation::Reading>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -268,6 +270,8 @@ pub struct Semantic {
     pub judgement: Judgement,
     pub applicability: Vec<Evidence>,
     pub reason: Reason,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reading: Option<super::semantic_representation::Reading>,
 }
 pub(crate) fn required_nullable<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
 where
@@ -332,6 +336,15 @@ impl Answer {
             (Outcome::Uncertain, None, None) if self.evidence.is_empty() => Verdict::Abstain,
             _ => return Err(Failure::Malformed),
         };
+        if let Some(reading) = &self.reading {
+            let label = match verdict {
+                Verdict::Classified(label) => Some(label),
+                Verdict::Abstain | Verdict::Failed(_) => None,
+            };
+            if reading.label(input)? != label {
+                return Err(Failure::InvalidAssessment);
+            }
+        }
         let judgement = Judgement {
             ontology_version: ONTOLOGY_VERSION.into(),
             candidate_id: self.candidate_id.clone(),
@@ -367,6 +380,7 @@ impl Answer {
                 .map(|r| anchor(input, r))
                 .collect::<Result<_, _>>()?,
             reason: self.reason,
+            reading: self.reading.clone(),
         })
     }
 }

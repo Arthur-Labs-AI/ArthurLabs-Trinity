@@ -175,6 +175,8 @@ fn verifier_operation_key(cfg: &Config) -> String {
         &cfg.verification,
         include_str!("graph_semantic.rs"),
         include_str!("graph_verifier_wire.rs"),
+        include_str!("graph_scr.rs"),
+        include_str!("../graph_v2/semantic_representation.rs"),
         include_str!("../graph_v2/verification.rs"),
         include_str!("../graph_v2/semantic_contract.rs"),
         include_str!("graph_smoke.rs"),
@@ -932,6 +934,7 @@ impl Provider for Scripted {
                         vec![]
                     };
                     Answer {
+                        reading: None,
                         candidate_id: input.pair.id.clone(),
                         outcome: if kind.is_some() {
                             Outcome::Relation
@@ -973,7 +976,7 @@ impl Verifier for FixtureVerifier {
         Box::pin(async move {
             let (kind, direction, evidence) = verification::proposal(&request.observation).unwrap();
             let assessment = json!({"attempt":request.attempt,"kind":kind,"direction":direction,
-                "predicate":"satisfied","applicability":"satisfied","primary":"satisfied","independent":Label::Relation{kind,direction},"roles":verification::RoleAssessment::fixture(kind,direction),
+                "predicate":"satisfied","applicability":"satisfied","primary":"satisfied","independent":Label::Relation{kind,direction},"roles":verification::RoleAssessment::for_relation(kind,direction),
                 "proof":crate::graph_v2::semantic_contract::SemanticProof::fixture(&request.observation.input,kind,direction,&evidence),"evidence":evidence,"reason":"grounded"});
             Ok(Completion {
                 bytes: assessment.to_string().into_bytes(),
@@ -1240,7 +1243,7 @@ fn quality_replay_saved_benchmark_failures() {
                 let old = serde_json::to_vec(&prior).unwrap();
                 assert!(verification::assess(&request, &old).is_err());
                 prior.independent = Some(proposed);
-                prior.roles = Some(verification::RoleAssessment::fixture(
+                prior.roles = Some(verification::RoleAssessment::for_relation(
                     prior.kind,
                     prior.direction,
                 ));
@@ -1260,7 +1263,7 @@ fn quality_replay_saved_benchmark_failures() {
                 };
                 let wire = json!({"outcome":outcome,"kind":kind,"direction":direction,
                     "applicability":"satisfied","evidence":[],"proof":null,
-                    "roles":verification::RoleAssessment::fixture(prior.kind,prior.direction)});
+                    "roles":verification::RoleAssessment::for_relation(prior.kind,prior.direction)});
                 let normalized = verifier_wire::normalize(
                     &serde_json::to_vec(&json!({"assessment":wire})).unwrap(),
                     &request,

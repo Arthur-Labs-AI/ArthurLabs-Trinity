@@ -19,3 +19,5 @@ pub(crate) mod semantic_contract;
 
 #[cfg(test)]
 pub mod evolution;
+
+pub(crate) mod semantic_representation;

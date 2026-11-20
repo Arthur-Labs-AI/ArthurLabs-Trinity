@@ -69,6 +69,7 @@ pub(super) fn answer(input: &classification::Input, label: Label) -> classificat
     .collect::<Vec<_>>();
     let positive = kind.is_some();
     classification::Answer {
+        reading: None,
         candidate_id: input.pair.id.clone(),
         outcome,
         kind,
@@ -128,6 +129,7 @@ fn request_and_answer(
         observation,
     };
     let answer = Assessment {
+        reading: None,
         attempt: request.attempt.clone(),
         kind,
         direction,
@@ -135,7 +137,7 @@ fn request_and_answer(
         applicability: Finding::Satisfied,
         primary: Finding::Satisfied,
         independent: Some(label),
-        roles: Some(RoleAssessment::fixture(kind, direction)),
+        roles: Some(RoleAssessment::for_relation(kind, direction)),
         proof: Some(SemanticProof::fixture(
             &request.observation.input,
             kind,
@@ -414,7 +416,7 @@ fn replay_saved_semantic_reliability_decisions() {
     };
     // Test the same independent verdict even when its claimed roles
     // now satisfy the new schema.
-    assessment.roles = Some(RoleAssessment::fixture(
+    assessment.roles = Some(RoleAssessment::for_relation(
         assessment.kind,
         assessment.direction,
     ));
@@ -802,5 +804,234 @@ fn replay_final_qualification_v4() {
             adjudicate(&request, &agreeing),
             Ok((Status::Suggested, Reason::AmbiguousPrimary))
         );
+    }
+}
+
+mod scr {
+    use super::*;
+    use crate::graph_v2::semantic_representation::{Endpoint, Link, Reading, Role, Scope};
+    use crate::providers::graph_semantic;
+
+    fn reading(link: Link, a: Role, b: Role, input: &classification::Input) -> Reading {
+        let endpoint = |role, source: &ClaimSource| Endpoint {
+            role,
+            assertion: 0,
+            additional_assertions: vec![],
+            context: (0..source.claim.context.len()).collect(),
+        };
+        Reading {
+            a: endpoint(a, &input.a),
+            b: endpoint(b, &input.b),
+            link,
+            scope: Scope::Applicable,
+        }
+    }
+
+    fn classified(
+        input: classification::Input,
+        reading: &Reading,
+    ) -> (verification::Request, Label) {
+        let source = classification::Request {
+            id: "scr-stage-two".into(),
+            stage: Stage::Two,
+            inputs: vec![input.clone()],
+            prior: vec![],
+            reasons: vec![],
+        };
+        let provider = config().s2;
+        let reply = Completion {
+            bytes: serde_json::to_vec(&json!({"answers":[{
+                "candidate_id":input.pair.id,"reading":reading
+            }]})).unwrap(),
+            reported_model: provider.revision.clone().unwrap(),
+            input_tokens: Some(0),
+            output_tokens: Some(0),
+        };
+        let completed = graph_semantic::normalize_scr(reply, &source).unwrap_or_else(|failure| {
+            panic!("classification normalization: {:?}", failure.reason)
+        });
+        let effective = classification::parse(&completed.bytes, &source.inputs, &provider)
+            .unwrap().remove(&input.pair.id).unwrap().unwrap();
+        assert_eq!(effective.reading.as_ref(), Some(reading));
+        let Verdict::Classified(label @ Label::Relation { kind, .. }) = effective.judgement.verdict
+        else {
+            panic!("expected a positive source interpretation");
+        };
+        let mut observation = observation(input, label);
+        observation.effective = Some(effective);
+        assert!(verification::grounding(&observation, &observation.effective.as_ref().unwrap().judgement.evidence));
+        let request = verification::Request {
+            attempt: "scr-stage-four".into(),
+            policy: verification::POLICY,
+            rubric: verification::rubric(kind),
+            observation,
+        };
+        (request, label)
+    }
+
+    fn provider_reply(request: &verification::Request, reading: &Reading) -> Value {
+        use crate::graph_v2::semantic_contract::{rivals, RivalReason, SubjectLink};
+        let input = &request.observation.input;
+        let proof = match reading.label(input).unwrap() {
+            Some(Label::Relation { kind, .. }) => {
+                let mut findings = serde_json::Map::new();
+                for &rival in rivals(kind) {
+                    let key = serde_json::to_value(rival).unwrap().as_str().unwrap().into();
+                    findings.insert(key, json!({
+                        "reason":RivalReason::exclusion(kind,rival),
+                        "a_evidence":reading.a.assertion,"b_evidence":reading.b.assertion
+                    }));
+                }
+                json!({"a_modality":input.a.claim.modality,"b_modality":input.b.claim.modality,
+                    "subject":if kind == RelationKind::Extends { SubjectLink::SameReferent }
+                        else { SubjectLink::ExplicitlyLinked },
+                    "rivals":findings,"other_competitor_unresolved":false})
+            }
+            _ => Value::Null,
+        };
+        json!({"assessment":{"reading":reading,"proof":proof}})
+    }
+
+    fn verify(
+        request: &verification::Request,
+        reply: Value,
+    ) -> Result<(Status, Reason), Failure> {
+        let normalized =
+            verifier_wire::scr_normalize(&serde_json::to_vec(&reply).unwrap(), request)?;
+        let (status, final_assessment) = verification::assess(request, &normalized).unwrap();
+        Ok((status, final_assessment.reason))
+    }
+
+    #[test]
+    fn fresh_readings_resolve_all_directional_roles_and_hold_ambiguity() {
+        use Link::*;
+        use RelationKind as K;
+        use Role::*;
+        let examples = [
+            (("Без контролен печат архивът не приема заявката.", "не приема"),
+             ("Контролният печат е положен.", "е положен"),
+             ActionForbiddenWithoutCondition, GovernedAction, RequiredCondition, K::DependsOn),
+            (("The audit measured a temperature drop.", "measured"),
+             ("Въз основа на измерения спад комисията избра вариант C.", "избра"),
+             ExplicitInference, OriginatingPremise, InferredConclusion, K::DerivedFrom),
+            (("Седем изпитвания показаха, че платформата издържа тежестта.", "показаха"),
+             ("The platform can hold the weight.", "can hold"),
+             ObservationBearsOnSeparateProposition, ObservedEvidence, SupportedProposition, K::Supports),
+            (("The inspection recorded a cracked hinge on the lower door.", "recorded"),
+             ("The inspection recorded a cracked hinge.", "recorded"),
+             SamePropositionRefined, RefinedProposition, BaseProposition, K::Extends),
+            (("Правило Z3 отменя остарялото правило Z1.", "отменя"),
+             ("Правило Z1 важи за товарния вход.", "важи"),
+             ExplicitReplacement, ReplacementRule, ReplacedRule, K::Supersedes),
+            (("The east gate stays closed overnight.", "stays closed"),
+             ("През нощта източната порта остава затворена.", "остава затворена"),
+             EquivalentCommitments, EquivalentProposition, EquivalentProposition, K::Duplicates),
+            (("The control log says the night shift ended at 04:00.", "ended"),
+             ("The same control log says the night shift did not end at 04:00.", "did not end"),
+             IncompatibleCommitments, IncompatibleProposition, IncompatibleProposition, K::Contradicts),
+        ];
+        for (a, b, link, a_role, b_role, kind) in examples {
+            let source = input(a, b);
+            let interpreted = reading(link, a_role, b_role, &source);
+            let (request, label) = classified(source, &interpreted);
+            assert_eq!(label, Label::Relation {
+                kind,
+                direction: if kind.symmetric() {
+                    Direction::Symmetric
+                } else if kind == K::DerivedFrom {
+                    Direction::BToA
+                } else {
+                    Direction::AToB
+                },
+            });
+            assert_eq!(verify(&request, provider_reply(&request, &interpreted)),
+                Ok((Status::Verified, Reason::Grounded)));
+            if kind == K::DerivedFrom {
+                let mut reversed = interpreted.clone();
+                std::mem::swap(&mut reversed.a.role, &mut reversed.b.role);
+                assert_eq!(reversed.label(&request.observation.input), Ok(Some(Label::Relation {
+                    kind, direction: Direction::AToB,
+                })));
+                assert_eq!(verify(&request, provider_reply(&request, &reversed)),
+                    Ok((Status::Suggested, Reason::SemanticInterpretationMismatch)));
+            }
+            let mut ambiguous = interpreted.clone();
+            ambiguous.a.role = Ambiguous;
+            assert_eq!(verify(&request, provider_reply(&request, &ambiguous)),
+                Ok((Status::Suggested, Reason::SemanticInterpretationMismatch)));
+            let mut invalid = provider_reply(&request, &interpreted);
+            invalid["assessment"]["reading"]["b"]["assertion"] = json!(100);
+            assert_eq!(verify(&request, invalid),
+                Err(Failure::InvalidCitation));
+        }
+    }
+
+    #[test]
+    fn scr_scope_rivals_sufficiency_and_blinding_are_enforced() {
+        let source = input(
+            ("Trials on the indoor sensor showed a 10 m range.", "showed"),
+            ("Вътрешният датчик има обхват от 10 метра.", "има"),
+        );
+        let observation = reading(
+            Link::ObservationBearsOnSeparateProposition,
+            Role::ObservedEvidence,
+            Role::SupportedProposition,
+            &source,
+        );
+        let (request, _) = classified(source.clone(), &observation);
+        let mut proof = provider_reply(&request, &observation);
+        proof["assessment"]["proof"]["rivals"]["extends"]["b_evidence"] = json!(19);
+        assert_eq!(verify(&request, proof), Ok((Status::Suggested, Reason::AmbiguousPrimary)));
+        let mut incompatible = observation.clone();
+        incompatible.scope = Scope::Incompatible;
+        assert_eq!(verify(&request, provider_reply(&request, &incompatible)),
+            Ok((Status::Suggested, Reason::SemanticInterpretationMismatch)));
+
+        let trigger = input(
+            ("The hopper opens if the green pedal is pressed or if its timer expires.", "opens"),
+            ("Натиснат е зеленият педал.", "натиснат е"),
+        );
+        let sufficiency = reading(
+            Link::ConditionSufficientOnly, Role::GovernedAction, Role::SufficientTrigger, &trigger,
+        );
+        assert_eq!(sufficiency.label(&trigger), Ok(None));
+
+        let (other, _) = request_and_answer(source, RelationKind::Extends, Direction::BToA);
+        assert_eq!(verifier_wire::scr_body(&config().verification, &request),
+            verifier_wire::scr_body(&config().verification, &other));
+    }
+
+    #[test]
+    #[ignore = "offline SCR replay from exact saved v6 source snapshots"]
+    fn replay_standing_scr_sources() {
+        let path = std::env::var_os("ARTHUR_CG2_STANDING_V6_REPLAY_EVENTS").unwrap();
+        let bytes = fs::read(path).unwrap();
+        assert_eq!(crate::graph_v2::benchmark::digest(&bytes),
+            "cffb62e10918c23de4eafefff6a2db6a6363a9fa1ef2eef10fcb79edd7816ff5");
+        let events: Vec<Value> = std::str::from_utf8(&bytes).unwrap().lines()
+            .map(|line| serde_json::from_str(line).unwrap()).collect();
+        use Link::*;
+        use RelationKind as K;
+        use Role::*;
+        for (id, link, a, b, kind, direction) in [
+            ("17", ActionForbiddenWithoutCondition, GovernedAction, RequiredCondition, K::DependsOn, Direction::AToB),
+            ("26", ExplicitInference, OriginatingPremise, InferredConclusion, K::DerivedFrom, Direction::BToA),
+            ("41", ObservationBearsOnSeparateProposition, ObservedEvidence, SupportedProposition, K::Supports, Direction::AToB),
+            ("bg-en-support", ObservationBearsOnSeparateProposition, ObservedEvidence, SupportedProposition, K::Supports, Direction::AToB),
+            ("bg-report-extension", SamePropositionRefined, RefinedProposition, BaseProposition, K::Extends, Direction::AToB),
+            ("en-ambiguous", SamePropositionRefined, RefinedProposition, BaseProposition, K::Extends, Direction::AToB),
+        ] {
+            let edge = &events.iter().find(|event| event["state"] == "decision" && event["case"] == id).unwrap()["edge"];
+            let saved: Observation = serde_json::from_value(edge["observation"].clone()).unwrap();
+            let interpreted = reading(link, a, b, &saved.input);
+            let (request, label) = classified(saved.input, &interpreted);
+            assert_eq!(label, Label::Relation { kind, direction }, "{id}");
+            let expected = if id == "en-ambiguous" {
+                (Status::Suggested, Reason::AmbiguousPrimary)
+            } else {
+                (Status::Verified, Reason::Grounded)
+            };
+            assert_eq!(verify(&request, provider_reply(&request, &interpreted)), Ok(expected), "{id}");
+        }
     }
 }
