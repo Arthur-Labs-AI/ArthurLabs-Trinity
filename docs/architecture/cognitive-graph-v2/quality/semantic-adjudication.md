@@ -35,3 +35,21 @@ The proposed comparison reuses the preserved baseline observations and paid cost
 At approved verifier rates, four P4 requests per case at 12,288 maximum counted input tokens and 2,048 enforced output tokens cost at most $0.163840 per case. A separate P3 hypothesis at its existing caps adds at most $0.036864. A four-case plan has a $0.802816 configured-rate upper bound and fits a proposed $0.85 run ceiling. An independently reviewed holdout requires its own frozen case count and admission check before dispatch. These are planning bounds. The existing durable ledger must reserve the exact counted input and enforced response bound for each request, with one active request and zero automatic retries.
 
 No paid requests were made for this iteration. The prototype and replay do not determine whether the candidate improves live accuracy or positive recovery.
+
+## Offline stage runner and reviewer handoff
+
+The scripted runner now executes Claim A, Claim B, comparison and proof in order. It retains each validated reading even if a later stage fails. An invalid individual response stops before pair comparison. A negative or unresolved comparison stops before proof. Proof retains independent applicability, reviewed-context completeness, typed rival findings and the native admission result. Tests exercise all paths without a network transport. The native assessor's outcome in this runner is a test result. It does not persist an edge or count toward qualification.
+
+The reviewer can use `qualification/holdouts/p6b-v1/` as a destination convention outside the implementation worktree. That path is currently unpopulated for this experiment. The reviewer should hold the actual source cases, expected interpretations, evidence references, disagreement resolutions and signed-off approval record. Only the following public JSON fields are accepted by the offline handoff parser.
+
+| Field | Format |
+|---|---|
+| `schema_version` | `arthur.p6b.holdout.1` |
+| `sha256` | Lowercase 64-character SHA-256 of the immutable package bytes |
+| `case_count` | Total across all language groups |
+| `language_distribution` | Positive integer counts for `bulgarian`, `english` and `mixed` |
+| `qualification_criteria` | Frozen, nonempty criteria declared by the reviewer |
+
+A well-formed manifest does not establish independent review or authorize dispatch. The reviewer should cover every relation kind, negative controls, necessary and sufficient conditions, empirical support, inference direction and contextual ambiguity. Keep the sealed cases and annotations out of the implementation session until candidate freeze. Bind the frozen commit, model and schema identities, and criteria to the public digest before release. A future runner must verify the package digest at use, consume that digest once across candidate revisions, and preserve failed and inconclusive results. The reviewed holdout's size and exact request bounds determine whether the current token caps can fit the $1 run limit.
+
+The paid comparison stays NO-GO until the independently approved sealed package is supplied and the frozen candidate can run inside the enforced budget. No substitute holdout was created.

@@ -348,9 +348,371 @@ fn comparison_body(
         object(json!({"reading":super::super::graph_scr::frames()}))))
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Stage {
+    ClaimA,
+    ClaimB,
+    Comparison,
+    Proof,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum StageError {
+    Invalid(Stage, Failure),
+    Native(Reason),
+}
+
+#[derive(Debug)]
+struct EvidenceReview {
+    diagnostics: Option<verifier_wire::ReviewDiagnostics>,
+    findings: Option<Value>,
+    admission: Result<(Status, Option<Hold>), StageError>,
+}
+
+#[derive(Debug)]
+enum TrialOutcome {
+    Stopped(StageError),
+    Unresolved(Hold),
+    NoRelation,
+    Reviewed { label: Label, proof: EvidenceReview },
+}
+
+struct Trial {
+    claim_a: Option<BoundInterpretation>,
+    claim_b: Option<BoundInterpretation>,
+    outcome: TrialOutcome,
+}
+
+/// Public handoff only. The reviewer retains the package and approval record.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct HoldoutManifest {
+    schema_version: String,
+    sha256: String,
+    case_count: u64,
+    language_distribution: LanguageDistribution,
+    qualification_criteria: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LanguageDistribution {
+    bulgarian: u64,
+    english: u64,
+    mixed: u64,
+}
+
+impl HoldoutManifest {
+    fn parse(bytes: &[u8]) -> Result<Self, &'static str> {
+        let manifest: Self =
+            serde_json::from_slice(bytes).map_err(|_| "invalid public manifest")?;
+        if manifest.schema_version != "arthur.p6b.holdout.1" {
+            return Err("unsupported holdout schema");
+        }
+        if manifest.sha256.len() != 64
+            || !manifest
+                .sha256
+                .bytes()
+                .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+        {
+            return Err("invalid package digest");
+        }
+        let counts = &manifest.language_distribution;
+        let languages = [counts.bulgarian, counts.english, counts.mixed];
+        let total = languages.into_iter().try_fold(0_u64, u64::checked_add);
+        if languages.contains(&0) || total != Some(manifest.case_count) {
+            return Err("invalid language distribution");
+        }
+        if manifest.qualification_criteria.is_empty()
+            || manifest
+                .qualification_criteria
+                .iter()
+                .any(|criterion| criterion.trim().is_empty())
+        {
+            return Err("missing qualification criteria");
+        }
+        Ok(manifest)
+    }
+}
+
+/// Offline only. The callback supplies one scripted completion per operation.
+/// The existing native assessor returns an admission result, not a persisted edge.
+fn run_trial(
+    descriptor: &Descriptor,
+    request: &verification::Request,
+    mut reply: impl FnMut(Stage, Value) -> Result<Vec<u8>, Failure>,
+) -> Trial {
+    let input = &request.observation.input;
+    let mut call = |stage, body| {
+        check_body(descriptor, &body).map_err(|err| StageError::Invalid(stage, err.reason))?;
+        reply(stage, body).map_err(|err| StageError::Invalid(stage, err))
+    };
+    let mut claim_a = None;
+    let mut claim_b = None;
+    let outcome = (|| {
+        let comparison = (|| {
+            input
+                .validate()
+                .map_err(|err| StageError::Invalid(Stage::ClaimA, err))?;
+            let interpret = |bytes: Vec<u8>, source, stage| {
+                BoundInterpretation::parse(&bytes, source)
+                    .map_err(|err| StageError::Invalid(stage, err))
+            };
+            let a = claim_a.insert(interpret(
+                call(Stage::ClaimA, claim_body(descriptor, &input.a))?,
+                &input.a,
+                Stage::ClaimA,
+            )?);
+            let b = claim_b.insert(interpret(
+                call(Stage::ClaimB, claim_body(descriptor, &input.b))?,
+                &input.b,
+                Stage::ClaimB,
+            )?);
+            let stage = Stage::Comparison;
+            let failed = |err| StageError::Invalid(stage, err);
+            let body = comparison_body(descriptor, input, [a, b]).map_err(failed)?;
+            #[derive(Deserialize)]
+            #[serde(deny_unknown_fields)]
+            struct Reply {
+                reading: Frame,
+            }
+            let parsed: Reply = serde_json::from_slice(&call(stage, body)?)
+                .map_err(|err| failed(classification::decode_wire_error(&err)))?;
+            compare(&request.observation, [a, b], parsed.reading).map_err(failed)
+        })();
+        let (reading, label) = match comparison {
+            Err(error) => return TrialOutcome::Stopped(error),
+            Ok(Comparison::Unresolved(reason)) => return TrialOutcome::Unresolved(reason),
+            Ok(Comparison::Contradicted) => return TrialOutcome::NoRelation,
+            Ok(Comparison::Candidate(reading, label)) => (reading, label),
+        };
+        let Label::Relation { kind, .. } = label else {
+            return TrialOutcome::Stopped(StageError::Invalid(
+                Stage::Comparison,
+                Failure::InvalidAssessment,
+            ));
+        };
+        let mut proof = EvidenceReview {
+            diagnostics: None,
+            findings: None,
+            admission: Ok((Status::Deferred, None)),
+        };
+        proof.admission = (|| {
+            let stage = Stage::Proof;
+            let invalid = |error| StageError::Invalid(stage, error);
+            let bytes = call(
+                stage,
+                verifier_wire::proof_body(descriptor, request, &reading, kind),
+            )?;
+            let (combined, diagnostics) =
+                verifier_wire::combine_reading(reading.clone(), Some(&bytes), request)
+                    .map_err(invalid)?;
+            proof.diagnostics = diagnostics;
+            proof.findings = verifier_wire::scr_selection(&combined, request);
+            let normalized = verifier_wire::scr_normalize(&combined, request).map_err(invalid)?;
+            admission(request, Comparison::Candidate(reading, label), &normalized)
+                .map_err(StageError::Native)
+        })();
+        TrialOutcome::Reviewed { label, proof }
+    })();
+    Trial {
+        claim_a,
+        claim_b,
+        outcome,
+    }
+}
+
 mod tests {
     use super::*;
     use crate::graph_v2::semantic_representation::Link;
+
+    #[test]
+    fn public_manifest_has_no_cases_or_annotations() {
+        let mut manifest = json!({
+            "schema_version":"arthur.p6b.holdout.1",
+            "sha256":"0123456789abcdef".repeat(4),
+            "case_count":9,
+            "language_distribution":{"bulgarian":3,"english":3,"mixed":3},
+            "qualification_criteria":["Adjudicate claim grounding before relation precision."]
+        });
+        let parse = |value: &Value| HoldoutManifest::parse(&serde_json::to_vec(value).unwrap());
+        assert_eq!(parse(&manifest).unwrap().case_count, 9);
+        manifest["case_count"] = json!(8);
+        assert_eq!(
+            parse(&manifest).unwrap_err(),
+            "invalid language distribution"
+        );
+        manifest["case_count"] = json!(9);
+        manifest["cases"] = json!([]);
+        assert_eq!(parse(&manifest).unwrap_err(), "invalid public manifest");
+        manifest.as_object_mut().unwrap().remove("cases");
+        manifest["sha256"] = json!("invalid");
+        assert_eq!(parse(&manifest).unwrap_err(), "invalid package digest");
+    }
+
+    #[test]
+    fn offline_trial_keeps_proof_holds_distinct_and_stops_on_malformed_claim() {
+        use crate::graph_v2::semantic_contract::{rivals, RivalReason};
+        let cfg = config();
+        let label = Label::Relation {
+            kind: RelationKind::Supports,
+            direction: Direction::AToB,
+        };
+        let input = semantic_contract_tests::input(
+            (
+                "Изпитванията установиха, че батерията издържа на студ.",
+                "установиха",
+            ),
+            ("The battery can sustain cold.", "sustain"),
+        );
+        let semantic = semantic_contract_tests::answer(&input, label)
+            .semantic(&input, &cfg.s2)
+            .unwrap();
+        let mut observation = observer(input);
+        observation.effective = Some(semantic);
+        let request = verification::Request {
+            attempt: "local-proposal-marker".into(),
+            policy: verification::POLICY,
+            rubric: verification::rubric(RelationKind::Supports),
+            observation,
+        };
+        let input = &request.observation.input;
+        let a = profile(
+            &input.a,
+            Form::Observation,
+            "Изпитванията",
+            "установиха",
+            None,
+        );
+        let b = profile(&input.b, Form::Proposition, "battery", "sustain", None);
+        let comparison = json!({"reading":frame(Link::ObservationBearsOnSeparateProposition, Some(classification::Side::A))});
+        let rival_findings = rivals(RelationKind::Supports).iter().map(|&kind| {
+            (serde_json::to_value(kind).unwrap().as_str().unwrap().to_owned(),
+             json!({"reason":RivalReason::exclusion(RelationKind::Supports, kind), "a_evidence":0,"b_evidence":0}))
+        }).collect::<serde_json::Map<_, _>>();
+        let full_proof = json!({
+            "reading_applicability":"satisfied","a_modality":input.a.claim.modality,
+            "b_modality":input.b.claim.modality,"subject":"explicitly_linked",
+            "rivals":rival_findings,"other_competitor_unresolved":false,
+            "reviewed_a_context":[],"reviewed_b_context":[]
+        });
+        for variant in [
+            "complete",
+            "applicability",
+            "context",
+            "rival",
+            "malformed_claim",
+            "malformed_second_claim",
+            "blocked_comparison",
+            "distinct",
+        ] {
+            let mut proof = full_proof.clone();
+            match variant {
+                "applicability" => proof["reading_applicability"] = json!("uncertain"),
+                "context" => proof["reviewed_b_context"] = json!([0]),
+                "rival" => proof["rivals"]["extends"]["reason"] = json!("unresolved"),
+                _ => {}
+            }
+            let mut calls = Vec::new();
+            let trial = run_trial(&cfg.verification, &request, |stage, body| {
+                calls.push(stage);
+                let wire = body.to_string();
+                assert!(!wire.contains("local-proposal-marker"));
+                let reply = match stage {
+                    Stage::ClaimA if variant == "malformed_claim" => return Ok(b"{".to_vec()),
+                    Stage::ClaimA => {
+                        assert!(!wire.contains("battery can sustain"));
+                        serde_json::to_value(&a.reading).unwrap()
+                    }
+                    Stage::ClaimB => {
+                        assert!(!wire.contains("Изпитванията"));
+                        if variant == "malformed_second_claim" {
+                            return Ok(b"{".to_vec());
+                        }
+                        serde_json::to_value(&b.reading).unwrap()
+                    }
+                    Stage::Comparison if variant == "blocked_comparison" => {
+                        json!({"reading":frame(Link::SamePropositionRefined, Some(classification::Side::A))})
+                    }
+                    Stage::Comparison if variant == "distinct" => {
+                        json!({"reading":frame(Link::Distinct, None)})
+                    }
+                    Stage::Comparison => comparison.clone(),
+                    Stage::Proof => proof.clone(),
+                };
+                Ok(serde_json::to_vec(&reply).unwrap())
+            });
+            let outcome = trial.outcome;
+            if matches!(variant, "malformed_claim" | "malformed_second_claim") {
+                let first = variant == "malformed_claim";
+                assert_eq!(
+                    calls,
+                    if first {
+                        vec![Stage::ClaimA]
+                    } else {
+                        vec![Stage::ClaimA, Stage::ClaimB]
+                    }
+                );
+                assert_eq!(trial.claim_a.is_none(), first);
+                assert!(trial.claim_b.is_none());
+                assert!(matches!(
+                    outcome,
+                    TrialOutcome::Stopped(StageError::Invalid(stage, Failure::InvalidJson))
+                        if stage == if first { Stage::ClaimA } else { Stage::ClaimB }
+                ));
+                continue;
+            }
+            assert_eq!(trial.claim_a.unwrap().reading.form, Form::Observation);
+            assert_eq!(trial.claim_b.unwrap().reading.form, Form::Proposition);
+            if matches!(variant, "blocked_comparison" | "distinct") {
+                assert_eq!(calls, [Stage::ClaimA, Stage::ClaimB, Stage::Comparison]);
+                if variant == "distinct" {
+                    assert!(matches!(outcome, TrialOutcome::NoRelation));
+                } else {
+                    assert!(matches!(
+                        outcome,
+                        TrialOutcome::Unresolved(Hold::ObservationRefinementConflict)
+                    ));
+                }
+                continue;
+            }
+            assert_eq!(
+                calls,
+                [
+                    Stage::ClaimA,
+                    Stage::ClaimB,
+                    Stage::Comparison,
+                    Stage::Proof
+                ]
+            );
+            let TrialOutcome::Reviewed {
+                label: discovered,
+                proof,
+            } = outcome
+            else {
+                panic!("{outcome:?}")
+            };
+            assert_eq!(discovered, label);
+            let diagnostics = proof.diagnostics.unwrap();
+            assert_eq!(diagnostics.b_context_complete, variant != "context");
+            assert_eq!(
+                diagnostics.applicability == verification::Finding::Satisfied,
+                variant != "applicability"
+            );
+            assert_eq!(
+                proof.findings.unwrap()["proof"]["rivals"]["extends"]["reason"] == "unresolved",
+                variant == "rival"
+            );
+            assert_eq!(
+                proof.admission.unwrap().0,
+                if variant == "complete" {
+                    Status::Verified
+                } else {
+                    Status::Suggested
+                }
+            );
+        }
+    }
 
     fn excerpt(exact: &str) -> Excerpt {
         Excerpt {
