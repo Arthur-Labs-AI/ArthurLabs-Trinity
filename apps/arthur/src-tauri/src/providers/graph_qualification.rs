@@ -305,6 +305,8 @@ fn p6a_final_semantic_qualification() {
     let env = PathBuf::from(std::env::var_os("ARTHUR_P6A_ENV_FILE").unwrap());
     let (key, _) = dotenv(&env).expect("private provider credentials");
     let wire = Responses {
+        base: BASE,
+        retain_replies: false,
         client: reqwest::Client::builder()
             .timeout(Duration::from_secs(55))
             .connect_timeout(Duration::from_secs(15))
@@ -464,6 +466,8 @@ fn p6a_complete_undispatched_dependency_case() {
             .unwrap(),
     );
     let wire = Responses {
+        base: BASE,
+        retain_replies: false,
         client: reqwest::Client::builder()
             .timeout(Duration::from_secs(55))
             .connect_timeout(Duration::from_secs(15))

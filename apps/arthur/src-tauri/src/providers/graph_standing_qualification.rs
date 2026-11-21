@@ -338,6 +338,8 @@ fn p6a_standing_live() {
     let budget = Budget::standing(&root, root.to_str().unwrap(), &material, RUN_LIMIT, worst)
         .expect("standing ledger admission denied; no paid dispatch");
     let wire = Responses {
+        base: BASE,
+        retain_replies: false,
         client: reqwest::Client::builder()
             .timeout(Duration::from_secs(55))
             .connect_timeout(Duration::from_secs(15))

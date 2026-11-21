@@ -101,13 +101,13 @@ struct Interpretation {
 }
 
 #[derive(Serialize)]
-struct BoundInterpretation {
+pub(super) struct BoundInterpretation {
     publication: String,
     reading: Interpretation,
 }
 
 impl BoundInterpretation {
-    fn parse(bytes: &[u8], source: &ClaimSource) -> Result<Self, Failure> {
+    pub(super) fn parse(bytes: &[u8], source: &ClaimSource) -> Result<Self, Failure> {
         if bytes.len() > 32_768
             || source.extraction.validate(&source.snapshot).is_err()
             || source.publication != fingerprint(&source.extraction)
@@ -150,7 +150,7 @@ impl BoundInterpretation {
     }
 }
 
-fn claim_body(descriptor: &Descriptor, source: &ClaimSource) -> Value {
+pub(super) fn claim_body(descriptor: &Descriptor, source: &ClaimSource) -> Value {
     let excerpt = object(json!({
         "kind":en(&[SlotKind::Assertion,SlotKind::Context]),
         "index":{"type":"integer"},"exact":{"type":"string"}

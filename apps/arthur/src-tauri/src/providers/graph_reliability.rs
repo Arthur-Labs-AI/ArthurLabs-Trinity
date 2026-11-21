@@ -49,6 +49,8 @@ fn plan_cost(cfg: &Config) -> u128 {
 }
 
 struct Responses<'a> {
+    base: &'a str,
+    retain_replies: bool,
     client: reqwest::Client,
     key: ApiKey,
     budget: &'a Budget,
@@ -73,10 +75,14 @@ impl Responses<'_> {
         attempt: &str,
         request: &Value,
     ) -> Result<Value, ProviderFailure> {
+        if self.retain_replies {
+            let operation = if url == self.base { "generation" } else { "input_count" };
+            self.log(json!({"state":"dispatch_started","operation":operation,"attempt":attempt}));
+        }
         let mut response = self
             .client
             .post(url)
-            .timeout(Duration::from_secs(if url == BASE { 48 } else { 12 }))
+            .timeout(Duration::from_secs(if url == self.base { 48 } else { 12 }))
             .bearer_auth(self.key.expose())
             .header("Idempotency-Key", attempt)
             .json(request)
@@ -134,7 +140,7 @@ impl Responses<'_> {
         let (count, generation) = request_pair(chat, desc);
         let counted = self
             .post(
-                &format!("{BASE}/input_tokens"),
+                &format!("{}/input_tokens", self.base),
                 &format!("{attempt}-count"),
                 &count,
             )
@@ -149,8 +155,14 @@ impl Responses<'_> {
         // schema as the free provider count. Only generation controls differ.
         self.budget
             .counted_request(operation, attempt, desc, input, async {
-                let response = self.post(BASE, attempt, &generation).await?;
-                decode_completion(&response, desc)
+                let response = self.post(self.base, attempt, &generation).await?;
+                let completion = decode_completion(&response, desc)?;
+                if self.retain_replies {
+                    self.log(json!({"state":"structured_reply","attempt":attempt,
+                        "operation":operation,"model":completion.reported_model,
+                        "output":String::from_utf8_lossy(&completion.bytes)}));
+                }
+                Ok(completion)
             })
             .await
     }
@@ -522,7 +534,7 @@ async fn verify_case(
     case: &str,
     run_id: &str,
     observation: &Observation,
-) {
+) -> Value {
     let stop = AtomicBool::new(false);
     let input = &observation.input;
     let bootstrap_proposal = verification::proposal(observation).filter(|(kind, direction, _)| {
@@ -537,11 +549,10 @@ async fn verify_case(
             .await
             .unwrap();
         if preflight.reason != Reason::ProviderUnavailable {
-            wire.log(
-                json!({"state":"decision","case":case,"status":preflight.status,
-                "reason":preflight.reason,"edge":preflight.edge,"preflight":true}),
-            );
-            return;
+            let output = json!({"state":"decision","case":case,"status":preflight.status,
+                "reason":preflight.reason,"edge":preflight.edge,"preflight":true});
+            wire.log(output.clone());
+            return output;
         }
         assert_eq!(
             fingerprint(&preflight.observation),
@@ -565,8 +576,10 @@ async fn verify_case(
         };
         if let Err(error) = judge.bootstrap(&request).await {
             fail_case(wire, case, "verification", error.reason);
-            wire.log(json!({"state":"decision","case":case,"status":Status::Deferred,"reason":"bootstrap_failed"}));
-            return;
+            let output = json!({"state":"decision","case":case,"status":Status::Deferred,
+                "reason":"bootstrap_failed","failure":error.reason,"edge":preflight.edge});
+            wire.log(output.clone());
+            return output;
         }
     }
     let result = lab
@@ -578,10 +591,10 @@ async fn verify_case(
         .store
         .verification_attempts(&input.a.snapshot.key.project.0, run_id, &input.pair.id)
         .unwrap();
-    wire.log(
-        json!({"state":"decision","case":case,"status":result.status,"reason":result.reason,
-        "edge":result.edge,"attempts":attempts,"partial":result.partial}),
-    );
+    let output = json!({"state":"decision","case":case,"status":result.status,
+        "reason":result.reason,"edge":result.edge,"attempts":attempts,"partial":result.partial});
+    wire.log(output.clone());
+    output
 }
 
 async fn reason_case(
@@ -797,6 +810,8 @@ fn p6a_reliability_live() {
     new_run_directory(APPROVAL, &root).expect("fresh private output directory");
     let budget = Budget::with_ceiling(&root, CEILING);
     let wire = Responses {
+        base: BASE,
+        retain_replies: false,
         client: reqwest::Client::builder()
             .timeout(Duration::from_secs(55))
             .connect_timeout(Duration::from_secs(15))
@@ -877,3 +892,6 @@ fn counted_responses_freezes_prompt_schema_model_and_reserves_the_target_schedul
 
 #[path = "graph_qualification.rs"]
 mod qualification;
+
+#[path = "graph_p6b.rs"]
+mod graph_p6b;

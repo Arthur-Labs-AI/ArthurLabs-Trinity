@@ -315,6 +315,89 @@ impl CaptureStore {
         Ok(result)
     }
 
+    #[cfg(all(test, unix))]
+    pub(crate) fn diagnostic_claim_sources(
+        &self,
+        project: &str,
+        object: &str,
+    ) -> Result<Vec<ClaimSource>> {
+        let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+        let input = current_source(&c, project, object)?;
+        let Some(projection) = projection_in(&c, &input)? else {
+            return Ok(vec![]);
+        };
+        let snapshot = input.snapshot();
+        let generation = generation(&c, object)?;
+        let publication = fingerprint(&projection.extraction);
+        Ok(projection.extraction.claims.iter().map(|claim| ClaimSource {
+            snapshot: snapshot.clone(),
+            publication: publication.clone(),
+            extraction: projection.extraction.clone(),
+            claim: claim.clone(),
+            generation,
+        }).collect())
+    }
+
+    /// Pair-stage evaluation with preselected objects. Only current, complete
+    /// native projections are eligible. This path does not measure retrieval.
+    #[cfg(all(test, unix))]
+    pub(crate) fn selected_graph_inputs(
+        &self,
+        project: &str,
+        a: &str,
+        b: &str,
+        limit: usize,
+        policy: &str,
+    ) -> Result<(usize, Vec<Input>)> {
+        use crate::graph_v2::{claims::ExtractionStatus, retrieval};
+        let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+        let epoch = open_project_in(&c, project)?.updated_at;
+        let mut objects = BTreeMap::new();
+        let mut sides = Vec::new();
+        for object in [a, b] {
+            let source = current_source(&c, project, object)?;
+            let revision = source.snapshot().key.revision.0.clone();
+            let Some(projection) = projection_in(&c, &source)? else {
+                return Ok((0, vec![]));
+            };
+            if projection.extraction.status != ExtractionStatus::Complete {
+                return Ok((0, vec![]));
+            }
+            objects.insert(
+                object.to_owned(),
+                (revision.clone(), generation(&c, object)?, Some(fingerprint(&projection.extraction))),
+            );
+            sides.push(projection.extraction.claims.into_iter().map(|claim| Endpoint {
+                object: object.to_owned(),
+                revision: revision.clone(),
+                claim: Some(claim.id.0),
+            }).collect::<Vec<_>>());
+        }
+        drop(c);
+        let total = sides[0].len() * sides[1].len();
+        let candidates = sides[0].iter().flat_map(|focus| {
+            sides[1].iter().map(move |other| retrieval::Candidate {
+                pair: retrieval::Pair { focus: focus.clone(), other: other.clone() },
+                channels: BTreeMap::from([(retrieval::Channel::Exhaustive, 1)]),
+                score: 1.0,
+            })
+        }).take(limit).collect();
+        let selection = Discovery {
+            stamp: Some(retrieval::DiscoveryStamp { project: project.into(), epoch, objects }),
+            candidates,
+            channel_hits: BTreeMap::new(),
+            ranked_pairs: total,
+            initial_budget: limit,
+            final_budget: limit,
+            partial_budget: total > limit,
+            partial_claims: false,
+            missing_vectors: 0,
+            objects: 2,
+            graph_truncated: false,
+        };
+        Ok((total, self.classification_inputs(&selection, policy)?))
+    }
+
     pub(crate) fn begin_semantic_run(
         &self,
         logical_id: &str,
