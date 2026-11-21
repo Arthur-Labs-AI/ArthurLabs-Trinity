@@ -519,7 +519,6 @@ impl CaptureStore {
                 prior: Vec::new(), reasons: Vec::new(),
             };
             let fits = |request: &Request| -> Result<bool> {
-                #[cfg(test)]
                 if descriptor == &crate::providers::graph_drex::descriptor() {
                     return match crate::providers::graph_drex::body(request, descriptor) {
                         Ok(_) => Ok(true),
@@ -577,10 +576,13 @@ impl CaptureStore {
             let bytes = request_size(&request)?;
             // Drex bills its packed request, including provider framing. Use
             // its enforced request limit for this exact adapter's reservation.
-            #[cfg(test)]
             let bytes = if descriptor == &crate::providers::graph_drex::descriptor() {
                 crate::providers::graph_drex::INPUT_TOKEN_LIMIT as usize
-            } else if manifest.policy.version == crate::graph_v2::verification::LUNA_DIAGNOSTIC_ROUTING
+            } else {
+                bytes
+            };
+            #[cfg(test)]
+            let bytes = if manifest.policy.version == crate::graph_v2::verification::LUNA_DIAGNOSTIC_ROUTING
                 && crate::providers::graph_semantic::exact_luna(descriptor)
             {
                 descriptor.max_input_bytes

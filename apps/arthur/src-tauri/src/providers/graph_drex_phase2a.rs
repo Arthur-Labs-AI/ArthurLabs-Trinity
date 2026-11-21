@@ -69,8 +69,12 @@ fn literal_source(id: &str, side: &str, text: &str, slot: usize) -> ClaimSource 
 }
 
 fn requests(include_robustness: bool) -> Vec<Request> {
+    requests_from(CORPUS, include_robustness)
+}
+
+fn requests_from(corpus: &str, include_robustness: bool) -> Vec<Request> {
     let mut seen = BTreeSet::new();
-    let mut requests: Vec<_> = CORPUS
+    let mut requests: Vec<_> = corpus
         .lines()
         .skip(1)
         .filter_map(|line| {
@@ -122,7 +126,12 @@ fn requests(include_robustness: bool) -> Vec<Request> {
     requests
 }
 
+#[cfg(test)]
 fn plan(requests: &[Request]) -> Value {
+    plan_for(requests, CORPUS)
+}
+
+fn plan_for(requests: &[Request], corpus: &str) -> Value {
     let descriptor = graph_drex::descriptor();
     let reserve = descriptor
         .reserve(graph_drex::INPUT_TOKEN_LIMIT as usize)
@@ -140,7 +149,7 @@ fn plan(requests: &[Request]) -> Value {
     assert!(limit <= 1_000_000);
     let plan = json!({
         "scope": POLICY, "endpoint": graph_drex::ENDPOINT, "descriptor": descriptor,
-        "drex_operation": drex_calibration::binding(), "corpus_sha256": crate::graph_v2::benchmark::digest(CORPUS.as_bytes()),
+        "drex_operation": drex_calibration::binding(), "corpus_sha256": crate::graph_v2::benchmark::digest(corpus.as_bytes()),
         "requests": wires, "max_requests": requests.len(), "max_microusd": limit,
     });
     json!({"approval_digest": fingerprint(&plan), "plan": plan})
@@ -220,8 +229,32 @@ fn replay_routing(requests: &[Request], plan: &Value, path: &Path) -> Value {
 #[test]
 #[ignore = "Phase 2A offline plan or explicitly authorized standing-ledger Drex collection"]
 fn drex_phase2a_entrypoint() {
-    let requests = requests(std::env::var("ARTHUR_DREX_PHASE2A_MIXED").as_deref() == Ok("include"));
-    let plan = plan(&requests);
+    let corpus = std::env::var_os("ARTHUR_DREX_EXPERIMENT_CORPUS")
+        .map(|path| fs::read_to_string(path).expect("read frozen development corpus"));
+    let corpus = corpus.as_deref().unwrap_or(CORPUS);
+    let mut requests = requests_from(
+        corpus,
+        std::env::var("ARTHUR_DREX_PHASE2A_MIXED").as_deref() == Ok("include"),
+    );
+    if let Some(path) = std::env::var_os("ARTHUR_DREX_EXPERIMENT_P1") {
+        let inputs: BTreeMap<String, Input> =
+            serde_json::from_slice(&fs::read(path).expect("read frozen P1 observations"))
+                .expect("valid native P1 inputs");
+        assert_eq!(inputs.len(), requests.len());
+        for request in &mut requests {
+            let input = &inputs[&request.id];
+            assert_eq!(input.pair.id, request.id);
+            for (saved, enrolled) in [
+                (&input.a, &request.inputs[0].a),
+                (&input.b, &request.inputs[0].b),
+            ] {
+                assert_eq!(saved.snapshot.body, enrolled.snapshot.body);
+            }
+            input.validate().unwrap();
+            request.inputs[0] = input.clone();
+        }
+    }
+    let plan = plan_for(&requests, corpus);
     let mode = std::env::var("ARTHUR_DREX_PHASE2A_MODE").unwrap_or_else(|_| "plan".into());
     if mode == "plan" || mode == "replay" {
         let report = if mode == "replay" {

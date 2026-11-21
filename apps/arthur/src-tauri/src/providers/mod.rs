@@ -23,7 +23,7 @@ pub mod secrets;
 #[allow(dead_code)]
 pub(crate) mod graph_semantic;
 
-#[cfg(test)]
+#[allow(dead_code)] // Native adapter remains unwired to product scheduling.
 pub(crate) mod graph_drex;
 
 #[cfg(all(test, unix))]
