@@ -261,13 +261,19 @@ fn event_timeline_scores_incremental_and_fresh_graph_at_every_revision() {
     let lab = Lab::new();
     let project = create(&lab, 0);
     lab.store.enroll_evolution(&project).unwrap();
-    let a = add(&lab, &project, "A", "App requires permanent internet.");
-    add(
-        &lab,
+    let a = lab.object(&project, "idea", "A", "App requires permanent internet.");
+    let b = lab.object(
         &project,
+        "idea",
         "B",
         "App requires complete offline operation.",
     );
+    assert!(lab
+        .store
+        .current_graph_claims(&project, &a)
+        .unwrap()
+        .is_none());
+    let extractor = Extractor;
     let one = Semantic::new("one", false);
     let two = Semantic::new("two", true);
     let judge = Judge::new(Reason::Grounded);
@@ -276,7 +282,7 @@ fn event_timeline_scores_incremental_and_fresh_graph_at_every_revision() {
     let retrieval = Default::default();
     let pipeline = Pipeline {
         notices: None,
-        extractor: None,
+        extractor: Some(&extractor),
         one: &one,
         two: &two,
         verifier: Some(&judge),
@@ -285,6 +291,23 @@ fn event_timeline_scores_incremental_and_fresh_graph_at_every_revision() {
         retrieval: &retrieval,
     };
     drain(&lab, &project, 0, &pipeline);
+    for object in [&a, &b] {
+        let projection = lab
+            .store
+            .current_graph_claims(&project, object)
+            .unwrap()
+            .unwrap();
+        assert_eq!(projection.extractor, extractor.version());
+        assert_eq!(projection.extraction.status, ExtractionStatus::Complete);
+    }
+    assert_eq!(
+        lab.store
+            .query_i64_for_test("SELECT count(*) FROM cg2_embeddings"),
+        4,
+        "both objects and claims were indexed before the initial graph assertion"
+    );
+    assert!(one.calls.load(Ordering::SeqCst) > 0);
+    assert!(two.calls.load(Ordering::SeqCst) > 0);
     let old = active(&lab, &project).pop().unwrap();
     assert_eq!(old.kind, RelationKind::Contradicts);
     let initial_requests = one.calls.load(Ordering::SeqCst) + two.calls.load(Ordering::SeqCst);
@@ -400,6 +423,9 @@ fn event_timeline_scores_incremental_and_fresh_graph_at_every_revision() {
         "incremental_classifier_requests":incremental_calls,"full_recompute_classifier_requests":full_calls,
         "cached_pairs":p.recent.iter().map(|job|job["diagnostic"]["provider_pairs_cached"].as_u64().unwrap_or(0)).sum::<u64>(),
         "scripted_estimated_semantic_microusd":p.recent.iter().map(|job|job["diagnostic"]["estimated_cost_microusd"].as_u64().unwrap_or(0)).sum::<u64>(),
+        "system_one_requests":one.calls.load(Ordering::SeqCst),
+        "system_two_requests":two.calls.load(Ordering::SeqCst),
+        "verified_history_versions":lab.store.query_i64_for_test("SELECT count(*) FROM cg2_relation_history WHERE json_extract(payload, '$.status')='verified'"),
         "provider_spend_usd":0,"live_quality":"NOT_RUN"})
     );
 }

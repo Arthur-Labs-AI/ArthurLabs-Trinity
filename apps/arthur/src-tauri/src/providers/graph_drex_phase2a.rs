@@ -237,13 +237,19 @@ fn drex_phase2a_entrypoint() {
         std::env::var("ARTHUR_DREX_PHASE2A_MIXED").as_deref() == Ok("include"),
     );
     if let Some(path) = std::env::var_os("ARTHUR_DREX_EXPERIMENT_P1") {
-        let inputs: BTreeMap<String, Input> =
+        let mut inputs: BTreeMap<String, Input> =
             serde_json::from_slice(&fs::read(path).expect("read frozen P1 observations"))
                 .expect("valid native P1 inputs");
         assert_eq!(inputs.len(), requests.len());
         for request in &mut requests {
-            let input = &inputs[&request.id];
+            let mut input = inputs.remove(&request.id).expect("matching frozen P1 input");
             assert_eq!(input.pair.id, request.id);
+            // Hand-authored diagnostic projections leave publication generation to native Rust.
+            for source in [&mut input.a, &mut input.b] {
+                if source.publication.is_empty() {
+                    source.publication = fingerprint(&source.extraction);
+                }
+            }
             for (saved, enrolled) in [
                 (&input.a, &request.inputs[0].a),
                 (&input.b, &request.inputs[0].b),
@@ -251,7 +257,7 @@ fn drex_phase2a_entrypoint() {
                 assert_eq!(saved.snapshot.body, enrolled.snapshot.body);
             }
             input.validate().unwrap();
-            request.inputs[0] = input.clone();
+            request.inputs[0] = input;
         }
     }
     let plan = plan_for(&requests, corpus);
