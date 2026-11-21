@@ -13,6 +13,8 @@ use serde::Serialize;
 mod reliability;
 #[path = "graph_quality_budget.rs"]
 mod spending;
+#[path = "graph_drex_phase2a.rs"]
+mod phase2a;
 use spending::Budget;
 
 const CASES: &str =

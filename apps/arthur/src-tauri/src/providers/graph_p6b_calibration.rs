@@ -534,7 +534,7 @@ pub(super) fn run_offline(
                             language,
                             json!({"risk":rate(c.errors,c.eligible),
                         "zero_error_familywise_upper_95":(c.eligible > 0 && c.errors == 0)
-                            .then(|| 1.0 - (0.05_f64/3.0).powf(1.0/c.eligible as f64)),
+                            .then(|| 1.0 - (0.05_f64/LANGUAGES.len() as f64).powf(1.0/c.eligible as f64)),
                         "minimum_validated_count":MIN_VALIDATION_PER_LANGUAGE}),
                         )
                     })
@@ -624,18 +624,20 @@ mod tests {
                 },
             })
         });
-        for (index, reference) in
-            std::iter::repeat_n(Some(Label::NO_RELATION), negative_per_language * 3)
-                .chain(std::iter::repeat_n(
-                    Some(Label::Relation {
-                        kind: RelationKind::Duplicates,
-                        direction: Direction::Symmetric,
-                    }),
-                    positive_per_language * 3,
-                ))
-                .chain(positive)
-                .chain([None])
-                .enumerate()
+        for (index, reference) in std::iter::repeat_n(
+            Some(Label::NO_RELATION),
+            negative_per_language * LANGUAGES.len(),
+        )
+        .chain(std::iter::repeat_n(
+            Some(Label::Relation {
+                kind: RelationKind::Duplicates,
+                direction: Direction::Symmetric,
+            }),
+            positive_per_language * LANGUAGES.len(),
+        ))
+        .chain(positive)
+        .chain([None])
+        .enumerate()
         {
             let id = format!("{split}-{index}");
             let mut observation = example.clone();
@@ -659,7 +661,7 @@ mod tests {
                 .unwrap_or(Verdict::Abstain);
             judgement.uncertainties.clear();
             judgement.confidence.self_reported = Some(0.9);
-            if index >= (negative_per_language + positive_per_language) * 3 {
+            if index >= (negative_per_language + positive_per_language) * LANGUAGES.len() {
                 judgement
                     .uncertainties
                     .push(EscalationReason::LowConfidence);
@@ -700,7 +702,7 @@ mod tests {
     fn validates_positives_without_enabling_negatives_or_other_kinds() {
         let example = native_example();
         // Reference negatives supply coverage, with fewer than MIN_FIT eligible in fit.
-        let fit = fixture_cohort_with_positives("fit", 1, 6, &example);
+        let fit = fixture_cohort_with_positives("fit", 1, 8, &example);
         let mut validation = fixture_cohort_with_positives(
             "validation",
             1,
@@ -726,11 +728,11 @@ mod tests {
         );
         assert_eq!(
             qualified["validation"]["accuracy"]["confusion_matrix"]["duplicates"]["duplicates"],
-            3 * MIN_POSITIVE_VALIDATION_PER_LANGUAGE + 1
+            LANGUAGES.len() * MIN_POSITIVE_VALIDATION_PER_LANGUAGE + 1
         );
 
         // A high-confidence wrong positive is counted against the predicted class.
-        validation["rows"][3]["reference"] = json!({"outcome":"no_relation"});
+        validation["rows"][LANGUAGES.len()]["reference"] = json!({"outcome":"no_relation"});
         let wrong = tempfile::tempdir().unwrap();
         let blocked = report(wrong.path(), &fit, Some(&validation));
         assert_eq!(blocked["state"], "blocked");
@@ -745,7 +747,7 @@ mod tests {
     #[test]
     fn fit_is_fixed_before_independent_validation_and_thin_or_wrong_evidence_blocks() {
         let example = native_example();
-        let fit = fixture_cohort("fit", 6, &example);
+        let fit = fixture_cohort("fit", 8, &example);
         let fit_root = tempfile::tempdir().unwrap();
         let report_fit = report(fit_root.path(), &fit, None);
         assert_eq!(report_fit["state"], "fit_only");
@@ -828,6 +830,19 @@ mod tests {
         )
         .reasons
         .contains(&EscalationReason::UncalibratedConfidence));
+
+        let mut old = receipt.clone();
+        old.version = "cg2.drex-selective.2".into();
+        assert!(!old.matches(&descriptor, &policy));
+        let mut third_stratum = receipt.clone();
+        third_stratum.validation.insert(
+            "mixed".into(),
+            Validation {
+                eligible: MIN_VALIDATION_PER_LANGUAGE,
+                errors: 0,
+            },
+        );
+        assert!(!third_stratum.matches(&descriptor, &policy));
 
         let mut changed = policy.clone();
         changed.seed += 1;

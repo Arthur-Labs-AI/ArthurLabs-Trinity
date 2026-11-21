@@ -10,13 +10,12 @@ use super::{
 };
 
 pub const MODEL: &str = "drex-max-v1.1";
-pub const VERSION: &str = "cg2.drex-selective.2";
-pub const LANGUAGES: [&str; 3] = ["english", "bulgarian", "mixed"];
+pub const VERSION: &str = "cg2.drex-selective.3";
+pub const LANGUAGES: [&str; 2] = ["english", "bulgarian"];
 pub const MIN_FIT: usize = 16;
-// A zero-error one-sided exact 95% family-wise bound below 5% per
-// language (Bonferroni over three predeclared strata).
+// Retain the existing evidence floors for production qualification.
+// Only the two supported languages contribute to validation.
 pub const MIN_VALIDATION_PER_LANGUAGE: usize = 80;
-// Up to seven positive classes across three language strata.
 pub const MIN_POSITIVE_VALIDATION_PER_LANGUAGE: usize = 118;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
