@@ -166,7 +166,10 @@ def score(rows, digest, journal_path):
     by_language = {lang: summarize([ref for ref in planned if ref["language"] == lang], replies)
                    for lang in MAIN_LANGUAGES}
     result = {
-        "label_status": "editorial_reference_requires_independent_adjudication",
+        "label_status": ("codex_generated_development_reference"
+                         if all("codex_frozen_reference" in ref["provenance"]
+                                for ref in planned if ref["language"] in MAIN_LANGUAGES)
+                         else "editorial_reference_requires_independent_adjudication"),
         "approval_digest": frozen["approval_digest"],
         "primary": summarize([ref for ref in planned if ref["language"] in MAIN_LANGUAGES], replies),
         "by_language": by_language,
