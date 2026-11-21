@@ -14,7 +14,7 @@ Previously the router expected a descriptor-keyed score-to-probability table. P6
 | Existing 56-scenario development TSV | Includes seven kinds, directional and linguistic controls and 18 draft-negative pairs. Its independent review is pending. Use it as a starter review queue. |
 | Standing development ledger | 43 settled calls, $0.271532 charged, $4.728468 remaining and no outstanding calls. The recorded runs contain S2/P4 calls and supply no reviewed Drex decision cohort. |
 
-There are zero available independently verified observations meeting this calibration contract. Drex kind/direction accuracy, false negatives, selective risk, acceptance, operational audit coverage and realized savings on a disjoint verified cohort are therefore undefined. The two historical smoke decisions demonstrate 2/2 escalation and 0/2 S1-only acceptance on that smoke. They do not estimate rates for the target population. No new paid development requests were made.
+The [98-case Drex Phase 2A run](quality/drex-phase2a-results.md) supplies exploratory observations scored against frozen Codex-reviewed labels. It does not meet this production calibration contract. There are zero independently verified observations meeting the contract. Drex kind/direction accuracy, false negatives, selective risk, acceptance, operational audit coverage and realized savings on a disjoint verified cohort are therefore undefined. The two historical smoke decisions demonstrate 2/2 escalation and 0/2 S1-only acceptance on that smoke. The Phase 2A report records subsequent paid usage and a descriptive offline routing replay.
 
 ## Protocol and compatibility
 

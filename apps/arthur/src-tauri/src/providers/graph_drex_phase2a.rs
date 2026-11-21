@@ -188,14 +188,50 @@ async fn collect(
     }
 }
 
+fn replay_routing(requests: &[Request], plan: &Value, path: &Path) -> Value {
+    let journal = fs::read_to_string(path).expect("read frozen diagnostic journal");
+    let mut lines = journal.lines();
+    let recorded: Value = serde_json::from_str(lines.next().expect("journal header")).unwrap();
+    assert_eq!(&recorded, plan);
+    let by_id: BTreeMap<_, _> = requests
+        .iter()
+        .map(|r| (r.id.as_str(), &r.inputs[0]))
+        .collect();
+    let policy = policy(Arm::D, None, false);
+    let descriptor = graph_drex::descriptor();
+    let rows: Vec<_> = lines
+        .filter_map(|line| {
+            let entry: Value = serde_json::from_str(line).unwrap();
+            let raw = entry.get("semantic")?;
+            assert_eq!(entry["reported_model"], descriptor.model);
+            let id = entry["id"].as_str().unwrap();
+            let answer: classification::Semantic = serde_json::from_value(raw.clone()).unwrap();
+            let route = classification::route(POLICY, by_id[id], &answer, &descriptor, &policy);
+            let audit_ppm = policy
+                .audit_ppm
+                .get(&route.stratum)
+                .unwrap_or(&policy.audit_ppm["routine"]);
+            Some(json!({"id":id, "route":route, "negative_audit_ppm":audit_ppm}))
+        })
+        .collect();
+    json!({"approval_digest":plan["approval_digest"], "rows":rows})
+}
+
 #[test]
 #[ignore = "Phase 2A offline plan or explicitly authorized standing-ledger Drex collection"]
 fn drex_phase2a_entrypoint() {
     let requests = requests(std::env::var("ARTHUR_DREX_PHASE2A_MIXED").as_deref() == Ok("include"));
     let plan = plan(&requests);
-    let digest = plan["approval_digest"].as_str().unwrap();
     let mode = std::env::var("ARTHUR_DREX_PHASE2A_MODE").unwrap_or_else(|_| "plan".into());
-    if mode == "plan" {
+    if mode == "plan" || mode == "replay" {
+        let report = if mode == "replay" {
+            let journal = PathBuf::from(
+                std::env::var_os("ARTHUR_DREX_PHASE2A_JOURNAL").expect("frozen predictions file"),
+            );
+            replay_routing(&requests, &plan, &journal)
+        } else {
+            plan
+        };
         let output =
             PathBuf::from(std::env::var_os("ARTHUR_DREX_PHASE2A_PLAN").expect("fresh plan file"));
         let mut file = OpenOptions::new()
@@ -204,11 +240,12 @@ fn drex_phase2a_entrypoint() {
             .mode(0o600)
             .open(output)
             .expect("write offline plan");
-        serde_json::to_writer_pretty(&mut file, &plan).unwrap();
+        serde_json::to_writer_pretty(&mut file, &report).unwrap();
         file.sync_all().unwrap();
         return;
     }
     assert_eq!(mode, "run");
+    let digest = plan["approval_digest"].as_str().unwrap();
     assert_eq!(
         std::env::var("ARTHUR_DREX_PHASE2A_APPROVED_DIGEST").as_deref(),
         Ok(digest),

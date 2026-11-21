@@ -1,6 +1,6 @@
 # Drex Phase 2A development diagnostic
 
-Phase 2A measures uncorrected Drex Max v1.1 predictions for the CGv2 ontology on Bulgarian and English text. The corpus and native collector are prepared offline. The editorial references still need a second independent review and adjudication. No Drex provider calls were made for this phase.
+Phase 2A measures uncorrected Drex Max v1.1 predictions for the CGv2 ontology on Bulgarian and English text. The authorized run completed on all 98 primary examples. See [measured results](drex-phase2a-results.md) for the frozen Codex-reviewed reference, scoring and accounting. This page records the preparation and regression baseline.
 
 ## Baseline and regression results
 
@@ -44,7 +44,7 @@ python3 -B tools/drex_phase2a.py --review-seed 17
 python3 -B tools/drex_phase2a.py --review-seed 31
 ```
 
-An independent bilingual reviewer should record kind, direction and rationale before seeing the editorial keys. Log disagreements, their resolutions and any unresolved cases before a paid run. Regenerate the frozen plan if a reference, quote, candidate or provider payload changes.
+The owner authorized an in-session Codex review for this exploratory benchmark. Freeze kind, direction and rationale before collecting predictions. Regenerate the plan if a reference, quote, candidate or provider payload changes.
 
 ## Request design and authorization
 
@@ -68,10 +68,10 @@ cargo test --offline --locked --manifest-path apps/arthur/src-tauri/Cargo.toml \
   --lib drex_phase2a_entrypoint -- --ignored
 ```
 
-The prepared primary approval digest is `659f840a6aace6167d3fe997cac15d45bc390b2ead066a00e3e30aa6eadbd913`, for corpus SHA-256 `771ac2dfb9e0586a4ce414d08a49f27bdc1a8274d56a25bf8d8ab6f3bcd512fa`. These bind the current editorial candidate and must be regenerated after any adjudicated changes. The live mode requires the owner to approve that specific digest, exposure and cost after label review. The optional corpus has its own plan and approval. Scoring reads the frozen corpus and durable journals offline via `python3 -B tools/drex_phase2a.py --predictions /absolute/path/to/predictions.jsonl`. The report gives separate BG and EN scores, a primary aggregate and optional robustness results. It reports both scored and planned denominators, the kind confusion matrix, per-kind precision and recall, direction errors, false `no_relation`, confidence bins, Brier score against joint correctness, overconfident errors, margins, full probability distributions and token usage. Missing replies and abstentions remain visible.
+For the completed run, the owner authorized the exact primary scope and spending limit. The executed approval digest and frozen corpus hash are in the [results](drex-phase2a-results.md). The optional corpus would have its own plan. Scoring reads the frozen corpus and durable journals offline via `python3 -B tools/drex_phase2a.py --predictions /absolute/path/to/predictions.jsonl`. The report gives separate BG and EN scores, a primary aggregate and optional robustness results. It reports both scored and planned denominators, the kind confusion matrix, per-kind precision and recall, direction errors, false `no_relation`, confidence bins, Brier score against joint correctness, overconfident errors, margins, full probability distributions and token usage. Missing replies and abstentions remain visible.
 
 ## Calibration after measurement
 
 Production receipt validation now recognizes Bulgarian and English only. Optional mixed-language robustness data cannot qualify a threshold. The existing 80 negative and 118 positive eligible-decision floors stay in the production fitter, per official language. Phase 2A uses neither floor and cannot issue a receipt. The policy keeps the same risk holds, S2 fallback, negative audit, independent P4 evidence requirement and lifecycle checks.
 
-After raw measurement, identify which error classes remain at high confidence and whether margins add separation. Estimate exploratory coverage at candidate cutoffs while replaying existing routing holds. Treat those estimates as descriptive. Freeze any proposed selective rule on independent fit data, then validate it on disjoint BG and EN data with representative near-miss positives and negatives. Collect additional data only for plausible bypass classes and boundary cases identified by the diagnostic. A positive bypass would still use P4, and a negative bypass would remain subject to sampling. Current expected bypass coverage and dominant model error modes are unmeasured. There is no newly qualified Drex receipt.
+After raw measurement, identify which error classes remain at high confidence and whether margins add separation. Estimate exploratory coverage at candidate cutoffs while replaying existing routing holds. Treat those estimates as descriptive. Freeze any proposed selective rule on independent fit data, then validate it on disjoint BG and EN data with representative near-miss positives and negatives. Collect additional data only for plausible bypass classes and boundary cases identified by the diagnostic. A positive bypass would still use P4, and a negative bypass would remain subject to sampling. The completed sample supports a descriptive routing replay. There is no newly qualified Drex receipt.

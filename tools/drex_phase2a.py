@@ -82,12 +82,14 @@ def grade(reference, reply):
             category = "kind_confusion"
     scores = semantic["drex_scores"]
     return {
-        "id": reference["id"], "challenge": reference["challenge"],
+        "id": reference["id"], "language": reference["language"], "challenge": reference["challenge"],
         "reference": reference["kind"], "reference_direction": reference["direction"],
         "predicted": kind, "predicted_direction": direction,
         "kind_correct": kind_correct, "correct": correct, "error": category,
         "confidence": judgement["confidence"]["self_reported"],
         "margin": scores["margin"], "probabilities": scores["probabilities"],
+        "input_tokens": reply.get("input_tokens"), "output_tokens": reply.get("output_tokens"),
+        "estimated_microusd": reply.get("estimated_microusd"),
     }
 
 
