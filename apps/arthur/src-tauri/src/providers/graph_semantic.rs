@@ -10,6 +10,17 @@ use serde_json::{json, Value};
 use std::sync::Arc;
 use std::time::Duration;
 
+pub(crate) use super::chat::LUNA_MODEL;
+pub(super) const LUNA_STANDARD_INPUT: u64 = 100_000;
+pub(super) const LUNA_STANDARD_OUTPUT: u64 = 500_000;
+
+pub(crate) fn exact_luna(descriptor: &Descriptor) -> bool {
+    descriptor.provider == "openai"
+        && descriptor.mode == ExecutionMode::Cloud
+        && descriptor.model == LUNA_MODEL
+        && descriptor.revision.as_deref() == Some(LUNA_MODEL)
+}
+
 /// A successful strict-operation acceptance bound to this exact descriptor and prompt.
 /// Metadata availability alone cannot mint a receipt.
 #[derive(serde::Serialize, serde::Deserialize)]
@@ -49,10 +60,7 @@ impl OpenAiSemantic {
         credentials: Arc<dyn CredentialSource>,
         endpoint: &str,
     ) -> Result<Self, Failure> {
-        if !descriptor.valid()
-            || descriptor.provider != "openai"
-            || descriptor.mode != ExecutionMode::Cloud
-        {
+        if !descriptor.valid() || !exact_luna(&descriptor) {
             return Err(Failure::Unsupported);
         }
         Ok(Self {
@@ -126,6 +134,9 @@ impl OpenAiSemantic {
             input_tokens: None,
             output_tokens: None,
         };
+        if body.get("model").and_then(Value::as_str) != Some(LUNA_MODEL) {
+            return Err(fail(Failure::ModelMismatch));
+        }
         let key = self
             .credentials
             .api_key()
@@ -359,6 +370,8 @@ pub(super) fn structured_body(
     });
     if descriptor.reasoning {
         body["reasoning_effort"] = json!("medium");
+    } else if exact_luna(descriptor) {
+        body["reasoning_effort"] = json!("none");
     } else {
         body["temperature"] = json!(0);
     }
@@ -408,6 +421,8 @@ mod tests {
         };
         let mut d = descriptor("reasoner", true, ExecutionMode::Cloud);
         d.provider = "openai".into();
+        d.model = LUNA_MODEL.into();
+        d.revision = Some(LUNA_MODEL.into());
         (lab, request, d)
     }
     fn response(model: &str) -> Value {
@@ -419,13 +434,13 @@ mod tests {
         let (endpoint, rx) = crate::test_support::serve_once(
             "/chat/completions",
             "200 OK",
-            response("fixture.1").to_string(),
+            response(LUNA_MODEL).to_string(),
         );
         let provider = OpenAiSemantic::new(d, Arc::new(Key(true)), &endpoint).unwrap();
         let output =
             run(provider.request(&request)).unwrap_or_else(|_| panic!("fixture request failed"));
         assert_eq!(output.input_tokens, Some(31));
-        assert_eq!(output.reported_model, "fixture.1");
+        assert_eq!(output.reported_model, LUNA_MODEL);
         let raw = rx.recv_timeout(Duration::from_secs(2)).unwrap();
         let split = crate::test_support::find(&raw, b"\r\n\r\n").unwrap();
         let headers = String::from_utf8_lossy(&raw[..split]).to_lowercase();
@@ -459,12 +474,12 @@ mod tests {
     fn refusal_wrong_revision_and_truncation_fail_closed_with_usage() {
         for (mut value, expected) in [
             (response("wrong-model"), Failure::ModelMismatch),
-            (response("fixture.1"), Failure::Refused),
-            (response("fixture.1"), Failure::Truncated),
+            (response(LUNA_MODEL), Failure::Refused),
+            (response(LUNA_MODEL), Failure::Truncated),
         ] {
             if expected == Failure::Refused {
                 value["choices"][0]["message"]["refusal"] = json!("refused");
-            } else if value["model"] == "fixture.1" {
+            } else if value["model"] == LUNA_MODEL {
                 value["choices"][0]["finish_reason"] = json!("length");
             }
             let (_lab, request, d) = setup();
@@ -486,6 +501,17 @@ mod tests {
             Err(Failure::Unsupported)
         ));
         d.mode = ExecutionMode::Cloud;
+        let mut other = d.clone();
+        other.revision = Some("gpt-4.1".into());
+        assert!(matches!(
+            OpenAiSemantic::new(other, Arc::new(Key(true)), "http://127.0.0.1:1"),
+            Err(Failure::Unsupported)
+        ));
+        let openai = OpenAiSemantic::new(d.clone(), Arc::new(Key(true)), "http://127.0.0.1:1").unwrap();
+        assert_eq!(
+            run(openai.send(&json!({"model":"gpt-4.1"}), "wrong-model")).err().unwrap().reason,
+            Failure::ModelMismatch
+        );
         let provider = OpenAiSemantic::new(d, Arc::new(Key(false)), "http://127.0.0.1:1").unwrap();
         assert_eq!(
             run(provider.request(&request)).err().unwrap().reason,

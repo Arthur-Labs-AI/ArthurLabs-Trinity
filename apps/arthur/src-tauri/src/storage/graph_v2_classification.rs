@@ -548,6 +548,18 @@ impl CaptureStore {
                 reasons:selected.iter().map(|o|o.route.as_ref().map(|r|r.reasons.clone()).unwrap_or_else(||vec![crate::graph_v2::decision::EscalationReason::MissingEvidence])).collect()};
             let bytes=super::super::graph_v2::classification::request_size(&request)?;
             if bytes>descriptor.max_input_bytes {return Err(Failure::Budget.into());}
+            // Drex bills its packed request, including provider framing. Use
+            // its enforced request limit for this exact adapter's reservation.
+            #[cfg(test)]
+            let bytes = if descriptor == &crate::providers::graph_drex::descriptor() {
+                crate::providers::graph_drex::INPUT_TOKEN_LIMIT as usize
+            } else if manifest.policy.version == crate::graph_v2::verification::LUNA_DIAGNOSTIC_ROUTING
+                && crate::providers::graph_semantic::exact_luna(descriptor)
+            {
+                descriptor.max_input_bytes
+            } else {
+                bytes
+            };
             let reservation=descriptor.reserve(bytes).ok_or(Failure::Budget)?;
             let tokens=(bytes as u64).saturating_add(descriptor.max_output_tokens as u64);
             let (used,used_tokens,requests):(i64,i64,u32)=c.query_row("SELECT reserved,tokens,requests FROM cg2_semantic_runs WHERE id=?1",[run],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?)))?;

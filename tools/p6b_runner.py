@@ -158,13 +158,13 @@ def build():
     return Path(artifacts[0]).resolve()
 
 
-def invoke(binary, output, mode, *, key=None, lock=None):
+def invoke(binary, output, mode, *, keys=None, lock=None):
     env = os.environ.copy()
     for name in ["OPENAI_API_KEY", "DREX_API_KEY", "ARTHUR_P6B_APPROVAL"]:
         env.pop(name, None)
     env.update(ARTHUR_P6B_DIRECTORY=str(output), ARTHUR_P6B_MODE=mode)
-    if key:
-        env.update(OPENAI_API_KEY=key, ARTHUR_P6B_APPROVAL=APPROVAL)
+    if keys:
+        env.update(keys, ARTHUR_P6B_APPROVAL=APPROVAL)
     return subprocess.run([str(binary), "--ignored", "--exact", "--nocapture", ENTRY],
                           cwd=ROOT, env=env, pass_fds=() if lock is None else (lock,)).returncode
 
@@ -262,7 +262,10 @@ def accounting(folder):
             reserves[entry["number"]] = entry
         elif state in {"reconciled", "uncertain", "overrun"}:
             settled[entry["number"]] = entry
-    counts = {"generation_reservations": len(reserves), "generation_dispatch_started": 0,
+    system_one = sum(row.get("stage") == "system_one" for row in reserves.values())
+    counts = {"paid_requests_reserved": len(reserves),
+              "generation_reservations": len(reserves) - system_one, "generation_dispatch_started": 0,
+              "system_one_reservations": system_one, "system_one_dispatch_started": 0,
               "input_count_dispatch_started": 0, "reported_input_tokens": 0,
               "reported_output_tokens": 0, "reconciled_microusd": 0, "held_microusd": 0,
               "reported_overrun_microusd": 0}
@@ -337,15 +340,16 @@ def execute(args):
         require(digest(binary) == freeze["binary_sha256"], "executable differs from freeze")
         require(args.max_microusd >= freeze["plan"]["max_cost_microusd"],
                 "authorization is below the frozen worst-case cost")
-        key = os.environ.get("OPENAI_API_KEY", "").strip()
-        require(key and not any(c.isspace() for c in key), "OpenAI key required")
+        keys = {name: os.environ.get(name, "").strip() for name in ("OPENAI_API_KEY", "DREX_API_KEY")}
+        for name, key in keys.items():
+            require(key and not any(c.isspace() for c in key), f"{name} required")
         require(not (output / "started.json").exists(), "this output was already consumed")
         # One shared custodian ledger across all revisions and output directories.
         marker = {"output": str(output), "freeze_sha256": args.freeze_sha256,
                   "approved_max_microusd": args.max_microusd}
         durable_new(ledger / (freeze["package_sha256"] + ".json"), encode(marker))
         durable_new(output / "started.json", encode(marker))
-        rc = invoke(binary, output, "run", key=key, lock=lock)
+        rc = invoke(binary, output, "run", keys=keys, lock=lock)
         summary = summarize(output, freeze)
         if rc:
             summary.update(state="incomplete", native_exit_code=rc)

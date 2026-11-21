@@ -264,7 +264,7 @@ impl CaptureStore {
         candidate: &str,
         verifier: Option<&dyn Verifier>,
     ) -> Result<Admission> {
-        self.admit_fenced(run, candidate, verifier, &|_| Ok(true))
+        self.admit_fenced(run, candidate, verifier, &|_| Ok(true), POLICY)
     }
 
     fn admit_fenced(
@@ -273,11 +273,15 @@ impl CaptureStore {
         candidate: &str,
         verifier: Option<&dyn Verifier>,
         fence: &Fence<'_>,
+        policy: &'static str,
     ) -> Result<Admission> {
         self.journaled_write(|writer|writer.domain(|c| {
             let manifest = manifest(c,run)?;
             let observation = observation(c,run,candidate)?;
             let outcome = |status, reason| Ok(Admission::Complete(Box::new(Outcome::new(observation.clone(),status,reason,None))));
+            if (policy == LUNA_DIAGNOSTIC_POLICY) != (manifest.policy.version == LUNA_DIAGNOSTIC_ROUTING) {
+                return outcome(Status::Deferred,Reason::PolicyChanged);
+            }
             if !fence(c)? { return outcome(Status::Stale,Reason::Stale); }
             if current(c,&observation.input).is_err() { return outcome(Status::Stale,Reason::Stale); }
             if !observation_permissions(c,run,&manifest,&observation)? { return outcome(Status::Deferred,Reason::Permission); }
@@ -317,7 +321,7 @@ impl CaptureStore {
                 id, version:0, run:run.into(), observation:observation.clone(), kind,direction,
                 status:Status::Deferred,origin:Origin::Model,decision_origin:Origin::Model,reason:Reason::ProviderUnavailable,
                 evidence_signature:fingerprint(&(claims,&input.a.publication,&input.b.publication,&evidence)),
-                evidence, assessment:None, verifier:None, policy:POLICY.into(),superseded_by:None,
+                evidence, assessment:None, verifier:None, policy:policy.into(),superseded_by:None,
                 created_at:match &prior {Some(edge)=>edge.created_at.clone(),None=>now_rfc3339()?},
                 updated_at:String::new(),
             };
@@ -325,7 +329,7 @@ impl CaptureStore {
                 edge.status=status;
                 edge.reason=reason;
                 if prior.as_ref().is_some_and(|previous| previous.status==status && previous.reason==reason
-                    && previous.run==run && previous.evidence_signature==edge.evidence_signature) {
+                    && previous.run==run && previous.policy==policy && previous.evidence_signature==edge.evidence_signature) {
                     return Ok(Admission::Complete(Box::new(Outcome::edge(prior.clone().unwrap()))));
                 }
                 persist(c,&mut edge,expected)?;
@@ -340,20 +344,27 @@ impl CaptureStore {
             if let Some(reason)=applicability_block(&observation,kind,direction) {
                 return record(Status::Rejected,reason);
             }
-            let Some(verifier)=verifier.filter(|v|v.qualified_for(POLICY)) else {
+            let Some(verifier)=verifier.filter(|v|v.qualified_for(policy)) else {
                 return record(Status::Deferred,Reason::ProviderUnavailable);
             };
             let descriptor=verifier.descriptor();
-            if !descriptor.valid() || [&manifest.one,&manifest.two].iter().any(|d|
-                (d.provider==descriptor.provider && d.model==descriptor.model)
-                || (d.provider==descriptor.provider && d.revision.is_some() && d.revision==descriptor.revision)) {
+            let same_identity = |d: &Descriptor| d.provider == descriptor.provider
+                && (d.model == descriptor.model || (d.revision.is_some() && d.revision == descriptor.revision));
+            let exact_luna = crate::providers::graph_semantic::exact_luna;
+            let allowed = match policy {
+                POLICY => !same_identity(&manifest.one) && !same_identity(&manifest.two),
+                LUNA_DIAGNOSTIC_POLICY => manifest.one == crate::providers::graph_drex::descriptor()
+                    && exact_luna(&manifest.two) && exact_luna(descriptor),
+                _ => false,
+            };
+            if !descriptor.valid() || !allowed {
                 return record(Status::Deferred,Reason::ProviderUnavailable);
             }
             let Some(permission_generation)=permission(c,&manifest.project,descriptor)? else {
                 return record(Status::Deferred,Reason::Permission);
             };
             let mut number=0;
-            let base=fingerprint(&(run,candidate,descriptor,POLICY));
+            let base=fingerprint(&(run,candidate,descriptor,policy));
             loop {
                 let attempt=fingerprint(&(&base,number));
                 let state:Option<String>=c.query_row("SELECT state FROM cg2_verification_attempts WHERE id=?1",[&attempt],|r|r.get(0)).optional()?;
@@ -363,10 +374,17 @@ impl CaptureStore {
                     Some(_) => return Ok(Admission::Complete(Box::new(prior.map(Outcome::edge).unwrap_or_else(||
                         Outcome::new(observation.clone(),Status::Deferred,Reason::ProviderUnavailable,None))))),
                     None => {
-                        let request=Request{attempt,policy:POLICY,rubric:rubric(kind),observation:observation.clone()};
+                        let request=Request{attempt,policy,rubric:rubric(kind),observation:observation.clone()};
                         let bytes=encode(&request)?.len()+SYSTEM_INSTRUCTIONS.len()+4096;
-                        let cost=descriptor.reserve(bytes).ok_or(Failure::Budget)?;
-                        let tokens=bytes as u64+u64::from(descriptor.max_output_tokens);
+                        // The diagnostic verifier can make two independently
+                        // counted calls. Its descriptor covers their combined caps.
+                        let input_bound = if policy == LUNA_DIAGNOSTIC_POLICY {
+                            descriptor.max_input_bytes
+                        } else {
+                            bytes
+                        };
+                        let cost=descriptor.reserve(input_bound).ok_or(Failure::Budget)?;
+                        let tokens=input_bound as u64+u64::from(descriptor.max_output_tokens);
                         let (used, used_tokens, calls,blocked):(i64,i64,u32,bool)=c.query_row(
                             "SELECT reserved,tokens,requests,
                              EXISTS(SELECT 1 FROM cg2_semantic_requests WHERE run_id=?1 AND json_extract(accounting,'$.failure')='cost_overrun')
@@ -435,8 +453,23 @@ impl CaptureStore {
         fence: &Fence<'_>,
     ) -> Result<Outcome> {
         let mut outcome = self
-            .verify_relation_inner(run, candidate, verifier, stop, fence)
+            .verify_relation_inner(run, candidate, verifier, stop, fence, POLICY)
             .await?;
+        outcome.partial |= self.semantic_report(run)?.partial;
+        Ok(outcome)
+    }
+
+    #[cfg(unix)]
+    pub(crate) async fn verify_relation_luna_diagnostic(
+        &self,
+        run: &str,
+        candidate: &str,
+        verifier: &dyn Verifier,
+        stop: &AtomicBool,
+    ) -> Result<Outcome> {
+        let mut outcome = self.verify_relation_inner(
+            run, candidate, Some(verifier), stop, &|_| Ok(true), LUNA_DIAGNOSTIC_POLICY,
+        ).await?;
         outcome.partial |= self.semantic_report(run)?.partial;
         Ok(outcome)
     }
@@ -448,6 +481,7 @@ impl CaptureStore {
         verifier: Option<&dyn Verifier>,
         stop: &AtomicBool,
         fence: &Fence<'_>,
+        policy: &'static str,
     ) -> Result<Outcome> {
         if stop.load(Ordering::Relaxed) {
             let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
@@ -458,7 +492,7 @@ impl CaptureStore {
                 None,
             ));
         }
-        let mut work = match self.admit_fenced(run, candidate, verifier, fence)? {
+        let mut work = match self.admit_fenced(run, candidate, verifier, fence, policy)? {
             Admission::Complete(outcome) => return Ok(*outcome),
             Admission::Work(work) => *work,
         };
@@ -701,6 +735,21 @@ impl CaptureStore {
         after: &str,
         limit: u32,
     ) -> Result<RelationPage> {
+        self.relation_groups(project, after, limit, false)
+    }
+
+    #[cfg(unix)]
+    pub(crate) fn diagnostic_relation_groups(&self, project: &str, limit: u32) -> Result<RelationPage> {
+        self.relation_groups(project, "", limit, true)
+    }
+
+    fn relation_groups(
+        &self,
+        project: &str,
+        after: &str,
+        limit: u32,
+        diagnostic: bool,
+    ) -> Result<RelationPage> {
         let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
         let mut s=c.prepare("SELECT payload FROM cg2_claim_relations WHERE project_id=?1 AND id>?2 ORDER BY id LIMIT ?3")?;
         let limit = limit.clamp(1, 128) as usize;
@@ -729,7 +778,9 @@ impl CaptureStore {
                 edge.status = Status::Stale;
                 edge.reason = Reason::Stale;
             }
-            if edge.status == Status::Verified && !edge.trusted_verified() {
+            if edge.status == Status::Verified && !edge.trusted_verified()
+                && !(diagnostic && edge.policy == LUNA_DIAGNOSTIC_POLICY)
+            {
                 edge.status = Status::ReviewRequired;
                 edge.reason = Reason::PolicyChanged;
             }

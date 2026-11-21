@@ -28,13 +28,17 @@ fn request_pair(chat: &Value, desc: &Descriptor) -> (Value, Value) {
         "model":chat["model"], "input":chat["messages"], "truncation":"disabled",
         "text":{"format":{"type":"json_schema","name":schema["name"],"strict":true,"schema":schema["schema"]}}
     });
-    if desc.reasoning {
-        count["reasoning"] = json!({"effort":chat["reasoning_effort"]});
+    if let Some(effort) = chat.get("reasoning_effort") {
+        count["reasoning"] = json!({"effort":effort});
     }
     let mut generation = count.clone();
     generation["max_output_tokens"] = json!(desc.max_output_tokens);
     generation["store"] = json!(false);
     generation["service_tier"] = json!("default");
+    if crate::providers::graph_semantic::exact_luna(desc) {
+        // Explicit-only caching without any breakpoints prevents cache writes.
+        generation["prompt_cache_options"] = json!({"mode":"explicit"});
+    }
     if let Some(temperature) = chat.get("temperature") {
         generation["temperature"] = temperature.clone();
     }
@@ -75,6 +79,9 @@ impl Responses<'_> {
         attempt: &str,
         request: &Value,
     ) -> Result<Value, ProviderFailure> {
+        if request["model"] != crate::providers::graph_semantic::LUNA_MODEL {
+            return Err(fail(Failure::ModelMismatch));
+        }
         if self.retain_replies {
             let operation = if url == self.base { "generation" } else { "input_count" };
             self.log(json!({"state":"dispatch_started","operation":operation,"attempt":attempt}));
@@ -133,6 +140,11 @@ impl Responses<'_> {
         chat: &Value,
         input_cap: u64,
     ) -> Result<Completion, ProviderFailure> {
+        if !crate::providers::graph_semantic::exact_luna(desc)
+            || chat["model"] != crate::providers::graph_semantic::LUNA_MODEL
+        {
+            return Err(fail(Failure::ModelMismatch));
+        }
         if self.budget.stop_reason().is_some() {
             return Err(fail(Failure::Budget));
         }
@@ -156,6 +168,14 @@ impl Responses<'_> {
         self.budget
             .counted_request(operation, attempt, desc, input, async {
                 let response = self.post(self.base, attempt, &generation).await?;
+                if response["service_tier"] != "default"
+                    || response.pointer("/usage/input_tokens_details/cache_write_tokens")
+                        .and_then(Value::as_u64).unwrap_or(0) != 0
+                {
+                    self.log(json!({"state":"unexpected_billing","attempt":attempt,
+                        "service_tier":response["service_tier"],"usage":response["usage"]}));
+                    return Err(fail(Failure::CostOverrun));
+                }
                 let completion = decode_completion(&response, desc)?;
                 if self.retain_replies {
                     self.log(json!({"state":"structured_reply","attempt":attempt,

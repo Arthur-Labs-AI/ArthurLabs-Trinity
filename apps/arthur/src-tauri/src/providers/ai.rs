@@ -247,14 +247,6 @@ impl AiService {
         }
     }
 
-    /// Model-metadata-only check, using the named provider credential directly.
-    /// Graph consent is separate from every existing capability's settings.
-    pub(crate) async fn probe_provider_model(&self, provider: &str, model: &str) -> ProbeOutcome {
-        let Some(provider) = ProviderId::parse(provider) else { return ProbeOutcome::Unavailable; };
-        let Some(key) = self.store.get(provider) else { return ProbeOutcome::NotConfigured; };
-        probe_models(self.api_base.as_deref().unwrap_or(provider.api_base()), &key, &[model]).await
-    }
-
     pub async fn test(&self, capability: &str) -> Result<ProviderTestResult, AiError> {
         let capability = Capability::parse(capability).ok_or(AiError::UnknownCapability)?;
         let provider = self.config.read().provider_for(capability);
@@ -519,30 +511,23 @@ mod tests {
         assert!(lines.iter().all(|line| line.starts_with("GET /models/")));
     }
     #[test]
-    fn graph_preflight_checks_only_model_metadata_and_local_runtime_stays_unsupported() {
+    fn graph_embedding_preflight_does_not_probe_disallowed_models() {
         use crate::graph_v2::project::{Availability, EmbeddingPreflight};
         use crate::providers::graph_embedding::OPTIONS;
 
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        listener.set_nonblocking(true).unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
-        let worker = std::thread::spawn(move || {
-            let (mut stream, _) = listener.accept().unwrap();
-            let mut request = [0u8; 4096];
-            let len = stream.read(&mut request).unwrap();
-            write!(stream, "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}").unwrap();
-            String::from_utf8(request[..len].to_vec()).unwrap()
-        });
         let dir = tempfile::tempdir().unwrap();
         let (service, _) = service(dir.path());
         let service = service.with_api_base(&base);
-        let run = |option| tauri::async_runtime::block_on(service.check(option));
-        assert_eq!(run(&OPTIONS[0]), Availability::Unsupported);
-        assert_eq!(run(&OPTIONS[2]), Availability::NotConfigured);
         service.set_credential("openai", "sk-fixture").unwrap();
-        assert_eq!(run(&OPTIONS[2]), Availability::Available);
-        let seen = worker.join().unwrap();
-        assert!(seen.starts_with("GET /models/text-embedding-3-small HTTP/1.1"));
-        assert!(seen.ends_with("\r\n\r\n"));
+
+        for option in &OPTIONS {
+            let result = tauri::async_runtime::block_on(service.check(option));
+            assert_eq!(result, Availability::Unsupported);
+        }
+        assert_eq!(listener.accept().unwrap_err().kind(), std::io::ErrorKind::WouldBlock);
     }
 
 }

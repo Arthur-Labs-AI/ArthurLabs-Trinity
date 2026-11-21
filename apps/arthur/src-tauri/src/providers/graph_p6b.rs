@@ -1,12 +1,15 @@
 //! Isolated, label-blind pair-stage diagnostic. No application entry point.
 use super::*;
 use crate::graph_v2::claims::{ClaimExtractor, ExtractionFailure};
-use crate::providers::graph_smoke::adjudication::{claim_body, BoundInterpretation};
+use crate::providers::{
+    graph_semantic::{LUNA_MODEL, LUNA_STANDARD_INPUT, LUNA_STANDARD_OUTPUT},
+    graph_smoke::adjudication::{claim_body, BoundInterpretation},
+};
 use crate::storage::knowledge_store::{MAX_BODY_CHARS, MAX_TITLE_CHARS};
 
 const INPUT_VERSION: &str = "arthur.p6b.runner-input.1";
-const RESULT_VERSION: &str = "arthur.p6b.runner-result.1";
-const POLICY: &str = "cg2.p6b.preselected.s2-scr.1";
+const RESULT_VERSION: &str = "arthur.p6b.runner-result.2";
+const POLICY: &str = verification::LUNA_DIAGNOSTIC_ROUTING;
 const MAX_CASES: usize = 80;
 const MAX_PAIRS: usize = 4;
 const RUN_TOKEN: &str = "approve-one-p6b-diagnostic";
@@ -99,7 +102,45 @@ impl InputFile {
     }
 }
 
-fn bounds(cfg: &Config) -> (u64, u64, u64) {
+struct LunaOperations {
+    extraction: Descriptor,
+    s2: Descriptor,
+    verification: Descriptor,
+}
+
+fn luna_operations() -> LunaOperations {
+    let descriptor = |capability: &str, reasoning, output| Descriptor {
+        provider: "openai".into(),
+        model: LUNA_MODEL.into(),
+        revision: Some(LUNA_MODEL.into()),
+        mode: ExecutionMode::Cloud,
+        capability_version: capability.into(),
+        reasoning,
+        structured: true,
+        max_batch: 1,
+        max_input_bytes: INPUT_CAP as usize,
+        max_output_tokens: output,
+        input_microusd_per_million: LUNA_STANDARD_INPUT,
+        output_microusd_per_million: LUNA_STANDARD_OUTPUT,
+    };
+    LunaOperations {
+        extraction: descriptor("cg2.extraction.unique-quotes.luna.1", false, 2048),
+        s2: descriptor("cg2.semantic.scr.luna.1", true, 4096),
+        verification: descriptor("cg2.verification.scr.luna-diagnostic.1", false, 4096),
+    }
+}
+
+fn drex_bound() -> u64 {
+    graph_drex::descriptor()
+        .reserve(graph_drex::INPUT_TOKEN_LIMIT as usize)
+        .unwrap()
+}
+
+fn max_drex_requests() -> usize {
+    MAX_PAIRS.div_ceil(graph_drex::descriptor().max_batch)
+}
+
+fn bounds(cfg: &LunaOperations) -> (u64, u64, u64) {
     let cost = |d, input, output| u64::try_from(estimated_cost(d, input, output)).unwrap();
     let extraction = cost(
         &cfg.extraction,
@@ -115,28 +156,72 @@ fn bounds(cfg: &Config) -> (u64, u64, u64) {
     (extraction, pair, reading)
 }
 
-fn case_ceiling(cfg: &Config) -> u64 {
+fn case_ceiling(cfg: &LunaOperations) -> u64 {
     let (extraction, pair, reading) = bounds(cfg);
-    2 * extraction + MAX_PAIRS as u64 * pair + (2 * EXTRACT_MAX_CLAIMS) as u64 * reading
+    2 * extraction
+        + MAX_PAIRS as u64 * pair
+        + (2 * EXTRACT_MAX_CLAIMS) as u64 * reading
+        + max_drex_requests() as u64 * drex_bound()
 }
 
-fn plan(input: &InputFile, cfg: &Config) -> Value {
+fn routing_policy(cfg: &LunaOperations) -> Policy {
+    let one = graph_drex::descriptor();
+    let drex_tokens = graph_drex::INPUT_TOKEN_LIMIT + u64::from(one.max_output_tokens);
+    Policy {
+        version: POLICY.into(),
+        seed: 2041,
+        audit_ppm: BTreeMap::from([
+            ("routine".into(), 250_000),
+            ("risk".into(), 750_000),
+            ("conditional".into(), 500_000),
+            ("bg_mixed".into(), 500_000),
+            ("channel_disagreement".into(), 500_000),
+        ]),
+        high_risk: BTreeSet::from([
+            RelationKind::DependsOn,
+            RelationKind::Contradicts,
+            RelationKind::Supersedes,
+        ]),
+        calibration: None,
+        previous_error_claims: BTreeSet::new(),
+        max_requests: (2 * MAX_PAIRS + max_drex_requests()) as u32,
+        max_tokens: MAX_PAIRS as u64
+            * (2 * INPUT_CAP
+                + u64::from(cfg.s2.max_output_tokens + cfg.verification.max_output_tokens))
+            + max_drex_requests() as u64 * drex_tokens,
+        max_cost_microusd: MAX_PAIRS as u64
+            * (cfg.s2.reserve(cfg.s2.max_input_bytes).unwrap()
+                + cfg
+                    .verification
+                    .reserve(cfg.verification.max_input_bytes)
+                    .unwrap())
+            + max_drex_requests() as u64 * drex_bound(),
+        max_retries: 0,
+    }
+}
+
+fn plan(input: &InputFile, cfg: &LunaOperations) -> Value {
     let (extraction, pair, reading) = bounds(cfg);
     let requests = input.cases.len() * (2 + MAX_PAIRS * 3 + 2 * EXTRACT_MAX_CLAIMS);
-    let mut s2 = cfg.s2.clone();
-    s2.max_batch = 1;
     json!({"schema_version": RESULT_VERSION, "policy": POLICY,
-        "native_verification_policy": verification::POLICY, "track":"preselected_pair",
+        "native_verification_policy":verification::LUNA_DIAGNOSTIC_POLICY,
+        "verification_provenance":"same_model_blind_diagnostic","trusted_ui_eligible":false,
+        "track":"preselected_pair", "routing_policy":routing_policy(cfg),
         "case_ids":input.cases.iter().map(|case| &case.case_id).collect::<Vec<_>>(),
         "currency":"USD", "limit_pairs_per_case":MAX_PAIRS, "automatic_retries":0,
         "max_generation_requests":requests,
+        "max_system_one_requests":input.cases.len() * max_drex_requests(),
+        "max_paid_requests":requests + input.cases.len() * max_drex_requests(),
         "max_input_count_requests":requests,
-        "one_pair_per_case_bound_microusd":input.cases.len() as u64 * (2 * extraction + pair + 2 * reading),
+        "one_pair_per_case_bound_microusd":input.cases.len() as u64 * (2 * extraction + pair + 2 * reading + drex_bound()),
         "max_cost_microusd":input.cases.len() as u64 * case_ceiling(cfg),
-        "provider_base":BASE, "reasoning_effort":"medium",
+        "provider_base":BASE, "service_tier":"default", "cache_mode":"explicit_without_breakpoints",
+        "system_two_reasoning_effort":"medium", "other_luna_reasoning_effort":"none",
         "operations":{
             "extraction":{"descriptor":cfg.extraction,"input_token_limit":INPUT_CAP},
-            "system_two":{"descriptor":s2,"input_token_limit":INPUT_CAP},
+            "system_one":{"descriptor":graph_drex::descriptor(),
+                "endpoint":graph_drex::ENDPOINT, "input_token_limit":graph_drex::INPUT_TOKEN_LIMIT},
+            "system_two":{"descriptor":cfg.s2,"input_token_limit":INPUT_CAP},
             "independent_claim_interpretation":{"descriptor":scr_verifier_descriptor(&cfg.verification),
                 "input_token_limit":SCR_P4_INPUT_CAP},
             "verification_reading_and_proof":{"descriptor":scr_verifier_descriptor(&cfg.verification),
@@ -220,13 +305,67 @@ impl ClaimExtractor for Extractor<'_> {
     }
 }
 
+struct MeteredDrex<'a> {
+    drex: &'a Drex,
+    wire: &'a Responses<'a>,
+}
+
+impl Provider for MeteredDrex<'_> {
+    fn descriptor(&self) -> &Descriptor {
+        self.drex.descriptor()
+    }
+
+    fn classify<'a>(
+        &'a self,
+        request: &'a classification::Request,
+    ) -> crate::async_util::BoxFuture<'a, Result<Completion, ProviderFailure>> {
+        Box::pin(
+            self.wire
+                .budget
+                .request("system_one", &request.id, self.descriptor(), async {
+                    self.wire
+                        .log(json!({"state":"dispatch_started","operation":"system_one",
+                "attempt":request.id,"model":self.descriptor().model}));
+                    self.drex.classify(request).await
+                }),
+        )
+    }
+}
+
+struct DiagnosticJudge<'a> {
+    // Reuse the existing two blinded SCR operations without the historical
+    // bootstrap request. Native P4 reserves and pins the attempt first.
+    scr: Judge<'a>,
+}
+
+impl Verifier for DiagnosticJudge<'_> {
+    fn descriptor(&self) -> &Descriptor {
+        &self.scr.descriptor
+    }
+    fn qualified_for(&self, policy: &str) -> bool {
+        policy == verification::LUNA_DIAGNOSTIC_POLICY
+    }
+    fn assess<'a>(
+        &'a self,
+        request: &'a verification::Request,
+    ) -> verification::VerificationFuture<'a> {
+        Box::pin(async move {
+            if !self.qualified_for(request.policy) {
+                return Err(fail(Failure::Unsupported));
+            }
+            self.scr.call(request).await
+        })
+    }
+}
+
 async fn run_case(
     folder: &Path,
     case: &PairCase,
     documents: [&Document; 2],
-    cfg: &Config,
+    cfg: &LunaOperations,
     base: &str,
     key: ApiKey,
+    drex: &Drex,
 ) -> bool {
     let budget = Budget::with_ceiling(folder, case_ceiling(cfg));
     budget.scope(&case.case_id, None);
@@ -248,6 +387,9 @@ async fn run_case(
         .create_graph_project("P6-B diagnostic", &identity, true)
         .unwrap()
         .id;
+    lab.store
+        .set_semantic_permission(&project, "drex", &Stage::One, true)
+        .unwrap();
     lab.store
         .set_semantic_permission(&project, "openai", &Stage::Two, true)
         .unwrap();
@@ -305,33 +447,20 @@ async fn run_case(
     let mut proposals = BTreeMap::new();
     let mut outcomes = BTreeMap::new();
     if !inputs.is_empty() && budget.stop_reason().is_none() {
-        // The native manifest requires an S1 descriptor. Only S2 is scheduled.
-        let one = SavedOne {
-            descriptor: graph_drex::descriptor(),
-            judgement: None,
-        };
-        let mut s2 = cfg.s2.clone();
-        s2.max_batch = 1;
+        let one = MeteredDrex { drex, wire: &wire };
         let reasoner = Reasoner {
             wire: &wire,
-            descriptor: s2,
+            descriptor: cfg.s2.clone(),
         };
-        let judge = Judge {
-            wire: &wire,
-            descriptor: cfg.verification.clone(),
-            qualified: AtomicBool::new(false),
-            first: Mutex::new(None),
+        let judge = DiagnosticJudge {
+            scr: Judge {
+                wire: &wire,
+                descriptor: cfg.verification.clone(),
+                qualified: AtomicBool::new(false),
+                first: Mutex::new(None),
+            },
         };
-        let mut policy = policy(Arm::B, None, false);
-        policy.version = POLICY.into();
-        policy.max_requests = (2 * MAX_PAIRS) as u32;
-        policy.max_tokens = (2 * MAX_PAIRS * (INPUT_CAP as usize + 4096)) as u64;
-        policy.max_cost_microusd = MAX_PAIRS as u64
-            * (cfg.s2.reserve(cfg.s2.max_input_bytes).unwrap()
-                + cfg
-                    .verification
-                    .reserve(cfg.verification.max_input_bytes)
-                    .unwrap());
+        let policy = routing_policy(cfg);
         let run_id = lab
             .store
             .begin_semantic_run(
@@ -345,9 +474,11 @@ async fn run_case(
             )
             .unwrap();
         wire.log(json!({"state":"semantic_started","run_id":run_id}));
-        let classified = execute_stages(&lab.store, &run_id, &one, &reasoner, &stop, &[Stage::Two])
-            .await
-            .unwrap();
+        let classified = crate::graph_v2_classification_runtime::execute(
+            &lab.store, &run_id, &one, &reasoner, &stop,
+        )
+        .await
+        .unwrap();
         for observation in &classified.observations {
             let candidate = observation.input.pair.id.clone();
             if let Some((kind, direction, evidence)) = verification::proposal(observation) {
@@ -359,7 +490,20 @@ async fn run_case(
             let outcome = if let Some(reason) = budget.stop_reason() {
                 json!({"status":Status::Deferred,"reason":reason,"edge":null})
             } else {
-                verify_case(&wire, &judge, &lab, &case.case_id, &run_id, observation).await
+                let result = lab
+                    .store
+                    .verify_relation_luna_diagnostic(&run_id, &candidate, &judge, &stop)
+                    .await
+                    .unwrap();
+                let attempts = lab
+                    .store
+                    .verification_attempts(&project, &run_id, &candidate)
+                    .unwrap();
+                let output = json!({"status":result.status,"reason":result.reason,"edge":result.edge,
+                    "attempts":attempts,"partial":result.partial});
+                wire.log(json!({"state":"decision","candidate":candidate,"policy":verification::LUNA_DIAGNOSTIC_POLICY,
+                    "provenance":"same_model_blind_diagnostic","admission":output}));
+                output
             };
             outcomes.insert(candidate, outcome);
         }
@@ -400,7 +544,7 @@ async fn run_case(
     }
     let persisted = lab
         .store
-        .claim_relation_groups(&project, "", MAX_PAIRS as u32)
+        .diagnostic_relation_groups(&project, MAX_PAIRS as u32)
         .unwrap();
     assert!(persisted.next.is_none());
     let coverage = if sources
@@ -416,12 +560,19 @@ async fn run_case(
         "all_claim_pairs_selected"
     };
     let halted = budget.stop_reason();
+    let audit = classification::audit_metrics(
+        semantic
+            .as_ref()
+            .map_or(&[], |report| report.observations.as_slice()),
+    );
     atomic_json(
         &folder.join("result.json"),
         &json!({
             "schema_version":RESULT_VERSION,"case":case,"sources":sources,"pair_coverage":coverage,
+            "verification_policy":verification::LUNA_DIAGNOSTIC_POLICY,
+            "verification_provenance":"same_model_blind_diagnostic","trusted_ui_eligible":false,
             "claim_pair_count":total,"selected_pair_count":selected,"accounting_halt":halted,
-            "semantic":semantic,"named_proposals_by_candidate":proposals,
+            "semantic":semantic,"negative_audit":audit,"named_proposals_by_candidate":proposals,
             "admissions_by_candidate":outcomes,"native_relation_groups":persisted,
             "claim_interpretations":interpretations
         }),
@@ -429,7 +580,7 @@ async fn run_case(
     halted.is_none()
 }
 
-fn execute(input: &InputFile, root: &Path, cfg: &Config, key: ApiKey) {
+fn execute(input: &InputFile, root: &Path, cfg: &LunaOperations, key: ApiKey, drex: &Drex) {
     let sources: BTreeMap<_, _> = input
         .objects
         .iter()
@@ -449,6 +600,7 @@ fn execute(input: &InputFile, root: &Path, cfg: &Config, key: ApiKey) {
             cfg,
             BASE,
             key.clone(),
+            drex,
         )) {
             break;
         }
@@ -461,7 +613,7 @@ fn p6b_entrypoint() {
     let root = PathBuf::from(std::env::var_os("ARTHUR_P6B_DIRECTORY").unwrap());
     let bytes = fs::read(root.join("input.json")).unwrap();
     let input = InputFile::parse(&bytes).expect("valid blind runner input required");
-    let cfg = config();
+    let cfg = luna_operations();
     match std::env::var("ARTHUR_P6B_MODE").as_deref() {
         Ok("prepare") => atomic_json(&root.join("plan.json"), &plan(&input, &cfg)),
         Ok("run") => {
@@ -479,7 +631,11 @@ fn p6b_entrypoint() {
             assert!(root.join("started.json").is_file());
             let key = ApiKey::parse(&std::env::var("OPENAI_API_KEY").expect("OpenAI key required"))
                 .expect("invalid OpenAI key");
-            execute(&input, &root, &cfg, key);
+            let drex_key =
+                ApiKey::parse(&std::env::var("DREX_API_KEY").expect("Drex key required"))
+                    .expect("invalid Drex key");
+            let drex = Drex::new(Arc::new(Key(drex_key))).expect("Drex transport");
+            execute(&input, &root, &cfg, key, &drex);
         }
         _ => panic!("unsupported P6-B mode"),
     }
@@ -515,10 +671,32 @@ mod tests {
         let parse = |value: &Value| InputFile::parse(&serde_json::to_vec(value).unwrap());
         let input = parse(&example).unwrap();
         assert_eq!(input.objects[0].body, format!("\r\n{ASSERTION}\r\n"));
-        let budget = plan(&input, &config());
-        assert_eq!(budget["max_cost_microusd"], 1_156_712);
-        assert_eq!(budget["one_pair_per_case_bound_microusd"], 226_920);
+        let budget = plan(&input, &luna_operations());
+        assert_eq!(budget["max_cost_microusd"], 94_790);
+        assert_eq!(budget["one_pair_per_case_bound_microusd"], 28_347);
         assert_eq!(budget["max_generation_requests"], 30);
+        assert_eq!(budget["max_system_one_requests"], 2);
+        assert_eq!(budget["max_paid_requests"], 32);
+        assert_eq!(
+            budget["native_verification_policy"],
+            verification::LUNA_DIAGNOSTIC_POLICY
+        );
+        assert!(budget["routing_policy"]["calibration"].is_null());
+        assert_eq!(
+            budget["operations"]["system_one"]["descriptor"]["model"],
+            graph_drex::MODEL
+        );
+        for name in [
+            "extraction",
+            "system_two",
+            "independent_claim_interpretation",
+            "verification_reading_and_proof",
+        ] {
+            assert_eq!(
+                budget["operations"][name]["descriptor"]["model"],
+                LUNA_MODEL
+            );
+        }
         let mut extra = example.clone();
         extra["cases"][0]["strata"] = json!(["secret"]);
         assert!(parse(&extra).is_err());
@@ -590,7 +768,7 @@ mod tests {
             }
             "cg2_scr_classification" => {
                 let pair = &payload["pairs"][0];
-                assert!(pair["prior_hypothesis"].is_null());
+                assert_eq!(pair["prior_hypothesis"]["detail"]["kind"], "contradicts");
                 assert_eq!(pair["a"]["source_body"], format!("\r\n{ASSERTION}\r\n"));
                 assert_eq!(pair["a"]["projection"]["anchors"][0]["start_utf8"], 2);
                 json!({"answers":[{"candidate_id":pair["candidate_id"],"reading":reading}]})
@@ -621,7 +799,7 @@ mod tests {
     ) -> (String, thread::JoinHandle<()>) {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         listener.set_nonblocking(true).unwrap();
-        let base = format!("http://{}/v1/responses", listener.local_addr().unwrap());
+        let base = format!("http://{}", listener.local_addr().unwrap());
         let worker = thread::spawn(move || {
             let mut pending_count = None;
             for _ in 0..calls {
@@ -661,7 +839,22 @@ mod tests {
                 let mut bytes = vec![0; size.unwrap()];
                 reader.read_exact(&mut bytes).unwrap();
                 let mut request: Value = serde_json::from_slice(&bytes).unwrap();
-                let response = if first.starts_with("POST /v1/responses/input_tokens ") {
+                let response = if first.starts_with("POST /v1/systemone ") {
+                    assert_eq!(request["model"], graph_drex::MODEL);
+                    assert!(pending_count.is_none());
+                    let questions = request["questions"].as_object().unwrap();
+                    assert_eq!(questions.len(), 1);
+                    let probabilities: BTreeMap<_, _> = questions["q0"]["criteria"]
+                        .as_object()
+                        .unwrap()
+                        .keys()
+                        .map(|kind| (kind, if kind == "contradicts" { 1.0 } else { 0.0 }))
+                        .collect();
+                    json!({"model":graph_drex::MODEL,"answers":{"q0":{"type":"choice",
+                        "choice":"contradicts","confidence":0.91,"probabilities":probabilities}},
+                        "usage":{"input_tokens":106,"output_tokens":17}})
+                } else if first.starts_with("POST /v1/responses/input_tokens ") {
+                    assert_eq!(request["model"], LUNA_MODEL);
                     assert!(request.get("max_output_tokens").is_none());
                     assert_eq!(request["truncation"], "disabled");
                     assert!(pending_count.replace(request).is_none());
@@ -670,20 +863,31 @@ mod tests {
                     assert!(first.starts_with("POST /v1/responses "));
                     let name = request["text"]["format"]["name"].as_str().unwrap();
                     let output = fixture_output(name, &request, bad_proof, bad_quote);
-                    let model = request["model"].clone();
+                    assert_eq!(request["model"], LUNA_MODEL);
+                    assert_eq!(
+                        request["reasoning"]["effort"],
+                        if name == "cg2_scr_classification" {
+                            "medium"
+                        } else {
+                            "none"
+                        }
+                    );
                     let fields = request.as_object_mut().unwrap();
                     assert_eq!(fields.remove("store"), Some(json!(false)));
                     assert_eq!(fields.remove("service_tier"), Some(json!("default")));
                     assert!(fields.remove("max_output_tokens").is_some());
-                    if let Some(temperature) = fields.remove("temperature") {
-                        assert_eq!(temperature, 0);
-                    }
+                    assert_eq!(
+                        fields.remove("prompt_cache_options"),
+                        Some(json!({"mode":"explicit"}))
+                    );
+                    assert!(fields.remove("temperature").is_none());
                     assert!(
                         request == pending_count.take().unwrap(),
                         "count and generation must bind the same model, input and schema"
                     );
-                    json!({"model":model,"status":"completed",
-                        "usage":if unmetered { Value::Null } else {json!({"input_tokens":99,"output_tokens":20})},
+                    json!({"model":LUNA_MODEL,"status":"completed","service_tier":"default",
+                        "usage":if unmetered { Value::Null } else {json!({"input_tokens":99,"output_tokens":20,
+                            "output_tokens_details":{"reasoning_tokens":5}})},
                         "output":[{"type":"message","role":"assistant",
                             "content":[{"type":"output_text","text":output.to_string()}]}]})
                 };
@@ -703,13 +907,18 @@ mod tests {
         let (base, worker) = loopback(calls, bad_proof, bad_quote, unmetered);
         let root = tempfile::tempdir().unwrap();
         let input = InputFile::parse(example().to_string().as_bytes()).unwrap();
+        let key = ApiKey::parse("fixture-no-network").unwrap();
+        let drex = Drex::new(Arc::new(Key(key.clone())))
+            .unwrap()
+            .loopback(&format!("{base}/v1/systemone"));
         let continued = run(run_case(
             root.path(),
             &input.cases[0],
             [&input.objects[0], &input.objects[1]],
-            &config(),
-            &base,
-            ApiKey::parse("fixture-no-network").unwrap(),
+            &luna_operations(),
+            &format!("{base}/v1/responses"),
+            key,
+            &drex,
         ));
         worker.join().unwrap();
         let rows = |path| {
@@ -719,14 +928,32 @@ mod tests {
                 .map(|line| serde_json::from_str(line).unwrap())
                 .collect::<Vec<Value>>()
         };
-        let result =
+        let result: Value =
             serde_json::from_slice(&fs::read(root.path().join("result.json")).unwrap()).unwrap();
+        if result["native_relation_groups"]["groups"][0]["edges"][0]["status"] == "verified" {
+            let store = CaptureStore::open(&root.path().join("graph.sqlite")).unwrap();
+            let project = result["sources"][0]["binding"]["native_revision"]["project"]
+                .as_str()
+                .unwrap();
+            let observation = &result["semantic"]["observations"][0];
+            let candidate = observation["input"]["pair"]["id"].as_str().unwrap();
+            let run_id = result["semantic"]["run_id"].as_str().unwrap();
+            let trusted =
+                run(store.verify_relation(run_id, candidate, None, &AtomicBool::new(false)))
+                    .unwrap();
+            assert_eq!(trusted.status, Status::Deferred);
+            assert_eq!(trusted.reason, Reason::PolicyChanged);
+            let page = store.claim_relation_groups(project, "", 4).unwrap();
+            let edge = &page.groups[0].edges[0];
+            assert_eq!(edge.status, Status::ReviewRequired);
+            assert_eq!(edge.reason, Reason::PolicyChanged);
+        }
         (continued, result, rows("spend.jsonl"), rows("events.jsonl"))
     }
 
     #[test]
     fn runs_extraction_to_verified_write_and_reconciles_wire_operations() {
-        let (continued, result, spend, events) = offline_case(14, false, false, false);
+        let (continued, result, spend, events) = offline_case(15, false, false, false);
         assert!(continued, "{result}");
         assert_eq!(result["sources"][0]["binding"]["revision_id"], "r-a");
         let span = &result["sources"][0]["extraction"]["claims"][0]["anchors"][0];
@@ -735,8 +962,17 @@ mod tests {
         assert_eq!(span["end_utf8"], 2 + ASSERTION.len());
         assert_eq!(result["pair_coverage"], "all_claim_pairs_selected");
         assert_eq!(result["selected_pair_count"], 1);
+        assert_eq!(result["negative_audit"]["eligible"], 0);
         let observation = &result["semantic"]["observations"][0];
         let candidate = observation["input"]["pair"]["id"].as_str().unwrap();
+        assert_eq!(
+            observation["one"]["judgement"]["verdict"]["detail"]["kind"],
+            "contradicts"
+        );
+        assert!(observation["route"]["reasons"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("uncalibrated_confidence")));
         assert_eq!(
             observation["two"]["reading"]["a"]["role"],
             "equivalent_proposition"
@@ -750,11 +986,16 @@ mod tests {
         assert_eq!(reading["claim_id"], observation["input"]["pair"]["a"]);
         let edge = &result["native_relation_groups"]["groups"][0]["edges"][0];
         assert_eq!(edge["status"], "verified");
+        assert_eq!(edge["policy"], verification::LUNA_DIAGNOSTIC_POLICY);
+        assert_eq!(edge["verifier"]["model"], LUNA_MODEL);
+        assert_eq!(result["trusted_ui_eligible"], false);
         assert_eq!(edge["kind"], "duplicates");
         assert_eq!(edge["direction"], "symmetric");
         assert_eq!(edge["evidence"].as_array().unwrap().len(), 2);
-        assert_eq!(spend.len(), 14);
-        for (pair, expected) in spend.chunks_exact(2).zip([72, 72, 165, 358, 358, 358, 358]) {
+        assert_eq!(spend.len(), 16);
+        assert_eq!(spend[4]["model"], graph_drex::MODEL);
+        assert_eq!(spend[4]["reserved_microusd"], 7865);
+        for (pair, expected) in spend.chunks_exact(2).zip([20, 20, 4, 20, 20, 20, 20, 20]) {
             assert_eq!(pair[0]["state"], "reserved");
             assert_eq!(pair[1]["state"], "reconciled");
             assert_eq!(pair[1]["estimated_microusd"], expected);
@@ -764,13 +1005,13 @@ mod tests {
                 .iter()
                 .filter(|e| e["state"] == "dispatch_started")
                 .count(),
-            14
+            15
         );
     }
 
     #[test]
     fn holds_unresolved_proof_and_invalid_extraction() {
-        let (_, result, _, _) = offline_case(14, true, false, false);
+        let (_, result, _, _) = offline_case(15, true, false, false);
         let edge = &result["native_relation_groups"]["groups"][0]["edges"][0];
         assert_eq!(edge["status"], "suggested");
         let (_, result, spend, _) = offline_case(6, false, true, false);
@@ -778,6 +1019,46 @@ mod tests {
         assert_eq!(result["sources"][1]["extraction"]["status"], "failed");
         assert_eq!(result["semantic"], Value::Null);
         assert_eq!(spend.len(), 6);
+    }
+
+    #[test]
+    fn counted_responses_rejects_model_substitution_before_transport() {
+        let root = tempfile::tempdir().unwrap();
+        let budget = Budget::with_ceiling(root.path(), 100_000);
+        let wire = Responses {
+            base: "http://127.0.0.1:1",
+            retain_replies: true,
+            client: client(),
+            key: ApiKey::parse("fixture-no-network").unwrap(),
+            budget: &budget,
+            diagnostics: Mutex::new(journal(&root.path().join("events.jsonl"))),
+        };
+        let mut desc = luna_operations().extraction;
+        assert_eq!(
+            run(wire.send("extraction", "attempt", &desc, &json!({"model":"gpt-4.1"})))
+                .err()
+                .unwrap()
+                .reason,
+            Failure::ModelMismatch
+        );
+        desc.revision = Some("gpt-5.4-mini".into());
+        assert_eq!(
+            run(wire.send("extraction", "attempt", &desc, &json!({"model":LUNA_MODEL})))
+                .err()
+                .unwrap()
+                .reason,
+            Failure::ModelMismatch
+        );
+        assert_eq!(
+            fs::metadata(root.path().join("spend.jsonl")).unwrap().len(),
+            0
+        );
+        assert_eq!(
+            fs::metadata(root.path().join("events.jsonl"))
+                .unwrap()
+                .len(),
+            0
+        );
     }
 
     #[test]

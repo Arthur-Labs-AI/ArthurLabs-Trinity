@@ -52,17 +52,11 @@ pub struct EmbeddingChoice {
 }
 
 #[tauri::command]
-pub fn list_graph_embedding_options(ai: State<'_, Arc<AiService>>) -> Vec<EmbeddingChoice> {
+pub fn list_graph_embedding_options() -> Vec<EmbeddingChoice> {
     graph_embedding::OPTIONS
         .into_iter()
         .map(|option| EmbeddingChoice {
-            availability: if option.mode == ExecutionMode::Local {
-                Availability::Unsupported
-            } else if ai.has_credential(option.provider).unwrap_or(false) {
-                Availability::Unchecked
-            } else {
-                Availability::NotConfigured
-            },
+            availability: Availability::Unsupported,
             option,
         })
         .collect()

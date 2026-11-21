@@ -7,11 +7,14 @@ use super::semantic_contract::{
     compatible_refinement, reversed_lineage, reversed_prerequisite, sufficient_trigger_only,
     SemanticProof,
 };
+pub use super::semantic_contract::Finding;
 use super::semantic_representation::{Link, Reading};
 use serde::{Deserialize, Serialize};
 use std::{future::Future, pin::Pin};
 
 pub const POLICY: &str = "cg2.evidence.9";
+pub const LUNA_DIAGNOSTIC_POLICY: &str = "cg2.evidence.9.luna-diagnostic.1";
+pub const LUNA_DIAGNOSTIC_ROUTING: &str = "cg2.p6b.preselected.adaptive-luna.1";
 
 pub fn rubric(kind: RelationKind) -> &'static str {
     use RelationKind::*;
@@ -43,13 +46,6 @@ pub enum Origin {
     Model,
     User,
     System,
-}
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Finding {
-    Satisfied,
-    Failed,
-    Uncertain,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -471,7 +467,7 @@ fn disagreement_hold(
 }
 
 pub fn assess(request: &Request, bytes: &[u8]) -> Result<(Status, Assessment), Reason> {
-    if request.policy != POLICY || bytes.len() > 128 * 1024 {
+    if !matches!(request.policy, POLICY | LUNA_DIAGNOSTIC_POLICY) || bytes.len() > 128 * 1024 {
         return Err(Reason::InvalidResponse);
     }
     let mut answer: Assessment = serde_json::from_slice(bytes).map_err(|error| {

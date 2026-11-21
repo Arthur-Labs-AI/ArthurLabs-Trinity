@@ -24,7 +24,7 @@ pub mod secrets;
 pub(crate) mod graph_semantic;
 
 #[cfg(test)]
-mod graph_drex;
+pub(crate) mod graph_drex;
 
 #[cfg(all(test, unix))]
 mod graph_smoke;

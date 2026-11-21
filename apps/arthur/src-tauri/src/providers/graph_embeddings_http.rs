@@ -1,14 +1,17 @@
 //! Graph's own embedding transport, using the shared secure provider credentials.
 use std::sync::Arc;
+#[cfg(test)]
 use std::time::Duration;
 
 use serde::Deserialize;
 use serde_json::json;
 
 use crate::graph_v2::embedding::{Batch, Failure, Provider};
-use crate::graph_v2::project::{EmbeddingIdentity, ExecutionMode};
+use crate::graph_v2::project::EmbeddingIdentity;
+#[cfg(test)]
+use crate::graph_v2::project::ExecutionMode;
 
-use super::{ai::AiService, credentials::CredentialSource, http};
+use super::{ai::AiService, credentials::CredentialSource};
 
 const LIMIT: usize = 32 * 1024 * 1024;
 
@@ -39,27 +42,24 @@ struct Usage {
 
 impl OpenAiGraph {
     pub(crate) fn for_project(
-        ai: &AiService,
-        identity: &EmbeddingIdentity,
+        _ai: &AiService,
+        _identity: &EmbeddingIdentity,
     ) -> Result<Self, Failure> {
-        let credential = ai
-            .named_graph_credential(&identity.provider)
-            .ok_or(Failure::Unsupported)?;
-        Self::with_endpoint(
-            identity,
-            credential,
-            super::embed::DEFAULT_ENDPOINT,
-            Duration::from_secs(30),
-        )
+        // Luna is the only permitted OpenAI model for CGv2, and it has no embeddings API.
+        Err(Failure::Unsupported)
     }
 
+    #[cfg(test)]
     fn with_endpoint(
         identity: &EmbeddingIdentity,
         credentials: Arc<dyn CredentialSource>,
         endpoint: &str,
         timeout: Duration,
     ) -> Result<Self, Failure> {
-        if identity.mode != ExecutionMode::Cloud
+        let url = reqwest::Url::parse(endpoint).map_err(|_| Failure::Unsupported)?;
+        if url.scheme() != "http"
+            || url.host_str() != Some("127.0.0.1")
+            || identity.mode != ExecutionMode::Cloud
             || identity.provider != "openai"
             || super::graph_embedding::locked_option(identity).is_none()
         {
@@ -69,7 +69,13 @@ impl OpenAiGraph {
             identity: identity.clone(),
             endpoint: endpoint.into(),
             credentials,
-            client: http::client(timeout).map_err(|_| Failure::Unavailable)?,
+            client: reqwest::Client::builder()
+                .timeout(timeout)
+                .redirect(reqwest::redirect::Policy::none())
+                .retry(reqwest::retry::never())
+                .no_proxy()
+                .build()
+                .map_err(|_| Failure::Unavailable)?,
         })
     }
 
@@ -165,6 +171,24 @@ mod tests {
     }
 
     #[test]
+    fn cloud_embeddings_fail_closed_under_luna_only_policy() {
+        use super::super::{ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
+        let dir = tempfile::tempdir().unwrap();
+        let ai = AiService::new(
+            AiConfigStore::new(dir.path().join("ai.json")),
+            Arc::new(MemorySecretStore::default()),
+            None,
+        );
+        let identity =
+            super::super::graph_embedding::OPTIONS[2].identity("2026-11-16T00:00:00Z".into());
+        assert!(matches!(OpenAiGraph::for_project(&ai, &identity), Err(Failure::Unsupported)));
+        assert!(matches!(OpenAiGraph::with_endpoint(
+            &identity, Arc::new(FixtureKey), super::super::embed::DEFAULT_ENDPOINT,
+            Duration::from_secs(2)
+        ), Err(Failure::Unsupported)));
+    }
+
+    #[test]
     fn graph_http_checks_reported_model_usage_and_partial_slots() {
         let identity =
             super::super::graph_embedding::OPTIONS[2].identity("2026-11-16T00:00:00Z".into());
@@ -184,82 +208,5 @@ mod tests {
         let request = String::from_utf8(observed.recv().unwrap()).unwrap();
         assert!(request.contains("1536"));
         assert!(request.contains("text-embedding-3-small"));
-    }
-}
-
-#[cfg(test)]
-mod acceptance {
-    use super::*;
-    use crate::providers::credentials::FileCredentialSource;
-    use crate::recall::testing::{run, Lab};
-    use crate::storage::graph_v2_index::IndexBudget;
-    use std::sync::atomic::AtomicBool;
-
-    #[test]
-    #[ignore = "billable; requires explicit cloud authorization, key file, rate and cost ceiling"]
-    fn graph_live_openai_acceptance() {
-        assert_eq!(
-            std::env::var("ARTHUR_GRAPH_LIVE_ACCEPT").as_deref(),
-            Ok("authorized")
-        );
-        let limit = std::env::var("ARTHUR_GRAPH_LIVE_MAX_MICROUSD")
-            .unwrap()
-            .parse::<u64>()
-            .unwrap();
-        let rate = std::env::var("ARTHUR_GRAPH_LIVE_RATE")
-            .unwrap()
-            .parse::<u64>()
-            .unwrap();
-        assert!(limit > 0 && rate > 0);
-        let key_file = std::env::var("ARTHUR_GRAPH_LIVE_KEY_FILE").unwrap();
-        let identity =
-            super::super::graph_embedding::OPTIONS[2].identity("2026-11-16T00:00:00Z".into());
-        let adapter = OpenAiGraph::with_endpoint(
-            &identity,
-            Arc::new(FileCredentialSource::new(key_file.into())),
-            crate::providers::embed::DEFAULT_ENDPOINT,
-            Duration::from_secs(30),
-        )
-        .unwrap();
-        let lab = Lab::new();
-        let project = lab
-            .store
-            .create_graph_project("Isolated live acceptance", &identity, true)
-            .unwrap();
-        let object = lab.object(
-            &project.id,
-            "note",
-            "Synthetic Graph test",
-            "The offline checkout requires a signed receipt.",
-        );
-        let report = run(lab.store.reconcile_graph_index(
-            &project.id,
-            "",
-            &adapter,
-            &IndexBudget {
-                max_objects: 1,
-                max_requests: 1,
-                max_input_tokens: 256,
-                max_cost_microusd: Some(limit),
-                rate: Some(rate),
-            },
-            &AtomicBool::new(false),
-        ))
-        .unwrap();
-        assert_eq!(report.ready, 1);
-        assert_eq!(report.requests, 1);
-        assert!(report.reported_tokens > 0);
-        assert!(report.cost_microusd.is_some_and(|cost| cost <= limit));
-        let search = lab
-            .store
-            .discover_graph_candidates(
-                &project.id,
-                &object,
-                &Default::default(),
-                &AtomicBool::new(false),
-            )
-            .unwrap();
-        assert_eq!(search.missing_vectors, 0);
-        assert!(search.candidates.is_empty());
     }
 }

@@ -4,7 +4,6 @@ use crate::graph_v2::project::{
 };
 
 use super::ai::AiService;
-use super::probe::ProbeOutcome;
 
 pub const OPTIONS: [ModelOption; 3] = [
     ModelOption {
@@ -45,23 +44,10 @@ pub fn locked_option(identity: &EmbeddingIdentity) -> Option<&'static ModelOptio
 impl EmbeddingPreflight for AiService {
     fn check<'a>(
         &'a self,
-        option: &'a ModelOption,
+        _option: &'a ModelOption,
     ) -> std::pin::Pin<Box<dyn std::future::Future<Output = Availability> + Send + 'a>> {
-        Box::pin(async move {
-            if option.mode == ExecutionMode::Local {
-                // No native Qwen runtime/model installation is shipped by this build.
-                return Availability::Unsupported;
-            }
-            match self
-                .probe_provider_model(option.provider, option.model)
-                .await
-            {
-                ProbeOutcome::Connected => Availability::Available,
-                ProbeOutcome::InvalidCredential => Availability::InvalidCredential,
-                ProbeOutcome::Unreachable => Availability::Unreachable,
-                ProbeOutcome::Unavailable => Availability::Unavailable,
-                ProbeOutcome::NotConfigured => Availability::NotConfigured,
-            }
-        })
+        // No local embedding runtime is shipped. Luna, the only allowed OpenAI
+        // model for CGv2, does not support the embeddings endpoint.
+        Box::pin(async { Availability::Unsupported })
     }
 }

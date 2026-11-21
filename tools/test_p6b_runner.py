@@ -69,10 +69,10 @@ db.execute("INSERT INTO cg2_verification_attempts VALUES ('x', 'y', 'pending', N
 db.commit()
 with (root / "spend.jsonl").open("wb") as file:
     for event in [
-        {"state":"reserved","number":1,"reserved_microusd":100},
+        {"state":"reserved","number":1,"stage":"system_one","reserved_microusd":100},
         {"state":"reconciled","number":1,"input_tokens":20,"output_tokens":4,
          "estimated_microusd":15},
-        {"state":"reserved","number":2,"reserved_microusd":220},
+        {"state":"reserved","number":2,"stage":"system_two","reserved_microusd":220},
     ]:
         file.write((json.dumps(event) + "\n").encode())
     file.flush()
@@ -80,7 +80,7 @@ with (root / "spend.jsonl").open("wb") as file:
     file.write(b'{"state":"reconc')
     file.flush()
 with (root / "events.jsonl").open("w") as file:
-    for operation in ["input_count", "generation", "input_count", "generation"]:
+    for operation in ["system_one", "input_count", "generation"]:
         file.write(json.dumps({"state":"dispatch_started","operation":operation}) + "\n")
 os._exit(91)
 '''
@@ -99,9 +99,12 @@ os._exit(91)
             self.assertEqual(native["relation_heads"][0]["status"], "verified")
             self.assertEqual(native["verification_attempts"][0]["state"], "pending")
             costs = result["provider_accounting"]
-            self.assertEqual(costs["generation_reservations"], 2)
-            self.assertEqual(costs["generation_dispatch_started"], 2)
-            self.assertEqual(costs["input_count_dispatch_started"], 2)
+            self.assertEqual(costs["paid_requests_reserved"], 2)
+            self.assertEqual(costs["system_one_reservations"], 1)
+            self.assertEqual(costs["system_one_dispatch_started"], 1)
+            self.assertEqual(costs["generation_reservations"], 1)
+            self.assertEqual(costs["generation_dispatch_started"], 1)
+            self.assertEqual(costs["input_count_dispatch_started"], 1)
             self.assertEqual(costs["reconciled_microusd"], 15)
             self.assertEqual(costs["held_microusd"], 220)
             self.assertEqual(costs["reported_input_tokens"], 20)

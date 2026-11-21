@@ -1,5 +1,5 @@
 //! Drex SystemOne wire adapter for the explicitly authorized graph smoke runner.
-use super::{credentials::CredentialSource, http};
+use super::credentials::CredentialSource;
 use crate::graph_v2::{
     classification::{
         self, Answer, Completion, Descriptor, Failure, Outcome, Provider, ProviderFailure, Reason,
@@ -18,11 +18,12 @@ use std::{
     time::Duration,
 };
 
-pub(super) const MODEL: &str = "drex-max-v1.1";
-const ENDPOINT: &str = "https://console.nace.ai/v1/systemone";
+pub(crate) const MODEL: &str = "drex-max-v1.1";
+pub(super) const ENDPOINT: &str = "https://console.nace.ai/v1/systemone";
+pub(crate) const INPUT_TOKEN_LIMIT: u64 = 262_144;
 const RESPONSE_LIMIT: usize = 256 * 1024;
 
-pub(super) fn descriptor() -> Descriptor {
+pub(crate) fn descriptor() -> Descriptor {
     Descriptor {
         provider: "drex".into(),
         model: MODEL.into(),
@@ -310,9 +311,25 @@ impl Drex {
             descriptor: descriptor(),
             credential,
             endpoint: ENDPOINT.into(),
-            client: http::client(Duration::from_secs(60)).map_err(|_| Failure::Unavailable)?,
+            client: reqwest::Client::builder()
+                .timeout(Duration::from_secs(60))
+                .connect_timeout(Duration::from_secs(15))
+                .redirect(reqwest::redirect::Policy::none())
+                .retry(reqwest::retry::never())
+                .no_proxy()
+                .build()
+                .map_err(|_| Failure::Unavailable)?,
         })
     }
+    #[cfg(unix)]
+    pub(super) fn loopback(mut self, endpoint: &str) -> Self {
+        let url = reqwest::Url::parse(endpoint).expect("fixture URL");
+        assert_eq!(url.scheme(), "http");
+        assert_eq!(url.host_str(), Some("127.0.0.1"));
+        self.endpoint = endpoint.into();
+        self
+    }
+
     async fn request(&self, request: &Request) -> Result<Completion, ProviderFailure> {
         let fail = |reason| ProviderFailure {
             reason,
