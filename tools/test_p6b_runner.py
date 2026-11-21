@@ -6,6 +6,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 import p6b_runner as runner
 
@@ -41,6 +42,29 @@ class CustodianTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 runner.durable_new(marker, b"different candidate freeze\n")
             self.assertEqual(marker.read_bytes(), b"first freeze\n")
+
+    def test_uncalibrated_plan_cannot_consume_the_package_or_start_native_execution(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / "prepared"
+            ledger = root / "ledger"
+            output.mkdir(mode=0o700)
+            ledger.mkdir(mode=0o700)
+            freeze = output / "freeze.json"
+            runner.publish(freeze, {
+                "candidate_commit": "fixture-commit",
+                "public_contract_archive_sha256": runner.CONTRACT_SHA256,
+                "plan": {"routing_policy": {"calibration": None}},
+            })
+            args = SimpleNamespace(approve=runner.APPROVAL, output=output, ledger=ledger,
+                                   freeze_sha256=runner.digest(freeze))
+            with patch.object(runner, "clean_commit", return_value="fixture-commit"), \
+                    patch.object(runner, "invoke") as native:
+                with self.assertRaisesRegex(ValueError, "requires validated Drex calibration"):
+                    runner.execute(args)
+                native.assert_not_called()
+            self.assertFalse((output / "started.json").exists())
+            self.assertEqual(list(ledger.iterdir()), [])
 
     def test_crash_exports_last_native_write_and_retains_unsettled_reservation(self):
         with tempfile.TemporaryDirectory() as directory:

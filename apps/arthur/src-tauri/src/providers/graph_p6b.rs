@@ -1,6 +1,10 @@
 //! Isolated, label-blind pair-stage diagnostic. No application entry point.
 use super::*;
 use crate::graph_v2::claims::{ClaimExtractor, ExtractionFailure};
+use crate::graph_v2::drex_calibration;
+
+#[path = "graph_p6b_calibration.rs"]
+mod calibration;
 use crate::providers::{
     graph_semantic::{LUNA_MODEL, LUNA_STANDARD_INPUT, LUNA_STANDARD_OUTPUT},
     graph_smoke::adjudication::{claim_body, BoundInterpretation},
@@ -200,13 +204,14 @@ fn routing_policy(cfg: &LunaOperations) -> Policy {
     }
 }
 
-fn plan(input: &InputFile, cfg: &LunaOperations) -> Value {
+fn plan(input: &InputFile, cfg: &LunaOperations, policy: &Policy) -> Value {
     let (extraction, pair, reading) = bounds(cfg);
     let requests = input.cases.len() * (2 + MAX_PAIRS * 3 + 2 * EXTRACT_MAX_CLAIMS);
     json!({"schema_version": RESULT_VERSION, "policy": POLICY,
         "native_verification_policy":verification::LUNA_DIAGNOSTIC_POLICY,
         "verification_provenance":"same_model_blind_diagnostic","trusted_ui_eligible":false,
-        "track":"preselected_pair", "routing_policy":routing_policy(cfg),
+        "track":"preselected_pair", "routing_policy":policy,
+        "drex_operation":drex_calibration::binding(),"drex_descriptor_key":graph_drex::descriptor().key(),
         "case_ids":input.cases.iter().map(|case| &case.case_id).collect::<Vec<_>>(),
         "currency":"USD", "limit_pairs_per_case":MAX_PAIRS, "automatic_retries":0,
         "max_generation_requests":requests,
@@ -366,6 +371,7 @@ async fn run_case(
     base: &str,
     key: ApiKey,
     drex: &Drex,
+    policy: &Policy,
 ) -> bool {
     let budget = Budget::with_ceiling(folder, case_ceiling(cfg));
     budget.scope(&case.case_id, None);
@@ -460,7 +466,6 @@ async fn run_case(
                 first: Mutex::new(None),
             },
         };
-        let policy = routing_policy(cfg);
         let run_id = lab
             .store
             .begin_semantic_run(
@@ -468,7 +473,7 @@ async fn run_case(
                 &project,
                 &inputs,
                 inputs[0].coverage.clone(),
-                &policy,
+                policy,
                 one.descriptor(),
                 reasoner.descriptor(),
             )
@@ -580,7 +585,14 @@ async fn run_case(
     halted.is_none()
 }
 
-fn execute(input: &InputFile, root: &Path, cfg: &LunaOperations, key: ApiKey, drex: &Drex) {
+fn execute(
+    input: &InputFile,
+    root: &Path,
+    cfg: &LunaOperations,
+    key: ApiKey,
+    drex: &Drex,
+    policy: &Policy,
+) {
     let sources: BTreeMap<_, _> = input
         .objects
         .iter()
@@ -601,6 +613,7 @@ fn execute(input: &InputFile, root: &Path, cfg: &LunaOperations, key: ApiKey, dr
             BASE,
             key.clone(),
             drex,
+            policy,
         )) {
             break;
         }
@@ -611,12 +624,44 @@ fn execute(input: &InputFile, root: &Path, cfg: &LunaOperations, key: ApiKey, dr
 #[ignore = "use the P6-B preparation CLI; live execution requires separate explicit approval"]
 fn p6b_entrypoint() {
     let root = PathBuf::from(std::env::var_os("ARTHUR_P6B_DIRECTORY").unwrap());
+    let cfg = luna_operations();
+    let mode = std::env::var("ARTHUR_P6B_MODE").unwrap();
+    let mut policy = routing_policy(&cfg);
+    if mode == "calibrate" {
+        match fs::read(root.join("policy.json")) {
+            Ok(bytes) => {
+                policy = serde_json::from_slice(&bytes).expect("native routing policy");
+                assert!(
+                    policy.valid() && policy.calibration.is_none(),
+                    "provide a valid native policy without existing calibration"
+                );
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => panic!("cannot read native routing policy: {error}"),
+        }
+        calibration::run_offline(&root, &cfg, &policy).expect("development calibration input");
+        return;
+    }
+    let receipt = root.join("calibration.json");
+    match fs::read(receipt) {
+        Ok(bytes) => drex_calibration::install(
+            &mut policy,
+            &graph_drex::descriptor(),
+            serde_json::from_slice(&bytes).expect("versioned Drex calibration"),
+        )
+        .expect("compatible verified-development calibration required"),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(error) => panic!("cannot read Drex calibration: {error}"),
+    }
     let bytes = fs::read(root.join("input.json")).unwrap();
     let input = InputFile::parse(&bytes).expect("valid blind runner input required");
-    let cfg = luna_operations();
-    match std::env::var("ARTHUR_P6B_MODE").as_deref() {
-        Ok("prepare") => atomic_json(&root.join("plan.json"), &plan(&input, &cfg)),
-        Ok("run") => {
+    match mode.as_str() {
+        "prepare" => atomic_json(&root.join("plan.json"), &plan(&input, &cfg, &policy)),
+        "run" => {
+            assert!(
+                policy.calibration.is_some(),
+                "validated Drex calibration required before P6-B"
+            );
             assert_eq!(
                 std::env::var("ARTHUR_P6B_APPROVAL").as_deref(),
                 Ok(RUN_TOKEN)
@@ -627,7 +672,12 @@ fn p6b_entrypoint() {
                 freeze["input_sha256"],
                 crate::graph_v2::benchmark::digest(&bytes)
             );
-            assert_eq!(freeze["plan"], plan(&input, &cfg));
+            assert_eq!(freeze["plan"], plan(&input, &cfg, &policy));
+            let receipt_bytes = fs::read(root.join("calibration.json")).unwrap();
+            assert_eq!(
+                freeze["calibration_sha256"],
+                crate::graph_v2::benchmark::digest(&receipt_bytes)
+            );
             assert!(root.join("started.json").is_file());
             let key = ApiKey::parse(&std::env::var("OPENAI_API_KEY").expect("OpenAI key required"))
                 .expect("invalid OpenAI key");
@@ -635,7 +685,7 @@ fn p6b_entrypoint() {
                 ApiKey::parse(&std::env::var("DREX_API_KEY").expect("Drex key required"))
                     .expect("invalid Drex key");
             let drex = Drex::new(Arc::new(Key(drex_key))).expect("Drex transport");
-            execute(&input, &root, &cfg, key, &drex);
+            execute(&input, &root, &cfg, key, &drex, &policy);
         }
         _ => panic!("unsupported P6-B mode"),
     }
@@ -671,7 +721,8 @@ mod tests {
         let parse = |value: &Value| InputFile::parse(&serde_json::to_vec(value).unwrap());
         let input = parse(&example).unwrap();
         assert_eq!(input.objects[0].body, format!("\r\n{ASSERTION}\r\n"));
-        let budget = plan(&input, &luna_operations());
+        let cfg = luna_operations();
+        let budget = plan(&input, &cfg, &routing_policy(&cfg));
         assert_eq!(budget["max_cost_microusd"], 94_790);
         assert_eq!(budget["one_pair_per_case_bound_microusd"], 28_347);
         assert_eq!(budget["max_generation_requests"], 30);
@@ -898,7 +949,7 @@ mod tests {
         (base, worker)
     }
 
-    fn offline_case(
+    pub(super) fn offline_case(
         calls: usize,
         bad_proof: bool,
         bad_quote: bool,
@@ -919,6 +970,7 @@ mod tests {
             &format!("{base}/v1/responses"),
             key,
             &drex,
+            &routing_policy(&luna_operations()),
         ));
         worker.join().unwrap();
         let rows = |path| {

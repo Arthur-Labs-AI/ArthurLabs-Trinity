@@ -202,6 +202,11 @@ def prepare(args):
     output.mkdir(mode=0o700)
     sync_directory(output.parent)
     durable_new(output / "input.json", raw)
+    if args.calibration:
+        with args.calibration.open("rb") as file:
+            receipt = file.read(64 * 1024 + 1)
+        require(len(receipt) <= 64 * 1024, "calibration receipt exceeds size limit")
+        durable_new(output / "calibration.json", receipt)
     require(invoke(binary, output, "prepare") == 0 and (output / "plan.json").is_file(),
             "native input validation failed")
     plan = content(output / "plan.json")
@@ -209,7 +214,9 @@ def prepare(args):
     record = {"schema_version": "arthur.p6b.freeze.1", "candidate_commit": commit,
               "public_contract_archive_sha256": CONTRACT_SHA256,
               "public_manifest_sha256": manifest_hash, "package_sha256": manifest["sha256"],
-              "input_sha256": digest(output / "input.json"), "binary": str(binary),
+              "input_sha256": digest(output / "input.json"),
+              "calibration_sha256": digest(output / "calibration.json") if args.calibration else None,
+              "binary": str(binary),
               "binary_sha256": digest(binary), "plan": plan,
               "rustc": subprocess.check_output(["rustc", "--version"], text=True).strip()}
     publish(output / "freeze.json", record)
@@ -333,6 +340,10 @@ def execute(args):
         require(clean_commit() == freeze["candidate_commit"], "candidate commit differs from freeze")
         require(freeze["public_contract_archive_sha256"] == CONTRACT_SHA256,
                 "public contract differs from freeze")
+        require(freeze["plan"]["routing_policy"]["calibration"] is not None,
+                "P6-B requires validated Drex calibration")
+        require(digest(output / "calibration.json") == freeze.get("calibration_sha256"),
+                "Drex calibration bytes differ from freeze")
         require(len(freeze["plan"]["case_ids"]) == 80, "paid entry requires a frozen 80-case input")
         require(re.fullmatch(r"[0-9a-f]{64}", freeze["package_sha256"]), "invalid package digest")
         require(digest(output / "input.json") == freeze["input_sha256"], "raw input differs from freeze")
@@ -377,23 +388,49 @@ def recover(args):
         os.close(lock)
 
 
+def calibrate(args):
+    # This mode executes a native replay only, with both credentials stripped.
+    require(bool(args.validation) == bool(args.fit_report),
+            "validation requires the previously frozen fit report")
+    binary = build()
+    output = args.output.absolute()
+    output.mkdir(mode=0o700)
+    for source, name in [(args.fit, "fit.json"), (args.validation, "validation.json"),
+                         (args.fit_report, "fit-report.json"), (args.policy, "policy.json")]:
+        if source:
+            with source.open("rb") as file:
+                raw = file.read(64 * 1024 * 1024 + 1)
+            require(len(raw) <= 64 * 1024 * 1024, "development cohort exceeds 64 MiB")
+            durable_new(output / name, raw)
+    require(invoke(binary, output, "calibrate") == 0, "development calibration replay failed")
+    report = content(output / "calibration-report.json")
+    print(json.dumps(report, indent=2))
+    return 0 if report["state"] in {"fit_only", "qualified"} else 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     preflight = commands.add_parser("prepare")
     preflight.add_argument("--input", type=Path, required=True)
     preflight.add_argument("--manifest", type=Path, required=True)
+    preflight.add_argument("--calibration", type=Path)
+    calibration = commands.add_parser("calibrate")
+    calibration.add_argument("--fit", type=Path, required=True)
+    calibration.add_argument("--validation", type=Path)
+    calibration.add_argument("--fit-report", type=Path)
+    calibration.add_argument("--policy", type=Path, help="uncalibrated native policy (defaults to P6-B)")
     live = commands.add_parser("run")
     live.add_argument("--ledger", type=Path, required=True)
     live.add_argument("--approve", required=True)
     live.add_argument("--freeze-sha256", required=True)
     live.add_argument("--max-microusd", type=int, required=True)
     recovery = commands.add_parser("recover")
-    for command in [preflight, live, recovery]:
+    for command in [preflight, live, recovery, calibration]:
         command.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
-        return {"prepare": prepare, "run": execute, "recover": recover}[args.command](args)
+        return {"prepare": prepare, "run": execute, "recover": recover, "calibrate": calibrate}[args.command](args)
     except (FileExistsError, ValueError, OSError, subprocess.SubprocessError) as error:
         # Never log credential content, provider bodies, or raw input values.
         print(f"P6-B: {error}", file=sys.stderr)

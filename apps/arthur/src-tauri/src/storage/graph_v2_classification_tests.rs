@@ -46,6 +46,7 @@ pub(in crate::storage) fn policy(one: &Descriptor) -> Policy {
             low_risk_min: 0.9,
             negative_min: 0.95,
             bins: vec![(0.0, 0.1), (0.8, 0.98)],
+            drex_selective: None,
         }),
         previous_error_claims: BTreeSet::new(),
         max_requests: 32,
@@ -1432,4 +1433,107 @@ fn unchanged_revision_id_cannot_authorize_altered_source_text_or_same_model_reas
         )
         .is_err());
     assert_eq!(one.calls.load(Ordering::Relaxed), 0);
+}
+
+#[test]
+fn native_executor_skips_s2_only_for_validated_unsampled_drex_negatives() {
+    use crate::graph_v2::drex_calibration::{self, DrexCalibration, Validation};
+
+    let lab = Lab::new();
+    let (project, mut inputs) = pair_inputs(&lab, 0);
+    inputs.truncate(1);
+    let input = &inputs[0];
+    let mut one = Scripted::new("fixture-one", false, Script::Label(Label::NO_RELATION));
+    one.descriptor = crate::providers::graph_drex::descriptor();
+    let two = Scripted::new("fixture-two", true, Script::Label(Label::NO_RELATION));
+    lab.store
+        .set_semantic_permission(&project, "drex", &Stage::One, true)
+        .unwrap();
+    let mut policy = policy(one.descriptor());
+    policy.calibration = None;
+    policy.audit_ppm.insert("routine".into(), 500_000);
+    policy.max_cost_microusd = 30_000;
+
+    let receipt = DrexCalibration {
+        version: drex_calibration::VERSION.into(),
+        descriptor: one.descriptor().key(),
+        operation: drex_calibration::binding().into(),
+        policy: drex_calibration::policy_key(&policy),
+        fit_sha256: fingerprint(&"synthetic fit samples"),
+        validation_sha256: fingerprint(&"synthetic validation samples"),
+        fit_review_sha256: fingerprint(&"synthetic fit review"),
+        validation_review_sha256: fingerprint(&"synthetic validation review"),
+        minimum_confidence: 0.8,
+        fit_eligible: drex_calibration::MIN_FIT,
+        validation: drex_calibration::LANGUAGES
+            .into_iter()
+            .map(|language| {
+                (
+                    language.into(),
+                    Validation {
+                        eligible: drex_calibration::MIN_VALIDATION_PER_LANGUAGE,
+                        errors: 0,
+                    },
+                )
+            })
+            .collect(),
+    };
+    drex_calibration::install(&mut policy, one.descriptor(), receipt).unwrap();
+    let semantic = answer(input, Label::NO_RELATION)
+        .semantic(input, one.descriptor())
+        .unwrap();
+
+    for audit in [false, true] {
+        let logical_id = (0..128)
+            .map(|i| format!("fixture-{i}"))
+            .find(|logical_id| {
+                route(logical_id, input, &semantic, one.descriptor(), &policy)
+                    .sample
+                    .is_some_and(|sample| sample.sampled == audit)
+            })
+            .expect("synthetic run ID with the required audit sample");
+        let run_id = lab
+            .store
+            .begin_semantic_run(
+                &logical_id,
+                &project,
+                &inputs,
+                input.coverage.clone(),
+                &policy,
+                one.descriptor(),
+                two.descriptor(),
+            )
+            .unwrap();
+        let result = run(crate::graph_v2_classification_runtime::execute(
+            &lab.store,
+            &run_id,
+            &one,
+            &two,
+            &AtomicBool::new(false),
+        ))
+        .unwrap();
+        let observation = &result.observations[0];
+        assert_eq!(observation.two.is_some(), audit);
+        assert_eq!(
+            observation
+                .route
+                .as_ref()
+                .unwrap()
+                .sample
+                .as_ref()
+                .unwrap()
+                .sampled,
+            audit
+        );
+        assert!(observation
+            .one
+            .as_ref()
+            .unwrap()
+            .judgement
+            .confidence
+            .calibrated
+            .is_none());
+        assert_eq!(observation.failure, None);
+    }
+    assert_eq!(two.calls.load(Ordering::Relaxed), 1);
 }

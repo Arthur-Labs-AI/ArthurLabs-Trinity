@@ -1017,6 +1017,7 @@ fn quality_four_arms_include_an_audit_only_false_negative_recovery_through_p4() 
             low_risk_min: 0.9,
             negative_min: 0.95,
             bins: vec![(0.0, 0.99)],
+            drex_selective: None,
         };
         let policy = policy(arm, Some(&cal), true);
         for input in &mut inputs {
@@ -1101,6 +1102,7 @@ fn quality_arm_a_keeps_drex_judgement_separate_from_native_verifier_context() {
         low_risk_min: 0.9,
         negative_min: 0.95,
         bins: vec![(0.0, 0.99)],
+        drex_selective: None,
     };
     let policy = policy(Arm::A, Some(&cal), true);
     inputs[0].policy_version = policy.version.clone();

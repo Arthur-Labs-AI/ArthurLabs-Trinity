@@ -4,7 +4,7 @@ The runner implements the preselected-pair track of the approved Public Qualific
 
 The phase baseline is P6-A commit `d5ef70be2e66d00221465303bb73f74cd448a1fa`. The first P6-B runner at `d066ec91bec4718675ed8003da0716726a51ed14` recorded an S2-only diagnostic. Freeze the current P6-B commit from a clean checkout for the finalized model configuration.
 
-P6-B imports immutable sources into a separate SQLite store for each case. It runs native P1 extraction and publication, selects claim pairs on the two supplied objects, sends them to Drex System One, and follows native P3 routing to Luna System Two. The frozen policy preserves the native confidence, conflict, prerequisite and negative-audit rules. It has no validated Drex calibration, so the native uncalibrated route conservatively escalates and has no audit-eligible negatives. Each observation records route reasons, audit eligibility and stage outputs.
+P6-B imports immutable sources into a separate SQLite store for each case. It runs native P1 extraction and publication, selects claim pairs on the two supplied objects, sends them to Drex System One, and follows native P3 routing to Luna System Two. The frozen policy preserves the native confidence, conflict, prerequisite and negative-audit rules. A validated Drex receipt can let eligible unsampled negatives terminate at S1. The current evidence does not qualify such a receipt. Without one, the native route conservatively escalates and has no audit-eligible negatives. Paid P6-B is blocked before its one-time consumption marker. Each observation records route reasons, audit eligibility and stage outputs. See [Drex development calibration](drex-calibration.md).
 
 For P4, `cg2.evidence.9.luna-diagnostic.1` explicitly permits the fixed Drex/Luna manifest and a separate same-model Luna verifier. Native P4 reserves the attempt before dispatch. The verifier receives the exact sources and P1 projections in a fresh blinded request and, when needed, reviews applicability, context and rivals using its own reading in a separate proof request. Both calls exclude the S1 and S2 hypotheses. The native writer applies its evidence, currentness, lifecycle, permission, independent-reading and financial checks. Diagnostic `Verified` remains visible in the benchmark export and in SQLite with its versioned policy and model provenance. Ordinary graph reads show it as `ReviewRequired / PolicyChanged`. The trusted policy `cg2.evidence.9` retains the model-identity guard. Production Trusted UI remains disabled. Single-claim diagnostic readings run after admission using the existing claim-alone prompt and validator, with no influence on the graph decision.
 
@@ -97,10 +97,10 @@ Prepare without model calls or credentials. Use an output directory that does no
 ```sh
 python3 -B tools/p6b_runner.py prepare \
   --input "$P6B_BLIND_SOURCE_EXPORT" --manifest "$P6B_PUBLIC_MANIFEST" \
-  --output "$P6B_PRIVATE_RUN_DIRECTORY"
+  --calibration "$P6B_VALIDATED_DREX_RECEIPT" --output "$P6B_PRIVATE_RUN_DIRECTORY"
 ```
 
-Review the printed `freeze_sha256` and recorded plan, and bind that digest to the custodian's approval and preregistered scoring protocol. Preserve the exact binary and private output. Use a single persistent owner-only directory (`0700`) as the custodian's consumption ledger across candidate revisions and locations. After separate authorization for the exposure and maximum spend, the custodian can supply `OPENAI_API_KEY` and `DREX_API_KEY` securely in the environment and invoke:
+For offline preparation while calibration is blocked, omit `--calibration`. The resulting freeze cannot be executed. Once the development receipt qualifies, prepare a fresh output and approve its freeze. Review the printed `freeze_sha256` and recorded plan, and bind that digest to the custodian's approval and preregistered scoring protocol. Preserve the exact binary and private output. Use a single persistent owner-only directory (`0700`) as the custodian's consumption ledger across candidate revisions and locations. After separate authorization for the exposure and maximum spend, the custodian can supply `OPENAI_API_KEY` and `DREX_API_KEY` securely in the environment and invoke:
 
 ```sh
 python3 -B tools/p6b_runner.py run \

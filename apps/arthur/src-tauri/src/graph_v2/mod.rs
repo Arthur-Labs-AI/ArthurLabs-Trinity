@@ -12,6 +12,7 @@ pub mod retrieval;
 pub mod embedding;
 
 pub mod classification;
+pub mod drex_calibration;
 
 #[cfg(test)]
 pub mod verification;

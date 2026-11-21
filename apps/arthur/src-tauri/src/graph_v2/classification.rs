@@ -434,10 +434,13 @@ pub struct Calibration {
     pub negative_min: f64,
     /// Monotonic score bins fitted outside the production classifier.
     pub bins: Vec<(f64, f64)>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drex_selective: Option<super::drex_calibration::DrexCalibration>,
 }
 impl Calibration {
     pub fn probability(&self, descriptor: &Descriptor, score: Option<f64>) -> Option<f64> {
-        if self.descriptor != descriptor.key()
+        if descriptor.provider == "drex"
+            || self.descriptor != descriptor.key()
             || self.version.is_empty()
             || self.bins.is_empty()
             || self
@@ -520,11 +523,6 @@ pub fn route(
         .calibration
         .as_ref()
         .and_then(|c| c.probability(descriptor, judgement.confidence.self_reported));
-    match (p, policy.calibration.as_ref()) {
-        (Some(p), Some(c)) if p >= c.low_risk_min => {}
-        (None, _) => reasons.push(EscalationReason::UncalibratedConfidence),
-        _ => reasons.push(EscalationReason::LowConfidence),
-    }
     if !judgement.competing_kinds.is_empty() {
         reasons.push(EscalationReason::CompetingKinds);
     }
@@ -576,6 +574,7 @@ pub fn route(
     }
     let complex = [&input.a.claim, &input.b.claim].iter().any(|c| {
         !c.conditions.is_empty()
+            || (descriptor.provider == "drex" && !c.context.is_empty())
             || c.scope.is_some()
             || !c.quantifiers.is_empty()
             || c.epistemic_status != super::claims::EpistemicStatus::Asserted
@@ -632,9 +631,30 @@ pub fn route(
         "routine"
     }
     .to_owned();
-    let confident_negative = judgement.verdict == Verdict::Classified(Label::NO_RELATION)
-        && p.zip(policy.calibration.as_ref())
-            .is_some_and(|(p, c)| p >= c.negative_min);
+    let negative = judgement.verdict == Verdict::Classified(Label::NO_RELATION);
+    let confident_negative = if descriptor.provider == "drex" {
+        let receipt = policy.calibration.as_ref().and_then(|c| c.drex_selective.as_ref())
+            .filter(|receipt| receipt.matches(descriptor, policy));
+        let above_threshold = receipt.zip(judgement.confidence.self_reported)
+            .filter(|_| negative)
+            .map(|(receipt, score)| (receipt.minimum_confidence..=1.0).contains(&score));
+        // A calibrated negative still needs all existing risk checks. A
+        // Drex positive carries no source evidence in the pinned adapter.
+        let eligible = above_threshold == Some(true) && reasons.is_empty();
+        match above_threshold {
+            None => reasons.push(EscalationReason::UncalibratedConfidence),
+            Some(false) => reasons.push(EscalationReason::LowConfidence),
+            Some(true) => {}
+        }
+        eligible
+    } else {
+        match (p, policy.calibration.as_ref()) {
+            (Some(p), Some(c)) if p >= c.low_risk_min => {}
+            (None, _) => reasons.push(EscalationReason::UncalibratedConfidence),
+            _ => reasons.push(EscalationReason::LowConfidence),
+        }
+        negative && p.zip(policy.calibration.as_ref()).is_some_and(|(p, c)| p >= c.negative_min)
+    };
     let sample = confident_negative.then(|| {
         AuditSample::select(
             policy.seed,
