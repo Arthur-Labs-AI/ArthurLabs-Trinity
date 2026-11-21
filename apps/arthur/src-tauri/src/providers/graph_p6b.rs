@@ -141,7 +141,8 @@ fn drex_bound() -> u64 {
 }
 
 fn max_drex_requests() -> usize {
-    MAX_PAIRS.div_ceil(graph_drex::descriptor().max_batch)
+    // Large inputs can require single-pair batches.
+    MAX_PAIRS
 }
 
 fn bounds(cfg: &LunaOperations) -> (u64, u64, u64) {
@@ -723,11 +724,11 @@ mod tests {
         assert_eq!(input.objects[0].body, format!("\r\n{ASSERTION}\r\n"));
         let cfg = luna_operations();
         let budget = plan(&input, &cfg, &routing_policy(&cfg));
-        assert_eq!(budget["max_cost_microusd"], 94_790);
+        assert_eq!(budget["max_cost_microusd"], 110_520);
         assert_eq!(budget["one_pair_per_case_bound_microusd"], 28_347);
         assert_eq!(budget["max_generation_requests"], 30);
-        assert_eq!(budget["max_system_one_requests"], 2);
-        assert_eq!(budget["max_paid_requests"], 32);
+        assert_eq!(budget["max_system_one_requests"], 4);
+        assert_eq!(budget["max_paid_requests"], 34);
         assert_eq!(
             budget["native_verification_policy"],
             verification::LUNA_DIAGNOSTIC_POLICY
@@ -847,6 +848,7 @@ mod tests {
         bad_proof: bool,
         bad_quote: bool,
         unmetered: bool,
+        drex_choice: &'static str,
     ) -> (String, thread::JoinHandle<()>) {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         listener.set_nonblocking(true).unwrap();
@@ -899,10 +901,10 @@ mod tests {
                         .as_object()
                         .unwrap()
                         .keys()
-                        .map(|kind| (kind, if kind == "contradicts" { 1.0 } else { 0.0 }))
+                        .map(|kind| (kind, if kind == drex_choice { 1.0 } else { 0.0 }))
                         .collect();
                     json!({"model":graph_drex::MODEL,"answers":{"q0":{"type":"choice",
-                        "choice":"contradicts","confidence":0.91,"probabilities":probabilities}},
+                        "choice":drex_choice,"confidence":0.91,"probabilities":probabilities}},
                         "usage":{"input_tokens":106,"output_tokens":17}})
                 } else if first.starts_with("POST /v1/responses/input_tokens ") {
                     assert_eq!(request["model"], LUNA_MODEL);
@@ -955,7 +957,54 @@ mod tests {
         bad_quote: bool,
         unmetered: bool,
     ) -> (bool, Value, Vec<Value>, Vec<Value>) {
-        let (base, worker) = loopback(calls, bad_proof, bad_quote, unmetered);
+        offline_case_with_policy(calls, bad_proof, bad_quote, unmetered, false)
+    }
+
+    fn offline_case_with_policy(
+        calls: usize,
+        bad_proof: bool,
+        bad_quote: bool,
+        unmetered: bool,
+        direct: bool,
+    ) -> (bool, Value, Vec<Value>, Vec<Value>) {
+        let cfg = luna_operations();
+        let descriptor = graph_drex::descriptor();
+        let mut policy = routing_policy(&cfg);
+        if direct {
+            use drex_calibration::{DrexCalibration, PositiveThreshold, Validation};
+            let receipt =
+                DrexCalibration {
+                    version: drex_calibration::VERSION.into(),
+                    descriptor: descriptor.key(),
+                    operation: drex_calibration::binding().into(),
+                    policy: drex_calibration::policy_key(&policy),
+                    fit_sha256: fingerprint(&"loopback fit"),
+                    validation_sha256: fingerprint(&"loopback validation"),
+                    fit_review_sha256: fingerprint(&"loopback fit review"),
+                    validation_review_sha256: fingerprint(&"loopback validation review"),
+                    minimum_confidence: None,
+                    fit_eligible: 0,
+                    validation: BTreeMap::new(),
+                    positives: BTreeMap::from([(
+                        RelationKind::Duplicates,
+                        PositiveThreshold {
+                            minimum_confidence: 0.9,
+                            fit_eligible: drex_calibration::MIN_FIT,
+                            validation: drex_calibration::LANGUAGES
+                                .into_iter()
+                                .map(|lang| {
+                                    (lang.into(), Validation {
+                        eligible: drex_calibration::MIN_POSITIVE_VALIDATION_PER_LANGUAGE, errors: 0,
+                    })
+                                })
+                                .collect(),
+                        },
+                    )]),
+                };
+            drex_calibration::install(&mut policy, &descriptor, receipt).unwrap();
+        }
+        let choice = if direct { "duplicates" } else { "contradicts" };
+        let (base, worker) = loopback(calls, bad_proof, bad_quote, unmetered, choice);
         let root = tempfile::tempdir().unwrap();
         let input = InputFile::parse(example().to_string().as_bytes()).unwrap();
         let key = ApiKey::parse("fixture-no-network").unwrap();
@@ -970,7 +1019,7 @@ mod tests {
             &format!("{base}/v1/responses"),
             key,
             &drex,
-            &routing_policy(&luna_operations()),
+            &policy,
         ));
         worker.join().unwrap();
         let rows = |path| {
@@ -1059,6 +1108,31 @@ mod tests {
                 .count(),
             15
         );
+    }
+
+    #[test]
+    fn calibrated_drex_positive_skips_s2_and_requires_blinded_p4_proof() {
+        for (bad_proof, expected) in [(false, "verified"), (true, "suggested")] {
+            let (continued, result, spend, _) =
+                offline_case_with_policy(13, bad_proof, false, false, true);
+            assert!(continued, "{result}");
+            let observation = &result["semantic"]["observations"][0];
+            assert!(observation["two"].is_null());
+            assert_eq!(observation["route"]["reasons"], json!([]));
+            assert_eq!(observation["effective"]["judgement"]["evidence"], json!([]));
+            assert_eq!(
+                observation["one"]["drex_scores"]["probabilities"]["duplicates"],
+                1.0
+            );
+            assert_eq!(observation["one"]["drex_scores"]["margin"], 1.0);
+            let edge = &result["native_relation_groups"]["groups"][0]["edges"][0];
+            assert_eq!(edge["status"], expected);
+            assert_eq!(
+                edge["evidence"].as_array().unwrap().len(),
+                if bad_proof { 0 } else { 2 }
+            );
+            assert_eq!(spend.len(), 14);
+        }
     }
 
     #[test]

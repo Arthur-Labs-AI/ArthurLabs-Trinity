@@ -325,6 +325,7 @@ impl CaptureStore {
                 created_at:match &prior {Some(edge)=>edge.created_at.clone(),None=>now_rfc3339()?},
                 updated_at:String::new(),
             };
+            let valid_proposal = observation.direct_drex_positive() || grounding(&observation,&edge.evidence);
             let mut record = |status, reason| {
                 edge.status=status;
                 edge.reason=reason;
@@ -335,7 +336,7 @@ impl CaptureStore {
                 persist(c,&mut edge,expected)?;
                 Ok(Admission::Complete(Box::new(Outcome::edge(edge.clone()))))
             };
-            if !grounding(&observation,&proposal(&observation).unwrap().2) {
+            if !valid_proposal {
                 return record(Status::Rejected,Reason::InvalidEvidence);
             }
             if rejected {

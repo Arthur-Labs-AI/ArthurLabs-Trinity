@@ -337,6 +337,7 @@ pub(super) fn normalize_scr(
             ),
         };
         answers.push(Answer {
+            drex_scores: None,
             candidate_id: row.candidate_id,
             outcome,
             kind,

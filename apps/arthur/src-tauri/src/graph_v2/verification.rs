@@ -525,7 +525,7 @@ pub fn assess(request: &Request, bytes: &[u8]) -> Result<(Status, Assessment), R
             answer.reason = Reason::SemanticInterpretationMismatch;
             return Ok((Status::Suggested, answer));
         }
-    } else if classifier.is_some() {
+    } else if classifier.is_some() || request.observation.direct_drex_positive() {
         answer.predicate = Finding::Uncertain;
         answer.primary = Finding::Uncertain;
         answer.reason = Reason::SemanticInterpretationMismatch;

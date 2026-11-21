@@ -1043,3 +1043,52 @@ fn human_rejection_survives_unchanged_replay_and_changed_source_review() {
         .any(|edge| edge.status == Status::ReviewRequired
             && edge.reason == Reason::PriorHumanRejection));
 }
+
+#[test]
+fn resolved_negative_is_reclassified_when_another_job_uses_a_new_policy() {
+    let lab = Lab::new();
+    let project = create(&lab, 0);
+    add(&lab, &project, "A", "The cabinet contains ceramic tiles.");
+    add(&lab, &project, "B", "The printer contains ink.");
+    lab.store.enroll_evolution(&project).unwrap();
+    let one = Semantic::new("one", false);
+    let two = Semantic::new("two", true);
+    let policy = fixture_policy();
+    let embedding = Embed(identity(0));
+    let retrieval = Default::default();
+    let pipeline = Pipeline {
+        notices: None,
+        extractor: None,
+        one: &one,
+        two: &two,
+        verifier: None,
+        embedding: Some(&embedding),
+        semantic: &policy,
+        retrieval: &retrieval,
+    };
+    assert!(step(&lab, &project, 0, &pipeline).is_some());
+    assert_eq!(one.calls.load(Ordering::SeqCst), 1);
+    let mut changed = policy.clone();
+    changed.version = "changed-policy.1".into();
+    assert!(step(
+        &lab,
+        &project,
+        0,
+        &Pipeline {
+            semantic: &changed,
+            ..pipeline
+        }
+    )
+    .is_some());
+    assert_eq!(one.calls.load(Ordering::SeqCst), 2);
+    assert_eq!(
+        lab.store
+            .query_i64_for_test("SELECT count(*) FROM cg2_evolution_pairs"),
+        1
+    );
+    assert_eq!(
+        lab.store
+            .query_i64_for_test("SELECT count(*) FROM cg2_semantic_runs"),
+        2
+    );
+}

@@ -816,6 +816,7 @@ fn independent_verifier_blinds_the_proposal_and_validates_indexed_citations() {
     }
     let cfg = config();
     let semantic = Answer {
+        drex_scores: None,
         reading: None,
         candidate_id: input.pair.id.clone(),
         outcome: Outcome::Relation,

@@ -12,10 +12,10 @@ fn accounting(
     output: Option<u64>,
     failure: Option<Failure>,
 ) -> Accounting {
-    let actual = input.zip(output).and_then(|(input, output)| {
+    let actual = input.zip(output).map(|(input, output)| {
         let cost = (input as u128) * (descriptor.input_microusd_per_million as u128)
             + (output as u128) * (descriptor.output_microusd_per_million as u128);
-        u64::try_from(cost.div_ceil(1_000_000)).ok()
+        u64::try_from(cost.div_ceil(1_000_000)).unwrap_or(u64::MAX)
     });
     Accounting {
         request_id: work.request.id.clone(),
@@ -180,6 +180,12 @@ pub(crate) async fn execute_stages(
                 }
             };
             if usage.charged_microusd > work.reservation
+                || usage
+                    .output_tokens
+                    .is_some_and(|tokens| tokens > u64::from(descriptor.max_output_tokens))
+                || usage.input_tokens.is_some_and(|tokens| {
+                    tokens > work.token_reservation - u64::from(descriptor.max_output_tokens)
+                })
                 || usage
                     .input_tokens
                     .zip(usage.output_tokens)

@@ -934,6 +934,7 @@ impl Provider for Scripted {
                         vec![]
                     };
                     Answer {
+                        drex_scores: None,
                         reading: None,
                         candidate_id: input.pair.id.clone(),
                         outcome: if kind.is_some() {

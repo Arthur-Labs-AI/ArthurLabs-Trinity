@@ -308,6 +308,7 @@ impl Provider for SavedOne {
                 return Err(fail(Failure::InvalidAssessment));
             };
             let answer = Answer {
+                drex_scores: None,
                 reading: None,
                 candidate_id: request.inputs[0].pair.id.clone(),
                 outcome: Proposal::Relation,

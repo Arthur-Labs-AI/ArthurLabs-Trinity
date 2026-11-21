@@ -2,8 +2,8 @@
 use super::credentials::CredentialSource;
 use crate::graph_v2::{
     classification::{
-        self, Answer, Completion, Descriptor, Failure, Outcome, Provider, ProviderFailure, Reason,
-        Request, Stage,
+        self, Answer, Completion, Descriptor, DrexScores, Failure, Outcome, Provider,
+        ProviderFailure, Reason, Request, Stage,
     },
     decision::EscalationReason,
     ontology::{Direction, RelationKind},
@@ -18,7 +18,7 @@ use std::{
     time::Duration,
 };
 
-pub(crate) const MODEL: &str = "drex-max-v1.1";
+pub(crate) use crate::graph_v2::drex_calibration::MODEL;
 pub(super) const ENDPOINT: &str = "https://console.nace.ai/v1/systemone";
 pub(crate) const INPUT_TOKEN_LIMIT: u64 = 262_144;
 const RESPONSE_LIMIT: usize = 256 * 1024;
@@ -127,14 +127,11 @@ fn choices() -> BTreeMap<String, (Option<RelationKind>, Option<Direction>, Strin
     options
 }
 
-fn body(request: &Request, descriptor: &Descriptor) -> Result<Value, Failure> {
+pub(crate) fn body(request: &Request, descriptor: &Descriptor) -> Result<Value, Failure> {
     if request.stage != Stage::One {
         return Err(Failure::Unsupported);
     }
-    if request.inputs.is_empty()
-        || request.inputs.len() > descriptor.max_batch
-        || classification::request_size(request)? > descriptor.max_input_bytes
-    {
+    if request.inputs.is_empty() || request.inputs.len() > descriptor.max_batch {
         return Err(Failure::Budget);
     }
     let criteria: BTreeMap<_, _> = choices()
@@ -223,7 +220,10 @@ fn parse(bytes: &[u8], request: &Request) -> Result<Completion, ProviderFailure>
         output_tokens: Some(wire.usage.output_tokens),
     };
     let options = choices();
-    if wire.model != MODEL || wire.answers.len() != request.inputs.len() {
+    if wire.model != MODEL {
+        return Err(failure(Failure::ModelMismatch));
+    }
+    if wire.answers.len() != request.inputs.len() {
         return Err(failure(Failure::Malformed));
     }
     let mut answers = Vec::new();
@@ -270,15 +270,23 @@ fn parse(bytes: &[u8], request: &Request) -> Result<Completion, ProviderFailure>
                 uncertainties.push(EscalationReason::LowConfidence);
             }
         }
-        if outcome == Outcome::Relation {
-            uncertainties.push(EscalationReason::MissingEvidence);
-        }
         if outcome == Outcome::Uncertain {
             uncertainties.push(EscalationReason::LowConfidence);
         }
         uncertainties.sort_by_key(|item| format!("{item:?}"));
         uncertainties.dedup();
+        let runner_up = choice
+            .probabilities
+            .iter()
+            .filter(|(key, _)| *key != &choice.choice)
+            .map(|(_, probability)| *probability)
+            .fold(0.0, f64::max);
         answers.push(Answer {
+            drex_scores: Some(DrexScores {
+                choice: choice.choice.clone(),
+                probabilities: choice.probabilities.clone(),
+                margin: winner - runner_up,
+            }),
             reading: None,
             candidate_id: input.pair.id.clone(),
             outcome,

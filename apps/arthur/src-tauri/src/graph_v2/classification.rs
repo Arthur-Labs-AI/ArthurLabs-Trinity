@@ -247,6 +247,8 @@ pub enum Reason {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Answer {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drex_scores: Option<DrexScores>,
     pub candidate_id: String,
     pub outcome: Outcome,
     #[serde(deserialize_with = "required_nullable")]
@@ -267,12 +269,22 @@ pub struct Answer {
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Semantic {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drex_scores: Option<DrexScores>,
     pub judgement: Judgement,
     pub applicability: Vec<Evidence>,
     pub reason: Reason,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reading: Option<super::semantic_representation::Reading>,
 }
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DrexScores {
+    pub choice: String,
+    pub probabilities: BTreeMap<String, f64>,
+    pub margin: f64,
+}
+
 pub(crate) fn required_nullable<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
 where
     D: serde::Deserializer<'de>,
@@ -373,6 +385,7 @@ impl Answer {
             .validate(&input.pair)
             .map_err(|_| Failure::Malformed)?;
         Ok(Semantic {
+            drex_scores: self.drex_scores.clone(),
             judgement,
             applicability: self
                 .applicability
@@ -535,13 +548,14 @@ pub fn route(
         if risk {
             reasons.push(EscalationReason::HighConsequence);
         }
-        if super::decision::validate_evidence(
-            &input.pair,
-            &judgement.evidence,
-            (&input.a.extraction, &input.a.snapshot),
-            (&input.b.extraction, &input.b.snapshot),
-        )
-        .is_err()
+        if descriptor.provider != "drex"
+            && super::decision::validate_evidence(
+                &input.pair,
+                &judgement.evidence,
+                (&input.a.extraction, &input.a.snapshot),
+                (&input.b.extraction, &input.b.snapshot),
+            )
+            .is_err()
         {
             reasons.push(EscalationReason::MissingEvidence);
         }
@@ -635,18 +649,19 @@ pub fn route(
     let confident_negative = if descriptor.provider == "drex" {
         let receipt = policy.calibration.as_ref().and_then(|c| c.drex_selective.as_ref())
             .filter(|receipt| receipt.matches(descriptor, policy));
-        let above_threshold = receipt.zip(judgement.confidence.self_reported)
-            .filter(|_| negative)
-            .map(|(receipt, score)| (receipt.minimum_confidence..=1.0).contains(&score));
-        // A calibrated negative still needs all existing risk checks. A
-        // Drex positive carries no source evidence in the pinned adapter.
-        let eligible = above_threshold == Some(true) && reasons.is_empty();
+        let threshold = match judgement.verdict {
+            Verdict::Classified(label) => receipt.and_then(|r| r.threshold(label)),
+            _ => None,
+        };
+        let above_threshold = threshold
+            .zip(judgement.confidence.self_reported)
+            .map(|(threshold, score)| (threshold..=1.0).contains(&score));
         match above_threshold {
             None => reasons.push(EscalationReason::UncalibratedConfidence),
             Some(false) => reasons.push(EscalationReason::LowConfidence),
             Some(true) => {}
         }
-        eligible
+        negative && above_threshold == Some(true) && reasons.is_empty()
     } else {
         match (p, policy.calibration.as_ref()) {
             (Some(p), Some(c)) if p >= c.low_risk_min => {}
@@ -692,6 +707,28 @@ pub struct Observation {
     pub awaiting_verification: bool,
 }
 impl Observation {
+    /// A calibrated S1 proposal has source context but no classifier citations.
+    pub fn direct_drex_positive(&self) -> bool {
+        self.failure.is_none()
+            && self.two.is_none()
+            && self
+                .route
+                .as_ref()
+                .is_some_and(|route| route.reasons.is_empty() && route.sample.is_none())
+            && self.one.as_ref().is_some_and(|one| {
+                one.judgement.provider == "drex"
+                    && one.judgement.model == super::drex_calibration::MODEL
+                    && one.judgement.model_revision.as_deref()
+                        == Some(super::drex_calibration::MODEL)
+                    && matches!(
+                        one.judgement.verdict,
+                        Verdict::Classified(Label::Relation { .. })
+                    )
+                    && one.judgement.evidence.is_empty()
+                    && one.applicability.is_empty()
+            })
+    }
+
     pub fn negative_requires_dependency_review(&self) -> bool {
         let negative = self
             .two
@@ -742,7 +779,7 @@ impl Observation {
                     (&self.input.b.extraction, &self.input.b.snapshot),
                 )
                 .is_ok();
-                if grounded {
+                if grounded || self.direct_drex_positive() {
                     self.effective = Some(semantic.clone());
                 }
             }

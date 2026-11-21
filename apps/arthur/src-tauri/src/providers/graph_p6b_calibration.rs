@@ -2,7 +2,8 @@
 use super::*;
 use crate::graph_v2::decision::EscalationReason;
 use crate::graph_v2::drex_calibration::{
-    DrexCalibration, Validation, LANGUAGES, MIN_FIT, MIN_VALIDATION_PER_LANGUAGE, VERSION,
+    DrexCalibration, PositiveThreshold, Validation, LANGUAGES, MIN_FIT,
+    MIN_POSITIVE_VALIDATION_PER_LANGUAGE, MIN_VALIDATION_PER_LANGUAGE, VERSION,
 };
 
 const DATASET: &str = "cg2.drex-reviewed-development.1";
@@ -66,9 +67,12 @@ impl Cohort {
                 || !LANGUAGES.contains(&row.language.as_str())
                 || input.validate().is_err()
                 || input.policy_version != policy.version
-                || [&input.a, &input.b]
-                    .iter()
-                    .any(|source| !sources.insert(fingerprint(&source.snapshot.body)))
+                || BTreeSet::from([
+                    fingerprint(&input.a.snapshot.body),
+                    fingerprint(&input.b.snapshot.body),
+                ])
+                .into_iter()
+                .any(|body| !sources.insert(body))
             {
                 return Err("invalid or dependent development sample");
             }
@@ -184,7 +188,7 @@ fn correct(row: &Row) -> bool {
 // evaluation program a second copy of the native risk and evidence gates.
 fn eligible_score(row: &Row, descriptor: &Descriptor, policy: &Policy) -> Option<f64> {
     let one = row.observation.one.as_ref()?;
-    if one.judgement.verdict != Verdict::Classified(Label::NO_RELATION) {
+    if !matches!(one.judgement.verdict, Verdict::Classified(_)) {
         return None;
     }
     let info = classification::route(
@@ -254,6 +258,18 @@ fn pathway(cohort: &Cohort, descriptor: &Descriptor, policy: &Policy, s2_bound: 
         "s2_reservation_saved_microusd":accepted as u64*s2_bound})
 }
 
+fn class_name(label: Option<Label>) -> String {
+    match label {
+        Some(Label::Relation { kind, .. }) => serde_json::to_value(kind)
+            .expect("relation kind serializes")
+            .as_str()
+            .expect("relation kind name")
+            .to_owned(),
+        Some(Label::NoRelation {}) => "no_relation".into(),
+        None => "ambiguous".into(),
+    }
+}
+
 fn accuracy(cohort: &Cohort) -> Value {
     let rows = &cohort.rows;
     let kind_correct = rows
@@ -273,34 +289,60 @@ fn accuracy(cohort: &Cohort) -> Value {
     let mut correct_direction = 0;
     let mut by_kind: BTreeMap<String, (usize, usize)> = BTreeMap::new();
     let mut by_language: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
+    let mut confusion = BTreeMap::<String, BTreeMap<String, usize>>::new();
+    let mut errors = Vec::new();
     for row in rows {
-        let group = match row.reference {
-            Some(Label::Relation { kind, direction }) => {
-                positive += 1;
-                fn_negative +=
-                    usize::from(observed(row) == Some(Verdict::Classified(Label::NO_RELATION)));
-                if !kind.symmetric() {
-                    directional += 1;
-                    if let Some(Verdict::Classified(Label::Relation {
-                        kind: actual,
-                        direction: guess,
-                    })) = observed(row)
-                    {
-                        if actual == kind {
-                            matched_kind += 1;
-                            correct_direction += usize::from(guess == direction);
-                        }
+        let outcome = observed(row);
+        let group = class_name(row.reference);
+        let prediction = match outcome {
+            Some(Verdict::Classified(label)) => class_name(Some(label)),
+            Some(Verdict::Abstain) => "ambiguous".into(),
+            _ => "missing_or_failed".into(),
+        };
+        *confusion
+            .entry(group.clone())
+            .or_default()
+            .entry(prediction.clone())
+            .or_default() += 1;
+        if !correct(row) {
+            let category = if prediction == group {
+                "direction"
+            } else if prediction == "no_relation" {
+                "false_negative"
+            } else if group == "no_relation" && predicted_kind(row).is_some() {
+                "false_positive"
+            } else if prediction == "ambiguous" || group == "ambiguous" {
+                "ambiguity"
+            } else if prediction == "missing_or_failed" {
+                "missing_or_failed"
+            } else {
+                "relation_kind"
+            };
+            let one = row.observation.one.as_ref();
+            errors.push(
+                json!({"id":row.id,"language":row.language,"reference":row.reference,
+                "prediction":outcome,"category":category,"tags":row.tags,
+                "confidence":one.and_then(|one| one.judgement.confidence.self_reported),
+                "margin":one.and_then(|one| one.drex_scores.as_ref()).map(|scores| scores.margin)}),
+            );
+        }
+        if let Some(Label::Relation { kind, direction }) = row.reference {
+            positive += 1;
+            fn_negative += usize::from(outcome == Some(Verdict::Classified(Label::NO_RELATION)));
+            if !kind.symmetric() {
+                directional += 1;
+                if let Some(Verdict::Classified(Label::Relation {
+                    kind: actual,
+                    direction: guess,
+                })) = outcome
+                {
+                    if actual == kind {
+                        matched_kind += 1;
+                        correct_direction += usize::from(guess == direction);
                     }
                 }
-                serde_json::to_value(kind)
-                    .unwrap()
-                    .as_str()
-                    .unwrap()
-                    .to_owned()
             }
-            Some(Label::NoRelation {}) => "no_relation".into(),
-            None => "ambiguous".into(),
-        };
+        }
         let (errors, n) = by_kind.entry(group).or_default();
         *errors += usize::from(!correct(row));
         *n += 1;
@@ -308,7 +350,34 @@ fn accuracy(cohort: &Cohort) -> Value {
         *errors += usize::from(!correct(row));
         *n += 1;
     }
-    json!({"kind_or_outcome_accuracy":rate(kind_correct,rows.len()),
+    let per_kind = RelationKind::ALL
+        .into_iter()
+        .map(|kind| {
+            class_name(Some(Label::Relation {
+                kind,
+                direction: Direction::Symmetric,
+            }))
+        })
+        .chain(["no_relation".into()])
+        .map(|kind| {
+            let actual = confusion.get(&kind);
+            let correct = actual
+                .and_then(|row| row.get(&kind))
+                .copied()
+                .unwrap_or_default();
+            let reference = actual.map_or(0, |row| row.values().sum());
+            let predicted = confusion
+                .values()
+                .map(|row| row.get(&kind).copied().unwrap_or_default())
+                .sum();
+            (
+                kind,
+                json!({"precision":rate(correct,predicted),"recall":rate(correct,reference)}),
+            )
+        })
+        .collect::<BTreeMap<_, _>>();
+    json!({"confusion_matrix":confusion,"per_kind":per_kind,"errors":errors,
+        "kind_or_outcome_accuracy":rate(kind_correct,rows.len()),
         "positive_kind_accuracy":rate(kind_correct - rows.iter().filter(|row|
             !matches!(row.reference, Some(Label::Relation{..})) && correct(row)).count(), positive),
         "joint_direction_accuracy":rate(correct_direction,directional),
@@ -316,6 +385,75 @@ fn accuracy(cohort: &Cohort) -> Value {
         "false_negative_no_relation":rate(fn_negative,positive),
         "errors_by_reference":by_kind.into_iter().map(|(key,(e,n))|(key,rate(e,n))).collect::<BTreeMap<_,_>>(),
         "errors_by_language":by_language.into_iter().map(|(key,(e,n))|(key,rate(e,n))).collect::<BTreeMap<_,_>>()})
+}
+
+fn predicted_kind(row: &Row) -> Option<RelationKind> {
+    match observed(row) {
+        Some(Verdict::Classified(Label::Relation { kind, .. })) => Some(kind),
+        _ => None,
+    }
+}
+
+fn fit_threshold(
+    cohort: &Cohort,
+    descriptor: &Descriptor,
+    policy: &Policy,
+    kind: Option<RelationKind>,
+) -> (Option<(f64, usize)>, Vec<Value>) {
+    let scores: Vec<_> = cohort
+        .rows
+        .iter()
+        .map(|row| {
+            (predicted_kind(row) == kind)
+                .then(|| eligible_score(row, descriptor, policy))
+                .flatten()
+        })
+        .collect();
+    let mut thresholds: Vec<_> = scores.iter().flatten().copied().collect();
+    thresholds.sort_by(f64::total_cmp);
+    thresholds.dedup();
+    let mut choice = None;
+    let mut curve = Vec::new();
+    for threshold in thresholds {
+        let (n, errors) = selective(&cohort.rows, &scores, threshold);
+        curve.push(json!({"threshold":threshold,"coverage":rate(n,cohort.rows.len()),"risk":rate(errors,n)}));
+        if choice.is_none() && errors == 0 && n >= MIN_FIT {
+            choice = Some((threshold, n));
+        }
+    }
+    (choice, curve)
+}
+
+fn validation_counts(
+    cohort: &Cohort,
+    descriptor: &Descriptor,
+    policy: &Policy,
+    kind: Option<RelationKind>,
+    minimum_confidence: f64,
+) -> BTreeMap<String, Validation> {
+    let mut counts: BTreeMap<_, _> = LANGUAGES
+        .into_iter()
+        .map(|language| {
+            (
+                language.to_owned(),
+                Validation {
+                    eligible: 0,
+                    errors: 0,
+                },
+            )
+        })
+        .collect();
+    for row in &cohort.rows {
+        if predicted_kind(row) == kind
+            && eligible_score(row, descriptor, policy)
+                .is_some_and(|score| score >= minimum_confidence)
+        {
+            let counter = counts.get_mut(&row.language).expect("validated language");
+            counter.eligible += 1;
+            counter.errors += usize::from(!correct(row));
+        }
+    }
+    counts
 }
 
 pub(super) fn run_offline(
@@ -328,33 +466,26 @@ pub(super) fn run_offline(
     let fit_bytes = fs::read(root.join("fit.json"))
         .map_err(|_| "reviewed development fit input is required")?;
     let fit = Cohort::read(&fit_bytes, "fit", &descriptor, policy)?;
-    let fit_scores: Vec<_> = fit
-        .rows
-        .iter()
-        .map(|row| eligible_score(row, &descriptor, policy))
-        .collect();
-    let mut thresholds: Vec<_> = fit_scores.iter().flatten().copied().collect();
-    thresholds.sort_by(f64::total_cmp);
-    thresholds.dedup();
-    let mut choice = None;
-    let mut curve = vec![];
-    for threshold in thresholds {
-        let (n, errors) = selective(&fit.rows, &fit_scores, threshold);
-        curve.push(
-            json!({"threshold":threshold,"coverage":rate(n,fit.rows.len()),"risk":rate(errors,n)}),
-        );
-        if choice.is_none() && errors == 0 && n >= MIN_FIT {
-            choice = Some((threshold, n));
+    let (choice, curve) = fit_threshold(&fit, &descriptor, policy, None);
+    let mut positive_fit = BTreeMap::new();
+    let mut positive_curves = BTreeMap::new();
+    for kind in RelationKind::ALL {
+        let (candidate, curve) = fit_threshold(&fit, &descriptor, policy, Some(kind));
+        if let Some(candidate) = candidate {
+            positive_fit.insert(kind, candidate);
         }
+        positive_curves.insert(kind, curve);
     }
     let fit_hash = digest(&fit_bytes);
     let fit_coverage = fit.coverage();
-    let fit_sufficient = fit_coverage["complete"] == true && choice.is_some();
+    let fit_sufficient =
+        fit_coverage["complete"] == true && (choice.is_some() || !positive_fit.is_empty());
     let mut report = json!({"state":if fit_sufficient {"fit_only"} else {"blocked"},
         "schema_version":VERSION,"fit_sha256":fit_hash,"operation":drex_calibration::binding(),
         "policy":drex_calibration::policy_key(policy),"descriptor":descriptor.key(),
         "fit_coverage":fit_coverage,"fit_accuracy":accuracy(&fit),"fit_risk_coverage":curve,
-        "frozen_fit_threshold":choice.map(|(threshold,_)| threshold)});
+        "frozen_fit_threshold":choice.map(|(threshold,_)| threshold),
+        "frozen_positive_thresholds":positive_fit, "positive_fit_risk_coverage":positive_curves});
     let path = root.join("validation.json");
     if path.exists() {
         let frozen_fit: Value = serde_json::from_slice(
@@ -376,46 +507,8 @@ pub(super) fn run_offline(
         report["state"] = json!("blocked");
         report["validation"] = json!({"sha256":digest(&bytes),"coverage":coverage,
             "accuracy":accuracy(&validation),"baseline_routing":pathway(&validation,&descriptor,policy,s2_cost)});
-        if let Some((minimum_confidence, fit_eligible)) = choice.filter(|_| fit_sufficient) {
-            let mut counts: BTreeMap<_, Validation> = LANGUAGES
-                .into_iter()
-                .map(|language| {
-                    (
-                        language.to_owned(),
-                        Validation {
-                            eligible: 0,
-                            errors: 0,
-                        },
-                    )
-                })
-                .collect();
-            for row in &validation.rows {
-                if eligible_score(row, &descriptor, policy)
-                    .is_some_and(|score| score >= minimum_confidence)
-                {
-                    let counter = counts.get_mut(&row.language).unwrap();
-                    counter.eligible += 1;
-                    counter.errors += usize::from(!correct(row));
-                }
-            }
-            let per_language = counts
-                .iter()
-                .map(|(language, c)| {
-                    (
-                        language,
-                        json!({"risk":rate(c.errors,c.eligible),
-                    "zero_error_familywise_upper_95":(c.eligible > 0 && c.errors == 0)
-                        .then(|| 1.0 - (0.05_f64/3.0).powf(1.0/c.eligible as f64)),
-                    "minimum_validated_count":MIN_VALIDATION_PER_LANGUAGE}),
-                    )
-                })
-                .collect::<BTreeMap<_, _>>();
-            report["validation"]["selective_risk_by_language"] = json!(per_language);
-            let eligible: usize = counts.values().map(|c| c.eligible).sum();
-            let errors: usize = counts.values().map(|c| c.errors).sum();
-            report["validation"]["frozen_threshold"] = json!({"threshold":minimum_confidence,
-                "coverage":rate(eligible,validation.rows.len()),"risk":rate(errors,eligible)});
-            let receipt = DrexCalibration {
+        if fit_sufficient {
+            let mut receipt = DrexCalibration {
                 version: VERSION.into(),
                 descriptor: descriptor.key(),
                 operation: drex_calibration::binding().into(),
@@ -424,10 +517,66 @@ pub(super) fn run_offline(
                 validation_sha256: digest(&bytes),
                 fit_review_sha256: fit.review_sha256,
                 validation_review_sha256: validation.review_sha256.clone(),
-                minimum_confidence,
-                fit_eligible,
-                validation: counts,
+                minimum_confidence: None,
+                fit_eligible: 0,
+                validation: BTreeMap::new(),
+                positives: BTreeMap::new(),
             };
+            if let Some((minimum_confidence, fit_eligible)) = choice {
+                let counts =
+                    validation_counts(&validation, &descriptor, policy, None, minimum_confidence);
+                let eligible: usize = counts.values().map(|c| c.eligible).sum();
+                let errors: usize = counts.values().map(|c| c.errors).sum();
+                let per_language = counts
+                    .iter()
+                    .map(|(language, c)| {
+                        (
+                            language,
+                            json!({"risk":rate(c.errors,c.eligible),
+                        "zero_error_familywise_upper_95":(c.eligible > 0 && c.errors == 0)
+                            .then(|| 1.0 - (0.05_f64/3.0).powf(1.0/c.eligible as f64)),
+                        "minimum_validated_count":MIN_VALIDATION_PER_LANGUAGE}),
+                        )
+                    })
+                    .collect::<BTreeMap<_, _>>();
+                report["validation"]["selective_risk_by_language"] = json!(per_language);
+                report["validation"]["frozen_threshold"] = json!({"threshold":minimum_confidence,
+                    "coverage":rate(eligible,validation.rows.len()),"risk":rate(errors,eligible)});
+                if counts
+                    .values()
+                    .all(|c| c.errors == 0 && c.eligible >= MIN_VALIDATION_PER_LANGUAGE)
+                {
+                    receipt.minimum_confidence = Some(minimum_confidence);
+                    receipt.fit_eligible = fit_eligible;
+                    receipt.validation = counts;
+                }
+            }
+            let mut positive_reports = BTreeMap::new();
+            for (kind, (minimum_confidence, fit_eligible)) in positive_fit {
+                let counts = validation_counts(
+                    &validation,
+                    &descriptor,
+                    policy,
+                    Some(kind),
+                    minimum_confidence,
+                );
+                let qualified = counts
+                    .values()
+                    .all(|c| c.errors == 0 && c.eligible >= MIN_POSITIVE_VALIDATION_PER_LANGUAGE);
+                positive_reports.insert(kind, json!({"qualified":qualified,
+                    "minimum_validated_count":MIN_POSITIVE_VALIDATION_PER_LANGUAGE,"counts":counts}));
+                if qualified {
+                    receipt.positives.insert(
+                        kind,
+                        PositiveThreshold {
+                            minimum_confidence,
+                            fit_eligible,
+                            validation: counts,
+                        },
+                    );
+                }
+            }
+            report["validation"]["positive_thresholds"] = json!(positive_reports);
             let mut calibrated = policy.clone();
             if coverage["complete"] == true
                 && drex_calibration::install(&mut calibrated, &descriptor, receipt.clone()).is_ok()
@@ -453,6 +602,15 @@ mod tests {
     }
 
     fn fixture_cohort(split: &str, eligible_per_language: usize, example: &Observation) -> Value {
+        fixture_cohort_with_positives(split, eligible_per_language, 0, example)
+    }
+
+    fn fixture_cohort_with_positives(
+        split: &str,
+        negative_per_language: usize,
+        positive_per_language: usize,
+        example: &Observation,
+    ) -> Value {
         let mut rows = Vec::new();
         let positive = RelationKind::ALL.into_iter().enumerate().map(|(i, kind)| {
             Some(Label::Relation {
@@ -467,7 +625,14 @@ mod tests {
             })
         });
         for (index, reference) in
-            std::iter::repeat_n(Some(Label::NO_RELATION), eligible_per_language * 3)
+            std::iter::repeat_n(Some(Label::NO_RELATION), negative_per_language * 3)
+                .chain(std::iter::repeat_n(
+                    Some(Label::Relation {
+                        kind: RelationKind::Duplicates,
+                        direction: Direction::Symmetric,
+                    }),
+                    positive_per_language * 3,
+                ))
                 .chain(positive)
                 .chain([None])
                 .enumerate()
@@ -492,12 +657,14 @@ mod tests {
             judgement.verdict = reference
                 .map(Verdict::Classified)
                 .unwrap_or(Verdict::Abstain);
-            judgement.uncertainties = if matches!(reference, Some(Label::Relation { .. })) {
-                vec![EscalationReason::MissingEvidence]
-            } else {
-                vec![]
-            };
+            judgement.uncertainties.clear();
             judgement.confidence.self_reported = Some(0.9);
+            if index >= (negative_per_language + positive_per_language) * 3 {
+                judgement
+                    .uncertainties
+                    .push(EscalationReason::LowConfidence);
+            }
+            observation.one.as_mut().unwrap().drex_scores = None;
             rows.push(json!({"id":id,"family":id,"language":LANGUAGES[index % LANGUAGES.len()],
                 "tags":["necessary_prerequisite","sufficient_trigger","evidence","refinement","reverse_direction"],
                 "reference":reference,"observation":observation}));
@@ -527,6 +694,52 @@ mod tests {
         }
         run_offline(root, &cfg, &policy).unwrap();
         serde_json::from_slice(&fs::read(root.join("calibration-report.json")).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn validates_positives_without_enabling_negatives_or_other_kinds() {
+        let example = native_example();
+        // Reference negatives supply coverage, with fewer than MIN_FIT eligible in fit.
+        let fit = fixture_cohort_with_positives("fit", 1, 6, &example);
+        let mut validation = fixture_cohort_with_positives(
+            "validation",
+            1,
+            MIN_POSITIVE_VALIDATION_PER_LANGUAGE,
+            &example,
+        );
+        let clean = tempfile::tempdir().unwrap();
+        let qualified = report(clean.path(), &fit, Some(&validation));
+        assert_eq!(qualified["state"], "qualified");
+        let receipt: DrexCalibration =
+            serde_json::from_slice(&fs::read(clean.path().join("calibration.json")).unwrap())
+                .unwrap();
+        assert!(receipt.minimum_confidence.is_none());
+        assert_eq!(
+            receipt.positives.keys().copied().collect::<Vec<_>>(),
+            [RelationKind::Duplicates]
+        );
+        assert!(
+            qualified["validation"]["validated_routing"]["s1_acceptance"]["numerator"]
+                .as_u64()
+                .unwrap()
+                > 0
+        );
+        assert_eq!(
+            qualified["validation"]["accuracy"]["confusion_matrix"]["duplicates"]["duplicates"],
+            3 * MIN_POSITIVE_VALIDATION_PER_LANGUAGE + 1
+        );
+
+        // A high-confidence wrong positive is counted against the predicted class.
+        validation["rows"][3]["reference"] = json!({"outcome":"no_relation"});
+        let wrong = tempfile::tempdir().unwrap();
+        let blocked = report(wrong.path(), &fit, Some(&validation));
+        assert_eq!(blocked["state"], "blocked");
+        assert_eq!(
+            blocked["validation"]["positive_thresholds"]["duplicates"]["counts"]["english"]
+                ["errors"],
+            1
+        );
+        assert!(!wrong.path().join("calibration.json").exists());
     }
 
     #[test]
@@ -614,7 +827,7 @@ mod tests {
             &policy
         )
         .reasons
-        .contains(&EscalationReason::MissingEvidence));
+        .contains(&EscalationReason::UncalibratedConfidence));
 
         let mut changed = policy.clone();
         changed.seed += 1;

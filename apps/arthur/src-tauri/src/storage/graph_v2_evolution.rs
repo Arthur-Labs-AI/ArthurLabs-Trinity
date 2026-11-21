@@ -358,7 +358,9 @@ impl CaptureStore {
                 if let Some(run) = &plan.run {
                     for input in inputs {
                         c.execute(
-                            "INSERT INTO cg2_evolution_pairs VALUES(?1,?2,?3,?4)",
+                            "INSERT INTO cg2_evolution_pairs VALUES(?1,?2,?3,?4)
+                             ON CONFLICT(id) DO UPDATE SET job_id=excluded.job_id,
+                             run_id=excluded.run_id,candidate_id=excluded.candidate_id",
                             params![pair_key(input), lease.id, run, input.pair.id],
                         )?;
                     }
@@ -987,12 +989,22 @@ impl CaptureStore {
                         let compatible = fingerprint(&policy) == fingerprint(&config.policy)
                             && pipeline.one.descriptor() == &config.one
                             && pipeline.two.descriptor() == &config.two;
-                        if compatible
-                            && negative
+                        // A resolved negative belongs to its original policy
+                        // and permission generation. An unresolved attempt
+                        // remains with its original owner.
+                        let resolved_negative = negative
                             && previous.failure.is_none()
-                            && current(&c, &previous.input).is_ok()
-                        {
-                            d.negative_cached += 1;
+                            && current(&c, &previous.input).is_ok();
+                        if resolved_negative {
+                            let permitted =
+                                super::graph_v2_classification::observation_permissions(
+                                    &c, &run, &config, &previous,
+                                )?;
+                            if compatible && permitted {
+                                d.negative_cached += 1;
+                            } else {
+                                sorted.push(input);
+                            }
                         } else if compatible {
                             shared.push(SharedPair { run, candidate });
                         } else {

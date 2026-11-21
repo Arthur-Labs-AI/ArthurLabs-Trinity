@@ -69,6 +69,7 @@ pub(super) fn answer(input: &classification::Input, label: Label) -> classificat
     .collect::<Vec<_>>();
     let positive = kind.is_some();
     classification::Answer {
+        drex_scores: None,
         reading: None,
         candidate_id: input.pair.id.clone(),
         outcome,

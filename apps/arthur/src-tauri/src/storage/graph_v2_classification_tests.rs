@@ -142,6 +142,7 @@ pub(in crate::storage) fn answer(input: &Input, label: Label) -> Answer {
         })
         .collect();
     Answer {
+        drex_scores: None,
         reading: None,
         candidate_id: input.pair.id.clone(),
         outcome,
@@ -1263,6 +1264,10 @@ fn cost_contract_overrun_stops_both_stages_and_restart() {
     ))
     .unwrap();
     assert_eq!(report.accounting[0].failure, Some(Failure::CostOverrun));
+    assert!(report
+        .observations
+        .iter()
+        .all(|o| o.one.is_none() && o.effective.is_none() && !o.awaiting_verification));
     assert!(report.partial);
     assert_eq!(report.budget_charged_microusd, 20);
     assert_eq!(two.calls.load(Ordering::Relaxed), 0);
@@ -1463,7 +1468,8 @@ fn native_executor_skips_s2_only_for_validated_unsampled_drex_negatives() {
         validation_sha256: fingerprint(&"synthetic validation samples"),
         fit_review_sha256: fingerprint(&"synthetic fit review"),
         validation_review_sha256: fingerprint(&"synthetic validation review"),
-        minimum_confidence: 0.8,
+        minimum_confidence: Some(0.8),
+        positives: Default::default(),
         fit_eligible: drex_calibration::MIN_FIT,
         validation: drex_calibration::LANGUAGES
             .into_iter()
@@ -1536,4 +1542,66 @@ fn native_executor_skips_s2_only_for_validated_unsampled_drex_negatives() {
         assert_eq!(observation.failure, None);
     }
     assert_eq!(two.calls.load(Ordering::Relaxed), 1);
+}
+
+#[test]
+fn dispatch_splits_a_batch_that_exceeds_the_request_size_limit() {
+    let lab = Lab::new();
+    let (project, original) = pair_inputs(&lab, 0);
+    let corpus = load_corpus(TRAIN).unwrap();
+    store_seed(
+        &lab,
+        &project,
+        &corpus.projects[0].checkpoints[0].objects[1],
+    );
+    let discovery = lab
+        .store
+        .discover_graph_candidates(
+            &project,
+            &original[0].a.snapshot.key.object.0,
+            &Default::default(),
+            &AtomicBool::new(false),
+        )
+        .unwrap();
+    let inputs = lab
+        .store
+        .classification_inputs(&discovery, "test-policy.1")
+        .unwrap();
+    assert_eq!(inputs.len(), 2);
+    let mut one = Scripted::new("one", false, Script::Label(Label::NO_RELATION));
+    let two = Scripted::new("two", true, Script::Label(Label::NO_RELATION));
+    let size = |inputs: &[Input]| {
+        request_size(&Request {
+            id: "0".repeat(64),
+            stage: Stage::One,
+            inputs: inputs.to_vec(),
+            prior: vec![None; inputs.len()],
+            reasons: vec![vec![EscalationReason::MissingEvidence]; inputs.len()],
+        })
+        .unwrap()
+    };
+    one.descriptor.max_input_bytes = inputs
+        .iter()
+        .map(|input| size(std::slice::from_ref(input)))
+        .max()
+        .unwrap();
+    assert!(size(&inputs[..2]) > one.descriptor.max_input_bytes);
+    let id = start(
+        &lab,
+        &project,
+        &inputs,
+        &one,
+        &two,
+        &policy(&one.descriptor),
+    );
+    let report = run(execute(
+        &lab.store,
+        &id,
+        &one,
+        &two,
+        &AtomicBool::new(false),
+    ))
+    .unwrap();
+    assert!(report.observations.iter().all(|o| o.one.is_some()));
+    assert_eq!(one.calls.load(Ordering::Relaxed), inputs.len());
 }

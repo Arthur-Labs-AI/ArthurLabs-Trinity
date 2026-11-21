@@ -1,6 +1,5 @@
 //! Graph's own embedding transport, using the shared secure provider credentials.
 use std::sync::Arc;
-#[cfg(test)]
 use std::time::Duration;
 
 use serde::Deserialize;
@@ -8,7 +7,6 @@ use serde_json::json;
 
 use crate::graph_v2::embedding::{Batch, Failure, Provider};
 use crate::graph_v2::project::EmbeddingIdentity;
-#[cfg(test)]
 use crate::graph_v2::project::ExecutionMode;
 
 use super::{ai::AiService, credentials::CredentialSource};
@@ -42,24 +40,27 @@ struct Usage {
 
 impl OpenAiGraph {
     pub(crate) fn for_project(
-        _ai: &AiService,
-        _identity: &EmbeddingIdentity,
+        ai: &AiService,
+        identity: &EmbeddingIdentity,
     ) -> Result<Self, Failure> {
-        // Luna is the only permitted OpenAI model for CGv2, and it has no embeddings API.
-        Err(Failure::Unsupported)
+        let credential = ai
+            .named_graph_credential(&identity.provider)
+            .ok_or(Failure::Unsupported)?;
+        Self::with_endpoint(
+            identity,
+            credential,
+            super::embed::DEFAULT_ENDPOINT,
+            Duration::from_secs(30),
+        )
     }
 
-    #[cfg(test)]
     fn with_endpoint(
         identity: &EmbeddingIdentity,
         credentials: Arc<dyn CredentialSource>,
         endpoint: &str,
         timeout: Duration,
     ) -> Result<Self, Failure> {
-        let url = reqwest::Url::parse(endpoint).map_err(|_| Failure::Unsupported)?;
-        if url.scheme() != "http"
-            || url.host_str() != Some("127.0.0.1")
-            || identity.mode != ExecutionMode::Cloud
+        if identity.mode != ExecutionMode::Cloud
             || identity.provider != "openai"
             || super::graph_embedding::locked_option(identity).is_none()
         {
@@ -73,7 +74,6 @@ impl OpenAiGraph {
                 .timeout(timeout)
                 .redirect(reqwest::redirect::Policy::none())
                 .retry(reqwest::retry::never())
-                .no_proxy()
                 .build()
                 .map_err(|_| Failure::Unavailable)?,
         })
@@ -171,7 +171,7 @@ mod tests {
     }
 
     #[test]
-    fn cloud_embeddings_fail_closed_under_luna_only_policy() {
+    fn configured_adapter_requires_the_locked_dedicated_embedding_space() {
         use super::super::{ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
         let dir = tempfile::tempdir().unwrap();
         let ai = AiService::new(
@@ -181,11 +181,24 @@ mod tests {
         );
         let identity =
             super::super::graph_embedding::OPTIONS[2].identity("2026-11-16T00:00:00Z".into());
-        assert!(matches!(OpenAiGraph::for_project(&ai, &identity), Err(Failure::Unsupported)));
-        assert!(matches!(OpenAiGraph::with_endpoint(
-            &identity, Arc::new(FixtureKey), super::super::embed::DEFAULT_ENDPOINT,
-            Duration::from_secs(2)
-        ), Err(Failure::Unsupported)));
+        let adapter = OpenAiGraph::for_project(&ai, &identity).unwrap();
+        assert_eq!(adapter.identity(), &identity);
+        assert_eq!(
+            run(adapter.embed(&["fixture".into()])).err(),
+            Some(Failure::Credential)
+        );
+        let mut other_space = identity.clone();
+        other_space.dimensions += 1;
+        assert!(matches!(
+            OpenAiGraph::for_project(&ai, &other_space),
+            Err(Failure::Unsupported)
+        ));
+        other_space.dimensions = identity.dimensions;
+        other_space.model = super::super::chat::LUNA_MODEL.into();
+        assert!(matches!(
+            OpenAiGraph::for_project(&ai, &other_space),
+            Err(Failure::Unsupported)
+        ));
     }
 
     #[test]

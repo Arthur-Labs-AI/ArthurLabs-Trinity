@@ -1,19 +1,23 @@
-//! Versioned development validation receipt for selective Drex negatives.
+//! Versioned development validation receipt for selective Drex routing.
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, sync::OnceLock};
 
 use super::{
     classification::{fingerprint, Descriptor, Policy, PIPELINE, PROMPT},
     embedding::digest,
+    ontology::{Label, RelationKind},
     ONTOLOGY_VERSION,
 };
 
-pub const VERSION: &str = "cg2.drex-selective-negative.1";
+pub const MODEL: &str = "drex-max-v1.1";
+pub const VERSION: &str = "cg2.drex-selective.2";
 pub const LANGUAGES: [&str; 3] = ["english", "bulgarian", "mixed"];
 pub const MIN_FIT: usize = 16;
 // A zero-error one-sided exact 95% family-wise bound below 5% per
 // language (Bonferroni over three predeclared strata).
 pub const MIN_VALIDATION_PER_LANGUAGE: usize = 80;
+// Up to seven positive classes across three language strata.
+pub const MIN_POSITIVE_VALIDATION_PER_LANGUAGE: usize = 118;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
@@ -33,9 +37,35 @@ pub struct DrexCalibration {
     pub validation_sha256: String,
     pub fit_review_sha256: String,
     pub validation_review_sha256: String,
+    pub minimum_confidence: Option<f64>,
+    pub fit_eligible: usize,
+    pub validation: BTreeMap<String, Validation>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub positives: BTreeMap<RelationKind, PositiveThreshold>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PositiveThreshold {
     pub minimum_confidence: f64,
     pub fit_eligible: usize,
     pub validation: BTreeMap<String, Validation>,
+}
+
+fn validated(
+    confidence: f64,
+    fit_eligible: usize,
+    validation: &BTreeMap<String, Validation>,
+    minimum: usize,
+) -> bool {
+    (0.0..=1.0).contains(&confidence)
+        && fit_eligible >= MIN_FIT
+        && validation.len() == LANGUAGES.len()
+        && LANGUAGES.into_iter().all(|language| {
+            validation
+                .get(language)
+                .is_some_and(|stats| stats.errors == 0 && stats.eligible >= minimum)
+        })
 }
 
 pub fn binding() -> &'static str {
@@ -83,16 +113,41 @@ pub fn sha256(value: &str) -> bool {
 }
 
 impl DrexCalibration {
+    pub fn threshold(&self, label: Label) -> Option<f64> {
+        match label {
+            Label::NoRelation {} => self.minimum_confidence,
+            Label::Relation { kind, .. } => self.positives.get(&kind).map(|r| r.minimum_confidence),
+        }
+    }
+
     pub fn matches(&self, descriptor: &Descriptor, policy: &Policy) -> bool {
         self.version == VERSION
             && descriptor.provider == "drex"
-            && descriptor.model == "drex-max-v1.1"
-            && descriptor.revision.as_deref() == Some("drex-max-v1.1")
+            && descriptor.model == MODEL
+            && descriptor.revision.as_deref() == Some(MODEL)
             && self.descriptor == descriptor.key()
             && self.operation == binding()
             && self.policy == policy_key(policy)
-            && self.fit_eligible >= MIN_FIT
-            && (0.0..=1.0).contains(&self.minimum_confidence)
+            && (self.minimum_confidence.is_some() || !self.positives.is_empty())
+            && self.minimum_confidence.map_or_else(
+                || self.fit_eligible == 0 && self.validation.is_empty(),
+                |confidence| {
+                    validated(
+                        confidence,
+                        self.fit_eligible,
+                        &self.validation,
+                        MIN_VALIDATION_PER_LANGUAGE,
+                    )
+                },
+            )
+            && self.positives.values().all(|rule| {
+                validated(
+                    rule.minimum_confidence,
+                    rule.fit_eligible,
+                    &rule.validation,
+                    MIN_POSITIVE_VALIDATION_PER_LANGUAGE,
+                )
+            })
             && self.fit_sha256 != self.validation_sha256
             && self.fit_review_sha256 != self.validation_review_sha256
             && [
@@ -103,12 +158,6 @@ impl DrexCalibration {
             ]
             .into_iter()
             .all(|value| sha256(value))
-            && self.validation.len() == LANGUAGES.len()
-            && LANGUAGES.into_iter().all(|language| {
-                self.validation.get(language).is_some_and(|stats| {
-                    stats.errors == 0 && stats.eligible >= MIN_VALIDATION_PER_LANGUAGE
-                })
-            })
     }
 }
 

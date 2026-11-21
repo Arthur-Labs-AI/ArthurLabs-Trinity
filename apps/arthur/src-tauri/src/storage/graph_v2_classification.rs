@@ -513,6 +513,22 @@ impl CaptureStore {
             let observations=query.query_map([run],|row|row.get::<_,String>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
             let mut selected=Vec::new();
             let mut attempt=0i64;
+            let mut request = Request {
+                // The final SHA-256 ID has the same serialized length.
+                id: "0".repeat(64), stage: stage.clone(), inputs: Vec::new(),
+                prior: Vec::new(), reasons: Vec::new(),
+            };
+            let fits = |request: &Request| -> Result<bool> {
+                #[cfg(test)]
+                if descriptor == &crate::providers::graph_drex::descriptor() {
+                    return match crate::providers::graph_drex::body(request, descriptor) {
+                        Ok(_) => Ok(true),
+                        Err(Failure::Budget) => Ok(false),
+                        Err(error) => Err(error.into()),
+                    };
+                }
+                Ok(request_size(request)? <= descriptor.max_input_bytes)
+            };
             for payload in observations {
                 let mut observation:Observation=decode(&payload)?;
                 current(c,&observation.input)?;
@@ -525,29 +541,40 @@ impl CaptureStore {
                     "SELECT r.id,r.state,r.attempt FROM cg2_semantic_attempts a JOIN cg2_semantic_requests r ON r.id=a.request_id
                      WHERE a.run_id=?1 AND a.candidate_id=?2 AND a.stage=?3",params![run,observation.input.pair.id,stage.name()],
                     |row|Ok((row.get(0)?,row.get(1)?,row.get(2)?))).optional()?;
-                if let Some((_,state,tries))=previous {
+                if let Some((_,ref state,tries))=previous {
                     // Only explicit known terminal failures get a bounded retry.
                     if state!="finished" || tries>=manifest.policy.max_retries as i64 {
                         if state!="finished" {observation.failure=Some(Failure::UnknownAttempt);save(c,run,&observation)?;}
                         continue;
                     }
-                    attempt=attempt.max(tries+1);
                 }
                 if *stage==Stage::Two && observation.route.is_none() {
                     observation.route=Some(Route{reasons:vec![crate::graph_v2::decision::EscalationReason::MissingEvidence],sample:None,stratum:"provider_failure".into()});
                     save(c,run,&observation)?;
                 }
+                request.inputs.push(observation.input.clone());
+                request.prior.push(if *stage == Stage::Two { observation.one.clone() } else { None });
+                request.reasons.push(observation.route.as_ref().map(|r| r.reasons.clone())
+                    .unwrap_or_else(|| vec![crate::graph_v2::decision::EscalationReason::MissingEvidence]));
+                if !fits(&request)? {
+                    request.inputs.pop();
+                    request.prior.pop();
+                    request.reasons.pop();
+                    if !selected.is_empty() { break; }
+                    observation.failure = Some(Failure::Budget);
+                    observation.decide();
+                    save(c,run,&observation)?;
+                    continue;
+                }
+                if let Some((_, _, tries)) = previous { attempt = attempt.max(tries + 1); }
                 selected.push(observation);
                 if selected.len()==descriptor.max_batch {break;}
             }
             if selected.is_empty() {return Ok(None);}
             let ids:Vec<_>=selected.iter().map(|o|o.input.pair.id.clone()).collect();
             let id=fingerprint(&(run,stage,&ids,attempt));
-            let request=Request {id:id.clone(),stage:stage.clone(),inputs:selected.iter().map(|o|o.input.clone()).collect(),
-                prior:selected.iter().map(|o|o.one.clone()).collect(),
-                reasons:selected.iter().map(|o|o.route.as_ref().map(|r|r.reasons.clone()).unwrap_or_else(||vec![crate::graph_v2::decision::EscalationReason::MissingEvidence])).collect()};
-            let bytes=super::super::graph_v2::classification::request_size(&request)?;
-            if bytes>descriptor.max_input_bytes {return Err(Failure::Budget.into());}
+            request.id = id.clone();
+            let bytes = request_size(&request)?;
             // Drex bills its packed request, including provider framing. Use
             // its enforced request limit for this exact adapter's reservation.
             #[cfg(test)]
@@ -612,10 +639,11 @@ impl CaptureStore {
                         observation.effective = None;
                         observation.awaiting_verification = false;
                     } else {
-                        let result = results
-                            .get(&input.pair.id)
-                            .cloned()
-                            .unwrap_or(Err(Failure::MissingCandidate));
+                        let result = if accounting.failure == Some(Failure::CostOverrun) {
+                            Err(Failure::CostOverrun)
+                        } else {
+                            results.get(&input.pair.id).cloned().unwrap_or(Err(Failure::MissingCandidate))
+                        };
                         match result {
                             Ok(mut semantic) => {
                                 if work.request.stage == Stage::One {
@@ -649,10 +677,16 @@ impl CaptureStore {
                 });
                 // A larger reported charge is a provider contract violation. Retain
                 // it, stop further requests and expose cost_overrun.
-                let delta = i128::from(final_charge) - i128::from(work.reservation);
-                let tokens=accounting.input_tokens.zip(accounting.output_tokens).and_then(|(a,b)|a.checked_add(b)).unwrap_or(work.token_reservation);
-                let token_delta=i128::from(tokens)-i128::from(work.token_reservation);
-                c.execute("UPDATE cg2_semantic_runs SET reserved=reserved+?2,tokens=tokens+?3 WHERE id=?1",params![run,i64::try_from(delta).map_err(|_|Failure::CostOverrun)?,i64::try_from(token_delta).map_err(|_|Failure::CostOverrun)?])?;
+                // Extreme totals stay in request telemetry, while the aggregate
+                // retains its reservation and the run halts.
+                let delta = |actual: u64, reserved: u64| {
+                    i64::try_from(i128::from(actual) - i128::from(reserved))
+                        .ok().filter(|d| *d < 1_000_000_000_000).unwrap_or(0)
+                };
+                let tokens = accounting.input_tokens.zip(accounting.output_tokens)
+                    .and_then(|(a,b)|a.checked_add(b)).unwrap_or(work.token_reservation);
+                c.execute("UPDATE cg2_semantic_runs SET reserved=reserved+?2,tokens=tokens+?3 WHERE id=?1",
+                    params![run,delta(final_charge,work.reservation),delta(tokens,work.token_reservation)])?;
                 let terminal = if matches!(
                     accounting.failure,
                     Some(Failure::Timeout | Failure::Cancelled | Failure::UnknownAttempt)
@@ -768,7 +802,7 @@ impl CaptureStore {
                                         .is_some_and(|r| !r.reasons.is_empty()))
                         }
                     };
-                    if pending {
+                    if pending && observation.failure != Some(Failure::CostOverrun) {
                         observation.failure = Some(reason);
                         observation.decide();
                         save(c, run, &observation)?;
