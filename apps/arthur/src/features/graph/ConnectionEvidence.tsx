@@ -3,6 +3,7 @@ import { cognitiveGraph, type Relation } from "../../client/cognitive-graph";
 import { translate, useT } from "../../i18n";
 import { useGraphState } from "./graph-context";
 import type { ConnectionStatus } from "./connection-relations";
+import { graphStatus } from "./use-graph";
 
 export function verificationLabel(status: Relation["status"]) {
   switch (status) {
@@ -31,6 +32,31 @@ export function GraphAnalysisConsent({ mobile = false }: { mobile?: boolean }) {
     <p>{consent.message}</p>
     <button type="button" className={`${button} primary`} onClick={() => consent.answer(true)}>{t("Run graph analysis")}</button>
     <button type="button" className={`${button} ghost`} onClick={() => consent.answer(false)}>{t("Cancel")}</button>
+  </div>;
+}
+
+export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
+  const { processing, cancelAnalysis, inferring, notice, error } = useGraphState();
+  const t = useT();
+  if (!eligible || !processing) return null;
+  const pending = processing.progress?.dirty_sources ?? 0;
+  const previousInterrupted = !processing.running && Boolean(processing.progress?.jobs.running);
+  const phase = processing.phase;
+  const spend = processing.spend;
+  return <div className="graph-analysis-consent" aria-live="polite">
+    {!inferring && !notice && !error && phase &&
+      <p role={processing.error ? "alert" : "status"} className="note">{graphStatus(processing)}</p>}
+    {(!processing.openaiConfigured || !processing.drexConfigured) &&
+      <p className="note">{t("Add OpenAI and Drex keys in Settings → AI & Voice to run graph analysis.")}</p>}
+    {processing.openaiConfigured && processing.drexConfigured && !processing.embeddingReady &&
+      <p className="note">{t("Open the project's Graph setup and allow cloud embeddings on this device.")}</p>}
+    {processing.progress && <p className="note">{t("{count} sources have pending work.", { count: pending })}</p>}
+    {previousInterrupted && <p className="note">{t("The previous analysis was interrupted. Continue analysis resumes the saved queue.")}</p>}
+    {spend && processing.enrolled && <p className="note">{t("Reported usage at configured rates so far: USD {amount}.", {
+      amount: (spend.reportedAtConfiguredRatesMicrousd / 1_000_000).toFixed(6),
+    })}</p>}
+    {processing.running && <button type="button" className="btn ghost" disabled={phase === "cancelling"}
+      onClick={() => void cancelAnalysis()}>{t("Cancel analysis")}</button>}
   </div>;
 }
 

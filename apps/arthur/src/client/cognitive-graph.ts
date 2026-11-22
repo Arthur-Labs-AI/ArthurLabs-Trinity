@@ -71,6 +71,7 @@ export interface Processing {
   drexConfigured: boolean;
   embeddingReady: boolean;
   maxRunMicrousd: number;
+  maxStepsPerRun?: number;
   remainingMicrousd: number;
   spend?: {
     reportedAtConfiguredRatesMicrousd: number;

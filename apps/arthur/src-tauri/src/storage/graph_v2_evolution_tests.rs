@@ -1221,3 +1221,47 @@ fn export_graph_application_journey() {
         secrets.set(provider, &ApiKey::parse("cg2-loopback-fixture").unwrap()).unwrap();
     }
 }
+
+#[test]
+fn arthurlabs_sized_queue_retains_work_between_batches_without_dispatch() {
+    let lab = Lab::new();
+    let project = create(&lab, 0);
+    for n in 0..40 {
+        lab.object(&project, "idea", &format!("Queue source {n}"), "A pending source revision.");
+    }
+    lab.store.enroll_evolution(&project).unwrap();
+    let one = Semantic::new("one", false);
+    let two = Semantic::new("two", true);
+    let semantic = fixture_policy();
+    let pipeline = Pipeline {
+        notices: None,
+        extractor: None,
+        one: &one,
+        two: &two,
+        verifier: None,
+        embedding: None,
+        semantic: &semantic,
+        retrieval: &Default::default(),
+        cloud_index: None,
+        stage: None,
+    };
+    let stopped = AtomicBool::new(true);
+    let result = run(lab.store.step_evolution(&project, 0, &pipeline, &stopped)).unwrap();
+    assert_eq!(result, Some(State::Cancelled));
+    assert_eq!(lab.store.evolution_progress(&project).unwrap().dirty_sources, 39);
+    lab.store.resume_cancelled_evolution(&project).unwrap();
+    assert_eq!(lab.store.evolution_progress(&project).unwrap().dirty_sources, 40);
+
+    for batch in 1..=5 {
+        for _ in 0..8 {
+            assert_eq!(step(&lab, &project, 0, &pipeline), Some(State::Deferred));
+        }
+        let progress = lab.store.evolution_progress(&project).unwrap();
+        assert_eq!(progress.jobs["deferred"], batch * 8);
+        assert_eq!(lab.store.app_graph_has_work(&project, 0).unwrap(), batch < 5);
+    }
+    assert!(lab.store.app_graph_has_work(&project, 8).unwrap());
+    assert_eq!(one.calls.load(Ordering::SeqCst), 0);
+    assert_eq!(two.calls.load(Ordering::SeqCst), 0);
+    assert!(lab.store.claim_relation_groups(&project, "", 128).unwrap().groups.is_empty());
+}

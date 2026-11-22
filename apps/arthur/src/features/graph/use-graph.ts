@@ -17,6 +17,8 @@ export interface GraphState {
   externalObjects: ExternalObject[];
   inferring: boolean;
   creating: boolean;
+  processing: Processing | null;
+  cancelAnalysis: () => Promise<void>;
   consent: { message: string; answer: (approved: boolean) => void } | null;
   /** A non-error outcome worth telling the user, e.g. how many relations an inference run added. */
   notice: string | null;
@@ -33,59 +35,68 @@ const messageOf = (error: unknown): string => (error instanceof Error ? error.me
 const graphPhases: Record<string, string> = {
   queued: "Graph analysis queued.",
   extracting: "Extracting claims…",
-  embedding: "Indexing claims…",
+  embedding: "Generating claim embeddings…",
   discovering: "Finding candidate relationships…",
-  classifying: "Classifying relationships…",
-  escalating: "Reviewing uncertain classifications…",
-  verifying: "Checking relationship evidence…",
+  classifying: "Classifying with Drex System One…",
+  escalating: "Reviewing uncertain classifications with Luna System Two…",
+  verifying: "Checking relationship evidence with blinded P4…",
+  cancelling: "Stopping after the current safe checkpoint…",
   updating: "Updating the graph…",
 };
 
-function graphStatus(process: Processing): string {
+export function graphStatus(process: Processing): string {
+  if (process.error === "graph_accounting_overrun") {
+    return translate("Graph analysis is blocked because provider usage exceeded its reservation.");
+  }
+  if (process.error === "graph_diagnostic_budget_exhausted") {
+    return translate("The diagnostic graph budget is exhausted.");
+  }
+  if (process.error) return translate("Graph analysis failed. Processing details are stored in the native history.");
   if (process.running) return translate(graphPhases[process.phase ?? ""] ?? "Graph analysis is running.");
   switch (process.phase) {
     case "completed": return translate("Graph analysis finished.");
     case "cancelled": return translate("Graph analysis cancelled.");
-    case "paused": return translate("Graph analysis paused. Pending work and diagnostic results are stored.");
+    case "paused": return process.progress?.dirty_sources
+      ? translate("Batch finished. Choose Continue analysis to process more of this project.")
+      : translate("Graph analysis paused. Pending work and diagnostic results are stored.");
     default: return translate("Graph processing status is available in the native history.");
   }
 }
 
-async function inferCognitiveGraph(project: string, isCurrent: () => boolean, update: (message: string) => void, authorize: (message: string) => Promise<boolean>) {
+async function inferCognitiveGraph(project: string, isCurrent: () => boolean, update: (message: string) => void, authorize: (message: string) => Promise<boolean>, observe: (process: Processing) => void) {
   let process = await cognitiveGraph.processing(project);
   if (!isCurrent()) return;
+  observe(process);
   if (!process.running) {
     if (process.error === "graph_accounting_overrun") {
       throw new Error(translate("Graph analysis is blocked because provider usage exceeded its reservation."));
     }
-    if (!process.embeddingReady) {
-      throw new Error(translate("This project needs a supported embedding model and cloud consent."));
-    }
     if (!process.openaiConfigured || !process.drexConfigured) {
       throw new Error(translate("Add OpenAI and Drex keys in Settings → AI & Voice to run graph analysis."));
+    }
+    if (!process.embeddingReady) {
+      throw new Error(translate("Open the project's Graph setup and allow cloud embeddings on this device."));
     }
     if (process.remainingMicrousd < 120_000) {
       throw new Error(translate("The diagnostic graph budget is exhausted."));
     }
     const limit = (Math.min(process.maxRunMicrousd, process.remainingMicrousd) / 1_000_000).toFixed(2);
     if (!await authorize(translate(
-      "Run diagnostic analysis for this project? OpenAI receives source text and claim context. Drex receives claim pairs and relevant context. The run may reserve up to USD {amount}.",
-      { amount: limit },
+      "Run diagnostic analysis for this project? OpenAI receives source text and claim context. Drex receives claim pairs and relevant context. This batch can process up to {steps} worker steps and reserve up to USD {amount}. Continue with fresh consent if work remains.",
+      { amount: limit, steps: process.maxStepsPerRun ?? 8 },
     )) || !isCurrent()) return;
     await cognitiveGraph.start(project, true);
     process = await cognitiveGraph.processing(project);
   }
   while (process.running && isCurrent()) {
+    observe(process);
     update(graphStatus(process));
     await new Promise<void>((resolve) => window.setTimeout(resolve, 750));
     process = await cognitiveGraph.processing(project);
   }
   if (!isCurrent()) return;
-  if (process.error) {
-    throw new Error(translate(process.error === "graph_accounting_overrun"
-      ? "Graph analysis is blocked because provider usage exceeded its reservation."
-      : "Graph analysis failed. Processing details are stored in the native history."));
-  }
+  observe(process);
+  if (process.error) throw new Error(graphStatus(process));
   update(graphStatus(process));
 }
 
@@ -101,6 +112,37 @@ export function useGraph(): GraphState {
   const [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [nativeRun, setNativeRun] = useState<{ project: string; value: Processing }>();
+  const processing = nativeRun?.project === activeProjectId ? nativeRun.value : null;
+  useEffect(() => {
+    if (!activeProjectId || client.kind === "preview" || !cognitiveGraph.available() || inferring) return;
+    let active = true;
+    let timer: number | undefined;
+    const read = async () => {
+      try {
+        if (!await client.getGraphEmbedding(activeProjectId)) return;
+        if (!active) return;
+        const value = await cognitiveGraph.processing(activeProjectId);
+        if (!active) return;
+        setNativeRun({ project: activeProjectId, value });
+        if (value.running) timer = window.setTimeout(() => void read(), 750);
+      } catch {
+        if (active) setNativeRun(undefined);
+      }
+    };
+    void read();
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [activeProjectId, client, dataVersion, inferring]);
+
+  const cancelAnalysis = useCallback(async () => {
+    if (!activeProjectId || !processing?.running) return;
+    try {
+      await cognitiveGraph.cancel(activeProjectId);
+    } catch (failure) {
+      if (shownScope.current === activeProjectId) setError(messageOf(failure));
+    }
+  }, [activeProjectId, processing?.running]);
 
   const [consent, setConsent] = useState<GraphState["consent"]>(null);
   const consentAnswer = useRef<((allowed: boolean) => void) | null>(null);
@@ -171,7 +213,7 @@ export function useGraph(): GraphState {
     try {
       if (activeProjectId && cognitiveGraph.available() && await client.getGraphEmbedding(activeProjectId)) {
         const isCurrent = () => shownScope.current === activeProjectId;
-        await inferCognitiveGraph(activeProjectId, isCurrent, setNotice, authorize);
+        await inferCognitiveGraph(activeProjectId, isCurrent, setNotice, authorize, (value) => setNativeRun({ project: activeProjectId, value }));
         if (isCurrent()) await refresh();
         return;
       }
@@ -212,5 +254,5 @@ export function useGraph(): GraphState {
     [client, creating, refresh],
   );
 
-  return { status, relations, externalObjects, inferring, creating, consent, notice, error, refresh, infer, create };
+  return { status, relations, externalObjects, inferring, creating, processing, cancelAnalysis, consent, notice, error, refresh, infer, create };
 }

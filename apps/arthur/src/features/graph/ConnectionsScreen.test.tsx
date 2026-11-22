@@ -38,7 +38,7 @@ const open = async (client: ArthurClient) => {
 };
 
 describe("ConnectionsScreen", () => {
-  it("runs the new native algorithm from the existing action after project consent", async () => {
+  it("starts and continues native project analysis only after separate batch consent", async () => {
     const { client } = await graph();
     const legacy = vi.fn(client.inferRelations);
     const eligible: Awaited<ReturnType<ArthurClient["getGraphEmbedding"]>> = {
@@ -50,29 +50,43 @@ describe("ConnectionsScreen", () => {
     const ready: Processing = {
       enrolled: false, running: false, phase: null, error: null,
       openaiConfigured: true, drexConfigured: true, embeddingReady: true,
-      maxRunMicrousd: 960_000, remainingMicrousd: 5_000_000, progress: null,
+      maxRunMicrousd: 960_000, maxStepsPerRun: 8, remainingMicrousd: 5_000_000, progress: null,
     };
     const availability = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
     const processing = vi.spyOn(cognitiveGraph, "processing").mockResolvedValue(ready);
-    const start = vi.spyOn(cognitiveGraph, "start").mockResolvedValue();
+    const read = vi.spyOn(cognitiveGraph, "page").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
+    const start = vi.spyOn(cognitiveGraph, "start")
+      .mockImplementationOnce(async () => {
+        processing.mockResolvedValue({ ...ready, enrolled: true, phase: "paused",
+          progress: { events: 4, dirty_sources: 2, jobs: {}, recent: [] } });
+      })
+      .mockImplementationOnce(async () => {
+        processing.mockResolvedValue({ ...ready, enrolled: true, phase: "completed" });
+      });
     try {
-      await open({ ...client, inferRelations: legacy, getGraphEmbedding: async () => eligible });
-      const find = screen.getByRole<HTMLButtonElement>("button", { name: "Find connections" });
+      await open({ ...client, kind: "desktop", inferRelations: legacy, getGraphEmbedding: async () => eligible });
+      const find = await screen.findByRole<HTMLButtonElement>("button", { name: "Connect All" });
       fireEvent.click(find);
       const consent = await screen.findByRole("group", { name: "Graph analysis consent" });
+      expect(within(consent).getByText(/8 worker steps and reserve up to USD 0\.96/)).toBeTruthy();
       fireEvent.click(within(consent).getByRole("button", { name: "Cancel" }));
-      await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: "Find connections" }).disabled).toBe(false));
+      await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: "Connect All" }).disabled).toBe(false));
       expect(start).not.toHaveBeenCalled();
 
-      processing.mockResolvedValueOnce(ready).mockResolvedValue({ ...ready, phase: "completed" });
-      fireEvent.click(screen.getByRole("button", { name: "Find connections" }));
+      fireEvent.click(screen.getByRole("button", { name: "Connect All" }));
       fireEvent.click(await screen.findByRole("button", { name: "Run graph analysis" }));
+      await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: "Continue analysis" }).disabled).toBe(false));
+      fireEvent.click(screen.getByRole("button", { name: "Continue analysis" }));
+      const confirmation = await screen.findByRole("button", { name: "Run graph analysis" });
+      expect(start).toHaveBeenCalledTimes(1);
+      fireEvent.click(confirmation);
       expect(await screen.findByText("Graph analysis finished.")).toBeTruthy();
-      expect(start).toHaveBeenCalledWith(INBOX_PROJECT_ID, true);
+      expect(start.mock.calls).toEqual([[INBOX_PROJECT_ID, true], [INBOX_PROJECT_ID, true]]);
       expect(legacy).not.toHaveBeenCalled();
       expect(within(screen.getByRole("navigation", { name: "Primary" }))
         .queryByRole("button", { name: "Cognitive Graph" })).toBeNull();
     } finally {
+      read.mockRestore();
       start.mockRestore();
       processing.mockRestore();
       availability.mockRestore();

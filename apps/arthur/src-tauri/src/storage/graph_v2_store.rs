@@ -114,12 +114,25 @@ impl CaptureStore {
         identity: &EmbeddingIdentity,
         consent: bool,
     ) -> Result<Project> {
-        let raw = encode_identity(identity)?;
         check_consent(identity.mode, consent)?;
+        self.create_graph_project_with_state(name, identity, consent, Availability::Available)
+    }
+
+    #[cfg(test)]
+    pub(super) fn stage_graph_project(
+        &self, name: &str, identity: &EmbeddingIdentity,
+    ) -> Result<Project> {
+        self.create_graph_project_with_state(name, identity, false, Availability::Unchecked)
+    }
+
+    fn create_graph_project_with_state(
+        &self, name: &str, identity: &EmbeddingIdentity, consent: bool, availability: Availability,
+    ) -> Result<Project> {
+        let raw = encode_identity(identity)?;
         self.journaled_write(|scope| {
             scope.domain(|connection| {
                 let project = create_project_row(connection, name, Some(&raw))?;
-                set_state(connection, &project.id, consent, Availability::Available)?;
+                set_state(connection, &project.id, consent, availability)?;
                 Ok(project)
             })
         })

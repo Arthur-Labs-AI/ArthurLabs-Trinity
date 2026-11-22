@@ -24,7 +24,8 @@ export function useConnectionRelations() {
   const legacy = useRelationIndex();
   const { objects } = useKnowledge();
   const { activeProjectId, dataVersion } = useProjects();
-  const { inferring, relations } = useGraphState();
+  const { inferring, processing, relations } = useGraphState();
+  const running = inferring || Boolean(processing?.running);
   const client = useArthurClient();
   const [read, setRead] = useState<{ project: string; eligible: boolean; edges: Relation[]; objects: typeof objects; failed?: boolean }>();
   const [refreshVersion, bump] = useState(0);
@@ -57,9 +58,9 @@ export function useConnectionRelations() {
       }
     };
     void load();
-    const timer = inferring ? window.setInterval(() => void load(), 900) : undefined;
+    const timer = running ? window.setInterval(() => void load(), 900) : undefined;
     return () => { current = false; window.clearInterval(timer); };
-  }, [activeProjectId, client, dataVersion, inferring, objects, relations, refreshVersion]);
+  }, [activeProjectId, client, dataVersion, running, objects, relations, refreshVersion]);
 
   const scoped = read?.project === activeProjectId ? read : undefined;
   const cg2 = useMemo<ConnectionRelation[]>(() => {

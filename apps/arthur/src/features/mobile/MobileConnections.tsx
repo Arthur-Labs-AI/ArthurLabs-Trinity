@@ -6,7 +6,7 @@ import { RelationSwatch } from "../../components/RelationArt";
 import { relativeAge } from "../../components/format";
 import { useGraphState } from "../graph/graph-context";
 import { CONNECTION_KINDS, matchesStatus, useConnectionRelations, type ConnectionKind, type ConnectionRelation, type ConnectionStatus } from "../graph/connection-relations";
-import { GraphAnalysisConsent, VerificationFilter, verificationLabel } from "../graph/ConnectionEvidence";
+import { GraphAnalysisConsent, GraphAnalysisState, VerificationFilter, verificationLabel } from "../graph/ConnectionEvidence";
 import { RELATION_LABELS, isDirectional, relationVerbFrom } from "../graph/relation-style";
 import { useKnowledge } from "../knowledge/knowledge-context";
 import { useLineageSummaries } from "../lineage/lineage-summaries";
@@ -75,9 +75,15 @@ function FilterSheet({ origin, setOrigin, enabled, toggle, reset, onClose }: { o
 export function MobileConnections() {
   const t = useT();
   const { objects, status: knowledgeStatus } = useKnowledge();
-  const { status, inferring, notice, error, infer } = useGraphState();
+  const { status, inferring, processing, notice, error, infer } = useGraphState();
   const { byObject } = useLineageSummaries();
   const index = useConnectionRelations();
+  const busy = inferring || processing?.running;
+  const continuation = processing?.enrolled && (
+    (processing.progress?.dirty_sources ?? 0) > 0 || processing.phase === "cancelled"
+      || Boolean(processing.progress?.jobs.running)
+  );
+  const analysisLabel = !index.eligible ? t("Find connections") : continuation ? t("Continue analysis") : t("Connect All");
   const { focusId, focus } = useNavigation();
   const { connectionsView: view, setConnectionsView: setView, openIdea } = useMobileNav();
   const { switchTo } = useProjects();
@@ -164,12 +170,13 @@ export function MobileConnections() {
             {objects.length} {objects.length === 1 ? translate("idea") : translate("ideas")} · {index.usable.length} {index.usable.length === 1 ? translate("link") : translate("links")}
           </p>
         </div>
-        <button type="button" className="m-iconbtn" aria-label={t("Find connections")} title={t("Asks the model to propose links between your ideas")} onClick={() => void infer()} disabled={inferring || objects.length < 2}>
+        <button type="button" className="m-iconbtn" aria-label={analysisLabel} title={t("Asks the model to propose links between your ideas")} onClick={() => void infer()} disabled={busy || objects.length < 2}>
           <Icon name="wand" />
         </button>
         <SettingsButton />
       </header>
       <GraphAnalysisConsent mobile />
+      <GraphAnalysisState eligible={index.eligible} />
       {index.eligible && <VerificationFilter value={verification} choose={(value) => {
         setVerification(value);
         const selected = selection?.type === "edge" ? index.inspect(selection.id) : undefined;

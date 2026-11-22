@@ -1,0 +1,35 @@
+# CGv2 Playground — ArthurLabs
+
+The isolated macOS profile is `dev.kaloyan.arthur.arthurlabs`. Its project ID is `3d2fe62f-6fec-468b-a051-a9f49fbb2314`. It contains 40 actual native knowledge objects and their original captures. The ordinary Arthur Studio profile was left in place on its existing schema.
+
+The playground has 21 English and 19 Bulgarian ideas, five each across eight topics. The [source corpus](arthurlabs-playground.tsv) covers orchestration, memory and graphs, local and offline work, cloud and cost, privacy and security, verification and productivity, collaboration and recovery, and product experiments. Source labels in the file identify language and topic for maintainers. The application stores the title and body as supplied, without expected outcomes.
+
+## Manual run
+
+1. Open **Arthur Studio ArthurLabs**. The playground is selected.
+2. In **Settings → AI & Voice**, add an OpenAI key and a Drex key. The development profile starts with neither key.
+3. From the project switcher, choose **Graph setup → Allow cloud embeddings on this device**. The supported identity is already locked to OpenAI `text-embedding-3-small` at 1,536 dimensions. Its initial availability is unchecked. This owner action checks model metadata and activates the separate project permission.
+4. Open **Connections → Connect All**. The application shows which data goes to each provider and the batch reservation before dispatch. The analysis starts only when you choose **Run graph analysis**.
+5. If there are more sources to process, use **Continue analysis** and review the disclosure for each batch. **Cancel analysis** stops the run at a safe boundary and the next authorized batch can resume cancelled work through its saved plan. Provider attempts with unknown outcomes retain their original accounting and are protected against unsafe replay.
+
+## Bounds and progress
+
+The worker admits eight source-job steps per batch. Fresh claim extraction normally uses one step per source and requeues that source for a subsequent embedding and relationship pass. With 40 fresh sources, one run cannot finish this workload. Budget at least five authorized batches just to admit 40 extraction steps, and at least ten for a minimal extraction plus follow-up pass over every source. These are workload lower bounds. Actual runs may need further batches or leave incomplete sources because of provider errors, candidate limits, or the cumulative cap.
+
+The hard envelope remains $0.12 per step, $0.96 per batch and $5.00 cumulative for the isolated application ledger. Unused portions of settled envelopes are released. The app lists pending source work and provider-reported usage at configured rates. Reported usage is separate from provider invoices. The ledger tracks unresolved holds separately.
+
+Discovery is ranked and bounded. It starts at 20 candidates, expands up to 120, applies an eight-candidate per-other-object cap and bounds comparisons to 40,000. The native P3/P4 plan caps main semantic candidates at 128 and native request admissions at 64 per semantic run, subject to its token and cost caps. Drex can batch up to three candidates per call subject to wire size. The app meter independently caps potentially billable calls at 128 per step. The project never launches an exhaustive all-pairs analysis as a special Connect All mode. The production ontology, prompts, receipt gates and diagnostic P4 status are preserved.
+
+## Reproducing offline setup
+
+Run the seeder only with the isolated app closed. It reuses the same native project, capture and persisted knowledge-object writes and does not invoke any provider.
+
+```sh
+ARTHUR_PLAYGROUND_PROFILE="/absolute/path/dev.kaloyan.arthur.arthurlabs" \
+  cargo test --offline --locked --manifest-path apps/arthur/src-tauri/Cargo.toml \
+  --lib export_arthurlabs_playground -- --ignored --nocapture
+npm --prefix apps/arthur run tauri build -- --debug --bundles app \
+  --config '{"identifier":"dev.kaloyan.arthur.arthurlabs","productName":"Arthur Studio ArthurLabs"}'
+```
+
+The seeder checks the initial state again after reopening SQLite. It verifies 40 original sources, no graph enrollment, no extracted claims and no generated or manual relationships. The export is intended for preparation before analysis. No paid inference calls, credential transfers, provider setup probes or analysis starts were part of preparation.

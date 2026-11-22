@@ -296,6 +296,7 @@ pub(crate) struct Processing {
     drex_configured: bool,
     embedding_ready: bool,
     max_run_microusd: u64,
+    max_steps_per_run: u32,
     remaining_microusd: u64,
     spend: Spend,
     progress: Option<Progress>,
@@ -338,6 +339,7 @@ pub fn cg2_processing(
         .map_err(|_| STORAGE)?
         .is_some_and(|cfg| {
             cfg.cloud_consent
+                && cfg.availability == crate::graph_v2::project::Availability::Available
                 && crate::providers::graph_embedding::locked_option(&cfg.identity).is_some()
         });
     let (running, phase, error) = jobs
@@ -358,6 +360,7 @@ pub fn cg2_processing(
         openai_configured: ai.has_credential("openai").unwrap_or(false),
         drex_configured: ai.drex_credential().api_key().is_some(),
         max_run_microusd: STEP_HOLD * u64::from(STEPS),
+        max_steps_per_run: STEPS,
         remaining_microusd: if halted {
             0
         } else {
@@ -396,7 +399,7 @@ pub fn cg2_start(
     let config = store
         .graph_embedding(&project_id)
         .map_err(|_| STORAGE)?
-        .filter(|cfg| cfg.cloud_consent)
+        .filter(|cfg| cfg.cloud_consent && cfg.availability == crate::graph_v2::project::Availability::Available)
         .ok_or("graph_embedding_consent_required")?;
     let embedding = OpenAiGraph::for_project(&ai, &config.identity)
         .map_err(|_| "graph_embedding_unavailable")?;
@@ -426,6 +429,7 @@ pub fn cg2_start(
             return Err("graph_retry_unavailable");
         }
     }
+    store.resume_cancelled_evolution(&project_id).map_err(|_| STORAGE)?;
     store.grant_app_graph(&project_id, true)?;
     let stop = Arc::new(AtomicBool::new(false));
     active.insert(
@@ -513,7 +517,7 @@ pub fn cg2_start(
             }
             let step = format!("step:{}", uuid::Uuid::new_v4());
             if let Err(code) = reserve(store.data_root(), &step, STEP_HOLD) {
-                outcome = "failed";
+                outcome = if code == BUDGET { "budget_exhausted" } else { "failed" };
                 error = Some(code);
                 break;
             }

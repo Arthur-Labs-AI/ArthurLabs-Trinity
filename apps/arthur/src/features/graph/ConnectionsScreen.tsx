@@ -10,7 +10,7 @@ import { useProjects } from "../projects/projects-context";
 import { GraphCanvas, type Selection } from "./GraphCanvas";
 import { useGraphState } from "./graph-context";
 import { CONNECTION_KINDS, matchesStatus, useConnectionRelations, type ConnectionKind, type ConnectionRelation, type ConnectionStatus } from "./connection-relations";
-import { ConnectionEvidence, GraphAnalysisConsent, VerificationFilter, verificationLabel } from "./ConnectionEvidence";
+import { ConnectionEvidence, GraphAnalysisConsent, GraphAnalysisState, VerificationFilter, verificationLabel } from "./ConnectionEvidence";
 import { ORIGIN_LABELS, RELATION_LABELS, RELATION_MEANINGS, relationVerbFrom } from "./relation-style";
 import "./connections.css";
 import { useT, translate, msg } from "../../i18n";
@@ -86,9 +86,15 @@ function ConnectForm({ from, others, creating, onCreate }: { from: KnowledgeObje
 export function ConnectionsScreen() {
   const t = useT();
   const { objects, status: knowledgeStatus } = useKnowledge();
-  const { status, inferring, creating, notice, error, refresh, infer, create } = useGraphState();
+  const { status, inferring, creating, processing, notice, error, refresh, infer, create } = useGraphState();
   const { byObject } = useLineageSummaries();
   const index = useConnectionRelations();
+  const busy = inferring || processing?.running;
+  const continuation = processing?.enrolled && (
+    (processing.progress?.dirty_sources ?? 0) > 0 || processing.phase === "cancelled"
+      || Boolean(processing.progress?.jobs.running)
+  );
+  const analysisLabel = !index.eligible ? t("Find connections") : continuation ? t("Continue analysis") : t("Connect All");
   const { focusId, focus, go } = useNavigation();
   const { switchTo, active } = useProjects();
 
@@ -155,9 +161,9 @@ export function ConnectionsScreen() {
               {t("List")}
             </button>
           </div>
-          <button type="button" className="btn" onClick={() => void infer()} disabled={inferring || objects.length < 2} title={t("Asks the model to propose links between your ideas")}>
+          <button type="button" className="btn" onClick={() => void infer()} disabled={busy || objects.length < 2} title={t("Asks the model to propose links between your ideas")}>
             <Icon name="wand" small />
-            {inferring ? translate("Finding…") : translate("Find connections")}
+            {busy ? t("Finding…") : analysisLabel}
           </button>
           <button type="button" className="btn ghost" onClick={() => { index.refresh(); void refresh(); }} disabled={inferring}>
             {t("Refresh")}
@@ -176,6 +182,7 @@ export function ConnectionsScreen() {
         </div>
 
         <GraphAnalysisConsent />
+        <GraphAnalysisState eligible={index.eligible} />
         {index.eligible && <VerificationFilter value={verification} choose={(value) => { setVerification(value); if (edge && !matchesStatus(edge, value)) setSelection(null); }} />}
         {index.failed && <p role="alert">{t("Could not read Cognitive Graph relationships.")}</p>}
 

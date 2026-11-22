@@ -421,6 +421,22 @@ impl CaptureStore {
         })).map_err(JournaledError::flatten)
     }
 
+    /// A fresh interactive run may resume a cancelled lease with its
+    /// existing plan and attempt ledger. Unknown provider work isn't resent.
+    pub(crate) fn resume_cancelled_evolution(&self, project: &str) -> Result<()> {
+        self.journaled_write(|w| w.domain(|c| {
+            c.execute("UPDATE cg2_evolution_sources AS s SET consumed=generation-1
+                WHERE s.project_id=?1 AND EXISTS (
+                    SELECT 1 FROM cg2_evolution_jobs j
+                    JOIN cg2_evolution_projects p ON p.project_id=j.project_id
+                    WHERE j.project_id=s.project_id AND j.object_id=s.object_id
+                    AND j.source_generation=s.generation AND j.project_generation=p.generation
+                    AND j.state='cancelled' AND j.attempt<?2
+                )", params![project, MAX_ATTEMPTS])?;
+            Ok(())
+        })).map_err(JournaledError::flatten)
+    }
+
     pub(crate) fn retry_evolution(&self, project: &str, object: &str) -> Result<bool> {
         self.journaled_write(|w|w.domain(|c| {
             // Reopen the existing identity/plan only. An ambiguous provider attempt stays ambiguous.
