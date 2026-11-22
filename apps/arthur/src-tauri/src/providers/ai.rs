@@ -306,6 +306,13 @@ impl AiService {
         let provider = self.config.read().provider_for(capability);
         let outcome = match self.store.get(provider) {
             None => ProbeOutcome::NotConfigured,
+            Some(key) if provider == ProviderId::OpenCode => {
+                super::probe::probe_opencode_go(
+                    self.api_base.as_deref().unwrap_or(provider.api_base()),
+                    &key,
+                    super::chat::MUSE_MODEL,
+                ).await
+            }
             Some(key) => {
                 probe_models(
                     self.api_base.as_deref().unwrap_or(provider.api_base()),

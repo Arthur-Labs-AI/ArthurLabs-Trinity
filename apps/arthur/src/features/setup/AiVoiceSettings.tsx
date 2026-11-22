@@ -147,7 +147,7 @@ function CapabilityRow({ row, provider, variant, test, onChange, onTest }: { row
       <div className="ai-row-h">
         <h3>{label}</h3>
         <span className="ai-status" data-ready={ready}>
-          {ready ? translate("Ready") : translate("Needs a key")}
+          {ready ? (row.provider === "opencode" ? t("Key saved") : t("Ready")) : t("Needs a key")}
         </span>
       </div>
       <dl className="ai-kv">
@@ -173,7 +173,7 @@ function CapabilityRow({ row, provider, variant, test, onChange, onTest }: { row
           {test === "running" ? translate("Testing…") : translate("Test")}
         </button>
       </div>
-      <TestResult result={test} variant={variant} />
+      <TestResult result={test} variant={variant} openCode={row.provider === "opencode"} />
       {row.capability === "tts" && <TestVoice ready={ready} variant={variant} />}
     </li>
   );
@@ -212,7 +212,7 @@ function ConsentLine({ ready, providerName }: { ready: boolean; providerName: st
   );
 }
 
-export function TestResult({ result, variant }: { result: ProviderTestResult | "running" | "failed" | undefined; variant: Variant }) {
+export function TestResult({ result, variant, openCode = false }: { result: ProviderTestResult | "running" | "failed" | undefined; variant: Variant; openCode?: boolean }) {
   const t = useT();
   if (!result || result === "running") return null;
   if (result === "failed") {
@@ -223,9 +223,12 @@ export function TestResult({ result, variant }: { result: ProviderTestResult | "
     );
   }
   const good = result.outcome === "connected";
+  const detail = openCode && good ? t("OpenCode Go accepted the key and listed the model. This test used no inference.")
+    : openCode && result.outcome === "unavailable" ? t("Check the OpenCode Go subscription, usage limits, and Contributor model access.")
+    : OUTCOME_DETAIL[result.outcome];
   return (
     <p role="status" className="ai-result" data-outcome={result.outcome} data-good={good}>
-      <b>{OUTCOME_LABEL[result.outcome]}.</b> {OUTCOME_DETAIL[result.outcome]}
+      <b>{OUTCOME_LABEL[result.outcome]}.</b> {detail}
     </p>
   );
 }
