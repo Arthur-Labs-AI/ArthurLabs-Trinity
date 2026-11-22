@@ -11,6 +11,8 @@ export const cognitiveGraph = {
   "{count} sources are queued.": "{count} източника чакат обработка.",
   "{count} sources finished with incomplete analysis.": "Анализът на {count} източника остана непълен.",
   "Claim extraction was incomplete for {count} of these sources.": "Извличането на твърдения остана непълно за {count} от тези източници.",
+  "No work can be retried for these source revisions.": "За тези версии на източниците няма задачи за повторен опит.",
+  "All current sources have been processed.": "Всички текущи източници са обработени.",
   "Held for requests without confirmed usage: USD {amount}.": "Заделени за заявки без потвърдено потребление: {amount} USD.",
   "The previous analysis was interrupted. Connect All can resume the saved queue.": "Предишният анализ е прекъснат. „Свържи всички“ може да възобнови запазената опашка.",
   "Reported usage at configured rates so far: USD {amount}.": "Отчетено потребление досега по конфигурираните тарифи: {amount} USD.",

@@ -432,6 +432,9 @@ pub fn cg2_start(
         }
     }
     store.resume_cancelled_evolution(&project_id).map_err(|_| STORAGE)?;
+    if store.app_graph_next_work(&project_id)?.is_none() {
+        return Err("graph_no_eligible_work");
+    }
     store.grant_app_graph(&project_id, true)?;
     let stop = Arc::new(AtomicBool::new(false));
     active.insert(

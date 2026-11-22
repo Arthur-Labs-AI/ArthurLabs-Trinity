@@ -65,6 +65,8 @@ export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
     {pending > 0 && <p className="note">{t("{count} sources are queued.", { count: pending })}</p>}
     {incomplete > 0 && <p className="note">{t("{count} sources finished with incomplete analysis.", { count: incomplete })}</p>}
     {incompleteClaims > 0 && <p className="note">{t("Claim extraction was incomplete for {count} of these sources.", { count: incompleteClaims })}</p>}
+    {!processing.running && incomplete > 0 && processing.progress?.can_resume === false && !notice &&
+      <p className="note">{t("No work can be retried for these source revisions.")}</p>}
     {previousInterrupted && <p className="note">{t("The previous analysis was interrupted. Connect All can resume the saved queue.")}</p>}
     {spend && processing.enrolled && <p className="note">{t("Reported usage at configured rates so far: USD {amount}.", {
       amount: (spend.reportedAtConfiguredRatesMicrousd / 1_000_000).toFixed(6),

@@ -76,6 +76,12 @@ async function inferCognitiveGraph(project: string, isCurrent: () => boolean, up
     if (!process.embeddingReady) {
       return;
     }
+    if (process.progress?.can_resume === false) {
+      update(translate(process.progress.incomplete_sources > 0
+        ? "No work can be retried for these source revisions."
+        : "All current sources have been processed."));
+      return;
+    }
     const authorizedMicrousd = process.remainingMicrousd;
     if (authorizedMicrousd < process.reservationStepMicrousd) {
       throw new Error(translate("The diagnostic graph budget is exhausted."));

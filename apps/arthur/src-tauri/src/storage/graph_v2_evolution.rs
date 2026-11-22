@@ -181,6 +181,7 @@ pub(crate) struct Progress {
     pub(crate) dirty_sources: i64,
     incomplete_sources: i64,
     sources_without_complete_claims: i64,
+    pub(crate) can_resume: bool,
     pub(crate) jobs: BTreeMap<String, i64>,
     recent: Vec<ProgressEntry>,
 }
@@ -463,6 +464,15 @@ impl CaptureStore {
         )?;
         let (dirty_sources, incomplete_sources, sources_without_complete_claims) =
             source_progress(&c, project)?;
+        let can_resume = dirty_sources > 0 || c.query_row(
+            "SELECT EXISTS(SELECT 1 FROM cg2_evolution_sources s
+             JOIN cg2_evolution_projects p ON p.project_id=s.project_id
+             JOIN cg2_evolution_jobs j ON j.project_id=s.project_id AND j.object_id=s.object_id
+                    AND j.source_generation=s.generation AND j.project_generation=p.generation
+             WHERE s.project_id=?1 AND j.state='cancelled' AND j.attempt<?2)",
+            params![project, MAX_ATTEMPTS],
+            |row| row.get::<_, bool>(0),
+        )?;
         let mut counts = c.prepare(
             "SELECT state,count(*) FROM cg2_evolution_jobs WHERE project_id=?1 GROUP BY state",
         )?;
@@ -491,6 +501,7 @@ impl CaptureStore {
             dirty_sources,
             incomplete_sources,
             sources_without_complete_claims,
+            can_resume,
             jobs,
             recent,
         })
