@@ -52,6 +52,25 @@ fn descriptor(version: &str, reasoning: bool, input: usize, output: u32) -> Desc
     }
 }
 
+pub(crate) fn system_two_descriptor() -> Descriptor {
+    descriptor("cg2.semantic.scr.luna.1", true, GENERAL_LIMIT, 4096)
+}
+
+fn fits_wire(chat: &Value, cap: usize) -> bool {
+    chat.to_string().len().saturating_add(4096) <= cap
+}
+
+pub(crate) fn system_two_body(
+    descriptor: &Descriptor,
+    request: &classification::Request,
+) -> Result<Value, Failure> {
+    let body = super::graph_semantic::body(descriptor, request)?;
+    if !fits_wire(&body, descriptor.max_input_bytes) {
+        return Err(Failure::Budget);
+    }
+    Ok(body)
+}
+
 pub(crate) struct Providers {
     pub(crate) one: Drex,
     pub(crate) two: SystemTwo,
@@ -65,7 +84,7 @@ impl Providers {
         let openai = ai
             .named_graph_credential("openai")
             .ok_or(Failure::NotConfigured)?;
-        let s2 = descriptor("cg2.semantic.scr.luna.1", true, GENERAL_LIMIT, 4096);
+        let s2 = system_two_descriptor();
         let p1 = descriptor(
             "cg2.extraction.unique-quotes.luna.1",
             false,
@@ -207,7 +226,7 @@ impl Luna {
         if self.overrun.load(Ordering::Acquire) {
             return Err(failure(Failure::Budget, None));
         }
-        if chat.to_string().len().saturating_add(4096) > cap {
+        if !fits_wire(chat, cap) {
             return Err(failure(Failure::Budget, None));
         }
         let input_rate = descriptor.input_microusd_per_million;
@@ -276,7 +295,7 @@ impl Provider for SystemTwo {
             if request.stage != classification::Stage::Two || request.inputs.len() != 1 {
                 return Err(failure(Failure::Unsupported, None));
             }
-            let body = super::graph_semantic::body(self.descriptor(), request)
+            let body = system_two_body(self.descriptor(), request)
                 .map_err(|reason| failure(reason, None))?;
             let response = self
                 .0
@@ -310,7 +329,7 @@ impl ClaimExtractor for Extractor {
                 .0
                 .bounded(self.0.descriptor(), &body, &attempt, GENERAL_LIMIT)
                 .await
-                .map_err(|_| ExtractionFailure::Unavailable)?;
+                .map_err(|failure| ExtractionFailure::Provider(failure.reason))?;
             extraction(&reply.bytes, snapshot).map_err(|_| ExtractionFailure::MalformedOutput)
         })
     }

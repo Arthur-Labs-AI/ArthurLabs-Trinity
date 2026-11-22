@@ -80,7 +80,14 @@ export interface Processing {
     priorUnsettledEnvelopesMicrousd: number;
     providerInvoiceMicrousd: number | null;
   };
-  progress: { events: number; dirty_sources: number; jobs: Record<string, number>; recent: ProcessingJob[] } | null;
+  progress: {
+    events: number;
+    dirty_sources: number;
+    incomplete_sources: number;
+    sources_without_complete_claims: number;
+    jobs: Record<string, number>;
+    recent: ProcessingJob[];
+  } | null;
 }
 
 export const cognitiveGraph = {

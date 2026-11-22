@@ -1261,6 +1261,14 @@ fn arthurlabs_sized_queue_retains_work_between_batches_without_dispatch() {
         let next = lab.store.app_graph_next_work(&project).unwrap().unwrap();
         assert_eq!(next, if batch < 5 { 0 } else { 2 });
     }
+    while let Some(next) = lab.store.app_graph_next_work(&project).unwrap() {
+        assert_eq!(step(&lab, &project, next, &pipeline), Some(State::Deferred));
+    }
+    let progress = lab.store.evolution_progress(&project).unwrap();
+    assert_eq!(progress.dirty_sources, 0);
+    assert_eq!(progress.incomplete_sources, 40);
+    assert_eq!(progress.sources_without_complete_claims, 40);
+    assert!(lab.store.app_graph_current_incomplete(&project).unwrap());
     assert_eq!(one.calls.load(Ordering::SeqCst), 0);
     assert_eq!(two.calls.load(Ordering::SeqCst), 0);
     assert!(lab.store.claim_relation_groups(&project, "", 128).unwrap().groups.is_empty());

@@ -260,4 +260,6 @@ pub trait ClaimExtractor: Send + Sync {
 pub enum ExtractionFailure {
     Unavailable,
     MalformedOutput,
+    Provider(super::classification::Failure),
+    AttemptAlreadyRecorded,
 }

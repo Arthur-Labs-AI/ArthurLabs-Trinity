@@ -526,6 +526,13 @@ impl CaptureStore {
                         Err(error) => Err(error.into()),
                     };
                 }
+                if descriptor == &crate::providers::graph_app::system_two_descriptor() {
+                    return match crate::providers::graph_app::system_two_body(descriptor, request) {
+                        Ok(_) => Ok(true),
+                        Err(Failure::Budget) => Ok(false),
+                        Err(error) => Err(error.into()),
+                    };
+                }
                 Ok(request_size(request)? <= descriptor.max_input_bytes)
             };
             for payload in observations {

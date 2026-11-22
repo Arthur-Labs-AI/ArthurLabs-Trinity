@@ -1,7 +1,7 @@
 //! Explicit project worker over committed source clocks and the P1–P4 pipeline.
 use super::{
     capture_store::{CaptureStore, StoreError},
-    graph_v2_claims::{current_source, projection_in},
+    graph_v2_claims::{current_source, projection_in, ProjectionError},
     graph_v2_classification::{current, decode, encode, Error, Result},
     graph_v2_index::IndexBudget,
     graph_v2_store::has_embedding,
@@ -9,7 +9,7 @@ use super::{
     journal::JournaledError,
 };
 use crate::graph_v2::{
-    claims::{Extraction, ExtractionStatus},
+    claims::{Extraction, ExtractionFailure, ExtractionStatus},
     classification::{
         audit_metrics, fingerprint, Coverage, Failure, Input, Observation, Policy, Provider,
     },
@@ -179,6 +179,8 @@ pub(crate) struct Notice {
 pub(crate) struct Progress {
     events: i64,
     pub(crate) dirty_sources: i64,
+    incomplete_sources: i64,
+    sources_without_complete_claims: i64,
     pub(crate) jobs: BTreeMap<String, i64>,
     recent: Vec<ProgressEntry>,
 }
@@ -459,7 +461,8 @@ impl CaptureStore {
             [project],
             |r| r.get(0),
         )?;
-        let dirty_sources=c.query_row("SELECT count(*) FROM cg2_evolution_sources WHERE project_id=?1 AND generation>consumed",[project],|r|r.get(0))?;
+        let (dirty_sources, incomplete_sources, sources_without_complete_claims) =
+            source_progress(&c, project)?;
         let mut counts = c.prepare(
             "SELECT state,count(*) FROM cg2_evolution_jobs WHERE project_id=?1 GROUP BY state",
         )?;
@@ -486,10 +489,29 @@ impl CaptureStore {
         Ok(Progress {
             events,
             dirty_sources,
+            incomplete_sources,
+            sources_without_complete_claims,
             jobs,
             recent,
         })
     }
+}
+
+pub(super) fn source_progress(c: &Connection, project: &str) -> rusqlite::Result<(i64, i64, i64)> {
+    c.query_row(
+        "SELECT count(*) FILTER (WHERE s.generation>s.consumed),
+                count(*) FILTER (WHERE s.generation=s.consumed AND
+                    j.state IN ('failed','blocked','partial','deferred','cancelled','pending','running')),
+                count(*) FILTER (WHERE s.generation=s.consumed AND j.state='deferred' AND
+                    EXISTS (SELECT 1 FROM json_each(j.diagnostic,'$.reasons') WHERE value='claims_incomplete'))
+         FROM cg2_evolution_sources s
+         JOIN cg2_evolution_projects p ON p.project_id=s.project_id
+         LEFT JOIN cg2_evolution_jobs j ON j.project_id=s.project_id AND j.object_id=s.object_id
+               AND j.source_generation=s.generation AND j.project_generation=p.generation
+         WHERE s.project_id=?1",
+        [project],
+        |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+    )
 }
 
 fn incident(
@@ -853,7 +875,17 @@ impl CaptureStore {
                 .await
                 {
                     Ok(Ok(_)) => note(d, "claim_projection_published"),
-                    _ => note(d, "claim_extraction_unavailable"),
+                    Ok(Err(ProjectionError::Provider(ExtractionFailure::Provider(reason)))) => {
+                        note(d, &format!("claim_extraction_provider_{reason:?}"));
+                    }
+                    Ok(Err(ProjectionError::Provider(ExtractionFailure::AttemptAlreadyRecorded))) => {
+                        note(d, "claim_extraction_attempt_already_recorded");
+                    }
+                    Ok(Err(ProjectionError::Provider(ExtractionFailure::MalformedOutput))) => {
+                        note(d, "claim_extraction_malformed_output");
+                    }
+                    Ok(Err(_)) => note(d, "claim_extraction_unavailable"),
+                    Err(_) => note(d, "claim_extraction_timeout"),
                 }
             }
 

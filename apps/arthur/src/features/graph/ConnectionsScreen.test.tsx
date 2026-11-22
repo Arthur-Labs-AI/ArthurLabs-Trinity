@@ -63,7 +63,7 @@ describe("ConnectionsScreen", () => {
     const read = vi.spyOn(cognitiveGraph, "page").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
     const start = vi.spyOn(cognitiveGraph, "start").mockImplementation(async () => {
       processing.mockResolvedValue({ ...ready, enrolled: true, running: true, phase: "embedding",
-        progress: { events: 10, dirty_sources: 2, jobs: {}, recent: [] } });
+        progress: { events: 10, dirty_sources: 2, incomplete_sources: 0, sources_without_complete_claims: 0, jobs: {}, recent: [] } });
     });
     try {
       await open({ ...client, kind: "desktop", inferRelations: legacy, getGraphEmbedding: async () => embedding, setGraphEmbeddingConsent });
@@ -84,8 +84,15 @@ describe("ConnectionsScreen", () => {
       fireEvent.click(await screen.findByRole("button", { name: "Run graph analysis" }));
       expect(await screen.findByText("Generating claim embeddings…")).toBeTruthy();
       expect(screen.queryByRole("group", { name: "Graph analysis consent" })).toBeNull();
-      processing.mockResolvedValue({ ...ready, enrolled: true, phase: "completed" });
-      expect(await screen.findByText("Graph analysis finished.")).toBeTruthy();
+      processing.mockResolvedValue({ ...ready, enrolled: true, phase: "paused",
+        progress: { events: 15, dirty_sources: 0, incomplete_sources: 4, sources_without_complete_claims: 3, jobs: {}, recent: [] },
+        spend: { reportedAtConfiguredRatesMicrousd: 61980, unresolvedUsageMicrousd: 41784,
+          outstandingReservationsMicrousd: 0, priorUnsettledEnvelopesMicrousd: 0, providerInvoiceMicrousd: null } });
+      expect(await screen.findByText("Graph analysis ended with incomplete sources.")).toBeTruthy();
+      expect(screen.getByText("4 sources finished with incomplete analysis.")).toBeTruthy();
+      expect(screen.getByText("Claim extraction was incomplete for 3 of these sources.")).toBeTruthy();
+      expect(screen.queryByText("0 sources are queued.")).toBeNull();
+      expect(screen.getByText("Held for requests without confirmed usage: USD 0.041784.")).toBeTruthy();
       expect(start.mock.calls).toEqual([[INBOX_PROJECT_ID, true, 4_728_468]]);
       expect(legacy).not.toHaveBeenCalled();
       expect(within(screen.getByRole("navigation", { name: "Primary" }))

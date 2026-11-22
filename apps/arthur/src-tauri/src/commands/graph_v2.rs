@@ -195,7 +195,12 @@ impl ClaimExtractor for HeldExtraction<'_> {
             // The step already holds the monetary cap. This marker prevents resending an
             // interrupted extraction on the same immutable source revision.
             reserve(self.store.data_root(), &id, 0, MAX_TOTAL)
-                .map_err(|_| ExtractionFailure::Unavailable)?;
+                .map_err(|code| match code {
+                    "graph_attempt_already_reserved" => ExtractionFailure::AttemptAlreadyRecorded,
+                    BUDGET => ExtractionFailure::Provider(classification::Failure::Budget),
+                    OVERSPEND => ExtractionFailure::Provider(classification::Failure::CostOverrun),
+                    _ => ExtractionFailure::Unavailable,
+                })?;
             self.inner.extract(snapshot).await
         })
     }

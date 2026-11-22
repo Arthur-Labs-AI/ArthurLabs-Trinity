@@ -295,6 +295,23 @@ fn start(
 }
 
 #[test]
+fn diagnostic_luna_wire_limit_excludes_local_request_metadata() {
+    let lab = Lab::new();
+    let (_, mut inputs) = pair_inputs(&lab, 0);
+    let descriptor = crate::providers::graph_app::system_two_descriptor();
+    inputs[0].project_epoch = "x".repeat(descriptor.max_input_bytes);
+    let request = Request {
+        id: "0".repeat(64),
+        stage: Stage::Two,
+        inputs,
+        prior: vec![None],
+        reasons: vec![vec![]],
+    };
+    assert!(request_size(&request).unwrap() > descriptor.max_input_bytes);
+    assert!(crate::providers::graph_app::system_two_body(&descriptor, &request).is_ok());
+}
+
+#[test]
 fn s2_wins_all_disagreement_directions_and_does_not_create_edges() {
     for (first, second) in [
         (

@@ -44,6 +44,8 @@ export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
   const t = useT();
   if (!eligible || !processing) return null;
   const pending = processing.progress?.dirty_sources ?? 0;
+  const incomplete = processing.progress?.incomplete_sources ?? 0;
+  const incompleteClaims = processing.progress?.sources_without_complete_claims ?? 0;
   const previousInterrupted = !processing.running && Boolean(processing.progress?.jobs.running);
   const phase = processing.phase;
   const spend = processing.spend;
@@ -60,10 +62,15 @@ export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
           <button type="button" className="btn ghost" onClick={() => setSetupProject(active.id)}>{t("Open Graph setup")}</button>
         </>
     )}
-    {processing.progress && <p className="note">{t("{count} sources have pending work.", { count: pending })}</p>}
+    {pending > 0 && <p className="note">{t("{count} sources are queued.", { count: pending })}</p>}
+    {incomplete > 0 && <p className="note">{t("{count} sources finished with incomplete analysis.", { count: incomplete })}</p>}
+    {incompleteClaims > 0 && <p className="note">{t("Claim extraction was incomplete for {count} of these sources.", { count: incompleteClaims })}</p>}
     {previousInterrupted && <p className="note">{t("The previous analysis was interrupted. Connect All can resume the saved queue.")}</p>}
     {spend && processing.enrolled && <p className="note">{t("Reported usage at configured rates so far: USD {amount}.", {
       amount: (spend.reportedAtConfiguredRatesMicrousd / 1_000_000).toFixed(6),
+    })}</p>}
+    {spend && spend.unresolvedUsageMicrousd > 0 && <p className="note">{t("Held for requests without confirmed usage: USD {amount}.", {
+      amount: (spend.unresolvedUsageMicrousd / 1_000_000).toFixed(6),
     })}</p>}
     {processing.running && <button type="button" className="btn ghost" disabled={phase === "cancelling"}
       onClick={() => void cancelAnalysis()}>{t("Cancel analysis")}</button>}

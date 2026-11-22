@@ -6,6 +6,7 @@ use super::{
     capture_store::CaptureStore,
     graph_v2_claims::{current_source, projection_in},
     graph_v2_classification::{current, decode},
+    graph_v2_evolution::source_progress,
     graph_v2_store::has_embedding,
     graph_v2_verification::Edge,
     journal::JournaledError,
@@ -304,15 +305,8 @@ impl CaptureStore {
     pub(crate) fn app_graph_current_incomplete(&self, project: &str) -> AppResult<bool> {
         let c = self.connection.lock().map_err(|_| READ_ERROR)?;
         open_project_in(&c, project).map_err(|_| "graph_project_unavailable")?;
-        c.query_row(
-            "SELECT EXISTS(SELECT 1 FROM cg2_evolution_sources s
-             JOIN cg2_evolution_projects p ON p.project_id=s.project_id
-             LEFT JOIN cg2_evolution_jobs j ON j.project_id=s.project_id AND j.object_id=s.object_id
-                  AND j.source_generation=s.generation AND j.project_generation=p.generation
-             WHERE s.project_id=?1 AND
-                (s.generation>s.consumed OR j.state IN ('failed','blocked','partial','deferred','cancelled','pending','running')))",
-            [project], |row| row.get(0)
-        ).map_err(|_| READ_ERROR)
+        let (queued, incomplete, _) = source_progress(&c, project).map_err(|_| READ_ERROR)?;
+        Ok(queued > 0 || incomplete > 0)
     }
 
     pub(crate) fn app_graph_has_overrun(&self) -> AppResult<bool> {

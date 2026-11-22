@@ -57,7 +57,7 @@ export function graphStatus(process: Processing): string {
   switch (process.phase) {
     case "completed": return translate("Graph analysis finished.");
     case "cancelled": return translate("Graph analysis cancelled.");
-    case "paused": return translate("Graph analysis ended with incomplete sources. Saved relationships are available.");
+    case "paused": return translate("Graph analysis ended with incomplete sources.");
     default: return translate("Graph processing status is available in the native history.");
   }
 }
