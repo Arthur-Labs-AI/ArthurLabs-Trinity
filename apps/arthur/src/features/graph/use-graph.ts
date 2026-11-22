@@ -52,6 +52,15 @@ export function graphStatus(process: Processing): string {
   if (process.error === "graph_diagnostic_budget_exhausted") {
     return translate("Graph analysis stopped at its spending limit. Saved relationships are available.");
   }
+  if (process.error === "graph_openai_quota") {
+    return translate("OpenAI denied the request because of an API quota or spending limit. Check the project’s API billing and limits before running again.");
+  }
+  if (process.error === "graph_openai_rate_limit") {
+    return translate("OpenAI reached its API rate limit. Graph analysis stopped and saved the remaining queue.");
+  }
+  if (process.error === "graph_openai_throttled") {
+    return translate("OpenAI returned HTTP 429. Check the project’s API quota and rate limits before running again.");
+  }
   if (process.error) return translate("Graph analysis failed. Processing details are stored in the native history.");
   if (process.running) return translate(graphPhases[process.phase ?? ""] ?? "Graph analysis is running.");
   switch (process.phase) {

@@ -554,6 +554,15 @@ pub fn cg2_start(
                     break;
                 }
             }
+            if let Some(reason) = providers.throttle.get() {
+                outcome = "provider_throttled";
+                error = Some(match reason {
+                    classification::Failure::ProviderQuota => "graph_openai_quota",
+                    classification::Failure::ProviderRateLimit => "graph_openai_rate_limit",
+                    _ => "graph_openai_throttled",
+                });
+                break;
+            }
             match result {
                 Ok(None) => break,
                 Ok(Some(_)) => {

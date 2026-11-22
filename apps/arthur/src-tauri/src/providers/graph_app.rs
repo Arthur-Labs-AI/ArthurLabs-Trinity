@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 use std::{
     sync::{
         atomic::{AtomicBool, Ordering},
-        Arc,
+        Arc, OnceLock,
     },
     time::Duration,
 };
@@ -77,6 +77,7 @@ pub(crate) struct Providers {
     pub(crate) extractor: Extractor,
     pub(crate) verifier: DiagnosticVerifier,
     pub(crate) overrun: Arc<AtomicBool>,
+    pub(crate) throttle: Arc<OnceLock<Failure>>,
 }
 
 impl Providers {
@@ -101,22 +102,26 @@ impl Providers {
         #[cfg(all(unix, feature = "cg2-ui-fixture"))]
         let drex = drex.loopback("http://127.0.0.1:15492/v1/systemone");
         let overrun = Arc::new(AtomicBool::new(false));
+        let throttle = Arc::new(OnceLock::new());
         Ok(Self {
             one: drex,
             two: SystemTwo(Luna::new(
                 s2,
                 openai.clone(),
                 overrun.clone(),
+                throttle.clone(),
                 usage.clone(),
             )?),
             extractor: Extractor(Luna::new(
                 p1,
                 openai.clone(),
                 overrun.clone(),
+                throttle.clone(),
                 usage.clone(),
             )?),
-            verifier: DiagnosticVerifier(Luna::new(p4, openai, overrun.clone(), usage.clone())?),
+            verifier: DiagnosticVerifier(Luna::new(p4, openai, overrun.clone(), throttle.clone(), usage.clone())?),
             overrun,
+            throttle,
         })
     }
 }
@@ -129,11 +134,51 @@ fn failure(reason: Failure, reply: Option<&Completion>) -> ProviderFailure {
     }
 }
 
+fn throttle_reason(bytes: &[u8]) -> Failure {
+    let Ok(payload) = serde_json::from_slice::<Value>(bytes) else {
+        return Failure::ProviderThrottled;
+    };
+    for key in ["code", "type"] {
+        match payload["error"][key].as_str() {
+            Some("insufficient_quota" | "credit_balance_exhausted" | "organization_usage_limit_exceeded"
+                | "organization_spend_limit_exceeded" | "project_spend_limit_exceeded") => {
+                return Failure::ProviderQuota;
+            }
+            Some("rate_limit_exceeded") => return Failure::ProviderRateLimit,
+            _ => {}
+        }
+    }
+    Failure::ProviderThrottled
+}
+
+async fn read_throttle_reason(response: &mut reqwest::Response) -> Failure {
+    let mut bytes = Vec::new();
+    loop {
+        match response.chunk().await {
+            Ok(None) => return throttle_reason(&bytes),
+            Ok(Some(chunk)) if bytes.len().saturating_add(chunk.len()) <= 8192 => {
+                bytes.extend_from_slice(&chunk);
+            }
+            _ => return Failure::ProviderThrottled,
+        }
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn graph_v2_luna_distinguishes_throttling_from_local_budget() {
+    assert_eq!(throttle_reason(br#"{"error":{"code":"rate_limit_exceeded"}}"#), Failure::ProviderRateLimit);
+    assert_eq!(throttle_reason(br#"{"error":{"code":"project_spend_limit_exceeded"}}"#), Failure::ProviderQuota);
+    assert_eq!(throttle_reason(br#"{"error":{"type":"insufficient_quota","code":null}}"#), Failure::ProviderQuota);
+    assert_eq!(throttle_reason(b"Too Many Requests"), Failure::ProviderThrottled);
+}
+
 struct Luna {
     descriptor: Descriptor,
     credential: Arc<dyn CredentialSource>,
     http: reqwest::Client,
     overrun: Arc<AtomicBool>,
+    throttle: Arc<OnceLock<Failure>>,
     usage: Arc<StepUsage>,
 }
 
@@ -142,6 +187,7 @@ impl Luna {
         descriptor: Descriptor,
         credential: Arc<dyn CredentialSource>,
         overrun: Arc<AtomicBool>,
+        throttle: Arc<OnceLock<Failure>>,
         usage: Arc<StepUsage>,
     ) -> Result<Self, Failure> {
         let http = reqwest::Client::builder()
@@ -156,6 +202,7 @@ impl Luna {
             credential,
             http,
             overrun,
+            throttle,
             usage,
         })
     }
@@ -196,7 +243,12 @@ impl Luna {
             let reason = match response.status().as_u16() {
                 401 | 403 => Failure::NotConfigured,
                 408 | 504 => Failure::Timeout,
-                429 => Failure::Budget,
+                429 => {
+                    // Read only a small error envelope and retain only an allowlisted category.
+                    let reason = read_throttle_reason(&mut response).await;
+                    let _ = self.throttle.set(reason);
+                    reason
+                }
                 _ => Failure::Unavailable,
             };
             return Err(failure(reason, None));
@@ -223,6 +275,9 @@ impl Luna {
         attempt: &str,
         cap: usize,
     ) -> Result<Completion, ProviderFailure> {
+        if let Some(&reason) = self.throttle.get() {
+            return Err(failure(reason, None));
+        }
         if self.overrun.load(Ordering::Acquire) {
             return Err(failure(Failure::Budget, None));
         }
