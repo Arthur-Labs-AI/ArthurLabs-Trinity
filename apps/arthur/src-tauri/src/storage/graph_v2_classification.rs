@@ -582,7 +582,7 @@ impl CaptureStore {
                 bytes
             };
             #[cfg(test)]
-            let bytes = if manifest.policy.version == crate::graph_v2::verification::LUNA_DIAGNOSTIC_ROUTING
+            let bytes = if crate::graph_v2::verification::is_luna_diagnostic_routing(&manifest.policy.version)
                 && crate::providers::graph_semantic::exact_luna(descriptor)
             {
                 descriptor.max_input_bytes
@@ -709,6 +709,14 @@ impl CaptureStore {
             })
         })
         .map_err(JournaledError::flatten)
+    }
+
+    /// Durable, current negative samples for a separate review consumer. Reading
+    /// this view never dispatches a provider or changes the accepted decision.
+    #[allow(dead_code)]
+    pub(crate) fn pending_negative_audits(&self, run: &str) -> Result<Vec<Observation>> {
+        Ok(self.semantic_report(run)?.observations.into_iter()
+            .filter(Observation::pending_negative_audit).collect())
     }
 
     pub(crate) fn semantic_report(&self, run: &str) -> Result<RunReport> {

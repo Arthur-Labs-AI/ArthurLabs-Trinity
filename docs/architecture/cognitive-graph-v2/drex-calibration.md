@@ -6,7 +6,7 @@
 
 Drex Max v1.1 returns a choice, provider confidence and a full label probability distribution. The native adapter preserves the confidence as a raw score and uses choices within 0.10 of the winner to flag ambiguity, weak separation or rival predicates. It supplies no evidence spans for positive predictions. A floating-point confidence field and a validated output shape do not establish calibration against CGv2's ontology. [Drex response reference](https://console.nace.ai/docs/drex/guides/reading-answers)
 
-Previously the router expected a descriptor-keyed score-to-probability table. P6-B supplied no table, so every valid S1 answer gained `uncalibrated_confidence`. The original implementation required S2 whenever a positive lacked classifier citations. P4 already receives original source material and validates its own citations. Risk, dependencies, complex conditions, uncertainty, competing kinds, conflicting values, scope and attribution rules can require escalation independently of a confidence score. The existing audit samples calibrated confident negatives using the run, seed, stratum and ordered pair identity.
+Previously the router expected a descriptor-keyed score-to-probability table. P6-B supplied no table, so every valid S1 answer gained `uncalibrated_confidence`. The original implementation required S2 whenever a positive lacked classifier citations. P4 already receives original source material and validates its own citations. The historical conservative router also escalated for risk, dependencies, complex conditions, competing kinds, conflicting values and scope. Its stratified audit sent sampled negatives to S2.
 
 | Available evidence | Calibration status |
 |---|---|
@@ -18,7 +18,9 @@ The [98-case Drex Phase 2A run](quality/drex-phase2a-results.md) supplies explor
 
 ## Protocol and compatibility
 
-`cg2.drex-selective.3` learns raw-confidence thresholds separately for `no_relation` and each eligible predicted relation kind. The thresholds represent selective routing rules. Every accepted negative is eligible for the existing stratified audit. A sampled negative still escalates. A positive whose predicted kind qualifies can proceed directly to P4 as an evidence-free hypothesis. P4 produces its own independent reading and citations from the original sources. Native risk, ambiguity, context and conflict holds still route to S2. A receipt can qualify one class while leaving other classes on S2.
+`cg2.drex-selective.4` supports the confidence-first native policy. Drex needs a compatible threshold for the predicted class. A valid classification at or above its threshold continues without S2. A positive goes to blinded P4 for an independent reading and citations, followed by native evidence verification. A negative keeps the original Drex decision and audit sampling provenance. Semantic annotations remain available to verification and audit. An explicit abstention, missing calibrated threshold or below-threshold score goes to S2. The separate negative audit reads eligible samples from persisted observations and does not schedule S2.
+
+The [confidence-first routing report](quality/drex-confidence-first.md) records the exploratory 0.80 replay and fresh Drex evaluation. A receipt can qualify one class while leaving other classes on S2.
 
 The receipt binds the exact Drex descriptor, wire construction and validation code, prompt, input/answer schemas, ontology, scorer and native routing code. It also binds the routing policy version, high-risk rules, previous-error scope, audit rates and seed. Financial caps remain bound in the run manifest. Any wire or router code change invalidates the receipt until it is refitted and validated against compatible observations.
 
@@ -26,7 +28,7 @@ P5 graph evolution and P6-B both invoke the native P3 executor and router. A mat
 
 ## Production qualification evidence
 
-The separate [Phase 2A accuracy diagnostic](quality/drex-phase2a.md) uses 98 primary pairs and issues no receipt. The production fitter still requires separate fit and validation data. Version 3 narrows the language groups from three to two and retains the per-group evidence floors of version 2. Older receipt versions remain ineligible under this operation binding.
+The separate [Phase 2A accuracy diagnostic](quality/drex-phase2a.md) uses 98 primary pairs and issues no receipt. The production fitter still requires separate fit and validation data. The two supported language groups and the existing per-group evidence floors carry forward to version 4. Older receipt versions remain ineligible.
 
 Use exact native observations from Drex Max v1.1 after P1 on an independent development corpus. Freeze the two corpora, labels and family membership before examining validation predictions. Use two independent reviewers and a separate adjudication record. Keep the primary gold kind and direction, exact source evidence and pragmatic qualifiers in the review record. Include semantic ambiguity as a distinct class. Use representative reviewed negatives as well as difficult positive or ambiguous cases that Drex might falsely dismiss. A sample containing only known true negatives cannot validate selective risk.
 

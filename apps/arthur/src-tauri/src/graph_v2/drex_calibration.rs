@@ -10,7 +10,7 @@ use super::{
 };
 
 pub const MODEL: &str = "drex-max-v1.1";
-pub const VERSION: &str = "cg2.drex-selective.3";
+pub const VERSION: &str = "cg2.drex-selective.4";
 pub const LANGUAGES: [&str; 2] = ["english", "bulgarian"];
 pub const MIN_FIT: usize = 16;
 // Retain the existing evidence floors for production qualification.

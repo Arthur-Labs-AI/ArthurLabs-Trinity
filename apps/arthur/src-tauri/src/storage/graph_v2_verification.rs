@@ -279,7 +279,7 @@ impl CaptureStore {
             let manifest = manifest(c,run)?;
             let observation = observation(c,run,candidate)?;
             let outcome = |status, reason| Ok(Admission::Complete(Box::new(Outcome::new(observation.clone(),status,reason,None))));
-            if (policy == LUNA_DIAGNOSTIC_POLICY) != (manifest.policy.version == LUNA_DIAGNOSTIC_ROUTING) {
+            if (policy == LUNA_DIAGNOSTIC_POLICY) != is_luna_diagnostic_routing(&manifest.policy.version) {
                 return outcome(Status::Deferred,Reason::PolicyChanged);
             }
             if !fence(c)? { return outcome(Status::Stale,Reason::Stale); }

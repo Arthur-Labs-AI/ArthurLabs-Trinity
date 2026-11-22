@@ -175,13 +175,7 @@ fn routing_policy(cfg: &LunaOperations) -> Policy {
     Policy {
         version: POLICY.into(),
         seed: 2041,
-        audit_ppm: BTreeMap::from([
-            ("routine".into(), 250_000),
-            ("risk".into(), 750_000),
-            ("conditional".into(), 500_000),
-            ("bg_mixed".into(), 500_000),
-            ("channel_disagreement".into(), 500_000),
-        ]),
+        audit_ppm: BTreeMap::from([("routine".into(), 50_000)]),
         high_risk: BTreeSet::from([
             RelationKind::DependsOn,
             RelationKind::Contradicts,

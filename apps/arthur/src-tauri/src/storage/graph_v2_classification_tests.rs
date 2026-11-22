@@ -1441,12 +1441,25 @@ fn unchanged_revision_id_cannot_authorize_altered_source_text_or_same_model_reas
 }
 
 #[test]
-fn native_executor_skips_s2_only_for_validated_unsampled_drex_negatives() {
+fn legacy_negative_sampling_invokes_s2() {
+    exercise_drex_negative_routing("test-policy.1", true);
+}
+
+#[test]
+fn confidence_first_negative_sampling_stays_out_of_s2() {
+    exercise_drex_negative_routing(
+        crate::graph_v2::classification::CONFIDENCE_FIRST_ROUTING,
+        false,
+    );
+}
+
+fn exercise_drex_negative_routing(version: &str, audit_in_s2: bool) {
     use crate::graph_v2::drex_calibration::{self, DrexCalibration, Validation};
 
     let lab = Lab::new();
     let (project, mut inputs) = pair_inputs(&lab, 0);
     inputs.truncate(1);
+    inputs[0].policy_version = version.into();
     let input = &inputs[0];
     let mut one = Scripted::new("fixture-one", false, Script::Label(Label::NO_RELATION));
     one.descriptor = crate::providers::graph_drex::descriptor();
@@ -1455,6 +1468,7 @@ fn native_executor_skips_s2_only_for_validated_unsampled_drex_negatives() {
         .set_semantic_permission(&project, "drex", &Stage::One, true)
         .unwrap();
     let mut policy = policy(one.descriptor());
+    policy.version = version.into();
     policy.calibration = None;
     policy.audit_ppm.insert("routine".into(), 500_000);
     policy.max_cost_microusd = 30_000;
@@ -1489,6 +1503,33 @@ fn native_executor_skips_s2_only_for_validated_unsampled_drex_negatives() {
         .semantic(input, one.descriptor())
         .unwrap();
 
+    if !audit_in_s2 {
+        let mut low = semantic.clone();
+        low.judgement.confidence.self_reported = Some(0.79);
+        assert_eq!(
+            route("fixture", input, &low, one.descriptor(), &policy).reasons,
+            vec![EscalationReason::LowConfidence]
+        );
+
+        let mut uncertain = answer(input, Label::NO_RELATION);
+        uncertain.outcome = Outcome::Uncertain;
+        uncertain.reason = Reason::AmbiguousDirection;
+        let uncertain = uncertain.semantic(input, one.descriptor()).unwrap();
+        assert!(!route("fixture", input, &uncertain, one.descriptor(), &policy)
+            .reasons
+            .is_empty());
+
+        let mut annotated = semantic.clone();
+        annotated.judgement.uncertainties = vec![
+            EscalationReason::ComplexConditions,
+            EscalationReason::ScopeOrTime,
+            EscalationReason::HighConsequence,
+        ];
+        assert!(route("fixture", input, &annotated, one.descriptor(), &policy)
+            .reasons
+            .is_empty());
+    }
+
     for audit in [false, true] {
         let logical_id = (0..128)
             .map(|i| format!("fixture-{i}"))
@@ -1519,7 +1560,11 @@ fn native_executor_skips_s2_only_for_validated_unsampled_drex_negatives() {
         ))
         .unwrap();
         let observation = &result.observations[0];
-        assert_eq!(observation.two.is_some(), audit);
+        assert_eq!(observation.two.is_some(), audit && audit_in_s2);
+        assert_eq!(
+            lab.store.pending_negative_audits(&run_id).unwrap().len(),
+            usize::from(audit && !audit_in_s2)
+        );
         assert_eq!(
             observation
                 .route
@@ -1541,7 +1586,7 @@ fn native_executor_skips_s2_only_for_validated_unsampled_drex_negatives() {
             .is_none());
         assert_eq!(observation.failure, None);
     }
-    assert_eq!(two.calls.load(Ordering::Relaxed), 1);
+    assert_eq!(two.calls.load(Ordering::Relaxed), usize::from(audit_in_s2));
 }
 
 #[test]

@@ -14,6 +14,15 @@ use super::ONTOLOGY_VERSION;
 
 pub const PIPELINE: &str = "cg2.classification.1";
 pub const PROMPT: &str = "cg2.semantic-prompt.7";
+pub const CONFIDENCE_FIRST_ROUTING: &str = "cg2.drex.confidence-first.1";
+pub const LUNA_DIAGNOSTIC_CONFIDENCE_FIRST: &str = "cg2.p6b.preselected.confidence-first-luna.2";
+
+pub fn confidence_first_policy(version: &str) -> bool {
+    matches!(
+        version,
+        CONFIDENCE_FIRST_ROUTING | LUNA_DIAGNOSTIC_CONFIDENCE_FIRST
+    )
+}
 
 pub fn fingerprint(value: &impl Serialize) -> String {
     digest(&serde_json::to_vec(value).expect("typed contract serialization"))
@@ -523,6 +532,56 @@ fn prerequisite_signal(input: &Input, prior_dependency: Option<Direction>) -> bo
         || anchored_prerequisite(&input.b.claim, &input.a.claim)
 }
 
+fn confidence_first_route(
+    run_id: &str,
+    input: &Input,
+    semantic: &Semantic,
+    descriptor: &Descriptor,
+    policy: &Policy,
+) -> Route {
+    let judgement = &semantic.judgement;
+    let receipt = policy
+        .calibration
+        .as_ref()
+        .and_then(|c| c.drex_selective.as_ref())
+        .filter(|receipt| receipt.matches(descriptor, policy));
+    let decision = match judgement.verdict {
+        Verdict::Classified(label) => receipt
+            .and_then(|r| r.threshold(label))
+            .zip(judgement.confidence.self_reported)
+            .map_or(
+                Some(EscalationReason::UncalibratedConfidence),
+                |(threshold, confidence)| {
+                    (!(threshold..=1.0).contains(&confidence))
+                        .then_some(EscalationReason::LowConfidence)
+                },
+            ),
+        _ => Some(EscalationReason::LowConfidence),
+    };
+    let stratum = "routine";
+    let sample =
+        if decision.is_none() && judgement.verdict == Verdict::Classified(Label::NO_RELATION) {
+            Some(
+                AuditSample::select(
+                    policy.seed,
+                    run_id,
+                    stratum,
+                    &input.pair,
+                    policy.audit_ppm[stratum],
+                )
+                .expect("validated audit policy"),
+            )
+        } else {
+            None
+        };
+    // Sampling is an out-of-band review signal. The S2 executor consumes only reasons.
+    Route {
+        reasons: decision.into_iter().collect(),
+        sample,
+        stratum: stratum.into(),
+    }
+}
+
 pub fn route(
     run_id: &str,
     input: &Input,
@@ -530,6 +589,9 @@ pub fn route(
     descriptor: &Descriptor,
     policy: &Policy,
 ) -> Route {
+    if descriptor.provider == "drex" && confidence_first_policy(&policy.version) {
+        return confidence_first_route(run_id, input, semantic, descriptor, policy);
+    }
     let judgement = &semantic.judgement;
     let mut reasons = judgement.uncertainties.clone();
     let p = policy
@@ -729,7 +791,40 @@ impl Observation {
             })
     }
 
+    pub fn confidence_first_s1(&self) -> bool {
+        self.failure.is_none()
+            && self.two.is_none()
+            && confidence_first_policy(&self.input.policy_version)
+            && self
+                .route
+                .as_ref()
+                .is_some_and(|route| route.reasons.is_empty())
+            && self.one.as_ref().is_some_and(|one| {
+                one.judgement.provider == "drex"
+                    && one.judgement.model == super::drex_calibration::MODEL
+                    && one.judgement.model_revision.as_deref()
+                        == Some(super::drex_calibration::MODEL)
+                    && matches!(one.judgement.verdict, Verdict::Classified(_))
+            })
+    }
+
+    pub fn pending_negative_audit(&self) -> bool {
+        self.confidence_first_s1()
+            && self
+                .effective
+                .as_ref()
+                .is_some_and(|s| s.judgement.verdict == Verdict::Classified(Label::NO_RELATION))
+            && self
+                .route
+                .as_ref()
+                .and_then(|r| r.sample.as_ref())
+                .is_some_and(|sample| sample.sampled)
+    }
+
     pub fn negative_requires_dependency_review(&self) -> bool {
+        if self.confidence_first_s1() {
+            return false;
+        }
         let negative = self
             .two
             .as_ref()
@@ -765,7 +860,7 @@ impl Observation {
         };
         if let Some(semantic) = selected {
             if matches!(semantic.judgement.verdict, Verdict::Classified(_))
-                && semantic.judgement.competing_kinds.is_empty()
+                && (semantic.judgement.competing_kinds.is_empty() || self.confidence_first_s1())
             {
                 let mut evidence = semantic.judgement.evidence.clone();
                 evidence.extend(semantic.applicability.clone());
@@ -889,7 +984,7 @@ pub fn audit_metrics(observations: &[Observation]) -> AuditMetrics {
     }
     result.raw_recovery_rate =
         (result.reviewed > 0).then(|| result.recovered as f64 / result.reviewed as f64);
-    if result.sampled == result.reviewed && result.eligible > 0 {
+    if result.sampled == result.reviewed && result.reviewed > 0 {
         result.estimated_positive_total = Some(total);
         result.estimated_false_negative_fraction = Some(total / result.eligible as f64);
     }

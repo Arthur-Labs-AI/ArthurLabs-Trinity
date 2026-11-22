@@ -662,9 +662,7 @@ mod tests {
             judgement.uncertainties.clear();
             judgement.confidence.self_reported = Some(0.9);
             if index >= (negative_per_language + positive_per_language) * LANGUAGES.len() {
-                judgement
-                    .uncertainties
-                    .push(EscalationReason::LowConfidence);
+                judgement.confidence.self_reported = None;
             }
             observation.one.as_mut().unwrap().drex_scores = None;
             rows.push(json!({"id":id,"family":id,"language":LANGUAGES[index % LANGUAGES.len()],
@@ -802,9 +800,9 @@ mod tests {
             )
         };
         assert!((0..64).map(evaluate).any(|route| route.reasons.is_empty()));
-        assert!((0..64)
+        assert!((0..256)
             .map(evaluate)
-            .any(|route| route.reasons == [EscalationReason::NegativeAudit]));
+            .any(|route| route.reasons.is_empty() && route.sample.is_some_and(|sample| sample.sampled)));
         restored
             .one
             .as_mut()
@@ -832,7 +830,7 @@ mod tests {
         .contains(&EscalationReason::UncalibratedConfidence));
 
         let mut old = receipt.clone();
-        old.version = "cg2.drex-selective.2".into();
+        old.version = "cg2.drex-selective.3".into();
         assert!(!old.matches(&descriptor, &policy));
         let mut third_stratum = receipt.clone();
         third_stratum.validation.insert(
