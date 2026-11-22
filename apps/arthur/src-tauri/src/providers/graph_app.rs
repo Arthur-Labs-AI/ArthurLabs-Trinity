@@ -119,7 +119,7 @@ impl Providers {
             2048,
         );
         let p4 = descriptor(
-            "cg2.verification.scr.luna-diagnostic.1",
+            "cg2.verification.scr.luna-diagnostic.2",
             false,
             P4_LIMIT * 2,
             P4_OUTPUT * 2,
@@ -335,7 +335,7 @@ impl Luna {
         if self.overrun.load(Ordering::Acquire) {
             return Err(failure(Failure::Budget, None));
         }
-        if !fits_wire(chat, cap) {
+        if !fits_wire(chat, descriptor.max_input_bytes) {
             return Err(failure(Failure::Budget, None));
         }
         let input_rate = descriptor.input_microusd_per_million;
@@ -541,4 +541,35 @@ fn graph_authentication_rejection_stops_the_session_without_exposing_response_te
     let result = run(providers.extractor.0.post(&endpoint, "fixture-attempt", &json!({})));
     assert_eq!(result.err().unwrap().reason, Failure::NotConfigured);
     assert_eq!(providers.throttle.get(), Some(&Failure::NotConfigured));
+}
+
+
+#[cfg(test)]
+#[test]
+fn live_p4_request_uses_the_byte_limit_before_the_token_preflight() {
+    use super::{ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
+    let input = serde_json::from_str(include_str!(
+        "../../../../../docs/architecture/cognitive-graph-v2/live-p4-wire-reproduction.json")).unwrap();
+    let request = verification::Request { attempt: "offline".into(), policy: verification::LUNA_DIAGNOSTIC_POLICY,
+        rubric: verification::rubric(crate::graph_v2::ontology::RelationKind::DependsOn),
+        observation: classification::Observation { input, one: None, two: None, effective: None,
+            route: None, failure: None, awaiting_verification: true } };
+    let root = tempfile::tempdir().unwrap();
+    let ai = AiService::new(AiConfigStore::new(root.path().join("ai.json")),
+        Arc::new(MemorySecretStore::default()), None);
+    let usage = Arc::new(StepUsage::new(120_000, 128));
+    let providers = Providers::new(&ai, &usage, "openai").unwrap();
+    let mut phase = providers.verifier.descriptor().clone();
+    phase.max_output_tokens = P4_OUTPUT;
+    let body = wire::reading_body(&phase, &request);
+    assert_eq!(body.to_string().len() + 4096, 12_364);
+    assert!(!fits_wire(&body, P4_LIMIT));
+    assert!(fits_wire(&body, phase.max_input_bytes));
+    assert_eq!(phase.max_input_bytes, 24_576);
+    // No credentials/network: reaching credential validation proves this real
+    // request passed the byte gate. Its token cap remains 12,288.
+    let error = crate::recall::testing::run(providers.verifier.0.bounded(
+        &phase, &body, "offline-wire-regression", P4_LIMIT)).err().unwrap();
+    assert_eq!(error.reason, Failure::NotConfigured);
+    assert_eq!(usage.take(), (0, 0));
 }
