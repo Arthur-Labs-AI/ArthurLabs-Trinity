@@ -1,6 +1,7 @@
 //! Frozen Luna operations for user-initiated diagnostic graph processing.
 use crate::async_util::BoxFuture;
 use crate::graph_v2::{
+    app_usage::{self, StepUsage},
     claims::{ClaimExtractor, Extraction, ExtractionFailure, Snapshot},
     classification::{self, Completion, Descriptor, Failure, Provider, ProviderFailure},
     ontology::Label,
@@ -27,7 +28,10 @@ use super::{
 };
 
 const GENERAL_LIMIT: usize = graph_luna_wire::INPUT_CAP as usize;
+#[cfg(not(feature = "cg2-ui-fixture"))]
 const ENDPOINT: &str = "https://api.openai.com/v1/responses";
+#[cfg(feature = "cg2-ui-fixture")]
+const ENDPOINT: &str = "http://127.0.0.1:15492/v1/responses";
 const P4_LIMIT: usize = 12_288;
 const P4_OUTPUT: u32 = 2048;
 
@@ -57,7 +61,7 @@ pub(crate) struct Providers {
 }
 
 impl Providers {
-    pub(crate) fn new(ai: &AiService) -> Result<Self, Failure> {
+    pub(crate) fn new(ai: &AiService, usage: &Arc<StepUsage>) -> Result<Self, Failure> {
         let openai = ai
             .named_graph_credential("openai")
             .ok_or(Failure::NotConfigured)?;
@@ -74,12 +78,25 @@ impl Providers {
             P4_LIMIT * 2,
             P4_OUTPUT * 2,
         );
+        let drex = Drex::new(ai.drex_credential())?;
+        #[cfg(all(unix, feature = "cg2-ui-fixture"))]
+        let drex = drex.loopback("http://127.0.0.1:15492/v1/systemone");
         let overrun = Arc::new(AtomicBool::new(false));
         Ok(Self {
-            one: Drex::new(ai.drex_credential())?,
-            two: SystemTwo(Luna::new(s2, openai.clone(), overrun.clone())?),
-            extractor: Extractor(Luna::new(p1, openai.clone(), overrun.clone())?),
-            verifier: DiagnosticVerifier(Luna::new(p4, openai, overrun.clone())?),
+            one: drex,
+            two: SystemTwo(Luna::new(
+                s2,
+                openai.clone(),
+                overrun.clone(),
+                usage.clone(),
+            )?),
+            extractor: Extractor(Luna::new(
+                p1,
+                openai.clone(),
+                overrun.clone(),
+                usage.clone(),
+            )?),
+            verifier: DiagnosticVerifier(Luna::new(p4, openai, overrun.clone(), usage.clone())?),
             overrun,
         })
     }
@@ -98,6 +115,7 @@ struct Luna {
     credential: Arc<dyn CredentialSource>,
     http: reqwest::Client,
     overrun: Arc<AtomicBool>,
+    usage: Arc<StepUsage>,
 }
 
 impl Luna {
@@ -105,6 +123,7 @@ impl Luna {
         descriptor: Descriptor,
         credential: Arc<dyn CredentialSource>,
         overrun: Arc<AtomicBool>,
+        usage: Arc<StepUsage>,
     ) -> Result<Self, Failure> {
         let http = reqwest::Client::builder()
             .timeout(Duration::from_secs(45))
@@ -118,6 +137,7 @@ impl Luna {
             credential,
             http,
             overrun,
+            usage,
         })
     }
 
@@ -190,17 +210,34 @@ impl Luna {
         if chat.to_string().len().saturating_add(4096) > cap {
             return Err(failure(Failure::Budget, None));
         }
+        let input_rate = descriptor.input_microusd_per_million;
+        let output_rate = descriptor.output_microusd_per_million;
+        let dispatch = self
+            .usage
+            .dispatch(app_usage::cost(
+                cap as u64,
+                descriptor.max_output_tokens.into(),
+                input_rate,
+                output_rate,
+            ))
+            .ok_or_else(|| failure(Failure::Budget, None))?;
         let (count, generation) = request_pair(chat, descriptor);
-        let count = self
+        let count_result = self
             .post(
                 &format!("{ENDPOINT}/input_tokens"),
                 &format!("{attempt}-count"),
                 &count,
             )
-            .await?;
-        let input = validate_count(&count).map_err(|reason| failure(reason, None))?;
-        if input > cap as u64 {
-            return Err(failure(Failure::Budget, None));
+            .await
+            .and_then(|reply| validate_count(&reply).map_err(|reason| failure(reason, None)));
+        match count_result {
+            Ok(input) if input <= cap as u64 => {}
+            result => {
+                dispatch.report(0);
+                return Err(result
+                    .err()
+                    .unwrap_or_else(|| failure(Failure::Budget, None)));
+            }
         }
         let response = self.post(ENDPOINT, attempt, &generation).await?;
         let reply = decode_completion(&response, descriptor)?;
@@ -217,6 +254,9 @@ impl Luna {
         {
             self.overrun.store(true, Ordering::Release);
             return Err(failure(Failure::CostOverrun, Some(&reply)));
+        }
+        if let Some((input, output)) = reply.input_tokens.zip(reply.output_tokens) {
+            dispatch.report(app_usage::cost(input, output, input_rate, output_rate));
         }
         Ok(reply)
     }

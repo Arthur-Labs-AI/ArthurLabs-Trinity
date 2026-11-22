@@ -13,11 +13,13 @@ use tauri::State;
 use crate::{
     async_util::BoxFuture,
     graph_v2::{
+        app_usage::{self, StepUsage},
         claims::{ClaimExtractor, Extraction, ExtractionFailure, Snapshot},
         classification::{
             self, Completion, Descriptor, Policy, Provider, ProviderFailure, Request,
             APP_DIAGNOSTIC_ROUTING,
         },
+        embedding,
     },
     providers::{ai::AiService, graph_app::Providers, graph_embeddings_http::OpenAiGraph},
     runtime::RuntimeHandle,
@@ -28,7 +30,9 @@ use crate::{
     },
 };
 
+const EMBEDDING_RATE: u64 = 20_000;
 const STEPS: u32 = 8;
+const STEP_PRICED_REQUESTS: u32 = 128;
 const STEP_HOLD: u64 = 120_000;
 const MAX_TOTAL: u64 = 5_000_000;
 const BUDGET: &str = "graph_diagnostic_budget_exhausted";
@@ -36,25 +40,86 @@ const OVERSPEND: &str = "graph_accounting_overrun";
 const STORAGE: &str = "graph_storage_unavailable";
 
 /// Append-only application diagnostic reservations. The Phase 2A ledger belongs
-/// to its own harness. Application reservations are never released or reused.
+/// to its own harness. Each finished step may append one settlement.
 fn ledger(root: &Path) -> AppResult<Connection> {
     let db = Connection::open(root.join("graph-diagnostic-spend.sqlite")).map_err(|_| STORAGE)?;
     db.execute_batch(
         "CREATE TABLE IF NOT EXISTS holds (
         id TEXT PRIMARY KEY, reserved INTEGER NOT NULL CHECK(reserved >= 0)
+    ) STRICT;
+    CREATE TABLE IF NOT EXISTS step_settlements (
+        id TEXT PRIMARY KEY REFERENCES holds(id),
+        reported INTEGER NOT NULL CHECK(reported >= 0),
+        unresolved INTEGER NOT NULL CHECK(unresolved >= 0)
     ) STRICT;",
     )
     .map_err(|_| STORAGE)?;
     Ok(db)
 }
 
-fn held(root: &Path) -> AppResult<u64> {
-    ledger(root)?
-        .query_row("SELECT coalesce(sum(reserved),0) FROM holds", [], |row| {
-            row.get::<_, i64>(0)
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct Spend {
+    reported_at_configured_rates_microusd: u64,
+    unresolved_usage_microusd: u64,
+    outstanding_reservations_microusd: u64,
+    prior_unsettled_envelopes_microusd: u64,
+    provider_invoice_microusd: Option<u64>,
+}
+
+impl Spend {
+    fn committed(&self) -> u64 {
+        self.reported_at_configured_rates_microusd
+            + self.unresolved_usage_microusd
+            + self.outstanding_reservations_microusd
+            + self.prior_unsettled_envelopes_microusd
+    }
+}
+
+fn spend(db: &Connection) -> AppResult<Spend> {
+    db.query_row(
+        "SELECT coalesce(sum(s.reported),0), coalesce(sum(s.unresolved),0),
+                coalesce(sum(CASE WHEN s.id IS NULL AND h.id GLOB 'step:*' THEN h.reserved ELSE 0 END),0),
+                coalesce(sum(CASE WHEN s.id IS NULL AND h.id NOT GLOB 'step:*' THEN h.reserved ELSE 0 END),0)
+         FROM holds h LEFT JOIN step_settlements s ON h.id=s.id",
+        [],
+        |r| {
+            Ok((
+                r.get::<_, i64>(0)?,
+                r.get::<_, i64>(1)?,
+                r.get::<_, i64>(2)?,
+                r.get::<_, i64>(3)?,
+            ))
+        },
+    )
+    .map_err(|_| STORAGE)
+    .and_then(|(reported, unresolved, outstanding, prior)| {
+        Ok(Spend {
+            reported_at_configured_rates_microusd: u64::try_from(reported).map_err(|_| STORAGE)?,
+            unresolved_usage_microusd: u64::try_from(unresolved).map_err(|_| STORAGE)?,
+            outstanding_reservations_microusd: u64::try_from(outstanding).map_err(|_| STORAGE)?,
+            prior_unsettled_envelopes_microusd: u64::try_from(prior).map_err(|_| STORAGE)?,
+            provider_invoice_microusd: None,
         })
-        .map_err(|_| STORAGE)
-        .and_then(|n| u64::try_from(n).map_err(|_| STORAGE))
+    })
+}
+
+fn settle(root: &Path, id: &str, (reported, unresolved): (u64, u64)) -> AppResult<()> {
+    if reported.saturating_add(unresolved) > STEP_HOLD {
+        freeze(root)?;
+        return Err(OVERSPEND);
+    }
+    let changed = ledger(root)?
+        .execute(
+            "INSERT INTO step_settlements SELECT id,?2,?3 FROM holds WHERE id=?1 AND id GLOB 'step:*' AND reserved=?4",
+            params![id, reported as i64, unresolved as i64, STEP_HOLD as i64],
+        )
+        .map_err(|_| STORAGE)?;
+    if changed == 1 {
+        Ok(())
+    } else {
+        Err(STORAGE)
+    }
 }
 
 fn frozen(root: &Path) -> AppResult<bool> {
@@ -89,12 +154,7 @@ fn reserve(root: &Path, id: &str, amount: u64) -> AppResult<()> {
     if frozen {
         return Err(OVERSPEND);
     }
-    let used: i64 = tx
-        .query_row("SELECT coalesce(sum(reserved),0) FROM holds", [], |r| {
-            r.get(0)
-        })
-        .map_err(|_| STORAGE)?;
-    if used.saturating_add(amount as i64) > MAX_TOTAL as i64 {
+    if spend(&tx)?.committed().saturating_add(amount) > MAX_TOTAL {
         return Err(BUDGET);
     }
     let inserted = tx
@@ -158,6 +218,64 @@ impl Provider for ObservedS2<'_> {
     }
 }
 
+struct MeteredDrex<'a>(&'a dyn Provider, &'a StepUsage);
+impl Provider for MeteredDrex<'_> {
+    fn descriptor(&self) -> &Descriptor {
+        self.0.descriptor()
+    }
+    fn classify<'a>(
+        &'a self,
+        request: &'a Request,
+    ) -> BoxFuture<'a, Result<Completion, ProviderFailure>> {
+        Box::pin(async move {
+            let rate = self.descriptor().input_microusd_per_million;
+            let bound =
+                app_usage::cost(crate::providers::graph_drex::INPUT_TOKEN_LIMIT, 0, rate, 0);
+            let dispatch = self.1.dispatch(bound).ok_or(ProviderFailure {
+                reason: classification::Failure::Budget,
+                input_tokens: None,
+                output_tokens: None,
+            })?;
+            let result = self.0.classify(request).await;
+            if let Ok(reply) = &result {
+                if let Some(tokens) = reply
+                    .input_tokens
+                    .filter(|n| *n <= crate::providers::graph_drex::INPUT_TOKEN_LIMIT)
+                {
+                    dispatch.report(app_usage::cost(tokens, 0, rate, 0));
+                }
+            }
+            result
+        })
+    }
+}
+
+struct MeteredEmbedding<'a>(&'a dyn embedding::Provider, &'a StepUsage);
+impl embedding::Provider for MeteredEmbedding<'_> {
+    fn identity(&self) -> &crate::graph_v2::project::EmbeddingIdentity {
+        self.0.identity()
+    }
+    fn embed<'a>(
+        &'a self,
+        texts: &'a [String],
+    ) -> BoxFuture<'a, Result<embedding::Batch, embedding::Failure>> {
+        Box::pin(async move {
+            let bound = texts.iter().map(|text| text.len() as u64).sum();
+            let dispatch = self
+                .1
+                .dispatch(app_usage::cost(bound, 0, EMBEDDING_RATE, 0))
+                .ok_or(embedding::Failure::Budget)?;
+            let result = self.0.embed(texts).await;
+            if let Ok(reply) = &result {
+                if let Some(tokens) = reply.input_tokens {
+                    dispatch.report(app_usage::cost(tokens, 0, EMBEDDING_RATE, 0));
+                }
+            }
+            result
+        })
+    }
+}
+
 #[derive(Default, Clone)]
 pub(crate) struct Controller(Arc<Mutex<BTreeMap<String, Job>>>);
 struct Job {
@@ -179,6 +297,7 @@ pub(crate) struct Processing {
     embedding_ready: bool,
     max_run_microusd: u64,
     remaining_microusd: u64,
+    spend: Spend,
     progress: Option<Progress>,
 }
 
@@ -229,6 +348,7 @@ pub fn cg2_processing(
         .map(|job| (job.running, Some(job.phase), job.error))
         .unwrap_or((false, None, None));
     let halted = frozen(store.data_root())? || store.app_graph_has_overrun()?;
+    let spend = spend(&ledger(store.data_root())?)?;
     Ok(Processing {
         enrolled,
         running,
@@ -241,8 +361,9 @@ pub fn cg2_processing(
         remaining_microusd: if halted {
             0
         } else {
-            MAX_TOTAL.saturating_sub(held(store.data_root())?)
+            MAX_TOTAL.saturating_sub(spend.committed())
         },
+        spend,
         progress: enrolled
             .then(|| store.evolution_progress(&project_id))
             .transpose()
@@ -279,7 +400,8 @@ pub fn cg2_start(
         .ok_or("graph_embedding_consent_required")?;
     let embedding = OpenAiGraph::for_project(&ai, &config.identity)
         .map_err(|_| "graph_embedding_unavailable")?;
-    let providers = Providers::new(&ai).map_err(|_| "graph_providers_unavailable")?;
+    let usage = Arc::new(StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS));
+    let providers = Providers::new(&ai, &usage).map_err(|_| "graph_providers_unavailable")?;
     let mut active = jobs.0.lock().map_err(|_| STORAGE)?;
     if active.values().any(|job| job.running) {
         return Err("graph_analysis_already_running");
@@ -287,7 +409,11 @@ pub fn cg2_start(
     if frozen(store.data_root())? || store.app_graph_has_overrun()? {
         return Err(OVERSPEND);
     }
-    if held(store.data_root())?.saturating_add(STEP_HOLD) > MAX_TOTAL {
+    if spend(&ledger(store.data_root())?)?
+        .committed()
+        .saturating_add(STEP_HOLD)
+        > MAX_TOTAL
+    {
         return Err(BUDGET);
     }
     store.enroll_evolution(&project_id).map_err(|_| STORAGE)?;
@@ -344,10 +470,12 @@ pub fn cg2_start(
             provider: &providers.two,
             notify: &stage,
         };
+        let drex = MeteredDrex(&providers.one, &usage);
+        let embedding = MeteredEmbedding(&embedding, &usage);
         let pipeline = Pipeline {
             notices: None,
             extractor: Some(&extractor),
-            one: &providers.one,
+            one: &drex,
             two: &two,
             verifier: Some(&providers.verifier),
             embedding: Some(&embedding),
@@ -359,7 +487,7 @@ pub fn cg2_start(
                 max_requests: 2,
                 max_input_tokens: 24_576,
                 max_cost_microusd: Some(10_000),
-                rate: Some(130_000),
+                rate: Some(EMBEDDING_RATE),
             }),
         };
         let mut outcome = "paused";
@@ -383,24 +511,33 @@ pub fn cg2_start(
             if !ready {
                 break;
             }
-            if let Err(code) = reserve(
-                store.data_root(),
-                &uuid::Uuid::new_v4().to_string(),
-                STEP_HOLD,
-            ) {
+            let step = format!("step:{}", uuid::Uuid::new_v4());
+            if let Err(code) = reserve(store.data_root(), &step, STEP_HOLD) {
                 outcome = "failed";
                 error = Some(code);
                 break;
             }
-            match store
+            let result = store
                 .step_evolution(
                     &project_id,
                     time::OffsetDateTime::now_utc().unix_timestamp(),
                     &pipeline,
                     &stop,
                 )
-                .await
+                .await;
+            // A crash before settlement keeps the entire durable hold. A
+            // successful step can release only the allowance it did not use.
+            if result.is_ok()
+                && !providers.overrun.load(Ordering::Acquire)
+                && store.app_graph_has_overrun() == Ok(false)
             {
+                if let Err(code) = settle(store.data_root(), &step, usage.take()) {
+                    outcome = "failed";
+                    error = Some(code);
+                    break;
+                }
+            }
+            match result {
                 Ok(None) => break,
                 Ok(Some(_)) => {
                     let halt = store.app_graph_has_overrun();
@@ -472,9 +609,31 @@ mod tests {
             Err("graph_attempt_already_reserved")
         );
         reserve(root.path(), "step-2", STEP_HOLD).unwrap();
-        assert_eq!(held(root.path()), Ok(MAX_TOTAL));
+        assert_eq!(
+            spend(&ledger(root.path()).unwrap()).unwrap().committed(),
+            MAX_TOTAL
+        );
         assert_eq!(reserve(root.path(), "step-3", STEP_HOLD), Err(BUDGET));
         freeze(root.path()).unwrap();
         assert_eq!(reserve(root.path(), "step-4", 0), Err(OVERSPEND));
+    }
+    #[test]
+    fn graph_application_settlement_releases_unused_envelope_but_preserves_unknown_usage() {
+        let root = tempfile::tempdir().unwrap();
+        reserve(root.path(), "historical", 20_000).unwrap();
+        reserve(root.path(), "step:interrupted", STEP_HOLD).unwrap();
+        reserve(root.path(), "step:finished", STEP_HOLD).unwrap();
+        let metering = StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS);
+        metering.dispatch(400).unwrap().report(32);
+        let _unmetered = metering.dispatch(1200).unwrap();
+        assert!(metering.dispatch(STEP_HOLD).is_none());
+        settle(root.path(), "step:finished", metering.take()).unwrap();
+        let totals = spend(&ledger(root.path()).unwrap()).unwrap();
+        assert_eq!(totals.reported_at_configured_rates_microusd, 32);
+        assert_eq!(totals.unresolved_usage_microusd, 1200);
+        assert_eq!(totals.outstanding_reservations_microusd, STEP_HOLD);
+        assert_eq!(totals.prior_unsettled_envelopes_microusd, 20_000);
+        assert_eq!(totals.committed(), 141_232);
+        assert_eq!(settle(root.path(), "step:finished", (0, 0)), Err(STORAGE));
     }
 }

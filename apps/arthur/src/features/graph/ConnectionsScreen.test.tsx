@@ -2,7 +2,7 @@ import { INBOX_PROJECT_ID } from "@arthur/contracts";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { KnowledgeObject } from "@arthur/contracts";
-import { cognitiveGraph, type Processing } from "../../client/cognitive-graph";
+import { cognitiveGraph, type Processing, type Relation } from "../../client/cognitive-graph";
 import { RelationError, type ArthurClient } from "../../client/arthur-client";
 import { createPreviewClient, type PreviewClientOptions } from "../../client/preview-client";
 import { deferred, renderApp } from "../../test/render";
@@ -55,27 +55,70 @@ describe("ConnectionsScreen", () => {
     const availability = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
     const processing = vi.spyOn(cognitiveGraph, "processing").mockResolvedValue(ready);
     const start = vi.spyOn(cognitiveGraph, "start").mockResolvedValue();
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     try {
       await open({ ...client, inferRelations: legacy, getGraphEmbedding: async () => eligible });
       const find = screen.getByRole<HTMLButtonElement>("button", { name: "Find connections" });
       fireEvent.click(find);
-      await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
-      await waitFor(() => expect(find.disabled).toBe(false));
+      const consent = await screen.findByRole("group", { name: "Graph analysis consent" });
+      fireEvent.click(within(consent).getByRole("button", { name: "Cancel" }));
+      await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: "Find connections" }).disabled).toBe(false));
       expect(start).not.toHaveBeenCalled();
 
-      confirm.mockReturnValue(true);
       processing.mockResolvedValueOnce(ready).mockResolvedValue({ ...ready, phase: "completed" });
-      fireEvent.click(find);
+      fireEvent.click(screen.getByRole("button", { name: "Find connections" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Run graph analysis" }));
       expect(await screen.findByText("Graph analysis finished.")).toBeTruthy();
       expect(start).toHaveBeenCalledWith(INBOX_PROJECT_ID, true);
       expect(legacy).not.toHaveBeenCalled();
       expect(within(screen.getByRole("navigation", { name: "Primary" }))
         .queryByRole("button", { name: "Cognitive Graph" })).toBeNull();
     } finally {
-      confirm.mockRestore();
       start.mockRestore();
       processing.mockRestore();
+      availability.mockRestore();
+    }
+  });
+
+  it("isolates Suggested links to Connections and reads their evidence from the native graph", async () => {
+    const { client, by } = await graph();
+    const a = by("Faster capture");
+    const b = by("Graph notes");
+    await client.createRelation({ kind: "related_to", sourceObjectId: a.id, targetObjectId: b.id });
+    const suggested: Relation = {
+      id: "native-relation", version: 2, source: "claim-a", target: "claim-b",
+      sourceObjectId: a.id, targetObjectId: b.id, createdAt: "2026-11-22T00:00:00Z",
+      sourceStatement: a.body, targetStatement: b.body, direction: "a_to_b",
+      kind: "supports", status: "suggested", diagnostic: true, reason: "grounded",
+      sourceRevision: "source-revision", targetRevision: "target-revision",
+      classification: null, systemOne: null, verifier: "gpt-6-luna", updatedAt: "2026-11-22T00:00:00Z",
+      evidence: [{ claim: "claim-a", role: "assertion", span: { field: "body", start_utf8: 0, end_utf8: 25, quote: a.body } }],
+    };
+    const options = await client.listGraphEmbeddingOptions();
+    const option = options.find((entry) => entry.provider === "openai")!;
+    const embedding = await client.initializeInboxGraph({ optionId: option.id, confirmed: true, cloudConsent: true });
+    const availability = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
+    const read = vi.spyOn(cognitiveGraph, "page").mockResolvedValue({ nodes: [], relations: [suggested], nextNode: null, nextRelation: null });
+    const history = vi.spyOn(cognitiveGraph, "history").mockResolvedValue([]);
+    try {
+      await open({ ...client, kind: "desktop", getGraphEmbedding: async () => embedding });
+      fireEvent.click(await within(map()).findByRole("button", { name: /supports.*Suggested/ }));
+      expect(within(details()).getByText("Source evidence")).toBeTruthy();
+      expect(within(details()).getByText("source-revision")).toBeTruthy();
+      expect(history).toHaveBeenCalledWith(INBOX_PROJECT_ID, "native-relation", 2);
+      expect(map().querySelector("[data-verification=suggested] path[stroke-dasharray]")).toBeTruthy();
+
+      const filter = within(screen.getByRole("group", { name: "Verification status" }));
+      fireEvent.click(filter.getByRole("button", { name: "Verified" }));
+      expect(within(map()).queryByRole("button", { name: /supports/ })).toBeNull();
+      fireEvent.click(filter.getByRole("button", { name: "Suggested" }));
+      expect(within(map()).getByRole("button", { name: /supports.*Suggested/ })).toBeTruthy();
+      expect(within(map()).queryByRole("button", { name: /related to/ })).toBeNull();
+      fireEvent.click(filter.getByRole("button", { name: "All" }));
+      expect(within(map()).getByRole("button", { name: /related to/ })).toBeTruthy();
+      expect((await client.getProjectGraph(INBOX_PROJECT_ID)).relations.map(({ kind }) => kind)).toEqual(["related_to"]);
+    } finally {
+      history.mockRestore();
+      read.mockRestore();
       availability.mockRestore();
     }
   });

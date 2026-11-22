@@ -20,3 +20,5 @@ pub(crate) mod semantic_contract;
 pub mod evolution;
 
 pub(crate) mod semantic_representation;
+
+pub(crate) mod app_usage;

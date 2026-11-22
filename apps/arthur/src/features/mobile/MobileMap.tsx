@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type KeyboardEvent } from "react";
-import type { CognitiveRelation } from "@arthur/contracts";
+import type { ConnectionRelation } from "../graph/connection-relations";
 import { Icon } from "../../components/icons";
 import { RelationMarkers } from "../../components/RelationArt";
 import { NodeShape, wrap } from "../graph/GraphCanvas";
@@ -51,8 +51,8 @@ export function MobileMap({
   objects: readonly GraphNode[];
   /** Nodes that belong to another project, by id, with that project's name. Drawn marked; not ideas of this map. */
   externals?: ReadonlyMap<string, string>;
-  relations: readonly CognitiveRelation[];
-  shown: readonly CognitiveRelation[];
+  relations: readonly ConnectionRelation[];
+  shown: readonly ConnectionRelation[];
   selection: MapSelection;
   onSelect: (selection: MapSelection) => void;
   focusId: string | null;
@@ -307,9 +307,9 @@ export function MobileMap({
             return (
               <g key={relation.id} className={`m-edge${dim ? " dim" : ""}${selected ? " selected" : ""}`} data-kind={relation.kind} data-edge={relation.id}>
                 {selected && <path d={edge.path} fill="none" stroke={colour} strokeWidth={10} opacity={0.18} strokeLinecap="round" />}
-                <path d={edge.path} fill="none" stroke={colour} strokeWidth={geometry.width * (selected ? 1.25 : 1)} strokeDasharray={geometry.dash || undefined} strokeLinecap={geometry.round ? "round" : "butt"} markerEnd={marker} markerStart={geometry.arrow === "bars" ? marker : undefined} />
+                <path d={edge.path} fill="none" stroke={colour} strokeWidth={geometry.width * (selected ? 1.25 : 1)} strokeDasharray={relation.cg2?.status === "suggested" ? "4 5" : geometry.dash || undefined} opacity={relation.cg2?.status === "suggested" ? 0.65 : undefined} strokeLinecap={geometry.round ? "round" : "butt"} markerEnd={marker} markerStart={geometry.arrow === "bars" ? marker : undefined} />
                 {geometry.double && <path d={edge.path} fill="none" stroke="var(--ground)" strokeWidth={1.7} />}
-                <path className="m-edge-hit" d={edge.path} role="button" tabIndex={0} aria-label={name} aria-pressed={selected} onKeyDown={activate(select)} />
+                <path className="m-edge-hit" d={edge.path} role="button" tabIndex={0} aria-label={relation.cg2?.status === "suggested" ? `${name} · ${translate("Suggested")}` : name} aria-pressed={selected} onKeyDown={activate(select)} />
               </g>
             );
           })}

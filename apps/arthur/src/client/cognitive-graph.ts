@@ -31,6 +31,9 @@ export interface Relation {
   version: number;
   source: string;
   target: string;
+  sourceObjectId: string;
+  targetObjectId: string;
+  createdAt: string;
   sourceStatement: string;
   targetStatement: string;
   sourceRevision: string;
@@ -69,6 +72,13 @@ export interface Processing {
   embeddingReady: boolean;
   maxRunMicrousd: number;
   remainingMicrousd: number;
+  spend?: {
+    reportedAtConfiguredRatesMicrousd: number;
+    unresolvedUsageMicrousd: number;
+    outstandingReservationsMicrousd: number;
+    priorUnsettledEnvelopesMicrousd: number;
+    providerInvoiceMicrousd: number | null;
+  };
   progress: { events: number; dirty_sources: number; jobs: Record<string, number>; recent: ProcessingJob[] } | null;
 }
 

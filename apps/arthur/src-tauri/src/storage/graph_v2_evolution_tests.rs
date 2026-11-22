@@ -1196,3 +1196,28 @@ fn graph_application_projects_current_claims_directions_evidence_and_history() {
     assert!(!graph(&project)["relations"].as_array().unwrap().iter().any(|edge| edge["id"] == id));
     assert!(lab.store.app_graph_history(&project, id, None).unwrap().is_empty());
 }
+
+
+#[cfg(feature = "cg2-ui-fixture")]
+#[test]
+#[ignore = "seeds the isolated local app profile for the UI journey"]
+fn export_graph_application_journey() {
+    let root = std::path::PathBuf::from(std::env::var_os("ARTHUR_CG2_FIXTURE_EXPORT").unwrap());
+    assert!(root.is_absolute() && !root.exists());
+    assert_eq!(root.file_name().and_then(|s| s.to_str()), Some("dev.kaloyan.arthur.cg2journey"));
+    std::fs::create_dir(&root).unwrap();
+    let lab = Lab { store: CaptureStore::open(&root.join("arthur.db")).unwrap() };
+    let project = lab.store.create_graph_project("Ceramic catalogue", &identity(2), true).unwrap().id;
+    let a = lab.object(&project, "idea", "Catalogue entry", "The ceramic tile is blue.");
+    let b = lab.object(&project, "note", "Inspection note", "The ceramic tile is blue.");
+    crate::graph::create_manual_relation(&lab.store, crate::storage::relation_store::NewRelation {
+        kind: "related_to".into(), source_object_id: a, target_object_id: b,
+    }).unwrap();
+    lab.store.set_active_project(&project).unwrap();
+    crate::providers::ai_config::AiConfigStore::new(root.join("ai/config.json")).set_setup_completed(true).unwrap();
+    use crate::providers::{credentials::ApiKey, secrets::{FileSecretStore, SecretStore}, registry::ProviderId};
+    let secrets = FileSecretStore::new(root.join("credentials"));
+    for provider in [ProviderId::Drex, ProviderId::OpenAi] {
+        secrets.set(provider, &ApiKey::parse("cg2-loopback-fixture").unwrap()).unwrap();
+    }
+}

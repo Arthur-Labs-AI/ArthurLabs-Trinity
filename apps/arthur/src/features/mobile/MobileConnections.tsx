@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
-import { RELATION_KINDS, type CognitiveRelation, type CognitiveRelationKind, type KnowledgeObject } from "@arthur/contracts";
+import { type KnowledgeObject } from "@arthur/contracts";
 import { useNavigation } from "../../app/navigation";
 import { Icon, KIND_LABELS, KindGlyph } from "../../components/icons";
 import { RelationSwatch } from "../../components/RelationArt";
 import { relativeAge } from "../../components/format";
 import { useGraphState } from "../graph/graph-context";
-import { useRelationIndex } from "../graph/relation-index";
+import { CONNECTION_KINDS, matchesStatus, useConnectionRelations, type ConnectionKind, type ConnectionRelation, type ConnectionStatus } from "../graph/connection-relations";
+import { GraphAnalysisConsent, VerificationFilter, verificationLabel } from "../graph/ConnectionEvidence";
 import { RELATION_LABELS, isDirectional, relationVerbFrom } from "../graph/relation-style";
 import { useKnowledge } from "../knowledge/knowledge-context";
 import { useLineageSummaries } from "../lineage/lineage-summaries";
@@ -23,9 +24,9 @@ const ORIGINS: { value: OriginFilter; label: string }[] = [
   { value: "yours", label: msg("Yours") },
   { value: "arthur", label: msg("Arthur’s") },
 ];
-const matchesOrigin = (relation: CognitiveRelation, filter: OriginFilter): boolean => filter === "all" || (filter === "yours" ? relation.origin === "user" : relation.origin !== "user");
+const matchesOrigin = (relation: ConnectionRelation, filter: OriginFilter): boolean => filter === "all" || (filter === "yours" ? relation.origin === "user" : relation.origin !== "user");
 
-function FilterSheet({ origin, setOrigin, enabled, toggle, reset, onClose }: { origin: OriginFilter; setOrigin: (value: OriginFilter) => void; enabled: ReadonlySet<CognitiveRelationKind>; toggle: (kind: CognitiveRelationKind) => void; reset: () => void; onClose: () => void }) {
+function FilterSheet({ origin, setOrigin, enabled, toggle, reset, onClose }: { origin: OriginFilter; setOrigin: (value: OriginFilter) => void; enabled: ReadonlySet<ConnectionKind>; toggle: (kind: ConnectionKind) => void; reset: () => void; onClose: () => void }) {
   const t = useT();
   return (
     <MobileSheet label={translate("Show connections")} onClose={onClose}>
@@ -43,7 +44,7 @@ function FilterSheet({ origin, setOrigin, enabled, toggle, reset, onClose }: { o
           {t("Kind")} <span className="m-n">{t("The line shape is the kind. Tap to hide or show.")}</span>
         </h3>
         <ul role="group" aria-label={t("Relation types")}>
-          {RELATION_KINDS.map((kind) => (
+          {CONNECTION_KINDS.map((kind) => (
             <li key={kind}>
               <button type="button" className={enabled.has(kind) ? "m-kindrow" : "m-kindrow off"} aria-pressed={enabled.has(kind)} onClick={() => toggle(kind)}>
                 <RelationSwatch kind={kind} width={52} />
@@ -76,14 +77,15 @@ export function MobileConnections() {
   const { objects, status: knowledgeStatus } = useKnowledge();
   const { status, inferring, notice, error, infer } = useGraphState();
   const { byObject } = useLineageSummaries();
-  const index = useRelationIndex();
+  const index = useConnectionRelations();
   const { focusId, focus } = useNavigation();
   const { connectionsView: view, setConnectionsView: setView, openIdea } = useMobileNav();
   const { switchTo } = useProjects();
 
   const [selection, setSelection] = useState<MapSelection>(focusId && view === "map" ? { type: "node", id: focusId } : null);
   const [openHubs, setOpenHubs] = useState<ReadonlySet<string>>(new Set(focusId ? [focusId] : []));
-  const [enabled, setEnabled] = useState<ReadonlySet<CognitiveRelationKind>>(new Set(RELATION_KINDS));
+  const [enabled, setEnabled] = useState<ReadonlySet<ConnectionKind>>(new Set(CONNECTION_KINDS));
+  const [verification, setVerification] = useState<ConnectionStatus>("all");
   const [origin, setOrigin] = useState<OriginFilter>("all");
   const [filtering, setFiltering] = useState(false);
   const [edgeSheet, setEdgeSheet] = useState<string | null>(null);
@@ -93,8 +95,8 @@ export function MobileConnections() {
   // The far ends of cross-project relations are drawn too, marked with their project. Nothing else from other projects is.
   const nodes = useMemo(() => [...objects, ...index.external], [objects, index.external]);
   const externals = useMemo(() => new Map(index.external.map((far) => [far.id, far.projectName])), [index.external]);
-  const shown = useMemo(() => index.usable.filter((relation) => enabled.has(relation.kind) && matchesOrigin(relation, origin)), [index.usable, enabled, origin]);
-  const activeFilters = (enabled.size < RELATION_KINDS.length ? 1 : 0) + (origin !== "all" ? 1 : 0);
+  const shown = useMemo(() => index.usable.filter((relation) => enabled.has(relation.kind) && matchesOrigin(relation, origin) && matchesStatus(relation, verification)), [index.usable, enabled, origin, verification]);
+  const activeFilters = (enabled.size < CONNECTION_KINDS.length ? 1 : 0) + (origin !== "all" ? 1 : 0);
 
   const hubs = useMemo(() => {
     const counted = objects
@@ -104,15 +106,15 @@ export function MobileConnections() {
   }, [objects, shown, byObject]);
   const unconnected = objects.filter((object) => index.countOf(object.id) === 0).length;
 
-  const toggleKind = (kind: CognitiveRelationKind) =>
+  const toggleKind = (kind: ConnectionKind) =>
     setEnabled((current) => {
       const next = new Set(current);
       if (next.has(kind)) next.delete(kind);
       else next.add(kind);
-      return next.size === 0 ? new Set(RELATION_KINDS) : next;
+      return next.size === 0 ? new Set(CONNECTION_KINDS) : next;
     });
   const resetFilters = () => {
-    setEnabled(new Set(RELATION_KINDS));
+    setEnabled(new Set(CONNECTION_KINDS));
     setOrigin("all");
   };
 
@@ -124,7 +126,7 @@ export function MobileConnections() {
     if (next?.type === "node") focus(next.id);
   };
 
-  const relationRow = (relation: CognitiveRelation, viewpointId: string) => {
+  const relationRow = (relation: ConnectionRelation, viewpointId: string) => {
     const otherId = relation.sourceObjectId === viewpointId ? relation.targetObjectId : relation.sourceObjectId;
     const far = index.externalOf(otherId);
     const other = byId.get(otherId) ?? far;
@@ -145,7 +147,7 @@ export function MobileConnections() {
               {arrow}
               {verb}
             </b>
-            <span> · {relation.origin === "user" ? translate("Yours") : translate("Arthur’s")}</span>
+            <span> · {relation.cg2 ? verificationLabel(relation.cg2.status) : relation.origin === "user" ? translate("Yours") : translate("Arthur’s")}</span>
           </span>
         </span>
       </button>
@@ -167,6 +169,14 @@ export function MobileConnections() {
         </button>
         <SettingsButton />
       </header>
+      <GraphAnalysisConsent mobile />
+      {index.eligible && <VerificationFilter value={verification} choose={(value) => {
+        setVerification(value);
+        const selected = selection?.type === "edge" ? index.inspect(selection.id) : undefined;
+        if (selected && !matchesStatus(selected, value)) setSelection(null);
+        setEdgeSheet(null);
+      }} />}
+      {index.failed && <p role="alert">{t("Could not read Cognitive Graph relationships.")}</p>}
       <div className="m-ctl">
         <div className="m-tog" role="group" aria-label={t("View")}>
           <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>
@@ -307,8 +317,8 @@ export function MobileConnections() {
           </div>
         </MobileSheet>
       )}
-      {view === "map" && selection?.type === "edge" && !filtering && <EdgeSheet relationId={selection.id} modal={false} onClose={() => select(null)} onOpenIdea={openIdea} />}
-      {edgeSheet && <EdgeSheet relationId={edgeSheet} modal onClose={() => setEdgeSheet(null)} onOpenIdea={(id) => { setEdgeSheet(null); openIdea(id); }} />}
+      {view === "map" && selection?.type === "edge" && !filtering && <EdgeSheet relationId={selection.id} projected={index.inspect(selection.id)} modal={false} onClose={() => select(null)} onOpenIdea={openIdea} />}
+      {edgeSheet && <EdgeSheet relationId={edgeSheet} projected={index.inspect(edgeSheet)} modal onClose={() => setEdgeSheet(null)} onOpenIdea={(id) => { setEdgeSheet(null); openIdea(id); }} />}
       {filtering && <FilterSheet origin={origin} setOrigin={setOrigin} enabled={enabled} toggle={toggleKind} reset={resetFilters} onClose={() => setFiltering(false)} />}
     </div>
   );

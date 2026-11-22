@@ -1,24 +1,27 @@
-import { isSymmetricRelationKind } from "@arthur/contracts";
+import { useProjects } from "../projects/projects-context";
+import { ConnectionEvidence } from "../graph/ConnectionEvidence";
+import type { ConnectionRelation } from "../graph/connection-relations";
 import { KindGlyph } from "../../components/icons";
 import { RelationSwatch } from "../../components/RelationArt";
 import { formatMoment } from "../../components/format";
 import { useRelationIndex } from "../graph/relation-index";
-import { ORIGIN_LABELS, RELATION_LABELS, RELATION_MEANINGS } from "../graph/relation-style";
+import { ORIGIN_LABELS, RELATION_LABELS, RELATION_MEANINGS, isDirectional } from "../graph/relation-style";
 import { useKnowledge } from "../knowledge/knowledge-context";
 import { MobileSheet } from "./MobileSheet";
 import { useT, translate } from "../../i18n";
 
 /** One connection as a sentence: what links to what, how, who made it, and which way it points. */
-export function EdgeSheet({ relationId, modal, onClose, onOpenIdea }: { relationId: string; modal: boolean; onClose: () => void; onOpenIdea: (objectId: string) => void }) {
+export function EdgeSheet({ relationId, projected, modal, onClose, onOpenIdea }: { relationId: string; projected?: ConnectionRelation; modal: boolean; onClose: () => void; onOpenIdea: (objectId: string) => void }) {
   const t = useT();
   const { objects } = useKnowledge();
   const index = useRelationIndex();
-  const relation = index.usable.find((candidate) => candidate.id === relationId);
+  const { activeProjectId } = useProjects();
+  const relation: ConnectionRelation | undefined = projected ?? index.usable.find((candidate) => candidate.id === relationId);
   const byId = new Map(objects.map((object) => [object.id, object]));
   if (!relation) return null;
   const source = byId.get(relation.sourceObjectId);
   const target = byId.get(relation.targetObjectId);
-  const symmetric = isSymmetricRelationKind(relation.kind);
+  const symmetric = !isDirectional(relation);
   const title = (id: string): string => byId.get(id)?.title ?? index.externalOf(id)?.title ?? translate("(unknown idea)");
   /** A title, followed by "Nexus ↗" when it belongs to another project. */
   const named = (id: string) => {
@@ -42,7 +45,7 @@ export function EdgeSheet({ relationId, modal, onClose, onOpenIdea }: { relation
           <RelationSwatch kind={relation.kind} width={56} />
           <span>{RELATION_MEANINGS[relation.kind]}</span>
         </div>
-        <dl className="m-kv">
+        {relation.cg2 && activeProjectId ? <ConnectionEvidence edge={relation.cg2} projectId={activeProjectId} /> : <dl className="m-kv">
           <dt>{t("Created by")}</dt>
           <dd>
             <span className={relation.origin === "model" ? "m-origin model" : "m-origin"} aria-hidden="true" />
@@ -54,8 +57,8 @@ export function EdgeSheet({ relationId, modal, onClose, onOpenIdea }: { relation
           <dd>
             <time dateTime={relation.createdAt}>{formatMoment(relation.createdAt)}</time>
           </dd>
-        </dl>
-        {relation.origin === "model" && <p className="m-sheet-note">{t("Arthur proposed this link and checked it twice before saving it. Nothing here changes your ideas.")}</p>}
+        </dl>}
+        {!relation.cg2 && relation.origin === "model" && <p className="m-sheet-note">{t("Arthur proposed this link and checked it twice before saving it. Nothing here changes your ideas.")}</p>}
         <div className="m-edge-open">
           {[source, target].map(
             (object) =>

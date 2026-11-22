@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from "react";
-import { RELATION_KINDS, isRelationKind, isSymmetricRelationKind, type CognitiveRelation, type CognitiveRelationKind, type KnowledgeObject } from "@arthur/contracts";
+import { RELATION_KINDS, isRelationKind, isSymmetricRelationKind, type CognitiveRelationKind, type KnowledgeObject } from "@arthur/contracts";
 import { useNavigation } from "../../app/navigation";
 import { Icon, KIND_LABELS, KindGlyph } from "../../components/icons";
 import { RelationSwatch } from "../../components/RelationArt";
@@ -9,7 +9,8 @@ import { useLineageSummaries } from "../lineage/lineage-summaries";
 import { useProjects } from "../projects/projects-context";
 import { GraphCanvas, type Selection } from "./GraphCanvas";
 import { useGraphState } from "./graph-context";
-import { useRelationIndex } from "./relation-index";
+import { CONNECTION_KINDS, matchesStatus, useConnectionRelations, type ConnectionKind, type ConnectionRelation, type ConnectionStatus } from "./connection-relations";
+import { ConnectionEvidence, GraphAnalysisConsent, VerificationFilter, verificationLabel } from "./ConnectionEvidence";
 import { ORIGIN_LABELS, RELATION_LABELS, RELATION_MEANINGS, relationVerbFrom } from "./relation-style";
 import "./connections.css";
 import { useT, translate, msg } from "../../i18n";
@@ -21,9 +22,9 @@ const ORIGIN_FILTERS: { value: OriginFilter; label: string }[] = [
   { value: "arthur", label: msg("Arthur's") },
 ];
 
-const matchesOrigin = (relation: CognitiveRelation, filter: OriginFilter): boolean => filter === "all" || (filter === "yours" ? relation.origin === "user" : relation.origin !== "user");
+const matchesOrigin = (relation: ConnectionRelation, filter: OriginFilter): boolean => filter === "all" || (filter === "yours" ? relation.origin === "user" : relation.origin !== "user");
 
-function OriginDot({ relation }: { relation: CognitiveRelation }) {
+function OriginDot({ relation }: { relation: ConnectionRelation }) {
   return <span className={relation.origin === "model" ? "origin model" : "origin"} aria-hidden="true" />;
 }
 
@@ -87,13 +88,14 @@ export function ConnectionsScreen() {
   const { objects, status: knowledgeStatus } = useKnowledge();
   const { status, inferring, creating, notice, error, refresh, infer, create } = useGraphState();
   const { byObject } = useLineageSummaries();
-  const index = useRelationIndex();
+  const index = useConnectionRelations();
   const { focusId, focus, go } = useNavigation();
   const { switchTo, active } = useProjects();
 
   const [selection, setSelection] = useState<Selection>(focusId ? { type: "node", id: focusId } : null);
   const [view, setView] = useState<"map" | "list">("map");
-  const [enabled, setEnabled] = useState<ReadonlySet<CognitiveRelationKind>>(new Set(RELATION_KINDS));
+  const [enabled, setEnabled] = useState<ReadonlySet<ConnectionKind>>(new Set(CONNECTION_KINDS));
+  const [verification, setVerification] = useState<ConnectionStatus>("all");
   const [origin, setOrigin] = useState<OriginFilter>("all");
 
   const byId = useMemo(() => new Map(objects.map((object) => [object.id, object])), [objects]);
@@ -113,7 +115,7 @@ export function ConnectionsScreen() {
       titleOf(id)
     );
   };
-  const shown = useMemo(() => index.usable.filter((relation) => enabled.has(relation.kind) && matchesOrigin(relation, origin)), [index.usable, enabled, origin]);
+  const shown = useMemo(() => index.usable.filter((relation) => enabled.has(relation.kind) && matchesOrigin(relation, origin) && matchesStatus(relation, verification)), [index.usable, enabled, origin, verification]);
 
   const select = (next: Selection) => {
     setSelection(next);
@@ -122,9 +124,9 @@ export function ConnectionsScreen() {
 
   const node = selection?.type === "node" ? byId.get(selection.id) : undefined;
   const farNode = selection?.type === "node" ? index.externalOf(selection.id) : undefined;
-  const edge = selection?.type === "edge" ? index.usable.find((relation) => relation.id === selection.id) : undefined;
+  const edge = selection?.type === "edge" ? index.inspect(selection.id) : undefined;
 
-  const toggleKind = (kind: CognitiveRelationKind) =>
+  const toggleKind = (kind: ConnectionKind) =>
     setEnabled((current) => {
       const next = new Set(current);
       if (next.has(kind)) next.delete(kind);
@@ -157,7 +159,7 @@ export function ConnectionsScreen() {
             <Icon name="wand" small />
             {inferring ? translate("Finding…") : translate("Find connections")}
           </button>
-          <button type="button" className="btn ghost" onClick={() => void refresh()} disabled={inferring}>
+          <button type="button" className="btn ghost" onClick={() => { index.refresh(); void refresh(); }} disabled={inferring}>
             {t("Refresh")}
           </button>
         </div>
@@ -172,6 +174,10 @@ export function ConnectionsScreen() {
           )}
           {(status === "loading" || knowledgeStatus === "loading") && <p role="status">{t("Loading connections…")}</p>}
         </div>
+
+        <GraphAnalysisConsent />
+        {index.eligible && <VerificationFilter value={verification} choose={(value) => { setVerification(value); if (edge && !matchesStatus(edge, value)) setSelection(null); }} />}
+        {index.failed && <p role="alert">{t("Could not read Cognitive Graph relationships.")}</p>}
 
         {objects.length === 0 && knowledgeStatus === "ready" ? (
           <div className="state">
@@ -188,10 +194,10 @@ export function ConnectionsScreen() {
               ))}
             </div>
             <div className="graph-frame">
-              <GraphCanvas objects={nodes} externals={externals} relations={index.usable} selection={selection} onSelect={select} enabledKinds={enabled} isShown={(relation) => matchesOrigin(relation, origin)} />
+              <GraphCanvas objects={nodes} externals={externals} relations={index.usable} selection={selection} onSelect={select} enabledKinds={enabled} isShown={(relation) => matchesOrigin(relation, origin) && matchesStatus(relation, verification)} />
             </div>
             <div className="legend" role="group" aria-label={t("Relation types")} onClick={(event) => event.stopPropagation()}>
-              {RELATION_KINDS.map((kind) => (
+              {(index.eligible ? CONNECTION_KINDS : RELATION_KINDS).map((kind) => (
                 <button key={kind} type="button" aria-pressed={enabled.has(kind)} onClick={() => toggleKind(kind)}>
                   <RelationSwatch kind={kind} />
                   <span>{RELATION_LABELS[kind]}</span>
@@ -221,7 +227,7 @@ export function ConnectionsScreen() {
                       </span>
                       <span className="rv" title={ORIGIN_LABELS[relation.origin]}>
                         <OriginDot relation={relation} />
-                        {ORIGIN_LABELS[relation.origin]}
+                        {relation.cg2 ? verificationLabel(relation.cg2.status) : ORIGIN_LABELS[relation.origin]}
                       </span>
                     </button>
                   </li>
@@ -239,7 +245,7 @@ export function ConnectionsScreen() {
               <div className="meta">
                 <span className="kindname">{t("Connection")}</span>
                 <span aria-hidden="true">·</span>
-                <span>{isSymmetricRelationKind(edge.kind) ? translate("No direction") : translate("Directional")}</span>
+                <span>{(edge.kind !== "supports" && isSymmetricRelationKind(edge.kind)) ? translate("No direction") : translate("Directional")}</span>
               </div>
               <h2 style={{ fontSize: 23 }}>
                 {named(edge.sourceObjectId)} <em style={{ color: `var(--rel-${edge.kind})` }}>{RELATION_LABELS[edge.kind]}</em> {named(edge.targetObjectId)}
@@ -276,7 +282,7 @@ export function ConnectionsScreen() {
               <div className="sec-h">
                 <h3 id="origin-heading">{t("Origin")}</h3>
               </div>
-              <dl className="kv">
+              {edge.cg2 && active ? <ConnectionEvidence edge={edge.cg2} projectId={active.id} /> : <dl className="kv">
                 <dt>{t("Created by")}</dt>
                 <dd>
                   <OriginDot relation={edge} />
@@ -287,9 +293,9 @@ export function ConnectionsScreen() {
                   <time dateTime={edge.createdAt}>{formatMoment(edge.createdAt)}</time>
                 </dd>
                 <dt>{t("Direction")}</dt>
-                <dd>{isSymmetricRelationKind(edge.kind) ? translate("{p0} ↔ {p1} (no direction)", { p0: titleOf(edge.sourceObjectId), p1: titleOf(edge.targetObjectId) }) : `${titleOf(edge.sourceObjectId)} → ${titleOf(edge.targetObjectId)}`}</dd>
-              </dl>
-              {edge.origin === "model" && <p className="note" style={{ marginTop: 12 }}>{t("Arthur proposed this link and checked it twice before saving it. Nothing here changes your ideas.")}</p>}
+                <dd>{(edge.kind !== "supports" && isSymmetricRelationKind(edge.kind)) ? translate("{p0} ↔ {p1} (no direction)", { p0: titleOf(edge.sourceObjectId), p1: titleOf(edge.targetObjectId) }) : `${titleOf(edge.sourceObjectId)} → ${titleOf(edge.targetObjectId)}`}</dd>
+              </dl>}
+              {!edge.cg2 && edge.origin === "model" && <p className="note" style={{ marginTop: 12 }}>{t("Arthur proposed this link and checked it twice before saving it. Nothing here changes your ideas.")}</p>}
             </section>
           </>
         ) : node ? (
@@ -320,7 +326,7 @@ export function ConnectionsScreen() {
                 </button>
               </div>
               {index.countOf(node.id) === 0 && <p className="note">{t("No connections yet.")}</p>}
-              {RELATION_KINDS.map((kind) => {
+              {CONNECTION_KINDS.map((kind) => {
                 const mine = index.edgesOf(node.id).filter((relation) => relation.kind === kind);
                 if (mine.length === 0) return null;
                 return (

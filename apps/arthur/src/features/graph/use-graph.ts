@@ -17,6 +17,7 @@ export interface GraphState {
   externalObjects: ExternalObject[];
   inferring: boolean;
   creating: boolean;
+  consent: { message: string; answer: (approved: boolean) => void } | null;
   /** A non-error outcome worth telling the user, e.g. how many relations an inference run added. */
   notice: string | null;
   error: string | null;
@@ -50,7 +51,7 @@ function graphStatus(process: Processing): string {
   }
 }
 
-async function inferCognitiveGraph(project: string, isCurrent: () => boolean, update: (message: string) => void) {
+async function inferCognitiveGraph(project: string, isCurrent: () => boolean, update: (message: string) => void, authorize: (message: string) => Promise<boolean>) {
   let process = await cognitiveGraph.processing(project);
   if (!isCurrent()) return;
   if (!process.running) {
@@ -67,7 +68,7 @@ async function inferCognitiveGraph(project: string, isCurrent: () => boolean, up
       throw new Error(translate("The diagnostic graph budget is exhausted."));
     }
     const limit = (Math.min(process.maxRunMicrousd, process.remainingMicrousd) / 1_000_000).toFixed(2);
-    if (!window.confirm(translate(
+    if (!await authorize(translate(
       "Run diagnostic analysis for this project? OpenAI receives source text and claim context. Drex receives claim pairs and relevant context. The run may reserve up to USD {amount}.",
       { amount: limit },
     )) || !isCurrent()) return;
@@ -100,6 +101,20 @@ export function useGraph(): GraphState {
   const [creating, setCreating] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [consent, setConsent] = useState<GraphState["consent"]>(null);
+  const consentAnswer = useRef<((allowed: boolean) => void) | null>(null);
+  const authorize = useCallback((message: string) => new Promise<boolean>((resolve) => {
+    const answer = (allowed: boolean) => {
+      if (consentAnswer.current !== answer) return;
+      consentAnswer.current = null;
+      setConsent(null);
+      resolve(allowed);
+    };
+    consentAnswer.current = answer;
+    setConsent({ message, answer });
+  }), []);
+  useEffect(() => () => consentAnswer.current?.(false), [activeProjectId]);
 
   useEffect(() => {
     if (activeProjectId === null) return;
@@ -156,7 +171,7 @@ export function useGraph(): GraphState {
     try {
       if (activeProjectId && cognitiveGraph.available() && await client.getGraphEmbedding(activeProjectId)) {
         const isCurrent = () => shownScope.current === activeProjectId;
-        await inferCognitiveGraph(activeProjectId, isCurrent, setNotice);
+        await inferCognitiveGraph(activeProjectId, isCurrent, setNotice, authorize);
         if (isCurrent()) await refresh();
         return;
       }
@@ -174,7 +189,7 @@ export function useGraph(): GraphState {
     } finally {
       setInferring(false);
     }
-  }, [client, inferring, refresh, activeProjectId]);
+  }, [client, inferring, refresh, activeProjectId, authorize]);
 
   const create = useCallback(
     async (input: CreateRelationInput) => {
@@ -197,5 +212,5 @@ export function useGraph(): GraphState {
     [client, creating, refresh],
   );
 
-  return { status, relations, externalObjects, inferring, creating, notice, error, refresh, infer, create };
+  return { status, relations, externalObjects, inferring, creating, consent, notice, error, refresh, infer, create };
 }

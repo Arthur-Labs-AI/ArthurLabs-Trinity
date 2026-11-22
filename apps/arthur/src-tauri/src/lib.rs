@@ -1,3 +1,6 @@
+#[cfg(all(feature = "cg2-ui-fixture", any(not(debug_assertions), not(unix))))]
+compile_error!("CGv2 UI fixtures require a Unix debug build");
+
 mod async_util;
 mod audio;
 mod commands;
@@ -113,6 +116,10 @@ pub fn run() {
         .setup(|app| {
             // App-private data directory: on Android this is the app's internal storage.
             let data_dir = app.path().app_data_dir()?;
+            #[cfg(feature = "cg2-ui-fixture")]
+            if app.config().identifier != "dev.kaloyan.arthur.cg2journey" {
+                return Err(std::io::Error::other("CGv2 fixtures require the isolated QA profile").into());
+            }
             let runtime = NativeRuntime::acquire(&data_dir)?;
             let data_dir = runtime.data_root().to_path_buf();
             app.manage(runtime);

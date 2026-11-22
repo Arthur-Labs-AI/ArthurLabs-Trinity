@@ -46,10 +46,14 @@ impl OpenAiGraph {
         let credential = ai
             .named_graph_credential(&identity.provider)
             .ok_or(Failure::Unsupported)?;
+        #[cfg(not(feature = "cg2-ui-fixture"))]
+        let endpoint = super::embed::DEFAULT_ENDPOINT;
+        #[cfg(feature = "cg2-ui-fixture")]
+        let endpoint = "http://127.0.0.1:15492/v1/embeddings";
         Self::with_endpoint(
             identity,
             credential,
-            super::embed::DEFAULT_ENDPOINT,
+            endpoint,
             Duration::from_secs(30),
         )
     }
