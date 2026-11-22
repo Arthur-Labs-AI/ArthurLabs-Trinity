@@ -45,7 +45,7 @@ export function KeyForm({ provider, providerName, variant, submitLabel = transla
         autoCorrect="off"
         spellCheck={false}
         inputMode="text"
-        placeholder={t("sk-…")}
+        placeholder={provider === "openai" ? t("sk-…") : undefined}
         disabled={busy}
         data-form-type="other"
       />

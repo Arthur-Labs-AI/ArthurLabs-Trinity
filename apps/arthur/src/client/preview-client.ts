@@ -268,7 +268,10 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
   const credentials = new Set<AiProviderId>(options.ai?.credentials ?? ["openai"]);
   const aiConfig = (): AiConfig => ({
     setupCompleted,
-    providers: [{ id: "openai", name: "OpenAI", hasCredential: credentials.has("openai") }],
+    providers: [
+      { id: "openai", name: "OpenAI", hasCredential: credentials.has("openai") },
+      { id: "drex", name: "Drex", hasCredential: credentials.has("drex") },
+    ],
     capabilities: AI_CAPABILITIES.map((capability) => ({
       capability,
       provider: "openai" as const,

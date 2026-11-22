@@ -32,7 +32,7 @@ pub enum ProviderId {
 }
 
 impl ProviderId {
-    pub const ALL: [ProviderId; 1] = [ProviderId::OpenAi];
+    pub const ALL: [ProviderId; 2] = [ProviderId::OpenAi, ProviderId::Drex];
 
     pub fn as_str(self) -> &'static str {
         match self {

@@ -122,11 +122,7 @@ impl AiService {
             .is_some_and(|path| migrate_legacy_file(path, ProviderId::OpenAi, store.as_ref()));
         // An installation that already had a working credential (migrated, or provisioned before Setup existed) is not asked to
         // run first-run Setup. A fresh install has neither a config file nor a credential, so it is.
-        let existing = migrated
-            || (!config.read().exists
-                && ProviderId::ALL
-                    .into_iter()
-                    .any(|provider| store.has(provider)));
+        let existing = migrated || (!config.read().exists && store.has(ProviderId::OpenAi));
         if existing {
             let _ = config.set_setup_completed(true);
         }
@@ -154,13 +150,10 @@ impl AiService {
     }
 
     pub(crate) fn configure_drex(&self, secret: Option<&str>) -> Result<(), AiError> {
-        if let Some(secret) = secret {
-            let key = ApiKey::parse(secret).ok_or(AiError::InvalidCredentialFormat)?;
-            self.store.set(ProviderId::Drex, &key)?;
-        } else {
-            self.store.delete(ProviderId::Drex)?;
-        }
-        Ok(())
+        match secret {
+            Some(secret) => self.set_credential("drex", secret),
+            None => self.delete_credential("drex"),
+        }.map(|_| ())
     }
 
     pub fn credential_for(&self, capability: Capability) -> Arc<dyn CredentialSource> {
@@ -367,6 +360,34 @@ mod tests {
             llm.api_key().is_none(),
             "removal applies to the very next request"
         );
+    }
+
+    #[test]
+    fn drex_is_write_only_and_uses_the_same_slot_as_graph_analysis() {
+        let dir = tempfile::tempdir().unwrap();
+        let service = || AiService::new(
+            AiConfigStore::new(dir.path().join("ai.json")),
+            Arc::new(crate::providers::secrets::FileSecretStore::new(dir.path().join("secrets"))),
+            None,
+        );
+        let first = service();
+        let config = first.set_credential("drex", "drex-fixture-secret").unwrap();
+        assert!(config.providers.iter().any(|provider| {
+            provider.id == ProviderId::Drex && provider.has_credential
+        }));
+        assert!(config.capabilities.iter().all(|capability| {
+            capability.provider == ProviderId::OpenAi
+                && capability.status == CapabilityStatus::NeedsCredential
+        }));
+        assert!(!serde_json::to_string(&config).unwrap().contains("drex-fixture-secret"));
+        drop(first);
+
+        let reopened = service();
+        assert_eq!(reopened.drex_credential().api_key().unwrap().expose(), "drex-fixture-secret");
+        reopened.set_credential("drex", "drex-replacement").unwrap();
+        assert_eq!(reopened.drex_credential().api_key().unwrap().expose(), "drex-replacement");
+        reopened.delete_credential("drex").unwrap();
+        assert!(reopened.drex_credential().api_key().is_none());
     }
 
     #[test]

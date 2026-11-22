@@ -27,7 +27,7 @@ export function SetupFlow() {
   const btn = mobile ? "m-pbtn" : "btn";
   const voice = client.capabilities.voiceCapture;
   const config = ai.config;
-  const provider = config?.providers[0];
+  const provider = config?.providers.find((provider) => provider.id === "openai");
   const connected = provider?.hasCredential ?? false;
   const steps: Step[] = voice ? ["welcome", "connect", "speech", "test", "done"] : ["welcome", "connect", "test", "done"];
   const next = () => setStep(steps[Math.min(steps.indexOf(step) + 1, steps.length - 1)] ?? "done");

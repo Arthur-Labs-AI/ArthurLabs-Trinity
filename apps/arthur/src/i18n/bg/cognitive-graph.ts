@@ -1,4 +1,6 @@
 export const cognitiveGraph = {
+  "Cognitive Graph analysis": "Анализът на когнитивния граф",
+  "Drex Max v1.1 classifies relationships when you run Find connections in a project with Cognitive Graph enabled. Graph analysis also needs OpenAI and your consent before any source data is sent.": "Drex Max v1.1 класифицира връзките, когато изберете „Намери връзки“ в проект с активиран когнитивен граф. За анализа са нужни и OpenAI, и вашето съгласие, преди да се изпратят данни от източниците.",
   "Graph analysis queued.": "Граф анализът чака на опашка.",
   "Extracting claims…": "Извличане на твърдения…",
   "Indexing claims…": "Индексиране на твърдения…",
@@ -14,7 +16,7 @@ export const cognitiveGraph = {
   "Graph processing status is available in the native history.": "Състоянието на обработката е запазено в историята.",
   "Graph analysis is blocked because provider usage exceeded its reservation.": "Граф анализът е спрян, защото доставчикът надхвърли резервацията.",
   "This project needs a supported embedding model and cloud consent.": "Този проект изисква поддържан модел за векторизация и разрешение за облачна обработка.",
-  "Graph analysis requires configured OpenAI and Drex credentials.": "Граф анализът изисква ключове за OpenAI и Drex.",
+  "Add OpenAI and Drex keys in Settings → AI & Voice to run graph analysis.": "За граф анализ добавете ключове за OpenAI и Drex в Настройки → ИИ и глас.",
   "The diagnostic graph budget is exhausted.": "Диагностичният бюджет на графа е изчерпан.",
   "Run diagnostic analysis for this project? OpenAI receives source text and claim context. Drex receives claim pairs and relevant context. The run may reserve up to USD {amount}.": "Да се извърши ли диагностичен анализ на този проект? OpenAI получава оригиналния текст и контекста на твърденията. Drex получава двойки твърдения и съответния контекст. Анализът може да резервира до {amount} USD.",
   "Graph analysis failed. Processing details are stored in the native history.": "Граф анализът не завърши. Подробностите за обработката са запазени в историята.",

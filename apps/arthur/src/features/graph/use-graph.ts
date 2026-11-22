@@ -61,7 +61,7 @@ async function inferCognitiveGraph(project: string, isCurrent: () => boolean, up
       throw new Error(translate("This project needs a supported embedding model and cloud consent."));
     }
     if (!process.openaiConfigured || !process.drexConfigured) {
-      throw new Error(translate("Graph analysis requires configured OpenAI and Drex credentials."));
+      throw new Error(translate("Add OpenAI and Drex keys in Settings → AI & Voice to run graph analysis."));
     }
     if (process.remainingMicrousd < 120_000) {
       throw new Error(translate("The diagnostic graph budget is exhausted."));

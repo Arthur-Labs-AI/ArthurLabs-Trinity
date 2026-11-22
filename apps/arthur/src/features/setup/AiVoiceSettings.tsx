@@ -73,13 +73,16 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
         const sharing = rows.filter((row) => row.provider === provider.id);
         const open = editing === provider.id;
         return (
-          <div className="ai-provider" key={provider.id}>
+          <div className="ai-provider" key={provider.id} role="group" aria-label={provider.name}>
             <div className="ai-provider-h">
               <b>{provider.name}</b>
               <span className="ai-key-state" data-configured={provider.hasCredential}>
                 {provider.hasCredential ? translate("{name} key •••••••• configured", { name: provider.name }) : translate("No {name} key", { name: provider.name })}
               </span>
             </div>
+            {provider.id === "drex" && (
+              <p className="ai-fine">{t("Drex Max v1.1 classifies relationships when you run Find connections in a project with Cognitive Graph enabled. Graph analysis also needs OpenAI and your consent before any source data is sent.")}</p>
+            )}
             {open ? (
               <KeyForm provider={provider.id} providerName={provider.name} variant={variant} submitLabel={provider.hasCredential ? translate("Replace key") : translate("Save key")} onSaved={() => { setEditing(null); setTests({}); }} onCancel={() => setEditing(null)} />
             ) : (
@@ -97,7 +100,7 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
             {confirmRemove === provider.id && (
               <div className="ai-confirm" role="group" aria-label={translate("Remove the {name} key", { name: provider.name })}>
                 <p>
-                  {t("Remove the")} {provider.name} {t("key?")} {sharing.map((row) => CAPABILITY_LABEL[row.capability]).join(", ")} {t("will stop working until you add a key. Your captures and ideas stay exactly as they are.")}
+                  {t("Remove the")} {provider.name} {t("key?")} {provider.id === "drex" ? t("Cognitive Graph analysis") : sharing.map((row) => CAPABILITY_LABEL[row.capability]).join(", ")} {t("will stop working until you add a key. Your captures and ideas stay exactly as they are.")}
                 </p>
                 {removeError && (
                   <p role="alert" className={mobile ? "m-note-block err" : "alert"}>
