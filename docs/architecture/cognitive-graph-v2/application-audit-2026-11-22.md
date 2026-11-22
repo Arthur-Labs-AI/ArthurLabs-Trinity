@@ -1,5 +1,7 @@
 # Arthur Studio application audit — 2026-11-22
 
+> Follow-up: the actual controlled macOS GUI journey has now been completed. See [GUI acceptance evidence and remaining live authorization](gui-acceptance-2026-11-22.md). The initial audit below remains a historical record.
+
 ## Verdict: NO-GO for owner acceptance
 
 The prepared original project cannot currently demonstrate the requested live Connect All journey. Its 40 source generations have been consumed by earlier partial/deferred work, with zero persisted relationships. Historical ambiguous extraction attempts must not be silently replayed. The Mac UI automation service also fails before returning any Arthur window state. No visual or live-provider success is claimed.
