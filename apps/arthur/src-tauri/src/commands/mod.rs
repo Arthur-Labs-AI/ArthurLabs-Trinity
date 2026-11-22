@@ -3,6 +3,7 @@ pub mod captures;
 pub mod distill;
 pub mod evolution;
 pub mod graph;
+pub(crate) mod graph_v2;
 pub mod integration;
 pub mod lineage;
 pub mod link;

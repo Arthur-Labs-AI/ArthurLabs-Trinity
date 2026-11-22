@@ -14,11 +14,9 @@ pub mod embedding;
 pub mod classification;
 pub mod drex_calibration;
 
-#[cfg(test)]
 pub mod verification;
 pub(crate) mod semantic_contract;
 
-#[cfg(test)]
 pub mod evolution;
 
 pub(crate) mod semantic_representation;

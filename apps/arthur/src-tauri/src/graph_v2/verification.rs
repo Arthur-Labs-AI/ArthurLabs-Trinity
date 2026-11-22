@@ -17,7 +17,7 @@ pub const LUNA_DIAGNOSTIC_POLICY: &str = "cg2.evidence.9.luna-diagnostic.1";
 pub const LUNA_DIAGNOSTIC_ROUTING: &str = super::classification::LUNA_DIAGNOSTIC_CONFIDENCE_FIRST;
 
 pub fn is_luna_diagnostic_routing(version: &str) -> bool {
-    matches!(version, LUNA_DIAGNOSTIC_ROUTING | "cg2.p6b.preselected.adaptive-luna.1")
+    matches!(version, LUNA_DIAGNOSTIC_ROUTING | "cg2.p6b.preselected.adaptive-luna.1" | super::classification::APP_DIAGNOSTIC_ROUTING)
 }
 
 pub fn rubric(kind: RelationKind) -> &'static str {

@@ -2,6 +2,7 @@ import { INBOX_PROJECT_ID } from "@arthur/contracts";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { KnowledgeObject } from "@arthur/contracts";
+import { cognitiveGraph, type Processing } from "../../client/cognitive-graph";
 import { RelationError, type ArthurClient } from "../../client/arthur-client";
 import { createPreviewClient, type PreviewClientOptions } from "../../client/preview-client";
 import { deferred, renderApp } from "../../test/render";
@@ -37,6 +38,48 @@ const open = async (client: ArthurClient) => {
 };
 
 describe("ConnectionsScreen", () => {
+  it("runs the new native algorithm from the existing action after project consent", async () => {
+    const { client } = await graph();
+    const legacy = vi.fn(client.inferRelations);
+    const eligible: Awaited<ReturnType<ArthurClient["getGraphEmbedding"]>> = {
+      identity: { provider: "openai", model: "text-embedding-3-large", revision: null,
+        dimensions: 3072, distanceMetric: "cosine", inputTemplate: "cg2.embedding.1",
+        mode: "cloud", selectedAt: "2026-11-22T00:00:00Z" },
+      cloudConsent: true, availability: "available", initialization: "pendingIndex",
+    };
+    const ready: Processing = {
+      enrolled: false, running: false, phase: null, error: null,
+      openaiConfigured: true, drexConfigured: true, embeddingReady: true,
+      maxRunMicrousd: 960_000, remainingMicrousd: 5_000_000, progress: null,
+    };
+    const availability = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
+    const processing = vi.spyOn(cognitiveGraph, "processing").mockResolvedValue(ready);
+    const start = vi.spyOn(cognitiveGraph, "start").mockResolvedValue();
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    try {
+      await open({ ...client, inferRelations: legacy, getGraphEmbedding: async () => eligible });
+      const find = screen.getByRole<HTMLButtonElement>("button", { name: "Find connections" });
+      fireEvent.click(find);
+      await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+      await waitFor(() => expect(find.disabled).toBe(false));
+      expect(start).not.toHaveBeenCalled();
+
+      confirm.mockReturnValue(true);
+      processing.mockResolvedValueOnce(ready).mockResolvedValue({ ...ready, phase: "completed" });
+      fireEvent.click(find);
+      expect(await screen.findByText("Graph analysis finished.")).toBeTruthy();
+      expect(start).toHaveBeenCalledWith(INBOX_PROJECT_ID, true);
+      expect(legacy).not.toHaveBeenCalled();
+      expect(within(screen.getByRole("navigation", { name: "Primary" }))
+        .queryByRole("button", { name: "Cognitive Graph" })).toBeNull();
+    } finally {
+      confirm.mockRestore();
+      start.mockRestore();
+      processing.mockRestore();
+      availability.mockRestore();
+    }
+  });
+
   it("guides the user when there is nothing to show yet", async () => {
     renderApp(createPreviewClient(), "connections");
     expect(await screen.findByText("Nothing to connect yet")).toBeTruthy();

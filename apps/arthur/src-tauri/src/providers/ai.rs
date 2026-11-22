@@ -149,6 +149,20 @@ impl AiService {
         Some(Arc::new(NamedGraphCredential { provider: ProviderId::parse(provider)?, store: self.store.clone() }))
     }
 
+    pub(crate) fn drex_credential(&self) -> Arc<dyn CredentialSource> {
+        Arc::new(NamedGraphCredential { provider: ProviderId::Drex, store: self.store.clone() })
+    }
+
+    pub(crate) fn configure_drex(&self, secret: Option<&str>) -> Result<(), AiError> {
+        if let Some(secret) = secret {
+            let key = ApiKey::parse(secret).ok_or(AiError::InvalidCredentialFormat)?;
+            self.store.set(ProviderId::Drex, &key)?;
+        } else {
+            self.store.delete(ProviderId::Drex)?;
+        }
+        Ok(())
+    }
+
     pub fn credential_for(&self, capability: Capability) -> Arc<dyn CredentialSource> {
         Arc::new(BoundCredential {
             capability,

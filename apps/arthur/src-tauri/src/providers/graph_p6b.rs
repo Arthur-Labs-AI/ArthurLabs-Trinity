@@ -440,7 +440,7 @@ async fn run_case(
 
     let (total, inputs) = lab
         .store
-        .selected_graph_inputs(&project, &objects[0].0, &objects[1].0, MAX_PAIRS, POLICY)
+        .selected_graph_inputs(&project, &objects[0].0, &objects[1].0, MAX_PAIRS, &policy.version)
         .unwrap();
     let selected = inputs.len();
     let stop = AtomicBool::new(false);
@@ -464,7 +464,7 @@ async fn run_case(
         let run_id = lab
             .store
             .begin_semantic_run(
-                POLICY,
+                &policy.version,
                 &project,
                 &inputs,
                 inputs[0].coverage.clone(),
@@ -951,7 +951,7 @@ mod tests {
         bad_quote: bool,
         unmetered: bool,
     ) -> (bool, Value, Vec<Value>, Vec<Value>) {
-        offline_case_with_policy(calls, bad_proof, bad_quote, unmetered, false)
+        offline_case_with_policy(calls, bad_proof, bad_quote, unmetered, false, false)
     }
 
     fn offline_case_with_policy(
@@ -960,10 +960,14 @@ mod tests {
         bad_quote: bool,
         unmetered: bool,
         direct: bool,
+        app_namespace: bool,
     ) -> (bool, Value, Vec<Value>, Vec<Value>) {
         let cfg = luna_operations();
         let descriptor = graph_drex::descriptor();
         let mut policy = routing_policy(&cfg);
+        if app_namespace {
+            policy.version = classification::APP_DIAGNOSTIC_ROUTING.into();
+        }
         if direct {
             use drex_calibration::{DrexCalibration, PositiveThreshold, Validation};
             let receipt =
@@ -1108,7 +1112,7 @@ mod tests {
     fn calibrated_drex_positive_skips_s2_and_requires_blinded_p4_proof() {
         for (bad_proof, expected) in [(false, "verified"), (true, "suggested")] {
             let (continued, result, spend, _) =
-                offline_case_with_policy(13, bad_proof, false, false, true);
+                offline_case_with_policy(13, bad_proof, false, false, true, false);
             assert!(continued, "{result}");
             let observation = &result["semantic"]["observations"][0];
             assert!(observation["two"].is_null());
@@ -1127,6 +1131,20 @@ mod tests {
             );
             assert_eq!(spend.len(), 14);
         }
+    }
+
+    #[test]
+    fn graph_application_same_model_diagnostic_keeps_grounded_suggestion() {
+        let (continued, result, _, _) = offline_case_with_policy(15, false, false, false, false, true);
+        assert!(continued, "{result}");
+        let observation = &result["semantic"]["observations"][0];
+        assert_eq!(observation["input"]["policy_version"], classification::APP_DIAGNOSTIC_ROUTING);
+        assert_eq!(observation["two"]["judgement"]["model"], LUNA_MODEL);
+        let edge = &result["native_relation_groups"]["groups"][0]["edges"][0];
+        assert_eq!(edge["policy"], verification::LUNA_DIAGNOSTIC_POLICY);
+        assert_eq!(edge["status"], "suggested");
+        assert_eq!(edge["verifier"]["model"], LUNA_MODEL);
+        assert_eq!(edge["evidence"].as_array().unwrap().len(), 2);
     }
 
     #[test]

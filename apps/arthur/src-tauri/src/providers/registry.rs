@@ -27,6 +27,8 @@ pub enum ProviderId {
     /// serves no `Capability` (`supports` is false everywhere) and never borrows another provider's key.
     #[serde(rename = "typesafe")]
     TypeSafe,
+    #[serde(rename = "drex")]
+    Drex,
 }
 
 impl ProviderId {
@@ -36,6 +38,7 @@ impl ProviderId {
         match self {
             ProviderId::OpenAi => "openai",
             ProviderId::TypeSafe => "typesafe",
+            ProviderId::Drex => "drex",
         }
     }
 
@@ -49,6 +52,7 @@ impl ProviderId {
         match self {
             ProviderId::OpenAi => "OpenAI",
             ProviderId::TypeSafe => "TypeSafe",
+            ProviderId::Drex => "Drex",
         }
     }
 
@@ -57,6 +61,7 @@ impl ProviderId {
         match self {
             ProviderId::OpenAi => "https://api.openai.com/v1",
             ProviderId::TypeSafe => "https://api.typesafe.ai/v1",
+            ProviderId::Drex => "https://console.nace.ai/v1",
         }
     }
 
@@ -66,7 +71,7 @@ impl ProviderId {
                 capability,
                 Capability::Llm | Capability::Stt | Capability::Embeddings | Capability::Tts
             ),
-            ProviderId::TypeSafe => false,
+            ProviderId::TypeSafe | ProviderId::Drex => false,
         }
     }
 }
@@ -120,7 +125,7 @@ pub fn models(provider: ProviderId, capability: Capability) -> &'static [&'stati
         (ProviderId::OpenAi, Capability::Stt) => &[OPENAI_STT_MODEL],
         (ProviderId::OpenAi, Capability::Embeddings) => &[OPENAI_EMBEDDING_MODEL],
         (ProviderId::OpenAi, Capability::Tts) => &[OPENAI_TTS_MODEL],
-        (ProviderId::TypeSafe, _) => &[],
+        (ProviderId::TypeSafe | ProviderId::Drex, _) => &[],
     }
 }
 
@@ -140,7 +145,7 @@ pub fn tts_options(provider: ProviderId) -> TtsOptions {
             default_model: OPENAI_TTS_MODEL,
             default_voice: OPENAI_TTS_VOICE,
         },
-        ProviderId::TypeSafe => TtsOptions {
+        ProviderId::TypeSafe | ProviderId::Drex => TtsOptions {
             models: &[],
             voices: &[],
             default_model: "",

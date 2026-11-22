@@ -581,7 +581,6 @@ impl CaptureStore {
             } else {
                 bytes
             };
-            #[cfg(test)]
             let bytes = if crate::graph_v2::verification::is_luna_diagnostic_routing(&manifest.policy.version)
                 && crate::providers::graph_semantic::exact_luna(descriptor)
             {

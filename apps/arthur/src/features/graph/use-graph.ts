@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CognitiveRelation, CreateRelationInput, ExternalObject } from "@arthur/contracts";
+import { cognitiveGraph, type Processing } from "../../client/cognitive-graph";
 import { describeEmptyInference } from "./inference-message";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useProjects } from "../projects/projects-context";
@@ -27,6 +28,66 @@ export interface GraphState {
 }
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+const graphPhases: Record<string, string> = {
+  queued: "Graph analysis queued.",
+  extracting: "Extracting claims…",
+  embedding: "Indexing claims…",
+  discovering: "Finding candidate relationships…",
+  classifying: "Classifying relationships…",
+  escalating: "Reviewing uncertain classifications…",
+  verifying: "Checking relationship evidence…",
+  updating: "Updating the graph…",
+};
+
+function graphStatus(process: Processing): string {
+  if (process.running) return translate(graphPhases[process.phase ?? ""] ?? "Graph analysis is running.");
+  switch (process.phase) {
+    case "completed": return translate("Graph analysis finished.");
+    case "cancelled": return translate("Graph analysis cancelled.");
+    case "paused": return translate("Graph analysis paused. Pending work and diagnostic results are stored.");
+    default: return translate("Graph processing status is available in the native history.");
+  }
+}
+
+async function inferCognitiveGraph(project: string, isCurrent: () => boolean, update: (message: string) => void) {
+  let process = await cognitiveGraph.processing(project);
+  if (!isCurrent()) return;
+  if (!process.running) {
+    if (process.error === "graph_accounting_overrun") {
+      throw new Error(translate("Graph analysis is blocked because provider usage exceeded its reservation."));
+    }
+    if (!process.embeddingReady) {
+      throw new Error(translate("This project needs a supported embedding model and cloud consent."));
+    }
+    if (!process.openaiConfigured || !process.drexConfigured) {
+      throw new Error(translate("Graph analysis requires configured OpenAI and Drex credentials."));
+    }
+    if (process.remainingMicrousd < 120_000) {
+      throw new Error(translate("The diagnostic graph budget is exhausted."));
+    }
+    const limit = (Math.min(process.maxRunMicrousd, process.remainingMicrousd) / 1_000_000).toFixed(2);
+    if (!window.confirm(translate(
+      "Run diagnostic analysis for this project? OpenAI receives source text and claim context. Drex receives claim pairs and relevant context. The run may reserve up to USD {amount}.",
+      { amount: limit },
+    )) || !isCurrent()) return;
+    await cognitiveGraph.start(project, true);
+    process = await cognitiveGraph.processing(project);
+  }
+  while (process.running && isCurrent()) {
+    update(graphStatus(process));
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 750));
+    process = await cognitiveGraph.processing(project);
+  }
+  if (!isCurrent()) return;
+  if (process.error) {
+    throw new Error(translate(process.error === "graph_accounting_overrun"
+      ? "Graph analysis is blocked because provider usage exceeded its reservation."
+      : "Graph analysis failed. Processing details are stored in the native history."));
+  }
+  update(graphStatus(process));
+}
+
 
 export function useGraph(): GraphState {
   const client = useArthurClient();
@@ -93,6 +154,12 @@ export function useGraph(): GraphState {
     setError(null);
     setNotice(null);
     try {
+      if (activeProjectId && cognitiveGraph.available() && await client.getGraphEmbedding(activeProjectId)) {
+        const isCurrent = () => shownScope.current === activeProjectId;
+        await inferCognitiveGraph(activeProjectId, isCurrent, setNotice);
+        if (isCurrent()) await refresh();
+        return;
+      }
       const added = await client.inferRelations(objectIds, activeProjectId === null ? undefined : { projectId: activeProjectId });
       if (added.length === 0) {
         // Say WHY nothing was added: too few ideas, nothing proposed, everything rejected, or already connected.
@@ -103,7 +170,7 @@ export function useGraph(): GraphState {
       }
       await refresh();
     } catch (failure) {
-      setError(messageOf(failure));
+      if (shownScope.current === activeProjectId) setError(messageOf(failure));
     } finally {
       setInferring(false);
     }

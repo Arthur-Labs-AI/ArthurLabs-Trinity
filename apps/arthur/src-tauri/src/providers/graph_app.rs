@@ -1,0 +1,341 @@
+//! Frozen Luna operations for user-initiated diagnostic graph processing.
+use crate::async_util::BoxFuture;
+use crate::graph_v2::{
+    claims::{ClaimExtractor, Extraction, ExtractionFailure, Snapshot},
+    classification::{self, Completion, Descriptor, Failure, Provider, ProviderFailure},
+    ontology::Label,
+    project::ExecutionMode,
+    verification::{self, Verifier},
+};
+use serde_json::{json, Value};
+use std::{
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    },
+    time::Duration,
+};
+
+use super::{
+    ai::AiService,
+    credentials::CredentialSource,
+    graph_drex::Drex,
+    graph_extraction_wire::{extraction, extraction_schema, EXTRACT_INSTRUCTIONS},
+    graph_luna_wire::{self, decode_completion, request_pair, validate_count},
+    graph_semantic::{structured_body, LUNA_MODEL, LUNA_STANDARD_INPUT, LUNA_STANDARD_OUTPUT},
+    graph_verifier_wire as wire,
+};
+
+const GENERAL_LIMIT: usize = graph_luna_wire::INPUT_CAP as usize;
+const ENDPOINT: &str = "https://api.openai.com/v1/responses";
+const P4_LIMIT: usize = 12_288;
+const P4_OUTPUT: u32 = 2048;
+
+fn descriptor(version: &str, reasoning: bool, input: usize, output: u32) -> Descriptor {
+    Descriptor {
+        provider: "openai".into(),
+        model: LUNA_MODEL.into(),
+        revision: Some(LUNA_MODEL.into()),
+        mode: ExecutionMode::Cloud,
+        capability_version: version.into(),
+        reasoning,
+        structured: true,
+        max_batch: 1,
+        max_input_bytes: input,
+        max_output_tokens: output,
+        input_microusd_per_million: LUNA_STANDARD_INPUT,
+        output_microusd_per_million: LUNA_STANDARD_OUTPUT,
+    }
+}
+
+pub(crate) struct Providers {
+    pub(crate) one: Drex,
+    pub(crate) two: SystemTwo,
+    pub(crate) extractor: Extractor,
+    pub(crate) verifier: DiagnosticVerifier,
+    pub(crate) overrun: Arc<AtomicBool>,
+}
+
+impl Providers {
+    pub(crate) fn new(ai: &AiService) -> Result<Self, Failure> {
+        let openai = ai
+            .named_graph_credential("openai")
+            .ok_or(Failure::NotConfigured)?;
+        let s2 = descriptor("cg2.semantic.scr.luna.1", true, GENERAL_LIMIT, 4096);
+        let p1 = descriptor(
+            "cg2.extraction.unique-quotes.luna.1",
+            false,
+            GENERAL_LIMIT,
+            2048,
+        );
+        let p4 = descriptor(
+            "cg2.verification.scr.luna-diagnostic.1",
+            false,
+            P4_LIMIT * 2,
+            P4_OUTPUT * 2,
+        );
+        let overrun = Arc::new(AtomicBool::new(false));
+        Ok(Self {
+            one: Drex::new(ai.drex_credential())?,
+            two: SystemTwo(Luna::new(s2, openai.clone(), overrun.clone())?),
+            extractor: Extractor(Luna::new(p1, openai.clone(), overrun.clone())?),
+            verifier: DiagnosticVerifier(Luna::new(p4, openai, overrun.clone())?),
+            overrun,
+        })
+    }
+}
+
+fn failure(reason: Failure, reply: Option<&Completion>) -> ProviderFailure {
+    ProviderFailure {
+        reason,
+        input_tokens: reply.and_then(|r| r.input_tokens),
+        output_tokens: reply.and_then(|r| r.output_tokens),
+    }
+}
+
+struct Luna {
+    descriptor: Descriptor,
+    credential: Arc<dyn CredentialSource>,
+    http: reqwest::Client,
+    overrun: Arc<AtomicBool>,
+}
+
+impl Luna {
+    fn new(
+        descriptor: Descriptor,
+        credential: Arc<dyn CredentialSource>,
+        overrun: Arc<AtomicBool>,
+    ) -> Result<Self, Failure> {
+        let http = reqwest::Client::builder()
+            .timeout(Duration::from_secs(45))
+            .connect_timeout(Duration::from_secs(12))
+            .retry(reqwest::retry::never())
+            .redirect(reqwest::redirect::Policy::none())
+            .build()
+            .map_err(|_| Failure::Unavailable)?;
+        Ok(Self {
+            descriptor,
+            credential,
+            http,
+            overrun,
+        })
+    }
+
+    fn descriptor(&self) -> &Descriptor {
+        &self.descriptor
+    }
+
+    async fn post(
+        &self,
+        endpoint: &str,
+        attempt: &str,
+        body: &Value,
+    ) -> Result<Value, ProviderFailure> {
+        let key = self
+            .credential
+            .api_key()
+            .ok_or_else(|| failure(Failure::NotConfigured, None))?;
+        let mut response = self
+            .http
+            .post(endpoint)
+            .bearer_auth(key.expose())
+            .header("Idempotency-Key", attempt)
+            .json(body)
+            .send()
+            .await
+            .map_err(|err| {
+                failure(
+                    if err.is_timeout() {
+                        Failure::Timeout
+                    } else {
+                        Failure::UnknownAttempt
+                    },
+                    None,
+                )
+            })?;
+        if !response.status().is_success() {
+            let reason = match response.status().as_u16() {
+                401 | 403 => Failure::NotConfigured,
+                408 | 504 => Failure::Timeout,
+                429 => Failure::Budget,
+                _ => Failure::Unavailable,
+            };
+            return Err(failure(reason, None));
+        }
+        let mut bytes = Vec::new();
+        while let Some(chunk) = response
+            .chunk()
+            .await
+            .map_err(|_| failure(Failure::UnknownAttempt, None))?
+        {
+            if bytes.len().saturating_add(chunk.len()) > 4 * 1024 * 1024 {
+                return Err(failure(Failure::InvalidSchema, None));
+            }
+            bytes.extend(chunk);
+        }
+        serde_json::from_slice(&bytes)
+            .map_err(|err| failure(classification::decode_wire_error(&err), None))
+    }
+
+    async fn bounded(
+        &self,
+        descriptor: &Descriptor,
+        chat: &Value,
+        attempt: &str,
+        cap: usize,
+    ) -> Result<Completion, ProviderFailure> {
+        if self.overrun.load(Ordering::Acquire) {
+            return Err(failure(Failure::Budget, None));
+        }
+        if chat.to_string().len().saturating_add(4096) > cap {
+            return Err(failure(Failure::Budget, None));
+        }
+        let (count, generation) = request_pair(chat, descriptor);
+        let count = self
+            .post(
+                &format!("{ENDPOINT}/input_tokens"),
+                &format!("{attempt}-count"),
+                &count,
+            )
+            .await?;
+        let input = validate_count(&count).map_err(|reason| failure(reason, None))?;
+        if input > cap as u64 {
+            return Err(failure(Failure::Budget, None));
+        }
+        let response = self.post(ENDPOINT, attempt, &generation).await?;
+        let reply = decode_completion(&response, descriptor)?;
+        if response["service_tier"] != "default"
+            || response
+                .pointer("/usage/input_tokens_details/cache_write_tokens")
+                .and_then(Value::as_u64)
+                .unwrap_or(0)
+                != 0
+            || reply.input_tokens.is_none_or(|n| n > cap as u64)
+            || reply
+                .output_tokens
+                .is_none_or(|n| n > u64::from(descriptor.max_output_tokens))
+        {
+            self.overrun.store(true, Ordering::Release);
+            return Err(failure(Failure::CostOverrun, Some(&reply)));
+        }
+        Ok(reply)
+    }
+}
+
+pub(crate) struct SystemTwo(Luna);
+impl Provider for SystemTwo {
+    fn descriptor(&self) -> &Descriptor {
+        self.0.descriptor()
+    }
+
+    fn classify<'a>(
+        &'a self,
+        request: &'a classification::Request,
+    ) -> BoxFuture<'a, Result<Completion, ProviderFailure>> {
+        Box::pin(async move {
+            if request.stage != classification::Stage::Two || request.inputs.len() != 1 {
+                return Err(failure(Failure::Unsupported, None));
+            }
+            let body = super::graph_semantic::body(self.descriptor(), request)
+                .map_err(|reason| failure(reason, None))?;
+            let response = self
+                .0
+                .bounded(self.descriptor(), &body, &request.id, GENERAL_LIMIT)
+                .await?;
+            super::graph_semantic::normalize_scr(response, request)
+        })
+    }
+}
+
+pub(crate) struct Extractor(Luna);
+impl ClaimExtractor for Extractor {
+    fn version(&self) -> &str {
+        &self.0.descriptor().capability_version
+    }
+    fn extract<'a>(
+        &'a self,
+        snapshot: &'a Snapshot,
+    ) -> BoxFuture<'a, Result<Extraction, ExtractionFailure>> {
+        Box::pin(async move {
+            let attempt = classification::fingerprint(&(self.version(), &snapshot.key));
+            let data = json!({"title": snapshot.title, "body": snapshot.body}).to_string();
+            let body = structured_body(
+                self.0.descriptor(),
+                EXTRACT_INSTRUCTIONS,
+                &data,
+                "cg2_extraction",
+                extraction_schema(),
+            );
+            let reply = self
+                .0
+                .bounded(self.0.descriptor(), &body, &attempt, GENERAL_LIMIT)
+                .await
+                .map_err(|_| ExtractionFailure::Unavailable)?;
+            extraction(&reply.bytes, snapshot).map_err(|_| ExtractionFailure::MalformedOutput)
+        })
+    }
+}
+
+pub(crate) struct DiagnosticVerifier(Luna);
+impl Verifier for DiagnosticVerifier {
+    fn descriptor(&self) -> &Descriptor {
+        self.0.descriptor()
+    }
+    fn qualified_for(&self, policy: &str) -> bool {
+        policy == verification::LUNA_DIAGNOSTIC_POLICY
+    }
+
+    fn assess<'a>(
+        &'a self,
+        request: &'a verification::Request,
+    ) -> verification::VerificationFuture<'a> {
+        Box::pin(async move {
+            if !self.qualified_for(request.policy) {
+                return Err(failure(Failure::Unsupported, None));
+            }
+            let mut phase = self.descriptor().clone();
+            phase.max_output_tokens = P4_OUTPUT;
+            let body = wire::reading_body(&phase, request);
+            let mut reply = self
+                .0
+                .bounded(
+                    &phase,
+                    &body,
+                    &format!("{}-reading", request.attempt),
+                    P4_LIMIT,
+                )
+                .await?;
+            let reading = wire::decode_reading(&reply.bytes, request)
+                .map_err(|reason| failure(reason, Some(&reply)))?;
+            let label = reading
+                .label(&request.observation.input)
+                .map_err(|reason| failure(reason, Some(&reply)))?;
+            let proof = if let Some(Label::Relation { kind, .. }) = label {
+                let body = wire::proof_body(&phase, request, &reading, kind);
+                let proof = self
+                    .0
+                    .bounded(&phase, &body, &request.attempt, P4_LIMIT)
+                    .await
+                    .map_err(|mut error| {
+                        error.input_tokens = sum(reply.input_tokens, error.input_tokens);
+                        error.output_tokens = sum(reply.output_tokens, error.output_tokens);
+                        error
+                    })?;
+                reply.input_tokens = sum(reply.input_tokens, proof.input_tokens);
+                reply.output_tokens = sum(reply.output_tokens, proof.output_tokens);
+                Some(proof.bytes)
+            } else {
+                None
+            };
+            let (combined, _) = wire::combine_reading(reading, proof.as_deref(), request)
+                .map_err(|reason| failure(reason, Some(&reply)))?;
+            reply.bytes = wire::scr_normalize(&combined, request)
+                .map_err(|reason| failure(reason, Some(&reply)))?;
+            Ok(reply)
+        })
+    }
+}
+
+fn sum(a: Option<u64>, b: Option<u64>) -> Option<u64> {
+    a?.checked_add(b?)
+}

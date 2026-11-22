@@ -289,6 +289,8 @@ fn event_timeline_scores_incremental_and_fresh_graph_at_every_revision() {
         embedding: Some(&embed),
         semantic: &policy,
         retrieval: &retrieval,
+        cloud_index: None,
+        stage: None,
     };
     drain(&lab, &project, 0, &pipeline);
     for object in [&a, &b] {
@@ -421,8 +423,8 @@ fn event_timeline_scores_incremental_and_fresh_graph_at_every_revision() {
         serde_json::json!({"mode":"scripted","checkpoints":4,"strict_graph_matches":4,
         "stale_current_edges":0,"missed_new_edges":0,"retained_via_revalidation":1,"superseded_historical_edges":1,
         "incremental_classifier_requests":incremental_calls,"full_recompute_classifier_requests":full_calls,
-        "cached_pairs":p.recent.iter().map(|job|job["diagnostic"]["provider_pairs_cached"].as_u64().unwrap_or(0)).sum::<u64>(),
-        "scripted_estimated_semantic_microusd":p.recent.iter().map(|job|job["diagnostic"]["estimated_cost_microusd"].as_u64().unwrap_or(0)).sum::<u64>(),
+        "cached_pairs":p.recent.iter().map(|job|job.diagnostic.as_ref().map_or(0, |d| d.provider_pairs_cached)).sum::<usize>(),
+        "scripted_estimated_semantic_microusd":p.recent.iter().map(|job|job.diagnostic.as_ref().map_or(0, |d| d.estimated_cost_microusd)).sum::<u64>(),
         "system_one_requests":one.calls.load(Ordering::SeqCst),
         "system_two_requests":two.calls.load(Ordering::SeqCst),
         "verified_history_versions":lab.store.query_i64_for_test("SELECT count(*) FROM cg2_relation_history WHERE json_extract(payload, '$.status')='verified'"),
@@ -452,6 +454,8 @@ fn restart_reuses_checkpoint_and_never_resends_unknown_s1_attempt() {
         embedding: None,
         semantic: &policy,
         retrieval: &retrieval,
+        cloud_index: None,
+        stage: None,
     };
     {
         let lab = Lab {
@@ -522,6 +526,8 @@ fn incomplete_sources_and_unavailable_verifier_preserve_previous_human_intent() 
         embedding: None,
         semantic: &policy,
         retrieval: &retrieval,
+        cloud_index: None,
+        stage: None,
     };
     drain(&lab, &project, 0, &pipe);
     let old = active(&lab, &project).pop().unwrap();
@@ -607,6 +613,8 @@ fn move_away_and_back_and_archive_during_verification_fence_publication() {
             embedding: None,
             semantic: &policy,
             retrieval: &retrieval,
+            cloud_index: None,
+        stage: None,
         };
         assert_eq!(step(&lab, &project, 0, &pipe), Some(State::Stale));
         assert!(active(&lab, &project).is_empty());
@@ -666,6 +674,8 @@ fn extraction_publication_resumes_and_failed_s2_or_budget_remains_partial() {
         embedding: None,
         semantic: &policy,
         retrieval: &retrieval,
+        cloud_index: None,
+        stage: None,
     };
     drain(&lab, &project, 0, &pipe);
     assert!(active(&lab, &project).is_empty());
@@ -675,7 +685,7 @@ fn extraction_publication_resumes_and_failed_s2_or_budget_remains_partial() {
         .unwrap()
         .recent
         .iter()
-        .any(|job| job["state"] == "partial"));
+        .any(|job| job.state == "partial"));
     assert!(
         lab.store
             .query_i64_for_test("SELECT count(*) FROM cg2_claim_projections")
@@ -707,6 +717,8 @@ fn paused_inbox_cancelled_worker_and_paid_route_do_not_dispatch() {
         embedding: None,
         semantic: &policy,
         retrieval: &retrieval,
+        cloud_index: None,
+        stage: None,
     };
     assert_eq!(step(&lab, inbox, 0, &pipe), Some(State::Blocked));
     let project = create(&lab, 0);
@@ -866,12 +878,14 @@ fn archive_and_restore_reverify_same_claim_ids_and_publish_job_notice() {
         embedding: Some(&embed),
         semantic: &policy,
         retrieval: &retrieval,
+        cloud_index: None,
+        stage: None,
     };
     drain(&lab, &project, 0, &pipe);
     let old = active(&lab, &project).pop().unwrap();
     let notice = receiver.try_recv().unwrap();
     let progress = lab.store.evolution_progress(&project).unwrap();
-    assert!(progress.recent.iter().any(|job| job["id"] == notice.job));
+    assert!(progress.recent.iter().any(|job| job.id == notice.job));
     assert_eq!(notice.project, project);
 
     lab.store.archive_project(&project).unwrap();
@@ -914,11 +928,13 @@ fn p4_write_fault_preserves_pending_attempt_and_retry_becomes_partial() {
         embedding: None,
         semantic: &policy,
         retrieval: &retrieval,
+        cloud_index: None,
+        stage: None,
     };
     lab.store.connection.lock().unwrap().execute_batch("CREATE TEMP TRIGGER fail_p5_p4 BEFORE INSERT ON cg2_relation_history BEGIN SELECT RAISE(ABORT,'fixture'); END;").unwrap();
     assert_eq!(step(&lab, &project, 0, &pipe), Some(State::Failed));
     let completed = lab.store.evolution_progress(&project).unwrap().recent;
-    let focus = completed[0]["event"]["object"].as_str().unwrap();
+    let focus = completed[0].event.object.as_str();
     assert!(focus == a || focus == b);
     assert!(active(&lab, &project).is_empty());
     assert_eq!(
@@ -988,6 +1004,8 @@ fn two_concurrent_revisions_coalesce_and_never_publish_old_relation() {
         embedding: None,
         semantic: &policy,
         retrieval: &retrieval,
+        cloud_index: None,
+        stage: None,
     };
     assert_eq!(step(&lab, &project, 0, &pipe), Some(State::Stale));
     assert!(active(&lab, &project).is_empty());
@@ -1006,7 +1024,7 @@ fn two_concurrent_revisions_coalesce_and_never_publish_old_relation() {
     assert!(progress
         .recent
         .iter()
-        .any(|job| job["event"]["coalesced"].as_i64().unwrap_or(0) >= 2));
+        .any(|job| job.event.coalesced >= 2));
 }
 
 #[test]
@@ -1035,6 +1053,8 @@ fn human_rejection_survives_unchanged_replay_and_changed_source_review() {
         embedding: None,
         semantic: &policy,
         retrieval: &retrieval,
+        cloud_index: None,
+        stage: None,
     };
     assert_eq!(step(&lab, &project, 0, &pipe), Some(State::Partial));
     let old = active(&lab, &project).pop().unwrap();
@@ -1091,6 +1111,8 @@ fn resolved_negative_is_reclassified_when_another_job_uses_a_new_policy() {
         embedding: Some(&embedding),
         semantic: &policy,
         retrieval: &retrieval,
+        cloud_index: None,
+        stage: None,
     };
     assert!(step(&lab, &project, 0, &pipeline).is_some());
     assert_eq!(one.calls.load(Ordering::SeqCst), 1);
@@ -1117,4 +1139,60 @@ fn resolved_negative_is_reclassified_when_another_job_uses_a_new_policy() {
             .query_i64_for_test("SELECT count(*) FROM cg2_semantic_runs"),
         2
     );
+}
+
+#[test]
+fn graph_application_projects_current_claims_directions_evidence_and_history() {
+    let lab = Lab::new();
+    let empty = lab.project("Empty project");
+    let before = serde_json::to_value(lab.store.app_graph_page(&empty, Some(""), Some("")).unwrap()).unwrap();
+    assert_eq!(before["nodes"], serde_json::json!([]));
+    let project = lab.store.create_graph_project("Field notebook", &identity(0), false).unwrap().id;
+    let a = lab.object(&project, "idea", "Connectivity requirement", "The app requires permanent internet.");
+    lab.object(&project, "idea", "Offline requirement", "The app requires complete offline operation.");
+    lab.object(&project, "idea", "Sync architecture", "The app provides optional online sync.");
+    lab.object(&project, "idea", "Sync security", "The app provides optional online sync with encrypted online sync.");
+    lab.object(&project, "idea", "Архив на проекта", "Архивът пази копие на решенията за проекта.");
+    lab.store.enroll_evolution(&project).unwrap();
+
+    let one = Semantic::new("one", false);
+    let two = Semantic::new("two", true);
+    let judge = Judge::new(Reason::Grounded);
+    let pipeline = Pipeline {
+        notices: None, extractor: Some(&Extractor), one: &one, two: &two, verifier: Some(&judge),
+        embedding: Some(&Embed(identity(0))), semantic: &fixture_policy(), retrieval: &Default::default(),
+        cloud_index: None, stage: None,
+    };
+    drain(&lab, &project, 0, &pipeline);
+    drain(&lab, &project, 20, &pipeline);
+    let graph = |project| serde_json::to_value(lab.store.app_graph_page(project, Some(""), Some("")).unwrap()).unwrap();
+    let payload = graph(&project);
+    assert_eq!(payload["nodes"].as_array().unwrap().len(), 5);
+    let edges = payload["relations"].as_array().unwrap();
+    let contradicts = edges.iter().find(|edge| edge["kind"] == "contradicts").unwrap();
+    assert_eq!(contradicts["direction"], "symmetric");
+    assert_eq!(contradicts["status"], "verified");
+    assert_eq!(contradicts["evidence"].as_array().unwrap().len(), 2);
+    assert!(edges.iter().any(|edge| edge["kind"] == "extends" && edge["direction"] != "symmetric"));
+    let id = contradicts["id"].as_str().unwrap();
+    assert!(lab.store.app_graph_history(&empty, id, None).unwrap().is_empty());
+    assert!(graph(&empty)["relations"].as_array().unwrap().is_empty());
+
+    // An optional export uses only the real fixture pipeline's persisted graph.
+    if let Some(export) = std::env::var_os("ARTHUR_CG2_FIXTURE_EXPORT") {
+        let root = std::path::PathBuf::from(export);
+        assert!(root.is_absolute() && !root.exists());
+        std::fs::create_dir(&root).unwrap();
+        lab.store.set_active_project(&project).unwrap();
+        lab.store.connection.lock().unwrap().execute("VACUUM INTO ?1", [root.join("arthur.db").to_str().unwrap()]).unwrap();
+        crate::providers::ai_config::AiConfigStore::new(root.join("ai/config.json")).set_setup_completed(true).unwrap();
+    }
+
+    revise(&lab, &project, &a, "The app can operate without a connection.");
+    let after = graph(&project);
+    let obsolete = after["relations"].as_array().unwrap().iter().find(|edge| edge["id"] == id).unwrap();
+    assert_eq!(obsolete["status"], "stale");
+    lab.store.move_knowledge_object(&a, &empty).unwrap();
+    assert!(!graph(&project)["relations"].as_array().unwrap().iter().any(|edge| edge["id"] == id));
+    assert!(lab.store.app_graph_history(&project, id, None).unwrap().is_empty());
 }

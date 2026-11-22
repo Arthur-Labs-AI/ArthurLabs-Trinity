@@ -152,6 +152,7 @@ pub fn run() {
                 legacy_file.as_deref(),
             ));
             app.manage(ai.clone());
+            app.manage(commands::graph_v2::Controller::default());
             let llm = ai.credential_for(Capability::Llm);
             let stt = ai.credential_for(Capability::Stt);
             let embeddings = ai.credential_for(Capability::Embeddings);
@@ -289,6 +290,12 @@ pub fn run() {
             commands::graph::get_object_relations,
             commands::graph::get_object_neighbors,
             commands::graph::infer_relations,
+            commands::graph_v2::cg2_graph,
+            commands::graph_v2::cg2_history,
+            commands::graph_v2::cg2_processing,
+            commands::graph_v2::cg2_configure_drex,
+            commands::graph_v2::cg2_start,
+            commands::graph_v2::cg2_cancel,
             commands::integration::get_graph_integration,
             commands::integration::set_graph_integration_enabled,
             commands::integration::get_graph_integration_diagnostics,

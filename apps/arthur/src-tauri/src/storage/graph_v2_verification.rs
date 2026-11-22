@@ -460,7 +460,21 @@ impl CaptureStore {
         Ok(outcome)
     }
 
-    #[cfg(unix)]
+    pub(super) async fn verify_evolution_relation(
+        &self, run: &str, candidate: &str, verifier: Option<&dyn Verifier>,
+        stop: &AtomicBool, fence: &Fence<'_>, diagnostic: bool,
+    ) -> Result<Outcome> {
+        if !diagnostic {
+            return self.verify_relation_fenced(run, candidate, verifier, stop, fence).await;
+        }
+        let mut outcome = self.verify_relation_inner(
+            run, candidate, verifier, stop, fence, LUNA_DIAGNOSTIC_POLICY,
+        ).await?;
+        outcome.partial |= self.semantic_report(run)?.partial;
+        Ok(outcome)
+    }
+
+    #[cfg(all(test, unix))]
     pub(crate) async fn verify_relation_luna_diagnostic(
         &self,
         run: &str,
@@ -622,7 +636,11 @@ impl CaptureStore {
             if stop.load(Ordering::Relaxed) { assessment=Err(Reason::Cancelled); }
             match assessment.clone() {
                 Ok((status,answer))=>{
-                    work.edge.status=status;
+                    // The application keeps the evidence for inspection, but
+                    // never writes a diagnostic acceptance as a verified edge.
+                    let diagnostic = work.request.observation.input.policy_version
+                        == crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING;
+                    work.edge.status=if diagnostic && status==Status::Verified { Status::Suggested } else { status };
                     work.edge.reason=answer.reason;
                     if status==Status::Verified { work.edge.evidence=answer.evidence.clone(); }
                     work.edge.assessment=Some(answer);
@@ -837,5 +855,6 @@ pub struct RelationPage {
     pub next: Option<String>,
 }
 
+#[cfg(test)]
 #[path = "graph_v2_verification_tests.rs"]
 pub(super) mod tests;

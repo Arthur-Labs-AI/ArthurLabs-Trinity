@@ -57,7 +57,7 @@ pub(crate) fn descriptor() -> Descriptor {
     }
 }
 
-pub(super) struct Drex {
+pub(crate) struct Drex {
     descriptor: Descriptor,
     credential: Arc<dyn CredentialSource>,
     client: reqwest::Client,

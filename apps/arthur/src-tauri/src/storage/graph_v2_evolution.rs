@@ -1,4 +1,4 @@
-//! Explicit fixture worker over committed source clocks and the P1–P4 pipeline.
+//! Explicit project worker over committed source clocks and the P1–P4 pipeline.
 use super::{
     capture_store::{CaptureStore, StoreError},
     graph_v2_claims::{current_source, projection_in},
@@ -32,7 +32,7 @@ const MAX_CANDIDATES: usize = 128;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub(super) enum State {
+pub(crate) enum State {
     Pending,
     Running,
     Partial,
@@ -75,13 +75,13 @@ enum Cause {
     Archived,
     Availability,
 }
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 struct SourceStamp {
     revision: String,
     membership: i64,
     publication: Option<String>,
 }
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 struct Event {
     version: String,
     ontology: String,
@@ -130,7 +130,7 @@ struct Lease {
     archived: bool,
     enabled: bool,
 }
-#[derive(Default, Clone, Serialize, Deserialize)]
+#[derive(Default, Debug, Clone, Serialize, Deserialize)]
 struct Diagnostic {
     reasons: BTreeSet<String>,
     alignment: Vec<Alignment>,
@@ -155,7 +155,7 @@ struct Diagnostic {
     negative_audit: Option<serde_json::Value>,
     index: Option<serde_json::Value>,
 }
-pub(super) struct Pipeline<'a> {
+pub(crate) struct Pipeline<'a> {
     pub notices: Option<&'a tokio::sync::broadcast::Sender<Notice>>,
     pub extractor: Option<&'a dyn crate::graph_v2::claims::ClaimExtractor>,
     pub one: &'a dyn Provider,
@@ -164,9 +164,11 @@ pub(super) struct Pipeline<'a> {
     pub embedding: Option<&'a dyn crate::graph_v2::embedding::Provider>,
     pub semantic: &'a Policy,
     pub retrieval: &'a retrieval::Policy,
+    pub cloud_index: Option<IndexBudget>,
+    pub stage: Option<&'a (dyn Fn(&'static str) + Sync)>,
 }
 #[derive(Clone, Debug, Serialize)]
-pub(super) struct Notice {
+pub(crate) struct Notice {
     pub project: String,
     pub object: String,
     pub job: String,
@@ -174,11 +176,20 @@ pub(super) struct Notice {
     pub state: State,
 }
 #[derive(Debug, Serialize)]
-pub(super) struct Progress {
+pub(crate) struct Progress {
     events: i64,
-    dirty_sources: i64,
-    jobs: BTreeMap<String, i64>,
-    recent: Vec<serde_json::Value>,
+    pub(crate) dirty_sources: i64,
+    pub(crate) jobs: BTreeMap<String, i64>,
+    recent: Vec<ProgressEntry>,
+}
+
+#[derive(Debug, Serialize)]
+struct ProgressEntry {
+    id: String,
+    state: String,
+    attempt: i64,
+    event: Event,
+    diagnostic: Option<Diagnostic>,
 }
 
 fn clock(c: &Connection, project: &str, object: &str) -> Result<Option<i64>> {
@@ -268,7 +279,7 @@ fn fenced(c: &Connection, lease: &Lease, clocks: &BTreeMap<String, i64>) -> Resu
 }
 
 impl CaptureStore {
-    pub(super) fn enroll_evolution(&self, project: &str) -> Result<()> {
+    pub(crate) fn enroll_evolution(&self, project: &str) -> Result<()> {
         self.journaled_write(|w| {
             w.domain(|c| {
                 c.execute(
@@ -288,7 +299,7 @@ impl CaptureStore {
 
     /// Only the exclusive native owner may call recovery at startup. A newer
     /// lease fences any older worker. The checkpointed P3/P4 ledgers own resend decisions.
-    pub(super) fn recover_evolution(&self, project: &str) -> Result<usize> {
+    pub(crate) fn recover_evolution(&self, project: &str) -> Result<usize> {
         self.journaled_write(|w| w.domain(|c| {
             c.execute("UPDATE cg2_evolution_attempts SET state='interrupted' WHERE state='running'
                 AND job_id IN (SELECT id FROM cg2_evolution_jobs WHERE project_id=?1 AND state='running')",[project])?;
@@ -410,7 +421,7 @@ impl CaptureStore {
         })).map_err(JournaledError::flatten)
     }
 
-    pub(super) fn retry_evolution(&self, project: &str, object: &str) -> Result<bool> {
+    pub(crate) fn retry_evolution(&self, project: &str, object: &str) -> Result<bool> {
         self.journaled_write(|w|w.domain(|c| {
             // Reopen the existing identity/plan only. An ambiguous provider attempt stays ambiguous.
             let changed=c.execute("UPDATE cg2_evolution_sources SET consumed=generation-1 WHERE project_id=?1 AND object_id=?2
@@ -425,7 +436,7 @@ impl CaptureStore {
         })).map_err(JournaledError::flatten)
     }
 
-    pub(super) fn evolution_progress(&self, project: &str) -> Result<Progress> {
+    pub(crate) fn evolution_progress(&self, project: &str) -> Result<Progress> {
         let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
         let events = c.query_row(
             "SELECT events FROM cg2_evolution_projects WHERE project_id=?1",
@@ -451,8 +462,10 @@ impl CaptureStore {
         })?;
         let recent=rows.map(|row| {
             let(id,state,attempt,event,diagnostic)=row?;
-            Ok(serde_json::json!({"id":id,"state":state,"attempt":attempt,"event":decode::<Event>(&event)?,
-                "diagnostic":diagnostic.map(|raw|decode::<Diagnostic>(&raw)).transpose()?}))
+            Ok(ProgressEntry {
+                id, state, attempt, event: decode(&event)?,
+                diagnostic: diagnostic.map(|raw| decode(&raw)).transpose()?,
+            })
         }).collect::<Result<_>>()?;
         Ok(Progress {
             events,
@@ -485,7 +498,7 @@ fn note(d: &mut Diagnostic, reason: &str) {
 }
 
 impl CaptureStore {
-    pub(super) fn evolution_impact_page(
+    pub(crate) fn evolution_impact_page(
         &self,
         project: &str,
         object: &str,
@@ -721,7 +734,7 @@ impl CaptureStore {
         .map_err(JournaledError::flatten)
     }
 
-    pub(super) async fn step_evolution(
+    pub(crate) async fn step_evolution(
         &self,
         project: &str,
         now: i64,
@@ -775,6 +788,8 @@ impl CaptureStore {
         plan: &mut Option<Plan>,
         d: &mut Diagnostic,
     ) -> Result<State> {
+        let stage = |name| { if let Some(notify) = pipeline.stage { notify(name); } };
+        stage("updating");
         let e = &lease.event;
         let (impacts, overflow) = self.invalidate_impacts(lease, d)?;
         if stop.load(Ordering::Relaxed) {
@@ -793,6 +808,17 @@ impl CaptureStore {
             note(d, "source_left_project");
             return Ok(State::Completed);
         }
+        // Cloud operations require the bounded diagnostic composition.
+        if (pipeline.cloud_index.is_none()
+            || pipeline.semantic.version != crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING)
+            && [pipeline.one.descriptor(), pipeline.two.descriptor()]
+            .into_iter()
+            .chain(pipeline.verifier.map(|v| v.descriptor()))
+            .any(|d| d.mode != ExecutionMode::Local)
+        {
+            note(d, "paid_execution_disabled");
+            return Ok(State::Blocked);
+        }
         let (stamp, extraction) = {
             let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
             source(&c, &e.project, &e.object)?.ok_or(Failure::Stale)?
@@ -802,6 +828,7 @@ impl CaptureStore {
         if d.alignment.iter().any(|a| a.change == Change::Incomplete) {
             note(d, "claims_incomplete");
             if let Some(extractor) = pipeline.extractor {
+                stage("extracting");
                 // Publication advances the clock; the next job freezes it.
                 match tokio::time::timeout(
                     std::time::Duration::from_secs(30),
@@ -822,21 +849,13 @@ impl CaptureStore {
         {
             return Err(Failure::Stale.into());
         }
-        // No paid execution or automatic provider substitution is available in P5.
-        if [pipeline.one.descriptor(), pipeline.two.descriptor()]
-            .into_iter()
-            .chain(pipeline.verifier.map(|v| v.descriptor()))
-            .any(|d| d.mode != ExecutionMode::Local)
-        {
-            note(d, "paid_execution_disabled");
-            return Ok(State::Blocked);
-        }
         if plan.is_none() {
             if let Some(provider) = pipeline
                 .embedding
-                .filter(|p| p.identity().mode == ExecutionMode::Local)
+                .filter(|p| p.identity().mode == ExecutionMode::Local || pipeline.cloud_index.is_some())
             {
-                let budget = IndexBudget {
+                stage("embedding");
+                let local_budget = IndexBudget {
                     max_objects: 1,
                     max_requests: 4,
                     max_input_tokens: 100_000,
@@ -844,15 +863,25 @@ impl CaptureStore {
                     rate: None,
                 };
                 match self
-                    .reconcile_graph_object(&e.project, &e.object, provider, &budget, stop)
+                    .reconcile_graph_object(&e.project, &e.object, provider, pipeline.cloud_index.as_ref().unwrap_or(&local_budget), stop)
                     .await
                 {
                     Ok(report) => {
+                        let overrun = pipeline.cloud_index.as_ref().is_some_and(|budget| {
+                            report.estimated_tokens > budget.max_input_tokens
+                                || report.cost_microusd.zip(budget.max_cost_microusd)
+                                    .is_some_and(|(cost, cap)| cost > cap)
+                        });
                         d.index = serde_json::to_value(report).ok();
+                        if overrun {
+                            note(d, "embedding_accounting_overrun");
+                            return Ok(State::Blocked);
+                        }
                     }
                     Err(_) => note(d, "embedding_unavailable"),
                 }
             }
+            stage("discovering");
             let mut discovery = match self.discover_graph_candidates(
                 &e.project,
                 &e.object,
@@ -1096,9 +1125,11 @@ impl CaptureStore {
                 partial = true;
                 continue;
             }
+            stage("verifying");
             let outcome = self
-                .verify_relation_fenced(&item.run, &item.candidate, pipeline.verifier, stop, &fence)
+                .verify_evolution_relation(&item.run, &item.candidate, pipeline.verifier, stop, &fence, pipeline.cloud_index.is_some())
                 .await?;
+            stage("updating");
             partial |= self.record_outcome(lease, plan, &impacts, outcome, d)?;
         }
         let Some(run) = &plan.run else {
@@ -1109,6 +1140,7 @@ impl CaptureStore {
             });
         };
         d.classification_run = Some(run.clone());
+        stage("classifying");
         let classified = crate::graph_v2_classification_runtime::execute(
             self,
             run,
@@ -1133,16 +1165,19 @@ impl CaptureStore {
                 partial = true;
                 continue;
             }
+            stage("verifying");
             let outcome = self
-                .verify_relation_fenced(
+                .verify_evolution_relation(
                     run,
                     &observation.input.pair.id,
                     pipeline.verifier,
                     stop,
                     &fence,
+                    pipeline.cloud_index.is_some(),
                 )
                 .await?;
             partial |= outcome.partial;
+            stage("updating");
             partial |= self.record_outcome(lease, plan, &impacts, outcome, d)?;
         }
         let final_report = self.semantic_report(run)?;
@@ -1195,5 +1230,6 @@ impl CaptureStore {
     }
 }
 
+#[cfg(test)]
 #[path = "graph_v2_evolution_tests.rs"]
 mod tests;

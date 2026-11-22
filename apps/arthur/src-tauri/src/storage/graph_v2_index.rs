@@ -259,6 +259,7 @@ fn save(
 
 /// Limits apply to one explicit reconciliation run. Billing rates are supplied
 /// by its operator, in micro-USD per million input tokens.
+#[derive(Clone, Copy)]
 pub(crate) struct IndexBudget {
     pub max_objects: usize,
     pub max_requests: usize,
@@ -326,7 +327,6 @@ impl CaptureStore {
         self.reconcile_graph_index_selection(project, after, None, provider, budget, stop).await
     }
 
-    #[cfg(test)]
     pub(super) async fn reconcile_graph_object(
         &self, project:&str, object:&str, provider:&dyn Provider, budget:&IndexBudget, stop:&AtomicBool,
     ) -> Result<IndexReport> {

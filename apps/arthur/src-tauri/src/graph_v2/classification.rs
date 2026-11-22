@@ -17,10 +17,12 @@ pub const PROMPT: &str = "cg2.semantic-prompt.7";
 pub const CONFIDENCE_FIRST_ROUTING: &str = "cg2.drex.confidence-first.1";
 pub const LUNA_DIAGNOSTIC_CONFIDENCE_FIRST: &str = "cg2.p6b.preselected.confidence-first-luna.2";
 
+pub const APP_DIAGNOSTIC_ROUTING: &str = "cg2.drex.confidence-first.1.app-diagnostic";
+
 pub fn confidence_first_policy(version: &str) -> bool {
     matches!(
         version,
-        CONFIDENCE_FIRST_ROUTING | LUNA_DIAGNOSTIC_CONFIDENCE_FIRST
+        CONFIDENCE_FIRST_ROUTING | LUNA_DIAGNOSTIC_CONFIDENCE_FIRST | APP_DIAGNOSTIC_ROUTING
     )
 }
 

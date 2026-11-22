@@ -30,3 +30,7 @@ pub(crate) mod graph_drex;
 mod graph_smoke;
 
 mod graph_scr;
+mod graph_luna_wire;
+mod graph_extraction_wire;
+mod graph_verifier_wire;
+pub(crate) mod graph_app;

@@ -1,5 +1,15 @@
-//! Strict independent adjudication for the isolated live adapter.
-use super::*;
+//! Strict independent source interpretation and evidence review.
+use super::graph_extraction_wire::{arr, nullable};
+use super::graph_semantic::{enumeration as en, object, structured_body};
+use crate::graph_v2::{
+    classification::{fingerprint, Descriptor, Failure},
+    ontology::{Direction, Label, RelationKind},
+    verification,
+};
+use serde::Deserialize;
+#[cfg(test)]
+use std::collections::BTreeSet;
+use serde_json::{json, Value};
 use crate::graph_v2::{
     claims::Modality,
     classification::{anchor, decode_wire_error, required_nullable, AnchorRef, Side},
@@ -8,7 +18,7 @@ use crate::graph_v2::{
     semantic_representation::{
         Frame, Link, Reading, Role, Scope, SourceClaim, READING_INSTRUCTIONS,
     },
-    verification::{Assessment, ClaimRole, Contrast, Finding, Request, RoleAssessment},
+    verification::{Assessment, ClaimRole, Contrast, Finding, Reason, Request, RoleAssessment},
 };
 
 #[derive(Deserialize)]
