@@ -37,6 +37,20 @@ const TRUNCATED_MUSE_SOURCES: &str = "SELECT p.object_id FROM cg2_claim_projecti
         AND json_extract(j.snapshot,'$.source.revision')=p.revision_id
         AND EXISTS(SELECT 1 FROM json_each(a.diagnostic,'$.reasons') WHERE value='claim_extraction_provider_Truncated'))";
 
+const FAILED_LUNA_CITATIONS: &str = "SELECT p.object_id FROM cg2_claim_projections p
+    JOIN knowledge_objects o ON o.id=p.object_id AND o.project_id=p.project_id AND o.current_revision_id=p.revision_id
+    WHERE p.project_id=?1 AND p.extractor=?2 AND json_extract(p.payload,'$.status')='failed'
+    AND EXISTS(SELECT 1 FROM cg2_evolution_jobs j JOIN cg2_evolution_attempts a ON a.job_id=j.id
+        WHERE j.project_id=p.project_id AND j.object_id=p.object_id
+        AND json_extract(j.snapshot,'$.source.revision')=p.revision_id
+        AND EXISTS(SELECT 1 FROM json_each(a.diagnostic,'$.reasons') WHERE value='claim_extraction_provider_InvalidCitation'))";
+
+fn luna_citation_sources(c: &Connection, project: &str) -> rusqlite::Result<BTreeSet<String>> {
+    let mut query = c.prepare(FAILED_LUNA_CITATIONS)?;
+    let rows = query.query_map(params![project, crate::providers::graph_app::LEGACY_LUNA_EXTRACTOR], |row| row.get(0))?;
+    rows.collect()
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum State {
@@ -187,6 +201,7 @@ pub(crate) struct Progress {
     events: i64,
     pub(crate) dirty_sources: i64,
     pub(crate) incomplete_sources: i64,
+    pub(crate) review_only_sources: i64,
     sources_without_complete_claims: i64,
     pub(crate) can_resume: bool,
     pub(crate) jobs: BTreeMap<String, i64>,
@@ -479,6 +494,22 @@ impl CaptureStore {
         })).map_err(JournaledError::flatten)
     }
 
+    pub(crate) fn luna_citation_recovery_sources(&self, project: &str) -> Result<BTreeSet<String>> {
+        let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+        Ok(luna_citation_sources(&c, project)?)
+    }
+
+    /// A new adapter identity may retry only an explicitly rejected response.
+    /// Never erase attempts, reopen unknown dispatches, or reset the old budget.
+    pub(crate) fn resume_luna_citations(&self, project: &str) -> Result<()> {
+        self.journaled_write(|w| w.domain(|c| {
+            c.execute(&format!("UPDATE cg2_evolution_sources SET generation=generation+1,cause='resumed'
+                WHERE project_id=?1 AND generation=consumed AND object_id IN ({FAILED_LUNA_CITATIONS})"),
+                params![project, crate::providers::graph_app::LEGACY_LUNA_EXTRACTOR])?;
+            Ok(())
+        })).map_err(JournaledError::flatten)
+    }
+
     pub(crate) fn retry_evolution(&self, project: &str, object: &str) -> Result<bool> {
         self.journaled_write(|w|w.domain(|c| {
             // Reopen the existing identity/plan only. An ambiguous provider attempt stays ambiguous.
@@ -503,7 +534,27 @@ impl CaptureStore {
         )?;
         let (dirty_sources, incomplete_sources, sources_without_complete_claims) =
             source_progress(&c, project)?;
-        let can_resume = dirty_sources > 0 || c.query_row(
+        // Suggested/review-required decisions do not imply unfinished inference. Keep
+        // the worker's partial state and retry policy; expose a separate display count.
+        let mut review_jobs = c.prepare(
+            "SELECT j.diagnostic FROM cg2_evolution_sources s
+             JOIN cg2_evolution_projects p ON p.project_id=s.project_id
+             JOIN cg2_evolution_jobs j ON j.project_id=s.project_id AND j.object_id=s.object_id
+               AND j.source_generation=s.generation AND j.project_generation=p.generation
+             WHERE s.project_id=?1 AND s.generation=s.consumed AND j.state='partial'"
+        )?;
+        let diagnostics = review_jobs.query_map([project], |r| r.get::<_, String>(0))?;
+        let mut review_only_sources = 0;
+        for raw in diagnostics {
+            let diagnostic: Diagnostic = decode(&raw?)?;
+            if diagnostic.review_required > 0 && diagnostic.reasons.is_empty()
+                && diagnostic.deferred == 0 && diagnostic.shared_deferred == 0
+                && diagnostic.coverage.as_ref().is_some_and(|coverage| !coverage.incomplete())
+            {
+                review_only_sources += 1;
+            }
+        }
+        let can_resume = dirty_sources > 0 || !luna_citation_sources(&c, project)?.is_empty() || c.query_row(
             "SELECT EXISTS(SELECT 1 FROM cg2_evolution_sources s
              JOIN cg2_evolution_projects p ON p.project_id=s.project_id
              JOIN cg2_evolution_jobs j ON j.project_id=s.project_id AND j.object_id=s.object_id
@@ -539,6 +590,7 @@ impl CaptureStore {
             events,
             dirty_sources,
             incomplete_sources,
+            review_only_sources,
             sources_without_complete_claims,
             can_resume,
             jobs,
@@ -916,7 +968,8 @@ impl CaptureStore {
         let extractor_changed = if let Some(extractor) = pipeline.extractor {
             self.current_graph_claims(&e.project, &e.object)
                 .map_err(|_| Error::Domain(Failure::Unavailable))?
-                .is_some_and(|projection| projection.extractor != extractor.version())
+                .is_some_and(|projection| projection.extraction.status != ExtractionStatus::Complete
+                    || !extractor.accepts_complete_projection(&projection.extractor))
         } else { false };
         if extractor_changed || d.alignment.iter().any(|a| a.change == Change::Incomplete) {
             note(d, "claims_incomplete");

@@ -9,6 +9,8 @@ export const cognitiveGraph = {
   "Open the project's Graph setup and allow cloud embeddings on this device.": "Отворете настройките на графа на проекта и разрешете облачна векторизация на това устройство.",
   "Open Graph setup": "Отвори настройките на графа",
   "{count} sources are queued.": "{count} източника чакат обработка.",
+  "{count} sources have suggestions awaiting review.": "За {count} източника има предложения, очакващи преглед.",
+  "Analysis finished with suggestions awaiting review.": "Анализът приключи с предложения, очакващи преглед.",
   "{count} sources finished with incomplete analysis.": "Анализът на {count} източника остана непълен.",
   "Claim extraction was incomplete for {count} of these sources.": "Извличането на твърдения остана непълно за {count} от тези източници.",
   "No work can be retried for these source revisions.": "За тези версии на източниците няма задачи за повторен опит.",

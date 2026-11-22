@@ -39,6 +39,17 @@ const MUSE_ENDPOINT: &str = "http://127.0.0.1:15492/v1/responses";
 const P4_LIMIT: usize = 12_288;
 const P4_OUTPUT: u32 = 2048;
 const MUSE_OUTPUT_LIMIT: u32 = 131_072;
+pub(crate) const LEGACY_LUNA_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.1";
+pub(crate) const LUNA_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.2";
+const APP_CITATION_INSTRUCTIONS: &str = "Each condition, quantifier, scope and time quote must lie entirely inside one anchor or context quote of that same claim. Prefer a complete sentence anchor that includes its qualifiers; do not anchor only the main clause and leave its condition outside. Anchors within one claim must not overlap. Use context_group=null when context is empty. All quoted text must be exact and unique within its source field; expand a repeated fragment to an unambiguous sentence.";
+fn extraction_body(descriptor: &Descriptor, snapshot: &Snapshot) -> Value {
+    let instructions = if descriptor.capability_version == LUNA_EXTRACTOR {
+        format!("{EXTRACT_INSTRUCTIONS} {APP_CITATION_INSTRUCTIONS}")
+    } else { EXTRACT_INSTRUCTIONS.to_owned() };
+    structured_body(descriptor, &instructions,
+        &json!({"title":snapshot.title,"body":snapshot.body}).to_string(),
+        "cg2_extraction", extraction_schema())
+}
 pub(crate) const CAPPED_MUSE_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.1.muse";
 pub(crate) const MUSE_EXTRACTOR: &str = "cg2.extraction.unique-quotes.muse.2";
 
@@ -102,7 +113,7 @@ impl Providers {
             .ok_or(Failure::NotConfigured)?;
         let s2 = system_two_descriptor();
         let mut p1 = descriptor(
-            "cg2.extraction.unique-quotes.luna.1",
+            LUNA_EXTRACTOR,
             false,
             GENERAL_LIMIT,
             2048,
@@ -426,20 +437,16 @@ impl ClaimExtractor for Extractor {
     fn version(&self) -> &str {
         &self.0.descriptor().capability_version
     }
+    fn accepts_complete_projection(&self, version: &str) -> bool {
+        version == self.version() || (self.version() == LUNA_EXTRACTOR && version == LEGACY_LUNA_EXTRACTOR)
+    }
     fn extract<'a>(
         &'a self,
         snapshot: &'a Snapshot,
     ) -> BoxFuture<'a, Result<Extraction, ExtractionFailure>> {
         Box::pin(async move {
             let attempt = classification::fingerprint(&(self.version(), &snapshot.key));
-            let data = json!({"title": snapshot.title, "body": snapshot.body}).to_string();
-            let body = structured_body(
-                self.0.descriptor(),
-                EXTRACT_INSTRUCTIONS,
-                &data,
-                "cg2_extraction",
-                extraction_schema(),
-            );
+            let body = extraction_body(self.0.descriptor(), snapshot);
             let reply = self
                 .0
                 .bounded(self.0.descriptor(), &body, &attempt, GENERAL_LIMIT)

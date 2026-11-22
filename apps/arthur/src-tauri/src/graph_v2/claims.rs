@@ -248,6 +248,12 @@ impl Extraction {
 pub trait ClaimExtractor: Send + Sync {
     fn version(&self) -> &str;
 
+    /// An adapter may retain a previously validated complete projection when
+    /// only its wire instructions become stricter. Failed/partial results never qualify.
+    fn accepts_complete_projection(&self, version: &str) -> bool {
+        version == self.version()
+    }
+
     fn extract<'a>(
         &'a self,
         snapshot: &'a Snapshot,

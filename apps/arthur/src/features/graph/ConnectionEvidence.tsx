@@ -44,7 +44,8 @@ export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
   const t = useT();
   if (!eligible || !processing) return null;
   const pending = processing.progress?.dirty_sources ?? 0;
-  const incomplete = processing.progress?.incomplete_sources ?? 0;
+  const reviewOnly = processing.progress?.review_only_sources ?? 0;
+  const incomplete = Math.max(0, (processing.progress?.incomplete_sources ?? 0) - reviewOnly);
   const incompleteClaims = processing.progress?.sources_without_complete_claims ?? 0;
   const previousInterrupted = !processing.running && Boolean(processing.progress?.jobs.running);
   const phase = processing.phase;
@@ -66,6 +67,7 @@ export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
     )}
     {pending > 0 && <p className="note">{t("{count} sources are queued.", { count: pending })}</p>}
     {incomplete > 0 && <p className="note">{t("{count} sources finished with incomplete analysis.", { count: incomplete })}</p>}
+    {reviewOnly > 0 && <p className="note">{t("{count} sources have suggestions awaiting review.", { count: reviewOnly })}</p>}
     {incompleteClaims > 0 && <p className="note">{t("Claim extraction was incomplete for {count} of these sources.", { count: incompleteClaims })}</p>}
     {!processing.providerChanged && !processing.running && incomplete > 0 && processing.progress?.can_resume === false && !notice &&
       <p className="note">{t("No work can be retried for these source revisions.")}</p>}

@@ -182,6 +182,9 @@ impl ClaimExtractor for HeldExtraction<'_> {
     fn version(&self) -> &str {
         self.inner.version()
     }
+    fn accepts_complete_projection(&self, version: &str) -> bool {
+        self.inner.accepts_complete_projection(version)
+    }
     fn extract<'a>(
         &'a self,
         snapshot: &'a Snapshot,
@@ -201,6 +204,16 @@ impl ClaimExtractor for HeldExtraction<'_> {
                     .and_then(|db| db.query_row("SELECT EXISTS(SELECT 1 FROM holds WHERE id=?1)", [&old_id], |r| r.get(0)).map_err(|_| STORAGE))
                     .map_err(|_| ExtractionFailure::Unavailable)?;
                 if was_reserved && !self.store.truncated_muse_sources(&key.project.0)
+                    .map_err(|_| ExtractionFailure::Unavailable)?.contains(&key.object.0) {
+                    return Err(ExtractionFailure::AttemptAlreadyRecorded);
+                }
+            }
+            if self.version() == crate::providers::graph_app::LUNA_EXTRACTOR {
+                let old_id = classification::fingerprint(&("p1", crate::providers::graph_app::LEGACY_LUNA_EXTRACTOR, key));
+                let was_reserved: bool = ledger(self.store.data_root())
+                    .and_then(|db| db.query_row("SELECT EXISTS(SELECT 1 FROM holds WHERE id=?1)", [&old_id], |r| r.get(0)).map_err(|_| STORAGE))
+                    .map_err(|_| ExtractionFailure::Unavailable)?;
+                if was_reserved && !self.store.luna_citation_recovery_sources(&key.project.0)
                     .map_err(|_| ExtractionFailure::Unavailable)?.contains(&key.object.0) {
                     return Err(ExtractionFailure::AttemptAlreadyRecorded);
                 }
@@ -476,6 +489,7 @@ pub fn cg2_start(
         }
     }
     store.resume_cancelled_evolution(&project_id).map_err(|_| STORAGE)?;
+    store.resume_luna_citations(&project_id).map_err(|_| STORAGE)?;
     if store.app_graph_next_work(&project_id)?.is_none()
         && !store.app_graph_provider_changed(&project_id, language_provider)? {
         return Err("graph_no_eligible_work");
@@ -682,7 +696,7 @@ mod tests {
         assert_eq!(ai.language_provider(), "opencode");
         let usage = Arc::new(StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS));
         let providers = Providers::new(&ai, &usage, GRAPH_LANGUAGE_PROVIDER).unwrap();
-        assert_eq!(providers.extractor.version(), "cg2.extraction.unique-quotes.luna.1");
+        assert_eq!(providers.extractor.version(), crate::providers::graph_app::LUNA_EXTRACTOR);
         for descriptor in [providers.two.descriptor(), providers.verifier.descriptor()] {
             assert_eq!(descriptor.provider, "openai");
             assert_eq!(descriptor.model, "gpt-6-luna");
@@ -707,6 +721,40 @@ mod tests {
         assert!(matches!(crate::recall::testing::run(metered.embed(&["fixture".into()])), Err(embedding::Failure::Credential)));
         assert_eq!(halt.get(), Some(&classification::Failure::NotConfigured));
         assert!(usage.take().1 > 0);
+    }
+
+    #[test]
+    fn luna_wire_upgrade_does_not_dispatch_over_an_unknown_legacy_hold() {
+        use crate::{runtime::NativeRuntime, storage::{capture_store::CreateCaptureInput, knowledge_store::NewKnowledgeObject}};
+        use crate::providers::graph_app::{LEGACY_LUNA_EXTRACTOR, LUNA_EXTRACTOR};
+        use std::sync::atomic::AtomicUsize;
+        struct NeverDispatch(AtomicUsize);
+        impl ClaimExtractor for NeverDispatch {
+            fn version(&self) -> &str { LUNA_EXTRACTOR }
+            fn extract<'a>(&'a self, _: &'a Snapshot) -> BoxFuture<'a, Result<Extraction, ExtractionFailure>> {
+                self.0.fetch_add(1, Ordering::SeqCst);
+                Box::pin(async { Err(ExtractionFailure::Unavailable) })
+            }
+        }
+        let root = tempfile::tempdir().unwrap();
+        let store = NativeRuntime::acquire(root.path()).unwrap();
+        let project = store.create_graph_project("Unknown hold",
+            &crate::providers::graph_embedding::OPTIONS[2].identity("2026-11-22T00:00:00Z".into()), true).unwrap().id;
+        let capture = store.create(CreateCaptureInput { source: "text".into(), content: "A. Source.".into(),
+            project_id: Some(project.clone()) }).unwrap();
+        let object = store.record_distillation(&capture.id, vec![NewKnowledgeObject { kind: "idea".into(),
+            title: "A".into(), body: "Source.".into(), source_start: 0, source_end: 10 }]).unwrap().remove(0);
+        let source = store.graph_claim_source(&project, &object.id).unwrap();
+        let snapshot = source.snapshot();
+        let old = classification::fingerprint(&("p1", LEGACY_LUNA_EXTRACTOR, &snapshot.key));
+        reserve(root.path(), &old, 0, MAX_TOTAL).unwrap();
+        let inner = NeverDispatch(AtomicUsize::new(0));
+        let stop = AtomicBool::new(false);
+        let held = HeldExtraction { inner: &inner, store: &store, stop: &stop };
+        assert!(matches!(crate::recall::testing::run(held.extract(snapshot)), Err(ExtractionFailure::AttemptAlreadyRecorded)));
+        assert_eq!(inner.0.load(Ordering::SeqCst), 0);
+        let new = classification::fingerprint(&("p1", LUNA_EXTRACTOR, &snapshot.key));
+        assert!(!ledger(root.path()).unwrap().query_row("SELECT EXISTS(SELECT 1 FROM holds WHERE id=?1)", [&new], |r| r.get::<_, bool>(0)).unwrap());
     }
 
     #[test]

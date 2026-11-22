@@ -38,6 +38,39 @@ const open = async (client: ArthurClient) => {
 };
 
 describe("ConnectionsScreen", () => {
+  it("shows review-only suggestions without claiming inference is incomplete", async () => {
+    const { client } = await graph();
+    const availability = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
+    const processing = vi.spyOn(cognitiveGraph, "processing").mockResolvedValue({
+      enrolled: true, running: false, phase: "paused", error: null,
+      openaiConfigured: true, drexConfigured: true, embeddingReady: true,
+      maxBatchMicrousd: 960_000, reservationStepMicrousd: 120_000, remainingMicrousd: 4_728_468,
+      progress: { events: 16, dirty_sources: 0, incomplete_sources: 2, review_only_sources: 2,
+        sources_without_complete_claims: 0, can_resume: false, jobs: {}, recent: [] },
+    });
+    const read = vi.spyOn(cognitiveGraph, "page").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
+    const start = vi.spyOn(cognitiveGraph, "start");
+    try {
+      await open({ ...client, kind: "desktop", getGraphEmbedding: async () => ({
+        identity: { provider: "openai", model: "text-embedding-3-small", revision: null,
+          dimensions: 1536, distanceMetric: "cosine", inputTemplate: "cg2.embedding.1",
+          mode: "cloud", selectedAt: "2026-11-22T00:00:00Z" },
+        cloudConsent: true, availability: "available", initialization: "pendingIndex",
+      }) });
+      expect(await screen.findByText("Analysis finished with suggestions awaiting review.")).toBeTruthy();
+      expect(screen.getByText("2 sources have suggestions awaiting review.")).toBeTruthy();
+      expect(screen.queryByText(/sources finished with incomplete analysis/)).toBeNull();
+      const connectAll = screen.getByRole<HTMLButtonElement>("button", { name: "Connect All" });
+      fireEvent.click(connectAll);
+      await waitFor(() => expect(connectAll.disabled).toBe(false));
+      expect(screen.getByText("All current sources have been processed.")).toBeTruthy();
+      expect(screen.queryByText("No work can be retried for these source revisions.")).toBeNull();
+      expect(start).not.toHaveBeenCalled();
+    } finally {
+      availability.mockRestore(); processing.mockRestore(); read.mockRestore(); start.mockRestore();
+    }
+  });
+
   it("starts the native project queue once after confirming its total spending limit", async () => {
     const { client } = await graph();
     const legacy = vi.fn(client.inferRelations);

@@ -77,7 +77,11 @@ export function graphStatus(process: Processing): string {
     case "interrupted": return translate("The previous analysis was interrupted. Connect All can resume the saved queue.");
     case "completed": return translate("Graph analysis finished.");
     case "cancelled": return translate("Graph analysis cancelled.");
-    case "paused": return translate("Graph analysis ended with incomplete sources.");
+    case "paused": return translate(process.progress && process.progress.dirty_sources === 0
+      && process.progress.incomplete_sources > 0
+      && process.progress.incomplete_sources === process.progress.review_only_sources
+      ? "Analysis finished with suggestions awaiting review."
+      : "Graph analysis ended with incomplete sources.");
     default: return translate("Graph processing status is available in the native history.");
   }
 }
@@ -98,7 +102,7 @@ async function inferCognitiveGraph(project: string, isCurrent: () => boolean, up
       return;
     }
     if (!process.providerChanged && process.progress?.can_resume === false) {
-      update(translate(process.progress.incomplete_sources > 0
+      update(translate(process.progress.incomplete_sources > (process.progress.review_only_sources ?? 0)
         ? "No work can be retried for these source revisions."
         : "All current sources have been processed."));
       return;

@@ -1447,6 +1447,7 @@ fn full_playground_indexes_before_discovery_across_batches_and_restart() {
     assert!(one.calls.load(Ordering::SeqCst) > 0);
     let progress = lab.store.evolution_progress(&project).unwrap();
     assert_eq!(progress.dirty_sources, 0);
+    assert_eq!(progress.review_only_sources, 0);
     // Bounded candidate coverage may be partial; it must never conceal missing vectors.
     for entry in &progress.recent {
         if let Some(coverage) = entry.diagnostic.as_ref().and_then(|d| d.coverage.as_ref()) {
@@ -1519,4 +1520,100 @@ fn changed_extractor_republishes_before_reusing_complete_claims() {
     assert!(step(&lab, &project, 0, &pipeline).is_some());
     assert_eq!(lab.store.current_graph_claims(&project, &object).unwrap().unwrap().extractor, Extractor.version());
     assert_eq!(one.calls.load(Ordering::SeqCst), 0);
+}
+
+#[test]
+fn review_only_progress_distinguishes_suggestions_from_incomplete_coverage() {
+    let lab = Lab::new();
+    let project = lab.store.stage_graph_project("Review-only progress", &identity(2)).unwrap().id;
+    add(&lab, &project, "A", "App requires permanent internet.");
+    add(&lab, &project, "B", "App requires complete offline operation.");
+    let config = lab.store.graph_embedding(&project).unwrap().unwrap();
+    lab.store.set_graph_embedding_state(&project, &config, true,
+        crate::graph_v2::project::Availability::Available).unwrap();
+    lab.store.enroll_evolution(&project).unwrap();
+    lab.store.grant_app_graph(&project, "openai", true).unwrap();
+    use crate::providers::{ai::AiService, ai_config::AiConfigStore,
+        secrets::tests::MemorySecretStore, graph_app::Providers};
+    let root = tempfile::tempdir().unwrap();
+    let ai = AiService::new(AiConfigStore::new(root.path().join("ai.json")),
+        std::sync::Arc::new(MemorySecretStore::default()), None);
+    let configured = Providers::new(&ai, &std::sync::Arc::new(
+        crate::graph_v2::app_usage::StepUsage::new(120_000, 128)), "openai").unwrap();
+    let one = Semantic { descriptor: configured.one.descriptor().clone(), ..Semantic::new("one", false) };
+    let two = Semantic { descriptor: configured.two.descriptor().clone(), ..Semantic::new("two", true) };
+    let judge = PlaygroundJudge { descriptor: configured.verifier.descriptor().clone(), inner: Judge::new(Reason::Grounded) };
+    let mut policy = fixture_policy();
+    policy.version = crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING.into();
+    policy.max_cost_microusd = 100_000;
+    let pipeline = Pipeline { notices: None, extractor: None, one: &one, two: &two,
+        verifier: Some(&judge), embedding: Some(&Embed(identity(2))), semantic: &policy,
+        retrieval: &Default::default(), stage: None,
+        cloud_index: Some(IndexBudget { max_objects: 1, max_requests: 2,
+            max_input_tokens: 24_576, max_cost_microusd: Some(10_000), rate: Some(20_000) }) };
+    for _ in 0..20 {
+        let Some(due) = lab.store.app_graph_next_work(&project).unwrap() else { break; };
+        step(&lab, &project, due, &pipeline).unwrap();
+    }
+    let progress = lab.store.evolution_progress(&project).unwrap();
+    assert_eq!(progress.dirty_sources, 0);
+    assert_eq!(progress.incomplete_sources, 2);
+    assert_eq!(progress.review_only_sources, 2, "{progress:?}");
+    assert!(progress.recent.iter().all(|job| job.state == "partial"));
+    // A changed source must leave the review-only count immediately, without
+    // classifying queued work as completed based on a historical job.
+    revise(&lab, &project, &lab.store.list_knowledge_objects_in(Some(&project)).unwrap()[0].id,
+        "App allows optional online sync.");
+    let changed = lab.store.evolution_progress(&project).unwrap();
+    assert_eq!(changed.dirty_sources, 1);
+    assert_eq!(changed.review_only_sources, 1);
+}
+
+#[test]
+fn luna_citation_upgrade_preserves_valid_projections_and_unknown_attempts() {
+    use crate::providers::graph_app::{LEGACY_LUNA_EXTRACTOR, Providers};
+    struct Legacy;
+    impl ClaimExtractor for Legacy {
+        fn version(&self) -> &str { LEGACY_LUNA_EXTRACTOR }
+        fn extract<'a>(&'a self, snapshot: &'a Snapshot) -> crate::async_util::BoxFuture<'a, std::result::Result<Extraction, ExtractionFailure>> {
+            Box::pin(async move { match snapshot.title.as_str() {
+                "Complete" => Ok(extraction(snapshot, ExtractionStatus::Complete)),
+                "Rejected" => Err(ExtractionFailure::Provider(Failure::InvalidCitation)),
+                "Unknown" => Err(ExtractionFailure::Provider(Failure::UnknownAttempt)),
+                _ => Err(ExtractionFailure::Provider(Failure::Truncated)),
+            } })
+        }
+    }
+    let lab = Lab::new();
+    let project = create(&lab, 0);
+    let rejected = lab.object(&project, "idea", "Rejected", "A condition outside its anchor.");
+    let complete = lab.object(&project, "idea", "Complete", "A grounded observation.");
+    lab.object(&project, "idea", "Unknown", "An interrupted extraction.");
+    lab.object(&project, "idea", "Truncated", "A truncated extraction.");
+    lab.store.enroll_evolution(&project).unwrap();
+    let one = Semantic::new("one", false);
+    let two = Semantic::new("two", true);
+    let pipeline = Pipeline { notices: None, extractor: Some(&Legacy), one: &one, two: &two,
+        verifier: None, embedding: None, semantic: &fixture_policy(), retrieval: &Default::default(),
+        cloud_index: None, stage: None };
+    for _ in 0..40 {
+        let Some(due) = lab.store.app_graph_next_work(&project).unwrap() else { break; };
+        step(&lab, &project, due, &pipeline).unwrap();
+    }
+    assert_eq!(lab.store.app_graph_next_work(&project).unwrap(), None);
+    let before = lab.store.current_graph_claims(&project, &complete).unwrap().unwrap();
+    use crate::providers::{ai::AiService, ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
+    let root = tempfile::tempdir().unwrap();
+    let ai = AiService::new(AiConfigStore::new(root.path().join("ai.json")), std::sync::Arc::new(MemorySecretStore::default()), None);
+    let providers = Providers::new(&ai, &std::sync::Arc::new(crate::graph_v2::app_usage::StepUsage::new(120_000, 128)), "openai").unwrap();
+    // No key/network: retaining the validated result must return before dispatch.
+    let retained = run(lab.store.project_graph_claims(&project, &complete, &providers.extractor)).unwrap();
+    assert_eq!(retained.fingerprint, before.fingerprint);
+    assert_eq!(retained.extractor, LEGACY_LUNA_EXTRACTOR);
+    assert_eq!(lab.store.luna_citation_recovery_sources(&project).unwrap(), BTreeSet::from([rejected]));
+    let attempts = lab.store.query_i64_for_test("SELECT count(*) FROM cg2_evolution_attempts");
+    lab.store.resume_luna_citations(&project).unwrap();
+    lab.store.resume_luna_citations(&project).unwrap();
+    assert_eq!(lab.store.evolution_progress(&project).unwrap().dirty_sources, 1);
+    assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg2_evolution_attempts"), attempts);
 }

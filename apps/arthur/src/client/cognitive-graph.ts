@@ -87,6 +87,7 @@ export interface Processing {
     events: number;
     dirty_sources: number;
     incomplete_sources: number;
+    review_only_sources?: number;
     sources_without_complete_claims: number;
     can_resume: boolean;
     jobs: Record<string, number>;

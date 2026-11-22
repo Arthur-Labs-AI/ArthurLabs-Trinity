@@ -224,7 +224,7 @@ impl CaptureStore {
         let input = self.graph_claim_source(project, object)?;
         if let Some(previous) = &input.previous {
             if previous.extraction.status == ExtractionStatus::Complete
-                && previous.extractor == extractor.version()
+                && extractor.accepts_complete_projection(&previous.extractor)
             {
                 return Ok(previous.clone());
             }
