@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { cognitiveGraph, type Relation } from "../../client/cognitive-graph";
 import { translate, useT } from "../../i18n";
+import { GraphEmbeddingSetup } from "../projects/GraphEmbeddingSetup";
+import { useProjects } from "../projects/projects-context";
 import { useGraphState } from "./graph-context";
 import type { ConnectionStatus } from "./connection-relations";
 import { graphStatus } from "./use-graph";
@@ -37,6 +39,8 @@ export function GraphAnalysisConsent({ mobile = false }: { mobile?: boolean }) {
 
 export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
   const { processing, cancelAnalysis, inferring, notice, error } = useGraphState();
+  const { active } = useProjects();
+  const [setupProject, setSetupProject] = useState<string | null>(null);
   const t = useT();
   if (!eligible || !processing) return null;
   const pending = processing.progress?.dirty_sources ?? 0;
@@ -48,8 +52,14 @@ export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
       <p role={processing.error ? "alert" : "status"} className="note">{graphStatus(processing)}</p>}
     {(!processing.openaiConfigured || !processing.drexConfigured) &&
       <p className="note">{t("Add OpenAI and Drex keys in Settings → AI & Voice to run graph analysis.")}</p>}
-    {processing.openaiConfigured && processing.drexConfigured && !processing.embeddingReady &&
-      <p className="note">{t("Open the project's Graph setup and allow cloud embeddings on this device.")}</p>}
+    {active && processing.openaiConfigured && processing.drexConfigured && !processing.embeddingReady && (
+      setupProject === active.id
+        ? <GraphEmbeddingSetup key={active.id} project={active} onClose={() => setSetupProject(null)} />
+        : <>
+          <p className="note">{t("Open the project's Graph setup and allow cloud embeddings on this device.")}</p>
+          <button type="button" className="btn ghost" onClick={() => setSetupProject(active.id)}>{t("Open Graph setup")}</button>
+        </>
+    )}
     {processing.progress && <p className="note">{t("{count} sources have pending work.", { count: pending })}</p>}
     {previousInterrupted && <p className="note">{t("The previous analysis was interrupted. Continue analysis resumes the saved queue.")}</p>}
     {spend && processing.enrolled && <p className="note">{t("Reported usage at configured rates so far: USD {amount}.", {

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { GraphEmbeddingOption, GraphEmbeddingSelection, Project, ProjectEmbedding } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
+import { useProjects } from "./projects-context";
 import { translate, useT } from "../../i18n";
 import "./projects.css";
 
@@ -96,6 +97,7 @@ export function GraphEmbeddingFields({ onChange, disabled }: {
 export function GraphEmbeddingSetup({ project, onClose }: { project: Project; onClose: () => void }) {
   const t = useT();
   const client = useArthurClient();
+  const { reloadAll } = useProjects();
   const [config, setConfig] = useState<ProjectEmbedding | null | undefined>(undefined);
   const [selection, setSelection] = useState<GraphEmbeddingSelection | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -117,6 +119,7 @@ export function GraphEmbeddingSetup({ project, onClose }: { project: Project; on
     setError(null);
     try {
       setConfig(await action());
+      await reloadAll();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : t("Graph settings could not be saved."));
     } finally {

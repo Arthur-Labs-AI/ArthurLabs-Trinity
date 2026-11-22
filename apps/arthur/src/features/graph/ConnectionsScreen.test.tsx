@@ -53,7 +53,13 @@ describe("ConnectionsScreen", () => {
       maxRunMicrousd: 960_000, maxStepsPerRun: 8, remainingMicrousd: 5_000_000, progress: null,
     };
     const availability = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
-    const processing = vi.spyOn(cognitiveGraph, "processing").mockResolvedValue(ready);
+    const processing = vi.spyOn(cognitiveGraph, "processing").mockResolvedValue({ ...ready, embeddingReady: false });
+    let embedding = { ...eligible, cloudConsent: false };
+    const setGraphEmbeddingConsent = vi.fn(async () => {
+      embedding = eligible;
+      processing.mockResolvedValue(ready);
+      return embedding;
+    });
     const read = vi.spyOn(cognitiveGraph, "page").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
     const start = vi.spyOn(cognitiveGraph, "start")
       .mockImplementationOnce(async () => {
@@ -64,8 +70,13 @@ describe("ConnectionsScreen", () => {
         processing.mockResolvedValue({ ...ready, enrolled: true, phase: "completed" });
       });
     try {
-      await open({ ...client, kind: "desktop", inferRelations: legacy, getGraphEmbedding: async () => eligible });
+      await open({ ...client, kind: "desktop", inferRelations: legacy, getGraphEmbedding: async () => embedding, setGraphEmbeddingConsent });
       const find = await screen.findByRole<HTMLButtonElement>("button", { name: "Connect All" });
+      fireEvent.click(await screen.findByRole("button", { name: "Open Graph setup" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Allow cloud embeddings on this device" }));
+      await waitFor(() => expect(screen.queryByRole("region", { name: "Graph setup" })).toBeNull());
+      expect(setGraphEmbeddingConsent).toHaveBeenCalledWith(INBOX_PROJECT_ID, true);
+      expect(start).not.toHaveBeenCalled();
       fireEvent.click(find);
       const consent = await screen.findByRole("group", { name: "Graph analysis consent" });
       expect(within(consent).getByText(/8 worker steps and reserve up to USD 0\.96/)).toBeTruthy();

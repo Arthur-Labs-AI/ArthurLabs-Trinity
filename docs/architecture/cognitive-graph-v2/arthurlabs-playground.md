@@ -8,7 +8,7 @@ The playground has 21 English and 19 Bulgarian ideas, five each across eight top
 
 1. Open **Arthur Studio ArthurLabs**. The playground is selected.
 2. In **Settings → AI & Voice**, add an OpenAI key and a Drex key. The development profile starts with neither key.
-3. From the project switcher, choose **Graph setup → Allow cloud embeddings on this device**. The supported identity is already locked to OpenAI `text-embedding-3-small` at 1,536 dimensions. Its initial availability is unchecked. This owner action checks model metadata and activates the separate project permission.
+3. In **Connections**, choose **Open Graph setup → Allow cloud embeddings on this device**. You can also open **Graph setup** from the project name at the top of the sidebar. The supported identity is already locked to OpenAI `text-embedding-3-small` at 1,536 dimensions. Its initial availability is unchecked. This owner action checks model metadata and activates the separate project permission.
 4. Open **Connections → Connect All**. The application shows which data goes to each provider and the batch reservation before dispatch. The analysis starts only when you choose **Run graph analysis**.
 5. If there are more sources to process, use **Continue analysis** and review the disclosure for each batch. **Cancel analysis** stops the run at a safe boundary and the next authorized batch can resume cancelled work through its saved plan. Provider attempts with unknown outcomes retain their original accounting and are protected against unsafe replay.
 

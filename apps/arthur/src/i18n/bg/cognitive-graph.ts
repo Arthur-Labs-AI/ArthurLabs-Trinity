@@ -8,6 +8,7 @@ export const cognitiveGraph = {
   "Stopping after the current safe checkpoint…": "Спиране след текущата безопасна контролна точка…",
   "Batch finished. Choose Continue analysis to process more of this project.": "Серията завърши. Изберете „Продължи анализа“, за да обработите още от проекта.",
   "Open the project's Graph setup and allow cloud embeddings on this device.": "Отворете настройките на графа на проекта и разрешете облачна векторизация на това устройство.",
+  "Open Graph setup": "Отвори настройките на графа",
   "{count} sources have pending work.": "{count} източника чакат обработка.",
   "The previous analysis was interrupted. Continue analysis resumes the saved queue.": "Предишният анализ е прекъснат. „Продължи анализа“ възобновява запазената опашка.",
   "Reported usage at configured rates so far: USD {amount}.": "Отчетено потребление досега по конфигурираните тарифи: {amount} USD.",
