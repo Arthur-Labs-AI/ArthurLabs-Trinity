@@ -186,7 +186,7 @@ pub(crate) struct Notice {
 pub(crate) struct Progress {
     events: i64,
     pub(crate) dirty_sources: i64,
-    incomplete_sources: i64,
+    pub(crate) incomplete_sources: i64,
     sources_without_complete_claims: i64,
     pub(crate) can_resume: bool,
     pub(crate) jobs: BTreeMap<String, i64>,
@@ -330,6 +330,11 @@ impl CaptureStore {
                 AND j.state IN ('pending','partial','deferred','blocked') AND
                 (j.project_generation<>?2 OR j.source_generation<>(SELECT s.generation FROM cg2_evolution_sources s WHERE s.project_id=j.project_id AND s.object_id=j.object_id))",
                 params![project,project_generation])?;
+            loop {
+            let unindexed = if prioritize_extraction {
+                super::graph_v2_index::next_unindexed_source(c, project)
+                    .map_err(|_| Error::Domain(Failure::Unavailable))?
+            } else { None };
             let row:Option<(String,i64,i64,String,Option<String>)>=c.query_row(
                 "SELECT s.object_id,s.generation,s.consumed,s.cause,s.previous
                  FROM cg2_evolution_sources s WHERE s.project_id=?1 AND s.generation>s.consumed
@@ -340,8 +345,9 @@ impl CaptureStore {
                     AND NOT EXISTS(SELECT 1 FROM cg2_claim_projections p WHERE p.project_id=o.project_id
                         AND p.object_id=o.id AND p.revision_id=o.current_revision_id
                         AND json_extract(p.payload,'$.status')='complete')) THEN 0 ELSE 1 END,
+                    CASE WHEN s.object_id=?5 THEN 0 ELSE 1 END,
                     s.consumed DESC,s.object_id LIMIT 1",
-                params![project,project_generation,now,prioritize_extraction],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?))).optional()?;
+                params![project,project_generation,now,prioritize_extraction,unindexed],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?))).optional()?;
             let Some((object,generation,consumed,cause,previous))=row else {return Ok(None);};
             let previous:Option<Previous>=previous.map(|raw|decode(&raw)).transpose()?;
             let (source,invalid)=match source(c,project,&object) {
@@ -351,7 +357,7 @@ impl CaptureStore {
             };
             let enabled=has_embedding(c,project)? && !invalid;
             let event=Event{version:VERSION.into(),ontology:ONTOLOGY_VERSION.into(),project:project.into(),object,
-                generation,project_generation,epoch,cause:decode(&encode(&cause)?)?,
+                generation,project_generation,epoch:epoch.clone(),cause:decode(&encode(&cause)?)?,
                 previous_revision:previous.as_ref().map(|p|p.source.revision.clone()),source,
                 coalesced:(generation-consumed-1).max(0)};
             let id=fingerprint(&(VERSION,project,&event.object,generation,project_generation));
@@ -362,7 +368,8 @@ impl CaptureStore {
                 c.execute("UPDATE cg2_evolution_jobs SET state='failed',diagnostic=?2 WHERE id=?1",params![id,
                     encode(&Diagnostic{reasons:BTreeSet::from(["attempt_limit".into()]),..Default::default()})?])?;
                 c.execute("UPDATE cg2_evolution_sources SET consumed=generation WHERE project_id=?1 AND object_id=?2",params![project,event.object])?;
-                return Ok(None);
+                // This source is terminal, but other sources may still be queued.
+                continue;
             }
 
             let attempt=attempt+1;
@@ -370,7 +377,8 @@ impl CaptureStore {
                 VALUES(?1,?2,?3,?4,?5,'running',?6,?7) ON CONFLICT(id) DO UPDATE SET state='running',attempt=excluded.attempt",
                 params![id,project,event.object,generation,project_generation,attempt,encode(&event)?])?;
             c.execute("INSERT INTO cg2_evolution_attempts VALUES(?1,?2,'running',NULL)",params![id,attempt])?;
-            Ok(Some(Lease{id,attempt,event,plan:plan.map(|raw|decode(&raw)).transpose()?,previous,archived,enabled}))
+            return Ok(Some(Lease{id,attempt,event,plan:plan.map(|raw|decode(&raw)).transpose()?,previous,archived,enabled}));
+            }
         })).map_err(JournaledError::flatten)
     }
 
@@ -905,7 +913,12 @@ impl CaptureStore {
         };
         let old = lease.previous.as_ref().and_then(|p| p.complete.as_ref());
         d.alignment = align(old, extraction.as_ref());
-        if d.alignment.iter().any(|a| a.change == Change::Incomplete) {
+        let extractor_changed = if let Some(extractor) = pipeline.extractor {
+            self.current_graph_claims(&e.project, &e.object)
+                .map_err(|_| Error::Domain(Failure::Unavailable))?
+                .is_some_and(|projection| projection.extractor != extractor.version())
+        } else { false };
+        if extractor_changed || d.alignment.iter().any(|a| a.change == Change::Incomplete) {
             note(d, "claims_incomplete");
             if let Some(extractor) = pipeline.extractor {
                 stage("extracting");
@@ -969,13 +982,28 @@ impl CaptureStore {
                                 || report.cost_microusd.zip(budget.max_cost_microusd)
                                     .is_some_and(|(cost, cap)| cost > cap)
                         });
-                        d.index = serde_json::to_value(report).ok();
+                        d.index = serde_json::to_value(&report).ok();
                         if overrun {
                             note(d, "embedding_accounting_overrun");
                             return Ok(State::Blocked);
                         }
+                        if pipeline.cloud_index.is_some() {
+                            if report.partial || !report.failures.is_empty() {
+                                note(d, "embedding_incomplete");
+                                return Ok(State::Deferred);
+                            }
+                            if report.requests > 0 {
+                                // Yield after preparation. Queue ordering indexes the remaining
+                                // sources before any candidate plan is frozen.
+                                note(d, "claim_index_prepared");
+                                return Ok(State::Pending);
+                            }
+                        }
                     }
-                    Err(_) => note(d, "embedding_unavailable"),
+                    Err(_) => {
+                        note(d, "embedding_unavailable");
+                        if pipeline.cloud_index.is_some() { return Ok(State::Deferred); }
+                    },
                 }
             }
             stage("discovering");

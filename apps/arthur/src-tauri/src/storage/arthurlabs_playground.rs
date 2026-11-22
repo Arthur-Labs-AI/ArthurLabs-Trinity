@@ -25,7 +25,7 @@ const RETEST: &str = "CGv2 Playground — ArthurLabs Retest";
 const CORPUS: &str =
     include_str!("../../../../../docs/architecture/cognitive-graph-v2/arthurlabs-playground.tsv");
 
-fn prepare(store: &CaptureStore, name: &str) -> String {
+pub(super) fn prepare(store: &CaptureStore, name: &str) -> String {
     let option = OPTIONS.iter().find(|o| o.id == "openai-small").unwrap();
     let project = store
         .list_projects(true)

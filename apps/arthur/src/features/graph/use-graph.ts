@@ -52,6 +52,9 @@ export function graphStatus(process: Processing): string {
   if (process.error === "graph_diagnostic_budget_exhausted") {
     return translate("Graph analysis stopped at its spending limit. Saved relationships are available.");
   }
+  if (process.error === "graph_credentials_rejected") {
+    return translate("A graph provider rejected its credentials. Check OpenAI and Drex keys in Settings → AI & Voice before resuming.");
+  }
   if (process.error === "graph_opencode_throttled") {
     return translate("OpenCode Go rejected the request. Check the workspace’s usage and model access.");
   }
@@ -70,6 +73,7 @@ export function graphStatus(process: Processing): string {
   if (process.error) return translate("Graph analysis failed. Processing details are stored in the native history.");
   if (process.running) return translate(graphPhases[process.phase ?? ""] ?? "Graph analysis is running.");
   switch (process.phase) {
+    case "interrupted": return translate("The previous analysis was interrupted. Connect All can resume the saved queue.");
     case "completed": return translate("Graph analysis finished.");
     case "cancelled": return translate("Graph analysis cancelled.");
     case "paused": return translate("Graph analysis ended with incomplete sources.");
@@ -192,6 +196,8 @@ export function useGraph(): GraphState {
       shownScope.current = activeProjectId;
       setRelations([]);
       setExternalObjects([]);
+      setNotice(null);
+      setError(null);
     }
     setStatus("loading");
     client.getProjectGraph(activeProjectId).then(
@@ -217,12 +223,13 @@ export function useGraph(): GraphState {
     if (activeProjectId === null) return;
     try {
       const loaded = await client.getProjectGraph(activeProjectId);
+      if (shownScope.current !== activeProjectId) return;
       setRelations(loaded.relations);
       setExternalObjects(loaded.externalObjects);
       setStatus("ready");
       setError(null);
     } catch (failure) {
-      setError(messageOf(failure));
+      if (shownScope.current === activeProjectId) setError(messageOf(failure));
     }
   }, [client, activeProjectId]);
 

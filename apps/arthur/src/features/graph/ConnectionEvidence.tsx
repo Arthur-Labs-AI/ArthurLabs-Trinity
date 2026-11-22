@@ -69,13 +69,17 @@ export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
     {incompleteClaims > 0 && <p className="note">{t("Claim extraction was incomplete for {count} of these sources.", { count: incompleteClaims })}</p>}
     {!processing.providerChanged && !processing.running && incomplete > 0 && processing.progress?.can_resume === false && !notice &&
       <p className="note">{t("No work can be retried for these source revisions.")}</p>}
-    {previousInterrupted && <p className="note">{t("The previous analysis was interrupted. Connect All can resume the saved queue.")}</p>}
+    {previousInterrupted && phase !== "interrupted" && <p className="note">{t("The previous analysis was interrupted. Connect All can resume the saved queue.")}</p>}
     {spend && processing.enrolled && <p className="note">{t("Reported usage at configured rates so far: USD {amount}.", {
       amount: (spend.reportedAtConfiguredRatesMicrousd / 1_000_000).toFixed(6),
     })}</p>}
     {spend && spend.unresolvedUsageMicrousd > 0 && <p className="note">{t("Held for requests without confirmed usage: USD {amount}.", {
       amount: (spend.unresolvedUsageMicrousd / 1_000_000).toFixed(6),
     })}</p>}
+    {spend && spend.outstandingReservationsMicrousd + spend.priorUnsettledEnvelopesMicrousd > 0 &&
+      <p className="note">{t("Unsettled analysis reservations: USD {amount}.", {
+        amount: ((spend.outstandingReservationsMicrousd + spend.priorUnsettledEnvelopesMicrousd) / 1_000_000).toFixed(6),
+      })}</p>}
     {processing.running && <button type="button" className="btn ghost" disabled={phase === "cancelling"}
       onClick={() => void cancelAnalysis()}>{t("Cancel analysis")}</button>}
   </div>;

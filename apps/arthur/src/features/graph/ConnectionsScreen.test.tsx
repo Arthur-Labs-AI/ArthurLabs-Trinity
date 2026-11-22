@@ -87,12 +87,13 @@ describe("ConnectionsScreen", () => {
       processing.mockResolvedValue({ ...ready, enrolled: true, phase: "paused",
         progress: { events: 15, dirty_sources: 0, incomplete_sources: 4, sources_without_complete_claims: 3, can_resume: false, jobs: {}, recent: [] },
         spend: { reportedAtConfiguredRatesMicrousd: 61980, unresolvedUsageMicrousd: 41784,
-          outstandingReservationsMicrousd: 0, priorUnsettledEnvelopesMicrousd: 0, providerInvoiceMicrousd: null } });
+          outstandingReservationsMicrousd: 120000, priorUnsettledEnvelopesMicrousd: 20000, providerInvoiceMicrousd: null } });
       expect(await screen.findByText("Graph analysis ended with incomplete sources.")).toBeTruthy();
       expect(screen.getByText("4 sources finished with incomplete analysis.")).toBeTruthy();
       expect(screen.getByText("Claim extraction was incomplete for 3 of these sources.")).toBeTruthy();
       expect(screen.queryByText("0 sources are queued.")).toBeNull();
       expect(screen.getByText("Held for requests without confirmed usage: USD 0.041784.")).toBeTruthy();
+      expect(screen.getByText("Unsettled analysis reservations: USD 0.140000.")).toBeTruthy();
       const connectAll = screen.getByRole<HTMLButtonElement>("button", { name: "Connect All" });
       await waitFor(() => expect(connectAll.disabled).toBe(false));
       fireEvent.click(connectAll);

@@ -31,6 +31,9 @@ use crate::{
 };
 use crate::providers::graph_app::{CAPPED_MUSE_EXTRACTOR, MUSE_EXTRACTOR};
 
+// CGv2 has a frozen provider composition independent of general chat settings.
+const GRAPH_LANGUAGE_PROVIDER: &str = "openai";
+
 const EMBEDDING_RATE: u64 = 20_000;
 const STEPS_PER_BATCH: u32 = 8;
 const STEP_PRICED_REQUESTS: u32 = 128;
@@ -235,7 +238,7 @@ impl Provider for ObservedS2<'_> {
     }
 }
 
-struct MeteredDrex<'a>(&'a dyn Provider, &'a StepUsage);
+struct MeteredDrex<'a>(&'a dyn Provider, &'a StepUsage, &'a std::sync::OnceLock<classification::Failure>);
 impl Provider for MeteredDrex<'_> {
     fn descriptor(&self) -> &Descriptor {
         self.0.descriptor()
@@ -245,6 +248,9 @@ impl Provider for MeteredDrex<'_> {
         request: &'a Request,
     ) -> BoxFuture<'a, Result<Completion, ProviderFailure>> {
         Box::pin(async move {
+            if let Some(&reason) = self.2.get() {
+                return Err(ProviderFailure { reason, input_tokens: None, output_tokens: None });
+            }
             let rate = self.descriptor().input_microusd_per_million;
             let bound =
                 app_usage::cost(crate::providers::graph_drex::INPUT_TOKEN_LIMIT, 0, rate, 0);
@@ -254,6 +260,9 @@ impl Provider for MeteredDrex<'_> {
                 output_tokens: None,
             })?;
             let result = self.0.classify(request).await;
+            if result.as_ref().err().is_some_and(|error| error.reason == classification::Failure::NotConfigured) {
+                let _ = self.2.set(classification::Failure::NotConfigured);
+            }
             if let Ok(reply) = &result {
                 if let Some(tokens) = reply
                     .input_tokens
@@ -267,7 +276,7 @@ impl Provider for MeteredDrex<'_> {
     }
 }
 
-struct MeteredEmbedding<'a>(&'a dyn embedding::Provider, &'a StepUsage);
+struct MeteredEmbedding<'a>(&'a dyn embedding::Provider, &'a StepUsage, &'a std::sync::OnceLock<classification::Failure>);
 impl embedding::Provider for MeteredEmbedding<'_> {
     fn identity(&self) -> &crate::graph_v2::project::EmbeddingIdentity {
         self.0.identity()
@@ -277,12 +286,16 @@ impl embedding::Provider for MeteredEmbedding<'_> {
         texts: &'a [String],
     ) -> BoxFuture<'a, Result<embedding::Batch, embedding::Failure>> {
         Box::pin(async move {
+            if self.2.get().is_some() { return Err(embedding::Failure::Credential); }
             let bound = texts.iter().map(|text| text.len() as u64).sum();
             let dispatch = self
                 .1
                 .dispatch(app_usage::cost(bound, 0, EMBEDDING_RATE, 0))
                 .ok_or(embedding::Failure::Budget)?;
             let result = self.0.embed(texts).await;
+            if matches!(&result, Err(embedding::Failure::Credential)) {
+                let _ = self.2.set(classification::Failure::NotConfigured);
+            }
             if let Ok(reply) = &result {
                 if let Some(tokens) = reply.input_tokens {
                     dispatch.report(app_usage::cost(tokens, 0, EMBEDDING_RATE, 0));
@@ -346,6 +359,12 @@ pub fn cg2_history(
     store.app_graph_history(&project_id, &relation_id, before)
 }
 
+fn restored_phase(progress: &Progress) -> &'static str {
+    if progress.jobs.get("running").copied().unwrap_or(0) > 0 { "interrupted" }
+    else if progress.dirty_sources > 0 || progress.incomplete_sources > 0 { "paused" }
+    else { "completed" }
+}
+
 #[tauri::command]
 pub fn cg2_processing(
     store: State<'_, RuntimeHandle>,
@@ -371,6 +390,9 @@ pub fn cg2_processing(
         .unwrap_or((false, None, None));
     let halted = frozen(store.data_root())? || store.app_graph_has_overrun()?;
     let spend = spend(&ledger(store.data_root())?)?;
+    let progress = enrolled.then(|| store.evolution_progress(&project_id))
+        .transpose().map_err(|_| STORAGE)?;
+    let phase = phase.or_else(|| progress.as_ref().map(restored_phase));
     Ok(Processing {
         enrolled,
         running,
@@ -378,9 +400,9 @@ pub fn cg2_processing(
         error: error.or_else(|| halted.then_some(OVERSPEND)),
         embedding_ready,
         openai_configured: ai.has_credential("openai").unwrap_or(false),
-        language_provider: ai.language_provider(),
-        language_provider_configured: ai.has_credential(ai.language_provider()).unwrap_or(false),
-        provider_changed: store.app_graph_provider_changed(&project_id, ai.language_provider())?,
+        language_provider: GRAPH_LANGUAGE_PROVIDER,
+        language_provider_configured: ai.has_credential(GRAPH_LANGUAGE_PROVIDER).unwrap_or(false),
+        provider_changed: store.app_graph_provider_changed(&project_id, GRAPH_LANGUAGE_PROVIDER)?,
         drex_configured: ai.drex_credential().api_key().is_some(),
         max_batch_microusd: STEP_HOLD * u64::from(STEPS_PER_BATCH),
         reservation_step_microusd: STEP_HOLD,
@@ -390,17 +412,7 @@ pub fn cg2_processing(
             MAX_TOTAL.saturating_sub(spend.committed())
         },
         spend,
-        progress: enrolled
-            .then(|| store.evolution_progress(&project_id))
-            .transpose()
-            .map_err(|_| STORAGE)?
-            .map(|mut progress| {
-                if ai.language_provider() == "opencode" {
-                    progress.can_resume |= store.truncated_muse_sources(&project_id)
-                        .is_ok_and(|sources| !sources.is_empty());
-                }
-                progress
-            }),
+        progress,
     })
 }
 
@@ -425,7 +437,7 @@ pub fn cg2_start(
         return Err("graph_consent_required");
     }
     store.app_graph_access(&project_id)?;
-    let configured_provider = ai.language_provider();
+    let configured_provider = GRAPH_LANGUAGE_PROVIDER;
     if language_provider.as_deref().unwrap_or("openai") != configured_provider {
         return Err("graph_provider_changed");
     }
@@ -464,9 +476,6 @@ pub fn cg2_start(
         }
     }
     store.resume_cancelled_evolution(&project_id).map_err(|_| STORAGE)?;
-    if language_provider == "opencode" {
-        store.resume_truncated_muse(&project_id).map_err(|_| STORAGE)?;
-    }
     if store.app_graph_next_work(&project_id)?.is_none()
         && !store.app_graph_provider_changed(&project_id, language_provider)? {
         return Err("graph_no_eligible_work");
@@ -486,7 +495,6 @@ pub fn cg2_start(
 
     let jobs = jobs.inner().clone();
     let store = store.inner().clone();
-    let ai = ai.inner().clone();
     tauri::async_runtime::spawn(async move {
         let stage = |phase| {
             if let Ok(mut active) = jobs.0.lock() {
@@ -501,7 +509,7 @@ pub fn cg2_start(
             stop: &stop,
         };
         let policy = Policy {
-            version: if language_provider == "opencode" { classification::MUSE_DIAGNOSTIC_ROUTING } else { APP_DIAGNOSTIC_ROUTING }.into(),
+            version: APP_DIAGNOSTIC_ROUTING.into(),
             seed: 2041,
             audit_ppm: BTreeMap::from([("routine".into(), 50_000)]),
             high_risk: BTreeSet::new(),
@@ -516,8 +524,8 @@ pub fn cg2_start(
             provider: &providers.two,
             notify: &stage,
         };
-        let drex = MeteredDrex(&providers.one, &usage);
-        let embedding = MeteredEmbedding(&embedding, &usage);
+        let drex = MeteredDrex(&providers.one, &usage, &providers.throttle);
+        let embedding = MeteredEmbedding(&embedding, &usage, &providers.throttle);
         let pipeline = Pipeline {
             notices: None,
             extractor: Some(&extractor),
@@ -542,11 +550,6 @@ pub fn cg2_start(
         loop {
             if stop.load(Ordering::Acquire) {
                 outcome = "cancelled";
-                break;
-            }
-            if ai.language_provider() != language_provider {
-                outcome = "provider_changed";
-                error = Some("graph_provider_changed");
                 break;
             }
             let now = time::OffsetDateTime::now_utc().unix_timestamp();
@@ -598,11 +601,12 @@ pub fn cg2_start(
             }
             if let Some(reason) = providers.throttle.get() {
                 outcome = "provider_throttled";
-                error = Some(if language_provider == "opencode" { "graph_opencode_throttled" } else { match reason {
+                error = Some(match reason {
+                    classification::Failure::NotConfigured => "graph_credentials_rejected",
                     classification::Failure::ProviderQuota => "graph_openai_quota",
                     classification::Failure::ProviderRateLimit => "graph_openai_rate_limit",
                     _ => "graph_openai_throttled",
-                }});
+                });
                 break;
             }
             match result {
@@ -666,6 +670,59 @@ pub fn cg2_cancel(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn graph_composition_stays_on_luna_when_general_text_provider_changes() {
+        use crate::providers::{ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
+        use crate::graph_v2::verification::Verifier;
+        let root = tempfile::tempdir().unwrap();
+        let ai = AiService::new(AiConfigStore::new(root.path().join("ai.json")),
+            Arc::new(MemorySecretStore::default()), None);
+        ai.set_credential("opencode", "fixture-go-key").unwrap();
+        assert_eq!(ai.language_provider(), "opencode");
+        let usage = Arc::new(StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS));
+        let providers = Providers::new(&ai, &usage, GRAPH_LANGUAGE_PROVIDER).unwrap();
+        assert_eq!(providers.extractor.version(), "cg2.extraction.unique-quotes.luna.1");
+        for descriptor in [providers.two.descriptor(), providers.verifier.descriptor()] {
+            assert_eq!(descriptor.provider, "openai");
+            assert_eq!(descriptor.model, "gpt-6-luna");
+        }
+        assert_eq!(providers.one.descriptor(), &crate::providers::graph_drex::descriptor());
+    }
+
+    #[test]
+    fn rejected_embedding_credentials_halt_without_releasing_unknown_usage() {
+        struct Rejected(crate::graph_v2::project::EmbeddingIdentity);
+        impl embedding::Provider for Rejected {
+            fn identity(&self) -> &crate::graph_v2::project::EmbeddingIdentity { &self.0 }
+            fn embed<'a>(&'a self, _: &'a [String]) -> BoxFuture<'a, Result<embedding::Batch, embedding::Failure>> {
+                Box::pin(async { Err(embedding::Failure::Credential) })
+            }
+        }
+        let provider = Rejected(crate::providers::graph_embedding::OPTIONS[2].identity("2026-11-22T00:00:00Z".into()));
+        let usage = StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS);
+        let halt = std::sync::OnceLock::new();
+        let metered = MeteredEmbedding(&provider, &usage, &halt);
+        use crate::graph_v2::embedding::Provider;
+        assert!(matches!(crate::recall::testing::run(metered.embed(&["fixture".into()])), Err(embedding::Failure::Credential)));
+        assert_eq!(halt.get(), Some(&classification::Failure::NotConfigured));
+        assert!(usage.take().1 > 0);
+    }
+
+    #[test]
+    fn processing_phase_is_reconstructed_from_reopened_storage() {
+        use crate::{recall::testing::Lab, storage::capture_store::CaptureStore};
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("arthur.db");
+        let store = CaptureStore::open(&path).unwrap();
+        let project = store.create_project("Restart status").unwrap().id;
+        store.enroll_evolution(&project).unwrap();
+        drop(store);
+        let lab = Lab { store: CaptureStore::open(&path).unwrap() };
+        assert_eq!(restored_phase(&lab.store.evolution_progress(&project).unwrap()), "completed");
+        lab.object(&project, "idea", "Queued source", "Waiting for explicit analysis.");
+        assert_eq!(restored_phase(&lab.store.evolution_progress(&project).unwrap()), "paused");
+    }
 
     #[test]
     fn graph_application_spend_reservations_survive_reopen_and_refuse_duplicates() {

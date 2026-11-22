@@ -313,6 +313,26 @@ fn cancelled(stop: &AtomicBool) -> Result<()> {
     }
 }
 
+/// Uses the same freshness checks as retrieval; row presence alone is insufficient.
+pub(super) fn next_unindexed_source(connection: &Connection, project: &str) -> Result<Option<String>> {
+    let scope = Scope::open(connection, project)?;
+    let mut query = connection.prepare("SELECT s.object_id FROM cg2_evolution_sources s
+        JOIN knowledge_objects o ON o.id=s.object_id AND o.project_id=s.project_id
+        WHERE s.project_id=?1 AND s.generation>s.consumed ORDER BY s.object_id")?;
+    let objects = query.query_map([project], |row| row.get::<_, String>(0))?;
+    for object in objects {
+        let object = object?;
+        let input = source(connection, project, &object)?;
+        if !input.claims_complete { continue; }
+        for (endpoint, text) in &input.documents {
+            if vector(connection, project, &scope, endpoint, input.generation, text, true)?.is_none() {
+                return Ok(Some(object));
+            }
+        }
+    }
+    Ok(None)
+}
+
 impl CaptureStore {
     /// The caller supplies a provider and an explicit run budget. P2 installs
     /// no scheduler. A restart can safely revisit the same page.

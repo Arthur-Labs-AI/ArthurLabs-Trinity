@@ -13,6 +13,8 @@ export const cognitiveGraph = {
   "Claim extraction was incomplete for {count} of these sources.": "Извличането на твърдения остана непълно за {count} от тези източници.",
   "No work can be retried for these source revisions.": "За тези версии на източниците няма задачи за повторен опит.",
   "All current sources have been processed.": "Всички текущи източници са обработени.",
+  "Unsettled analysis reservations: USD {amount}.": "Неприключени резервации за анализ: {amount} USD.",
+  "A graph provider rejected its credentials. Check OpenAI and Drex keys in Settings → AI & Voice before resuming.": "Доставчик за графа отхвърли идентификационните данни. Проверете ключовете за OpenAI и Drex в Настройки → AI и глас, преди да продължите.",
   "Held for requests without confirmed usage: USD {amount}.": "Заделени за заявки без потвърдено потребление: {amount} USD.",
   "OpenAI denied the request because of an API quota or spending limit. Check the project’s API billing and limits before running again.": "OpenAI отказа заявката заради квота на API или лимит на разходите. Проверете плащанията и лимитите на проекта, преди да опитате отново.",
   "OpenAI reached its API rate limit. Graph analysis stopped and saved the remaining queue.": "Достигнат е лимитът на OpenAI за честота на заявките. Анализът спря и запази оставащите задачи.",

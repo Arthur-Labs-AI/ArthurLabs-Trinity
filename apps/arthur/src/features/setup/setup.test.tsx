@@ -125,6 +125,7 @@ describe("Settings → AI & Voice", () => {
     const client = { ...createPreviewClient({ distillation: NOTHING }), capabilities: { voiceCapture: false, speechOutput: false } };
     renderApp(client, "settings");
     const section = (await screen.findByRole("heading", { name: "AI & Voice" })).closest("section")!;
+    await waitFor(() => expect(section.textContent).toContain("OpenAI key •••••••• configured"));
     const text = section.textContent ?? "";
     expect(text).toContain("OpenAI key •••••••• configured");
     expect(text).toContain("gpt-4.1-mini");

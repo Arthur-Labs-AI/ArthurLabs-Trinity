@@ -127,6 +127,9 @@ fn label(input: &Input) -> Label {
     let b = &input.b.claim.statement;
     let both =
         |x: &str, y: &str| (a.contains(x) && b.contains(y)) || (a.contains(y) && b.contains(x));
+    if both("The control plane should assign one owner", "контролният слой определя само един отговорник") {
+        return Label::Relation { kind: RelationKind::Duplicates, direction: Direction::Symmetric };
+    }
     if both("permanent internet", "complete offline") {
         return Label::Relation {
             kind: RelationKind::Contradicts,
@@ -202,7 +205,7 @@ impl Provider for Semantic<'_> {
                 .collect();
             Ok(Completion {
                 bytes: serde_json::to_vec(&serde_json::json!({"answers":answers})).unwrap(),
-                reported_model: "fixture.1".into(),
+                reported_model: self.descriptor.revision.clone().unwrap_or_else(|| self.descriptor.model.clone()),
                 input_tokens: Some(15),
                 output_tokens: Some(5),
             })
@@ -1324,4 +1327,196 @@ fn only_confirmed_old_muse_truncations_are_requeued() {
     assert_eq!(lab.store.evolution_progress(&project).unwrap().dirty_sources, 1);
     assert_eq!(one.calls.load(Ordering::SeqCst), 0);
     assert_eq!(two.calls.load(Ordering::SeqCst), 0);
+}
+
+
+struct PlaygroundExtractor;
+impl ClaimExtractor for PlaygroundExtractor {
+    fn version(&self) -> &str { "playground-multiclaim-fixture" }
+    fn extract<'a>(&'a self, snapshot: &'a Snapshot) -> crate::async_util::BoxFuture<'a, std::result::Result<Extraction, ExtractionFailure>> {
+        Box::pin(async move {
+            let mut result = extraction(snapshot, ExtractionStatus::Complete);
+            let template = result.claims[0].clone();
+            let mut offset = 0;
+            result.claims = snapshot.body.split_inclusive(". ").enumerate().map(|(index, sentence)| {
+                let start = offset;
+                offset += sentence.len();
+                let quote = sentence.trim_end_matches(' ');
+                Claim { id: ClaimId(format!("sentence-{index}")), statement: quote.into(),
+                    anchors: vec![Span { field: Field::Body, start_utf8: start, end_utf8: start + quote.len(), quote: quote.into() }],
+                    ..template.clone() }
+            }).collect();
+            Ok(result)
+        })
+    }
+}
+
+struct PlaygroundEmbed(EmbeddingIdentity);
+impl embedding::Provider for PlaygroundEmbed {
+    fn identity(&self) -> &EmbeddingIdentity { &self.0 }
+    fn embed<'a>(&'a self, texts: &'a [String]) -> crate::async_util::BoxFuture<'a, std::result::Result<embedding::Batch, embedding::Failure>> {
+        Box::pin(async move {
+            // A deterministic retrieval fixture, not a semantic quality measurement.
+            let inputs = texts.iter().map(|text| {
+                let equivalent = text.contains("The control plane should assign one owner")
+                    || text.contains("контролният слой определя само един отговорник");
+                let mut vector = vec![0.0; self.0.dimensions as usize];
+                vector[usize::from(!equivalent)] = 1.0;
+                Some(vector)
+            }).collect();
+            Ok(embedding::Batch { provider: self.0.provider.clone(), model: self.0.model.clone(),
+                model_revision: self.0.revision.clone(), inputs, input_tokens: Some(10) })
+        })
+    }
+}
+
+struct PlaygroundJudge<'a> {
+    descriptor: crate::graph_v2::classification::Descriptor,
+    inner: Judge<'a>,
+}
+impl Verifier for PlaygroundJudge<'_> {
+    fn descriptor(&self) -> &crate::graph_v2::classification::Descriptor { &self.descriptor }
+    fn qualified_for(&self, policy: &str) -> bool {
+        policy == crate::graph_v2::verification::LUNA_DIAGNOSTIC_POLICY
+    }
+    fn assess<'a>(&'a self, request: &'a crate::graph_v2::verification::Request)
+        -> crate::graph_v2::verification::VerificationFuture<'a> {
+        Box::pin(async move {
+            let mut result = self.inner.assess(request).await?;
+            result.reported_model = self.descriptor.model.clone();
+            Ok(result)
+        })
+    }
+}
+
+#[test]
+fn full_playground_indexes_before_discovery_across_batches_and_restart() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("arthur.db");
+    let lab = Lab { store: CaptureStore::open(&path).unwrap() };
+    let project = super::super::arthurlabs_playground::prepare(&lab.store, "CGv2 offline audit");
+    let identity = lab.store.graph_embedding(&project).unwrap().unwrap().identity;
+    // Native permission, no network probe or production profile mutation.
+    let config = lab.store.graph_embedding(&project).unwrap().unwrap();
+    lab.store.set_graph_embedding_state(&project, &config, true,
+        crate::graph_v2::project::Availability::Available).unwrap();
+    lab.store.enroll_evolution(&project).unwrap();
+    lab.store.grant_app_graph(&project, "openai", true).unwrap();
+    let check_prepared = || {
+        assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg2_claim_projections WHERE json_extract(payload,'$.status')='complete'"), 40);
+        assert!(lab.store.query_i64_for_test("SELECT sum(json_array_length(payload,'$.claims')) FROM cg2_claim_projections") > 40);
+        assert_eq!(lab.store.query_i64_for_test("SELECT count(DISTINCT object_id) FROM cg2_embeddings WHERE claim_id<>'' AND vector IS NOT NULL"), 40);
+    };
+    use crate::providers::{ai::AiService, ai_config::AiConfigStore,
+        secrets::tests::MemorySecretStore, graph_app::Providers};
+    use crate::graph_v2::app_usage::StepUsage;
+    let ai = AiService::new(AiConfigStore::new(root.path().join("ai.json")),
+        std::sync::Arc::new(MemorySecretStore::default()), None);
+    let configured = Providers::new(&ai, &std::sync::Arc::new(StepUsage::new(120_000, 128)), "openai").unwrap();
+    // Script provider replies behind the frozen descriptors. No HTTP or credentials are used.
+    let one = Semantic { descriptor: configured.one.descriptor().clone(),
+        during: Some(&check_prepared), ..Semantic::new("one", false) };
+    let two = Semantic { descriptor: configured.two.descriptor().clone(), ..Semantic::new("two", true) };
+    let judge = PlaygroundJudge { descriptor: configured.verifier.descriptor().clone(), inner: Judge::new(Reason::Grounded) };
+    let mut semantic = fixture_policy();
+    semantic.version = crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING.into();
+    semantic.max_cost_microusd = 100_000;
+    semantic.max_requests = 64;
+    let pipeline = Pipeline {
+        notices: None, extractor: Some(&PlaygroundExtractor), one: &one, two: &two,
+        verifier: Some(&judge), embedding: Some(&PlaygroundEmbed(identity)), semantic: &semantic,
+        retrieval: &Default::default(), stage: None,
+        cloud_index: Some(IndexBudget { max_objects: 1, max_requests: 2,
+            max_input_tokens: 24_576, max_cost_microusd: Some(10_000), rate: Some(20_000) }),
+    };
+    let mut steps: usize = 0;
+    while let Some(due) = lab.store.app_graph_next_work(&project).unwrap() {
+        assert!(steps < 400, "queue failed to settle");
+        assert!(step(&lab, &project, due, &pipeline).is_some());
+        steps += 1;
+        if steps == 8 {
+            let stopped = AtomicBool::new(true);
+            assert_eq!(run(lab.store.step_evolution(&project, due, &pipeline, &stopped)).unwrap(), Some(State::Cancelled));
+            lab.store.resume_cancelled_evolution(&project).unwrap();
+            let checkpoint = CaptureStore::open(&path).unwrap();
+            assert!(checkpoint.evolution_progress(&project).unwrap().dirty_sources > 0);
+        }
+    }
+    check_prepared();
+    assert!(steps >= 120, "must exercise extraction, indexing, and discovery batches");
+    assert!(one.calls.load(Ordering::SeqCst) > 0);
+    let progress = lab.store.evolution_progress(&project).unwrap();
+    assert_eq!(progress.dirty_sources, 0);
+    // Bounded candidate coverage may be partial; it must never conceal missing vectors.
+    for entry in &progress.recent {
+        if let Some(coverage) = entry.diagnostic.as_ref().and_then(|d| d.coverage.as_ref()) {
+            assert_eq!(coverage.missing_vectors, 0);
+            assert!(!coverage.partial_claims);
+        }
+    }
+    let page = serde_json::to_value(lab.store.app_graph_page(&project, Some(""), Some("")).unwrap()).unwrap();
+    assert!(page["relations"].as_array().unwrap().iter().any(|edge| edge["kind"] == "duplicates" && edge["status"] == "suggested" && edge["diagnostic"] == true),
+        "the scripted bilingual equivalent must exercise diagnostic P4 and persist as Suggested");
+    let suggested = page["relations"].as_array().unwrap().iter().find(|edge| edge["status"] == "suggested").unwrap();
+    let edge_id = suggested["id"].as_str().unwrap().to_string();
+    let changed_object = suggested["sourceObjectId"].as_str().unwrap().to_string();
+    let unrelated: Vec<_> = lab.store.list_knowledge_objects_in(Some(&project)).unwrap().into_iter()
+        .filter(|object| object.id != changed_object).take(2).collect();
+    let manual = crate::graph::create_manual_relation(&lab.store, crate::storage::relation_store::NewRelation {
+        kind: "related_to".into(), source_object_id: unrelated[0].id.clone(), target_object_id: unrelated[1].id.clone(),
+    }).unwrap();
+    let jobs = lab.store.query_i64_for_test("SELECT count(*) FROM cg2_evolution_jobs");
+    drop(pipeline);
+    drop(one);
+    drop(lab);
+    let reopened = CaptureStore::open(&path).unwrap();
+    reopened.recover_evolution(&project).unwrap();
+    assert!(reopened.app_graph_next_work(&project).unwrap().is_none());
+    assert_eq!(reopened.query_i64_for_test("SELECT count(*) FROM cg2_evolution_jobs"), jobs);
+    assert_eq!(reopened.list_knowledge_objects_in(Some(&project)).unwrap().len(), 40);
+    let persisted = serde_json::to_value(reopened.app_graph_page(&project, None, Some("")).unwrap()).unwrap();
+    assert!(persisted["relations"].as_array().unwrap().iter().any(|edge| edge["id"] == edge_id && edge["status"] == "suggested"));
+    reopened.update_object(&changed_object, Changes { body: Some("An edited source revision.".into()), ..Default::default() }).unwrap();
+    drop(reopened);
+    let restarted = CaptureStore::open(&path).unwrap();
+    let after = serde_json::to_value(restarted.app_graph_page(&project, None, Some("")).unwrap()).unwrap();
+    assert!(after["relations"].as_array().unwrap().iter().any(|edge| edge["id"] == edge_id && edge["status"] == "stale"));
+    assert!(restarted.project_graph(&project).unwrap().relations.iter().any(|edge| edge.id == manual.id));
+    println!("full playground: {steps} steps, {} batches, 40 sources with multiple claims indexed; cancel/resume, restart, Suggested, revision invalidation, manual preservation passed", steps.div_ceil(8));
+}
+
+
+#[test]
+fn exhausted_source_does_not_stop_intake_of_other_queued_sources() {
+    let lab = Lab::new();
+    let project = create(&lab, 0);
+    lab.object(&project, "idea", "First", "First source.");
+    lab.object(&project, "idea", "Second", "Second source.");
+    lab.store.enroll_evolution(&project).unwrap();
+    let lease = lab.store.claim_evolution(&project, 0, false).unwrap().unwrap();
+    lab.store.finish_evolution(&lease, 0, State::Deferred, Diagnostic::default(), None).unwrap();
+    lab.store.connection.lock().unwrap().execute(
+        "UPDATE cg2_evolution_jobs SET attempt=?2,due=0 WHERE id=?1",
+        params![lease.id, MAX_ATTEMPTS]).unwrap();
+    let next = lab.store.claim_evolution(&project, 0, false).unwrap().unwrap();
+    assert_ne!(next.event.object, lease.event.object);
+    assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg2_evolution_jobs WHERE state='failed'"), 1);
+}
+
+#[test]
+fn changed_extractor_republishes_before_reusing_complete_claims() {
+    let lab = Lab::new();
+    let project = create(&lab, 0);
+    let object = lab.object(&project, "idea", "Existing projection", "A grounded observation.");
+    lab.store.enroll_evolution(&project).unwrap();
+    let input = lab.store.graph_claim_source(&project, &object).unwrap();
+    lab.store.save_graph_claims(&input, "previous-extractor", extraction(input.snapshot(), ExtractionStatus::Complete)).unwrap();
+    let one = Semantic::new("one", false);
+    let two = Semantic::new("two", true);
+    let pipeline = Pipeline { notices: None, extractor: Some(&Extractor), one: &one, two: &two,
+        verifier: None, embedding: None, semantic: &fixture_policy(), retrieval: &Default::default(),
+        cloud_index: None, stage: None };
+    assert!(step(&lab, &project, 0, &pipeline).is_some());
+    assert_eq!(lab.store.current_graph_claims(&project, &object).unwrap().unwrap().extractor, Extractor.version());
+    assert_eq!(one.calls.load(Ordering::SeqCst), 0);
 }

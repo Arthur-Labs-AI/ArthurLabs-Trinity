@@ -282,6 +282,7 @@ impl Luna {
                     Failure::NotConfigured
                 }
                 401 | 403 => {
+                    let _ = self.throttle.set(Failure::NotConfigured);
                     Failure::NotConfigured
                 }
                 408 | 504 => Failure::Timeout,
@@ -515,4 +516,22 @@ impl Verifier for DiagnosticVerifier {
 
 fn sum(a: Option<u64>, b: Option<u64>) -> Option<u64> {
     a?.checked_add(b?)
+}
+
+
+#[cfg(test)]
+#[test]
+fn graph_authentication_rejection_stops_the_session_without_exposing_response_text() {
+    use super::{ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
+    use crate::{recall::testing::run, test_support::serve_once};
+    let root = tempfile::tempdir().unwrap();
+    let ai = AiService::new(AiConfigStore::new(root.path().join("ai.json")),
+        Arc::new(MemorySecretStore::default()), None);
+    ai.set_credential("openai", "fixture-only-key").unwrap();
+    let usage = Arc::new(StepUsage::new(120_000, 128));
+    let providers = Providers::new(&ai, &usage, "openai").unwrap();
+    let (endpoint, _observed) = serve_once("/responses", "401 Unauthorized", "private provider detail".into());
+    let result = run(providers.extractor.0.post(&endpoint, "fixture-attempt", &json!({})));
+    assert_eq!(result.err().unwrap().reason, Failure::NotConfigured);
+    assert_eq!(providers.throttle.get(), Some(&Failure::NotConfigured));
 }
