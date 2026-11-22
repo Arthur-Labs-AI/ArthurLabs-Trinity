@@ -330,7 +330,7 @@ impl ClaimExtractor for Extractor {
                 .bounded(self.0.descriptor(), &body, &attempt, GENERAL_LIMIT)
                 .await
                 .map_err(|failure| ExtractionFailure::Provider(failure.reason))?;
-            extraction(&reply.bytes, snapshot).map_err(|_| ExtractionFailure::MalformedOutput)
+            extraction(&reply.bytes, snapshot).map_err(ExtractionFailure::Provider)
         })
     }
 }

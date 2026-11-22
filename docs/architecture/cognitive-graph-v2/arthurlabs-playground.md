@@ -33,3 +33,5 @@ npm --prefix apps/arthur run tauri build -- --debug --bundles app \
 ```
 
 The seeder checks the initial state again after reopening SQLite. It verifies 40 original sources, no graph enrollment, no extracted claims and no generated or manual relationships. The export is intended for preparation before analysis. No paid inference calls, credential transfers, provider setup probes or analysis starts were part of preparation.
+
+Set `ARTHUR_PLAYGROUND_RETEST=1` to prepare **CGv2 Playground — ArthurLabs Retest** with the same corpus and fresh native source identities. It shares the original profile's provider configuration and cumulative spending ledger. The retest needs its own project cloud embedding permission.

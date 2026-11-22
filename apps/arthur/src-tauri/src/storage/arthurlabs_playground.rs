@@ -21,22 +21,23 @@ use crate::{
 
 const PROFILE: &str = "dev.kaloyan.arthur.arthurlabs";
 const PROJECT: &str = "CGv2 Playground — ArthurLabs";
+const RETEST: &str = "CGv2 Playground — ArthurLabs Retest";
 const CORPUS: &str =
     include_str!("../../../../../docs/architecture/cognitive-graph-v2/arthurlabs-playground.tsv");
 
-fn prepare(store: &CaptureStore) -> String {
+fn prepare(store: &CaptureStore, name: &str) -> String {
     let option = OPTIONS.iter().find(|o| o.id == "openai-small").unwrap();
     let project = store
         .list_projects(true)
         .unwrap()
         .into_iter()
-        .find(|p| p.name == PROJECT)
+        .find(|p| p.name == name)
         .unwrap_or_else(|| {
             let selected = time::OffsetDateTime::now_utc()
                 .format(&time::format_description::well_known::Rfc3339)
                 .unwrap();
             store
-                .stage_graph_project(PROJECT, &option.identity(selected))
+                .stage_graph_project(name, &option.identity(selected))
                 .unwrap()
         });
     assert!(project.archived_at.is_none());
@@ -120,7 +121,7 @@ fn verify_untouched(root: &Path, id: &str) {
     let page = serde_json::to_value(store.app_graph_page(id, Some(""), Some("")).unwrap()).unwrap();
     assert_eq!(page["nodes"], serde_json::json!([]));
     assert_eq!(page["relations"], serde_json::json!([]));
-    assert!(store.list_relations().unwrap().is_empty());
+    assert!(store.project_graph(id).unwrap().relations.is_empty());
     let embedding = store.graph_embedding(id).unwrap().unwrap();
     assert_eq!(embedding.identity.model, "text-embedding-3-small");
     assert_eq!(embedding.identity.dimensions, 1536);
@@ -134,9 +135,13 @@ fn arthurlabs_is_idempotent_and_starts_without_analysis() {
     let root = tempfile::tempdir().unwrap();
     let id = {
         let store = NativeRuntime::acquire(root.path()).unwrap();
-        let id = prepare(&store);
-        assert_eq!(prepare(&store), id);
-        id
+        let id = prepare(&store, PROJECT);
+        assert_eq!(prepare(&store, PROJECT), id);
+        let retest = prepare(&store, RETEST);
+        assert_ne!(retest, id);
+        assert_eq!(prepare(&store, RETEST), retest);
+        assert_eq!(store.list_knowledge_objects_in(Some(&id)).unwrap().len(), 40);
+        retest
     };
     verify_untouched(root.path(), &id);
 }
@@ -146,10 +151,15 @@ fn arthurlabs_is_idempotent_and_starts_without_analysis() {
 fn export_arthurlabs_playground() {
     let path = std::path::PathBuf::from(std::env::var_os("ARTHUR_PLAYGROUND_PROFILE").unwrap());
     assert!(path.is_absolute() && path.file_name().and_then(|s| s.to_str()) == Some(PROFILE));
+    let name = match std::env::var("ARTHUR_PLAYGROUND_RETEST").as_deref() {
+        Ok("1") => RETEST,
+        Err(std::env::VarError::NotPresent) => PROJECT,
+        _ => panic!("ARTHUR_PLAYGROUND_RETEST must be 1 or unset"),
+    };
     let id = {
         let store = NativeRuntime::acquire(&path).unwrap();
-        let id = prepare(&store);
-        assert_eq!(prepare(&store), id);
+        let id = prepare(&store, name);
+        assert_eq!(prepare(&store, name), id);
         id
     };
     let setup = AiConfigStore::new(path.join("ai/config.json"));

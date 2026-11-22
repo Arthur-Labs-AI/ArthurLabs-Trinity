@@ -879,8 +879,11 @@ impl CaptureStore {
             if let Some(extractor) = pipeline.extractor {
                 stage("extracting");
                 // Publication advances the clock; the next job freezes it.
+                // The app's cloud adapter budgets up to 45 seconds each for
+                // token counting and generation.
+                let timeout = if pipeline.cloud_index.is_some() { 95 } else { 30 };
                 match tokio::time::timeout(
-                    std::time::Duration::from_secs(30),
+                    std::time::Duration::from_secs(timeout),
                     self.project_graph_claims(&e.project, &e.object, extractor),
                 )
                 .await
