@@ -1279,3 +1279,49 @@ fn arthurlabs_sized_queue_retains_work_between_batches_without_dispatch() {
     assert_eq!(two.calls.load(Ordering::SeqCst), 0);
     assert!(lab.store.claim_relation_groups(&project, "", 128).unwrap().groups.is_empty());
 }
+
+#[test]
+fn app_worker_prioritizes_pending_extraction_over_classification() {
+    let lab = Lab::new();
+    let project = create(&lab, 0);
+    let indexed = lab.object(&project, "idea", "Already extracted", "A grounded observation.");
+    let pending = lab.object(&project, "idea", "Pending source", "A second observation.");
+    lab.store.enroll_evolution(&project).unwrap();
+    publish(&lab, &project, &indexed, ExtractionStatus::Complete);
+    let lease = lab.store.claim_evolution(&project, 0, true).unwrap().unwrap();
+    assert_eq!(lease.event.object, pending);
+}
+
+#[test]
+fn only_confirmed_old_muse_truncations_are_requeued() {
+    struct CappedMuse;
+    impl ClaimExtractor for CappedMuse {
+        fn version(&self) -> &str { crate::providers::graph_app::CAPPED_MUSE_EXTRACTOR }
+        fn extract<'a>(&'a self, snapshot: &'a Snapshot) -> crate::async_util::BoxFuture<'a, std::result::Result<Extraction, ExtractionFailure>> {
+            Box::pin(async move {
+                Err(ExtractionFailure::Provider(if snapshot.title == "Truncated" { Failure::Truncated } else { Failure::UnknownAttempt }))
+            })
+        }
+    }
+    let lab = Lab::new();
+    let project = create(&lab, 0);
+    let truncated = lab.object(&project, "idea", "Truncated", "A long extraction.");
+    lab.object(&project, "idea", "Unknown", "An interrupted extraction.");
+    lab.store.enroll_evolution(&project).unwrap();
+    let one = Semantic::new("one", false);
+    let two = Semantic::new("two", true);
+    let pipeline = Pipeline {
+        notices: None, extractor: Some(&CappedMuse), one: &one, two: &two, verifier: None,
+        embedding: None, semantic: &fixture_policy(), retrieval: &Default::default(), cloud_index: None, stage: None,
+    };
+    for _ in 0..10 {
+        let Some(next) = lab.store.app_graph_next_work(&project).unwrap() else { break };
+        assert!(step(&lab, &project, next, &pipeline).is_some());
+    }
+    assert_eq!(lab.store.app_graph_next_work(&project).unwrap(), None);
+    assert_eq!(lab.store.truncated_muse_sources(&project).unwrap(), BTreeSet::from([truncated]));
+    lab.store.resume_truncated_muse(&project).unwrap();
+    assert_eq!(lab.store.evolution_progress(&project).unwrap().dirty_sources, 1);
+    assert_eq!(one.calls.load(Ordering::SeqCst), 0);
+    assert_eq!(two.calls.load(Ordering::SeqCst), 0);
+}

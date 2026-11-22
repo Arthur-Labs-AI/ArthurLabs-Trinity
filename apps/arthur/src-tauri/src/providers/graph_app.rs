@@ -38,6 +38,9 @@ const MUSE_ENDPOINT: &str = "https://opencode.ai/inference/go/openai/v1/response
 const MUSE_ENDPOINT: &str = "http://127.0.0.1:15492/v1/responses";
 const P4_LIMIT: usize = 12_288;
 const P4_OUTPUT: u32 = 2048;
+const MUSE_OUTPUT_LIMIT: u32 = 131_072;
+pub(crate) const CAPPED_MUSE_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.1.muse";
+pub(crate) const MUSE_EXTRACTOR: &str = "cg2.extraction.unique-quotes.muse.2";
 
 fn descriptor(version: &str, reasoning: bool, input: usize, output: u32) -> Descriptor {
     Descriptor {
@@ -98,7 +101,7 @@ impl Providers {
             .named_graph_credential(provider)
             .ok_or(Failure::NotConfigured)?;
         let s2 = system_two_descriptor();
-        let p1 = descriptor(
+        let mut p1 = descriptor(
             "cg2.extraction.unique-quotes.luna.1",
             false,
             GENERAL_LIMIT,
@@ -120,6 +123,11 @@ impl Providers {
             }
             desc
         };
+        p1 = adapt(p1);
+        if muse {
+            p1.capability_version = MUSE_EXTRACTOR.into();
+            p1.max_output_tokens = MUSE_OUTPUT_LIMIT;
+        }
         let session = uuid::Uuid::new_v4().to_string();
         let drex = Drex::new(ai.drex_credential())?;
         #[cfg(all(unix, feature = "cg2-ui-fixture"))]
@@ -137,7 +145,7 @@ impl Providers {
                 usage.clone(),
             )?),
             extractor: Extractor(Luna::new(
-                adapt(p1),
+                p1,
                 credential.clone(),
                 session.clone(),
                 overrun.clone(),
@@ -359,25 +367,31 @@ impl Luna {
             }
             self.post(ENDPOINT, attempt, &generation).await?
         };
-        let reply = decode_completion(&response, descriptor)?;
+        let reply = decode_completion(&response, descriptor);
+        let (input, output) = match &reply {
+            Ok(reply) => (reply.input_tokens, reply.output_tokens),
+            Err(error) if muse && matches!(error.reason, Failure::Truncated | Failure::Refused) => {
+                (error.input_tokens, error.output_tokens)
+            }
+            Err(_) => return reply,
+        };
         if (!muse && response["service_tier"] != "default")
             || response
                 .pointer("/usage/input_tokens_details/cache_write_tokens")
                 .and_then(Value::as_u64)
                 .unwrap_or(0)
                 != 0
-            || reply.input_tokens.is_none_or(|n| n > cap as u64)
-            || reply
-                .output_tokens
-                .is_none_or(|n| n > u64::from(descriptor.max_output_tokens))
+            || input.is_some_and(|n| n > cap as u64)
+            || output.is_some_and(|n| n > u64::from(descriptor.max_output_tokens))
+            || (reply.is_ok() && input.zip(output).is_none())
         {
             self.overrun.store(true, Ordering::Release);
-            return Err(failure(Failure::CostOverrun, Some(&reply)));
+            return Err(ProviderFailure { reason: Failure::CostOverrun, input_tokens: input, output_tokens: output });
         }
-        if let Some((input, output)) = reply.input_tokens.zip(reply.output_tokens) {
+        if let Some((input, output)) = input.zip(output) {
             dispatch.report(app_usage::cost(input, output, input_rate, output_rate));
         }
-        Ok(reply)
+        reply
     }
 }
 

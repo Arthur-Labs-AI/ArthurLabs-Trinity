@@ -29,6 +29,13 @@ use std::{
 const MAX_ATTEMPTS: i64 = 3;
 const MAX_IMPACT: usize = 512;
 const MAX_CANDIDATES: usize = 128;
+const TRUNCATED_MUSE_SOURCES: &str = "SELECT p.object_id FROM cg2_claim_projections p
+    JOIN knowledge_objects o ON o.id=p.object_id AND o.project_id=p.project_id AND o.current_revision_id=p.revision_id
+    WHERE p.project_id=?1 AND p.extractor=?2 AND json_extract(p.payload,'$.status')='failed'
+    AND EXISTS(SELECT 1 FROM cg2_evolution_jobs j JOIN cg2_evolution_attempts a ON a.job_id=j.id
+        WHERE j.project_id=p.project_id AND j.object_id=p.object_id
+        AND json_extract(j.snapshot,'$.source.revision')=p.revision_id
+        AND EXISTS(SELECT 1 FROM json_each(a.diagnostic,'$.reasons') WHERE value='claim_extraction_provider_Truncated'))";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -314,7 +321,7 @@ impl CaptureStore {
         })).map_err(JournaledError::flatten)
     }
 
-    fn claim_evolution(&self, project: &str, now: i64) -> Result<Option<Lease>> {
+    fn claim_evolution(&self, project: &str, now: i64, prioritize_extraction: bool) -> Result<Option<Lease>> {
         self.journaled_write(|w| w.domain(|c| {
             let (project_generation,epoch,archived)=project_clock(c,project)?;
             let busy:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM cg2_evolution_jobs WHERE project_id=?1 AND state='running')",[project],|r|r.get(0))?;
@@ -328,8 +335,13 @@ impl CaptureStore {
                  FROM cg2_evolution_sources s WHERE s.project_id=?1 AND s.generation>s.consumed
                  AND NOT EXISTS(SELECT 1 FROM cg2_evolution_jobs j WHERE j.project_id=s.project_id AND j.object_id=s.object_id
                  AND j.source_generation=s.generation AND j.project_generation=?2 AND j.due>?3)
-                 ORDER BY s.consumed DESC,s.object_id LIMIT 1",
-                params![project,project_generation,now],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?))).optional()?;
+                 ORDER BY CASE WHEN ?4 AND EXISTS(
+                    SELECT 1 FROM knowledge_objects o WHERE o.project_id=s.project_id AND o.id=s.object_id
+                    AND NOT EXISTS(SELECT 1 FROM cg2_claim_projections p WHERE p.project_id=o.project_id
+                        AND p.object_id=o.id AND p.revision_id=o.current_revision_id
+                        AND json_extract(p.payload,'$.status')='complete')) THEN 0 ELSE 1 END,
+                    s.consumed DESC,s.object_id LIMIT 1",
+                params![project,project_generation,now,prioritize_extraction],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?))).optional()?;
             let Some((object,generation,consumed,cause,previous))=row else {return Ok(None);};
             let previous:Option<Previous>=previous.map(|raw|decode(&raw)).transpose()?;
             let (source,invalid)=match source(c,project,&object) {
@@ -443,6 +455,22 @@ impl CaptureStore {
         })).map_err(JournaledError::flatten)
     }
 
+    pub(crate) fn truncated_muse_sources(&self, project: &str) -> Result<BTreeSet<String>> {
+        let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+        let mut query = c.prepare(TRUNCATED_MUSE_SOURCES)?;
+        let rows = query.query_map(params![project, crate::providers::graph_app::CAPPED_MUSE_EXTRACTOR], |row| row.get(0))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub(crate) fn resume_truncated_muse(&self, project: &str) -> Result<()> {
+        self.journaled_write(|w| w.domain(|c| {
+            c.execute(&format!("UPDATE cg2_evolution_sources SET generation=generation+1,cause='resumed'
+                WHERE project_id=?1 AND generation=consumed AND object_id IN ({TRUNCATED_MUSE_SOURCES})"),
+                params![project, crate::providers::graph_app::CAPPED_MUSE_EXTRACTOR])?;
+            Ok(())
+        })).map_err(JournaledError::flatten)
+    }
+
     pub(crate) fn retry_evolution(&self, project: &str, object: &str) -> Result<bool> {
         self.journaled_write(|w|w.domain(|c| {
             // Reopen the existing identity/plan only. An ambiguous provider attempt stays ambiguous.
@@ -516,7 +544,7 @@ pub(super) fn source_progress(c: &Connection, project: &str) -> rusqlite::Result
         "SELECT count(*) FILTER (WHERE s.generation>s.consumed),
                 count(*) FILTER (WHERE s.generation=s.consumed AND
                     j.state IN ('failed','blocked','partial','deferred','cancelled','pending','running')),
-                count(*) FILTER (WHERE s.generation=s.consumed AND j.state='deferred' AND
+                count(*) FILTER (WHERE s.generation=s.consumed AND j.state IN ('blocked','deferred') AND
                     EXISTS (SELECT 1 FROM json_each(j.diagnostic,'$.reasons') WHERE value='claims_incomplete'))
          FROM cg2_evolution_sources s
          JOIN cg2_evolution_projects p ON p.project_id=s.project_id
@@ -793,7 +821,7 @@ impl CaptureStore {
         pipeline: &Pipeline<'_>,
         stop: &AtomicBool,
     ) -> Result<Option<State>> {
-        let Some(lease) = self.claim_evolution(project, now)? else {
+        let Some(lease) = self.claim_evolution(project, now, pipeline.cloud_index.is_some() && pipeline.extractor.is_some())? else {
             return Ok(None);
         };
         let mut diagnostic = Diagnostic::default();
@@ -894,9 +922,13 @@ impl CaptureStore {
                     Ok(Ok(_)) => note(d, "claim_projection_published"),
                     Ok(Err(ProjectionError::Provider(ExtractionFailure::Provider(reason)))) => {
                         note(d, &format!("claim_extraction_provider_{reason:?}"));
+                        if reason == Failure::Truncated && extractor.version() == crate::providers::graph_app::MUSE_EXTRACTOR {
+                            return Ok(State::Blocked);
+                        }
                     }
                     Ok(Err(ProjectionError::Provider(ExtractionFailure::AttemptAlreadyRecorded))) => {
                         note(d, "claim_extraction_attempt_already_recorded");
+                        return Ok(State::Blocked);
                     }
                     Ok(Err(ProjectionError::Provider(ExtractionFailure::MalformedOutput))) => {
                         note(d, "claim_extraction_malformed_output");

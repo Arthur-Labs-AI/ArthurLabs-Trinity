@@ -29,6 +29,7 @@ use crate::{
         graph_v2_index::IndexBudget,
     },
 };
+use crate::providers::graph_app::{CAPPED_MUSE_EXTRACTOR, MUSE_EXTRACTOR};
 
 const EMBEDDING_RATE: u64 = 20_000;
 const STEPS_PER_BATCH: u32 = 8;
@@ -190,6 +191,16 @@ impl ClaimExtractor for HeldExtraction<'_> {
                 .map_err(|_| ExtractionFailure::Unavailable)?;
             if self.stop.load(Ordering::Acquire) || current.snapshot().key != *key {
                 return Err(ExtractionFailure::Unavailable);
+            }
+            if self.version() == MUSE_EXTRACTOR {
+                let old_id = classification::fingerprint(&("p1", CAPPED_MUSE_EXTRACTOR, key));
+                let was_reserved: bool = ledger(self.store.data_root())
+                    .and_then(|db| db.query_row("SELECT EXISTS(SELECT 1 FROM holds WHERE id=?1)", [&old_id], |r| r.get(0)).map_err(|_| STORAGE))
+                    .map_err(|_| ExtractionFailure::Unavailable)?;
+                if was_reserved && !self.store.truncated_muse_sources(&key.project.0)
+                    .map_err(|_| ExtractionFailure::Unavailable)?.contains(&key.object.0) {
+                    return Err(ExtractionFailure::AttemptAlreadyRecorded);
+                }
             }
             let id = classification::fingerprint(&("p1", self.version(), key));
             // The step already holds the monetary cap. This marker prevents resending an
@@ -382,7 +393,14 @@ pub fn cg2_processing(
         progress: enrolled
             .then(|| store.evolution_progress(&project_id))
             .transpose()
-            .map_err(|_| STORAGE)?,
+            .map_err(|_| STORAGE)?
+            .map(|mut progress| {
+                if ai.language_provider() == "opencode" {
+                    progress.can_resume |= store.truncated_muse_sources(&project_id)
+                        .is_ok_and(|sources| !sources.is_empty());
+                }
+                progress
+            }),
     })
 }
 
@@ -446,6 +464,9 @@ pub fn cg2_start(
         }
     }
     store.resume_cancelled_evolution(&project_id).map_err(|_| STORAGE)?;
+    if language_provider == "opencode" {
+        store.resume_truncated_muse(&project_id).map_err(|_| STORAGE)?;
+    }
     if store.app_graph_next_work(&project_id)?.is_none()
         && !store.app_graph_provider_changed(&project_id, language_provider)? {
         return Err("graph_no_eligible_work");
