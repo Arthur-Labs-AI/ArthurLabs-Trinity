@@ -4,6 +4,7 @@ import { cognitiveGraph, type Processing } from "../../client/cognitive-graph";
 import { describeEmptyInference } from "./inference-message";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useProjects } from "../projects/projects-context";
+import { useKnowledge } from "../knowledge/knowledge-context";
 import { translate } from "../../i18n";
 
 export interface GraphState {
@@ -135,6 +136,7 @@ async function inferCognitiveGraph(project: string, isCurrent: () => boolean, up
 export function useGraph(): GraphState {
   const client = useArthurClient();
   const { activeProjectId, dataVersion } = useProjects();
+  const { objects } = useKnowledge();
   const [status, setStatus] = useState<GraphState["status"]>("loading");
   const [relations, setRelations] = useState<CognitiveRelation[]>([]);
   const [externalObjects, setExternalObjects] = useState<ExternalObject[]>([]);
@@ -164,7 +166,7 @@ export function useGraph(): GraphState {
     };
     void read();
     return () => { active = false; window.clearTimeout(timer); };
-  }, [activeProjectId, client, dataVersion, inferring]);
+  }, [activeProjectId, client, dataVersion, inferring, objects]);
 
   const cancelAnalysis = useCallback(async () => {
     if (!activeProjectId || !processing?.running) return;

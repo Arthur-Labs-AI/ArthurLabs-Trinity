@@ -218,7 +218,9 @@ export function ConnectionsScreen() {
               ))}
             </div>
             {shown.length === 0 ? (
-              <p className="note">{t("No connections yet. Use “Find connections”, or select an idea and add one yourself.")}</p>
+              <p className="note">{index.usable.length > 0
+                ? t("No connections match this filter.")
+                : t("No connections yet. Use “Find connections”, or select an idea and add one yourself.")}</p>
             ) : (
               <ul aria-label={t("Connections")}>
                 {shown.map((relation) => (

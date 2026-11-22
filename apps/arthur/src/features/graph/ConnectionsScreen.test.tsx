@@ -143,6 +143,10 @@ describe("ConnectionsScreen", () => {
       const filter = within(screen.getByRole("group", { name: "Verification status" }));
       fireEvent.click(filter.getByRole("button", { name: "Verified" }));
       expect(within(map()).queryByRole("button", { name: /supports/ })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "List" }));
+      expect(screen.getByText("No connections match this filter.")).toBeTruthy();
+      expect(screen.queryByText("No connections yet. Use “Find connections”, or select an idea and add one yourself.")).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Map" }));
       fireEvent.click(filter.getByRole("button", { name: "Suggested" }));
       expect(within(map()).getByRole("button", { name: /supports.*Suggested/ })).toBeTruthy();
       expect(within(map()).queryByRole("button", { name: /related to/ })).toBeNull();

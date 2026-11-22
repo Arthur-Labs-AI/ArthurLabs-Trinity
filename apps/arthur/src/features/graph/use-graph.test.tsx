@@ -3,8 +3,11 @@ import { expect, it, vi } from "vitest";
 import { createPreviewClient } from "../../client/preview-client";
 import { deferred } from "../../test/render";
 import { useGraph } from "./use-graph";
+import { cognitiveGraph, type Processing } from "../../client/cognitive-graph";
 
 const scope = vi.hoisted(() => ({ activeProjectId: "first", dataVersion: 0 }));
+const knowledge = vi.hoisted(() => ({ objects: [] as unknown[] }));
+vi.mock("../knowledge/knowledge-context", () => ({ useKnowledge: () => knowledge }));
 const context = vi.hoisted(() => ({ client: undefined as unknown }));
 vi.mock("../projects/projects-context", () => ({ useProjects: () => scope }));
 vi.mock("../../hooks/use-arthur-client", () => ({ useArthurClient: () => context.client }));
@@ -47,4 +50,26 @@ it("ignores stale graph refresh results and errors after project switching", asy
   await waitFor(() => expect(result.current.relations).toEqual([]));
   await act(async () => { failing.reject(new Error("old project unavailable")); await refresh; });
   expect(result.current.error).toBeNull();
+});
+
+
+it("rereads native processing after source revisions refresh the knowledge collection", async () => {
+  const available = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
+  const progress = { events: 1, dirty_sources: 0, incomplete_sources: 1,
+    sources_without_complete_claims: 0, can_resume: false, jobs: {}, recent: [] };
+  const initial: Processing = { enrolled: true, running: false, phase: "paused", error: null,
+    openaiConfigured: true, drexConfigured: true, embeddingReady: true,
+    maxBatchMicrousd: 960000, reservationStepMicrousd: 120000, remainingMicrousd: 4000000, progress };
+  const processing = vi.spyOn(cognitiveGraph, "processing").mockResolvedValue(initial);
+  context.client = { ...createPreviewClient(), kind: "desktop", getGraphEmbedding: async () => ({}) };
+  scope.activeProjectId = "first";
+  try {
+    const { result, rerender } = renderHook(() => useGraph());
+    await waitFor(() => expect(result.current.processing?.progress?.dirty_sources).toBe(0));
+    processing.mockResolvedValue({ ...initial, progress: { ...progress, dirty_sources: 1, can_resume: true } });
+    knowledge.objects = [];
+    rerender();
+    await waitFor(() => expect(result.current.processing?.progress?.dirty_sources).toBe(1));
+    expect(result.current.processing?.progress?.can_resume).toBe(true);
+  } finally { processing.mockRestore(); available.mockRestore(); }
 });
