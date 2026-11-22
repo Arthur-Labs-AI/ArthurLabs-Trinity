@@ -32,6 +32,12 @@ impl fmt::Debug for ApiKey {
 /// Where the API key comes from. Read on every request, never cached or logged.
 pub trait CredentialSource: Send + Sync {
     fn api_key(&self) -> Option<ApiKey>;
+
+    fn uses_opencode(&self) -> bool { false }
+
+    fn chat_key(&self) -> Option<(ApiKey, bool)> {
+        self.api_key().map(|key| (key, false))
+    }
 }
 
 /// Reads the key from a file. Production no longer uses it (see `secrets.rs`); it remains for tests and the benchmark harness.

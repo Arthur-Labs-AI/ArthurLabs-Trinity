@@ -526,7 +526,7 @@ impl CaptureStore {
                         Err(error) => Err(error.into()),
                     };
                 }
-                if descriptor == &crate::providers::graph_app::system_two_descriptor() {
+                if descriptor == &crate::providers::graph_app::system_two_descriptor() || crate::providers::graph_app::exact_muse(descriptor) {
                     return match crate::providers::graph_app::system_two_body(descriptor, request) {
                         Ok(_) => Ok(true),
                         Err(Failure::Budget) => Ok(false),
@@ -590,6 +590,7 @@ impl CaptureStore {
             };
             let bytes = if crate::graph_v2::verification::is_luna_diagnostic_routing(&manifest.policy.version)
                 && crate::providers::graph_semantic::exact_luna(descriptor)
+                || manifest.policy.version == MUSE_DIAGNOSTIC_ROUTING && crate::providers::graph_app::exact_muse(descriptor)
             {
                 descriptor.max_input_bytes
             } else {

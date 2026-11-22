@@ -35,3 +35,9 @@ npm --prefix apps/arthur run tauri build -- --debug --bundles app \
 The seeder checks the initial state again after reopening SQLite. It verifies 40 original sources, no graph enrollment, no extracted claims and no generated or manual relationships. The export is intended for preparation before analysis. No paid inference calls, credential transfers, provider setup probes or analysis starts were part of preparation.
 
 Set `ARTHUR_PLAYGROUND_RETEST=1` to prepare **CGv2 Playground — ArthurLabs Retest** with the same corpus and fresh native source identities. It shares the original profile's provider configuration and cumulative spending ledger. The retest needs its own project cloud embedding permission.
+
+## OpenCode Go text generation
+
+In **Settings → AI & Voice → OpenCode Go**, add the Go key and confirm the Muse Spark 1.3 Contributor disclosure. This switches Arthur's text generation, including the graph's extraction, escalation and diagnostic verification. OpenAI still supplies the locked project embedding model, and Drex still provides System One. Restart the application to initialize Thought Evolution with the new provider's separate synthesis and verification permissions.
+
+Enable Contributor models in the OpenCode workspace privacy settings before running. Preparing a key or switching providers does not send the playground corpus. **Connect All** shows the new provider disclosure and spending envelope before it requeues a previously analyzed project. The same ledger retains prior reservations and usage. The Muse diagnostic path publishes successful model checks as Suggested relationships.

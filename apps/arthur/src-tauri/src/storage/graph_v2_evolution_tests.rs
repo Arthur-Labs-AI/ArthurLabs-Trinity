@@ -1270,6 +1270,11 @@ fn arthurlabs_sized_queue_retains_work_between_batches_without_dispatch() {
     assert_eq!(progress.sources_without_complete_claims, 40);
     assert!(!progress.can_resume);
     assert!(lab.store.app_graph_current_incomplete(&project).unwrap());
+    lab.store.grant_app_graph(&project, "openai", true).unwrap();
+    assert!(lab.store.app_graph_provider_changed(&project, "opencode").unwrap());
+    lab.store.grant_app_graph(&project, "opencode", true).unwrap();
+    assert!(!lab.store.app_graph_provider_changed(&project, "opencode").unwrap());
+    assert_eq!(lab.store.evolution_progress(&project).unwrap().dirty_sources, 40);
     assert_eq!(one.calls.load(Ordering::SeqCst), 0);
     assert_eq!(two.calls.load(Ordering::SeqCst), 0);
     assert!(lab.store.claim_relation_groups(&project, "", 128).unwrap().groups.is_empty());

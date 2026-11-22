@@ -19,10 +19,16 @@ pub const LUNA_DIAGNOSTIC_CONFIDENCE_FIRST: &str = "cg2.p6b.preselected.confiden
 
 pub const APP_DIAGNOSTIC_ROUTING: &str = "cg2.drex.confidence-first.1.app-diagnostic";
 
+pub const MUSE_DIAGNOSTIC_ROUTING: &str = "cg2.drex.confidence-first.1.app-muse-diagnostic";
+
+pub fn app_diagnostic_routing(version: &str) -> bool {
+    matches!(version, APP_DIAGNOSTIC_ROUTING | MUSE_DIAGNOSTIC_ROUTING)
+}
+
 pub fn confidence_first_policy(version: &str) -> bool {
     matches!(
         version,
-        CONFIDENCE_FIRST_ROUTING | LUNA_DIAGNOSTIC_CONFIDENCE_FIRST | APP_DIAGNOSTIC_ROUTING
+        CONFIDENCE_FIRST_ROUTING | LUNA_DIAGNOSTIC_CONFIDENCE_FIRST | APP_DIAGNOSTIC_ROUTING | MUSE_DIAGNOSTIC_ROUTING
     )
 }
 

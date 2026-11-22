@@ -170,7 +170,7 @@ pub fn run() {
             let evolution = evolution_runtime::build(
                 &data_dir.join("evolution"),
                 evolution_secrets,
-                llm.clone(),
+                ai.evolution_credential(),
             )?;
             app.manage(evolution.runtime);
             app.manage(

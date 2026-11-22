@@ -10,17 +10,18 @@ import { useT, translate } from "../../i18n";
 export function KeyForm({ provider, providerName, variant, submitLabel = translate("Save key"), onSaved, onCancel }: { provider: AiProviderId; providerName: string; variant: "desktop" | "mobile"; submitLabel?: string; onSaved?: () => void; onCancel?: () => void }) {
   const t = useT();
   const ai = useAiConfig();
+  const [contributorConsent, setContributorConsent] = useState(false);
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!value.trim() || busy) return;
+    if (!value.trim() || busy || (provider === "opencode" && !contributorConsent)) return;
     setBusy(true);
     setError(null);
     try {
-      await ai.setCredential(provider, value);
+      await ai.setCredential(provider, value, provider === "opencode" ? contributorConsent : undefined);
       setValue("");
       onSaved?.();
     } catch (failure) {
@@ -49,13 +50,17 @@ export function KeyForm({ provider, providerName, variant, submitLabel = transla
         disabled={busy}
         data-form-type="other"
       />
+      {provider === "opencode" && <label>
+        <input type="checkbox" checked={contributorConsent} onChange={(event) => setContributorConsent(event.target.checked)} disabled={busy} />
+        {t("Switch Arthur’s text generation to Muse Spark 1.3 Contributor. Meta may use submitted text and generated outputs to train its models.")}
+      </label>}
       {error && (
         <p role="alert" className={variant === "mobile" ? "m-note-block err" : "alert"}>
           {error}
         </p>
       )}
       <div className="ai-actions">
-        <button type="submit" className={variant === "mobile" ? "m-pbtn primary" : "btn primary"} disabled={busy || !value.trim()}>
+        <button type="submit" className={variant === "mobile" ? "m-pbtn primary" : "btn primary"} disabled={busy || !value.trim() || (provider === "opencode" && !contributorConsent)}>
           {busy ? translate("Saving…") : submitLabel}
         </button>
         {onCancel && (

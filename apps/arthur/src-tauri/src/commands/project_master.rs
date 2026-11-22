@@ -87,7 +87,7 @@ pub async fn export_project_master(
         .map_err(|_| "Arthur couldn't locate the Downloads folder.".to_string())?;
     let (project_name, input) = project_input(store.store(), &project_id)?;
     let client = http::client(Duration::from_secs(180))
-        .map_err(|_| "Arthur couldn't initialize the OpenAI connection.".to_string())?;
+        .map_err(|_| "Arthur couldn't initialize the language model connection.".to_string())?;
     let credentials = ai.credential_for(Capability::Llm);
     let result = chat::complete_json_detailed(
         &client,
@@ -111,26 +111,23 @@ pub async fn export_project_master(
     .await
     .map_err(|error| match error {
         ChatFailure::NotConfigured | ChatFailure::Auth(_) => {
-            "Check the OpenAI credential for language models in Settings.".to_string()
+            "Check the API credential for language models in Settings.".to_string()
         }
-        ChatFailure::Network => "Couldn't reach OpenAI or the request timed out.".to_string(),
-        ChatFailure::Provider(status) => format!("OpenAI returned an error (HTTP {status})."),
-        ChatFailure::Refused => "GPT-6 Luna declined to generate the document.".to_string(),
-        ChatFailure::Unreadable(reason) => format!("GPT-6 Luna returned {reason}."),
+        ChatFailure::Network => "Couldn't reach the provider or the request timed out.".to_string(),
+        ChatFailure::Provider(status) => format!("The provider returned an error (HTTP {status})."),
+        ChatFailure::Refused => "The model declined to generate the document.".to_string(),
+        ChatFailure::Unreadable(reason) => format!("The model returned {reason}."),
     })?;
-    if !result
-        .model
-        .as_deref()
-        .is_some_and(|model| chat::model_matches(model, LUNA_MODEL))
+    if !result.model_is_expected()
         || result.finish_reason.as_deref() != Some("stop")
     {
-        return Err("OpenAI didn't return a complete GPT-6 Luna result.".into());
+        return Err("The model didn't return a complete result.".into());
     }
     let document: MasterDocument = serde_json::from_str(&result.text)
-        .map_err(|_| "GPT-6 Luna returned invalid document data.".to_string())?;
+        .map_err(|_| "The model returned invalid document data.".to_string())?;
     let markdown = document.markdown.trim();
     if markdown.is_empty() {
-        return Err("GPT-6 Luna returned an empty document.".into());
+        return Err("The model returned an empty document.".into());
     }
 
     let path = save_markdown(&downloads, &project_name, markdown)

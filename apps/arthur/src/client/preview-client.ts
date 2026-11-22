@@ -265,20 +265,22 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
     ...options.recall?.semantic,
   };
   let setupCompleted = options.ai?.setupCompleted ?? true;
+  let languageProvider: AiProviderId = "openai";
   const credentials = new Set<AiProviderId>(options.ai?.credentials ?? ["openai"]);
   const aiConfig = (): AiConfig => ({
     setupCompleted,
     providers: [
       { id: "openai", name: "OpenAI", hasCredential: credentials.has("openai") },
       { id: "drex", name: "Drex", hasCredential: credentials.has("drex") },
+      { id: "opencode", name: "OpenCode Go", hasCredential: credentials.has("opencode") },
     ],
     capabilities: AI_CAPABILITIES.map((capability) => ({
       capability,
-      provider: "openai" as const,
-      providerName: "OpenAI",
-      models: capability === "llm" ? ["gpt-4.1-mini", "gpt-6-luna"] : capability === "stt" ? ["gpt-4o-transcribe"] : capability === "tts" ? ["gpt-4o-mini-tts"] : ["text-embedding-3-small"],
+      provider: capability === "llm" ? languageProvider : "openai",
+      providerName: capability === "llm" && languageProvider === "opencode" ? "OpenCode Go" : "OpenAI",
+      models: capability === "llm" ? (languageProvider === "opencode" ? ["muse-spark-1.3-contributor"] : ["gpt-4.1-mini", "gpt-6-luna"]) : capability === "stt" ? ["gpt-4o-transcribe"] : capability === "tts" ? ["gpt-4o-mini-tts"] : ["text-embedding-3-small"],
       ...(capability === "tts" ? { voice: "alloy" } : {}),
-      status: credentials.has("openai") ? ("ready" as const) : ("needsCredential" as const),
+      status: credentials.has(capability === "llm" ? languageProvider : "openai") ? ("ready" as const) : ("needsCredential" as const),
     })),
   });
   let speechStatus: SpeechStatus = { state: "idle", sessionId: 0, chunkIndex: 0, chunkCount: 0, truncated: false, outcome: null, failure: null, timings: { startupMs: 0, synthesisMs: 0, preparationMs: 0, timeToAudibleMs: 0, cleanupMs: 0 } };
@@ -1392,9 +1394,11 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
       return Promise.resolve({ ...semantic });
     },
     getAiConfig: () => Promise.resolve(aiConfig()),
-    setCredential: (provider, secret) => {
+    setCredential: (provider, secret, contributorConsent) => {
+      if (provider === "opencode" && contributorConsent !== true) return Promise.reject(new Error("Contributor consent is required."));
       if (!/^[\x21-\x7e]+$/.test(secret.trim())) return Promise.reject(new AiSetupError("invalidCredentialFormat", "That doesn’t look like a valid key. Paste it exactly as the provider gave it."));
       credentials.add(provider);
+      if (provider === "opencode") languageProvider = provider;
       return Promise.resolve(aiConfig());
     },
     hasCredential: (provider) => Promise.resolve(credentials.has(provider)),
@@ -1402,7 +1406,7 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
       credentials.delete(provider);
       return Promise.resolve(aiConfig());
     },
-    testProvider: (capability) => Promise.resolve({ capability, outcome: credentials.has("openai") ? (options.ai?.testOutcomes?.[capability] ?? "connected") : "notConfigured" }),
+    testProvider: (capability) => Promise.resolve({ capability, outcome: credentials.has(capability === "llm" ? languageProvider : "openai") ? (options.ai?.testOutcomes?.[capability] ?? "connected") : "notConfigured" }),
     completeSetup: () => {
       setupCompleted = true;
       return Promise.resolve(aiConfig());

@@ -720,6 +720,7 @@ export async function getGraphIntegrationDiagnosticsOverIpc(call: Invoke = invok
 export const purgeSemanticIndexOverIpc = (call: Invoke = invoke) => semanticOverIpc("purge_semantic_index", {}, call);
 
 const AI_MESSAGES: Record<string, string> = {
+  contributorConsentRequired: "Confirm the Muse Contributor training disclosure before saving the key.",
   invalidCredentialFormat: "That doesn’t look like a valid key. Paste it exactly as the provider gave it.",
   unknownProvider: "That provider isn’t supported.",
   unknownCapability: "That capability isn’t supported.",
@@ -744,7 +745,7 @@ async function aiConfigCall(command: string, args: Record<string, unknown>, call
 }
 
 export const getAiConfigOverIpc = (call: Invoke = invoke) => aiConfigCall("get_ai_config", {}, call);
-export const setCredentialOverIpc = (provider: AiProviderId, secret: string, call: Invoke = invoke) => aiConfigCall("set_provider_credential", { provider, secret }, call);
+export const setCredentialOverIpc = (provider: AiProviderId, secret: string, call: Invoke = invoke, contributorConsent?: boolean) => aiConfigCall("set_provider_credential", contributorConsent === undefined ? { provider, secret } : { provider, secret, contributorConsent }, call);
 export const deleteCredentialOverIpc = (provider: AiProviderId, call: Invoke = invoke) => aiConfigCall("delete_provider_credential", { provider }, call);
 export const completeSetupOverIpc = (call: Invoke = invoke) => aiConfigCall("complete_setup", {}, call);
 

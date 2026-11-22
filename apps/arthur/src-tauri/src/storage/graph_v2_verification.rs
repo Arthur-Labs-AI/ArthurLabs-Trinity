@@ -279,7 +279,8 @@ impl CaptureStore {
             let manifest = manifest(c,run)?;
             let observation = observation(c,run,candidate)?;
             let outcome = |status, reason| Ok(Admission::Complete(Box::new(Outcome::new(observation.clone(),status,reason,None))));
-            if (policy == LUNA_DIAGNOSTIC_POLICY) != is_luna_diagnostic_routing(&manifest.policy.version) {
+            if (policy == LUNA_DIAGNOSTIC_POLICY) != is_luna_diagnostic_routing(&manifest.policy.version)
+                || (policy == MUSE_DIAGNOSTIC_POLICY) != (manifest.policy.version == crate::graph_v2::classification::MUSE_DIAGNOSTIC_ROUTING) {
                 return outcome(Status::Deferred,Reason::PolicyChanged);
             }
             if !fence(c)? { return outcome(Status::Stale,Reason::Stale); }
@@ -356,6 +357,9 @@ impl CaptureStore {
                 POLICY => !same_identity(&manifest.one) && !same_identity(&manifest.two),
                 LUNA_DIAGNOSTIC_POLICY => manifest.one == crate::providers::graph_drex::descriptor()
                     && exact_luna(&manifest.two) && exact_luna(descriptor),
+                MUSE_DIAGNOSTIC_POLICY => manifest.one == crate::providers::graph_drex::descriptor()
+                    && crate::providers::graph_app::exact_muse(&manifest.two)
+                    && crate::providers::graph_app::exact_muse(descriptor),
                 _ => false,
             };
             if !descriptor.valid() || !allowed {
@@ -379,7 +383,7 @@ impl CaptureStore {
                         let bytes=encode(&request)?.len()+SYSTEM_INSTRUCTIONS.len()+4096;
                         // The diagnostic verifier can make two independently
                         // counted calls. Its descriptor covers their combined caps.
-                        let input_bound = if policy == LUNA_DIAGNOSTIC_POLICY {
+                        let input_bound = if diagnostic_policy(policy) {
                             descriptor.max_input_bytes
                         } else {
                             bytes
@@ -391,7 +395,7 @@ impl CaptureStore {
                              EXISTS(SELECT 1 FROM cg2_semantic_requests WHERE run_id=?1 AND json_extract(accounting,'$.failure')='cost_overrun')
                              OR EXISTS(SELECT 1 FROM cg2_verification_attempts WHERE run_id=?1 AND state='overrun')
                              FROM cg2_semantic_runs WHERE id=?1",[run],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?)))?;
-                        if blocked || bytes>descriptor.max_input_bytes || (used as u64).saturating_add(cost)>manifest.policy.max_cost_microusd
+                        if blocked || (policy != MUSE_DIAGNOSTIC_POLICY && bytes>descriptor.max_input_bytes) || (used as u64).saturating_add(cost)>manifest.policy.max_cost_microusd
                             || (used_tokens as u64).saturating_add(tokens)>manifest.policy.max_tokens || calls>=manifest.policy.max_requests {
                             return record(Status::Deferred,Reason::Budget);
                         }
@@ -468,7 +472,12 @@ impl CaptureStore {
             return self.verify_relation_fenced(run, candidate, verifier, stop, fence).await;
         }
         let mut outcome = self.verify_relation_inner(
-            run, candidate, verifier, stop, fence, LUNA_DIAGNOSTIC_POLICY,
+            run, candidate, verifier, stop, fence,
+            if self.semantic_manifest(run)?.policy.version == crate::graph_v2::classification::MUSE_DIAGNOSTIC_ROUTING {
+                MUSE_DIAGNOSTIC_POLICY
+            } else {
+                LUNA_DIAGNOSTIC_POLICY
+            },
         ).await?;
         outcome.partial |= self.semantic_report(run)?.partial;
         Ok(outcome)
@@ -638,8 +647,7 @@ impl CaptureStore {
                 Ok((status,answer))=>{
                     // The application keeps the evidence for inspection, but
                     // never writes a diagnostic acceptance as a verified edge.
-                    let diagnostic = work.request.observation.input.policy_version
-                        == crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING;
+                    let diagnostic = crate::graph_v2::classification::app_diagnostic_routing(&work.request.observation.input.policy_version);
                     work.edge.status=if diagnostic && status==Status::Verified { Status::Suggested } else { status };
                     work.edge.reason=answer.reason;
                     if status==Status::Verified { work.edge.evidence=answer.evidence.clone(); }
@@ -798,7 +806,7 @@ impl CaptureStore {
                 edge.reason = Reason::Stale;
             }
             if edge.status == Status::Verified && !edge.trusted_verified()
-                && !(diagnostic && edge.policy == LUNA_DIAGNOSTIC_POLICY)
+                && !(diagnostic && diagnostic_policy(&edge.policy))
             {
                 edge.status = Status::ReviewRequired;
                 edge.reason = Reason::PolicyChanged;

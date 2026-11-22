@@ -10,7 +10,7 @@
  * Mirrors the native `AiConfig` (`src-tauri/src/providers/ai.rs`).
  */
 
-export const AI_PROVIDERS = ["openai", "drex"] as const;
+export const AI_PROVIDERS = ["openai", "drex", "opencode"] as const;
 export type AiProviderId = (typeof AI_PROVIDERS)[number];
 
 /** What Arthur needs a cloud provider for. `tts` (voice output) reuses the provider account's credential like the others. */

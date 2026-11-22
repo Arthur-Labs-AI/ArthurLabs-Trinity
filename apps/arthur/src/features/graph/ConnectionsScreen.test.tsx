@@ -99,7 +99,7 @@ describe("ConnectionsScreen", () => {
       await waitFor(() => expect(connectAll.disabled).toBe(false));
       expect(screen.getByText("No work can be retried for these source revisions.")).toBeTruthy();
       expect(screen.queryByRole("group", { name: "Graph analysis consent" })).toBeNull();
-      expect(start.mock.calls).toEqual([[INBOX_PROJECT_ID, true, 4_728_468]]);
+      expect(start.mock.calls).toEqual([[INBOX_PROJECT_ID, true, 4_728_468, undefined]]);
       expect(legacy).not.toHaveBeenCalled();
       expect(within(screen.getByRole("navigation", { name: "Primary" }))
         .queryByRole("button", { name: "Cognitive Graph" })).toBeNull();

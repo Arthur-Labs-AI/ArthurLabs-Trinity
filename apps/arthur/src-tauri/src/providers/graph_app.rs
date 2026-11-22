@@ -32,6 +32,10 @@ const GENERAL_LIMIT: usize = graph_luna_wire::INPUT_CAP as usize;
 const ENDPOINT: &str = "https://api.openai.com/v1/responses";
 #[cfg(feature = "cg2-ui-fixture")]
 const ENDPOINT: &str = "http://127.0.0.1:15492/v1/responses";
+#[cfg(not(feature = "cg2-ui-fixture"))]
+const MUSE_ENDPOINT: &str = "https://opencode.ai/inference/go/openai/v1/responses";
+#[cfg(feature = "cg2-ui-fixture")]
+const MUSE_ENDPOINT: &str = "http://127.0.0.1:15492/v1/responses";
 const P4_LIMIT: usize = 12_288;
 const P4_OUTPUT: u32 = 2048;
 
@@ -50,6 +54,13 @@ fn descriptor(version: &str, reasoning: bool, input: usize, output: u32) -> Desc
         input_microusd_per_million: LUNA_STANDARD_INPUT,
         output_microusd_per_million: LUNA_STANDARD_OUTPUT,
     }
+}
+
+pub(crate) fn exact_muse(desc: &Descriptor) -> bool {
+    desc.provider == "opencode"
+        && desc.mode == ExecutionMode::Cloud
+        && desc.model == super::chat::MUSE_MODEL
+        && desc.revision.as_deref() == Some(super::chat::MUSE_MODEL)
 }
 
 pub(crate) fn system_two_descriptor() -> Descriptor {
@@ -81,9 +92,10 @@ pub(crate) struct Providers {
 }
 
 impl Providers {
-    pub(crate) fn new(ai: &AiService, usage: &Arc<StepUsage>) -> Result<Self, Failure> {
-        let openai = ai
-            .named_graph_credential("openai")
+    pub(crate) fn new(ai: &AiService, usage: &Arc<StepUsage>, provider: &str) -> Result<Self, Failure> {
+        let muse = provider == "opencode";
+        let credential = ai
+            .named_graph_credential(provider)
             .ok_or(Failure::NotConfigured)?;
         let s2 = system_two_descriptor();
         let p1 = descriptor(
@@ -98,6 +110,17 @@ impl Providers {
             P4_LIMIT * 2,
             P4_OUTPUT * 2,
         );
+        let adapt = |mut desc: Descriptor| {
+            if muse {
+                desc.provider = provider.into();
+                desc.model = super::chat::MUSE_MODEL.into();
+                desc.revision = Some(desc.model.clone());
+                desc.capability_version.push_str(".muse");
+                desc.output_microusd_per_million = 200_000;
+            }
+            desc
+        };
+        let session = uuid::Uuid::new_v4().to_string();
         let drex = Drex::new(ai.drex_credential())?;
         #[cfg(all(unix, feature = "cg2-ui-fixture"))]
         let drex = drex.loopback("http://127.0.0.1:15492/v1/systemone");
@@ -106,20 +129,22 @@ impl Providers {
         Ok(Self {
             one: drex,
             two: SystemTwo(Luna::new(
-                s2,
-                openai.clone(),
+                adapt(s2),
+                credential.clone(),
+                session.clone(),
                 overrun.clone(),
                 throttle.clone(),
                 usage.clone(),
             )?),
             extractor: Extractor(Luna::new(
-                p1,
-                openai.clone(),
+                adapt(p1),
+                credential.clone(),
+                session.clone(),
                 overrun.clone(),
                 throttle.clone(),
                 usage.clone(),
             )?),
-            verifier: DiagnosticVerifier(Luna::new(p4, openai, overrun.clone(), throttle.clone(), usage.clone())?),
+            verifier: DiagnosticVerifier(Luna::new(adapt(p4), credential, session, overrun.clone(), throttle.clone(), usage.clone())?),
             overrun,
             throttle,
         })
@@ -177,6 +202,7 @@ struct Luna {
     descriptor: Descriptor,
     credential: Arc<dyn CredentialSource>,
     http: reqwest::Client,
+    session: String,
     overrun: Arc<AtomicBool>,
     throttle: Arc<OnceLock<Failure>>,
     usage: Arc<StepUsage>,
@@ -186,6 +212,7 @@ impl Luna {
     fn new(
         descriptor: Descriptor,
         credential: Arc<dyn CredentialSource>,
+        session: String,
         overrun: Arc<AtomicBool>,
         throttle: Arc<OnceLock<Failure>>,
         usage: Arc<StepUsage>,
@@ -201,6 +228,7 @@ impl Luna {
             descriptor,
             credential,
             http,
+            session,
             overrun,
             throttle,
             usage,
@@ -221,13 +249,13 @@ impl Luna {
             .credential
             .api_key()
             .ok_or_else(|| failure(Failure::NotConfigured, None))?;
-        let mut response = self
-            .http
-            .post(endpoint)
-            .bearer_auth(key.expose())
-            .header("Idempotency-Key", attempt)
-            .json(body)
-            .send()
+        let mut outgoing = self.http.post(endpoint).bearer_auth(key.expose())
+            .header("Idempotency-Key", attempt);
+        if exact_muse(self.descriptor()) {
+            outgoing = outgoing.header("User-Agent", "ArthurStudio/0.1")
+                .header("x-opencode-session", &self.session);
+        }
+        let mut response = outgoing.json(body).send()
             .await
             .map_err(|err| {
                 failure(
@@ -241,7 +269,13 @@ impl Luna {
             })?;
         if !response.status().is_success() {
             let reason = match response.status().as_u16() {
-                401 | 403 => Failure::NotConfigured,
+                400 | 401 | 403 | 404 if exact_muse(self.descriptor()) => {
+                    let _ = self.throttle.set(Failure::NotConfigured);
+                    Failure::NotConfigured
+                }
+                401 | 403 => {
+                    Failure::NotConfigured
+                }
                 408 | 504 => Failure::Timeout,
                 429 => {
                     // Read only a small error envelope and retain only an allowlisted category.
@@ -296,26 +330,37 @@ impl Luna {
             ))
             .ok_or_else(|| failure(Failure::Budget, None))?;
         let (count, generation) = request_pair(chat, descriptor);
-        let count_result = self
-            .post(
-                &format!("{ENDPOINT}/input_tokens"),
-                &format!("{attempt}-count"),
-                &count,
-            )
-            .await
-            .and_then(|reply| validate_count(&reply).map_err(|reason| failure(reason, None)));
-        match count_result {
-            Ok(input) if input <= cap as u64 => {}
-            result => {
-                dispatch.report(0);
-                return Err(result
-                    .err()
-                    .unwrap_or_else(|| failure(Failure::Budget, None)));
+        let muse = exact_muse(descriptor);
+        let response = if muse {
+            let mut generation = generation;
+            let object = generation.as_object_mut().expect("responses request is an object");
+            for field in ["truncation", "service_tier", "temperature"] {
+                object.remove(field);
             }
-        }
-        let response = self.post(ENDPOINT, attempt, &generation).await?;
+            generation["reasoning"] = json!({"effort":"minimal"});
+            self.post(MUSE_ENDPOINT, attempt, &generation).await?
+        } else {
+            let count_result = self
+                .post(
+                    &format!("{ENDPOINT}/input_tokens"),
+                    &format!("{attempt}-count"),
+                    &count,
+                )
+                .await
+                .and_then(|reply| validate_count(&reply).map_err(|reason| failure(reason, None)));
+            match count_result {
+                Ok(input) if input <= cap as u64 => {}
+                result => {
+                    dispatch.report(0);
+                    return Err(result
+                        .err()
+                        .unwrap_or_else(|| failure(Failure::Budget, None)));
+                }
+            }
+            self.post(ENDPOINT, attempt, &generation).await?
+        };
         let reply = decode_completion(&response, descriptor)?;
-        if response["service_tier"] != "default"
+        if (!muse && response["service_tier"] != "default")
             || response
                 .pointer("/usage/input_tokens_details/cache_write_tokens")
                 .and_then(Value::as_u64)
@@ -396,7 +441,11 @@ impl Verifier for DiagnosticVerifier {
         self.0.descriptor()
     }
     fn qualified_for(&self, policy: &str) -> bool {
-        policy == verification::LUNA_DIAGNOSTIC_POLICY
+        if exact_muse(self.descriptor()) {
+            policy == verification::MUSE_DIAGNOSTIC_POLICY
+        } else {
+            policy == verification::LUNA_DIAGNOSTIC_POLICY
+        }
     }
 
     fn assess<'a>(

@@ -215,6 +215,9 @@ fn pair_key(input: &Input) -> String {
     };
     let mut ends = [identity(&input.a), identity(&input.b)];
     ends.sort();
+    if input.policy_version == crate::graph_v2::classification::MUSE_DIAGNOSTIC_ROUTING {
+        return fingerprint(&(VERSION, &input.policy_version, &input.a.snapshot.key.project.0, &input.project_epoch, ends));
+    }
     fingerprint(&(
         VERSION,
         &input.a.snapshot.key.project.0,
@@ -859,7 +862,7 @@ impl CaptureStore {
         }
         // Cloud operations require the bounded diagnostic composition.
         if (pipeline.cloud_index.is_none()
-            || pipeline.semantic.version != crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING)
+            || !crate::graph_v2::classification::app_diagnostic_routing(&pipeline.semantic.version))
             && [pipeline.one.descriptor(), pipeline.two.descriptor()]
             .into_iter()
             .chain(pipeline.verifier.map(|v| v.descriptor()))

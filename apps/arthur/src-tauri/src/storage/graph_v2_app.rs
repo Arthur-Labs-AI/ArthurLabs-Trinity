@@ -16,7 +16,7 @@ use crate::graph_v2::{
     claims::{ExtractionStatus, Span},
     decision::{Evidence, Verdict},
     ontology::{Direction, RelationKind},
-    verification::{Reason, Status, LUNA_DIAGNOSTIC_POLICY},
+    verification::{diagnostic_policy, Reason, Status},
 };
 
 #[derive(Serialize)]
@@ -104,7 +104,7 @@ fn relation(edge: Edge) -> AppResult<Relation> {
     } else {
         (&input.b, &input.a)
     };
-    let diagnostic = edge.policy == LUNA_DIAGNOSTIC_POLICY;
+    let diagnostic = diagnostic_policy(&edge.policy);
     let status = if diagnostic && edge.status == Status::Verified {
         Status::Suggested
     } else if edge.status == Status::Verified && !edge.trusted_verified() {
@@ -314,35 +314,58 @@ impl CaptureStore {
         c.query_row(
             "SELECT EXISTS(
                 SELECT 1 FROM cg2_semantic_runs r JOIN cg2_semantic_requests a ON a.run_id=r.id
-                    WHERE json_extract(r.manifest,'$.policy.version')=?1
+                    WHERE json_extract(r.manifest,'$.policy.version') IN (?1,?2)
                         AND json_extract(a.accounting,'$.failure')='cost_overrun'
                 UNION ALL
                 SELECT 1 FROM cg2_semantic_runs r JOIN cg2_verification_attempts a ON a.run_id=r.id
-                    WHERE json_extract(r.manifest,'$.policy.version')=?1 AND
+                    WHERE json_extract(r.manifest,'$.policy.version') IN (?1,?2) AND
                         (a.state='overrun' OR json_extract(a.accounting,'$.failure')='cost_overrun')
                 UNION ALL
                 SELECT 1 FROM cg2_evolution_jobs WHERE json_extract(diagnostic,'$.reasons')
                   LIKE '%embedding_accounting_overrun%'
             )",
-            [crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING],
+            [crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING, crate::graph_v2::classification::MUSE_DIAGNOSTIC_ROUTING],
             |row| row.get(0),
         )
         .map_err(|_| READ_ERROR)
     }
 
-    pub(crate) fn grant_app_graph(&self, project: &str, enabled: bool) -> AppResult<()> {
+    pub(crate) fn app_graph_provider_changed(&self, project: &str, language_provider: &str) -> AppResult<bool> {
+        let c = self.connection.lock().map_err(|_| READ_ERROR)?;
+        open_project_in(&c, project).map_err(|_| "graph_project_unavailable")?;
+        graph_provider_changed(&c, project, language_provider).map_err(|_| READ_ERROR)
+    }
+
+    pub(crate) fn grant_app_graph(&self, project: &str, language_provider: &str, enabled: bool) -> AppResult<()> {
         self.journaled_write(|writer| writer.domain(|c| -> Result<_, super::graph_v2_classification::Error> {
             open_project_in(c, project)?;
-            for (provider, stage) in [("drex", "one"), ("openai", "two")] {
+            if enabled && graph_provider_changed(c, project, language_provider)? {
+                c.execute("UPDATE cg2_semantic_permissions SET enabled=0,generation=generation+1
+                    WHERE project_id=?1 AND stage='two' AND provider<>?2 AND enabled=1", params![project,language_provider])?;
+                c.execute("UPDATE cg2_verification_permissions SET enabled=0,generation=generation+1
+                    WHERE project_id=?1 AND provider<>?2 AND enabled=1", params![project,language_provider])?;
+                c.execute("UPDATE cg2_evolution_projects SET generation=generation+1,events=events+1 WHERE project_id=?1", [project])?;
+                c.execute("UPDATE cg2_evolution_sources SET generation=generation+1,cause='resumed' WHERE project_id=?1", [project])?;
+            }
+            for (provider, stage) in [("drex", "one"), (language_provider, "two")] {
                 c.execute("INSERT INTO cg2_semantic_permissions(project_id,provider,stage,enabled,generation)
                     VALUES(?1,?2,?3,?4,1) ON CONFLICT(project_id,provider,stage) DO UPDATE
                     SET enabled=excluded.enabled,generation=generation+1 WHERE enabled<>excluded.enabled",
                     params![project,provider,stage,enabled])?;
             }
-            c.execute("INSERT INTO cg2_verification_permissions VALUES(?1,'openai',?2,1)
+            c.execute("INSERT INTO cg2_verification_permissions VALUES(?1,?2,?3,1)
                 ON CONFLICT(project_id,provider) DO UPDATE SET enabled=excluded.enabled,generation=generation+1
-                WHERE enabled<>excluded.enabled", params![project,enabled])?;
+                WHERE enabled<>excluded.enabled", params![project,language_provider,enabled])?;
             Ok(())
         })).map_err(|_: JournaledError<super::graph_v2_classification::Error>| READ_ERROR)
     }
+}
+
+fn graph_provider_changed(c: &Connection, project: &str, provider: &str) -> rusqlite::Result<bool> {
+    c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM cg2_semantic_permissions
+            WHERE project_id=?1 AND stage='two' AND provider<>?2 AND enabled=1)",
+        params![project, provider],
+        |row| row.get(0),
+    )
 }

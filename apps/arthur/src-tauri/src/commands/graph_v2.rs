@@ -299,6 +299,9 @@ pub(crate) struct Processing {
     phase: Option<&'static str>,
     error: Option<&'static str>,
     openai_configured: bool,
+    language_provider: &'static str,
+    language_provider_configured: bool,
+    provider_changed: bool,
     drex_configured: bool,
     embedding_ready: bool,
     max_batch_microusd: u64,
@@ -364,6 +367,9 @@ pub fn cg2_processing(
         error: error.or_else(|| halted.then_some(OVERSPEND)),
         embedding_ready,
         openai_configured: ai.has_credential("openai").unwrap_or(false),
+        language_provider: ai.language_provider(),
+        language_provider_configured: ai.has_credential(ai.language_provider()).unwrap_or(false),
+        provider_changed: store.app_graph_provider_changed(&project_id, ai.language_provider())?,
         drex_configured: ai.drex_credential().api_key().is_some(),
         max_batch_microusd: STEP_HOLD * u64::from(STEPS_PER_BATCH),
         reservation_step_microusd: STEP_HOLD,
@@ -394,13 +400,21 @@ pub fn cg2_start(
     project_id: String,
     consent: bool,
     authorized_microusd: u64,
+    language_provider: Option<String>,
     retry_object: Option<String>,
 ) -> AppResult<()> {
     if !consent {
         return Err("graph_consent_required");
     }
     store.app_graph_access(&project_id)?;
-    if !ai.has_credential("openai").unwrap_or(false) || ai.drex_credential().api_key().is_none() {
+    let configured_provider = ai.language_provider();
+    if language_provider.as_deref().unwrap_or("openai") != configured_provider {
+        return Err("graph_provider_changed");
+    }
+    let language_provider = configured_provider;
+    if !ai.has_credential("openai").unwrap_or(false)
+        || !ai.has_credential(language_provider).unwrap_or(false)
+        || ai.drex_credential().api_key().is_none() {
         return Err("graph_credentials_required");
     }
     let config = store
@@ -411,7 +425,7 @@ pub fn cg2_start(
     let embedding = OpenAiGraph::for_project(&ai, &config.identity)
         .map_err(|_| "graph_embedding_unavailable")?;
     let usage = Arc::new(StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS));
-    let providers = Providers::new(&ai, &usage).map_err(|_| "graph_providers_unavailable")?;
+    let providers = Providers::new(&ai, &usage, language_provider).map_err(|_| "graph_providers_unavailable")?;
     let mut active = jobs.0.lock().map_err(|_| STORAGE)?;
     if active.values().any(|job| job.running) {
         return Err("graph_analysis_already_running");
@@ -432,10 +446,11 @@ pub fn cg2_start(
         }
     }
     store.resume_cancelled_evolution(&project_id).map_err(|_| STORAGE)?;
-    if store.app_graph_next_work(&project_id)?.is_none() {
+    if store.app_graph_next_work(&project_id)?.is_none()
+        && !store.app_graph_provider_changed(&project_id, language_provider)? {
         return Err("graph_no_eligible_work");
     }
-    store.grant_app_graph(&project_id, true)?;
+    store.grant_app_graph(&project_id, language_provider, true)?;
     let stop = Arc::new(AtomicBool::new(false));
     active.insert(
         project_id.clone(),
@@ -450,6 +465,7 @@ pub fn cg2_start(
 
     let jobs = jobs.inner().clone();
     let store = store.inner().clone();
+    let ai = ai.inner().clone();
     tauri::async_runtime::spawn(async move {
         let stage = |phase| {
             if let Ok(mut active) = jobs.0.lock() {
@@ -464,7 +480,7 @@ pub fn cg2_start(
             stop: &stop,
         };
         let policy = Policy {
-            version: APP_DIAGNOSTIC_ROUTING.into(),
+            version: if language_provider == "opencode" { classification::MUSE_DIAGNOSTIC_ROUTING } else { APP_DIAGNOSTIC_ROUTING }.into(),
             seed: 2041,
             audit_ppm: BTreeMap::from([("routine".into(), 50_000)]),
             high_risk: BTreeSet::new(),
@@ -505,6 +521,11 @@ pub fn cg2_start(
         loop {
             if stop.load(Ordering::Acquire) {
                 outcome = "cancelled";
+                break;
+            }
+            if ai.language_provider() != language_provider {
+                outcome = "provider_changed";
+                error = Some("graph_provider_changed");
                 break;
             }
             let now = time::OffsetDateTime::now_utc().unix_timestamp();
@@ -556,11 +577,11 @@ pub fn cg2_start(
             }
             if let Some(reason) = providers.throttle.get() {
                 outcome = "provider_throttled";
-                error = Some(match reason {
+                error = Some(if language_provider == "opencode" { "graph_opencode_throttled" } else { match reason {
                     classification::Failure::ProviderQuota => "graph_openai_quota",
                     classification::Failure::ProviderRateLimit => "graph_openai_rate_limit",
                     _ => "graph_openai_throttled",
-                });
+                }});
                 break;
             }
             match result {

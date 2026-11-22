@@ -552,7 +552,7 @@ export interface ArthurClient {
    */
   getAiConfig(): Promise<AiConfig>;
   /** Write-only. The secret is moved into secure storage and never returned; the resolved configuration contains no key. */
-  setCredential(provider: AiProviderId, secret: string): Promise<AiConfig>;
+  setCredential(provider: AiProviderId, secret: string, contributorConsent?: boolean): Promise<AiConfig>;
   hasCredential(provider: AiProviderId): Promise<boolean>;
   /** Removes the provider's credential. Every capability bound to it becomes unavailable; local knowledge is untouched. */
   deleteCredential(provider: AiProviderId): Promise<AiConfig>;

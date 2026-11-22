@@ -183,7 +183,7 @@ export function createMobileClient(call?: Invoke): ArthurClient {
     setSemanticRecallEnabled: (enabled) => setSemanticRecallEnabledOverIpc(enabled, call),
     purgeSemanticIndex: () => purgeSemanticIndexOverIpc(call),
     getAiConfig: () => getAiConfigOverIpc(call),
-    setCredential: (provider, secret) => setCredentialOverIpc(provider, secret, call),
+    setCredential: (provider, secret, consent) => setCredentialOverIpc(provider, secret, call, consent),
     hasCredential: (provider) => hasCredentialOverIpc(provider, call),
     deleteCredential: (provider) => deleteCredentialOverIpc(provider, call),
     testProvider: (capability) => testProviderOverIpc(capability, call),

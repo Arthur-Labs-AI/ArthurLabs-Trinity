@@ -16,6 +16,7 @@ use super::secrets::{migrate_legacy_file, SecretError, SecretStore};
 
 /// A credential for one capability, resolved at the moment of each request.
 struct BoundCredential {
+    pinned: Option<ProviderId>,
     capability: Capability,
     config: Arc<AiConfigStore>,
     store: Arc<dyn SecretStore>,
@@ -23,8 +24,19 @@ struct BoundCredential {
 
 impl CredentialSource for BoundCredential {
     fn api_key(&self) -> Option<ApiKey> {
-        self.store
-            .get(self.config.read().provider_for(self.capability))
+        let configured = self.config.read().provider_for(self.capability);
+        if self.pinned.is_some_and(|pinned| pinned != configured) { return None; }
+        self.store.get(configured)
+    }
+
+    fn uses_opencode(&self) -> bool {
+        self.pinned.unwrap_or_else(|| self.config.read().provider_for(self.capability)) == ProviderId::OpenCode
+    }
+
+    fn chat_key(&self) -> Option<(ApiKey, bool)> {
+        let provider = self.config.read().provider_for(self.capability);
+        if self.pinned.is_some_and(|pinned| pinned != provider) { return None; }
+        self.store.get(provider).map(|key| (key, provider == ProviderId::OpenCode))
     }
 }
 
@@ -89,6 +101,7 @@ pub struct ProviderTestResult {
 pub enum AiError {
     /// The value is not a plausible key. Says nothing about the value itself.
     InvalidCredentialFormat,
+    ContributorConsentRequired,
     UnknownProvider,
     UnknownCapability,
     UnsupportedVoiceOrModel,
@@ -141,6 +154,10 @@ impl AiService {
         self
     }
 
+    pub(crate) fn language_provider(&self) -> &'static str {
+        self.config.read().provider_for(Capability::Llm).as_str()
+    }
+
     pub(crate) fn named_graph_credential(&self, provider: &str) -> Option<Arc<dyn CredentialSource>> {
         Some(Arc::new(NamedGraphCredential { provider: ProviderId::parse(provider)?, store: self.store.clone() }))
     }
@@ -158,7 +175,17 @@ impl AiService {
 
     pub fn credential_for(&self, capability: Capability) -> Arc<dyn CredentialSource> {
         Arc::new(BoundCredential {
+            pinned: None,
             capability,
+            config: self.config.clone(),
+            store: self.store.clone(),
+        })
+    }
+
+    pub(crate) fn evolution_credential(&self) -> Arc<dyn CredentialSource> {
+        Arc::new(BoundCredential {
+            pinned: Some(self.config.read().provider_for(Capability::Llm)),
+            capability: Capability::Llm,
             config: self.config.clone(),
             store: self.store.clone(),
         })
@@ -208,6 +235,11 @@ impl AiService {
         let provider = ProviderId::parse(provider).ok_or(AiError::UnknownProvider)?;
         let key = ApiKey::parse(secret).ok_or(AiError::InvalidCredentialFormat)?;
         self.store.set(provider, &key)?;
+        if provider == ProviderId::OpenCode {
+            self.config.select_opencode().map_err(|_| AiError::Storage {
+                message: "the text generation provider could not be saved".into(),
+            })?;
+        }
         Ok(self.snapshot())
     }
 
@@ -333,6 +365,22 @@ mod tests {
                 Some("alloy")
             )
         );
+    }
+
+    #[test]
+    fn opencode_switches_only_text_and_fences_the_old_evolution_provider() {
+        let dir = tempfile::tempdir().unwrap();
+        let (service, _) = service(dir.path());
+        service.set_credential("openai", "old-fixture-key").unwrap();
+        let old_evolution = service.evolution_credential();
+        let llm = service.credential_for(Capability::Llm);
+        service.set_credential("opencode", "fixture-go-key").unwrap();
+        assert!(old_evolution.api_key().is_none());
+        assert_eq!(llm.chat_key().map(|(key, go)| (key.expose().to_string(), go)), Some(("fixture-go-key".into(), true)));
+        assert!(!service.credential_for(Capability::Embeddings).uses_opencode());
+        assert_eq!(service.language_provider(), "opencode");
+        service.delete_credential("opencode").unwrap();
+        assert!(llm.chat_key().is_none());
     }
 
     #[test]

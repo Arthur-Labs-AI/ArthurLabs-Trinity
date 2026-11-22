@@ -52,6 +52,12 @@ export function graphStatus(process: Processing): string {
   if (process.error === "graph_diagnostic_budget_exhausted") {
     return translate("Graph analysis stopped at its spending limit. Saved relationships are available.");
   }
+  if (process.error === "graph_opencode_throttled") {
+    return translate("OpenCode Go rejected the request. Check the workspace’s usage and model access.");
+  }
+  if (process.error === "graph_provider_changed") {
+    return translate("The text provider changed. Start Connect All again to review the new provider disclosure.");
+  }
   if (process.error === "graph_openai_quota") {
     return translate("OpenAI denied the request because of an API quota or spending limit. Check the project’s API billing and limits before running again.");
   }
@@ -76,16 +82,17 @@ async function inferCognitiveGraph(project: string, isCurrent: () => boolean, up
   if (!isCurrent()) return;
   observe(process);
   if (!process.running) {
+    const muse = process.languageProvider === "opencode";
     if (process.error === "graph_accounting_overrun") {
       throw new Error(translate("Graph analysis is blocked because provider usage exceeded its reservation."));
     }
-    if (!process.openaiConfigured || !process.drexConfigured) {
-      throw new Error(translate("Add OpenAI and Drex keys in Settings → AI & Voice to run graph analysis."));
+    if (!process.openaiConfigured || !process.drexConfigured || process.languageProviderConfigured === false) {
+      throw new Error(translate(muse ? "Graph analysis needs OpenCode Go, OpenAI embeddings, and Drex keys in Settings → AI & Voice." : "Add OpenAI and Drex keys in Settings → AI & Voice to run graph analysis."));
     }
     if (!process.embeddingReady) {
       return;
     }
-    if (process.progress?.can_resume === false) {
+    if (!process.providerChanged && process.progress?.can_resume === false) {
       update(translate(process.progress.incomplete_sources > 0
         ? "No work can be retried for these source revisions."
         : "All current sources have been processed."));
@@ -101,10 +108,11 @@ async function inferCognitiveGraph(project: string, isCurrent: () => boolean, up
       useGrouping: false,
     }).format(microusd / 1_000_000);
     if (!await authorize(translate(
-      "Analyze all eligible ideas in this project? OpenAI receives source text and claim context. Drex receives claim pairs and relevant context. Processing continues automatically in batches of up to USD {batch}, with a total spending limit of USD {amount}.",
+      muse ? "Analyze all eligible ideas using Muse Spark 1.3 Contributor through OpenCode Go? OpenCode receives source text and claim context, and Meta may train on submitted content and outputs. OpenAI receives text for embeddings. Drex receives claim pairs and relevant context. Batches run automatically up to USD {batch} per batch and USD {amount} total."
+        : "Analyze all eligible ideas in this project? OpenAI receives source text and claim context. Drex receives claim pairs and relevant context. Processing continues automatically in batches of up to USD {batch}, with a total spending limit of USD {amount}.",
       { amount: money(authorizedMicrousd), batch: money(Math.min(authorizedMicrousd, process.maxBatchMicrousd)) },
     )) || !isCurrent()) return;
-    await cognitiveGraph.start(project, true, authorizedMicrousd);
+    await cognitiveGraph.start(project, true, authorizedMicrousd, process.languageProvider);
     process = await cognitiveGraph.processing(project);
   }
   while (process.running && isCurrent()) {

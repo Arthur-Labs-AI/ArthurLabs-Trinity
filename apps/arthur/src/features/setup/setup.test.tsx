@@ -220,6 +220,22 @@ describe("Settings → AI & Voice", () => {
     expect(testProvider).not.toHaveBeenCalled();
   });
 
+  it("requires Contributor consent before switching text generation to OpenCode Go", async () => {
+    const client = createPreviewClient({ distillation: NOTHING });
+    renderApp(client, "settings");
+    const provider = within(await screen.findByRole("group", { name: "OpenCode Go" }));
+    fireEvent.click(provider.getByRole("button", { name: "Add key" }));
+    fireEvent.change(provider.getByLabelText("OpenCode Go API key"), { target: { value: "go-fixture-secret" } });
+    const save = provider.getByRole<HTMLButtonElement>("button", { name: "Save key" });
+    expect(save.disabled).toBe(true);
+    fireEvent.click(provider.getByRole("checkbox", { name: /Meta may use submitted text/ }));
+    fireEvent.click(save);
+    await provider.findByText(/OpenCode Go key.*configured/);
+    const { capabilities } = await client.getAiConfig();
+    expect(capabilities.find((entry) => entry.capability === "llm")?.provider).toBe("opencode");
+    expect(capabilities.find((entry) => entry.capability === "embeddings")?.provider).toBe("openai");
+  });
+
   it("shows the speech row on a phone and reflects a missing key as unavailable", async () => {
     phone.start();
     renderMobile(createPreviewClient({ distillation: NOTHING, ai: { credentials: [] } }));

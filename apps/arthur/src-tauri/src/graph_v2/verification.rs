@@ -14,6 +14,11 @@ use std::{future::Future, pin::Pin};
 
 pub const POLICY: &str = "cg2.evidence.9";
 pub const LUNA_DIAGNOSTIC_POLICY: &str = "cg2.evidence.9.luna-diagnostic.1";
+pub const MUSE_DIAGNOSTIC_POLICY: &str = "cg2.evidence.9.muse-diagnostic.1";
+pub fn diagnostic_policy(policy: &str) -> bool {
+    matches!(policy, LUNA_DIAGNOSTIC_POLICY | MUSE_DIAGNOSTIC_POLICY)
+}
+
 pub const LUNA_DIAGNOSTIC_ROUTING: &str = super::classification::LUNA_DIAGNOSTIC_CONFIDENCE_FIRST;
 
 pub fn is_luna_diagnostic_routing(version: &str) -> bool {
@@ -471,7 +476,7 @@ fn disagreement_hold(
 }
 
 pub fn assess(request: &Request, bytes: &[u8]) -> Result<(Status, Assessment), Reason> {
-    if !matches!(request.policy, POLICY | LUNA_DIAGNOSTIC_POLICY) || bytes.len() > 128 * 1024 {
+    if request.policy != POLICY && !diagnostic_policy(request.policy) || bytes.len() > 128 * 1024 {
         return Err(Reason::InvalidResponse);
     }
     let mut answer: Assessment = serde_json::from_slice(bytes).map_err(|error| {
