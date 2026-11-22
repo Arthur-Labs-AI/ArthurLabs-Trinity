@@ -70,8 +70,8 @@ export interface Processing {
   openaiConfigured: boolean;
   drexConfigured: boolean;
   embeddingReady: boolean;
-  maxRunMicrousd: number;
-  maxStepsPerRun?: number;
+  maxBatchMicrousd: number;
+  reservationStepMicrousd: number;
   remainingMicrousd: number;
   spend?: {
     reportedAtConfiguredRatesMicrousd: number;
@@ -91,7 +91,7 @@ export const cognitiveGraph = {
     invoke<Relation[]>("cg2_history", { projectId, relationId, before }),
   processing: (projectId: string) => invoke<Processing>("cg2_processing", { projectId }),
   configureDrex: (secret: string) => invoke<void>("cg2_configure_drex", { secret: secret || null }),
-  start: (projectId: string, consent: boolean, retryObject?: string) =>
-    invoke<void>("cg2_start", { projectId, consent, retryObject }),
+  start: (projectId: string, consent: boolean, authorizedMicrousd: number, retryObject?: string) =>
+    invoke<void>("cg2_start", { projectId, consent, authorizedMicrousd, retryObject }),
   cancel: (projectId: string) => invoke<void>("cg2_cancel", { projectId }),
 };

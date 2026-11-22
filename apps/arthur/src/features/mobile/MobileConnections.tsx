@@ -79,11 +79,7 @@ export function MobileConnections() {
   const { byObject } = useLineageSummaries();
   const index = useConnectionRelations();
   const busy = inferring || processing?.running;
-  const continuation = processing?.enrolled && (
-    (processing.progress?.dirty_sources ?? 0) > 0 || processing.phase === "cancelled"
-      || Boolean(processing.progress?.jobs.running)
-  );
-  const analysisLabel = !index.eligible ? t("Find connections") : continuation ? t("Continue analysis") : t("Connect All");
+  const analysisLabel = index.eligible ? t("Connect All") : t("Find connections");
   const { focusId, focus } = useNavigation();
   const { connectionsView: view, setConnectionsView: setView, openIdea } = useMobileNav();
   const { switchTo } = useProjects();

@@ -38,7 +38,7 @@ const open = async (client: ArthurClient) => {
 };
 
 describe("ConnectionsScreen", () => {
-  it("starts and continues native project analysis only after separate batch consent", async () => {
+  it("starts the native project queue once after confirming its total spending limit", async () => {
     const { client } = await graph();
     const legacy = vi.fn(client.inferRelations);
     const eligible: Awaited<ReturnType<ArthurClient["getGraphEmbedding"]>> = {
@@ -50,7 +50,7 @@ describe("ConnectionsScreen", () => {
     const ready: Processing = {
       enrolled: false, running: false, phase: null, error: null,
       openaiConfigured: true, drexConfigured: true, embeddingReady: true,
-      maxRunMicrousd: 960_000, maxStepsPerRun: 8, remainingMicrousd: 5_000_000, progress: null,
+      maxBatchMicrousd: 960_000, reservationStepMicrousd: 120_000, remainingMicrousd: 4_728_468, progress: null,
     };
     const availability = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
     const processing = vi.spyOn(cognitiveGraph, "processing").mockResolvedValue({ ...ready, embeddingReady: false });
@@ -61,14 +61,10 @@ describe("ConnectionsScreen", () => {
       return embedding;
     });
     const read = vi.spyOn(cognitiveGraph, "page").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
-    const start = vi.spyOn(cognitiveGraph, "start")
-      .mockImplementationOnce(async () => {
-        processing.mockResolvedValue({ ...ready, enrolled: true, phase: "paused",
-          progress: { events: 4, dirty_sources: 2, jobs: {}, recent: [] } });
-      })
-      .mockImplementationOnce(async () => {
-        processing.mockResolvedValue({ ...ready, enrolled: true, phase: "completed" });
-      });
+    const start = vi.spyOn(cognitiveGraph, "start").mockImplementation(async () => {
+      processing.mockResolvedValue({ ...ready, enrolled: true, running: true, phase: "embedding",
+        progress: { events: 10, dirty_sources: 2, jobs: {}, recent: [] } });
+    });
     try {
       await open({ ...client, kind: "desktop", inferRelations: legacy, getGraphEmbedding: async () => embedding, setGraphEmbeddingConsent });
       const find = await screen.findByRole<HTMLButtonElement>("button", { name: "Connect All" });
@@ -79,20 +75,18 @@ describe("ConnectionsScreen", () => {
       expect(start).not.toHaveBeenCalled();
       fireEvent.click(find);
       const consent = await screen.findByRole("group", { name: "Graph analysis consent" });
-      expect(within(consent).getByText(/8 worker steps and reserve up to USD 0\.96/)).toBeTruthy();
+      expect(within(consent).getByText(/batches of up to USD 0\.96, with a total spending limit of USD 4\.728468/)).toBeTruthy();
       fireEvent.click(within(consent).getByRole("button", { name: "Cancel" }));
       await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: "Connect All" }).disabled).toBe(false));
       expect(start).not.toHaveBeenCalled();
 
       fireEvent.click(screen.getByRole("button", { name: "Connect All" }));
       fireEvent.click(await screen.findByRole("button", { name: "Run graph analysis" }));
-      await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: "Continue analysis" }).disabled).toBe(false));
-      fireEvent.click(screen.getByRole("button", { name: "Continue analysis" }));
-      const confirmation = await screen.findByRole("button", { name: "Run graph analysis" });
-      expect(start).toHaveBeenCalledTimes(1);
-      fireEvent.click(confirmation);
+      expect(await screen.findByText("Generating claim embeddings…")).toBeTruthy();
+      expect(screen.queryByRole("group", { name: "Graph analysis consent" })).toBeNull();
+      processing.mockResolvedValue({ ...ready, enrolled: true, phase: "completed" });
       expect(await screen.findByText("Graph analysis finished.")).toBeTruthy();
-      expect(start.mock.calls).toEqual([[INBOX_PROJECT_ID, true], [INBOX_PROJECT_ID, true]]);
+      expect(start.mock.calls).toEqual([[INBOX_PROJECT_ID, true, 4_728_468]]);
       expect(legacy).not.toHaveBeenCalled();
       expect(within(screen.getByRole("navigation", { name: "Primary" }))
         .queryByRole("button", { name: "Cognitive Graph" })).toBeNull();

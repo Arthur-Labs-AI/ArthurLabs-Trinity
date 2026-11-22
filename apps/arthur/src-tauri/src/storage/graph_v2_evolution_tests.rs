@@ -1258,9 +1258,9 @@ fn arthurlabs_sized_queue_retains_work_between_batches_without_dispatch() {
         }
         let progress = lab.store.evolution_progress(&project).unwrap();
         assert_eq!(progress.jobs["deferred"], batch * 8);
-        assert_eq!(lab.store.app_graph_has_work(&project, 0).unwrap(), batch < 5);
+        let next = lab.store.app_graph_next_work(&project).unwrap().unwrap();
+        assert_eq!(next, if batch < 5 { 0 } else { 2 });
     }
-    assert!(lab.store.app_graph_has_work(&project, 8).unwrap());
     assert_eq!(one.calls.load(Ordering::SeqCst), 0);
     assert_eq!(two.calls.load(Ordering::SeqCst), 0);
     assert!(lab.store.claim_relation_groups(&project, "", 128).unwrap().groups.is_empty());

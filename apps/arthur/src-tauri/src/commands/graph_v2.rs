@@ -31,7 +31,7 @@ use crate::{
 };
 
 const EMBEDDING_RATE: u64 = 20_000;
-const STEPS: u32 = 8;
+const STEPS_PER_BATCH: u32 = 8;
 const STEP_PRICED_REQUESTS: u32 = 128;
 const STEP_HOLD: u64 = 120_000;
 const MAX_TOTAL: u64 = 5_000_000;
@@ -139,7 +139,7 @@ fn freeze(root: &Path) -> AppResult<()> {
         .map_err(|_| STORAGE)
 }
 
-fn reserve(root: &Path, id: &str, amount: u64) -> AppResult<()> {
+fn reserve(root: &Path, id: &str, amount: u64, authorized_ceiling: u64) -> AppResult<()> {
     let mut db = ledger(root)?;
     let tx = db
         .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
@@ -154,7 +154,7 @@ fn reserve(root: &Path, id: &str, amount: u64) -> AppResult<()> {
     if frozen {
         return Err(OVERSPEND);
     }
-    if spend(&tx)?.committed().saturating_add(amount) > MAX_TOTAL {
+    if spend(&tx)?.committed().saturating_add(amount) > authorized_ceiling.min(MAX_TOTAL) {
         return Err(BUDGET);
     }
     let inserted = tx
@@ -194,7 +194,8 @@ impl ClaimExtractor for HeldExtraction<'_> {
             let id = classification::fingerprint(&("p1", self.version(), key));
             // The step already holds the monetary cap. This marker prevents resending an
             // interrupted extraction on the same immutable source revision.
-            reserve(self.store.data_root(), &id, 0).map_err(|_| ExtractionFailure::Unavailable)?;
+            reserve(self.store.data_root(), &id, 0, MAX_TOTAL)
+                .map_err(|_| ExtractionFailure::Unavailable)?;
             self.inner.extract(snapshot).await
         })
     }
@@ -295,8 +296,8 @@ pub(crate) struct Processing {
     openai_configured: bool,
     drex_configured: bool,
     embedding_ready: bool,
-    max_run_microusd: u64,
-    max_steps_per_run: u32,
+    max_batch_microusd: u64,
+    reservation_step_microusd: u64,
     remaining_microusd: u64,
     spend: Spend,
     progress: Option<Progress>,
@@ -359,8 +360,8 @@ pub fn cg2_processing(
         embedding_ready,
         openai_configured: ai.has_credential("openai").unwrap_or(false),
         drex_configured: ai.drex_credential().api_key().is_some(),
-        max_run_microusd: STEP_HOLD * u64::from(STEPS),
-        max_steps_per_run: STEPS,
+        max_batch_microusd: STEP_HOLD * u64::from(STEPS_PER_BATCH),
+        reservation_step_microusd: STEP_HOLD,
         remaining_microusd: if halted {
             0
         } else {
@@ -387,6 +388,7 @@ pub fn cg2_start(
     ai: State<'_, Arc<AiService>>,
     project_id: String,
     consent: bool,
+    authorized_microusd: u64,
     retry_object: Option<String>,
 ) -> AppResult<()> {
     if !consent {
@@ -412,20 +414,15 @@ pub fn cg2_start(
     if frozen(store.data_root())? || store.app_graph_has_overrun()? {
         return Err(OVERSPEND);
     }
-    if spend(&ledger(store.data_root())?)?
-        .committed()
-        .saturating_add(STEP_HOLD)
-        > MAX_TOTAL
-    {
+    let committed = spend(&ledger(store.data_root())?)?.committed();
+    let ceiling = committed.saturating_add(authorized_microusd).min(MAX_TOTAL);
+    if committed.saturating_add(STEP_HOLD) > ceiling {
         return Err(BUDGET);
     }
     store.enroll_evolution(&project_id).map_err(|_| STORAGE)?;
     store.recover_evolution(&project_id).map_err(|_| STORAGE)?;
     if let Some(object) = retry_object {
-        if !store
-            .retry_evolution(&project_id, &object)
-            .map_err(|_| STORAGE)?
-        {
+        if !store.retry_evolution(&project_id, &object).map_err(|_| STORAGE)? {
             return Err("graph_retry_unavailable");
         }
     }
@@ -496,27 +493,35 @@ pub fn cg2_start(
         };
         let mut outcome = "paused";
         let mut error = None;
-        for _ in 0..STEPS {
+        let mut steps_remaining = STEPS_PER_BATCH;
+        loop {
             if stop.load(Ordering::Acquire) {
                 outcome = "cancelled";
                 break;
             }
-            let ready = match store.app_graph_has_work(
-                &project_id,
-                time::OffsetDateTime::now_utc().unix_timestamp(),
-            ) {
-                Ok(ready) => ready,
+            let now = time::OffsetDateTime::now_utc().unix_timestamp();
+            match store.app_graph_next_work(&project_id) {
+                Ok(None) => break,
+                Ok(Some(due)) if due > now => {
+                    stage("waiting_to_retry");
+                    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+                    continue;
+                }
+                Ok(Some(_)) => {}
                 Err(code) => {
                     outcome = "failed";
                     error = Some(code);
                     break;
                 }
-            };
-            if !ready {
-                break;
             }
+            if steps_remaining == 0 {
+                tokio::task::yield_now().await;
+                steps_remaining = STEPS_PER_BATCH;
+                continue;
+            }
+            steps_remaining -= 1;
             let step = format!("step:{}", uuid::Uuid::new_v4());
-            if let Err(code) = reserve(store.data_root(), &step, STEP_HOLD) {
+            if let Err(code) = reserve(store.data_root(), &step, STEP_HOLD, ceiling) {
                 outcome = if code == BUDGET { "budget_exhausted" } else { "failed" };
                 error = Some(code);
                 break;
@@ -606,27 +611,27 @@ mod tests {
     #[test]
     fn graph_application_spend_reservations_survive_reopen_and_refuse_duplicates() {
         let root = tempfile::tempdir().unwrap();
-        reserve(root.path(), "step-1", MAX_TOTAL - STEP_HOLD).unwrap();
-        reserve(root.path(), "p1-revision", 0).unwrap();
+        reserve(root.path(), "step-1", MAX_TOTAL - STEP_HOLD, MAX_TOTAL).unwrap();
+        reserve(root.path(), "p1-revision", 0, MAX_TOTAL).unwrap();
         assert_eq!(
-            reserve(root.path(), "p1-revision", 0),
+            reserve(root.path(), "p1-revision", 0, MAX_TOTAL),
             Err("graph_attempt_already_reserved")
         );
-        reserve(root.path(), "step-2", STEP_HOLD).unwrap();
+        reserve(root.path(), "step-2", STEP_HOLD, MAX_TOTAL).unwrap();
         assert_eq!(
             spend(&ledger(root.path()).unwrap()).unwrap().committed(),
             MAX_TOTAL
         );
-        assert_eq!(reserve(root.path(), "step-3", STEP_HOLD), Err(BUDGET));
+        assert_eq!(reserve(root.path(), "step-3", STEP_HOLD, MAX_TOTAL), Err(BUDGET));
         freeze(root.path()).unwrap();
-        assert_eq!(reserve(root.path(), "step-4", 0), Err(OVERSPEND));
+        assert_eq!(reserve(root.path(), "step-4", 0, MAX_TOTAL), Err(OVERSPEND));
     }
     #[test]
     fn graph_application_settlement_releases_unused_envelope_but_preserves_unknown_usage() {
         let root = tempfile::tempdir().unwrap();
-        reserve(root.path(), "historical", 20_000).unwrap();
-        reserve(root.path(), "step:interrupted", STEP_HOLD).unwrap();
-        reserve(root.path(), "step:finished", STEP_HOLD).unwrap();
+        reserve(root.path(), "historical", 20_000, MAX_TOTAL).unwrap();
+        reserve(root.path(), "step:interrupted", STEP_HOLD, MAX_TOTAL).unwrap();
+        reserve(root.path(), "step:finished", STEP_HOLD, MAX_TOTAL).unwrap();
         let metering = StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS);
         metering.dispatch(400).unwrap().report(32);
         let _unmetered = metering.dispatch(1200).unwrap();
@@ -639,5 +644,21 @@ mod tests {
         assert_eq!(totals.prior_unsettled_envelopes_microusd, 20_000);
         assert_eq!(totals.committed(), 141_232);
         assert_eq!(settle(root.path(), "step:finished", (0, 0)), Err(STORAGE));
+    }
+
+    #[test]
+    fn graph_application_approval_covers_multiple_batches_but_caps_reservations() {
+        let root = tempfile::tempdir().unwrap();
+        let prior = MAX_TOTAL - 200_000;
+        reserve(root.path(), "historical", prior, MAX_TOTAL).unwrap();
+        let ceiling = prior + 150_000;
+        for n in 0..STEPS_PER_BATCH * 2 {
+            let id = format!("step:{n}");
+            reserve(root.path(), &id, STEP_HOLD, ceiling).unwrap();
+            settle(root.path(), &id, (1_000, 0)).unwrap();
+        }
+        reserve(root.path(), "step:unknown", STEP_HOLD, ceiling).unwrap();
+        assert_eq!(reserve(root.path(), "step:next", STEP_HOLD, ceiling), Err(BUDGET));
+        assert_eq!(spend(&ledger(root.path()).unwrap()).unwrap().committed(), prior + 16_000 + STEP_HOLD);
     }
 }

@@ -286,17 +286,16 @@ impl CaptureStore {
         .map_err(|_| READ_ERROR)
     }
 
-    pub(crate) fn app_graph_has_work(&self, project: &str, now: i64) -> AppResult<bool> {
+    pub(crate) fn app_graph_next_work(&self, project: &str) -> AppResult<Option<i64>> {
         let c = self.connection.lock().map_err(|_| READ_ERROR)?;
         open_project_in(&c, project).map_err(|_| "graph_project_unavailable")?;
         c.query_row(
-            "SELECT EXISTS(SELECT 1 FROM cg2_evolution_sources s
+            "SELECT min(coalesce(j.due,0)) FROM cg2_evolution_sources s
              JOIN cg2_evolution_projects p ON p.project_id=s.project_id
-             WHERE s.project_id=?1 AND s.generation>s.consumed
-                 AND NOT EXISTS (SELECT 1 FROM cg2_evolution_jobs j WHERE j.project_id=?1
-                 AND j.object_id=s.object_id AND j.source_generation=s.generation
-                 AND j.project_generation=p.generation AND j.due>?2))",
-            params![project, now],
+             LEFT JOIN cg2_evolution_jobs j ON j.project_id=s.project_id AND j.object_id=s.object_id
+                 AND j.source_generation=s.generation AND j.project_generation=p.generation
+             WHERE s.project_id=?1 AND s.generation>s.consumed",
+            [project],
             |row| row.get(0),
         )
         .map_err(|_| READ_ERROR)

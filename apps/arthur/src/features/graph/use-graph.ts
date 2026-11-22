@@ -41,6 +41,7 @@ const graphPhases: Record<string, string> = {
   escalating: "Reviewing uncertain classifications with Luna System Two…",
   verifying: "Checking relationship evidence with blinded P4…",
   cancelling: "Stopping after the current safe checkpoint…",
+  waiting_to_retry: "Waiting to retry pending sources…",
   updating: "Updating the graph…",
 };
 
@@ -49,16 +50,14 @@ export function graphStatus(process: Processing): string {
     return translate("Graph analysis is blocked because provider usage exceeded its reservation.");
   }
   if (process.error === "graph_diagnostic_budget_exhausted") {
-    return translate("The diagnostic graph budget is exhausted.");
+    return translate("Graph analysis stopped at its spending limit. Saved relationships are available.");
   }
   if (process.error) return translate("Graph analysis failed. Processing details are stored in the native history.");
   if (process.running) return translate(graphPhases[process.phase ?? ""] ?? "Graph analysis is running.");
   switch (process.phase) {
     case "completed": return translate("Graph analysis finished.");
     case "cancelled": return translate("Graph analysis cancelled.");
-    case "paused": return process.progress?.dirty_sources
-      ? translate("Batch finished. Choose Continue analysis to process more of this project.")
-      : translate("Graph analysis paused. Pending work and diagnostic results are stored.");
+    case "paused": return translate("Graph analysis ended with incomplete sources. Saved relationships are available.");
     default: return translate("Graph processing status is available in the native history.");
   }
 }
@@ -77,15 +76,20 @@ async function inferCognitiveGraph(project: string, isCurrent: () => boolean, up
     if (!process.embeddingReady) {
       return;
     }
-    if (process.remainingMicrousd < 120_000) {
+    const authorizedMicrousd = process.remainingMicrousd;
+    if (authorizedMicrousd < process.reservationStepMicrousd) {
       throw new Error(translate("The diagnostic graph budget is exhausted."));
     }
-    const limit = (Math.min(process.maxRunMicrousd, process.remainingMicrousd) / 1_000_000).toFixed(2);
+    const money = (microusd: number) => new Intl.NumberFormat("en", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 6,
+      useGrouping: false,
+    }).format(microusd / 1_000_000);
     if (!await authorize(translate(
-      "Run diagnostic analysis for this project? OpenAI receives source text and claim context. Drex receives claim pairs and relevant context. This batch can process up to {steps} worker steps and reserve up to USD {amount}. Continue with fresh consent if work remains.",
-      { amount: limit, steps: process.maxStepsPerRun ?? 8 },
+      "Analyze all eligible ideas in this project? OpenAI receives source text and claim context. Drex receives claim pairs and relevant context. Processing continues automatically in batches of up to USD {batch}, with a total spending limit of USD {amount}.",
+      { amount: money(authorizedMicrousd), batch: money(Math.min(authorizedMicrousd, process.maxBatchMicrousd)) },
     )) || !isCurrent()) return;
-    await cognitiveGraph.start(project, true);
+    await cognitiveGraph.start(project, true, authorizedMicrousd);
     process = await cognitiveGraph.processing(project);
   }
   while (process.running && isCurrent()) {

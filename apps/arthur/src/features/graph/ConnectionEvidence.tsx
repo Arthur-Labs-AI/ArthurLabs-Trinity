@@ -61,7 +61,7 @@ export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
         </>
     )}
     {processing.progress && <p className="note">{t("{count} sources have pending work.", { count: pending })}</p>}
-    {previousInterrupted && <p className="note">{t("The previous analysis was interrupted. Continue analysis resumes the saved queue.")}</p>}
+    {previousInterrupted && <p className="note">{t("The previous analysis was interrupted. Connect All can resume the saved queue.")}</p>}
     {spend && processing.enrolled && <p className="note">{t("Reported usage at configured rates so far: USD {amount}.", {
       amount: (spend.reportedAtConfiguredRatesMicrousd / 1_000_000).toFixed(6),
     })}</p>}
