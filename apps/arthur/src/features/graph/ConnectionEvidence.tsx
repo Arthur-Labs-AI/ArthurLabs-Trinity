@@ -102,6 +102,12 @@ export function ConnectionEvidence({ edge, projectId }: { edge: Relation; projec
 
   return <>
     <p className="note"><strong>{verificationLabel(edge.status)}</strong>{edge.diagnostic && <> · {t("Diagnostic")}</>}</p>
+    {edge.status === "suggested" && edge.reason === "semantic_interpretation_mismatch" &&
+      <p className="note">{t("The evidence review disagreed with this proposed relationship. Review the source evidence before using it.")}</p>}
+    {edge.status === "suggested" && edge.reason === "grounded" && edge.verifier &&
+      <p className="note">{t("The evidence review supported this proposal. It remains a diagnostic suggestion.")}</p>}
+    {edge.status === "suggested" && edge.reason === "ambiguous_primary" &&
+      <p className="note">{t("The evidence review could not establish one clear relationship. Review the source evidence.")}</p>}
     {edge.status === "stale" && <p className="note">{t("A source changed. This relationship is from an earlier revision.")}</p>}
     <dl className="kv">
       <dt>{t("Direction")}</dt><dd>{edge.direction === "symmetric" ? "↔" : "→"}</dd>

@@ -145,7 +145,11 @@ describe("ConnectionsScreen", () => {
     }
   });
 
-  it("isolates Suggested links to Connections and reads their evidence from the native graph", async () => {
+  it.each([
+    { reason: "grounded", message: "The evidence review supported this proposal. It remains a diagnostic suggestion." },
+    { reason: "semantic_interpretation_mismatch", message: "The evidence review disagreed with this proposed relationship. Review the source evidence before using it." },
+    { reason: "ambiguous_primary", message: "The evidence review could not establish one clear relationship. Review the source evidence." },
+  ])("shows the native $reason review outcome and isolates Suggested links to Connections", async ({ reason, message }) => {
     const { client, by } = await graph();
     const a = by("Faster capture");
     const b = by("Graph notes");
@@ -154,7 +158,7 @@ describe("ConnectionsScreen", () => {
       id: "native-relation", version: 2, source: "claim-a", target: "claim-b",
       sourceObjectId: a.id, targetObjectId: b.id, createdAt: "2026-11-22T00:00:00Z",
       sourceStatement: a.body, targetStatement: b.body, direction: "a_to_b",
-      kind: "supports", status: "suggested", diagnostic: true, reason: "grounded",
+      kind: "supports", status: "suggested", diagnostic: true, reason,
       sourceRevision: "source-revision", targetRevision: "target-revision",
       classification: null, systemOne: null, verifier: "gpt-6-luna", updatedAt: "2026-11-22T00:00:00Z",
       evidence: [{ claim: "claim-a", role: "assertion", span: { field: "body", start_utf8: 0, end_utf8: 25, quote: a.body } }],
@@ -169,6 +173,7 @@ describe("ConnectionsScreen", () => {
       await open({ ...client, kind: "desktop", getGraphEmbedding: async () => embedding });
       fireEvent.click(await within(map()).findByRole("button", { name: /supports.*Suggested/ }));
       expect(within(details()).getByText("Source evidence")).toBeTruthy();
+      expect(within(details()).getByText(message)).toBeTruthy();
       expect(within(details()).getByText("source-revision")).toBeTruthy();
       expect(history).toHaveBeenCalledWith(INBOX_PROJECT_ID, "native-relation", 2);
       expect(map().querySelector("[data-verification=suggested] path[stroke-dasharray]")).toBeTruthy();
