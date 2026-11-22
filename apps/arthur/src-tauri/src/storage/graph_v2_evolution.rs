@@ -51,6 +51,31 @@ fn luna_citation_sources(c: &Connection, project: &str) -> rusqlite::Result<BTre
     rows.collect()
 }
 
+fn p4_wire_sources(c: &Connection, project: &str) -> Result<BTreeSet<String>> {
+    let mut query = c.prepare("SELECT e.payload FROM cg2_claim_relations e
+        WHERE e.project_id=?1 AND json_extract(e.payload,'$.status')='deferred'
+          AND json_extract(e.payload,'$.reason')='budget'
+          AND json_extract(e.payload,'$.verifier.capability_version')=?2
+          AND EXISTS(SELECT 1 FROM cg2_verification_attempts a
+            WHERE a.run_id=json_extract(e.payload,'$.run') AND a.candidate_id=json_extract(e.payload,'$.observation.input.pair.id')
+              AND a.state='finished' AND json_extract(a.accounting,'$.failure')='budget'
+              AND json_extract(a.payload,'$.descriptor.capability_version')=?2)
+          AND NOT EXISTS(SELECT 1 FROM cg2_verification_attempts a
+            WHERE a.run_id=json_extract(e.payload,'$.run') AND a.candidate_id=json_extract(e.payload,'$.observation.input.pair.id')
+              AND (a.state IN ('pending','uncertain') OR json_extract(a.payload,'$.descriptor.capability_version')=?3))")?;
+    let rows = query.query_map(params![project, crate::providers::graph_app::LEGACY_LUNA_VERIFIER,
+        crate::providers::graph_app::LUNA_VERIFIER], |row| row.get::<_, String>(0))?;
+    let mut objects = BTreeSet::new();
+    for raw in rows {
+        let edge: Edge = decode(&raw?)?;
+        if edge.origin == Origin::Model && current(c, &edge.observation.input).is_ok() {
+            objects.insert(edge.observation.input.a.snapshot.key.object.0.clone());
+            objects.insert(edge.observation.input.b.snapshot.key.object.0.clone());
+        }
+    }
+    Ok(objects)
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum State {
@@ -510,6 +535,16 @@ impl CaptureStore {
         })).map_err(JournaledError::flatten)
     }
 
+    pub(crate) fn resume_p4_wire_failures(&self, project: &str) -> Result<()> {
+        self.journaled_write(|w| w.domain(|c| {
+            for object in p4_wire_sources(c, project)? {
+                c.execute("UPDATE cg2_evolution_sources SET generation=generation+1,cause='resumed'
+                    WHERE project_id=?1 AND object_id=?2 AND generation=consumed", params![project,object])?;
+            }
+            Ok(())
+        })).map_err(JournaledError::flatten)
+    }
+
     pub(crate) fn retry_evolution(&self, project: &str, object: &str) -> Result<bool> {
         self.journaled_write(|w|w.domain(|c| {
             // Reopen the existing identity/plan only. An ambiguous provider attempt stays ambiguous.
@@ -554,7 +589,8 @@ impl CaptureStore {
                 review_only_sources += 1;
             }
         }
-        let can_resume = dirty_sources > 0 || !luna_citation_sources(&c, project)?.is_empty() || c.query_row(
+        let can_resume = dirty_sources > 0 || !luna_citation_sources(&c, project)?.is_empty()
+            || !p4_wire_sources(&c, project)?.is_empty() || c.query_row(
             "SELECT EXISTS(SELECT 1 FROM cg2_evolution_sources s
              JOIN cg2_evolution_projects p ON p.project_id=s.project_id
              JOIN cg2_evolution_jobs j ON j.project_id=s.project_id AND j.object_id=s.object_id

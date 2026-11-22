@@ -1617,3 +1617,70 @@ fn luna_citation_upgrade_preserves_valid_projections_and_unknown_attempts() {
     assert_eq!(lab.store.evolution_progress(&project).unwrap().dirty_sources, 1);
     assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg2_evolution_attempts"), attempts);
 }
+
+#[test]
+fn p4_wire_upgrade_reuses_classification_and_never_reopens_unknown_attempts() {
+    use crate::providers::{ai::AiService, ai_config::AiConfigStore,
+        secrets::tests::MemorySecretStore, graph_app::{Providers, LEGACY_LUNA_VERIFIER}};
+    struct BudgetVerifier(crate::graph_v2::classification::Descriptor);
+    impl Verifier for BudgetVerifier {
+        fn descriptor(&self) -> &crate::graph_v2::classification::Descriptor { &self.0 }
+        fn qualified_for(&self, policy: &str) -> bool { policy == crate::graph_v2::verification::LUNA_DIAGNOSTIC_POLICY }
+        fn assess<'a>(&'a self, _: &'a crate::graph_v2::verification::Request) -> crate::graph_v2::verification::VerificationFuture<'a> {
+            Box::pin(async { Err(ProviderFailure { reason: Failure::Budget, input_tokens: None, output_tokens: None }) })
+        }
+    }
+    let lab = Lab::new();
+    let project = lab.store.stage_graph_project("P4 upgrade", &identity(2)).unwrap().id;
+    let config = lab.store.graph_embedding(&project).unwrap().unwrap();
+    lab.store.set_graph_embedding_state(&project, &config, true,
+        crate::graph_v2::project::Availability::Available).unwrap();
+    add(&lab, &project, "A", "App requires permanent internet.");
+    add(&lab, &project, "B", "App requires complete offline operation.");
+    lab.store.enroll_evolution(&project).unwrap();
+    lab.store.grant_app_graph(&project, "openai", true).unwrap();
+    let root = tempfile::tempdir().unwrap();
+    let ai = AiService::new(AiConfigStore::new(root.path().join("ai.json")),
+        std::sync::Arc::new(MemorySecretStore::default()), None);
+    let configured = Providers::new(&ai, &std::sync::Arc::new(crate::graph_v2::app_usage::StepUsage::new(120_000, 128)), "openai").unwrap();
+    let one = Semantic { descriptor: configured.one.descriptor().clone(), ..Semantic::new("one", false) };
+    let two = Semantic { descriptor: configured.two.descriptor().clone(), ..Semantic::new("two", true) };
+    let mut old = configured.verifier.descriptor().clone();
+    old.capability_version = LEGACY_LUNA_VERIFIER.into();
+    let old = BudgetVerifier(old);
+    let fixed = PlaygroundJudge { descriptor: configured.verifier.descriptor().clone(), inner: Judge::new(Reason::Grounded) };
+    let mut policy = fixture_policy();
+    policy.version = crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING.into();
+    policy.max_cost_microusd = 100_000;
+    let mut pipeline = Pipeline { notices: None, extractor: None, one: &one, two: &two,
+        verifier: Some(&old), embedding: Some(&Embed(identity(2))), semantic: &policy,
+        retrieval: &Default::default(), stage: None,
+        cloud_index: Some(IndexBudget { max_objects: 1, max_requests: 2, max_input_tokens: 24_576,
+            max_cost_microusd: Some(10_000), rate: Some(20_000) }) };
+    for _ in 0..20 {
+        let Some(due) = lab.store.app_graph_next_work(&project).unwrap() else { break; };
+        step(&lab, &project, due, &pipeline).unwrap();
+    }
+    assert_eq!(lab.store.evolution_progress(&project).unwrap().dirty_sources, 0);
+    assert_eq!(p4_wire_sources(&lab.store.connection.lock().unwrap(), &project).unwrap().len(), 2);
+    let classifier_calls = one.calls.load(Ordering::SeqCst) + two.calls.load(Ordering::SeqCst);
+    // An uncertain reservation blocks recovery even when the edge still says budget.
+    lab.store.connection.lock().unwrap().execute("UPDATE cg2_verification_attempts SET state='uncertain'", []).unwrap();
+    lab.store.resume_p4_wire_failures(&project).unwrap();
+    assert_eq!(lab.store.evolution_progress(&project).unwrap().dirty_sources, 0);
+    lab.store.connection.lock().unwrap().execute("UPDATE cg2_verification_attempts SET state='finished'", []).unwrap();
+    let attempts = lab.store.query_i64_for_test("SELECT count(*) FROM cg2_verification_attempts");
+    lab.store.resume_p4_wire_failures(&project).unwrap();
+    lab.store.resume_p4_wire_failures(&project).unwrap();
+    assert_eq!(lab.store.evolution_progress(&project).unwrap().dirty_sources, 2);
+    assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg2_verification_attempts"), attempts);
+    pipeline.verifier = Some(&fixed);
+    for _ in 0..20 {
+        let Some(due) = lab.store.app_graph_next_work(&project).unwrap() else { break; };
+        step(&lab, &project, due, &pipeline).unwrap();
+    }
+    assert_eq!(one.calls.load(Ordering::SeqCst) + two.calls.load(Ordering::SeqCst), classifier_calls);
+    assert_eq!(lab.store.evolution_progress(&project).unwrap().review_only_sources, 2);
+    assert!(p4_wire_sources(&lab.store.connection.lock().unwrap(), &project).unwrap().is_empty());
+    assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg2_verification_attempts WHERE json_extract(accounting,'$.failure')='budget'"), attempts);
+}

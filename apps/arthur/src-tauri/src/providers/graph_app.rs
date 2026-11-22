@@ -41,6 +41,8 @@ const P4_OUTPUT: u32 = 2048;
 const MUSE_OUTPUT_LIMIT: u32 = 131_072;
 pub(crate) const LEGACY_LUNA_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.1";
 pub(crate) const LUNA_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.2";
+pub(crate) const LEGACY_LUNA_VERIFIER: &str = "cg2.verification.scr.luna-diagnostic.1";
+pub(crate) const LUNA_VERIFIER: &str = "cg2.verification.scr.luna-diagnostic.2";
 const APP_CITATION_INSTRUCTIONS: &str = "Each condition, quantifier, scope and time quote must lie entirely inside one anchor or context quote of that same claim. Prefer a complete sentence anchor that includes its qualifiers; do not anchor only the main clause and leave its condition outside. Anchors within one claim must not overlap. Use context_group=null when context is empty. All quoted text must be exact and unique within its source field; expand a repeated fragment to an unambiguous sentence.";
 fn extraction_body(descriptor: &Descriptor, snapshot: &Snapshot) -> Value {
     let instructions = if descriptor.capability_version == LUNA_EXTRACTOR {
@@ -119,7 +121,7 @@ impl Providers {
             2048,
         );
         let p4 = descriptor(
-            "cg2.verification.scr.luna-diagnostic.2",
+            LUNA_VERIFIER,
             false,
             P4_LIMIT * 2,
             P4_OUTPUT * 2,
