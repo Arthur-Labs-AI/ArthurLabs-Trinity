@@ -1,5 +1,5 @@
 use rusqlite::{params, Connection};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
     path::Path,
@@ -42,6 +42,34 @@ const MAX_TOTAL: u64 = 5_000_000;
 const BUDGET: &str = "graph_diagnostic_budget_exhausted";
 const OVERSPEND: &str = "graph_accounting_overrun";
 const STORAGE: &str = "graph_storage_unavailable";
+
+/// Local owner configuration is scoped to exact project identities. GUI cloud
+/// consent is still required for every explicit run; unrelated projects keep defaults.
+#[derive(Default, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct DiagnosticConfig {
+    pub version: u8,
+    pub projects: BTreeMap<String, ProjectExecution>,
+}
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ProjectExecution {
+    pub language_provider: String,
+    pub unlimited: bool,
+}
+fn execution(root: &Path, project: &str) -> AppResult<ProjectExecution> {
+    let path = root.join("graph-diagnostic-config.json");
+    let config: DiagnosticConfig = match std::fs::read(path) {
+        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|_| "graph_diagnostic_config_invalid")?,
+        Err(e) if e.kind()==std::io::ErrorKind::NotFound => DiagnosticConfig { version:1, ..Default::default() },
+        Err(_) => return Err(STORAGE),
+    };
+    if config.version!=1 { return Err("graph_diagnostic_config_invalid"); }
+    let selected = config.projects.get(project).cloned().unwrap_or(ProjectExecution {
+        language_provider: GRAPH_LANGUAGE_PROVIDER.into(), unlimited:false });
+    if !matches!(selected.language_provider.as_str(), "openai" | "opencode") { return Err("graph_diagnostic_config_invalid"); }
+    Ok(selected)
+}
 
 /// Append-only application diagnostic reservations. The Phase 2A ledger belongs
 /// to its own harness. Each finished step may append one settlement.
@@ -143,7 +171,11 @@ fn freeze(root: &Path) -> AppResult<()> {
         .map_err(|_| STORAGE)
 }
 
+#[cfg(test)]
 fn reserve(root: &Path, id: &str, amount: u64, authorized_ceiling: u64) -> AppResult<()> {
+    reserve_scoped(root, id, amount, Some(authorized_ceiling.min(MAX_TOTAL)))
+}
+fn reserve_scoped(root: &Path, id: &str, amount: u64, ceiling: Option<u64>) -> AppResult<()> {
     let mut db = ledger(root)?;
     let tx = db
         .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
@@ -158,7 +190,7 @@ fn reserve(root: &Path, id: &str, amount: u64, authorized_ceiling: u64) -> AppRe
     if frozen {
         return Err(OVERSPEND);
     }
-    if spend(&tx)?.committed().saturating_add(amount) > authorized_ceiling.min(MAX_TOTAL) {
+    if ceiling.is_some_and(|limit| spend(&tx).map_or(true, |s| s.committed().saturating_add(amount)>limit)) {
         return Err(BUDGET);
     }
     let inserted = tx
@@ -177,6 +209,7 @@ struct HeldExtraction<'a> {
     inner: &'a dyn ClaimExtractor,
     store: &'a RuntimeHandle,
     stop: &'a AtomicBool,
+    ceiling: Option<u64>,
 }
 impl ClaimExtractor for HeldExtraction<'_> {
     fn version(&self) -> &str {
@@ -221,7 +254,7 @@ impl ClaimExtractor for HeldExtraction<'_> {
             let id = classification::fingerprint(&("p1", self.version(), key));
             // The step already holds the monetary cap. This marker prevents resending an
             // interrupted extraction on the same immutable source revision.
-            reserve(self.store.data_root(), &id, 0, MAX_TOTAL)
+            reserve_scoped(self.store.data_root(), &id, 0, self.ceiling)
                 .map_err(|code| match code {
                     "graph_attempt_already_reserved" => ExtractionFailure::AttemptAlreadyRecorded,
                     BUDGET => ExtractionFailure::Provider(classification::Failure::Budget),
@@ -336,7 +369,8 @@ pub(crate) struct Processing {
     phase: Option<&'static str>,
     error: Option<&'static str>,
     openai_configured: bool,
-    language_provider: &'static str,
+    language_provider: String,
+    budget_unlimited: bool,
     language_provider_configured: bool,
     provider_changed: bool,
     drex_configured: bool,
@@ -385,6 +419,7 @@ pub fn cg2_processing(
     ai: State<'_, Arc<AiService>>,
     project_id: String,
 ) -> AppResult<Processing> {
+    let execution = execution(store.data_root(), &project_id)?;
     let enrolled = store.app_graph_enrolled(&project_id)?;
     let embedding_ready = store
         .graph_embedding(&project_id)
@@ -413,13 +448,14 @@ pub fn cg2_processing(
         error: error.or_else(|| halted.then_some(OVERSPEND)),
         embedding_ready,
         openai_configured: ai.has_credential("openai").unwrap_or(false),
-        language_provider: GRAPH_LANGUAGE_PROVIDER,
-        language_provider_configured: ai.has_credential(GRAPH_LANGUAGE_PROVIDER).unwrap_or(false),
-        provider_changed: store.app_graph_provider_changed(&project_id, GRAPH_LANGUAGE_PROVIDER)?,
+        language_provider_configured: ai.has_credential(&execution.language_provider).unwrap_or(false),
+        provider_changed: store.app_graph_provider_changed(&project_id, &execution.language_provider)?,
+        language_provider: execution.language_provider,
+        budget_unlimited: execution.unlimited,
         drex_configured: ai.drex_credential().api_key().is_some(),
         max_batch_microusd: STEP_HOLD * u64::from(STEPS_PER_BATCH),
         reservation_step_microusd: STEP_HOLD,
-        remaining_microusd: if halted {
+        remaining_microusd: if halted || execution.unlimited {
             0
         } else {
             MAX_TOTAL.saturating_sub(spend.committed())
@@ -450,7 +486,8 @@ pub fn cg2_start(
         return Err("graph_consent_required");
     }
     store.app_graph_access(&project_id)?;
-    let configured_provider = GRAPH_LANGUAGE_PROVIDER;
+    let execution = execution(store.data_root(), &project_id)?;
+    let configured_provider = execution.language_provider.as_str();
     if language_provider.as_deref().unwrap_or("openai") != configured_provider {
         return Err("graph_provider_changed");
     }
@@ -468,7 +505,8 @@ pub fn cg2_start(
     let embedding = OpenAiGraph::for_project(&ai, &config.identity)
         .map_err(|_| "graph_embedding_unavailable")?;
     let usage = Arc::new(StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS));
-    let providers = Providers::new(&ai, &usage, language_provider).map_err(|_| "graph_providers_unavailable")?;
+    let providers = Providers::new(&ai, &usage, language_provider).map_err(|_| "graph_providers_unavailable")?
+        .with_audit(store.data_root(), &project_id)?;
     let mut active = jobs.0.lock().map_err(|_| STORAGE)?;
     if active.values().any(|job| job.running) {
         return Err("graph_analysis_already_running");
@@ -477,8 +515,8 @@ pub fn cg2_start(
         return Err(OVERSPEND);
     }
     let committed = spend(&ledger(store.data_root())?)?.committed();
-    let ceiling = committed.saturating_add(authorized_microusd).min(MAX_TOTAL);
-    if committed.saturating_add(STEP_HOLD) > ceiling {
+    let ceiling = if execution.unlimited { None } else { Some(committed.saturating_add(authorized_microusd).min(MAX_TOTAL)) };
+    if ceiling.is_some_and(|limit| committed.saturating_add(STEP_HOLD)>limit) {
         return Err(BUDGET);
     }
     store.enroll_evolution(&project_id).map_err(|_| STORAGE)?;
@@ -508,6 +546,7 @@ pub fn cg2_start(
     );
     drop(active);
 
+    let muse = language_provider == "opencode";
     let jobs = jobs.inner().clone();
     let store = store.inner().clone();
     tauri::async_runtime::spawn(async move {
@@ -522,9 +561,10 @@ pub fn cg2_start(
             inner: &providers.extractor,
             store: &store,
             stop: &stop,
+            ceiling,
         };
         let policy = Policy {
-            version: APP_DIAGNOSTIC_ROUTING.into(),
+            version: if muse { classification::MUSE_DIAGNOSTIC_ROUTING.into() } else { APP_DIAGNOSTIC_ROUTING.into() },
             seed: 2041,
             audit_ppm: BTreeMap::from([("routine".into(), 50_000)]),
             high_risk: BTreeSet::new(),
@@ -589,7 +629,7 @@ pub fn cg2_start(
             }
             steps_remaining -= 1;
             let step = format!("step:{}", uuid::Uuid::new_v4());
-            if let Err(code) = reserve(store.data_root(), &step, STEP_HOLD, ceiling) {
+            if let Err(code) = reserve_scoped(store.data_root(), &step, STEP_HOLD, ceiling) {
                 outcome = if code == BUDGET { "budget_exhausted" } else { "failed" };
                 error = Some(code);
                 break;
@@ -618,8 +658,12 @@ pub fn cg2_start(
                 outcome = "provider_throttled";
                 error = Some(match reason {
                     classification::Failure::NotConfigured => "graph_credentials_rejected",
+                    classification::Failure::ProviderQuota if muse => "graph_opencode_quota",
+                    classification::Failure::ProviderRateLimit if muse => "graph_opencode_rate_limit",
+                    classification::Failure::InvalidSchema if muse => "graph_opencode_request_rejected",
                     classification::Failure::ProviderQuota => "graph_openai_quota",
                     classification::Failure::ProviderRateLimit => "graph_openai_rate_limit",
+                    _ if muse => "graph_opencode_throttled",
                     _ => "graph_openai_throttled",
                 });
                 break;
@@ -687,6 +731,44 @@ mod tests {
     use super::*;
 
     #[test]
+    fn owner_project_configuration_is_scoped_and_unlimited_ledger_keeps_reservations() {
+        let root = tempfile::tempdir().unwrap();
+        assert_eq!(execution(root.path(), "old").unwrap().language_provider, "openai");
+        std::fs::write(root.path().join("graph-diagnostic-config.json"),
+            br#"{"version":1,"projects":{"muse":{"language_provider":"opencode","unlimited":true}}}"#).unwrap();
+        let selected = execution(root.path(), "muse").unwrap();
+        assert_eq!(selected.language_provider, "opencode"); assert!(selected.unlimited);
+        assert!(!execution(root.path(), "old").unwrap().unlimited);
+        reserve(root.path(), "historical", MAX_TOTAL, MAX_TOTAL).unwrap();
+        assert_eq!(reserve(root.path(), "step:bounded", STEP_HOLD, MAX_TOTAL), Err(BUDGET));
+        reserve_scoped(root.path(), "step:owner-unlimited", STEP_HOLD, None).unwrap();
+        assert_eq!(reserve_scoped(root.path(), "step:owner-unlimited", STEP_HOLD, None), Err("graph_attempt_already_reserved"));
+        settle(root.path(), "step:owner-unlimited", (100,200)).unwrap();
+        let current = spend(&ledger(root.path()).unwrap()).unwrap();
+        assert_eq!(current.committed(), MAX_TOTAL+300);
+        assert_eq!(current.unresolved_usage_microusd, 200);
+        assert_eq!(current.prior_unsettled_envelopes_microusd, MAX_TOTAL);
+    }
+
+    #[test]
+    fn muse_configuration_uses_exact_model_contracts_and_independent_verifier() {
+        use crate::providers::{ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
+        use crate::graph_v2::verification::Verifier;
+        let root = tempfile::tempdir().unwrap();
+        let ai = AiService::new(AiConfigStore::new(root.path().join("ai.json")), Arc::new(MemorySecretStore::default()), None);
+        let usage = Arc::new(StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS));
+        let providers = Providers::new(&ai, &usage, "opencode").unwrap();
+        assert_eq!(providers.extractor.version(), MUSE_EXTRACTOR);
+        for d in [providers.two.descriptor(),providers.verifier.descriptor()] {
+            assert_eq!(d.provider,"opencode"); assert_eq!(d.model,"muse-spark-1.3-contributor");
+            assert!(d.valid()); assert_eq!(d.output_microusd_per_million,200_000);
+        }
+        assert_ne!(providers.two.descriptor().key(),providers.verifier.descriptor().key());
+        assert!(providers.verifier.qualified_for(crate::graph_v2::verification::MUSE_DIAGNOSTIC_POLICY));
+        assert!(!providers.verifier.qualified_for(crate::graph_v2::verification::POLICY));
+    }
+
+    #[test]
     fn graph_composition_stays_on_luna_when_general_text_provider_changes() {
         use crate::providers::{ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
         use crate::graph_v2::verification::Verifier;
@@ -751,7 +833,7 @@ mod tests {
         reserve(root.path(), &old, 0, MAX_TOTAL).unwrap();
         let inner = NeverDispatch(AtomicUsize::new(0));
         let stop = AtomicBool::new(false);
-        let held = HeldExtraction { inner: &inner, store: &store, stop: &stop };
+        let held = HeldExtraction { inner: &inner, store: &store, stop: &stop, ceiling: Some(MAX_TOTAL) };
         assert!(matches!(crate::recall::testing::run(held.extract(snapshot)), Err(ExtractionFailure::AttemptAlreadyRecorded)));
         assert_eq!(inner.0.load(Ordering::SeqCst), 0);
         let new = classification::fingerprint(&("p1", LUNA_EXTRACTOR, &snapshot.key));

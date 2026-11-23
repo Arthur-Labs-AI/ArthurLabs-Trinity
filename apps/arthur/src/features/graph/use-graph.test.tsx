@@ -73,3 +73,28 @@ it("rereads native processing after source revisions refresh the knowledge colle
     expect(result.current.processing?.progress?.can_resume).toBe(true);
   } finally { processing.mockRestore(); available.mockRestore(); }
 });
+
+it("authorizes the scoped Muse run without a total cap and preserves real GUI disclosure", async () => {
+  const available = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
+  const state: Processing = { enrolled:false,running:false,phase:null,error:null,
+    openaiConfigured:true,drexConfigured:true,embeddingReady:true,languageProvider:"opencode",
+    languageProviderConfigured:true,budgetUnlimited:true,maxBatchMicrousd:960000,
+    reservationStepMicrousd:120000,remainingMicrousd:0,progress:null };
+  const processing = vi.spyOn(cognitiveGraph,"processing").mockResolvedValue(state);
+  const page = vi.spyOn(cognitiveGraph,"page").mockResolvedValue({nodes:[],relations:[],nextNode:null,nextRelation:null});
+  const start = vi.spyOn(cognitiveGraph,"start").mockResolvedValue();
+  context.client = { ...createPreviewClient(),kind:"desktop",getGraphEmbedding:async()=>({}),
+    getProjectGraph:async()=>({projectId:"muse",objects:[],relations:[],externalObjects:[]}) };
+  scope.activeProjectId="muse";
+  try {
+    const { result }=renderHook(()=>useGraph());
+    await waitFor(()=>expect(result.current.status).toBe("ready"));
+    let running!: Promise<void>;
+    act(()=>{running=result.current.infer();});
+    await waitFor(()=>expect(result.current.consent?.message).toContain("no total monetary ceiling"));
+    expect(result.current.consent?.message).toContain("Muse Spark 1.3 Contributor");
+    expect(result.current.consent?.message).not.toContain("Luna");
+    await act(async()=>{result.current.consent?.answer(true);await running;});
+    expect(start).toHaveBeenCalledWith("muse",true,0,"opencode");
+  } finally { available.mockRestore();processing.mockRestore();page.mockRestore();start.mockRestore(); }
+});

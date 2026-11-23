@@ -70,6 +70,7 @@ export interface Processing {
   openaiConfigured: boolean;
   languageProvider?: "openai" | "opencode";
   languageProviderConfigured?: boolean;
+  budgetUnlimited?: boolean;
   providerChanged?: boolean;
   drexConfigured: boolean;
   embeddingReady: boolean;

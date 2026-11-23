@@ -54,6 +54,7 @@ export function graphStatus(process: Processing): string {
     return translate("Graph analysis stopped at its spending limit. Saved relationships are available.");
   }
   if (process.error === "graph_credentials_rejected") {
+    if (process.languageProvider === "opencode") return translate("A graph provider rejected its credentials. Check OpenCode Go, OpenAI and Drex keys in Settings → AI & Voice before resuming.");
     return translate("A graph provider rejected its credentials. Check OpenAI and Drex keys in Settings → AI & Voice before resuming.");
   }
   if (process.error === "graph_opencode_throttled") {
@@ -71,7 +72,13 @@ export function graphStatus(process: Processing): string {
   if (process.error === "graph_openai_throttled") {
     return translate("OpenAI returned HTTP 429. Check the project’s API quota and rate limits before running again.");
   }
+
+  if (process.error === "graph_opencode_quota") return translate("OpenCode Go denied the request because of an account quota or usage limit. The remaining queue is saved.");
+  if (process.error === "graph_opencode_rate_limit") return translate("OpenCode Go reached a provider usage or rate limit. The remaining queue is saved.");
+  if (process.error === "graph_opencode_request_rejected") return translate("OpenCode Go rejected the model request. Native diagnostics preserve the response category and remaining queue.");
   if (process.error) return translate("Graph analysis failed. Processing details are stored in the native history.");
+  if (process.running && process.languageProvider === "opencode" && process.phase === "escalating")
+    return translate("Reviewing uncertain classifications with Muse System Two…");
   if (process.running) return translate(graphPhases[process.phase ?? ""] ?? "Graph analysis is running.");
   switch (process.phase) {
     case "interrupted": return translate("The previous analysis was interrupted. Connect All can resume the saved queue.");
@@ -108,7 +115,7 @@ async function inferCognitiveGraph(project: string, isCurrent: () => boolean, up
       return;
     }
     const authorizedMicrousd = process.remainingMicrousd;
-    if (authorizedMicrousd < process.reservationStepMicrousd) {
+    if (!process.budgetUnlimited && authorizedMicrousd < process.reservationStepMicrousd) {
       throw new Error(translate("The diagnostic graph budget is exhausted."));
     }
     const money = (microusd: number) => new Intl.NumberFormat("en", {
@@ -117,7 +124,9 @@ async function inferCognitiveGraph(project: string, isCurrent: () => boolean, up
       useGrouping: false,
     }).format(microusd / 1_000_000);
     if (!await authorize(translate(
-      muse ? "Analyze all eligible ideas using Muse Spark 1.3 Contributor through OpenCode Go? OpenCode receives source text and claim context, and Meta may train on submitted content and outputs. OpenAI receives text for embeddings. Drex receives claim pairs and relevant context. Batches run automatically up to USD {batch} per batch and USD {amount} total."
+      process.budgetUnlimited ? muse ? "Analyze all eligible ideas using Muse Spark 1.3 Contributor through OpenCode Go? OpenCode receives source text and claim context, and Meta may train on submitted content and outputs. OpenAI receives text for embeddings. Drex receives claim pairs and relevant context. This project has no total monetary ceiling. Durable request reservations and usage accounting remain active, and processing continues automatically until the eligible queue finishes or an error requires attention."
+        : "Analyze all eligible ideas in this project? OpenAI receives source text and claim context. Drex receives claim pairs and relevant context. This project has no total monetary ceiling. Durable request reservations and usage accounting remain active, and processing continues automatically until the eligible queue finishes or an error requires attention."
+      : muse ? "Analyze all eligible ideas using Muse Spark 1.3 Contributor through OpenCode Go? OpenCode receives source text and claim context, and Meta may train on submitted content and outputs. OpenAI receives text for embeddings. Drex receives claim pairs and relevant context. Batches run automatically up to USD {batch} per batch and USD {amount} total."
         : "Analyze all eligible ideas in this project? OpenAI receives source text and claim context. Drex receives claim pairs and relevant context. Processing continues automatically in batches of up to USD {batch}, with a total spending limit of USD {amount}.",
       { amount: money(authorizedMicrousd), batch: money(Math.min(authorizedMicrousd, process.maxBatchMicrousd)) },
     )) || !isCurrent()) return;

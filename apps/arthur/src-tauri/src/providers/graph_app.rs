@@ -45,7 +45,7 @@ pub(crate) const LEGACY_LUNA_VERIFIER: &str = "cg2.verification.scr.luna-diagnos
 pub(crate) const LUNA_VERIFIER: &str = "cg2.verification.scr.luna-diagnostic.2";
 const APP_CITATION_INSTRUCTIONS: &str = "Each condition, quantifier, scope and time quote must lie entirely inside one anchor or context quote of that same claim. Prefer a complete sentence anchor that includes its qualifiers; do not anchor only the main clause and leave its condition outside. Anchors within one claim must not overlap. Use context_group=null when context is empty. All quoted text must be exact and unique within its source field; expand a repeated fragment to an unambiguous sentence.";
 fn extraction_body(descriptor: &Descriptor, snapshot: &Snapshot) -> Value {
-    let instructions = if descriptor.capability_version == LUNA_EXTRACTOR {
+    let instructions = if descriptor.capability_version == LUNA_EXTRACTOR || descriptor.capability_version == MUSE_EXTRACTOR {
         format!("{EXTRACT_INSTRUCTIONS} {APP_CITATION_INSTRUCTIONS}")
     } else { EXTRACT_INSTRUCTIONS.to_owned() };
     structured_body(descriptor, &instructions,
@@ -53,7 +53,7 @@ fn extraction_body(descriptor: &Descriptor, snapshot: &Snapshot) -> Value {
         "cg2_extraction", extraction_schema())
 }
 pub(crate) const CAPPED_MUSE_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.1.muse";
-pub(crate) const MUSE_EXTRACTOR: &str = "cg2.extraction.unique-quotes.muse.2";
+pub(crate) const MUSE_EXTRACTOR: &str = "cg2.extraction.unique-quotes.muse.3";
 
 fn descriptor(version: &str, reasoning: bool, input: usize, output: u32) -> Descriptor {
     Descriptor {
@@ -108,6 +108,15 @@ pub(crate) struct Providers {
 }
 
 impl Providers {
+    pub(crate) fn with_audit(mut self, root: &std::path::Path, project: &str) -> Result<Self, &'static str> {
+        if !project.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-'|'_')) {
+            return Err("graph_diagnostic_config_invalid");
+        }
+        let path = root.join(format!("graph-generation-{project}.jsonl"));
+        for luna in [&mut self.extractor.0, &mut self.two.0, &mut self.verifier.0] { luna.audit = Some(path.clone()); }
+        Ok(self)
+    }
+
     pub(crate) fn new(ai: &AiService, usage: &Arc<StepUsage>, provider: &str) -> Result<Self, Failure> {
         let muse = provider == "opencode";
         let credential = ai
@@ -131,7 +140,9 @@ impl Providers {
                 desc.provider = provider.into();
                 desc.model = super::chat::MUSE_MODEL.into();
                 desc.revision = Some(desc.model.clone());
-                desc.capability_version.push_str(".muse");
+                desc.capability_version = if desc.capability_version.contains("verification") {
+                    "cg2.verification.scr.muse-diagnostic.1".into()
+                } else { "cg2.semantic.scr.muse.1".into() };
                 desc.output_microusd_per_million = 200_000;
             }
             desc
@@ -227,6 +238,7 @@ struct Luna {
     overrun: Arc<AtomicBool>,
     throttle: Arc<OnceLock<Failure>>,
     usage: Arc<StepUsage>,
+    audit: Option<std::path::PathBuf>,
 }
 
 impl Luna {
@@ -253,11 +265,27 @@ impl Luna {
             overrun,
             throttle,
             usage,
+            audit: None,
         })
     }
 
     fn descriptor(&self) -> &Descriptor {
         &self.descriptor
+    }
+
+    fn audit(&self, attempt: &str, event: Value) -> Result<(), ProviderFailure> {
+        use std::io::Write;
+        let Some(path) = &self.audit else { return Ok(()); };
+        let mut options = std::fs::OpenOptions::new();
+        options.create(true).append(true);
+        #[cfg(unix)] { use std::os::unix::fs::OpenOptionsExt; options.mode(0o600); }
+        let record = json!({"at":time::OffsetDateTime::now_utc().to_string(),
+            "request_id":attempt,"provider":self.descriptor.provider,"model":self.descriptor.model,
+            "operation":self.descriptor.capability_version,"event":event});
+        let mut bytes = serde_json::to_vec(&record).map_err(|_| failure(Failure::Unavailable,None))?;
+        bytes.push(b'\n');
+        options.open(path).and_then(|mut f| { f.write_all(&bytes)?; f.sync_data() })
+            .map_err(|_| failure(Failure::Unavailable,None))
     }
 
     async fn post(
@@ -276,6 +304,7 @@ impl Luna {
             outgoing = outgoing.header("User-Agent", "ArthurStudio/0.1")
                 .header("x-opencode-session", &self.session);
         }
+        self.audit(attempt, json!({"state":"dispatch","endpoint":endpoint}))?;
         let mut response = outgoing.json(body).send()
             .await
             .map_err(|err| {
@@ -289,10 +318,24 @@ impl Luna {
                 )
             })?;
         if !response.status().is_success() {
+            let status = response.status().as_u16();
+            self.audit(attempt, json!({"state":"http_error","http_status":status}))?;
             let reason = match response.status().as_u16() {
-                400 | 401 | 403 | 404 if exact_muse(self.descriptor()) => {
-                    let _ = self.throttle.set(Failure::NotConfigured);
-                    Failure::NotConfigured
+                400 if exact_muse(self.descriptor()) => {
+                    let mut bytes = Vec::new();
+                    while let Ok(Some(chunk)) = response.chunk().await {
+                        if bytes.len()+chunk.len()>8192 { break; } bytes.extend_from_slice(&chunk);
+                    }
+                    if let Ok(e) = serde_json::from_slice::<Value>(&bytes) {
+                        self.audit(attempt, json!({"state":"request_rejected","http_status":status,
+                            "error_type":e.pointer("/error/type"),"error_code":e.pointer("/error/code"),
+                            "error_param":e.pointer("/error/param")}))?;
+                    }
+                    let _ = self.throttle.set(Failure::InvalidSchema);
+                    Failure::InvalidSchema
+                }
+                404 if exact_muse(self.descriptor()) => {
+                    let _ = self.throttle.set(Failure::InvalidSchema); Failure::InvalidSchema
                 }
                 401 | 403 => {
                     let _ = self.throttle.set(Failure::NotConfigured);
@@ -320,8 +363,12 @@ impl Luna {
             }
             bytes.extend(chunk);
         }
-        serde_json::from_slice(&bytes)
-            .map_err(|err| failure(classification::decode_wire_error(&err), None))
+        let parsed: Value = serde_json::from_slice(&bytes)
+            .map_err(|err| failure(classification::decode_wire_error(&err), None))?;
+        self.audit(attempt, json!({"state":"response","http_status":200,
+            "response_model":parsed.get("model"),"response_status":parsed.get("status"),
+            "usage":parsed.get("usage"),"allowance":parsed.pointer("/opencode/allowance")}))?;
+        Ok(parsed)
     }
 
     async fn bounded(

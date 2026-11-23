@@ -65,6 +65,8 @@ export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
           <button type="button" className="btn ghost" onClick={() => setSetupProject(active.id)}>{t("Open Graph setup")}</button>
         </>
     )}
+    {processing.languageProvider === "opencode" && <p className="note">{t("Graph language model: OpenCode Go / Muse Spark 1.3 Contributor.")}</p>}
+    {processing.budgetUnlimited && <p className="note">{t("This project has no total monetary ceiling. Usage and unknown requests are still recorded.")}</p>}
     {pending > 0 && <p className="note">{t("{count} sources are queued.", { count: pending })}</p>}
     {incomplete > 0 && <p className="note">{t("{count} sources finished with incomplete analysis.", { count: incomplete })}</p>}
     {reviewOnly > 0 && <p className="note">{t("{count} sources have suggestions awaiting review.", { count: reviewOnly })}</p>}

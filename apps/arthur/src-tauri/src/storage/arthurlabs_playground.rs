@@ -239,3 +239,27 @@ fn export_live_gui_smoke() {
     assert_eq!(graph["relations"], serde_json::json!([]));
     println!("live_smoke_project={} sources=2 inference=not_authorized", project.id);
 }
+
+#[test]
+#[ignore = "explicit owner-authorized fresh Muse full-corpus project; close Arthur first"]
+fn export_muse_live_playground() {
+    let path = std::path::PathBuf::from(std::env::var_os("ARTHUR_GUI_PROFILE").unwrap());
+    assert!(path.is_absolute() && path.file_name().and_then(|s|s.to_str())==Some(PROFILE));
+    assert_eq!(std::env::var("ARTHUR_MUSE_FULL_RUN_APPROVED").as_deref(), Ok("YES"));
+    let name = "CGv2 Playground — Muse Live (40 ideas)";
+    let id = {
+        let store = NativeRuntime::acquire(&path).unwrap();
+        assert!(!store.list_projects(true).unwrap().iter().any(|p|p.name==name));
+        prepare(&store, name)
+    };
+    verify_untouched(&path, &id);
+    let config_path = path.join("graph-diagnostic-config.json");
+    let mut config: serde_json::Value = std::fs::read(&config_path).ok()
+        .map(|b|serde_json::from_slice(&b).unwrap()).unwrap_or(serde_json::json!({"version":1,"projects":{}}));
+    assert_eq!(config["version"], 1);
+    config["projects"][&id] = serde_json::json!({"language_provider":"opencode","unlimited":true});
+    let temp = config_path.with_extension("tmp");
+    std::fs::write(&temp,serde_json::to_vec_pretty(&config).unwrap()).unwrap();
+    std::fs::rename(temp,config_path).unwrap();
+    println!("muse_live_project={id} sources=40 inference=not_started consent=GUI_required");
+}
