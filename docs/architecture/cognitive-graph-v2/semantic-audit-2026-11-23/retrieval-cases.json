@@ -1,0 +1,4085 @@
+{
+  "historical_reconstruction": {
+    "18->19": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 133,
+          "channels": {
+            "semantic_claim": 7
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.02702702702702703,
+          "selected": false
+        },
+        {
+          "rank": 140,
+          "channels": {
+            "semantic_object": 8
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": null,
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.02631578947368421,
+          "selected": false
+        },
+        {
+          "rank": 181,
+          "channels": {
+            "semantic_claim": 17
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.02127659574468085,
+          "selected": false
+        },
+        {
+          "rank": 188,
+          "channels": {
+            "semantic_claim": 20
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.02,
+          "selected": false
+        },
+        {
+          "rank": 215,
+          "channels": {
+            "semantic_claim": 34
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.015625,
+          "selected": false
+        },
+        {
+          "rank": 228,
+          "channels": {
+            "semantic_claim": 40
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.014285714285714285,
+          "selected": false
+        },
+        {
+          "rank": 272,
+          "channels": {
+            "semantic_claim": 68
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.01020408163265306,
+          "selected": false
+        },
+        {
+          "rank": 290,
+          "channels": {
+            "semantic_claim": 77
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.009345794392523364,
+          "selected": false
+        },
+        {
+          "rank": 294,
+          "channels": {
+            "semantic_claim": 79
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.009174311926605505,
+          "selected": false
+        },
+        {
+          "rank": 314,
+          "channels": {
+            "semantic_claim": 89
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.008403361344537815,
+          "selected": false
+        }
+      ]
+    },
+    "19->18": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 122,
+          "channels": {
+            "semantic_claim": 3
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.030303030303030304,
+          "selected": false
+        },
+        {
+          "rank": 148,
+          "channels": {
+            "semantic_object": 16
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": null,
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.021739130434782608,
+          "selected": false
+        },
+        {
+          "rank": 183,
+          "channels": {
+            "semantic_claim": 40
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.014285714285714285,
+          "selected": false
+        },
+        {
+          "rank": 188,
+          "channels": {
+            "semantic_claim": 42
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.013888888888888888,
+          "selected": false
+        },
+        {
+          "rank": 194,
+          "channels": {
+            "semantic_claim": 46
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.013157894736842105,
+          "selected": false
+        },
+        {
+          "rank": 216,
+          "channels": {
+            "semantic_claim": 56
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.011627906976744186,
+          "selected": false
+        },
+        {
+          "rank": 246,
+          "channels": {
+            "semantic_claim": 67
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.010309278350515464,
+          "selected": false
+        },
+        {
+          "rank": 270,
+          "channels": {
+            "semantic_claim": 76
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.009433962264150943,
+          "selected": false
+        },
+        {
+          "rank": 288,
+          "channels": {
+            "semantic_claim": 83
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.008849557522123894,
+          "selected": false
+        },
+        {
+          "rank": 309,
+          "channels": {
+            "semantic_claim": 91
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.008264462809917356,
+          "selected": false
+        }
+      ]
+    },
+    "33->34": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 98,
+          "channels": {
+            "semantic_claim": 2
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:803531e70dee83739e19715a3d69ba61709c4f624c99019829a16e5ed34ce29e",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:cdc77c98416b1bcff4f17fe11e67617573f3678e68a1df76ea60967c2cfad5fb",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.03125,
+          "selected": false
+        },
+        {
+          "rank": 107,
+          "channels": {
+            "semantic_object": 3
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": null,
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.030303030303030304,
+          "selected": false
+        },
+        {
+          "rank": 109,
+          "channels": {
+            "semantic_claim": 3
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:54a66994e3d3600db7e49c747b5771e8763690879e97a36cce2570d6c6be31b0",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:cdc77c98416b1bcff4f17fe11e67617573f3678e68a1df76ea60967c2cfad5fb",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.030303030303030304,
+          "selected": false
+        },
+        {
+          "rank": 117,
+          "channels": {
+            "semantic_claim": 4
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:0d2d122523f077e50e6a272a0d502bd26e190abf24485129f635d817b24f22cb",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:52e5ee96b7d9e0bf31741e843ea15f333158ff008b8661cacf54d47c5ca37347",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.029411764705882353,
+          "selected": false
+        },
+        {
+          "rank": 124,
+          "channels": {
+            "semantic_claim": 6
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:54a66994e3d3600db7e49c747b5771e8763690879e97a36cce2570d6c6be31b0",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:52e5ee96b7d9e0bf31741e843ea15f333158ff008b8661cacf54d47c5ca37347",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.027777777777777776,
+          "selected": false
+        },
+        {
+          "rank": 132,
+          "channels": {
+            "semantic_claim": 9
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:0d2d122523f077e50e6a272a0d502bd26e190abf24485129f635d817b24f22cb",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:cdc77c98416b1bcff4f17fe11e67617573f3678e68a1df76ea60967c2cfad5fb",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.02564102564102564,
+          "selected": false
+        },
+        {
+          "rank": 140,
+          "channels": {
+            "semantic_claim": 10
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:0d2d122523f077e50e6a272a0d502bd26e190abf24485129f635d817b24f22cb",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:d62aa9a95ef18d842706370c514faa019a1816a8bb29d863bb97dc310fed7e5e",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.025,
+          "selected": false
+        },
+        {
+          "rank": 164,
+          "channels": {
+            "semantic_claim": 16
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:54a66994e3d3600db7e49c747b5771e8763690879e97a36cce2570d6c6be31b0",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:d62aa9a95ef18d842706370c514faa019a1816a8bb29d863bb97dc310fed7e5e",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.021739130434782608,
+          "selected": false
+        },
+        {
+          "rank": 194,
+          "channels": {
+            "semantic_claim": 30
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:803531e70dee83739e19715a3d69ba61709c4f624c99019829a16e5ed34ce29e",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:52e5ee96b7d9e0bf31741e843ea15f333158ff008b8661cacf54d47c5ca37347",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.016666666666666666,
+          "selected": false
+        },
+        {
+          "rank": 213,
+          "channels": {
+            "semantic_claim": 38
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:803531e70dee83739e19715a3d69ba61709c4f624c99019829a16e5ed34ce29e",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:d62aa9a95ef18d842706370c514faa019a1816a8bb29d863bb97dc310fed7e5e",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.014705882352941176,
+          "selected": false
+        }
+      ]
+    },
+    "34->33": {
+      "final_budget": 41,
+      "candidates": []
+    },
+    "14->15": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 118,
+          "channels": {
+            "semantic_claim": 1
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.03225806451612903,
+          "selected": false
+        },
+        {
+          "rank": 132,
+          "channels": {
+            "semantic_object": 4
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": null,
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.029411764705882353,
+          "selected": false
+        },
+        {
+          "rank": 148,
+          "channels": {
+            "semantic_claim": 8
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.02631578947368421,
+          "selected": false
+        },
+        {
+          "rank": 153,
+          "channels": {
+            "semantic_claim": 13
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:7b018e8f8596269e45d2bc839b2733cc41a24f414a876cf07be48d920b941098",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.023255813953488372,
+          "selected": false
+        },
+        {
+          "rank": 157,
+          "channels": {
+            "semantic_claim": 18
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:7b018e8f8596269e45d2bc839b2733cc41a24f414a876cf07be48d920b941098",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.020833333333333332,
+          "selected": false
+        },
+        {
+          "rank": 173,
+          "channels": {
+            "semantic_claim": 29
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:9dc06fd617a2789cf1164fbdf3fb91c2d5c0cd464b83c6085e32180fd59287c8",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:7b018e8f8596269e45d2bc839b2733cc41a24f414a876cf07be48d920b941098",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.01694915254237288,
+          "selected": false
+        },
+        {
+          "rank": 177,
+          "channels": {
+            "semantic_claim": 31
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.01639344262295082,
+          "selected": false
+        },
+        {
+          "rank": 182,
+          "channels": {
+            "semantic_claim": 34
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:9dc06fd617a2789cf1164fbdf3fb91c2d5c0cd464b83c6085e32180fd59287c8",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.015625,
+          "selected": false
+        },
+        {
+          "rank": 222,
+          "channels": {
+            "semantic_claim": 57
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.011494252873563218,
+          "selected": false
+        },
+        {
+          "rank": 257,
+          "channels": {
+            "semantic_claim": 71
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:9dc06fd617a2789cf1164fbdf3fb91c2d5c0cd464b83c6085e32180fd59287c8",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.009900990099009901,
+          "selected": false
+        }
+      ]
+    },
+    "15->14": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 80,
+          "channels": {
+            "semantic_claim": 1
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.03225806451612903,
+          "selected": false
+        },
+        {
+          "rank": 88,
+          "channels": {
+            "semantic_object": 2
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": null,
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.03125,
+          "selected": true
+        },
+        {
+          "rank": 105,
+          "channels": {
+            "semantic_claim": 5
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.02857142857142857,
+          "selected": false
+        },
+        {
+          "rank": 121,
+          "channels": {
+            "semantic_claim": 8
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:7b018e8f8596269e45d2bc839b2733cc41a24f414a876cf07be48d920b941098",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.02631578947368421,
+          "selected": false
+        },
+        {
+          "rank": 124,
+          "channels": {
+            "semantic_claim": 9
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:9dc06fd617a2789cf1164fbdf3fb91c2d5c0cd464b83c6085e32180fd59287c8",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.02564102564102564,
+          "selected": false
+        },
+        {
+          "rank": 148,
+          "channels": {
+            "semantic_claim": 14
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:7b018e8f8596269e45d2bc839b2733cc41a24f414a876cf07be48d920b941098",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:9dc06fd617a2789cf1164fbdf3fb91c2d5c0cd464b83c6085e32180fd59287c8",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.022727272727272728,
+          "selected": false
+        },
+        {
+          "rank": 160,
+          "channels": {
+            "semantic_claim": 18
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:7b018e8f8596269e45d2bc839b2733cc41a24f414a876cf07be48d920b941098",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.020833333333333332,
+          "selected": false
+        },
+        {
+          "rank": 176,
+          "channels": {
+            "semantic_claim": 24
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.018518518518518517,
+          "selected": false
+        },
+        {
+          "rank": 221,
+          "channels": {
+            "semantic_claim": 46
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.013157894736842105,
+          "selected": false
+        },
+        {
+          "rank": 246,
+          "channels": {
+            "semantic_claim": 59
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:9dc06fd617a2789cf1164fbdf3fb91c2d5c0cd464b83c6085e32180fd59287c8",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.011235955056179775,
+          "selected": false
+        }
+      ]
+    },
+    "16->17": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 89,
+          "channels": {
+            "semantic_claim": 1
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:1bc64f6f4e074838e9189bc593a12881d9dfd25e0b711cda5c89050bedf1add0",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:7c4ffe257791cc40dbbe691a3e1c21e6f640f3cb4164e2933bcd682338855324",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.03225806451612903,
+          "selected": false
+        },
+        {
+          "rank": 94,
+          "channels": {
+            "semantic_object": 2
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": null,
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.03125,
+          "selected": true
+        },
+        {
+          "rank": 105,
+          "channels": {
+            "semantic_claim": 4
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:1bc64f6f4e074838e9189bc593a12881d9dfd25e0b711cda5c89050bedf1add0",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.029411764705882353,
+          "selected": false
+        },
+        {
+          "rank": 112,
+          "channels": {
+            "semantic_claim": 5
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.02857142857142857,
+          "selected": false
+        },
+        {
+          "rank": 120,
+          "channels": {
+            "semantic_claim": 6
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:1bc64f6f4e074838e9189bc593a12881d9dfd25e0b711cda5c89050bedf1add0",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.027777777777777776,
+          "selected": false
+        },
+        {
+          "rank": 128,
+          "channels": {
+            "semantic_claim": 9
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e397d16850a55a1e87b3d91218afdb7625834f44aa18e05240107058e7f3c6cd",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.02564102564102564,
+          "selected": false
+        },
+        {
+          "rank": 159,
+          "channels": {
+            "semantic_claim": 19
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.02040816326530612,
+          "selected": false
+        },
+        {
+          "rank": 161,
+          "channels": {
+            "semantic_claim": 20
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:7c4ffe257791cc40dbbe691a3e1c21e6f640f3cb4164e2933bcd682338855324",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.02,
+          "selected": false
+        },
+        {
+          "rank": 181,
+          "channels": {
+            "semantic_claim": 28
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e397d16850a55a1e87b3d91218afdb7625834f44aa18e05240107058e7f3c6cd",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:7c4ffe257791cc40dbbe691a3e1c21e6f640f3cb4164e2933bcd682338855324",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.017241379310344827,
+          "selected": false
+        },
+        {
+          "rank": 196,
+          "channels": {
+            "semantic_claim": 34
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e397d16850a55a1e87b3d91218afdb7625834f44aa18e05240107058e7f3c6cd",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.015625,
+          "selected": false
+        }
+      ]
+    },
+    "17->16": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 135,
+          "channels": {
+            "semantic_object": 5
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": null,
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.02857142857142857,
+          "selected": false
+        },
+        {
+          "rank": 153,
+          "channels": {
+            "semantic_claim": 12
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:7c4ffe257791cc40dbbe691a3e1c21e6f640f3cb4164e2933bcd682338855324",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:1bc64f6f4e074838e9189bc593a12881d9dfd25e0b711cda5c89050bedf1add0",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.023809523809523808,
+          "selected": false
+        },
+        {
+          "rank": 154,
+          "channels": {
+            "semantic_claim": 14
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:1bc64f6f4e074838e9189bc593a12881d9dfd25e0b711cda5c89050bedf1add0",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.022727272727272728,
+          "selected": false
+        },
+        {
+          "rank": 157,
+          "channels": {
+            "semantic_claim": 19
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.02040816326530612,
+          "selected": false
+        },
+        {
+          "rank": 159,
+          "channels": {
+            "semantic_claim": 20
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:e397d16850a55a1e87b3d91218afdb7625834f44aa18e05240107058e7f3c6cd",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.02,
+          "selected": false
+        },
+        {
+          "rank": 167,
+          "channels": {
+            "semantic_claim": 27
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:1bc64f6f4e074838e9189bc593a12881d9dfd25e0b711cda5c89050bedf1add0",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.017543859649122806,
+          "selected": false
+        },
+        {
+          "rank": 194,
+          "channels": {
+            "semantic_claim": 40
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.014285714285714285,
+          "selected": false
+        },
+        {
+          "rank": 200,
+          "channels": {
+            "semantic_claim": 44
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:7c4ffe257791cc40dbbe691a3e1c21e6f640f3cb4164e2933bcd682338855324",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.013513513513513514,
+          "selected": false
+        },
+        {
+          "rank": 208,
+          "channels": {
+            "semantic_claim": 51
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:7c4ffe257791cc40dbbe691a3e1c21e6f640f3cb4164e2933bcd682338855324",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:e397d16850a55a1e87b3d91218afdb7625834f44aa18e05240107058e7f3c6cd",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.012345679012345678,
+          "selected": false
+        },
+        {
+          "rank": 209,
+          "channels": {
+            "semantic_claim": 51
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:e397d16850a55a1e87b3d91218afdb7625834f44aa18e05240107058e7f3c6cd",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.012345679012345678,
+          "selected": false
+        }
+      ]
+    },
+    "21->22": {
+      "final_budget": 39,
+      "candidates": [
+        {
+          "rank": 80,
+          "channels": {
+            "semantic_object": 3
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            },
+            "other": {
+              "claim": null,
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.030303030303030304,
+          "selected": false
+        },
+        {
+          "rank": 86,
+          "channels": {
+            "semantic_claim": 6
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:bf8b3698ca8f3f99363fbfc01787837f61e8ca564d8e2637b8308d7f7b49c99a",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            },
+            "other": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.027777777777777776,
+          "selected": false
+        },
+        {
+          "rank": 96,
+          "channels": {
+            "semantic_claim": 8
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e0dd156a30b43eb05aa6829649873506ef62d0ca68c1be9ad546e40aae6aa7ae",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            },
+            "other": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.02631578947368421,
+          "selected": false
+        },
+        {
+          "rank": 124,
+          "channels": {
+            "semantic_claim": 14
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:bf8b3698ca8f3f99363fbfc01787837f61e8ca564d8e2637b8308d7f7b49c99a",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            },
+            "other": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.022727272727272728,
+          "selected": false
+        },
+        {
+          "rank": 174,
+          "channels": {
+            "semantic_claim": 48
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e0dd156a30b43eb05aa6829649873506ef62d0ca68c1be9ad546e40aae6aa7ae",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            },
+            "other": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.01282051282051282,
+          "selected": false
+        }
+      ]
+    },
+    "22->21": {
+      "final_budget": 39,
+      "candidates": [
+        {
+          "rank": 79,
+          "channels": {
+            "semantic_object": 4
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": null,
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            }
+          },
+          "score": 0.029411764705882353,
+          "selected": false
+        },
+        {
+          "rank": 93,
+          "channels": {
+            "semantic_claim": 15
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:e0dd156a30b43eb05aa6829649873506ef62d0ca68c1be9ad546e40aae6aa7ae",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            }
+          },
+          "score": 0.022222222222222223,
+          "selected": false
+        },
+        {
+          "rank": 101,
+          "channels": {
+            "semantic_claim": 22
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:bf8b3698ca8f3f99363fbfc01787837f61e8ca564d8e2637b8308d7f7b49c99a",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            }
+          },
+          "score": 0.019230769230769232,
+          "selected": false
+        },
+        {
+          "rank": 123,
+          "channels": {
+            "semantic_claim": 35
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:bf8b3698ca8f3f99363fbfc01787837f61e8ca564d8e2637b8308d7f7b49c99a",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            }
+          },
+          "score": 0.015384615384615385,
+          "selected": false
+        },
+        {
+          "rank": 143,
+          "channels": {
+            "semantic_claim": 47
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:e0dd156a30b43eb05aa6829649873506ef62d0ca68c1be9ad546e40aae6aa7ae",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            }
+          },
+          "score": 0.012987012987012988,
+          "selected": false
+        }
+      ]
+    },
+    "22->25": {
+      "final_budget": 39,
+      "candidates": [
+        {
+          "rank": 85,
+          "channels": {
+            "semantic_object": 8
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": null,
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            }
+          },
+          "score": 0.02631578947368421,
+          "selected": false
+        },
+        {
+          "rank": 98,
+          "channels": {
+            "semantic_claim": 20
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            }
+          },
+          "score": 0.02,
+          "selected": false
+        },
+        {
+          "rank": 127,
+          "channels": {
+            "semantic_claim": 37
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            }
+          },
+          "score": 0.014925373134328358,
+          "selected": false
+        },
+        {
+          "rank": 130,
+          "channels": {
+            "semantic_claim": 39
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:f1aff0101824555ad6984790a95d2f4c56ff4f69f4f46f7051ce106de29686ae",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            }
+          },
+          "score": 0.014492753623188406,
+          "selected": false
+        },
+        {
+          "rank": 151,
+          "channels": {
+            "semantic_claim": 53
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:f1aff0101824555ad6984790a95d2f4c56ff4f69f4f46f7051ce106de29686ae",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            }
+          },
+          "score": 0.012048192771084338,
+          "selected": false
+        },
+        {
+          "rank": 154,
+          "channels": {
+            "semantic_claim": 55
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:c51c8530ae1085522227212486e04419da9fa47e6c787e7aa62d4e9ed5c9569c",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            }
+          },
+          "score": 0.011764705882352941,
+          "selected": false
+        },
+        {
+          "rank": 227,
+          "channels": {
+            "semantic_claim": 95
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:c51c8530ae1085522227212486e04419da9fa47e6c787e7aa62d4e9ed5c9569c",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            }
+          },
+          "score": 0.008,
+          "selected": false
+        }
+      ]
+    },
+    "25->22": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 140,
+          "channels": {
+            "semantic_object": 5
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            },
+            "other": {
+              "claim": null,
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.02857142857142857,
+          "selected": false
+        },
+        {
+          "rank": 202,
+          "channels": {
+            "semantic_claim": 18
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:f1aff0101824555ad6984790a95d2f4c56ff4f69f4f46f7051ce106de29686ae",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            },
+            "other": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.020833333333333332,
+          "selected": false
+        },
+        {
+          "rank": 212,
+          "channels": {
+            "semantic_claim": 21
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            },
+            "other": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.0196078431372549,
+          "selected": false
+        },
+        {
+          "rank": 215,
+          "channels": {
+            "semantic_claim": 22
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            },
+            "other": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.019230769230769232,
+          "selected": false
+        },
+        {
+          "rank": 248,
+          "channels": {
+            "semantic_claim": 48
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:c51c8530ae1085522227212486e04419da9fa47e6c787e7aa62d4e9ed5c9569c",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            },
+            "other": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.01282051282051282,
+          "selected": false
+        },
+        {
+          "rank": 278,
+          "channels": {
+            "semantic_claim": 70
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:f1aff0101824555ad6984790a95d2f4c56ff4f69f4f46f7051ce106de29686ae",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            },
+            "other": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.01,
+          "selected": false
+        },
+        {
+          "rank": 284,
+          "channels": {
+            "semantic_claim": 75
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:c51c8530ae1085522227212486e04419da9fa47e6c787e7aa62d4e9ed5c9569c",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            },
+            "other": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.009523809523809525,
+          "selected": false
+        }
+      ]
+    }
+  },
+  "current": {
+    "18->19": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 133,
+          "channels": {
+            "semantic_claim": 7
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.02702702702702703,
+          "selected": false
+        },
+        {
+          "rank": 141,
+          "channels": {
+            "semantic_object": 8
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": null,
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.02631578947368421,
+          "selected": false
+        },
+        {
+          "rank": 185,
+          "channels": {
+            "semantic_claim": 17
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.02127659574468085,
+          "selected": false
+        },
+        {
+          "rank": 192,
+          "channels": {
+            "semantic_claim": 20
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.02,
+          "selected": false
+        },
+        {
+          "rank": 220,
+          "channels": {
+            "semantic_claim": 34
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.015625,
+          "selected": false
+        },
+        {
+          "rank": 233,
+          "channels": {
+            "semantic_claim": 40
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.014285714285714285,
+          "selected": false
+        },
+        {
+          "rank": 280,
+          "channels": {
+            "semantic_claim": 70
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.01,
+          "selected": false
+        },
+        {
+          "rank": 300,
+          "channels": {
+            "semantic_claim": 80
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.00909090909090909,
+          "selected": false
+        },
+        {
+          "rank": 304,
+          "channels": {
+            "semantic_claim": 82
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.008928571428571428,
+          "selected": false
+        },
+        {
+          "rank": 323,
+          "channels": {
+            "semantic_claim": 92
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            },
+            "other": {
+              "claim": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            }
+          },
+          "score": 0.00819672131147541,
+          "selected": false
+        }
+      ]
+    },
+    "19->18": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 122,
+          "channels": {
+            "semantic_claim": 3
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.030303030303030304,
+          "selected": false
+        },
+        {
+          "rank": 148,
+          "channels": {
+            "semantic_object": 16
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": null,
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.021739130434782608,
+          "selected": false
+        },
+        {
+          "rank": 184,
+          "channels": {
+            "semantic_claim": 40
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.014285714285714285,
+          "selected": false
+        },
+        {
+          "rank": 189,
+          "channels": {
+            "semantic_claim": 42
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.013888888888888888,
+          "selected": false
+        },
+        {
+          "rank": 195,
+          "channels": {
+            "semantic_claim": 46
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.013157894736842105,
+          "selected": false
+        },
+        {
+          "rank": 220,
+          "channels": {
+            "semantic_claim": 57
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.011494252873563218,
+          "selected": false
+        },
+        {
+          "rank": 253,
+          "channels": {
+            "semantic_claim": 69
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.010101010101010102,
+          "selected": false
+        },
+        {
+          "rank": 277,
+          "channels": {
+            "semantic_claim": 78
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.009259259259259259,
+          "selected": false
+        },
+        {
+          "rank": 292,
+          "channels": {
+            "semantic_claim": 84
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.008771929824561403,
+          "selected": false
+        },
+        {
+          "rank": 316,
+          "channels": {
+            "semantic_claim": 93
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+              "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+              "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+            },
+            "other": {
+              "claim": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+              "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+              "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+            }
+          },
+          "score": 0.008130081300813009,
+          "selected": false
+        }
+      ]
+    },
+    "33->34": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 98,
+          "channels": {
+            "semantic_claim": 2
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:803531e70dee83739e19715a3d69ba61709c4f624c99019829a16e5ed34ce29e",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:cdc77c98416b1bcff4f17fe11e67617573f3678e68a1df76ea60967c2cfad5fb",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.03125,
+          "selected": false
+        },
+        {
+          "rank": 107,
+          "channels": {
+            "semantic_object": 3
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": null,
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.030303030303030304,
+          "selected": false
+        },
+        {
+          "rank": 109,
+          "channels": {
+            "semantic_claim": 3
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:54a66994e3d3600db7e49c747b5771e8763690879e97a36cce2570d6c6be31b0",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:cdc77c98416b1bcff4f17fe11e67617573f3678e68a1df76ea60967c2cfad5fb",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.030303030303030304,
+          "selected": false
+        },
+        {
+          "rank": 117,
+          "channels": {
+            "semantic_claim": 4
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:0d2d122523f077e50e6a272a0d502bd26e190abf24485129f635d817b24f22cb",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:52e5ee96b7d9e0bf31741e843ea15f333158ff008b8661cacf54d47c5ca37347",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.029411764705882353,
+          "selected": false
+        },
+        {
+          "rank": 124,
+          "channels": {
+            "semantic_claim": 6
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:54a66994e3d3600db7e49c747b5771e8763690879e97a36cce2570d6c6be31b0",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:52e5ee96b7d9e0bf31741e843ea15f333158ff008b8661cacf54d47c5ca37347",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.027777777777777776,
+          "selected": false
+        },
+        {
+          "rank": 132,
+          "channels": {
+            "semantic_claim": 9
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:0d2d122523f077e50e6a272a0d502bd26e190abf24485129f635d817b24f22cb",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:cdc77c98416b1bcff4f17fe11e67617573f3678e68a1df76ea60967c2cfad5fb",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.02564102564102564,
+          "selected": false
+        },
+        {
+          "rank": 140,
+          "channels": {
+            "semantic_claim": 10
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:0d2d122523f077e50e6a272a0d502bd26e190abf24485129f635d817b24f22cb",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:d62aa9a95ef18d842706370c514faa019a1816a8bb29d863bb97dc310fed7e5e",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.025,
+          "selected": false
+        },
+        {
+          "rank": 164,
+          "channels": {
+            "semantic_claim": 16
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:54a66994e3d3600db7e49c747b5771e8763690879e97a36cce2570d6c6be31b0",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:d62aa9a95ef18d842706370c514faa019a1816a8bb29d863bb97dc310fed7e5e",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.021739130434782608,
+          "selected": false
+        },
+        {
+          "rank": 194,
+          "channels": {
+            "semantic_claim": 30
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:803531e70dee83739e19715a3d69ba61709c4f624c99019829a16e5ed34ce29e",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:52e5ee96b7d9e0bf31741e843ea15f333158ff008b8661cacf54d47c5ca37347",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.016666666666666666,
+          "selected": false
+        },
+        {
+          "rank": 213,
+          "channels": {
+            "semantic_claim": 38
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:803531e70dee83739e19715a3d69ba61709c4f624c99019829a16e5ed34ce29e",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            },
+            "other": {
+              "claim": "cg2:d62aa9a95ef18d842706370c514faa019a1816a8bb29d863bb97dc310fed7e5e",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            }
+          },
+          "score": 0.014705882352941176,
+          "selected": false
+        }
+      ]
+    },
+    "34->33": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 62,
+          "channels": {
+            "semantic_claim": 4
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:cdc77c98416b1bcff4f17fe11e67617573f3678e68a1df76ea60967c2cfad5fb",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            },
+            "other": {
+              "claim": "cg2:803531e70dee83739e19715a3d69ba61709c4f624c99019829a16e5ed34ce29e",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            }
+          },
+          "score": 0.029411764705882353,
+          "selected": false
+        },
+        {
+          "rank": 68,
+          "channels": {
+            "semantic_object": 6
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            },
+            "other": {
+              "claim": null,
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            }
+          },
+          "score": 0.027777777777777776,
+          "selected": false
+        },
+        {
+          "rank": 69,
+          "channels": {
+            "semantic_claim": 6
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:52e5ee96b7d9e0bf31741e843ea15f333158ff008b8661cacf54d47c5ca37347",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            },
+            "other": {
+              "claim": "cg2:0d2d122523f077e50e6a272a0d502bd26e190abf24485129f635d817b24f22cb",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            }
+          },
+          "score": 0.027777777777777776,
+          "selected": false
+        },
+        {
+          "rank": 80,
+          "channels": {
+            "semantic_claim": 10
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:d62aa9a95ef18d842706370c514faa019a1816a8bb29d863bb97dc310fed7e5e",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            },
+            "other": {
+              "claim": "cg2:0d2d122523f077e50e6a272a0d502bd26e190abf24485129f635d817b24f22cb",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            }
+          },
+          "score": 0.025,
+          "selected": false
+        },
+        {
+          "rank": 87,
+          "channels": {
+            "semantic_claim": 13
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:52e5ee96b7d9e0bf31741e843ea15f333158ff008b8661cacf54d47c5ca37347",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            },
+            "other": {
+              "claim": "cg2:54a66994e3d3600db7e49c747b5771e8763690879e97a36cce2570d6c6be31b0",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            }
+          },
+          "score": 0.023255813953488372,
+          "selected": false
+        },
+        {
+          "rank": 100,
+          "channels": {
+            "semantic_claim": 17
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:cdc77c98416b1bcff4f17fe11e67617573f3678e68a1df76ea60967c2cfad5fb",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            },
+            "other": {
+              "claim": "cg2:54a66994e3d3600db7e49c747b5771e8763690879e97a36cce2570d6c6be31b0",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            }
+          },
+          "score": 0.02127659574468085,
+          "selected": false
+        },
+        {
+          "rank": 110,
+          "channels": {
+            "semantic_claim": 21
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:cdc77c98416b1bcff4f17fe11e67617573f3678e68a1df76ea60967c2cfad5fb",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            },
+            "other": {
+              "claim": "cg2:0d2d122523f077e50e6a272a0d502bd26e190abf24485129f635d817b24f22cb",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            }
+          },
+          "score": 0.0196078431372549,
+          "selected": false
+        },
+        {
+          "rank": 117,
+          "channels": {
+            "semantic_claim": 23
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:d62aa9a95ef18d842706370c514faa019a1816a8bb29d863bb97dc310fed7e5e",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            },
+            "other": {
+              "claim": "cg2:54a66994e3d3600db7e49c747b5771e8763690879e97a36cce2570d6c6be31b0",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            }
+          },
+          "score": 0.018867924528301886,
+          "selected": false
+        },
+        {
+          "rank": 203,
+          "channels": {
+            "semantic_claim": 52
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:52e5ee96b7d9e0bf31741e843ea15f333158ff008b8661cacf54d47c5ca37347",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            },
+            "other": {
+              "claim": "cg2:803531e70dee83739e19715a3d69ba61709c4f624c99019829a16e5ed34ce29e",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            }
+          },
+          "score": 0.012195121951219513,
+          "selected": false
+        },
+        {
+          "rank": 216,
+          "channels": {
+            "semantic_claim": 56
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:d62aa9a95ef18d842706370c514faa019a1816a8bb29d863bb97dc310fed7e5e",
+              "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+              "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+            },
+            "other": {
+              "claim": "cg2:803531e70dee83739e19715a3d69ba61709c4f624c99019829a16e5ed34ce29e",
+              "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+              "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+            }
+          },
+          "score": 0.011627906976744186,
+          "selected": false
+        }
+      ]
+    },
+    "14->15": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 118,
+          "channels": {
+            "semantic_claim": 1
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.03225806451612903,
+          "selected": false
+        },
+        {
+          "rank": 132,
+          "channels": {
+            "semantic_object": 4
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": null,
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.029411764705882353,
+          "selected": false
+        },
+        {
+          "rank": 148,
+          "channels": {
+            "semantic_claim": 8
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.02631578947368421,
+          "selected": false
+        },
+        {
+          "rank": 153,
+          "channels": {
+            "semantic_claim": 13
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:7b018e8f8596269e45d2bc839b2733cc41a24f414a876cf07be48d920b941098",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.023255813953488372,
+          "selected": false
+        },
+        {
+          "rank": 157,
+          "channels": {
+            "semantic_claim": 18
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:7b018e8f8596269e45d2bc839b2733cc41a24f414a876cf07be48d920b941098",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.020833333333333332,
+          "selected": false
+        },
+        {
+          "rank": 173,
+          "channels": {
+            "semantic_claim": 29
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:9dc06fd617a2789cf1164fbdf3fb91c2d5c0cd464b83c6085e32180fd59287c8",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:7b018e8f8596269e45d2bc839b2733cc41a24f414a876cf07be48d920b941098",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.01694915254237288,
+          "selected": false
+        },
+        {
+          "rank": 177,
+          "channels": {
+            "semantic_claim": 31
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.01639344262295082,
+          "selected": false
+        },
+        {
+          "rank": 182,
+          "channels": {
+            "semantic_claim": 34
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:9dc06fd617a2789cf1164fbdf3fb91c2d5c0cd464b83c6085e32180fd59287c8",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.015625,
+          "selected": false
+        },
+        {
+          "rank": 223,
+          "channels": {
+            "semantic_claim": 57
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.011494252873563218,
+          "selected": false
+        },
+        {
+          "rank": 263,
+          "channels": {
+            "semantic_claim": 73
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:9dc06fd617a2789cf1164fbdf3fb91c2d5c0cd464b83c6085e32180fd59287c8",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            },
+            "other": {
+              "claim": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            }
+          },
+          "score": 0.009708737864077669,
+          "selected": false
+        }
+      ]
+    },
+    "15->14": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 81,
+          "channels": {
+            "semantic_claim": 1
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.03225806451612903,
+          "selected": false
+        },
+        {
+          "rank": 87,
+          "channels": {
+            "semantic_object": 2
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": null,
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.03125,
+          "selected": true
+        },
+        {
+          "rank": 105,
+          "channels": {
+            "semantic_claim": 5
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.02857142857142857,
+          "selected": false
+        },
+        {
+          "rank": 119,
+          "channels": {
+            "semantic_claim": 8
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:7b018e8f8596269e45d2bc839b2733cc41a24f414a876cf07be48d920b941098",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.02631578947368421,
+          "selected": false
+        },
+        {
+          "rank": 125,
+          "channels": {
+            "semantic_claim": 9
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:9dc06fd617a2789cf1164fbdf3fb91c2d5c0cd464b83c6085e32180fd59287c8",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.02564102564102564,
+          "selected": false
+        },
+        {
+          "rank": 149,
+          "channels": {
+            "semantic_claim": 14
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:7b018e8f8596269e45d2bc839b2733cc41a24f414a876cf07be48d920b941098",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:9dc06fd617a2789cf1164fbdf3fb91c2d5c0cd464b83c6085e32180fd59287c8",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.022727272727272728,
+          "selected": false
+        },
+        {
+          "rank": 163,
+          "channels": {
+            "semantic_claim": 18
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:7b018e8f8596269e45d2bc839b2733cc41a24f414a876cf07be48d920b941098",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.020833333333333332,
+          "selected": false
+        },
+        {
+          "rank": 181,
+          "channels": {
+            "semantic_claim": 24
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.018518518518518517,
+          "selected": false
+        },
+        {
+          "rank": 229,
+          "channels": {
+            "semantic_claim": 48
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.01282051282051282,
+          "selected": false
+        },
+        {
+          "rank": 254,
+          "channels": {
+            "semantic_claim": 61
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+              "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+              "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+            },
+            "other": {
+              "claim": "cg2:9dc06fd617a2789cf1164fbdf3fb91c2d5c0cd464b83c6085e32180fd59287c8",
+              "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+              "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+            }
+          },
+          "score": 0.01098901098901099,
+          "selected": false
+        }
+      ]
+    },
+    "16->17": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 88,
+          "channels": {
+            "semantic_claim": 1
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:1bc64f6f4e074838e9189bc593a12881d9dfd25e0b711cda5c89050bedf1add0",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:7c4ffe257791cc40dbbe691a3e1c21e6f640f3cb4164e2933bcd682338855324",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.03225806451612903,
+          "selected": false
+        },
+        {
+          "rank": 95,
+          "channels": {
+            "semantic_object": 2
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": null,
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.03125,
+          "selected": true
+        },
+        {
+          "rank": 104,
+          "channels": {
+            "semantic_claim": 4
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:1bc64f6f4e074838e9189bc593a12881d9dfd25e0b711cda5c89050bedf1add0",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.029411764705882353,
+          "selected": false
+        },
+        {
+          "rank": 110,
+          "channels": {
+            "semantic_claim": 5
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.02857142857142857,
+          "selected": false
+        },
+        {
+          "rank": 118,
+          "channels": {
+            "semantic_claim": 6
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:1bc64f6f4e074838e9189bc593a12881d9dfd25e0b711cda5c89050bedf1add0",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.027777777777777776,
+          "selected": false
+        },
+        {
+          "rank": 133,
+          "channels": {
+            "semantic_claim": 9
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e397d16850a55a1e87b3d91218afdb7625834f44aa18e05240107058e7f3c6cd",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.02564102564102564,
+          "selected": false
+        },
+        {
+          "rank": 166,
+          "channels": {
+            "semantic_claim": 21
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.0196078431372549,
+          "selected": false
+        },
+        {
+          "rank": 168,
+          "channels": {
+            "semantic_claim": 22
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:7c4ffe257791cc40dbbe691a3e1c21e6f640f3cb4164e2933bcd682338855324",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.019230769230769232,
+          "selected": false
+        },
+        {
+          "rank": 189,
+          "channels": {
+            "semantic_claim": 30
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e397d16850a55a1e87b3d91218afdb7625834f44aa18e05240107058e7f3c6cd",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:7c4ffe257791cc40dbbe691a3e1c21e6f640f3cb4164e2933bcd682338855324",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.016666666666666666,
+          "selected": false
+        },
+        {
+          "rank": 207,
+          "channels": {
+            "semantic_claim": 37
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e397d16850a55a1e87b3d91218afdb7625834f44aa18e05240107058e7f3c6cd",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            },
+            "other": {
+              "claim": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            }
+          },
+          "score": 0.014925373134328358,
+          "selected": false
+        }
+      ]
+    },
+    "17->16": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 135,
+          "channels": {
+            "semantic_object": 5
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": null,
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.02857142857142857,
+          "selected": false
+        },
+        {
+          "rank": 151,
+          "channels": {
+            "semantic_claim": 12
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:7c4ffe257791cc40dbbe691a3e1c21e6f640f3cb4164e2933bcd682338855324",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:1bc64f6f4e074838e9189bc593a12881d9dfd25e0b711cda5c89050bedf1add0",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.023809523809523808,
+          "selected": false
+        },
+        {
+          "rank": 154,
+          "channels": {
+            "semantic_claim": 14
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:1bc64f6f4e074838e9189bc593a12881d9dfd25e0b711cda5c89050bedf1add0",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.022727272727272728,
+          "selected": false
+        },
+        {
+          "rank": 157,
+          "channels": {
+            "semantic_claim": 19
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.02040816326530612,
+          "selected": false
+        },
+        {
+          "rank": 159,
+          "channels": {
+            "semantic_claim": 20
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:e397d16850a55a1e87b3d91218afdb7625834f44aa18e05240107058e7f3c6cd",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.02,
+          "selected": false
+        },
+        {
+          "rank": 167,
+          "channels": {
+            "semantic_claim": 27
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:1bc64f6f4e074838e9189bc593a12881d9dfd25e0b711cda5c89050bedf1add0",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.017543859649122806,
+          "selected": false
+        },
+        {
+          "rank": 195,
+          "channels": {
+            "semantic_claim": 40
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.014285714285714285,
+          "selected": false
+        },
+        {
+          "rank": 201,
+          "channels": {
+            "semantic_claim": 44
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:7c4ffe257791cc40dbbe691a3e1c21e6f640f3cb4164e2933bcd682338855324",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.013513513513513514,
+          "selected": false
+        },
+        {
+          "rank": 213,
+          "channels": {
+            "semantic_claim": 52
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:7c4ffe257791cc40dbbe691a3e1c21e6f640f3cb4164e2933bcd682338855324",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:e397d16850a55a1e87b3d91218afdb7625834f44aa18e05240107058e7f3c6cd",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.012195121951219513,
+          "selected": false
+        },
+        {
+          "rank": 216,
+          "channels": {
+            "semantic_claim": 53
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+              "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+              "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+            },
+            "other": {
+              "claim": "cg2:e397d16850a55a1e87b3d91218afdb7625834f44aa18e05240107058e7f3c6cd",
+              "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+              "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+            }
+          },
+          "score": 0.012048192771084338,
+          "selected": false
+        }
+      ]
+    },
+    "21->22": {
+      "final_budget": 39,
+      "candidates": [
+        {
+          "rank": 82,
+          "channels": {
+            "semantic_object": 3
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            },
+            "other": {
+              "claim": null,
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.030303030303030304,
+          "selected": false
+        },
+        {
+          "rank": 89,
+          "channels": {
+            "semantic_claim": 6
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:bf8b3698ca8f3f99363fbfc01787837f61e8ca564d8e2637b8308d7f7b49c99a",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            },
+            "other": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.027777777777777776,
+          "selected": false
+        },
+        {
+          "rank": 99,
+          "channels": {
+            "semantic_claim": 8
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e0dd156a30b43eb05aa6829649873506ef62d0ca68c1be9ad546e40aae6aa7ae",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            },
+            "other": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.02631578947368421,
+          "selected": false
+        },
+        {
+          "rank": 126,
+          "channels": {
+            "semantic_claim": 14
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:bf8b3698ca8f3f99363fbfc01787837f61e8ca564d8e2637b8308d7f7b49c99a",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            },
+            "other": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.022727272727272728,
+          "selected": false
+        },
+        {
+          "rank": 177,
+          "channels": {
+            "semantic_claim": 48
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e0dd156a30b43eb05aa6829649873506ef62d0ca68c1be9ad546e40aae6aa7ae",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            },
+            "other": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.01282051282051282,
+          "selected": false
+        }
+      ]
+    },
+    "22->21": {
+      "final_budget": 39,
+      "candidates": [
+        {
+          "rank": 79,
+          "channels": {
+            "semantic_object": 4
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": null,
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            }
+          },
+          "score": 0.029411764705882353,
+          "selected": false
+        },
+        {
+          "rank": 93,
+          "channels": {
+            "semantic_claim": 15
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:e0dd156a30b43eb05aa6829649873506ef62d0ca68c1be9ad546e40aae6aa7ae",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            }
+          },
+          "score": 0.022222222222222223,
+          "selected": false
+        },
+        {
+          "rank": 101,
+          "channels": {
+            "semantic_claim": 22
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:bf8b3698ca8f3f99363fbfc01787837f61e8ca564d8e2637b8308d7f7b49c99a",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            }
+          },
+          "score": 0.019230769230769232,
+          "selected": false
+        },
+        {
+          "rank": 125,
+          "channels": {
+            "semantic_claim": 36
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:bf8b3698ca8f3f99363fbfc01787837f61e8ca564d8e2637b8308d7f7b49c99a",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            }
+          },
+          "score": 0.015151515151515152,
+          "selected": false
+        },
+        {
+          "rank": 147,
+          "channels": {
+            "semantic_claim": 49
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:e0dd156a30b43eb05aa6829649873506ef62d0ca68c1be9ad546e40aae6aa7ae",
+              "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+              "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+            }
+          },
+          "score": 0.012658227848101266,
+          "selected": false
+        }
+      ]
+    },
+    "22->25": {
+      "final_budget": 39,
+      "candidates": [
+        {
+          "rank": 85,
+          "channels": {
+            "semantic_object": 8
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": null,
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            }
+          },
+          "score": 0.02631578947368421,
+          "selected": false
+        },
+        {
+          "rank": 98,
+          "channels": {
+            "semantic_claim": 20
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            }
+          },
+          "score": 0.02,
+          "selected": false
+        },
+        {
+          "rank": 127,
+          "channels": {
+            "semantic_claim": 37
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            }
+          },
+          "score": 0.014925373134328358,
+          "selected": false
+        },
+        {
+          "rank": 131,
+          "channels": {
+            "semantic_claim": 39
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:f1aff0101824555ad6984790a95d2f4c56ff4f69f4f46f7051ce106de29686ae",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            }
+          },
+          "score": 0.014492753623188406,
+          "selected": false
+        },
+        {
+          "rank": 156,
+          "channels": {
+            "semantic_claim": 56
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:f1aff0101824555ad6984790a95d2f4c56ff4f69f4f46f7051ce106de29686ae",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            }
+          },
+          "score": 0.011627906976744186,
+          "selected": false
+        },
+        {
+          "rank": 159,
+          "channels": {
+            "semantic_claim": 58
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:c51c8530ae1085522227212486e04419da9fa47e6c787e7aa62d4e9ed5c9569c",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            }
+          },
+          "score": 0.011363636363636364,
+          "selected": false
+        },
+        {
+          "rank": 234,
+          "channels": {
+            "semantic_claim": 98
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            },
+            "other": {
+              "claim": "cg2:c51c8530ae1085522227212486e04419da9fa47e6c787e7aa62d4e9ed5c9569c",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            }
+          },
+          "score": 0.0078125,
+          "selected": false
+        }
+      ]
+    },
+    "25->22": {
+      "final_budget": 41,
+      "candidates": [
+        {
+          "rank": 142,
+          "channels": {
+            "semantic_object": 5
+          },
+          "pair": {
+            "focus": {
+              "claim": null,
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            },
+            "other": {
+              "claim": null,
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.02857142857142857,
+          "selected": false
+        },
+        {
+          "rank": 207,
+          "channels": {
+            "semantic_claim": 18
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:f1aff0101824555ad6984790a95d2f4c56ff4f69f4f46f7051ce106de29686ae",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            },
+            "other": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.020833333333333332,
+          "selected": false
+        },
+        {
+          "rank": 215,
+          "channels": {
+            "semantic_claim": 21
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            },
+            "other": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.0196078431372549,
+          "selected": false
+        },
+        {
+          "rank": 221,
+          "channels": {
+            "semantic_claim": 22
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            },
+            "other": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.019230769230769232,
+          "selected": false
+        },
+        {
+          "rank": 257,
+          "channels": {
+            "semantic_claim": 51
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:c51c8530ae1085522227212486e04419da9fa47e6c787e7aa62d4e9ed5c9569c",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            },
+            "other": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.012345679012345678,
+          "selected": false
+        },
+        {
+          "rank": 287,
+          "channels": {
+            "semantic_claim": 73
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:f1aff0101824555ad6984790a95d2f4c56ff4f69f4f46f7051ce106de29686ae",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            },
+            "other": {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.009708737864077669,
+          "selected": false
+        },
+        {
+          "rank": 293,
+          "channels": {
+            "semantic_claim": 78
+          },
+          "pair": {
+            "focus": {
+              "claim": "cg2:c51c8530ae1085522227212486e04419da9fa47e6c787e7aa62d4e9ed5c9569c",
+              "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+              "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+            },
+            "other": {
+              "claim": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+              "object": "871fcf7b-7b0b-4d8a-b930-ec4ee9971276",
+              "revision": "8a192599-5b02-4102-9ff4-62ab642de4f1"
+            }
+          },
+          "score": 0.009259259259259259,
+          "selected": false
+        }
+      ]
+    }
+  }
+}

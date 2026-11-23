@@ -1,0 +1,696 @@
+[
+  {
+    "id": "R01",
+    "a": "1.1",
+    "b": "2.2",
+    "kind": "duplicates",
+    "direction": "symmetric",
+    "status": "source_supported",
+    "rationale": "Equivalent one-owner requirement for each active workflow.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "duplicates",
+      "direction": "symmetric"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "extends",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "semantic_interpretation_mismatch",
+    "earliest_stop": "P4_semantic_interpretation_mismatch"
+  },
+  {
+    "id": "R02",
+    "a": "16.3",
+    "b": "17.1",
+    "kind": "duplicates",
+    "direction": "symmetric",
+    "status": "source_supported",
+    "rationale": "Model choice in settings cannot grant permission for cloud source exposure.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection"
+  },
+  {
+    "id": "R03",
+    "a": "15.1",
+    "b": "14.1",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "31/32 offline single-file successes provide empirical evidence for local single-file sufficiency.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection"
+  },
+  {
+    "id": "R04",
+    "a": "15.2",
+    "b": "14.2",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Three multi-file context losses substantiate the warning that multi-file context is limited.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection"
+  },
+  {
+    "id": "R05",
+    "a": "25.1",
+    "b": "21.1",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Moved-source refusal tests ownership-bound source access.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "b_to_a"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "semantic_interpretation_mismatch",
+    "earliest_stop": "P4_semantic_interpretation_mismatch"
+  },
+  {
+    "id": "R06",
+    "a": "25.1",
+    "b": "21.2",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Old-citation refusal after move directly tests cached permissions not surviving moves.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "b_to_a"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "grounded",
+    "earliest_stop": "P4_grounded"
+  },
+  {
+    "id": "R07",
+    "a": "25.1",
+    "b": "22.2",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Moved-source refusal substantiates the rule against opening moved files from the old workflow.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection"
+  },
+  {
+    "id": "R08",
+    "a": "27.1",
+    "b": "26.1",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Author-tree-only passes justify clean-checkout testing before publication; not proof of every conjunct.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "grounded",
+    "earliest_stop": "P4_grounded"
+  },
+  {
+    "id": "R09",
+    "a": "27.2",
+    "b": "26.1",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Clean-checkout failures justify clean-checkout testing before publication.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "semantic_interpretation_mismatch",
+    "earliest_stop": "P4_semantic_interpretation_mismatch"
+  },
+  {
+    "id": "R10",
+    "a": "27.3",
+    "b": "26.1",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Explicit failure-based rationale supports the clean-checkout publication requirement.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "b_to_a"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "semantic_interpretation_mismatch",
+    "earliest_stop": "P4_semantic_interpretation_mismatch"
+  },
+  {
+    "id": "R11",
+    "a": "28.1",
+    "b": "27.1",
+    "kind": "derived_from",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Template decision explicitly formed because the clean-checkout experiment found local-only passes.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "derived_from",
+      "direction": "b_to_a"
+    },
+    "native_status": "deferred",
+    "native_reason": "invalid_citation",
+    "earliest_stop": "P4_invalid_citation"
+  },
+  {
+    "id": "R12",
+    "a": "27.1",
+    "b": "28.2",
+    "kind": "extends",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Same clean-checkout experiment report, with two of seven and author-tree specificity.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "extends",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary"
+  },
+  {
+    "id": "R13",
+    "a": "34.2",
+    "b": "33.3",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Completed steps remaining visible is an observed check of preserving unrelated completed steps.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection"
+  },
+  {
+    "id": "R14",
+    "a": "19.1",
+    "b": "18.1",
+    "kind": "supersedes",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "November explicitly cancels August review route and supplies the local-first replacement in source context.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection"
+  },
+  {
+    "id": "R15",
+    "a": "1.2",
+    "b": "2.3",
+    "kind": "duplicates",
+    "direction": "symmetric",
+    "status": "owner_review",
+    "rationale": "Source paraphrases are near equivalent; explicit owner actor vs passive recording could be a consequential refinement.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "duplicates",
+      "direction": "symmetric"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "extends",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary"
+  },
+  {
+    "id": "R16",
+    "a": "11.1",
+    "b": "12.1",
+    "kind": "contradicts",
+    "direction": "symmetric",
+    "status": "owner_review",
+    "rationale": "Shared default company-laptop demo; offline opening vs mandatory online validation. Owner should rule on whether prior online authentication is allowed.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "contradicts",
+      "direction": "symmetric"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "depends_on",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary"
+  },
+  {
+    "id": "R17",
+    "a": "3.1",
+    "b": "32.1",
+    "kind": "depends_on",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Checkpoint prerequisite and journal-recovery waiting are compatible, but waiting is not itself the checkpoint prerequisite.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "depends_on",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary"
+  },
+  {
+    "id": "R18",
+    "a": "6.1",
+    "b": "7.1",
+    "kind": "extends",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Recording provenance vs excluding invalid entries are separate obligations, not automatically refinement.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection"
+  },
+  {
+    "id": "R19",
+    "a": "21.2",
+    "b": "22.2",
+    "kind": "extends",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Moved-file branch overlaps cached permission rule; scope and permission-vs-action commitments differ.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection"
+  },
+  {
+    "id": "R20",
+    "a": "19.3",
+    "b": "17.3",
+    "kind": "depends_on",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Concrete task confirmation plausibly prerequisite, but endpoint is an obligation to confirm rather than a confirmed event.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "depends_on",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary"
+  },
+  {
+    "id": "R21",
+    "a": "34.1",
+    "b": "33.1",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Test observes preserved identifier and non-repeat, not preservation of reservation; compound target only partly tested.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection"
+  },
+  {
+    "id": "R22",
+    "a": "34.3",
+    "b": "33.2",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Source explicitly mentions support for unknown-result state, but extraction changes support rationale into uncertain existence assertion.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection"
+  },
+  {
+    "id": "R23",
+    "a": "27.1",
+    "b": "28.3",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Experiment finding can motivate decision but does not independently prove its claimed causal origin.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "grounded",
+    "earliest_stop": "P4_grounded"
+  },
+  {
+    "id": "R24",
+    "a": "27.3",
+    "b": "28.1",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Explicit formation lineage makes derived_from in reverse direction a stronger primary label than supports.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "grounded",
+    "earliest_stop": "P4_grounded"
+  },
+  {
+    "id": "R25",
+    "a": "28.2",
+    "b": "27.2",
+    "kind": "extends",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Same experiment likely, but pronoun resolution and which proposition refines which need adjudication.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "extends",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary"
+  },
+  {
+    "id": "R26",
+    "a": "27.1",
+    "b": "26.2",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Failed checks can justify publication gates, but tests failing is distinct from checks being unavailable.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary"
+  },
+  {
+    "id": "R27",
+    "a": "35.1",
+    "b": "39.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Meeting room vs succulent watering: distinct subjects and predicates.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection"
+  },
+  {
+    "id": "R28",
+    "a": "36.1",
+    "b": "40.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Onboarding language tests vs release business hours.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "no_relation"
+    },
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "S2_no_relation"
+  },
+  {
+    "id": "R29",
+    "a": "23.2",
+    "b": "24.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Redacted support traces vs local training files; source24 explicitly excludes platform telemetry.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection"
+  },
+  {
+    "id": "R30",
+    "a": "8.4",
+    "b": "26.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Search hits cannot establish dependencies; clean build tests are a separate rule, not its refinement.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "extends",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "semantic_interpretation_mismatch",
+    "earliest_stop": "P4_semantic_interpretation_mismatch"
+  },
+  {
+    "id": "R31",
+    "a": "25.2",
+    "b": "21.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Retaining a trace does not establish current source-read authorization.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "semantic_interpretation_mismatch",
+    "earliest_stop": "P4_semantic_interpretation_mismatch"
+  },
+  {
+    "id": "R32",
+    "a": "9.2",
+    "b": "7.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Graph-link revalidation vs memory-entry provenance; neither entails the other.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "duplicates",
+      "direction": "symmetric"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary"
+  },
+  {
+    "id": "R33",
+    "a": "19.3",
+    "b": "17.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Unresolved-only cloud escalation vs settings not granting consent: separate policy propositions.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "extends",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary"
+  },
+  {
+    "id": "R34",
+    "a": "26.2",
+    "b": "5.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Worker occupancy does not establish build-proposal draft retention when checks are unavailable.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "semantic_interpretation_mismatch",
+    "earliest_stop": "P4_semantic_interpretation_mismatch"
+  }
+]
