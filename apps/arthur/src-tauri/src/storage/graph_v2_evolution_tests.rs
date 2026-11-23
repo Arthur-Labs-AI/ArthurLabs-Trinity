@@ -1781,3 +1781,35 @@ fn graph_late_vector_frontier_does_not_repeat_successful_pair_requests() {
     run(lab.store.reconcile_graph_object(&project,&b,&embed,&index,&AtomicBool::new(false))).unwrap();
     assert_eq!(lab.store.refresh_discovery_deltas(&project).unwrap(),0);
 }
+
+#[test]
+#[ignore = "Read-only inference preflight on a disposable database copy; no providers are constructed"]
+fn graph_native_incremental_live_preflight() {
+    let path=std::path::PathBuf::from(std::env::var("ARTHUR_INCREMENTAL_PREFLIGHT_DB").expect("isolated DB required"));
+    assert!(path.starts_with("/tmp")||path.starts_with("/private/tmp"));
+    let output=std::path::PathBuf::from(std::env::var("ARTHUR_INCREMENTAL_PREFLIGHT_OUTPUT").unwrap());
+    let store=CaptureStore::open(&path).unwrap();
+    let project="6e434e5e-8c40-4d3b-90f3-7661ee12f677";
+    let queued=store.refresh_discovery_deltas(project).unwrap();
+    let mut base=std::collections::BTreeSet::new();let mut selected=std::collections::BTreeSet::new();
+    let mut fresh=std::collections::BTreeSet::new();let mut groups=Vec::new();
+    for _ in 0..40 {
+        let Some(lease)=store.claim_evolution(project,2_000_000_000,false).unwrap() else {break;};
+        let mut diagnostic=Diagnostic::default();
+        let (impacts,_)=store.invalidate_impacts(&lease,&mut diagnostic).unwrap();
+        let mut discovery=store.discover_graph_candidates(project,&lease.event.object,&Default::default(),&AtomicBool::new(false)).unwrap();
+        for candidate in &discovery.candidates {if let (Some(a),Some(b))=(&candidate.pair.focus.claim,&candidate.pair.other.claim){let mut k=[a.clone(),b.clone()];k.sort();base.insert(k);}}
+        store.add_impact_candidates(&lease,&mut discovery,&impacts).unwrap();
+        let inputs=store.classification_inputs(&discovery,crate::graph_v2::classification::MUSE_DIAGNOSTIC_ROUTING).unwrap();
+        let c=store.connection.lock().unwrap();let mut local_fresh=Vec::new();let mut reused=0;
+        for input in inputs {
+            let mut key=[input.pair.a.0.clone(),input.pair.b.0.clone()];key.sort();selected.insert(key.clone());
+            let exists:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM cg2_evolution_pairs WHERE id=?1)",[pair_key(&input)],|r|r.get(0)).unwrap();
+            if exists {reused+=1;} else {fresh.insert(key.clone());local_fresh.push(key);}
+        }
+        drop(c);
+        groups.push(serde_json::json!({"object":lease.event.object,"new_nomination_instances":local_fresh,"existing_nomination_instances":reused}));
+        store.finish_evolution(&lease,2_000_000_000,State::Completed,diagnostic,None).unwrap();
+    }
+    std::fs::write(output,serde_json::to_vec_pretty(&serde_json::json!({"project":project,"delta_sources":queued,"base_unique":base.len(),"with_native_incident_expansion_unique":selected.len(),"new_unique":fresh.len(),"new_claim_pairs":fresh,"groups":groups})).unwrap()).unwrap();
+}

@@ -267,6 +267,31 @@ impl CaptureStore {
         self.admit_fenced(run, candidate, verifier, &|_| Ok(true), POLICY)
     }
 
+    /// Shared evolution work retains an already finished current assessment
+    /// under its original policy. A verifier-version change alone must not
+    /// dispatch paid P4 again or rewrite diagnostic history. Explicit native
+    /// verification remains available for separately requested revalidation.
+    // Discovery refresh reuses a completed assessment under its original policy.
+    // Explicit verify_relation still performs a separately requested re-verification.
+    pub(super) fn retained_evolution_assessment(
+        &self, run: &str, candidate: &str, fence: &Fence<'_>,
+    ) -> Result<Option<Outcome>> {
+        let c=self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+        if !fence(&c)? {return Err(Failure::Stale.into());}
+        let manifest=manifest(&c,run)?;
+        let observed=observation(&c,run,candidate)?;
+        if current(&c,&observed.input).is_err() || !observation_permissions(&c,run,&manifest,&observed)? {return Ok(None);}
+        let finished:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM cg2_verification_attempts WHERE run_id=?1 AND candidate_id=?2 AND state='finished')",params![run,candidate],|r|r.get(0))?;
+        if !finished {return Ok(None);}
+        let claims=pair(&observed.input.a.claim.id.0,&observed.input.b.claim.id.0);
+        let id=fingerprint(&(&manifest.project,claims,ONTOLOGY_VERSION));
+        let Some(edge)=load_edge(&c,&id)? else {return Ok(None);};
+        if edge.run!=run || edge.observation.input.pair.id!=candidate
+            || current(&c,&edge.observation.input).is_err()
+            || matches!(edge.status,Status::Stale|Status::Superseded) {return Ok(None);}
+        Ok(Some(Outcome::edge(edge)))
+    }
+
     fn admit_fenced(
         &self,
         run: &str,

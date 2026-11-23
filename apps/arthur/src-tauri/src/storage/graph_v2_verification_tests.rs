@@ -1125,3 +1125,24 @@ fn verifier_protocol_errors_are_deferred_with_their_specific_reason() {
         );
     }
 }
+
+#[test]
+fn graph_shared_evolution_keeps_completed_diagnostic_policy_and_fences_stale_sources() {
+    let lab=Lab::new();let(project,inputs)=pair_inputs(&lab,0);let input=inputs[0].clone();
+    let label=positive(RelationKind::Contradicts);
+    let run_id=classify(&lab,&project,std::slice::from_ref(&input),"retain-diagnostic",label,Script::Label(label),32);
+    let judge=Judge::new(Reason::Grounded);
+    let mut edge=run(lab.store.verify_relation(&run_id,&input.pair.id,Some(&judge),&AtomicBool::new(false))).unwrap().edge.unwrap();
+    // Historical diagnostic material retains its own policy and publication
+    // status; it must not be upgraded merely because a new worker sees it.
+    let expected=edge.version;edge.status=Status::Suggested;edge.policy="cg2.evidence.9.muse-diagnostic.1".into();
+    lab.store.journaled_write(|w|w.domain(|c|persist(c,&mut edge,Some(expected)))).unwrap();
+    let retained=lab.store.retained_evolution_assessment(&run_id,&input.pair.id,&|_|Ok(true)).unwrap().unwrap();
+    assert_eq!(retained.edge.as_ref().unwrap().version,edge.version);
+    assert_eq!(retained.edge.as_ref().unwrap().policy,edge.policy);
+    assert_eq!(retained.status,Status::Suggested);
+    assert_eq!(judge.calls.load(Ordering::SeqCst),1);
+    assert!(lab.store.retained_evolution_assessment(&run_id,&input.pair.id,&|_|Ok(false)).is_err());
+    lab.store.update_object(&input.a.snapshot.key.object.0,crate::storage::lineage_store::Changes{body:Some("A revised assertion.".into()),..Default::default()}).unwrap();
+    assert!(lab.store.retained_evolution_assessment(&run_id,&input.pair.id,&|_|Ok(true)).unwrap().is_none());
+}

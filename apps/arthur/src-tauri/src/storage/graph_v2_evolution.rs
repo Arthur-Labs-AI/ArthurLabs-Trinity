@@ -1421,6 +1421,10 @@ impl CaptureStore {
                 partial = true;
                 continue;
             }
+            if let Some(outcome)=self.retained_evolution_assessment(&item.run,&item.candidate,&fence)? {
+                partial |= self.record_outcome(lease,plan,&impacts,outcome,d)?;
+                continue;
+            }
             stage("verifying");
             let outcome = self
                 .verify_evolution_relation(&item.run, &item.candidate, pipeline.verifier, stop, &fence, pipeline.cloud_index.is_some())
