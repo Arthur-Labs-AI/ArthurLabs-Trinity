@@ -28,6 +28,7 @@ export interface Classification {
 }
 export interface Relation {
   verificationDiagnostics?: string[];
+  evidencePolicy?: string;
   id: string;
   version: number;
   source: string;

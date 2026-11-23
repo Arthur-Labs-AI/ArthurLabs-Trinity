@@ -1,4 +1,28 @@
 export const cognitiveGraph = {
+  "Deferred proposal": "Отложено предложение",
+  "This relationship was proposed but has not passed verification.": "Тази връзка е предложена, но не е преминала проверка.",
+
+  "Deferred proposals": "Отложени предложения",
+  "These proposals are not graph links. Open one to inspect why verification did not complete.": "Тези предложения не са връзки в графа. Отворете предложение, за да видите защо проверката не е завършена.",
+  "The verifier selected an invalid source citation. No evidence support was accepted.": "Проверяващият избра невалиден цитат. Не е приета подкрепа от доказателствата.",
+  "The verifier response reached its output limit. No evidence support was accepted.": "Отговорът на проверяващия достигна ограничението за изход. Не е приета подкрепа от доказателствата.",
+
+  "Historical assessment; review required": "Историческа оценка; необходим е преглед",
+  "Native evidence supported": "Подкрепена от проверката на доказателствата",
+  "Ambiguous": "Нееднозначна",
+  "Interpretation disputed": "Оспорена интерпретация",
+
+  "Evidence policy": "Политика за доказателствата",
+  "Deferred": "Отложена",
+  "Historical evidence supported this proposal. Current proposition checks require review; the historical assessment is preserved.": "Предишната проверка подкрепи предложението. Текущите проверки на твърденията изискват преглед; историческата оценка е запазена.",
+  "Verification did not complete. This proposal has no supported evidence decision.": "Проверката не е завършена. Предложението няма потвърдена оценка на доказателствата.",
+  "The earlier policy did not establish the selected action or governing endpoints.": "Предишната политика не установява избраното действие или управляващите правила в двата края.",
+  "Evidence for the selected propositions is missing.": "Липсват доказателства за избраните твърдения.",
+  "The predicate is not bound to this selected source assertion.": "Предикатът не е обвързан с избраното твърдение в източника.",
+  "The claims do not establish the same action; a shared topic is insufficient.": "Твърденията не установяват едно и също действие; общата тема не е достатъчна.",
+  "Both replacement endpoints must be governing propositions.": "И двата края на замяната трябва да са управляващи правила.",
+  "Explicit replacement evidence is missing from the source.": "В източника липсва изрично доказателство за замяна.",
+
   "Evidence review checks": "Проверки на доказателствата",
   "The sources could not be linked to the same subject.": "Не е установено, че източниците се отнасят до един и същ предмет.",
   "The claims have incompatible commitments or qualifiers.": "Твърденията имат несъвместими ангажименти или условия.",

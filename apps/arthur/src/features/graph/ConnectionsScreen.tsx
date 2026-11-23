@@ -239,6 +239,17 @@ export function ConnectionsScreen() {
                 ))}
               </ul>
             )}
+            {verification === "all" && index.deferred.length > 0 && <details>
+              <summary>{t("Deferred proposals")} ({index.deferred.length})</summary>
+              <p className="note">{t("These proposals are not graph links. Open one to inspect why verification did not complete.")}</p>
+              <ul aria-label={t("Deferred proposals")}>
+                {index.deferred.filter((relation) => enabled.has(relation.kind) && matchesOrigin(relation, origin)).map((relation) => <li key={relation.id}>
+                  <button type="button" className="rel" aria-pressed={selection?.type === "edge" && selection.id === relation.id} onClick={() => select({ type: "edge", id: relation.id })}>
+                    <span>{t("Deferred")}: {named(relation.sourceObjectId)} {RELATION_LABELS[relation.kind]} {named(relation.targetObjectId)}</span>
+                  </button>
+                </li>)}
+              </ul>
+            </details>}
           </div>
         )}
       </section>
@@ -248,7 +259,7 @@ export function ConnectionsScreen() {
           <>
             <div className="insp-head">
               <div className="meta">
-                <span className="kindname">{t("Connection")}</span>
+                <span className="kindname">{edge.cg2?.status === "deferred" ? t("Deferred proposal") : t("Connection")}</span>
                 <span aria-hidden="true">·</span>
                 <span>{(edge.kind !== "supports" && isSymmetricRelationKind(edge.kind)) ? translate("No direction") : translate("Directional")}</span>
               </div>
@@ -281,7 +292,7 @@ export function ConnectionsScreen() {
               <div className="sec-h">
                 <h3 id="means-heading">{t("What this means")}</h3>
               </div>
-              <p className="note">{RELATION_MEANINGS[edge.kind]}</p>
+              <p className="note">{edge.cg2?.status === "deferred" ? t("This relationship was proposed but has not passed verification.") : RELATION_MEANINGS[edge.kind]}</p>
             </section>
             <section className="sec" aria-labelledby="origin-heading">
               <div className="sec-h">

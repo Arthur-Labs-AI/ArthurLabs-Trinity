@@ -81,7 +81,8 @@ export function useConnectionRelations() {
   const edgesOf = (id: string) => usable.filter((edge) => edge.sourceObjectId === id || edge.targetObjectId === id);
   return {
     ...legacy, usable, edgesOf, countOf: (id: string) => edgesOf(id).length, refresh,
+    deferred: cg2.filter((edge) => edge.cg2?.status === "deferred"),
     eligible: scoped?.eligible ?? false, failed: scoped?.failed ?? false,
-    inspect: (id: string) => usable.find((edge) => edge.id === id) ?? cg2.find((edge) => edge.id === id && edge.cg2?.status === "stale"),
+    inspect: (id: string) => usable.find((edge) => edge.id === id) ?? cg2.find((edge) => edge.id === id && (edge.cg2?.status === "stale" || edge.cg2?.status === "deferred")),
   };
 }

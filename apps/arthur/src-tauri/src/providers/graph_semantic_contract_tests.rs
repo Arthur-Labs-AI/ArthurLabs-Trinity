@@ -945,8 +945,12 @@ mod scr {
                     Direction::AToB
                 },
             });
-            assert_eq!(verify(&request, provider_reply(&request, &interpreted)),
-                Ok((Status::Verified, Reason::Grounded)));
+            // Role-frame fixtures establish interpretation, but old wire proofs
+            // do not carry policy-11 selected endpoint evidence for these kinds.
+            let expected = if crate::graph_v2::proposition_contract::required(kind) {
+                (Status::Suggested, Reason::AmbiguousPrimary)
+            } else { (Status::Verified, Reason::Grounded) };
+            assert_eq!(verify(&request, provider_reply(&request, &interpreted)), Ok(expected));
             if kind == K::DerivedFrom {
                 let mut reversed = interpreted.clone();
                 std::mem::swap(&mut reversed.a.role, &mut reversed.b.role);

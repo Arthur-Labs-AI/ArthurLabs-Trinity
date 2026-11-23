@@ -145,16 +145,47 @@ describe("ConnectionsScreen", () => {
     }
   });
 
+  it("inspects Deferred proposals without adding them as graph links", async () => {
+    const { client, by } = await graph();
+    const a = by("Faster capture"); const b = by("Graph notes");
+    const options = await client.listGraphEmbeddingOptions();
+    const option = options.find((entry) => entry.provider === "openai")!;
+    const embedding = await client.initializeInboxGraph({ optionId: option.id, confirmed: true, cloudConsent: true });
+    const deferred: Relation = {
+      id: "deferred-proof", version: 1, source: "claim-a", target: "claim-b", sourceObjectId: a.id, targetObjectId: b.id,
+      createdAt: "2026-11-23T00:00:00Z", sourceStatement: a.body, targetStatement: b.body,
+      sourceRevision: "rev-a", targetRevision: "rev-b", direction: "a_to_b", kind: "supports",
+      status: "deferred", diagnostic: true, reason: "invalid_citation", evidence: [],
+      classification: null, systemOne: null, verifier: "muse-spark-1.3-contributor", updatedAt: "2026-11-23T00:00:00Z",
+    };
+    const availability = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
+    const read = vi.spyOn(cognitiveGraph, "page").mockResolvedValue({ nodes: [], relations: [deferred], nextNode: null, nextRelation: null });
+    const history = vi.spyOn(cognitiveGraph, "history").mockResolvedValue([]);
+    try {
+      await open({ ...client, kind: "desktop", getGraphEmbedding: async () => embedding });
+      await waitFor(() => expect(read).toHaveBeenCalled());
+      expect(within(map()).queryByRole("button", { name: /supports/ })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "List" }));
+      fireEvent.click(await screen.findByText("Deferred proposals", { exact: false }));
+      fireEvent.click(screen.getByRole("button", { name: /Deferred:.*supports/ }));
+      expect(within(details()).getByText("Deferred", { exact: true })).toBeTruthy();
+      expect(within(details()).getByText("The verifier selected an invalid source citation. No evidence support was accepted.")).toBeTruthy();
+      expect(within(details()).queryByText("Native evidence supported")).toBeNull();
+    } finally { availability.mockRestore(); read.mockRestore(); history.mockRestore(); }
+  });
+
   it.each([
-    { reason: "grounded", message: "The evidence review supported this proposal. It remains a diagnostic suggestion." },
+    { reason: "grounded", diagnostics: ["historical_policy_requires_proposition_review"], message: "Historical evidence supported this proposal. Current proposition checks require review; the historical assessment is preserved." },
+    { reason: "grounded", diagnostics: undefined, message: "The evidence review supported this proposal. It remains a diagnostic suggestion." },
     { reason: "semantic_interpretation_mismatch", message: "The evidence review disagreed with this proposed relationship. Review the source evidence before using it." },
     { reason: "ambiguous_primary", message: "The evidence review could not establish one clear relationship. Review the source evidence." },
-  ])("shows the native $reason review outcome and isolates Suggested links to Connections", async ({ reason, message }) => {
+  ])("shows the native $reason review outcome and isolates Suggested links to Connections", async ({ reason, message, diagnostics }) => {
     const { client, by } = await graph();
     const a = by("Faster capture");
     const b = by("Graph notes");
     await client.createRelation({ kind: "related_to", sourceObjectId: a.id, targetObjectId: b.id });
     const suggested: Relation = {
+      verificationDiagnostics: diagnostics,
       id: "native-relation", version: 2, source: "claim-a", target: "claim-b",
       sourceObjectId: a.id, targetObjectId: b.id, createdAt: "2026-11-22T00:00:00Z",
       sourceStatement: a.body, targetStatement: b.body, direction: "a_to_b",

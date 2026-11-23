@@ -182,8 +182,8 @@ fn s2_is_authoritative_and_needs_independent_verification() {
             positive(RelationKind::DependsOn),
             positive(RelationKind::Supports),
         ),
-        (Label::NO_RELATION, positive(RelationKind::Contradicts)),
-        (positive(RelationKind::Contradicts), Label::NO_RELATION),
+        (Label::NO_RELATION, positive(RelationKind::Duplicates)),
+        (positive(RelationKind::Duplicates), Label::NO_RELATION),
         (positive(RelationKind::DependsOn), Label::NO_RELATION),
     ] {
         let lab = Lab::new();
@@ -607,7 +607,9 @@ fn native_multi_claim_aggregation_keeps_manual_v1_edge_and_distinct_primary_rela
             "user",
         )
         .unwrap();
-    let positive_a = positive(RelationKind::Contradicts);
+    // Aggregation exercises publication and canonical identity; strict endpoint
+    // evidence for contradictions is covered by the correctness regression suite.
+    let positive_a = positive(RelationKind::Duplicates);
     let id = classify(
         &fixture.lab,
         &fixture.project,
@@ -875,6 +877,11 @@ fn p4_scripted_corpus_benchmark() {
                     };
                     predictions.insert(gold.pair.id.clone(), Prediction::Label(label));
                     edges.push(judgement);
+                } else if edge.status == Status::Suggested {
+                    assert!(positive_gold);
+                    assert!(crate::graph_v2::proposition_contract::required(edge.kind));
+                    assert_eq!(edge.reason, Reason::AmbiguousPrimary);
+                    predictions.insert(gold.pair.id.clone(), Prediction::Abstain);
                 } else {
                     assert_eq!(edge.status, Status::Rejected);
                     predictions.insert(gold.pair.id.clone(), Prediction::Label(Label::NO_RELATION));
@@ -918,7 +925,9 @@ fn p4_scripted_corpus_benchmark() {
             "scripted_reported_input_tokens":requests*20,"scripted_reported_output_tokens":requests*8,"live_quality":"NOT_RUN"})
         );
         assert_eq!(scored["graph"]["result"]["verified_precision"], 1.0);
-        assert_eq!(scored["graph"]["result"]["verified_recall"], 1.0);
+        // Old scripted proofs lack policy-11 endpoint evidence. These are
+        // abstentions, not fabricated positive/negative answers or perfect recall.
+        assert!(scored["graph"]["result"]["verified_recall"].as_f64().unwrap() < 1.0);
         assert_eq!(
             scored["classification"]["result"]["direction_accuracy"],
             1.0
@@ -1145,4 +1154,16 @@ fn graph_shared_evolution_keeps_completed_diagnostic_policy_and_fences_stale_sou
     assert!(lab.store.retained_evolution_assessment(&run_id,&input.pair.id,&|_|Ok(false)).is_err());
     lab.store.update_object(&input.a.snapshot.key.object.0,crate::storage::lineage_store::Changes{body:Some("A revised assertion.".into()),..Default::default()}).unwrap();
     assert!(lab.store.retained_evolution_assessment(&run_id,&input.pair.id,&|_|Ok(true)).unwrap().is_none());
+}
+
+#[test]
+fn graph_correctness_historical_independent_policy_keeps_its_trust_boundary() {
+    let lab=Lab::new();let(project,inputs)=pair_inputs(&lab,0);let input=&inputs[0];let label=positive(RelationKind::Duplicates);
+    let id=classify(&lab,&project,std::slice::from_ref(input),"historical-trust",label,Script::Label(label),32);
+    let judge=Judge::new(Reason::Grounded);let mut edge=verify(&lab,&id,input,Some(&judge)).edge.unwrap();
+    assert_eq!(edge.status,Status::Verified);
+    edge.policy="cg2.evidence.10".into();assert!(edge.trusted_verified());
+    edge.policy="cg2.evidence.10.muse-diagnostic.1".into();assert!(!edge.trusted_verified());
+    edge.policy=crate::graph_v2::verification::MUSE_DIAGNOSTIC_POLICY.into();assert!(!edge.trusted_verified());
+    edge.policy="cg2.evidence.99".into();assert!(!edge.trusted_verified());
 }

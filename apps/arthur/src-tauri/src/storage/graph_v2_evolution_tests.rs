@@ -238,7 +238,7 @@ fn active(lab: &Lab, project: &str) -> Vec<Edge> {
         .groups
         .into_iter()
         .flat_map(|g| g.edges)
-        .filter(|edge| edge.status == Status::Verified)
+        .filter(|edge| matches!(edge.status, Status::Verified | Status::Suggested))
         .collect()
 }
 fn add(lab: &Lab, project: &str, title: &str, body: &str) -> String {
@@ -334,7 +334,7 @@ fn event_timeline_scores_incremental_and_fresh_graph_at_every_revision() {
             .last()
             .unwrap()
             .status,
-        Status::Superseded
+        Status::Stale
     );
     assert!(
         serde_json::to_string(&lab.store.evolution_progress(&project).unwrap())
@@ -354,7 +354,7 @@ fn event_timeline_scores_incremental_and_fresh_graph_at_every_revision() {
         .store
         .claim_relation_history(&project, &unchanged.id)
         .unwrap();
-    assert_eq!(history.first().unwrap().status, Status::Verified);
+    assert_eq!(history.first().unwrap().status, Status::Suggested);
     assert_eq!(history.last().unwrap().status, Status::Stale);
 
     let c = add(&lab, &project, "C", "App adds encrypted online sync.");
@@ -1174,7 +1174,8 @@ fn graph_application_projects_current_claims_directions_evidence_and_history() {
     let edges = payload["relations"].as_array().unwrap();
     let contradicts = edges.iter().find(|edge| edge["kind"] == "contradicts").unwrap();
     assert_eq!(contradicts["direction"], "symmetric");
-    assert_eq!(contradicts["status"], "verified");
+    assert_eq!(contradicts["status"], "suggested");
+    assert_eq!(contradicts["reason"], "ambiguous_primary");
     assert_eq!(contradicts["evidence"].as_array().unwrap().len(), 2);
     assert!(edges.iter().any(|edge| edge["kind"] == "extends" && edge["direction"] != "symmetric"));
     let id = contradicts["id"].as_str().unwrap();

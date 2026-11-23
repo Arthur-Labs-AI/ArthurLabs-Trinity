@@ -148,6 +148,8 @@ pub struct SemanticProof {
     pub subject: SubjectLink,
     pub basis: Basis,
     pub rivals: Vec<RivalFinding>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub focus: Option<super::proposition_contract::FocusProof>,
 }
 
 fn source_side(direction: Direction) -> Option<Side> {
@@ -216,6 +218,7 @@ impl SemanticProof {
                 .unwrap_or(evidence.len())
         };
         Self {
+            focus: None,
             source: source_side(direction),
             a_modality: input.a.claim.modality,
             b_modality: input.b.claim.modality,

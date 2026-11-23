@@ -26,3 +26,19 @@ pub(super) fn frames() -> Value {
 pub(super) fn reference_roles() -> Value {
     json!(Link::ALL.map(|link| json!({"link":link,"reference_role":link.reference_role()})))
 }
+
+/// P4 knows the exact selected pair; constrain every assertion index in schema.
+/// Native validation remains authoritative (including providers ignoring schema).
+pub(super) fn frames_for(input:&crate::graph_v2::classification::Input)->Value {
+    let mut schema=frames();
+    for branch in schema["anyOf"].as_array_mut().unwrap() {
+        for (side,source) in [("a",&input.a),("b",&input.b)] {
+            let slots=&mut branch["properties"][side]["properties"];
+            let max=source.claim.anchors.len().saturating_sub(1);
+            slots["assertion"]=json!({"type":"integer","minimum":0,"maximum":max});
+            slots["additional_assertions"]=json!({"type":"array","maxItems":max.min(31),"uniqueItems":true,
+                "items":{"type":"integer","minimum":0,"maximum":max}});
+        }
+    }
+    schema
+}

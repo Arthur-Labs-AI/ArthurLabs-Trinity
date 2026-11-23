@@ -46,7 +46,7 @@ pub struct Edge {
 
 impl Edge {
     pub(super) fn trusted_verified(&self) -> bool {
-        self.status == Status::Verified && (self.origin == Origin::User || self.policy == POLICY || self.policy == crate::graph_v2::verification::LEGACY_POLICY)
+        self.status == Status::Verified && (self.origin == Origin::User || self.policy == POLICY || self.policy == crate::graph_v2::verification::LEGACY_POLICY || self.policy == "cg2.evidence.10")
     }
 
     pub fn endpoints(&self) -> (&str, &str) {
@@ -289,6 +289,11 @@ impl CaptureStore {
         if edge.run!=run || edge.observation.input.pair.id!=candidate
             || current(&c,&edge.observation.input).is_err()
             || matches!(edge.status,Status::Stale|Status::Superseded) {return Ok(None);}
+        // The separately gated legacy wire-budget recovery must reach admission
+        // under the new descriptor. Other completed diagnostic outcomes remain
+        // historical; pending/unknown attempts still fence admission itself.
+        if edge.status==Status::Deferred && edge.reason==Reason::Budget
+            && edge.verifier.as_ref().is_some_and(|v|v.capability_version==crate::providers::graph_app::LEGACY_LUNA_VERIFIER) {return Ok(None);}
         Ok(Some(Outcome::edge(edge)))
     }
 

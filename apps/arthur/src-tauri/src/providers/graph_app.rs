@@ -41,11 +41,11 @@ const P4_OUTPUT: u32 = 2048;
 const MUSE_OUTPUT_LIMIT: u32 = 131_072;
 pub(crate) const LEGACY_LUNA_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.1";
 pub(crate) const PREVIOUS_LUNA_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.2";
-pub(crate) const LUNA_EXTRACTOR: &str = "cg2.extraction.source-preserving.luna.3";
+pub(crate) const LUNA_EXTRACTOR: &str = "cg2.extraction.source-preserving.luna.4";
 pub(crate) const LEGACY_LUNA_VERIFIER: &str = "cg2.verification.scr.luna-diagnostic.1";
-pub(crate) const LUNA_VERIFIER: &str = "cg2.verification.scr.luna-diagnostic.3";
+pub(crate) const LUNA_VERIFIER: &str = "cg2.verification.scr.luna-diagnostic.4";
 const APP_CITATION_INSTRUCTIONS: &str = "Each condition, quantifier, scope and time quote must lie entirely inside one anchor or context quote of that same claim. Prefer a complete sentence anchor that includes its qualifiers; do not anchor only the main clause and leave its condition outside. Anchors within one claim must not overlap. Use context_group=null when context is empty. All quoted text must be exact and unique within its source field; expand a repeated fragment to an unambiguous sentence.";
-const SOURCE_PRESERVING_INSTRUCTIONS: &str = "Do not turn temporal sequence (after, before, during), test circumstances, or concessive even when into only_when. Use only_when solely for a necessary condition of the selected governed action. If testing is required before publication, do not assert testing happens only when publishing; preserve the requirement and governed publication in the statement/context. Keep timing in time/context and concessive clauses in context when none of the condition enums fits. Select every independent body proposition, including parallel accounting obligations; do not hide one solely inside another claim's anchor. Resolve pronouns using exact antecedent context from the same source. Preserve rationale as rationale: which supports X does not assert that X exists and must not become an uncertain existence hypothesis. A title is context, not an additional claim when it restates or weakens the body. Do not create title questions or title-only pseudo-claims. Preserve the same modality, qualifiers and negation as the original assertion. If all distinct assertions cannot fit faithfully, return partial.";
+const SOURCE_PRESERVING_INSTRUCTIONS: &str = "Do not turn temporal sequence (after, before, during), test circumstances, or concessive even when into only_when. Use only_when solely for a necessary condition of the selected governed action. If testing is required before publication, do not assert testing happens only when publishing; preserve the requirement and governed publication in the statement/context. Keep timing in time/context and concessive clauses in context when none of the condition enums fits. Select every independent body proposition, including parallel accounting obligations; do not hide one solely inside another claim's anchor. Resolve pronouns using exact antecedent context from the same source. Preserve rationale as rationale: which supports X does not assert that X exists and must not become an uncertain existence hypothesis. A title is context, not an additional claim when it restates or weakens the body. Do not create title questions or title-only pseudo-claims. Keep the projected predicate and object limited to the selected assertion. Predicate words must occur verbatim in that selected assertion, rather than being inferred from a title or context. Split compound action clauses into distinct propositions; surrounding actions remain context, not evidence that this selected claim asserts them. Scope sentences, historical effects and explanatory rationale must never inherit the main action or become a governing rule. Bind pronoun antecedents with exact context, without replacing the selected predicate. Preserve the same modality, qualifiers and negation as the original assertion. If all distinct assertions cannot fit faithfully, return partial.";
 fn validate_body_assertions(result: &Extraction) -> Result<(), Failure> {
     if result.claims.iter().any(|c| c.anchors.iter().all(|a| a.field == crate::graph_v2::claims::Field::Title)) {
         return Err(Failure::InvalidAssessment);
@@ -62,7 +62,7 @@ fn extraction_body(descriptor: &Descriptor, snapshot: &Snapshot) -> Value {
 }
 pub(crate) const CAPPED_MUSE_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.1.muse";
 pub(crate) const PREVIOUS_MUSE_EXTRACTOR: &str = "cg2.extraction.unique-quotes.muse.3";
-pub(crate) const MUSE_EXTRACTOR: &str = "cg2.extraction.source-preserving.muse.4";
+pub(crate) const MUSE_EXTRACTOR: &str = "cg2.extraction.source-preserving.muse.5";
 
 fn descriptor(version: &str, reasoning: bool, input: usize, output: u32) -> Descriptor {
     Descriptor {
@@ -150,7 +150,7 @@ impl Providers {
                 desc.model = super::chat::MUSE_MODEL.into();
                 desc.revision = Some(desc.model.clone());
                 desc.capability_version = if desc.capability_version.contains("verification") {
-                    "cg2.verification.scr.muse-diagnostic.2".into()
+                    "cg2.verification.scr.muse-diagnostic.3".into()
                 } else { "cg2.semantic.scr.muse.1".into() };
                 desc.output_microusd_per_million = 200_000;
             }
@@ -301,8 +301,7 @@ impl Luna {
         // Selector positions and response identity only; no arbitrary response
         // prose, source quotes, headers or credentials in diagnostic events.
         let value:Value=serde_json::from_slice(bytes).unwrap_or(Value::Null);
-        let slots:Vec<_>=["/reading/a/assertion","/reading/b/assertion"]
-            .iter().map(|path| (*path,value.pointer(path).and_then(Value::as_u64))).collect();
+        let slots=wire::selector_diagnostics(&value,request);
         let _=self.audit(&request.attempt,json!({"state":"validation_failure","stage":stage,
             "candidate_id":request.observation.input.pair.id,"failure":reason,
             "response_bytes":bytes.len(),"response_sha256":crate::graph_v2::embedding::digest(bytes),
@@ -510,8 +509,8 @@ impl ClaimExtractor for Extractor {
     }
     fn accepts_complete_projection(&self, version: &str) -> bool {
         version == self.version()
-            || (self.version() == LUNA_EXTRACTOR && matches!(version, LEGACY_LUNA_EXTRACTOR | PREVIOUS_LUNA_EXTRACTOR))
-            || (self.version() == MUSE_EXTRACTOR && version == PREVIOUS_MUSE_EXTRACTOR)
+            || (self.version() == LUNA_EXTRACTOR && matches!(version, LEGACY_LUNA_EXTRACTOR | PREVIOUS_LUNA_EXTRACTOR | "cg2.extraction.source-preserving.luna.3"))
+            || (self.version() == MUSE_EXTRACTOR && matches!(version, PREVIOUS_MUSE_EXTRACTOR | "cg2.extraction.source-preserving.muse.4"))
     }
     fn extract<'a>(
         &'a self,
@@ -638,7 +637,7 @@ fn live_p4_request_uses_the_byte_limit_before_the_token_preflight() {
     let mut phase = providers.verifier.descriptor().clone();
     phase.max_output_tokens = P4_OUTPUT;
     let body = wire::reading_body(&phase, &request);
-    assert_eq!(body.to_string().len() + 4096, 12_364);
+    assert!(body.to_string().len() + 4096 > P4_LIMIT);
     assert!(!fits_wire(&body, P4_LIMIT));
     assert!(fits_wire(&body, phase.max_input_bytes));
     assert_eq!(phase.max_input_bytes, 24_576);

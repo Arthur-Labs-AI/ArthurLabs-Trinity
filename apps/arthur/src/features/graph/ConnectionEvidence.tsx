@@ -12,6 +12,7 @@ export function verificationLabel(status: Relation["status"]) {
     case "verified": return translate("Verified");
     case "suggested": return translate("Suggested");
     case "stale": return translate("Stale");
+    case "deferred": return translate("Deferred");
     default: return translate("Review required");
   }
 }
@@ -102,18 +103,30 @@ export function ConnectionEvidence({ edge, projectId }: { edge: Relation; projec
     return () => { active = false; };
   }, [edge.id, edge.version, key, projectId]);
 
+  const historicalReview = edge.reason === "grounded" && edge.verificationDiagnostics?.includes("historical_policy_requires_proposition_review");
+  const semanticLabel = historicalReview ? "Historical assessment; review required" : edge.reason === "grounded" ? "Native evidence supported" : edge.reason === "ambiguous_primary" ? "Ambiguous" : edge.reason === "semantic_interpretation_mismatch" ? "Interpretation disputed" : undefined;
   return <>
-    <p className="note"><strong>{verificationLabel(edge.status)}</strong>{edge.diagnostic && <> · {t("Diagnostic")}</>}</p>
+    <p className="note"><strong>{verificationLabel(edge.status)}</strong>{edge.status === "suggested" && semanticLabel && <> · {t(semanticLabel)}</>}{edge.diagnostic && <> · {t("Diagnostic")}</>}</p>
     {edge.status === "suggested" && edge.reason === "semantic_interpretation_mismatch" &&
       <p className="note">{t("The evidence review disagreed with this proposed relationship. Review the source evidence before using it.")}</p>}
-    {edge.status === "suggested" && edge.reason === "grounded" && edge.verifier &&
+    {edge.status === "suggested" && edge.reason === "grounded" && edge.verifier && !historicalReview &&
       <p className="note">{t("The evidence review supported this proposal. It remains a diagnostic suggestion.")}</p>}
+    {historicalReview && <p className="note">{t("Historical evidence supported this proposal. Current proposition checks require review; the historical assessment is preserved.")}</p>}
+    {edge.status === "deferred" && <p className="note">{t("Verification did not complete. This proposal has no supported evidence decision.")}</p>}
+    {edge.status === "deferred" && edge.reason === "invalid_citation" && <p className="note">{t("The verifier selected an invalid source citation. No evidence support was accepted.")}</p>}
+    {edge.status === "deferred" && edge.reason === "truncated" && <p className="note">{t("The verifier response reached its output limit. No evidence support was accepted.")}</p>}
     {edge.status === "suggested" && edge.reason === "ambiguous_primary" &&
       <p className="note">{t("The evidence review could not establish one clear relationship. Review the source evidence.")}</p>}
     {!!edge.verificationDiagnostics?.length && <details>
       <summary>{t("Evidence review checks")}</summary>
       <ul>{edge.verificationDiagnostics.map((code) => <li key={code}>{t(
-        code === "subject_link_not_established" ? "The sources could not be linked to the same subject." :
+        code === "historical_policy_requires_proposition_review" ? "The earlier policy did not establish the selected action or governing endpoints." :
+        code === "selected_proposition_proof_missing" ? "Evidence for the selected propositions is missing." :
+        code === "selected_predicate_not_source_bound" || code === "selected_predicate_not_cited" ? "The predicate is not bound to this selected source assertion." :
+        code === "contradiction_action_identity_not_established" ? "The claims do not establish the same action; a shared topic is insufficient." :
+        code === "supersession_endpoint_not_governing_rule" ? "Both replacement endpoints must be governing propositions." :
+        code === "explicit_displacement_not_source_bound" ? "Explicit replacement evidence is missing from the source." :
+        code === "subject_link_not_established" || code === "contradiction_subject_identity_not_established" ? "The sources could not be linked to the same subject." :
         code === "projection_modality_mismatch" || code === "refinement_projection_incompatible" ? "The claims have incompatible commitments or qualifiers." :
         code === "primary_kind_or_direction_disagreement" || code === "independent_reading_disagreement" ? "The independent review interpreted the relationship differently." :
         code.startsWith("rival_unresolved:") ? "Another relationship interpretation remains unresolved." :
@@ -123,6 +136,7 @@ export function ConnectionEvidence({ edge, projectId }: { edge: Relation; projec
     </details>}
     {edge.status === "stale" && <p className="note">{t("A source changed. This relationship is from an earlier revision.")}</p>}
     <dl className="kv">
+      {edge.evidencePolicy && <><dt>{t("Evidence policy")}</dt><dd><code>{edge.evidencePolicy}</code></dd></>}
       <dt>{t("Direction")}</dt><dd>{edge.direction === "symmetric" ? "↔" : "→"}</dd>
       <dt>{t("Source revision")}</dt><dd><code>{edge.sourceRevision}</code></dd>
       <dt>{t("Target revision")}</dt><dd><code>{edge.targetRevision}</code></dd>
