@@ -40,20 +40,29 @@ const P4_LIMIT: usize = 12_288;
 const P4_OUTPUT: u32 = 2048;
 const MUSE_OUTPUT_LIMIT: u32 = 131_072;
 pub(crate) const LEGACY_LUNA_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.1";
-pub(crate) const LUNA_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.2";
+pub(crate) const PREVIOUS_LUNA_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.2";
+pub(crate) const LUNA_EXTRACTOR: &str = "cg2.extraction.source-preserving.luna.3";
 pub(crate) const LEGACY_LUNA_VERIFIER: &str = "cg2.verification.scr.luna-diagnostic.1";
-pub(crate) const LUNA_VERIFIER: &str = "cg2.verification.scr.luna-diagnostic.2";
+pub(crate) const LUNA_VERIFIER: &str = "cg2.verification.scr.luna-diagnostic.3";
 const APP_CITATION_INSTRUCTIONS: &str = "Each condition, quantifier, scope and time quote must lie entirely inside one anchor or context quote of that same claim. Prefer a complete sentence anchor that includes its qualifiers; do not anchor only the main clause and leave its condition outside. Anchors within one claim must not overlap. Use context_group=null when context is empty. All quoted text must be exact and unique within its source field; expand a repeated fragment to an unambiguous sentence.";
+const SOURCE_PRESERVING_INSTRUCTIONS: &str = "Do not turn temporal sequence (after, before, during), test circumstances, or concessive even when into only_when. Use only_when solely for a necessary condition of the selected governed action. If testing is required before publication, do not assert testing happens only when publishing; preserve the requirement and governed publication in the statement/context. Keep timing in time/context and concessive clauses in context when none of the condition enums fits. Select every independent body proposition, including parallel accounting obligations; do not hide one solely inside another claim's anchor. Resolve pronouns using exact antecedent context from the same source. Preserve rationale as rationale: which supports X does not assert that X exists and must not become an uncertain existence hypothesis. A title is context, not an additional claim when it restates or weakens the body. Do not create title questions or title-only pseudo-claims. Preserve the same modality, qualifiers and negation as the original assertion. If all distinct assertions cannot fit faithfully, return partial.";
+fn validate_body_assertions(result: &Extraction) -> Result<(), Failure> {
+    if result.claims.iter().any(|c| c.anchors.iter().all(|a| a.field == crate::graph_v2::claims::Field::Title)) {
+        return Err(Failure::InvalidAssessment);
+    }
+    Ok(())
+}
 fn extraction_body(descriptor: &Descriptor, snapshot: &Snapshot) -> Value {
     let instructions = if descriptor.capability_version == LUNA_EXTRACTOR || descriptor.capability_version == MUSE_EXTRACTOR {
-        format!("{EXTRACT_INSTRUCTIONS} {APP_CITATION_INSTRUCTIONS}")
+        format!("{EXTRACT_INSTRUCTIONS} {APP_CITATION_INSTRUCTIONS} {SOURCE_PRESERVING_INSTRUCTIONS}")
     } else { EXTRACT_INSTRUCTIONS.to_owned() };
     structured_body(descriptor, &instructions,
         &json!({"title":snapshot.title,"body":snapshot.body}).to_string(),
         "cg2_extraction", extraction_schema())
 }
 pub(crate) const CAPPED_MUSE_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.1.muse";
-pub(crate) const MUSE_EXTRACTOR: &str = "cg2.extraction.unique-quotes.muse.3";
+pub(crate) const PREVIOUS_MUSE_EXTRACTOR: &str = "cg2.extraction.unique-quotes.muse.3";
+pub(crate) const MUSE_EXTRACTOR: &str = "cg2.extraction.source-preserving.muse.4";
 
 fn descriptor(version: &str, reasoning: bool, input: usize, output: u32) -> Descriptor {
     Descriptor {
@@ -141,7 +150,7 @@ impl Providers {
                 desc.model = super::chat::MUSE_MODEL.into();
                 desc.revision = Some(desc.model.clone());
                 desc.capability_version = if desc.capability_version.contains("verification") {
-                    "cg2.verification.scr.muse-diagnostic.1".into()
+                    "cg2.verification.scr.muse-diagnostic.2".into()
                 } else { "cg2.semantic.scr.muse.1".into() };
                 desc.output_microusd_per_million = 200_000;
             }
@@ -286,6 +295,19 @@ impl Luna {
         bytes.push(b'\n');
         options.open(path).and_then(|mut f| { f.write_all(&bytes)?; f.sync_data() })
             .map_err(|_| failure(Failure::Unavailable,None))
+    }
+
+    fn validation_audit(&self, request: &verification::Request, stage: &str, bytes: &[u8], reason: Failure) {
+        // Selector positions and response identity only; no arbitrary response
+        // prose, source quotes, headers or credentials in diagnostic events.
+        let value:Value=serde_json::from_slice(bytes).unwrap_or(Value::Null);
+        let slots:Vec<_>=["/reading/a/assertion","/reading/b/assertion"]
+            .iter().map(|path| (*path,value.pointer(path).and_then(Value::as_u64))).collect();
+        let _=self.audit(&request.attempt,json!({"state":"validation_failure","stage":stage,
+            "candidate_id":request.observation.input.pair.id,"failure":reason,
+            "response_bytes":bytes.len(),"response_sha256":crate::graph_v2::embedding::digest(bytes),
+            "selectors":slots,"a_assertions":request.observation.input.a.claim.anchors.len(),
+            "b_assertions":request.observation.input.b.claim.anchors.len()}));
     }
 
     async fn post(
@@ -487,7 +509,9 @@ impl ClaimExtractor for Extractor {
         &self.0.descriptor().capability_version
     }
     fn accepts_complete_projection(&self, version: &str) -> bool {
-        version == self.version() || (self.version() == LUNA_EXTRACTOR && version == LEGACY_LUNA_EXTRACTOR)
+        version == self.version()
+            || (self.version() == LUNA_EXTRACTOR && matches!(version, LEGACY_LUNA_EXTRACTOR | PREVIOUS_LUNA_EXTRACTOR))
+            || (self.version() == MUSE_EXTRACTOR && version == PREVIOUS_MUSE_EXTRACTOR)
     }
     fn extract<'a>(
         &'a self,
@@ -501,7 +525,9 @@ impl ClaimExtractor for Extractor {
                 .bounded(self.0.descriptor(), &body, &attempt, GENERAL_LIMIT)
                 .await
                 .map_err(|failure| ExtractionFailure::Provider(failure.reason))?;
-            extraction(&reply.bytes, snapshot).map_err(ExtractionFailure::Provider)
+            let result=extraction(&reply.bytes, snapshot).map_err(ExtractionFailure::Provider)?;
+            validate_body_assertions(&result).map_err(ExtractionFailure::Provider)?;
+            Ok(result)
         })
     }
 }
@@ -540,7 +566,7 @@ impl Verifier for DiagnosticVerifier {
                 )
                 .await?;
             let reading = wire::decode_reading(&reply.bytes, request)
-                .map_err(|reason| failure(reason, Some(&reply)))?;
+                .map_err(|reason| {self.0.validation_audit(request,"p4_reading",&reply.bytes,reason);failure(reason,Some(&reply))})?;
             let label = reading
                 .label(&request.observation.input)
                 .map_err(|reason| failure(reason, Some(&reply)))?;
@@ -561,10 +587,11 @@ impl Verifier for DiagnosticVerifier {
             } else {
                 None
             };
-            let (combined, _) = wire::combine_reading(reading, proof.as_deref(), request)
-                .map_err(|reason| failure(reason, Some(&reply)))?;
+            let (combined, review) = wire::combine_reading(reading, proof.as_deref(), request)
+                .map_err(|reason| {self.0.validation_audit(request,"p4_proof",proof.as_deref().unwrap_or(&[]),reason);failure(reason,Some(&reply))})?;
+            self.0.audit(&request.attempt,json!({"state":"evidence_review","candidate_id":request.observation.input.pair.id,"checks":review}))?;
             reply.bytes = wire::scr_normalize(&combined, request)
-                .map_err(|reason| failure(reason, Some(&reply)))?;
+                .map_err(|reason| {self.0.validation_audit(request,"p4_native_contract",&combined,reason);failure(reason,Some(&reply))})?;
             Ok(reply)
         })
     }
@@ -621,4 +648,22 @@ fn live_p4_request_uses_the_byte_limit_before_the_token_preflight() {
         &phase, &body, "offline-wire-regression", P4_LIMIT)).err().unwrap();
     assert_eq!(error.reason, Failure::NotConfigured);
     assert_eq!(usage.take(), (0, 0));
+}
+
+#[cfg(test)]
+#[test]
+fn graph_source_preserving_contract_rejects_title_pseudo_claims_and_reuses_historical_complete_projection() {
+    let corpus:Vec<Value>=serde_json::from_slice(include_bytes!("../../../../../docs/architecture/cognitive-graph-v2/semantic-audit-2026-11-23/corpus.json")).unwrap();
+    let r=corpus.iter().find(|r|r["number"]==2).unwrap();
+    let mut e:Extraction=serde_json::from_value(r["payload"].clone()).unwrap();
+    assert_eq!(validate_body_assertions(&e),Err(Failure::InvalidAssessment));
+    e.claims.remove(0);assert_eq!(validate_body_assertions(&e),Ok(()));
+    use super::{ai_config::AiConfigStore,secrets::tests::MemorySecretStore};
+    let root=tempfile::tempdir().unwrap();
+    let ai=AiService::new(AiConfigStore::new(root.path().join("ai.json")),Arc::new(MemorySecretStore::default()),None);
+    let usage=Arc::new(StepUsage::new(120000,128));
+    let providers=Providers::new(&ai,&usage,"opencode").unwrap();
+    assert!(providers.extractor.accepts_complete_projection(PREVIOUS_MUSE_EXTRACTOR));
+    assert_eq!(providers.extractor.version(),MUSE_EXTRACTOR);
+    assert!(!providers.extractor.accepts_complete_projection("unqualified-extractor"));
 }

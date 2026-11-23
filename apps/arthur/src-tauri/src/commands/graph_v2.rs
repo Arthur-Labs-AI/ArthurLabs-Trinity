@@ -526,6 +526,7 @@ pub fn cg2_start(
             return Err("graph_retry_unavailable");
         }
     }
+    store.refresh_discovery_deltas(&project_id).map_err(|_| STORAGE)?;
     store.resume_cancelled_evolution(&project_id).map_err(|_| STORAGE)?;
     store.resume_luna_citations(&project_id).map_err(|_| STORAGE)?;
     store.resume_p4_wire_failures(&project_id).map_err(|_| STORAGE)?;

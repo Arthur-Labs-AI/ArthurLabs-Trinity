@@ -1081,7 +1081,7 @@ fn w12_catching_a_partial_domain_failure_cannot_commit_earlier_writes() {
 #[test]
 fn w13_production_v9_still_operates_without_any_journal_initialization() {
     let s = CaptureStore::open_v9_in_memory().unwrap();
-    assert_eq!(migrations::SCHEMA_VERSION, 17);
+    assert_eq!(migrations::SCHEMA_VERSION, 18);
     assert_eq!(
         migrations::STEPS.iter().map(|s| s.0).collect::<Vec<_>>(),
         (1..=17).collect::<Vec<_>>()

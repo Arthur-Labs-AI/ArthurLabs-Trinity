@@ -1,4 +1,12 @@
 export const cognitiveGraph = {
+  "Evidence review checks": "Проверки на доказателствата",
+  "The sources could not be linked to the same subject.": "Не е установено, че източниците се отнасят до един и същ предмет.",
+  "The claims have incompatible commitments or qualifiers.": "Твърденията имат несъвместими ангажименти или условия.",
+  "The independent review interpreted the relationship differently.": "Независимата проверка тълкува връзката по различен начин.",
+  "Another relationship interpretation remains unresolved.": "Друго тълкуване на връзката остава нерешено.",
+  "A complete evidence assessment is unavailable.": "Липсва пълна оценка на доказателствата.",
+  "A required evidence check was not satisfied.": "Задължителна проверка на доказателствата не е изпълнена.",
+
   "A graph provider rejected its credentials. Check OpenCode Go, OpenAI and Drex keys in Settings → AI & Voice before resuming.": "Доставчик за графа отхвърли данните за достъп. Преди да продължите, проверете ключовете за OpenCode Go, OpenAI и Drex в Настройки → AI и глас.",
   "Analyze all eligible ideas using Muse Spark 1.3 Contributor through OpenCode Go? OpenCode receives source text and claim context, and Meta may train on submitted content and outputs. OpenAI receives text for embeddings. Drex receives claim pairs and relevant context. This project has no total monetary ceiling. Durable request reservations and usage accounting remain active, and processing continues automatically until the eligible queue finishes or an error requires attention.": "Да се анализират ли всички допустими идеи с Muse Spark 1.3 Contributor през OpenCode Go? OpenCode получава изходния текст и контекста на твърденията, а Meta може да използва изпратеното съдържание и резултатите за обучение. OpenAI получава текст за embeddings. Drex получава двойки твърдения и съответния контекст. Този проект няма общ паричен таван. Трайните резервации за заявки и отчитането на потреблението остават активни. Обработката продължава автоматично, докато допустимата опашка приключи или възникне грешка, изискваща внимание.",
   "Graph language model: OpenCode Go / Muse Spark 1.3 Contributor.": "Езиков модел за графа: OpenCode Go / Muse Spark 1.3 Contributor.",

@@ -27,6 +27,7 @@ export interface Classification {
   confidence: number | null;
 }
 export interface Relation {
+  verificationDiagnostics?: string[];
   id: string;
   version: number;
   source: string;

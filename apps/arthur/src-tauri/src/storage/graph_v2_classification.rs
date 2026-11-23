@@ -383,6 +383,7 @@ impl CaptureStore {
             })
         }).take(limit).collect();
         let selection = Discovery {
+            diagnostics: serde_json::Value::Null,
             stamp: Some(retrieval::DiscoveryStamp { project: project.into(), epoch, objects }),
             candidates,
             channel_hits: BTreeMap::new(),

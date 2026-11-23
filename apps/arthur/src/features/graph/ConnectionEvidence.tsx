@@ -110,6 +110,17 @@ export function ConnectionEvidence({ edge, projectId }: { edge: Relation; projec
       <p className="note">{t("The evidence review supported this proposal. It remains a diagnostic suggestion.")}</p>}
     {edge.status === "suggested" && edge.reason === "ambiguous_primary" &&
       <p className="note">{t("The evidence review could not establish one clear relationship. Review the source evidence.")}</p>}
+    {!!edge.verificationDiagnostics?.length && <details>
+      <summary>{t("Evidence review checks")}</summary>
+      <ul>{edge.verificationDiagnostics.map((code) => <li key={code}>{t(
+        code === "subject_link_not_established" ? "The sources could not be linked to the same subject." :
+        code === "projection_modality_mismatch" || code === "refinement_projection_incompatible" ? "The claims have incompatible commitments or qualifiers." :
+        code === "primary_kind_or_direction_disagreement" || code === "independent_reading_disagreement" ? "The independent review interpreted the relationship differently." :
+        code.startsWith("rival_unresolved:") ? "Another relationship interpretation remains unresolved." :
+        code === "assessment_unavailable" || code === "proof_unavailable" ? "A complete evidence assessment is unavailable." :
+        "A required evidence check was not satisfied."
+      )}</li>)}</ul>
+    </details>}
     {edge.status === "stale" && <p className="note">{t("A source changed. This relationship is from an earlier revision.")}</p>}
     <dl className="kv">
       <dt>{t("Direction")}</dt><dd>{edge.direction === "symmetric" ? "↔" : "→"}</dd>

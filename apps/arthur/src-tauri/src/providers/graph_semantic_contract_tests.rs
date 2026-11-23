@@ -1084,3 +1084,19 @@ mod scr {
         }
     }
 }
+
+#[test]
+fn graph_held_out_report_paraphrase_retains_subject_modality_direction_and_rival_gates() {
+    let a=("The coastal survey report logged four of nine samples above the limit.","logged");
+    let b=("Докладът от крайбрежното изследване показва проби над границата.","показва");
+    let (r,mut proof)=request_and_answer(input(a,b),RelationKind::Extends,Direction::AToB);
+    assert_eq!(adjudicate(&r,&proof),Ok((Status::Verified,Reason::Grounded)));
+    proof.proof.as_mut().unwrap().subject=crate::graph_v2::semantic_contract::SubjectLink::Unlinked;
+    assert_eq!(adjudicate(&r,&proof),Ok((Status::Suggested,Reason::AmbiguousPrimary)));
+    let (r,mut proof)=request_and_answer(input(a,b),RelationKind::Extends,Direction::AToB);
+    proof.proof.as_mut().unwrap().source=Some(classification::Side::B);
+    assert_ne!(adjudicate(&r,&proof),Ok((Status::Verified,Reason::Grounded)));
+    let (r,mut proof)=request_and_answer(input(a,b),RelationKind::Extends,Direction::AToB);
+    proof.proof.as_mut().unwrap().b_modality=crate::graph_v2::claims::Modality::Desire;
+    assert_ne!(adjudicate(&r,&proof),Ok((Status::Verified,Reason::Grounded)));
+}

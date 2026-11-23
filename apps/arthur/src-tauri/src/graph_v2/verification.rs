@@ -3,26 +3,38 @@ use super::claims::{Claim, EpistemicStatus};
 use super::classification::{Completion, Descriptor, Observation, ProviderFailure};
 use super::decision::{validate_evidence, Evidence, EvidenceRole, Verdict};
 use super::ontology::{Direction, Label, RelationKind};
+pub use super::semantic_contract::Finding;
 use super::semantic_contract::{
     compatible_refinement, reversed_lineage, reversed_prerequisite, sufficient_trigger_only,
     SemanticProof,
 };
-pub use super::semantic_contract::Finding;
 use super::semantic_representation::{Link, Reading};
 use serde::{Deserialize, Serialize};
 use std::{future::Future, pin::Pin};
 
-pub const POLICY: &str = "cg2.evidence.9";
-pub const LUNA_DIAGNOSTIC_POLICY: &str = "cg2.evidence.9.luna-diagnostic.1";
-pub const MUSE_DIAGNOSTIC_POLICY: &str = "cg2.evidence.9.muse-diagnostic.1";
+pub const POLICY: &str = "cg2.evidence.10";
+pub const LEGACY_POLICY: &str = "cg2.evidence.9";
+pub const LUNA_DIAGNOSTIC_POLICY: &str = "cg2.evidence.10.luna-diagnostic.1";
+pub const MUSE_DIAGNOSTIC_POLICY: &str = "cg2.evidence.10.muse-diagnostic.1";
 pub fn diagnostic_policy(policy: &str) -> bool {
-    matches!(policy, LUNA_DIAGNOSTIC_POLICY | MUSE_DIAGNOSTIC_POLICY)
+    matches!(
+        policy,
+        LUNA_DIAGNOSTIC_POLICY
+            | MUSE_DIAGNOSTIC_POLICY
+            | "cg2.evidence.9.luna-diagnostic.1"
+            | "cg2.evidence.9.muse-diagnostic.1"
+    )
 }
 
 pub const LUNA_DIAGNOSTIC_ROUTING: &str = super::classification::LUNA_DIAGNOSTIC_CONFIDENCE_FIRST;
 
 pub fn is_luna_diagnostic_routing(version: &str) -> bool {
-    matches!(version, LUNA_DIAGNOSTIC_ROUTING | "cg2.p6b.preselected.adaptive-luna.1" | super::classification::APP_DIAGNOSTIC_ROUTING)
+    matches!(
+        version,
+        LUNA_DIAGNOSTIC_ROUTING
+            | "cg2.p6b.preselected.adaptive-luna.1"
+            | super::classification::APP_DIAGNOSTIC_ROUTING
+    )
 }
 
 pub fn rubric(kind: RelationKind) -> &'static str {
@@ -424,11 +436,137 @@ fn required_citation(
     Ok(())
 }
 
+fn modern_policy(policy: &str) -> bool {
+    matches!(
+        policy,
+        POLICY | LUNA_DIAGNOSTIC_POLICY | MUSE_DIAGNOSTIC_POLICY
+    )
+}
+fn refinement_compatible(
+    input: &super::classification::Input,
+    direction: Direction,
+    policy: &str,
+) -> bool {
+    if !modern_policy(policy) {
+        return compatible_refinement(input, direction);
+    }
+    // Predicate spelling is not a semantic compatibility test for translation.
+    // Acceptance still requires independent same-proposition reading, directed
+    // roles, same referent, refinement basis and every required rival exclusion.
+    (compatible_refinement(input, direction)
+        || (report_frame(&input.a.claim) && report_frame(&input.b.claim)))
+        && input.a.claim.modality == input.b.claim.modality
+        && input.a.claim.polarity == input.b.claim.polarity
+        && input.a.claim.epistemic_status == input.b.claim.epistemic_status
+        && input.a.claim.statement != input.b.claim.statement
+}
+// Narrow exception for two source-backed empirical reports; a report vs a
+// standalone capability must still fail, regardless of matching proof roles.
+fn report_frame(claim: &Claim) -> bool {
+    let report = |text: &str| {
+        text.split(|c: char| !c.is_alphanumeric()).any(|word| {
+            let w = word.to_lowercase();
+            [
+                "experiment",
+                "trial",
+                "test",
+                "benchmark",
+                "measurement",
+                "study",
+                "replay",
+                "report",
+                "опит",
+                "експеримент",
+                "тест",
+                "измерван",
+                "изследван",
+                "проверк",
+                "резултат",
+            ]
+            .iter()
+            .any(|prefix| w.starts_with(prefix))
+        })
+    };
+    report(&claim.statement)
+        || claim
+            .anchors
+            .iter()
+            .chain(&claim.context)
+            .any(|s| report(&s.quote))
+}
+/// Bounded native obligations exposed through permission-scoped graph IPC.
+/// Codes contain no source data; old assessments are interpreted under old policy.
+pub fn proof_diagnostics(
+    observation: &Observation,
+    assessment: Option<&Assessment>,
+    policy: &str,
+) -> Vec<String> {
+    let Some(a) = assessment else {
+        return vec!["assessment_unavailable".into()];
+    };
+    let mut out = Vec::new();
+    let proposed = Label::Relation {
+        kind: a.kind,
+        direction: a.direction,
+    };
+    if a.independent != Some(proposed) {
+        out.push("primary_kind_or_direction_disagreement".into());
+    }
+    if a.reason == Reason::SemanticInterpretationMismatch {
+        out.push("independent_reading_disagreement".into());
+    }
+    if a.predicate != Finding::Satisfied {
+        out.push("predicate_not_established".into());
+    }
+    if a.applicability != Finding::Satisfied {
+        out.push("applicability_not_established".into());
+    }
+    if a.primary != Finding::Satisfied {
+        out.push("primary_not_established".into());
+    }
+    if !a.roles.is_some_and(|r| r.confirms(a.kind, a.direction)) {
+        out.push("directional_roles_not_established".into());
+    }
+    match &a.proof {
+        None => out.push("proof_unavailable".into()),
+        Some(p) => {
+            if matches!(
+                p.subject,
+                super::semantic_contract::SubjectLink::Unlinked
+                    | super::semantic_contract::SubjectLink::Uncertain
+            ) {
+                out.push("subject_link_not_established".into());
+            }
+            if p.a_modality != observation.input.a.claim.modality
+                || p.b_modality != observation.input.b.claim.modality
+            {
+                out.push("projection_modality_mismatch".into());
+            }
+            if !p.confirms(&observation.input, a.kind, a.direction, &a.evidence) {
+                out.push("semantic_proof_obligation_failed".into());
+            }
+            for r in p.rivals.iter().take(7) {
+                if r.reason == super::semantic_contract::RivalReason::Unresolved {
+                    out.push(format!("rival_unresolved:{:?}", r.kind));
+                }
+            }
+        }
+    }
+    if a.kind == RelationKind::Extends
+        && !refinement_compatible(&observation.input, a.direction, policy)
+    {
+        out.push("refinement_projection_incompatible".into());
+    }
+    out.truncate(24);
+    out
+}
+
 fn semantic_contract_holds(
     observation: &Observation,
     answer: &Assessment,
     kind: RelationKind,
     direction: Direction,
+    policy: &str,
 ) -> bool {
     let input = &observation.input;
     answer.roles.is_some_and(|roles| {
@@ -437,7 +575,7 @@ fn semantic_contract_holds(
         .proof
         .as_ref()
         .is_some_and(|proof| proof.confirms(input, kind, direction, &answer.evidence))
-        && (kind != RelationKind::Extends || compatible_refinement(input, direction))
+        && (kind != RelationKind::Extends || refinement_compatible(input, direction, policy))
         && (kind != RelationKind::DependsOn || !sufficient_trigger_only(input, direction))
 }
 
@@ -452,7 +590,7 @@ fn disagreement_hold(
                 && grounding(observation, &answer.evidence)
                 && required_citation(observation, &answer.evidence, kind, direction).is_ok()
                 && applicability_block(observation, kind, direction).is_none()
-                && semantic_contract_holds(observation, answer, kind, direction);
+                && semantic_contract_holds(observation, answer, kind, direction, LEGACY_POLICY);
             (!established).then_some(Reason::AmbiguousPrimary)
         }
         // A blind negative currently has no typed finding that disproves necessity.
@@ -476,7 +614,11 @@ fn disagreement_hold(
 }
 
 pub fn assess(request: &Request, bytes: &[u8]) -> Result<(Status, Assessment), Reason> {
-    if request.policy != POLICY && !diagnostic_policy(request.policy) || bytes.len() > 128 * 1024 {
+    if request.policy != POLICY
+        && request.policy != LEGACY_POLICY
+        && !diagnostic_policy(request.policy)
+        || bytes.len() > 128 * 1024
+    {
         return Err(Reason::InvalidResponse);
     }
     let mut answer: Assessment = serde_json::from_slice(bytes).map_err(|error| {
@@ -514,7 +656,8 @@ pub fn assess(request: &Request, bytes: &[u8]) -> Result<(Status, Assessment), R
             let citation = super::classification::anchor(input, &reference)
                 .map_err(|_| Reason::InvalidSpan)?;
             if !answer.evidence.iter().any(|item| {
-                item.claim == citation.claim && item.span == citation.span
+                item.claim == citation.claim
+                    && item.span == citation.span
                     && (item.role == EvidenceRole::Context) == reference.context
             }) {
                 return Err(Reason::MissingEvidence);
@@ -522,11 +665,24 @@ pub fn assess(request: &Request, bytes: &[u8]) -> Result<(Status, Assessment), R
         }
         let conflicting_link = classifier.is_some_and(|classifier| {
             use Link::{ActionForbiddenWithoutCondition, ActionRequiresCondition};
-            reading.link != classifier.link && !matches!(
-                (reading.link, classifier.link),
-                (ActionForbiddenWithoutCondition, ActionRequiresCondition)
-                    | (ActionRequiresCondition, ActionForbiddenWithoutCondition)
-            )
+            reading.link != classifier.link
+                && !(modern_policy(request.policy)
+                    && kind == RelationKind::Supports
+                    && matches!(
+                        (reading.link, classifier.link),
+                        (
+                            Link::ObservationBearsOnSeparateProposition,
+                            Link::RationaleBearsOnSeparateProposition
+                        ) | (
+                            Link::RationaleBearsOnSeparateProposition,
+                            Link::ObservationBearsOnSeparateProposition
+                        )
+                    ))
+                && !matches!(
+                    (reading.link, classifier.link),
+                    (ActionForbiddenWithoutCondition, ActionRequiresCondition)
+                        | (ActionRequiresCondition, ActionForbiddenWithoutCondition)
+                )
         });
         if answer.independent != Some(proposed) || conflicting_link {
             answer.predicate = Finding::Uncertain;
@@ -586,11 +742,89 @@ pub fn assess(request: &Request, bytes: &[u8]) -> Result<(Status, Assessment), R
             }
             return Ok((Status::Rejected, answer));
         }
-        if !semantic_contract_holds(&request.observation, &answer, kind, direction) {
+        if !semantic_contract_holds(
+            &request.observation,
+            &answer,
+            kind,
+            direction,
+            request.policy,
+        ) {
             answer.reason = Reason::AmbiguousPrimary;
             answer.primary = Finding::Uncertain;
             return Ok((Status::Suggested, answer));
         }
     }
     Ok((status, answer))
+}
+
+#[cfg(test)]
+mod remediation_tests {
+    use super::*;
+    fn audited(index: usize) -> (Request, Assessment) {
+        let path=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../docs/architecture/cognitive-graph-v2/semantic-audit-2026-11-23/positive-records.json");
+        let rows: Vec<serde_json::Value> =
+            serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+        let r = &rows[index - 1];
+        let observation = serde_json::from_value(r["observation"].clone()).unwrap();
+        let a: Assessment = serde_json::from_value(r["assessment"].clone()).unwrap();
+        (
+            Request {
+                attempt: a.attempt.clone(),
+                policy: MUSE_DIAGNOSTIC_POLICY,
+                rubric: rubric(a.kind),
+                observation,
+            },
+            a,
+        )
+    }
+    fn establish(a: &mut Assessment) {
+        a.predicate = Finding::Satisfied;
+        a.primary = Finding::Satisfied;
+        a.reason = Reason::Grounded;
+    }
+    fn check(r: &Request, a: &Assessment) -> Result<(Status, Assessment), Reason> {
+        assess(r, &serde_json::to_vec(a).unwrap())
+    }
+    #[test]
+    fn graph_p16_bilingual_refinement_requires_all_semantic_proof_obligations() {
+        let (mut r, mut a) = audited(16);
+        establish(&mut a);
+        assert_eq!(check(&r, &a).unwrap().0, Status::Verified);
+        r.policy = "cg2.evidence.9.muse-diagnostic.1";
+        assert_eq!(check(&r, &a).unwrap().0, Status::Suggested);
+        r.policy = MUSE_DIAGNOSTIC_POLICY;
+        a.proof.as_mut().unwrap().subject = super::super::semantic_contract::SubjectLink::Unlinked;
+        assert_ne!(check(&r, &a).unwrap().0, Status::Verified);
+        a.proof.as_mut().unwrap().subject =
+            super::super::semantic_contract::SubjectLink::SameReferent;
+        a.proof.as_mut().unwrap().rivals[0].reason =
+            super::super::semantic_contract::RivalReason::Unresolved;
+        assert_ne!(check(&r, &a).unwrap().0, Status::Verified);
+    }
+    #[test]
+    fn graph_p25_observation_rationale_compatibility_is_versioned_and_not_subject_relaxation() {
+        let (mut r, mut a) = audited(25);
+        establish(&mut a);
+        assert_eq!(check(&r, &a).unwrap().0, Status::Verified);
+        r.policy = "cg2.evidence.9.muse-diagnostic.1";
+        assert_eq!(
+            check(&r, &a).unwrap().1.reason,
+            Reason::SemanticInterpretationMismatch
+        );
+        let (r, mut a) = audited(21);
+        establish(&mut a);
+        assert_ne!(check(&r, &a).unwrap().0, Status::Verified);
+    }
+    #[test]
+    fn graph_p13_p18_and_invalid_citations_remain_closed() {
+        for index in [13, 18] {
+            let (r, mut a) = audited(index);
+            establish(&mut a);
+            assert_ne!(check(&r, &a).unwrap().0, Status::Verified);
+        }
+        let (r, mut a) = audited(25);
+        establish(&mut a);
+        a.evidence[0].span.start_utf8 += 1;
+        assert!(check(&r, &a).is_err());
+    }
 }

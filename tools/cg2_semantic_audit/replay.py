@@ -1,6 +1,6 @@
 import json,sqlite3,struct,subprocess,pathlib,collections
 import argparse
-ap=argparse.ArgumentParser();ap.add_argument('--work',type=pathlib.Path,required=True);ap.add_argument('--binary',type=pathlib.Path,required=True);args=ap.parse_args()
+ap=argparse.ArgumentParser();ap.add_argument('--work',type=pathlib.Path,required=True);ap.add_argument('--binary',type=pathlib.Path,required=True);ap.add_argument('--legacy',action='store_true');args=ap.parse_args()
 B=args.work; C=sqlite3.connect(B/'snapshot.sqlite'); P='6e434e5e-8c40-4d3b-90f3-7661ee12f677'
 corpus=sorted(json.load(open(B/'corpus.json')),key=lambda r:r['object_id']);obs=[x['payload'] for x in json.load(open(B/'cg2_semantic_observations.json'))]
 num={r['object_id']:r['number'] for r in corpus}; docs=[]
@@ -24,7 +24,7 @@ for mode in ['historical_reconstruction','current']:
   dd=[d for d in docs if not (historical and num[d['endpoint']['object']]==33 and d['endpoint']['claim'])]
   if historical:dd=[dict(d,vector=None) if num[d['endpoint']['object']]==33 else d for d in dd]
   dd=sorted(dd,key=lambda d:(bool(d['endpoint']['claim']),d['endpoint']['object']!=focus,d['endpoint']['object'],next((j for j,k in enumerate(next(r for r in corpus if r['object_id']==d['endpoint']['object'])['payload']['claims']) if k['id']==d['endpoint']['claim']),0)))
-  value=json.loads(subprocess.check_output([str(args.binary)],input=json.dumps(dict(docs=dd,focus=focus,partial=historical)).encode()))
+  value=json.loads(subprocess.check_output([str(args.binary)],input=json.dumps(dict(docs=dd,focus=focus,partial=historical,legacy=args.legacy)).encode()))
   results[mode][str(r['number'])]=value
   selected=value['selected']['candidates'];got={tuple(sorted([x['pair']['focus']['claim'],x['pair']['other']['claim']])) for x in selected if x['pair']['focus']['claim']}
   orig={tuple(sorted([o['input']['pair']['a'],o['input']['pair']['b']])) for o in obs if o['input']['a']['snapshot']['key']['object']==focus}

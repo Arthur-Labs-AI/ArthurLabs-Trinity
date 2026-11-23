@@ -34,7 +34,7 @@ pub struct Pair {
     pub other: Endpoint,
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Clone, Debug, Serialize)]
 pub struct Candidate {
     pub pair: Pair,
     pub channels: BTreeMap<Channel, usize>,
@@ -45,11 +45,13 @@ pub struct Candidate {
 pub struct DiscoveryStamp {
     pub project: String,
     pub epoch: String,
-    pub objects: BTreeMap<String,(String,i64,Option<String>)>,
+    pub objects: BTreeMap<String, (String, i64, Option<String>)>,
 }
 
 #[derive(Debug, Serialize)]
 pub struct Discovery {
+    /// Bounded identity/rank diagnostics; never source text or vector contents.
+    pub diagnostics: serde_json::Value,
     pub stamp: Option<DiscoveryStamp>,
     pub candidates: Vec<Candidate>,
     pub channel_hits: BTreeMap<Channel, usize>,
@@ -414,11 +416,43 @@ pub fn discover(
             disagreement > ranked.len() / 2 || tail_flat || partial_claims || qualified_focus,
         ) * (initial_budget / 2);
     let intended = if exhaustive {
-        ranked.len()
+        if source_claims > 0 {
+            ranked
+                .iter()
+                .filter(|c| c.pair.focus.claim.is_some())
+                .count()
+        } else {
+            ranked.len()
+        }
     } else {
         initial_budget.saturating_add(extra).max(policy.minimum)
     };
     let limit = intended.min(policy.maximum);
+    // Objects nominate opportunities; only claim pairs consume classification slots.
+    if source_claims > 0 && ranked.iter().any(|c| c.pair.other.claim.is_some()) {
+        let (candidates, diagnostics) = admit_claims(&ranked, limit, exhaustive, policy);
+        return Ok(Discovery {
+            diagnostics,
+            stamp: None,
+            partial_budget: truncated
+                || channel_truncated
+                || intended > policy.maximum
+                || candidates.len()
+                    < ranked
+                        .iter()
+                        .filter(|c| c.pair.focus.claim.is_some())
+                        .count(),
+            candidates,
+            channel_hits,
+            ranked_pairs: ranked.len(),
+            initial_budget,
+            final_budget: limit,
+            partial_claims,
+            missing_vectors: docs.iter().filter(|d| d.vector.is_none()).count(),
+            objects,
+            graph_truncated,
+        });
+    }
     let mut taken = BTreeSet::new();
     let mut by_object = BTreeMap::<&str, usize>::new();
     let mut order = Vec::new();
@@ -461,6 +495,7 @@ pub fn discover(
         .filter_map(|(index, c)| chosen.contains(&index).then_some(c))
         .collect();
     Ok(Discovery {
+        diagnostics: serde_json::json!({"version":"cg2.discovery.2","object_only":true}),
         stamp: None,
         candidates,
         channel_hits,
@@ -473,6 +508,194 @@ pub fn discover(
         objects,
         graph_truncated,
     })
+}
+
+/// Round-robin semantic admission protects each claim's best translations from
+/// lexical-vote dominance. Object expansion is independently bounded and ranked;
+/// the remaining slots retain lexical quotas and the original hybrid ranking.
+fn admit_claims(
+    ranked: &[Candidate],
+    limit: usize,
+    exhaustive: bool,
+    policy: &Policy,
+) -> (Vec<Candidate>, serde_json::Value) {
+    let claims: Vec<usize> = ranked
+        .iter()
+        .enumerate()
+        .filter(|(_, c)| c.pair.focus.claim.is_some() && c.pair.other.claim.is_some())
+        .map(|(i, _)| i)
+        .collect();
+    let focus: BTreeSet<_> = claims.iter().map(|&i| &ranked[i].pair.focus).collect();
+    let mut chosen = BTreeMap::<usize, &'static str>::new();
+    let mut counts = BTreeMap::<&str, usize>::new();
+    fn take<'a>(
+        i: usize,
+        reason: &'static str,
+        ranked: &'a [Candidate],
+        limit: usize,
+        exhaustive: bool,
+        cap: usize,
+        chosen: &mut BTreeMap<usize, &'static str>,
+        counts: &mut BTreeMap<&'a str, usize>,
+    ) {
+        let object = ranked[i].pair.other.object.as_str();
+        if chosen.len() < limit
+            && !chosen.contains_key(&i)
+            && (exhaustive || counts.get(object).copied().unwrap_or(0) < cap)
+        {
+            chosen.insert(i, reason);
+            *counts.entry(object).or_default() += 1;
+        }
+    }
+    // Round first, then stable claim identity: no focus can spend all semantic
+    // reservations ahead of another. Reservations use existing channel quota.
+    for round in 0..policy.channel_quota {
+        for f in &focus {
+            let mut pool: Vec<_> = claims
+                .iter()
+                .copied()
+                .filter(|&i| &ranked[i].pair.focus == *f)
+                .filter_map(|i| {
+                    ranked[i]
+                        .channels
+                        .get(&Channel::SemanticClaim)
+                        .map(|r| (*r, i))
+                })
+                .collect();
+            pool.sort_unstable();
+            if let Some(&(_, i)) = pool.get(round) {
+                take(
+                    i,
+                    "per_claim_semantic",
+                    ranked,
+                    limit,
+                    exhaustive,
+                    policy.per_object,
+                    &mut chosen,
+                    &mut counts,
+                );
+            }
+        }
+    }
+    let mut objects: Vec<_> = ranked
+        .iter()
+        .filter(|c| c.pair.focus.claim.is_none())
+        .filter(|c| {
+            c.channels
+                .get(&Channel::SemanticObject)
+                .is_some_and(|r| *r <= 8)
+                || c.channels
+                    .get(&Channel::LexicalObject)
+                    .is_some_and(|r| *r <= policy.channel_quota)
+                || c.channels
+                    .get(&Channel::Graph)
+                    .is_some_and(|r| *r <= policy.channel_quota)
+        })
+        .collect();
+    objects.sort_by_key(|c| {
+        (
+            c.channels
+                .get(&Channel::SemanticObject)
+                .copied()
+                .unwrap_or(usize::MAX),
+            &c.pair.other,
+        )
+    });
+    objects.truncate(8 + policy.channel_quota.min(2));
+    let expansion_limit = limit.saturating_mul(3) / 5;
+    let before = chosen.len();
+    // One best claim per focus claim in a nominated object. No Cartesian paid
+    // expansion, no invented claim, and no new cosine work beyond ranked hits.
+    for f in &focus {
+        for object in &objects {
+            if chosen.len().saturating_sub(before) >= expansion_limit {
+                break;
+            }
+            let semantic = object.channels.contains_key(&Channel::SemanticObject);
+            let mut pool: Vec<_> = claims
+                .iter()
+                .copied()
+                .filter(|&i| {
+                    &ranked[i].pair.focus == *f
+                        && ranked[i].pair.other.object == object.pair.other.object
+                })
+                .collect();
+            pool.sort_by_key(|&i| {
+                (
+                    ranked[i]
+                        .channels
+                        .get(&if semantic {
+                            Channel::SemanticClaim
+                        } else {
+                            Channel::LexicalClaim
+                        })
+                        .copied()
+                        .unwrap_or(usize::MAX),
+                    i,
+                )
+            });
+            if let Some(&i) = pool.first() {
+                take(
+                    i,
+                    "object_to_claim",
+                    ranked,
+                    limit,
+                    exhaustive,
+                    policy.per_object,
+                    &mut chosen,
+                    &mut counts,
+                );
+            }
+        }
+    }
+    for round in 0..policy.channel_quota {
+        for f in &focus {
+            let mut pool: Vec<_> = claims
+                .iter()
+                .copied()
+                .filter(|&i| &ranked[i].pair.focus == *f)
+                .filter_map(|i| {
+                    ranked[i]
+                        .channels
+                        .get(&Channel::LexicalClaim)
+                        .map(|r| (*r, i))
+                })
+                .collect();
+            pool.sort_unstable();
+            if let Some(&(_, i)) = pool.get(round) {
+                take(
+                    i,
+                    "per_claim_lexical",
+                    ranked,
+                    limit,
+                    exhaustive,
+                    policy.per_object,
+                    &mut chosen,
+                    &mut counts,
+                );
+            }
+        }
+    }
+    for &i in &claims {
+        take(
+            i,
+            "hybrid_rank",
+            ranked,
+            limit,
+            exhaustive,
+            policy.per_object,
+            &mut chosen,
+            &mut counts,
+        );
+    }
+    let entries:Vec<_> = chosen.iter().map(|(&i,reason)| serde_json::json!({"pair":ranked[i].pair,"rank":i+1,"channels":ranked[i].channels,"rrf_score":ranked[i].score,"admission":reason}))
+        .chain(claims.iter().filter(|i| !chosen.contains_key(i)).take(128).map(|&i| serde_json::json!({"pair":ranked[i].pair,"rank":i+1,"channels":ranked[i].channels,"rrf_score":ranked[i].score,"exclusion":if counts.get(ranked[i].pair.other.object.as_str()).copied().unwrap_or(0)>=policy.per_object {"object_diversity"}else{"claim_budget"}})))
+        .take(256).collect();
+    let diagnostics = serde_json::json!({"version":"cg2.discovery.2","claim_budget":limit,"object_nominations":objects.iter().map(|c| &c.pair.other).collect::<Vec<_>>(),"object_expansions":chosen.values().filter(|r| **r=="object_to_claim").count(),"entries":entries,"trace_truncated":chosen.len()+claims.len().saturating_sub(chosen.len()).min(128)>256});
+    (
+        chosen.keys().map(|&i| ranked[i].clone()).collect(),
+        diagnostics,
+    )
 }
 
 #[cfg(test)]
@@ -589,5 +812,128 @@ mod tests {
             .unwrap_err(),
             SearchError::Cancelled
         );
+    }
+}
+
+#[cfg(test)]
+mod fair_admission_tests {
+    use super::*;
+    fn doc(object: &str, claim: Option<&str>, text: &str, v: Option<Vec<f32>>) -> Document {
+        Document {
+            endpoint: Endpoint {
+                object: object.into(),
+                revision: "r".into(),
+                claim: claim.map(str::to_owned),
+            },
+            text: text.into(),
+            vector: v,
+        }
+    }
+    #[test]
+    fn graph_fair_semantic_reservations_survive_lexical_dominance_for_each_claim() {
+        let mut docs = vec![doc(
+            "focus",
+            None,
+            "local physics energy report",
+            Some(vec![1., 0., 0.]),
+        )];
+        for i in 0..3 {
+            let mut v = vec![0.; 3];
+            v[i] = 1.;
+            docs.push(doc(
+                "focus",
+                Some(&format!("f{i}")),
+                "local physics energy report",
+                Some(v.clone()),
+            ));
+            docs.push(doc(
+                &format!("translation{i}"),
+                None,
+                "異なる言語",
+                Some(v.clone()),
+            ));
+            docs.push(doc(
+                &format!("translation{i}"),
+                Some(&format!("t{i}")),
+                "異なる言語",
+                Some(v),
+            ));
+        }
+        for i in 0..16 {
+            docs.push(doc(
+                &format!("lexical{i}"),
+                None,
+                "local physics energy report",
+                Some(vec![0.7, 0.7, 0.]),
+            ));
+            docs.push(doc(
+                &format!("lexical{i}"),
+                Some("claim"),
+                "local physics energy report",
+                Some(vec![0.7, 0.7, 0.]),
+            ));
+        }
+        let p = Policy {
+            minimum: 8,
+            initial: 10,
+            maximum: 24,
+            exhaustive_objects: 0,
+            ..Default::default()
+        };
+        let d = discover(
+            &docs,
+            "focus",
+            &BTreeMap::new(),
+            false,
+            false,
+            false,
+            &p,
+            &AtomicBool::new(false),
+        )
+        .unwrap();
+        for i in 0..3 {
+            assert!(d
+                .candidates
+                .iter()
+                .any(|c| c.pair.focus.claim.as_deref() == Some(&format!("f{i}"))
+                    && c.pair.other.claim.as_deref() == Some(&format!("t{i}"))));
+        }
+        assert!(d
+            .candidates
+            .iter()
+            .all(|c| c.pair.focus.claim.is_some() && c.pair.other.claim.is_some()));
+        assert!(d.candidates.len() <= 24);
+        assert!(d
+            .candidates
+            .iter()
+            .any(|c| c.channels.contains_key(&Channel::LexicalClaim)));
+        assert!(d.diagnostics["entries"].as_array().unwrap().len() <= 256);
+    }
+    #[test]
+    fn graph_object_semantics_expand_current_claims_without_a_claim_vector() {
+        let docs = vec![
+            doc("focus", None, "narrative", Some(vec![1., 0.])),
+            doc("focus", Some("f"), "English", None),
+            doc("target", None, "разказ", Some(vec![1., 0.])),
+            doc("target", Some("t"), "Български", None),
+        ];
+        // A source-backed pair needs some rankable claim signal. Missing claim
+        // vectors and disjoint terms must not cause invented/unscored expansion.
+        let d = discover(
+            &docs,
+            "focus",
+            &BTreeMap::new(),
+            false,
+            true,
+            false,
+            &Policy {
+                exhaustive_objects: 0,
+                ..Default::default()
+            },
+            &AtomicBool::new(false),
+        )
+        .unwrap();
+        assert!(d.partial_claims);
+        assert!(!d.candidates.iter().any(|c| c.pair.other.claim.is_some()));
     }
 }

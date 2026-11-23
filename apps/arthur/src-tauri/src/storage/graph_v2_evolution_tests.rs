@@ -1684,3 +1684,100 @@ fn p4_wire_upgrade_reuses_classification_and_never_reopens_unknown_attempts() {
     assert!(p4_wire_sources(&lab.store.connection.lock().unwrap(), &project).unwrap().is_empty());
     assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg2_verification_attempts WHERE json_extract(accounting,'$.failure')='budget'"), attempts);
 }
+
+#[test]
+fn graph_discovery_delta_recovers_the_forty_source_late_projection_and_vector_frontier() {
+    let lab=Lab::new();
+    let project=super::super::arthurlabs_playground::prepare(&lab.store,"Late projection regression");
+    let config=lab.store.graph_embedding(&project).unwrap().unwrap();
+    lab.store.set_graph_embedding_state(&project,&config,true,crate::graph_v2::project::Availability::Available).unwrap();
+    lab.store.enroll_evolution(&project).unwrap();
+    let objects=lab.store.list_knowledge_objects_in(Some(&project)).unwrap();
+    let recovered=objects.iter().find(|o|o.title=="Restart during provider response").unwrap().id.clone();
+    // Store the actual111 audited projections, rebinding only project/object/revision
+    // identities through native publication. No expected relation labels are used.
+    let corpus:Vec<serde_json::Value>=serde_json::from_slice(include_bytes!("../../../../../docs/architecture/cognitive-graph-v2/semantic-audit-2026-11-23/corpus.json")).unwrap();
+    for object in &objects {
+        let input=lab.store.graph_claim_source(&project,&object.id).unwrap();
+        let mut e:Extraction=serde_json::from_value(corpus.iter().find(|r|r["source"]["title"]==object.title).unwrap()["payload"].clone()).unwrap();
+        e.key=input.snapshot().key.clone();
+        if object.id==recovered {e.status=ExtractionStatus::Failed;e.claims.clear();}
+        lab.store.save_graph_claims(&input,"late-fixture",e).unwrap();
+    }
+    let one=Semantic::new("one",false);let two=Semantic::new("two",true);
+    let mut semantic=fixture_policy();semantic.max_requests=1;let budget=retrieval::Policy::default();let embed=PlaygroundEmbed(config.identity);
+    let pipeline=Pipeline{notices:None,stage:None,extractor:None,one:&one,two:&two,verifier:None,embedding:Some(&embed),semantic:&semantic,retrieval:&budget,cloud_index:None};
+    let index_budget=IndexBudget{max_objects:1,max_requests:2,max_input_tokens:100000,max_cost_microusd:None,rate:None};
+    for object in objects.iter().filter(|o|o.id!=recovered) {
+        run(lab.store.reconcile_graph_object(&project,&object.id,&embed,&index_budget,&AtomicBool::new(false))).unwrap();
+    }
+    assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg2_embeddings WHERE vector IS NOT NULL"),147);
+    for _ in 0..600 {let due=lab.store.app_graph_next_work(&project).unwrap();if due.is_none(){break;}step(&lab,&project,due.unwrap(),&pipeline);}
+    assert_eq!(lab.store.evolution_progress(&project).unwrap().dirty_sources,0);
+    let frozen:Vec<(String,String)>={let c=lab.store.connection.lock().unwrap();let mut q=c.prepare("SELECT id,plan FROM cg2_evolution_jobs WHERE project_id=?1 AND plan IS NOT NULL").unwrap();q.query_map([&project],|r|Ok((r.get(0)?,r.get(1)?))).unwrap().collect::<rusqlite::Result<_>>().unwrap()};
+    assert!(frozen.len()>=39);
+    let before:Vec<String>={let c=lab.store.connection.lock().unwrap();let mut q=c.prepare("SELECT id FROM cg2_semantic_requests ORDER BY id").unwrap();q.query_map([],|r|r.get(0)).unwrap().collect::<rusqlite::Result<_>>().unwrap()};
+    let input=lab.store.graph_claim_source(&project,&recovered).unwrap();
+    let mut e:Extraction=serde_json::from_value(corpus.iter().find(|r|r["source"]["title"]=="Restart during provider response").unwrap()["payload"].clone()).unwrap();e.key=input.snapshot().key.clone();
+    lab.store.save_graph_claims(&input,"late-fixture",e).unwrap();
+    run(lab.store.reconcile_graph_object(&project,&recovered,&embed,&index_budget,&AtomicBool::new(false))).unwrap();
+    assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg2_embeddings WHERE vector IS NOT NULL"),151);
+    for _ in 0..600 {let due=lab.store.app_graph_next_work(&project).unwrap();if due.is_none(){break;}step(&lab,&project,due.unwrap(),&pipeline);}
+    assert_eq!(lab.store.evolution_progress(&project).unwrap().dirty_sources,0);
+    assert_eq!(lab.store.refresh_discovery_deltas(&project).unwrap(),0);
+    let c=lab.store.connection.lock().unwrap();
+    for (id,plan) in frozen {assert_eq!(c.query_row("SELECT plan FROM cg2_evolution_jobs WHERE id=?1",[id],|r|r.get::<_,String>(0)).unwrap(),plan);}
+    for id in before {assert_eq!(c.query_row("SELECT count(*) FROM cg2_semantic_requests WHERE id=?1",[id],|r|r.get::<_,i64>(0)).unwrap(),1);}
+    let deltas:i64=c.query_row("SELECT count(*) FROM cg2_discovery_deltas WHERE project_id=?1",[&project],|r|r.get(0)).unwrap();assert!(deltas>=39);
+    let recovered_observed:i64=c.query_row("SELECT count(*) FROM cg2_semantic_observations WHERE json_extract(payload,'$.input.a.snapshot.key.object')=?1 OR json_extract(payload,'$.input.b.snapshot.key.object')=?1",[&recovered],|r|r.get(0)).unwrap();assert!(recovered_observed>0);
+    drop(c);
+    // Identical embedding publication must not produce a new discovery delta.
+    run(lab.store.reconcile_graph_object(&project,&recovered,&embed,&IndexBudget{max_objects:1,max_requests:2,max_input_tokens:100000,max_cost_microusd:None,rate:None},&AtomicBool::new(false))).unwrap();
+    assert_eq!(lab.store.refresh_discovery_deltas(&project).unwrap(),0);
+}
+
+#[test]
+fn graph_freshness_schema18_is_additive_atomic_and_delta_provenance_is_immutable() {
+    use crate::storage::migrations::*;
+    let mut c=Connection::open_in_memory().unwrap();
+    c.pragma_update(None,"foreign_keys",true).unwrap();
+    migrate_with(&mut c,&STEPS[..17]).unwrap();
+    assert!(migrate_with_fault_for_test(&mut c,&STEPS,18,MigrationFaultPoint::AfterVersionBump).is_err());
+    assert_eq!(c.query_row("PRAGMA user_version",[],|r|r.get::<_,i64>(0)).unwrap(),17);
+    assert_eq!(c.query_row("SELECT count(*) FROM sqlite_master WHERE name='cg2_discovery_deltas'",[],|r|r.get::<_,i64>(0)).unwrap(),0);
+    migrate(&mut c).unwrap();
+    assert_eq!(c.query_row("PRAGMA user_version",[],|r|r.get::<_,i64>(0)).unwrap(),18);
+    c.execute("INSERT INTO cg2_discovery_deltas VALUES('00000000-0000-4000-8000-000000000001','historical-object',?1,2,'cg2.discovery.2')",["a".repeat(64)]).unwrap();
+    assert!(c.execute("UPDATE cg2_discovery_deltas SET source_generation=3",[]).is_err());
+    assert!(c.execute("DELETE FROM cg2_discovery_deltas",[]).is_err());
+}
+
+#[test]
+fn graph_late_vector_frontier_does_not_repeat_successful_pair_requests() {
+    let lab=Lab::new();let project=lab.store.stage_graph_project("Late vectors",&identity(2)).unwrap().id;
+    let config=lab.store.graph_embedding(&project).unwrap().unwrap();
+    lab.store.set_graph_embedding_state(&project,&config,true,crate::graph_v2::project::Availability::Available).unwrap();
+    lab.store.enroll_evolution(&project).unwrap();
+    let a=add(&lab,&project,"Survey A","Shared survey rule alpha.");
+    let b=add(&lab,&project,"Survey B","Shared survey rule beta.");
+    let embed=Embed(config.identity);
+    let index=IndexBudget{max_objects:1,max_requests:2,max_input_tokens:100000,max_cost_microusd:None,rate:None};
+    run(lab.store.reconcile_graph_object(&project,&a,&embed,&index,&AtomicBool::new(false))).unwrap();
+    let one=Semantic::new("one",false);let two=Semantic::new("two",true);let semantic=fixture_policy();let retrieval=Default::default();
+    let pipeline=Pipeline{notices:None,stage:None,extractor:None,one:&one,two:&two,verifier:None,embedding:None,semantic:&semantic,retrieval:&retrieval,cloud_index:None};
+    for _ in 0..30 {match lab.store.app_graph_next_work(&project).unwrap() {Some(due)=>{step(&lab,&project,due,&pipeline);},None=>break}}
+    assert_eq!(lab.store.evolution_progress(&project).unwrap().dirty_sources,0);
+    let calls=(one.calls.load(Ordering::SeqCst),two.calls.load(Ordering::SeqCst));
+    assert!(calls.0>0&&calls.1>0);
+    assert_eq!(lab.store.refresh_discovery_deltas(&project).unwrap(),0);
+    run(lab.store.reconcile_graph_object(&project,&b,&embed,&index,&AtomicBool::new(false))).unwrap();
+    assert!(lab.store.evolution_progress(&project).unwrap().can_resume);
+    assert_eq!(lab.store.refresh_discovery_deltas(&project).unwrap(),2);
+    assert_eq!(lab.store.refresh_discovery_deltas(&project).unwrap(),0);
+    for _ in 0..30 {match lab.store.app_graph_next_work(&project).unwrap() {Some(due)=>{step(&lab,&project,due,&pipeline);},None=>break}}
+    assert_eq!(lab.store.evolution_progress(&project).unwrap().dirty_sources,0);
+    assert_eq!((one.calls.load(Ordering::SeqCst),two.calls.load(Ordering::SeqCst)),calls);
+    assert_eq!(lab.store.refresh_discovery_deltas(&project).unwrap(),0);
+    run(lab.store.reconcile_graph_object(&project,&b,&embed,&index,&AtomicBool::new(false))).unwrap();
+    assert_eq!(lab.store.refresh_discovery_deltas(&project).unwrap(),0);
+}

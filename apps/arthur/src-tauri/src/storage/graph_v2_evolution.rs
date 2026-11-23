@@ -148,6 +148,8 @@ struct Previous {
 }
 #[derive(Clone, Serialize, Deserialize)]
 struct Plan {
+    #[serde(default)]
+    discovery: Option<serde_json::Value>,
     run: Option<String>,
     clocks: BTreeMap<String, i64>,
     coverage: Coverage,
@@ -178,6 +180,8 @@ struct Lease {
 }
 #[derive(Default, Debug, Clone, Serialize, Deserialize)]
 struct Diagnostic {
+    #[serde(default)]
+    discovery: Option<serde_json::Value>,
     reasons: BTreeSet<String>,
     alignment: Vec<Alignment>,
     affected: usize,
@@ -331,6 +335,34 @@ fn fenced(c: &Connection, lease: &Lease, clocks: &BTreeMap<String, i64>) -> Resu
     Ok(true)
 }
 
+/// A durable, project-scoped watermark, advanced only by source/projection/vector
+/// changes. Delta scheduling and model/human relation outcomes cannot advance it.
+/// O(1): no source bodies or vector blobs are scanned on a processing-status poll.
+pub(super) fn discovery_frontier(c: &Connection, project: &str) -> Result<String> {
+    let (generation,epoch):(i64,i64)=c.query_row(
+        "SELECT generation,discovery_epoch FROM cg2_evolution_projects WHERE project_id=?1",
+        [project],|r|Ok((r.get(0)?,r.get(1)?))).optional()?.unwrap_or((0,0));
+    Ok(fingerprint(&("cg2.discovery.2",project,generation,epoch)))
+}
+
+fn discovery_delta_pending(c: &Connection, project: &str) -> Result<bool> {
+    let frontier=match discovery_frontier(c,project) {
+        Ok(f)=>f,
+        Err(Error::Domain(Failure::Budget))=>return Ok(false),
+        Err(e)=>return Err(e),
+    };
+    Ok(c.query_row("SELECT EXISTS(SELECT 1 FROM cg2_evolution_sources s
+        JOIN cg2_evolution_projects ep ON ep.project_id=s.project_id
+        JOIN cg2_evolution_jobs j ON j.project_id=s.project_id AND j.object_id=s.object_id AND j.source_generation=s.generation AND j.project_generation=ep.generation
+        JOIN knowledge_objects o ON o.id=s.object_id AND o.project_id=s.project_id
+        JOIN cg2_claim_projections p ON p.object_id=o.id AND p.project_id=o.project_id AND p.revision_id=o.current_revision_id
+        LEFT JOIN cg2_discovery_frontiers f ON f.project_id=s.project_id AND f.object_id=s.object_id
+        WHERE s.project_id=?1 AND j.plan IS NOT NULL AND json_extract(p.payload,'$.status')='complete'
+        AND (f.frontier IS NULL OR f.frontier<>?2)
+        AND NOT EXISTS(SELECT 1 FROM cg2_discovery_deltas d WHERE d.project_id=s.project_id AND d.object_id=s.object_id AND d.frontier=?2))",
+        params![project,frontier],|r|r.get(0))?)
+}
+
 impl CaptureStore {
     pub(crate) fn enroll_evolution(&self, project: &str) -> Result<()> {
         self.journaled_write(|w| {
@@ -428,6 +460,10 @@ impl CaptureStore {
                 if !fenced(c, lease, &plan.clocks)? {
                     return Ok(false);
                 }
+                let frontier = plan.discovery.as_ref().and_then(|d| d.get("frontier")).and_then(|v| v.as_str()).ok_or(Failure::Stale)?;
+                c.execute("INSERT INTO cg2_discovery_frontiers VALUES(?1,?2,'cg2.discovery.2',?3)
+                    ON CONFLICT(project_id,object_id) DO UPDATE SET version=excluded.version,frontier=excluded.frontier",
+                    params![lease.event.project,lease.event.object,frontier])?;
                 c.execute(
                     "UPDATE cg2_evolution_jobs SET plan=?2 WHERE id=?1",
                     params![lease.id, encode(plan)?],
@@ -589,7 +625,10 @@ impl CaptureStore {
                 review_only_sources += 1;
             }
         }
-        let can_resume = dirty_sources > 0 || !luna_citation_sources(&c, project)?.is_empty()
+        // Read-only availability: a late vector can create work without a source
+        // clock change. The GUI must allow disclosure/Run before enqueueing it.
+        let discovery_pending = dirty_sources == 0 && discovery_delta_pending(&c,project)?;
+        let can_resume = discovery_pending || dirty_sources > 0 || !luna_citation_sources(&c, project)?.is_empty()
             || !p4_wire_sources(&c, project)?.is_empty() || c.query_row(
             "SELECT EXISTS(SELECT 1 FROM cg2_evolution_sources s
              JOIN cg2_evolution_projects p ON p.project_id=s.project_id
@@ -674,6 +713,45 @@ fn note(d: &mut Diagnostic, reason: &str) {
 }
 
 impl CaptureStore {
+    /// Called only inside an interactive authorized run. Never mutates old plans
+    /// or dispatches a provider; existing pair ownership/unknown-attempt guards
+    /// still decide whether any downstream call is eligible.
+    pub(crate) fn refresh_discovery_deltas(&self, project: &str) -> Result<usize> {
+        // Most worker steps have queued work: avoid even a no-op journal write.
+        {
+            let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+            let busy:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM cg2_evolution_sources WHERE project_id=?1 AND generation>consumed) OR EXISTS(SELECT 1 FROM cg2_evolution_jobs WHERE project_id=?1 AND state='running')",[project],|r|r.get(0))?;
+            if busy {
+                return Ok(0);
+            }
+        }
+        self.journaled_write(|w| w.domain(|c| {
+            let (_,_,archived)=project_clock(c,project)?;
+            if archived {return Ok(0);}
+            let busy:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM cg2_evolution_sources WHERE project_id=?1 AND generation>consumed)
+                OR EXISTS(SELECT 1 FROM cg2_evolution_jobs WHERE project_id=?1 AND state='running')",[project],|r|r.get(0))?;
+            if busy {return Ok(0);}
+            let frontier=discovery_frontier(c,project)?;
+            let mut q=c.prepare("SELECT s.object_id,s.generation FROM cg2_evolution_sources s
+                JOIN cg2_evolution_projects ep ON ep.project_id=s.project_id
+                JOIN cg2_evolution_jobs j ON j.project_id=s.project_id AND j.object_id=s.object_id AND j.source_generation=s.generation AND j.project_generation=ep.generation
+                JOIN knowledge_objects o ON o.id=s.object_id AND o.project_id=s.project_id
+                JOIN cg2_claim_projections p ON p.object_id=o.id AND p.project_id=o.project_id AND p.revision_id=o.current_revision_id
+                LEFT JOIN cg2_discovery_frontiers f ON f.project_id=s.project_id AND f.object_id=s.object_id
+                WHERE s.project_id=?1 AND j.plan IS NOT NULL AND json_extract(p.payload,'$.status')='complete'
+                AND (f.frontier IS NULL OR f.frontier<>?2) ORDER BY s.object_id LIMIT 500")?;
+            let rows=q.query_map(params![project,frontier],|r|Ok((r.get::<_,String>(0)?,r.get::<_,i64>(1)?)))?.collect::<rusqlite::Result<Vec<_>>>()?;
+            let mut count=0;
+            for (object,generation) in rows {
+                let added=c.execute("INSERT OR IGNORE INTO cg2_discovery_deltas VALUES(?1,?2,?3,?4,'cg2.discovery.2')",params![project,object,frontier,generation+1])?;
+                if added>0 {
+                    c.execute("UPDATE cg2_evolution_sources SET generation=generation+1,cause='resumed' WHERE project_id=?1 AND object_id=?2 AND generation=?3",params![project,object,generation])?;
+                    count+=1;
+                }
+            }
+            Ok(count)
+        })).map_err(JournaledError::flatten)
+    }
     pub(crate) fn evolution_impact_page(
         &self,
         project: &str,
@@ -917,6 +995,7 @@ impl CaptureStore {
         pipeline: &Pipeline<'_>,
         stop: &AtomicBool,
     ) -> Result<Option<State>> {
+        self.refresh_discovery_deltas(project)?;
         let Some(lease) = self.claim_evolution(project, now, pipeline.cloud_index.is_some() && pipeline.extractor.is_some())? else {
             return Ok(None);
         };
@@ -944,6 +1023,7 @@ impl CaptureStore {
             }
         };
         let state = self.finish_evolution(&lease, now, state, diagnostic, plan.as_ref())?;
+        self.refresh_discovery_deltas(project)?;
         if let Some(notices) = pipeline.notices {
             let _ = notices.send(Notice {
                 project: lease.event.project,
@@ -1273,6 +1353,7 @@ impl CaptureStore {
                 )?)
             };
             let created = Plan {
+                discovery: Some(discovery.diagnostics.clone()),
                 run,
                 clocks,
                 coverage,
@@ -1303,6 +1384,7 @@ impl CaptureStore {
         d.retained = plan.cached;
         d.alignment = plan.alignment.clone();
         d.coverage = Some(plan.coverage.clone());
+        d.discovery = plan.discovery.clone();
         let mut partial = plan.coverage.incomplete()
             || plan.more_impact
             || d.review_required > 0

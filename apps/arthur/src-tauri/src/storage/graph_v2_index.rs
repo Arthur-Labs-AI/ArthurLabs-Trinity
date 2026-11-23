@@ -637,14 +637,14 @@ impl CaptureStore {
             let (graph, graph_truncated) = neighborhood(&connection, project, focus, policy, stop)?;
             (
                 scope,
-                (documents, statuses),
+                (documents, statuses, super::graph_v2_evolution::discovery_frontier(&connection, project).map_err(|_| Failure::Budget)?),
                 graph,
                 graph_truncated,
                 partial_claims,
                 truncated,
             )
         };
-        let (documents, statuses) = documents;
+        let (documents, statuses, frontier) = documents;
         let mut result = retrieval::discover(
             &documents,
             focus,
@@ -674,6 +674,7 @@ impl CaptureStore {
                 return Err(Failure::Stale.into());
             }
         }
+        result.diagnostics["frontier"] = serde_json::json!(frontier);
         result.stamp = Some(retrieval::DiscoveryStamp {
             project: project.into(), epoch: scope.updated, objects: statuses,
         });

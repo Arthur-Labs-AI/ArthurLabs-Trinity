@@ -46,7 +46,7 @@ pub struct Edge {
 
 impl Edge {
     pub(super) fn trusted_verified(&self) -> bool {
-        self.status == Status::Verified && (self.origin == Origin::User || self.policy == POLICY)
+        self.status == Status::Verified && (self.origin == Origin::User || self.policy == POLICY || self.policy == crate::graph_v2::verification::LEGACY_POLICY)
     }
 
     pub fn endpoints(&self) -> (&str, &str) {

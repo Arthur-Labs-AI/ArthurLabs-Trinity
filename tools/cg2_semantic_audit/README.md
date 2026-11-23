@@ -10,7 +10,7 @@ python3 tools/cg2_semantic_audit/snapshot.py \
   --work /tmp/arthur-semantic-audit-reproduction
 cargo build --offline --manifest-path tools/cg2_semantic_audit/Cargo.toml
 python3 tools/cg2_semantic_audit/replay.py \
-  --work /tmp/arthur-semantic-audit-reproduction \
+  --work /tmp/arthur-semantic-audit-reproduction --legacy \
   --binary "$PWD/tools/cg2_semantic_audit/target/debug/arthur-audit-replay"
 cargo test --offline --manifest-path tools/cg2_semantic_audit/Cargo.toml
 ```
@@ -34,3 +34,16 @@ python3 tools/cg2_semantic_audit/render.py \
 `measure.py` asserts its selection loop matches native default selection for all 40 focuses before computing alternate budgets. `render.py` asserts every retained projection/evidence citation exactly matches the UTF-8 source slice. `idea-pairs.csv` has all 780 unordered source pairs and distinguishes unselected/unresolved/negative/proposal coverage from semantic adjudication. Missing candidate selection is not a no_relation judgment.
 
 Scenarios with different budgets/classifiable slots are discovery-only simulations. They provide no new classifier or verifier output, and do not predict accepted relationships or exact provider cost. Reference entries remain provisional single-reviewer source judgments until independently adjudicated.
+
+## Remediation comparison
+
+`--legacy` preserves the audited historical selection behavior using the frozen original native module. The default binary uses current production retrieval. The audit's `measure.py` expects legacy ranked results; use `compare.py` for before/after remediation metrics:
+
+```sh
+python3 tools/cg2_semantic_audit/compare.py \
+  --work /tmp/arthur-semantic-audit-reproduction \
+  --binary "$PWD/tools/cg2_semantic_audit/target/debug/arthur-audit-replay" \
+  --out /tmp/arthur-semantic-remediation-results
+```
+
+This executes both native rankers on the same immutable current vectors, checks all six omitted reference targets are admitted, and emits before/after counts, bounded ranking traces and newly selected pair identities. It performs no inference. The comparison uses reference labels only after selection; no labels are passed to either ranker.
