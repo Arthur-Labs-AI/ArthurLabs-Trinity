@@ -1,0 +1,98 @@
+0 AXWindow | Arthur Studio — Remediation Review | 
+5 AXGroup | Sidebar | 
+6 AXStaticText |  | Arthur Studio
+7 AXPopUpButton | Project: CGv2 Playground — Muse Live (40 ideas) | 
+8 AXButton | Capture ⌘ N | 
+9 AXGroup | Primary | 
+10 AXButton | Home | 
+11 AXButton | Ideas 40 | 
+12 AXButton | Connections | 
+13 AXButton | Evolution | 
+14 AXButton | Review | 
+15 AXButton | Ask Arthur ⌘ K | 
+16 AXButton | Arthur Studio | 
+18 AXGroup | Secondary | 
+19 AXButton | Refresh | 
+20 AXButton | Settings | 
+21 AXStaticText |  | Ready
+22 AXStaticText |  | Knowledge stored locally
+24 AXHeading | Your thoughts, expanded. | 1
+25 AXStaticText |  | Your thoughts, expanded.
+27 AXStaticText |  | 40 thoughts · 0 connections
+28 AXGroup | Capture a thought | 
+29 AXStaticText |  | Thought
+30 AXStaticText |  | Thought
+31 AXTextArea | Thought | 
+33 AXStaticText |  | Capture a thought…
+34 AXStaticText |  | Into CGv2 Playground — Muse Live (40 ideas)
+35 AXStaticText |  | Arthur organizes it after you capture
+36 AXButton | Capture ⌘↵ | 
+37 AXGroup | Project master document | 
+38 AXHeading | Project master document | 2
+39 AXStaticText |  | Project master document
+41 AXStaticText |  | Send CGv2 Playground — Muse Live (40 ideas)’s captures, ideas, revision history and connections within the project to OpenAI for synthesis. Arthur saves the Markdown file to Downloads.
+42 AXButton | Generate master Markdown | 
+43 AXGroup | Today | 
+44 AXHeading | Today | 2
+45 AXStaticText |  | Today
+46 AXStaticText |  | 8 captures
+47 AXButton | All ideas | 
+48 AXGroup | Capture 4a7d6519 | 
+49 AXStaticText |  | Typed
+50 AXStaticText |  | 8 h ago
+51 AXStaticText |  | “
+52 AXStaticText |  | Quiet hours for release notifications For the beta, send release notifications in the workspace’s local business hours. An urgent incident p…
+53 AXButton | Idea Idea Quiet hours for release notifications For the beta, send release notifications in the workspace’s local business hours. An urgent incident page follows the on-call schedule, which is a separate notification policy. 0 connections 1 revision | 
+54 AXGroup | Capture 560e0d42 | 
+55 AXStaticText |  | Typed
+56 AXStaticText |  | 8 h ago
+57 AXStaticText |  | “
+58 AXStaticText |  | Поддръжка на растенията в офиса Сукулентите край северния прозорец се поливат веднъж на две седмици. Ако почвата още е влажна, пропускаме по…
+59 AXButton | Idea Idea Поддръжка на растенията в офиса Сукулентите край северния прозорец се поливат веднъж на две седмици. Ако почвата още е влажна, пропускаме поливането и проверяваме отново след няколко дни. 0 connections 1 revision | 
+60 AXGroup | Capture dd472915 | 
+61 AXStaticText |  | Typed
+62 AXStaticText |  | 8 h ago
+63 AXStaticText |  | “
+64 AXStaticText |  | User-facing service notice When the status page is delayed, place a plain notice in the app that shows the last confirmed update. The notice…
+65 AXButton | Idea Idea User-facing service notice When the status page is delayed, place a plain notice in the app that shows the last confirmed update. The notice needs a timestamp and wording that distinguishes an outage from an unknown state. 0 connections 1 revision | 
+66 AXGroup | Capture 9f8c52a0 | 
+67 AXStaticText |  | Typed
+68 AXStaticText |  | 8 h ago
+69 AXStaticText |  | “
+70 AXStaticText |  | Избор на етикет за настройките В първите интервюта четирима души потърсиха разходите под настройките на проекта, а двама под глобалните наст…
+71 AXButton | Idea Idea Избор на етикет за настройките В първите интервюта четирима души потърсиха разходите под настройките на проекта, а двама под глобалните настройки. Затова в прототипа оставяме кратка препратка до сумата за конкретния проект. 0 connections 1 revision | 
+72 AXGroup | Capture 01e97936 | 
+73 AXStaticText |  | Typed
+74 AXStaticText |  | 8 h ago
+75 AXStaticText |  | “
+76 AXStaticText |  | Localized onboarding reminders Test Bulgarian and English onboarding messages with people using the language they prefer. Measure whether ea…
+77 AXButton | Idea Idea Localized onboarding reminders Test Bulgarian and English onboarding messages with people using the language they prefer. Measure whether each person can find the project selector and identify the source of an idea without hints. 0 connections 1 revision | 
+78 AXGroup | Capture 914b96e4 | 
+79 AXStaticText |  | Typed
+80 AXStaticText |  | 8 h ago
+81 AXStaticText |  | “
+82 AXStaticText |  | Среща на екипа във вторник За следващия вторник избираме заседателната стая до терасата и оставяме 15 минути за неформални срещи. Кафето е п…
+83 AXButton | Idea Idea Среща на екипа във вторник За следващия вторник избираме заседателната стая до терасата и оставяме 15 минути за неформални срещи. Кафето е по желание, а списъкът с посетители е при рецепцията. 0 connections 1 revision | 
+84 AXGroup | Capture ba74b9f9 | 
+85 AXStaticText |  | Typed
+86 AXStaticText |  | 8 h ago
+87 AXStaticText |  | “
+88 AXStaticText |  | Тест на възстановяването след прекъсване При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката.…
+89 AXButton | Idea Idea Тест на възстановяването след прекъсване При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката. Другите завършени стъпки останаха видими, което подкрепя отделното състояние „неизвестен резултат“. 0 connections 1 revision | 
+90 AXGroup | Capture 078250f1 | 
+91 AXStaticText |  | Typed
+92 AXStaticText |  | 8 h ago
+93 AXStaticText |  | “
+94 AXStaticText |  | Restart during provider response If the application stops after dispatch, preserve the attempt identifier and reservation. On restart, mark …
+95 AXButton | Idea Idea Restart during provider response If the application stops after dispatch, preserve the attempt identifier and reservation. On restart, mark the result uncertain until a response or an operator can reconcile it, leaving unrelated completed steps intact. 0 connections 1 revision | 
+96 AXGroup | Connected thinking | 
+97 AXHeading | Connected thinking | 2
+98 AXStaticText |  | Connected thinking
+99 AXButton | Open | 
+101 AXStaticText |  | Links between your ideas show up here once Arthur finds them, or once you add one.
+102 AXGroup | Recently evolving | 
+103 AXHeading | Recently evolving | 2
+104 AXStaticText |  | Recently evolving
+105 AXButton | Open | 
+107 AXStaticText |  | Ideas you revise show their history here.
+112 AXStaticText |  | Arthur Studio — Remediation Review
