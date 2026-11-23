@@ -1,30 +1,30 @@
-0 AXWindow | Arthur Studio — Remediation Review | 
-5 AXGroup | Sidebar | 
+0 AXWindow | Arthur Studio — Remediation Review |
+5 AXGroup | Sidebar |
 6 AXStaticText |  | Arthur Studio
-7 AXPopUpButton | Project: CGv2 Playground — Muse Live (40 ideas) | 
-8 AXButton | Capture ⌘ N | 
-9 AXGroup | Primary | 
-10 AXButton | Home | 
-11 AXButton | Ideas 40 | 
-12 AXButton | Connections | 
-13 AXButton | Evolution | 
-14 AXButton | Review | 
-15 AXButton | Ask Arthur ⌘ K | 
-16 AXButton | Arthur Studio | 
-18 AXGroup | Secondary | 
-19 AXButton | Refresh | 
-20 AXButton | Settings | 
+7 AXPopUpButton | Project: CGv2 Playground — Muse Live (40 ideas) |
+8 AXButton | Capture ⌘ N |
+9 AXGroup | Primary |
+10 AXButton | Home |
+11 AXButton | Ideas 40 |
+12 AXButton | Connections |
+13 AXButton | Evolution |
+14 AXButton | Review |
+15 AXButton | Ask Arthur ⌘ K |
+16 AXButton | Arthur Studio |
+18 AXGroup | Secondary |
+19 AXButton | Refresh |
+20 AXButton | Settings |
 21 AXStaticText |  | Ready
 22 AXStaticText |  | Knowledge stored locally
-24 AXGroup | Connections | 
+24 AXGroup | Connections |
 25 AXHeading | Connections | 1
 26 AXStaticText |  | Connections
 28 AXStaticText |  | 40 ideas, 71 links
-29 AXGroup | View | 
+29 AXGroup | View |
 30 AXCheckBox | Map | 0
 31 AXCheckBox | List | 1
-32 AXButton | Connect All | 
-33 AXButton | Refresh | 
+32 AXButton | Connect All |
+33 AXButton | Refresh |
 37 AXStaticText |  | Graph analysis ended with incomplete sources.
 39 AXStaticText |  | Graph language model: OpenCode Go / Muse Spark 1.3 Contributor.
 41 AXStaticText |  | This project has no total monetary ceiling. Usage and unknown requests are still recorded.
@@ -32,15 +32,15 @@
 45 AXStaticText |  | No work can be retried for these source revisions.
 47 AXStaticText |  | Reported usage at configured rates so far: USD 0.896465.
 49 AXStaticText |  | Held for requests without confirmed usage: USD 0.201957.
-50 AXGroup | Verification status | 
+50 AXGroup | Verification status |
 51 AXCheckBox | All | 1
 52 AXCheckBox | Verified | 0
 53 AXCheckBox | Suggested | 0
-54 AXGroup | Show links by origin | 
+54 AXGroup | Show links by origin |
 55 AXCheckBox | All links | 1
 56 AXCheckBox | Yours | 0
 57 AXCheckBox | Arthur's | 0
-58 AXGroup | Connections | 
+58 AXGroup | Connections |
 60 AXCheckBox | Memory entries with provenance extends Кога да пазим стара връзка  Suggested | 0
 62 AXCheckBox | Нов маршрут за преглед supersedes Old default review path  Suggested | 0
 64 AXCheckBox | Резултат от повторяемите проверки supports Proof requirement for changing build rules  Suggested | 0
@@ -112,20 +112,20 @@
 196 AXCheckBox | Cloud escalation consent depends on Граница на съгласието при облачна заявка  Suggested | 0
 198 AXCheckBox | Граница на съгласието при облачна заявка duplicates Cloud escalation consent  Suggested | 0
 200 AXCheckBox | Isolation test with a moved source supports Source boundaries for agent tools  Suggested | 0
-201 AXGroup | Connection details | 
+201 AXGroup | Connection details |
 202 AXStaticText |  | Connection
 203 AXStaticText |  | No direction
 204 AXHeading | Cloud escalation consent duplicatesГраница на съгласието при облачна заявка | 2
 205 AXStaticText |  | Cloud escalation consent duplicates Граница на съгласието при облачна заявка
-206 AXGroup | Ends | 
-207 AXButton | Idea Cloud escalation consent | 
+206 AXGroup | Ends |
+207 AXButton | Idea Cloud escalation consent |
 208 AXStaticText |  | duplicates
-209 AXButton | Idea Граница на съгласието при облачна заявка | 
-210 AXGroup | WHAT THIS MEANS | 
+209 AXButton | Idea Граница на съгласието при облачна заявка |
+210 AXGroup | WHAT THIS MEANS |
 211 AXHeading | WHAT THIS MEANS | 3
 212 AXStaticText |  | WHAT THIS MEANS
 214 AXStaticText |  | The two say effectively the same thing. No direction.
-215 AXGroup | ORIGIN | 
+215 AXGroup | ORIGIN |
 216 AXHeading | ORIGIN | 3
 217 AXStaticText |  | ORIGIN
 219 AXStaticText |  | Suggested · Diagnostic
@@ -138,7 +138,7 @@
 236 AXStaticText |  | 10e5629f-50bb-4ef7-a690-c2e34dc13dcf
 238 AXStaticText |  | Classifier
 240 AXStaticText |  | opencode
-241 AXStaticText |  |  / 
+241 AXStaticText |  |  /
 242 AXStaticText |  | muse-spark-1.3-contributor
 244 AXStaticText |  | System One confidence
 246 AXStaticText |  | 25
