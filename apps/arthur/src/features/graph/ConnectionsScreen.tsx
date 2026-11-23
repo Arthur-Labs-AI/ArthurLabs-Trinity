@@ -244,8 +244,8 @@ export function ConnectionsScreen() {
               <p className="note">{t("These proposals are not graph links. Open one to inspect why verification did not complete.")}</p>
               <ul aria-label={t("Deferred proposals")}>
                 {index.deferred.filter((relation) => enabled.has(relation.kind) && matchesOrigin(relation, origin)).map((relation) => <li key={relation.id}>
-                  <button type="button" className="rel" aria-pressed={selection?.type === "edge" && selection.id === relation.id} onClick={() => select({ type: "edge", id: relation.id })}>
-                    <span>{t("Deferred")}: {named(relation.sourceObjectId)} {RELATION_LABELS[relation.kind]} {named(relation.targetObjectId)}</span>
+                  <button type="button" className="rel" style={{ gridTemplateColumns: "minmax(0, 1fr)" }} aria-pressed={selection?.type === "edge" && selection.id === relation.id} onClick={() => select({ type: "edge", id: relation.id })}>
+                    <span className="rt">{t("Deferred")}: {named(relation.sourceObjectId)} {RELATION_LABELS[relation.kind]} {named(relation.targetObjectId)}</span>
                   </button>
                 </li>)}
               </ul>
