@@ -1,5 +1,7 @@
 # Arthur Studio — actual macOS GUI acceptance, 2026-11-22
 
+> Historical controlled-provider report. The owner subsequently authorized live inference. See [the live follow-up](live-acceptance-2026-11-22.md) for the real-provider run, reproduced citation/transport defects and fixes. The approval-pending statements below describe the earlier checkpoint.
+
 ## Outcome
 
 **Controlled GUI acceptance passed. Live-provider acceptance awaits explicit paid OpenAI approval.** Arthur was opened and controlled through its real macOS interface. Connect All drove the real native worker and SQLite, and a Suggested relationship appeared in both map and list views. Evidence inspection, cancellation/resumption, project switching, revision invalidation, manual links, and application restarts were exercised.
