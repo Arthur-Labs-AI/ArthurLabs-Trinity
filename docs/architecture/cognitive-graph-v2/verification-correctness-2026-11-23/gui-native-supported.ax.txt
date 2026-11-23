@@ -1,0 +1,15 @@
+The following is a diff from the previous accessibility tree for Window: "Arthur Studio — Remediation Review" with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 130-132, 176-182
+~						67 toggle button Value: off, Laptop pilot observations supports Локален модел за кратки обобщения
+
+Suggested
+~						71 toggle button Value: on, Laptop pilot observations supports Локален модел за кратки обобщения
+
+Suggested
+~						128 text Suggested · Native evidence supported · Diagnostic
+~						175 text The evidence review supported this proposal. It remains a diagnostic suggestion.
+~								148 text 73 %
++						176 text The local model completed 31 of 32 single-file summaries without a connection on six company laptops.
++						177 text On six company laptops, the local model completed 31 of 32 single-file summaries without a connection.
++						178 text Компактният локален модел е достатъчен за кратко резюме на един файл без интернет.
+The focused UI element is 2 HTML content Description: Arthur Studio, URL: tauri://localhost
