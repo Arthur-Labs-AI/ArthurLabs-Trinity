@@ -22,6 +22,10 @@ const DEV: &[u8] =
 
 /// Every seed object in one project, then the candidates of its first object.
 fn many_inputs(lab: &Lab, policy_version: &str) -> (String, Vec<Input>) {
+    inputs_up_to(lab, policy_version, 12)
+}
+
+fn inputs_up_to(lab: &Lab, policy_version: &str, cap: usize) -> (String, Vec<Input>) {
     let identity = OPTIONS[0].identity("2026-11-18T00:00:00Z".into());
     let project = lab.store.create_graph_project("Phase 0", &identity, false).unwrap();
     let mut ids = Vec::new();
@@ -44,11 +48,11 @@ fn many_inputs(lab: &Lab, policy_version: &str) -> (String, Vec<Input>) {
                 inputs.push(input);
             }
         }
-        if inputs.len() >= 12 {
+        if inputs.len() >= cap {
             break;
         }
     }
-    inputs.truncate(12);
+    inputs.truncate(cap);
     assert!(inputs.len() >= 6, "fixture needs several candidates, found {}", inputs.len());
     let coverage = inputs[0].coverage.clone();
     for input in &mut inputs {
@@ -63,6 +67,10 @@ enum Reply {
     /// Drex-shaped `no_relation` with the given `no_relation` probability.
     DrexNegative(f64),
     Pending,
+    /// A known terminal provider failure with reported usage.
+    Unavailable,
+    /// The first `n` calls answer `no_relation` at once, later calls hang.
+    HangAfter(usize),
 }
 
 /// A provider that records in-flight concurrency and optionally waits.
@@ -103,8 +111,14 @@ impl Provider for Tracked<'_> {
             if let Some(during) = self.during {
                 during(call);
             }
-            if matches!(self.reply, Reply::Pending) {
+            if matches!(self.reply, Reply::Pending)
+                || matches!(self.reply, Reply::HangAfter(n) if call > n)
+            {
                 std::future::pending::<()>().await;
+            }
+            if matches!(self.reply, Reply::Unavailable) {
+                self.live.fetch_sub(1, Ordering::SeqCst);
+                return Err(ProviderFailure { reason: Failure::Unavailable, input_tokens: Some(3), output_tokens: Some(0) });
             }
             tokio::time::sleep(self.delay).await;
             self.live.fetch_sub(1, Ordering::SeqCst);
@@ -123,7 +137,8 @@ impl Provider for Tracked<'_> {
                         a.confidence = Some(p);
                         a
                     }
-                    Reply::Pending => unreachable!(),
+                    Reply::HangAfter(_) => answer(input, Label::NO_RELATION),
+                    Reply::Pending | Reply::Unavailable => unreachable!(),
                 })
                 .collect();
             Ok(Completion {
@@ -294,7 +309,12 @@ fn revocation_during_concurrent_flight_discards_results_and_halts_dispatch() {
     assert_eq!(one.calls.load(Ordering::SeqCst), 3, "no dispatch after revocation");
     assert_eq!(two.calls.load(Ordering::SeqCst), 0);
     assert!(report.observations.iter().all(|o| o.effective.is_none()));
-    assert!(report.observations.iter().all(|o| o.failure == Some(Failure::Permission)));
+    // Requests in flight at revocation have an uncertain provider outcome and
+    // stay unknown; never-dispatched candidates carry the permission failure.
+    // Neither group may fall through to S2.
+    let failures: Vec<_> = report.observations.iter().map(|o| o.failure).collect();
+    assert_eq!(failures.iter().filter(|f| **f == Some(Failure::UnknownAttempt)).count(), 3, "{failures:?}");
+    assert_eq!(failures.iter().filter(|f| **f == Some(Failure::Permission)).count(), inputs.len() - 3, "{failures:?}");
 }
 
 fn drex_semantic(input: &Input, label: Label, no_relation: Option<f64>) -> Semantic {
@@ -428,4 +448,123 @@ fn serial_wrapper_is_unchanged_for_existing_callers() {
     run(execute(&lab.store, &id, &one, &two, &AtomicBool::new(false))).unwrap();
     assert_eq!(one.peak.load(Ordering::SeqCst), 1);
     assert_eq!(two.peak.load(Ordering::SeqCst), 1);
+}
+
+fn granted_run(lab: &Lab, one: &Tracked<'_>, two: &Tracked<'_>) -> (String, String, Vec<Input>) {
+    let (project, inputs) = many_inputs(lab, "test-policy.1");
+    lab.store.set_semantic_permission(&project, "fixture", &Stage::One, true).unwrap();
+    lab.store.set_semantic_permission(&project, "fixture", &Stage::Two, true).unwrap();
+    let mut policy = policy(&one.descriptor);
+    policy.max_requests = 256;
+    policy.max_cost_microusd = 1_000_000;
+    let id = begin(lab, &project, &inputs, &policy, &one.descriptor, &two.descriptor);
+    (project, id, inputs)
+}
+
+#[test]
+fn revoking_only_s1_never_falls_through_to_another_provider() {
+    let lab = Lab::new();
+    let one = Tracked::new(single("one", false, ExecutionMode::Cloud), Reply::Label(Label::NO_RELATION), 0);
+    let two = Tracked::new(single("two", true, ExecutionMode::Cloud), Reply::Label(Label::NO_RELATION), 0);
+    let (project, id, inputs) = granted_run(&lab, &one, &two);
+    lab.store.set_semantic_permission(&project, "fixture", &Stage::One, false).unwrap();
+    let limiter = ProviderLimiter::new([("fixture", 3)], 1);
+    let report = run(execute_with(&lab.store, &id, &one, &two, &AtomicBool::new(false), &limiter)).unwrap();
+    assert_eq!(one.calls.load(Ordering::SeqCst), 0);
+    assert_eq!(two.calls.load(Ordering::SeqCst), 0, "S1 revocation must not trigger S2 spending");
+    assert!(report.observations.iter().all(|o| o.failure == Some(Failure::Permission) && o.effective.is_none()));
+    assert_eq!(report.observations.len(), inputs.len());
+}
+
+#[test]
+fn unknown_s1_attempts_are_not_recovered_by_s2_but_known_failures_are() {
+    // Unknown: a reserved, never-settled S1 request from a crashed process.
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("fallthrough.db");
+    let one = Tracked::new(single("one", false, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 0);
+    let two = Tracked::new(single("two", true, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 0);
+    let (id, held) = {
+        let lab = Lab { store: CaptureStore::open(&path).unwrap() };
+        let (_, id, _) = granted_run(&lab, &one, &two);
+        let work = lab.store.reserve_semantic_work(&id, &Stage::One, &one.descriptor).unwrap().unwrap();
+        (id, work.request.inputs[0].pair.id.clone())
+    };
+    let store = CaptureStore::open(&path).unwrap();
+    let report = run(execute_with(&store, &id, &one, &two, &AtomicBool::new(false), &ProviderLimiter::phase0())).unwrap();
+    let held_obs = report.observations.iter().find(|o| o.input.pair.id == held).unwrap();
+    assert!(held_obs.two.is_none(), "an unknown S1 attempt must not buy an S2 fallback");
+    assert_eq!(held_obs.failure, Some(Failure::UnknownAttempt));
+    let s2_candidates: std::collections::BTreeSet<_> = report
+        .accounting
+        .iter()
+        .filter(|a| a.stage == Stage::Two)
+        .flat_map(|a| a.candidates.clone())
+        .collect();
+    assert!(!s2_candidates.contains(&held));
+
+    // Known terminal failure: S2 recovery is separately reserved and recorded.
+    let lab = Lab::new();
+    let failing = Tracked::new(single("one", false, ExecutionMode::Local), Reply::Unavailable, 0);
+    let two = Tracked::new(single("two", true, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 0);
+    let (_, id, inputs) = granted_run(&lab, &failing, &two);
+    let report = run(execute_with(&lab.store, &id, &failing, &two, &AtomicBool::new(false), &ProviderLimiter::phase0())).unwrap();
+    assert_eq!(two.calls.load(Ordering::SeqCst), inputs.len());
+    for o in &report.observations {
+        assert!(o.two.is_some());
+        assert_eq!(o.route.as_ref().unwrap().stratum, "provider_failure", "the recovery decision is durable");
+    }
+    assert!(report.accounting.iter().filter(|a| a.stage == Stage::One).all(|a| a.failure == Some(Failure::Unavailable)));
+}
+
+#[test]
+fn cancellation_settles_completed_responses_and_leaves_only_outstanding_ones_uncertain() {
+    let lab = Lab::new();
+    let one = Tracked::new(single("one", false, ExecutionMode::Local), Reply::HangAfter(2), 0);
+    let two = Tracked::new(single("two", true, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 0);
+    let (_, id, _) = granted_run(&lab, &one, &two);
+    let stop = AtomicBool::new(false);
+    let limiter = ProviderLimiter::new([("fixture", 4)], 1);
+    let (report, _) = run(join2(
+        execute_with(&lab.store, &id, &one, &two, &stop, &limiter),
+        async {
+            tokio::time::sleep(Duration::from_millis(150)).await;
+            stop.store(true, Ordering::SeqCst);
+        },
+    ));
+    report.unwrap();
+    let report = lab.store.semantic_report(&id).unwrap();
+    let settled = report.accounting.iter().filter(|a| a.failure.is_none() && !a.estimated).count();
+    let uncertain = report.accounting.iter().filter(|a| a.failure == Some(Failure::Cancelled)).count();
+    assert_eq!(settled, 2, "completed responses are settled with their real usage");
+    assert_eq!(uncertain, 4, "only requests still outstanding at stop are uncertain");
+    assert_eq!(two.calls.load(Ordering::SeqCst), 0);
+}
+
+/// Offline instrumentation for native per-request overhead (reserve + settle),
+/// the component the clean-room audit shows as ~0.4 s between S2 requests.
+/// Run with: cargo test --lib native_request_overhead -- --ignored --nocapture
+#[test]
+#[ignore = "diagnostic timing"]
+fn native_request_overhead() {
+    let lab = Lab::new();
+    let (project, inputs) = inputs_up_to(&lab, "test-policy.1", 128);
+    let one = Tracked::new(single("one", false, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 0);
+    let two = Tracked::new(single("two", true, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 0);
+    let mut policy = policy(&one.descriptor);
+    policy.max_requests = 256;
+    policy.max_cost_microusd = 1_000_000;
+    let id = begin(&lab, &project, &inputs, &policy, &one.descriptor, &two.descriptor);
+    let bytes: usize = inputs.iter().map(|i| serde_json::to_vec(i).unwrap().len()).sum();
+    let started = std::time::Instant::now();
+    run(execute(&lab.store, &id, &one, &two, &AtomicBool::new(false))).unwrap();
+    let elapsed = started.elapsed();
+    let requests = one.calls.load(Ordering::SeqCst) + two.calls.load(Ordering::SeqCst);
+    println!(
+        "CG25_NATIVE_OVERHEAD {}",
+        serde_json::json!({
+            "observations": inputs.len(), "mean_input_bytes": bytes / inputs.len(),
+            "requests": requests, "total_ms": elapsed.as_millis(),
+            "ms_per_request": elapsed.as_secs_f64() * 1000.0 / requests as f64
+        })
+    );
 }

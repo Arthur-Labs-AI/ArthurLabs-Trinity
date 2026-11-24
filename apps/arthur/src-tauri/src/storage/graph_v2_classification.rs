@@ -169,6 +169,37 @@ fn permission(
         _ => Err(Failure::Permission.into()),
     }
 }
+/// Whether a stage may still dispatch for this observation.
+///
+/// S2 runs for an escalated S1 answer, or as an explicit recovery when S1
+/// settled with a *known* terminal provider failure. It never runs as a
+/// fallback when S1 ended in a state that does not authorize more spending:
+/// revoked permission, stale or invalid source, exhausted or overrun budget,
+/// cancellation, timeout or an unknown, possibly transmitted, attempt.
+pub(crate) fn pending_for(stage: &Stage, observation: &Observation) -> bool {
+    match stage {
+        Stage::One => observation.one.is_none() && observation.two.is_none(),
+        Stage::Two => {
+            observation.two.is_none()
+                && match &observation.one {
+                    Some(_) => observation.route.as_ref().is_some_and(|r| !r.reasons.is_empty()),
+                    None => !observation.failure.is_some_and(|failure| {
+                        matches!(
+                            failure,
+                            Failure::Permission
+                                | Failure::Stale
+                                | Failure::InvalidSource
+                                | Failure::Budget
+                                | Failure::CostOverrun
+                                | Failure::Cancelled
+                                | Failure::Timeout
+                                | Failure::UnknownAttempt
+                        )
+                    }),
+                }
+        }
+    }
+}
 pub(super) fn observation_permissions(
     c: &Connection,
     run: &str,
@@ -524,7 +555,18 @@ impl CaptureStore {
             let generation=permission(c,&manifest.project,descriptor,stage)?;
             let overrun:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM cg2_semantic_requests WHERE run_id=?1 AND json_extract(accounting,'$.failure')='cost_overrun') OR EXISTS(SELECT 1 FROM cg2_verification_attempts WHERE run_id=?1 AND state='overrun')",[run],|row|row.get(0))?;
             if overrun {return Err(Failure::Budget.into());}
-            let mut query=c.prepare("SELECT payload FROM cg2_semantic_observations WHERE run_id=?1 ORDER BY candidate_id")?;
+            // Prefilter in SQLite so a reservation decodes only rows that may
+            // still be pending for this stage. `pending_for` remains the
+            // authoritative check; this only avoids O(N) decoding per request.
+            let prefilter=match stage {
+                Stage::One=>"SELECT payload FROM cg2_semantic_observations WHERE run_id=?1
+                    AND json_extract(payload,'$.one') IS NULL AND json_extract(payload,'$.two') IS NULL ORDER BY candidate_id",
+                Stage::Two=>"SELECT payload FROM cg2_semantic_observations WHERE run_id=?1
+                    AND json_extract(payload,'$.two') IS NULL
+                    AND (json_extract(payload,'$.one') IS NULL OR coalesce(json_array_length(payload,'$.route.reasons'),0)>0)
+                    ORDER BY candidate_id",
+            };
+            let mut query=c.prepare(prefilter)?;
             let observations=query.query_map([run],|row|row.get::<_,String>(0))?.collect::<rusqlite::Result<Vec<_>>>()?;
             let mut selected=Vec::new();
             let mut attempt=0i64;
@@ -553,10 +595,7 @@ impl CaptureStore {
             for payload in observations {
                 let mut observation:Observation=decode(&payload)?;
                 current(c,&observation.input)?;
-                let eligible=match stage {
-                    Stage::One=>observation.one.is_none() && observation.two.is_none(),
-                    Stage::Two=>observation.two.is_none() && (observation.one.is_none() || observation.route.as_ref().is_some_and(|route|!route.reasons.is_empty())),
-                };
+                let eligible=pending_for(stage,&observation);
                 if !eligible {continue;}
                 let previous:Option<(String,String,i64)>=c.query_row(
                     "SELECT r.id,r.state,r.attempt FROM cg2_semantic_attempts a JOIN cg2_semantic_requests r ON r.id=a.request_id
@@ -845,17 +884,7 @@ impl CaptureStore {
                     .collect::<rusqlite::Result<Vec<_>>>()?;
                 for row in rows {
                     let mut observation: Observation = decode(&row)?;
-                    let pending = match stage {
-                        Stage::One => observation.one.is_none() && observation.two.is_none(),
-                        Stage::Two => {
-                            observation.two.is_none()
-                                && (observation.one.is_none()
-                                    || observation
-                                        .route
-                                        .as_ref()
-                                        .is_some_and(|r| !r.reasons.is_empty()))
-                        }
-                    };
+                    let pending = pending_for(stage, &observation);
                     if pending && observation.failure != Some(Failure::CostOverrun) {
                         observation.failure = Some(reason);
                         observation.decide();

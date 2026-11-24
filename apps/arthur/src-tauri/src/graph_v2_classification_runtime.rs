@@ -100,6 +100,14 @@ async fn dispatch(
         let mut future = provider.classify(&work.request);
         let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(65);
         loop {
+            // A response that already arrived is settled with its real usage,
+            // even when a stop, revocation or deadline is observed in the same
+            // tick. Only a genuinely outstanding request becomes uncertain.
+            if let Ok(response) =
+                tokio::time::timeout(std::time::Duration::ZERO, &mut future).await
+            {
+                break response;
+            }
             if stop.load(Ordering::Relaxed) {
                 break Err(ProviderFailure {
                     reason: Failure::Cancelled,
