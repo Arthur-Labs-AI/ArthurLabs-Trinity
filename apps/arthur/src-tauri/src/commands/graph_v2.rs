@@ -347,7 +347,35 @@ impl Provider for ObservedS2<'_> {
     }
 }
 
-struct MeteredDrex<'a>(&'a dyn Provider, &'a StepUsage, &'a std::sync::OnceLock<classification::Failure>);
+/// Best-effort timing log for providers that are not in the protected Muse
+/// audit (Drex, embeddings) and for pipeline steps. Never holds credentials or
+/// source text; a write failure never affects a request.
+pub(crate) struct Timing(Option<std::path::PathBuf>);
+impl Timing {
+    pub(crate) fn for_project(root: &Path, project: &str) -> Self {
+        let valid = project.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'));
+        Self(valid.then(|| root.join(format!("graph-timing-{project}.jsonl"))))
+    }
+    pub(crate) fn log(&self, event: serde_json::Value) {
+        use std::io::Write;
+        let Some(path) = &self.0 else { return };
+        let mut options = std::fs::OpenOptions::new();
+        options.create(true).append(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
+        let mut record = event;
+        record["at"] = serde_json::json!(time::OffsetDateTime::now_utc().to_string());
+        if let Ok(mut bytes) = serde_json::to_vec(&record) {
+            bytes.push(b'\n');
+            let _ = options.open(path).and_then(|mut f| f.write_all(&bytes));
+        }
+    }
+}
+
+struct MeteredDrex<'a>(&'a dyn Provider, &'a StepUsage, &'a std::sync::OnceLock<classification::Failure>, &'a Timing);
 impl Provider for MeteredDrex<'_> {
     fn descriptor(&self) -> &Descriptor {
         self.0.descriptor()
@@ -368,7 +396,12 @@ impl Provider for MeteredDrex<'_> {
                 input_tokens: None,
                 output_tokens: None,
             })?;
+            self.3.log(serde_json::json!({"provider":"drex","request_id":request.id,"state":"dispatch","pairs":request.inputs.len()}));
             let result = self.0.classify(request).await;
+            self.3.log(serde_json::json!({"provider":"drex","request_id":request.id,
+                "state": if result.is_ok() {"response"} else {"failure"},
+                "failure": result.as_ref().err().map(|e| format!("{:?}", e.reason)),
+                "input_tokens": result.as_ref().ok().and_then(|r| r.input_tokens)}));
             if result.as_ref().err().is_some_and(|error| error.reason == classification::Failure::NotConfigured) {
                 let _ = self.2.set(classification::Failure::NotConfigured);
             }
@@ -385,7 +418,7 @@ impl Provider for MeteredDrex<'_> {
     }
 }
 
-struct MeteredEmbedding<'a>(&'a dyn embedding::Provider, &'a StepUsage, &'a std::sync::OnceLock<classification::Failure>);
+struct MeteredEmbedding<'a>(&'a dyn embedding::Provider, &'a StepUsage, &'a std::sync::OnceLock<classification::Failure>, &'a Timing);
 impl embedding::Provider for MeteredEmbedding<'_> {
     fn identity(&self) -> &crate::graph_v2::project::EmbeddingIdentity {
         self.0.identity()
@@ -401,7 +434,12 @@ impl embedding::Provider for MeteredEmbedding<'_> {
                 .1
                 .dispatch(app_usage::cost(bound, 0, EMBEDDING_RATE, 0))
                 .ok_or(embedding::Failure::Budget)?;
+            let id = uuid::Uuid::new_v4().to_string();
+            self.3.log(serde_json::json!({"provider":"openai","request_id":id,"state":"dispatch","texts":texts.len()}));
             let result = self.0.embed(texts).await;
+            self.3.log(serde_json::json!({"provider":"openai","request_id":id,
+                "state": if result.is_ok() {"response"} else {"failure"},
+                "input_tokens": result.as_ref().ok().and_then(|r| r.input_tokens)}));
             if matches!(&result, Err(embedding::Failure::Credential)) {
                 let _ = self.2.set(classification::Failure::NotConfigured);
             }
@@ -645,8 +683,9 @@ pub fn cg2_start(
             provider: &providers.two,
             notify: &stage,
         };
-        let drex = MeteredDrex(&providers.one, &usage, &providers.throttle);
-        let embedding = MeteredEmbedding(&embedding, &usage, &providers.throttle);
+        let timing = Timing::for_project(store.data_root(), &project_id);
+        let drex = MeteredDrex(&providers.one, &usage, &providers.throttle, &timing);
+        let embedding = MeteredEmbedding(&embedding, &usage, &providers.throttle, &timing);
         let pipeline = Pipeline {
             notices: None,
             extractor: Some(&extractor),
@@ -696,6 +735,7 @@ pub fn cg2_start(
                     reserve_scoped(store.data_root(), &id, STEP_HOLD, ceiling).map_err(|code| {
                         (if code == BUDGET { "budget_exhausted" } else { "failed" }, Some(code))
                     })?;
+                    timing.log(serde_json::json!({"provider":"worker","request_id":id,"state":"step_begin"}));
                     Ok(crate::graph_v2_pipeline::Ticket {
                         id,
                         meter: Arc::new(StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS)),
@@ -703,6 +743,8 @@ pub fn cg2_start(
                 },
                 |ticket, result| {
                     use crate::graph_v2_pipeline::Control;
+                    timing.log(serde_json::json!({"provider":"worker","request_id":ticket.id,"state":"step_end",
+                        "result": match result { Ok(Some(state)) => format!("{state:?}"), Ok(None) => "no_lease".into(), Err(_) => "error".into() }}));
                     // As in the serial worker: a failed or overrun step keeps its
                     // whole durable hold; a successful one releases what it did not use.
                     if result.is_ok()
@@ -873,7 +915,7 @@ mod tests {
         assert_eq!(legacy.limiter().limit("opencode"), 1);
         assert_eq!(legacy.routing(true), classification::MUSE_DIAGNOSTIC_ROUTING);
         let phase0 = execution(root.path(), "phase0").unwrap().cg25.unwrap();
-        assert_eq!(phase0.limiter().limit("opencode"), 4);
+        assert_eq!(phase0.limiter().limit("opencode"), 8);
         assert_eq!(phase0.routing(true), classification::MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC);
         assert_eq!(phase0.audit_ppm(true).len(), classification::SELECTIVE_NEGATIVE_AUDIT_PPM.len());
         let luna = execution(root.path(), "luna").unwrap().cg25.unwrap();
@@ -953,7 +995,7 @@ mod tests {
         let provider = Rejected(crate::providers::graph_embedding::OPTIONS[2].identity("2026-11-22T00:00:00Z".into()));
         let usage = StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS);
         let halt = std::sync::OnceLock::new();
-        let metered = MeteredEmbedding(&provider, &usage, &halt);
+        let metered = MeteredEmbedding(&provider, &usage, &halt, &Timing(None));
         use crate::graph_v2::embedding::Provider;
         assert!(matches!(crate::recall::testing::run(metered.embed(&["fixture".into()])), Err(embedding::Failure::Credential)));
         assert_eq!(halt.get(), Some(&classification::Failure::NotConfigured));

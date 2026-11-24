@@ -62,6 +62,41 @@ pub(crate) struct Drex {
     credential: Arc<dyn CredentialSource>,
     client: reqwest::Client,
     endpoint: String,
+    /// HTTP 429 refusals that were retried (account RPM or in-flight limit).
+    pub(crate) rate_limited: std::sync::atomic::AtomicU64,
+    /// Next permitted send time. Paces every send of this adapter instance
+    /// under the account's request-per-minute window.
+    pace: tokio::sync::Mutex<Option<tokio::time::Instant>>,
+    interval: Duration,
+}
+
+/// Measured on the qualification account (Phase 0c): at most 121 accepted
+/// requests in any 60 s window, matching Drex's documented 120 RPM tier.
+/// Sending just below it avoids refusals that would otherwise queue behind
+/// `retry-after` and risk the stage deadline. A higher-tier account can raise it.
+pub(crate) const PACED_REQUESTS_PER_MINUTE: u64 = 110;
+
+/// Bounded retries for HTTP 429. Drex documents 429 as retryable, refused
+/// requests as unbilled and unprocessed, and sends `retry-after-ms`. Retrying
+/// therefore never duplicates inference. The total wait stays well inside the
+/// 65 s stage deadline.
+const RATE_LIMIT_RETRIES: u32 = 6;
+const RATE_LIMIT_MAX_WAIT_MS: u64 = 8_000;
+
+fn retry_after(headers: &reqwest::header::HeaderMap) -> Duration {
+    let ms = headers
+        .get("retry-after-ms")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.trim().parse::<u64>().ok())
+        .or_else(|| {
+            headers
+                .get(reqwest::header::RETRY_AFTER)
+                .and_then(|v| v.to_str().ok())
+                .and_then(|v| v.trim().parse::<u64>().ok())
+                .map(|s| s.saturating_mul(1000))
+        })
+        .unwrap_or(1_000);
+    Duration::from_millis(ms.clamp(250, RATE_LIMIT_MAX_WAIT_MS))
 }
 
 fn choices() -> BTreeMap<String, (Option<RelationKind>, Option<Direction>, String)> {
@@ -382,6 +417,9 @@ impl Drex {
             descriptor: descriptor(),
             credential,
             endpoint: ENDPOINT.into(),
+            rate_limited: std::sync::atomic::AtomicU64::new(0),
+            pace: tokio::sync::Mutex::new(None),
+            interval: Duration::from_millis(60_000 / PACED_REQUESTS_PER_MINUTE),
             client: reqwest::Client::builder()
                 .timeout(Duration::from_secs(60))
                 .connect_timeout(Duration::from_secs(15))
@@ -412,24 +450,46 @@ impl Drex {
             .credential
             .api_key()
             .ok_or_else(|| fail(Failure::NotConfigured))?;
-        let mut response = self
-            .client
-            .post(&self.endpoint)
-            .bearer_auth(key.expose())
-            .json(&body)
-            .send()
-            .await
-            .map_err(|e| {
-                fail(if e.is_timeout() {
-                    Failure::Timeout
-                } else {
-                    Failure::UnknownAttempt
-                })
-            })?;
+        let mut attempt = 0;
+        let mut response = loop {
+            // Reserve the next send slot, then wait for it outside the lock.
+            let slot = {
+                let mut next = self.pace.lock().await;
+                let now = tokio::time::Instant::now();
+                let slot = next.map_or(now, |n| n.max(now));
+                *next = Some(slot + self.interval);
+                slot
+            };
+            tokio::time::sleep_until(slot).await;
+            let response = self
+                .client
+                .post(&self.endpoint)
+                .bearer_auth(key.expose())
+                .json(&body)
+                .send()
+                .await
+                .map_err(|e| {
+                    fail(if e.is_timeout() {
+                        Failure::Timeout
+                    } else {
+                        Failure::UnknownAttempt
+                    })
+                })?;
+            if response.status().as_u16() == 429 && attempt < RATE_LIMIT_RETRIES {
+                attempt += 1;
+                self.rate_limited.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                tokio::time::sleep(retry_after(response.headers())).await;
+                continue;
+            }
+            break response;
+        };
         if !response.status().is_success() {
             return Err(fail(match response.status().as_u16() {
                 401 | 403 => Failure::NotConfigured,
-                402 | 429 => Failure::Budget,
+                // Insufficient funds or unpaid invoice: not retryable, unbilled.
+                402 => Failure::Budget,
+                // Still refused after bounded retries.
+                429 => Failure::ProviderRateLimit,
                 408 | 504 => Failure::Timeout,
                 400 | 422 => Failure::Malformed,
                 _ => Failure::UnknownAttempt,
@@ -580,6 +640,88 @@ mod tests {
             assert!(parse(&serde_json::to_vec(&row).unwrap(), &request).is_err());
         }
     }
+    /// Serve scripted raw HTTP responses, one per connection.
+    fn serve_script(responses: Vec<String>) -> (String, std::sync::mpsc::Receiver<usize>) {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/v1/systemone", listener.local_addr().unwrap());
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            for (index, reply) in responses.into_iter().enumerate() {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut request = Vec::new();
+                let mut chunk = [0u8; 65536];
+                loop {
+                    let n = stream.read(&mut chunk).unwrap();
+                    request.extend_from_slice(&chunk[..n]);
+                    if let Some(end) = test_support::find(&request, b"\r\n\r\n") {
+                        let head = String::from_utf8_lossy(&request[..end]).to_lowercase();
+                        let len: usize = head.lines().find_map(|l| l.strip_prefix("content-length:"))
+                            .map(|v| v.trim().parse().unwrap()).unwrap_or(0);
+                        if request.len() - (end + 4) >= len { break; }
+                    }
+                    if n == 0 { break; }
+                }
+                stream.write_all(reply.as_bytes()).unwrap();
+                tx.send(index).unwrap();
+            }
+        });
+        (url, rx)
+    }
+
+    fn raw(status: &str, headers: &str, body: &str) -> String {
+        format!("HTTP/1.1 {status}\r\ncontent-type: application/json\r\n{headers}content-length: {}\r\nconnection: close\r\n\r\n{body}", body.len())
+    }
+
+    #[test]
+    fn rate_limited_requests_are_retried_after_retry_after_ms_and_never_billed_as_budget() {
+        let request = request();
+        let refused = raw("429 Too Many Requests", "retry-after-ms: 300\r\nretry-after: 1\r\n",
+            r#"{"error":{"type":"rate_limit_error","message":"Requests per minute exceeded for this account."}}"#);
+        let ok = raw("200 OK", "", &wire("supports_b_to_a").to_string());
+        let (endpoint, rx) = serve_script(vec![refused.clone(), refused, ok]);
+        let mut provider = Drex::new(Arc::new(FixtureKey)).unwrap();
+        provider.endpoint = endpoint;
+        let started = std::time::Instant::now();
+        assert!(run(provider.classify(&request)).is_ok());
+        assert!(started.elapsed() >= Duration::from_millis(600), "retry-after-ms was honoured");
+        assert_eq!(provider.rate_limited.load(std::sync::atomic::Ordering::Relaxed), 2);
+        assert_eq!(rx.try_iter().count(), 3);
+
+        // Exhausted retries surface as a rate limit, not as budget exhaustion.
+        let refused = raw("429 Too Many Requests", "retry-after-ms: 250\r\n", r#"{"error":{"type":"rate_limit_error"}}"#);
+        let (endpoint, _rx) = serve_script(vec![refused; (RATE_LIMIT_RETRIES + 1) as usize]);
+        let mut provider = Drex::new(Arc::new(FixtureKey)).unwrap();
+        provider.endpoint = endpoint;
+        assert_eq!(run(provider.classify(&request)).err().unwrap().reason, Failure::ProviderRateLimit);
+
+        // Insufficient credit is not retried.
+        let credit = raw("402 Payment Required", "", r#"{"error":{"type":"insufficient_credit"}}"#);
+        let (endpoint, rx) = serve_script(vec![credit]);
+        let mut provider = Drex::new(Arc::new(FixtureKey)).unwrap();
+        provider.endpoint = endpoint;
+        assert_eq!(run(provider.classify(&request)).err().unwrap().reason, Failure::Budget);
+        assert_eq!(rx.try_iter().count(), 1);
+    }
+
+    #[test]
+    fn sends_are_paced_under_the_account_request_window() {
+        let request = request();
+        let ok = raw("200 OK", "", &wire("no_relation").to_string());
+        let (endpoint, rx) = serve_script(vec![ok.clone(), ok.clone(), ok]);
+        let mut provider = Drex::new(Arc::new(FixtureKey)).unwrap();
+        provider.endpoint = endpoint;
+        let started = std::time::Instant::now();
+        let ((a, b), c) = run(async {
+            let two = crate::graph_v2_concurrency::join2(provider.classify(&request), provider.classify(&request));
+            crate::graph_v2_concurrency::join2(two, provider.classify(&request)).await
+        });
+        assert!(a.is_ok() && b.is_ok() && c.is_ok());
+        let floor = Duration::from_millis(2 * 60_000 / PACED_REQUESTS_PER_MINUTE);
+        assert!(started.elapsed() >= floor, "three concurrent sends span at least two pacing intervals");
+        assert_eq!(rx.try_iter().count(), 3);
+    }
+
     #[test]
     fn systemone_http_fixture_uses_named_choices_and_never_chat() {
         let mut request = request();

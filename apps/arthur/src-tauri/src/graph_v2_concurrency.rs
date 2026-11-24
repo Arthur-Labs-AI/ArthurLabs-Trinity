@@ -40,10 +40,13 @@ impl ProviderLimiter {
         Self::new([], 1)
     }
 
-    /// Initial Phase 0 ceilings. They are deliberately below observed provider
-    /// limits until a measured concurrency ramp qualifies higher values.
+    /// Ceilings selected by the Phase 0c live ramp (24 November 2026):
+    /// OpenCode Muse 8 (2.99 req/s sustained, p95 3.7 s, no throttling);
+    /// Drex 3, because the account's 120 RPM window (measured: 121 accepted in
+    /// any 60 s) caps sustained Drex at ~2 req/s and the adapter paces at
+    /// 110 RPM; OpenAI embeddings 4 (one request per source).
     pub(crate) fn phase0() -> Self {
-        Self::new([("drex", 6), ("opencode", 4), ("openai", 4)], 1)
+        Self::new([("drex", 3), ("opencode", 8), ("openai", 4)], 1)
     }
 
     fn semaphore(&self, provider: &str) -> &Arc<Semaphore> {

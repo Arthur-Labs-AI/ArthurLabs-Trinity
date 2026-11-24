@@ -280,3 +280,45 @@ fn export_cleanroom_live_qualification() {
     std::fs::write(path.join("graph-diagnostic-config.json"),serde_json::to_vec_pretty(&serde_json::json!({"version":1,"projects":{&id:{"language_provider":"opencode","unlimited":true}}})).unwrap()).unwrap();
     println!("cleanroom_project={id} sources=40 claims=0 vectors=0 decisions=0 edges=0 inference=not_started");
 }
+
+/// CGv2.5 Phase 0c: a fresh, isolated qualification profile with the original
+/// 40 ideas and every Phase 0 flag enabled. Raw ideas only; no claims,
+/// vectors or decisions are reused, and no inference is started here.
+#[test]
+#[ignore = "explicit owner-authorized Phase 0c provisioning; raw ideas only, no inference"]
+fn export_phase0c_live_qualification() {
+    const PHASE0C: &str = "dev.kaloyan.arthur.cg25-phase0c-20261124";
+    let path = std::path::PathBuf::from(std::env::var_os("ARTHUR_PHASE0C_PROFILE").expect("fresh profile required"));
+    assert!(path.is_absolute() && path.file_name().and_then(|s| s.to_str()) == Some(PHASE0C));
+    assert_eq!(std::env::var("ARTHUR_PHASE0C_APPROVED").as_deref(), Ok("YES"));
+    // Only pre-copied credential files may exist; no prior database or attempt state.
+    if path.exists() {
+        for entry in std::fs::read_dir(&path).unwrap() {
+            assert_eq!(entry.unwrap().file_name(), "credentials", "refuse to reuse prior profile state");
+        }
+    }
+    let id = {
+        let store = NativeRuntime::acquire(&path).unwrap();
+        prepare(&store, "CGv2.5 Phase 0c — Live Qualification (40 ideas)")
+    };
+    verify_untouched(&path, &id);
+    let store = NativeRuntime::acquire(&path).unwrap();
+    for table in ["cg2_claim_projections", "cg2_embeddings", "cg2_semantic_runs", "cg2_semantic_observations",
+        "cg2_semantic_requests", "cg2_verification_attempts", "cg2_claim_relations", "cg2_relation_history",
+        "cg2_evolution_jobs", "cg2_discovery_deltas"] {
+        assert_eq!(store.query_i64_for_test(&format!("SELECT count(*) FROM {table}")), 0, "{table} must start empty");
+    }
+    assert_eq!(store.query_i64_for_test("PRAGMA user_version"), crate::storage::migrations::SCHEMA_VERSION);
+    AiConfigStore::new(path.join("ai/config.json")).set_setup_completed(true).unwrap();
+    std::fs::write(
+        path.join("graph-diagnostic-config.json"),
+        serde_json::to_vec_pretty(&serde_json::json!({"version": 1, "projects": {&id: {
+            "language_provider": "opencode", "unlimited": true,
+            "cg25": {"concurrency": true, "pipelined": true, "selective_negative_diagnostic": true}
+        }}}))
+        .unwrap(),
+    )
+    .unwrap();
+    println!("phase0c_project={id} sources=40 claims=0 vectors=0 decisions=0 edges=0 schema={} inference=not_started",
+        crate::storage::migrations::SCHEMA_VERSION);
+}

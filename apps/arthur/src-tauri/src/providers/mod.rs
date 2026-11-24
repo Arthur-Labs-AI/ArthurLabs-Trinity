@@ -34,3 +34,6 @@ mod graph_luna_wire;
 mod graph_extraction_wire;
 mod graph_verifier_wire;
 pub(crate) mod graph_app;
+
+#[cfg(test)]
+mod graph_phase0c;
