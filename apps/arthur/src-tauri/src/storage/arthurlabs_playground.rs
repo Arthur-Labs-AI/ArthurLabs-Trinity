@@ -287,9 +287,10 @@ fn export_cleanroom_live_qualification() {
 #[test]
 #[ignore = "explicit owner-authorized Phase 0c provisioning; raw ideas only, no inference"]
 fn export_phase0c_live_qualification() {
-    const PHASE0C: &str = "dev.kaloyan.arthur.cg25-phase0c-20261124";
+    // One fresh profile per cold run (run 1 debug, run 2 release).
+    const PHASE0C: [&str; 2] = ["dev.kaloyan.arthur.cg25-phase0c-20261124", "dev.kaloyan.arthur.cg25-phase0c-r2-20261124"];
     let path = std::path::PathBuf::from(std::env::var_os("ARTHUR_PHASE0C_PROFILE").expect("fresh profile required"));
-    assert!(path.is_absolute() && path.file_name().and_then(|s| s.to_str()) == Some(PHASE0C));
+    assert!(path.is_absolute() && path.file_name().and_then(|s| s.to_str()).is_some_and(|n| PHASE0C.contains(&n)));
     assert_eq!(std::env::var("ARTHUR_PHASE0C_APPROVED").as_deref(), Ok("YES"));
     // Only pre-copied credential files may exist; no prior database or attempt state.
     if path.exists() {

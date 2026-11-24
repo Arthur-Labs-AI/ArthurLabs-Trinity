@@ -1617,7 +1617,10 @@ impl CaptureStore {
                 self.record_outcome(lease, plan, &impacts, outcome, d)?
             };
         }
+        // Taken after every verification: a source, permission or attempt change
+        // during verification still marks the job partial (once per job).
         let final_report = self.semantic_report(run)?;
+        partial |= final_report.partial;
         d.stage_requests = final_report.requests;
         d.estimated_cost_microusd = final_report.budget_charged_microusd;
         Ok(if partial {

@@ -503,7 +503,7 @@ impl CaptureStore {
         if !diagnostic {
             return self.verify_relation_fenced(run, candidate, verifier, stop, fence).await;
         }
-        let mut outcome = self.verify_relation_inner(
+        let outcome = self.verify_relation_inner(
             run, candidate, verifier, stop, fence,
             if crate::graph_v2::classification::muse_diagnostic_routing(&self.semantic_manifest(run)?.policy.version) {
                 MUSE_DIAGNOSTIC_POLICY
@@ -511,7 +511,9 @@ impl CaptureStore {
                 LUNA_DIAGNOSTIC_POLICY
             },
         ).await?;
-        outcome.partial |= self.semantic_report(run)?.partial;
+        // The run-level partial flag is folded in once per job by the caller
+        // (`run_evolution`), from a report taken after every verification. A
+        // full report per candidate made each job O(N^2) in native work.
         Ok(outcome)
     }
 
