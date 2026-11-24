@@ -791,10 +791,12 @@ pub const SCHEMA_V17: &str = include_str!("cg2_v17.sql");
 
 pub const SCHEMA_V18: &str = include_str!("cg2_v18.sql");
 
+pub const SCHEMA_V19: &str = include_str!("cg2_v19.sql");
+
 pub type Step = (i64, &'static str);
 
 /// Ordered migration steps: `(version after the step, SQL)`.
-pub const STEPS: [Step; 18] = [
+pub const STEPS: [Step; 19] = [
     (1, SCHEMA_V1),
     (2, SCHEMA_V2),
     (3, SCHEMA_V3),
@@ -813,11 +815,12 @@ pub const STEPS: [Step; 18] = [
     (16, SCHEMA_V16),
     (17, SCHEMA_V17),
     (18, SCHEMA_V18),
+    (19, SCHEMA_V19),
 ];
 
 /// The version `STEPS` ends at; asserted against `STEPS` by a test.
 #[cfg(test)]
-pub const SCHEMA_VERSION: i64 = 18;
+pub const SCHEMA_VERSION: i64 = 19;
 
 pub fn migrate(connection: &mut Connection) -> Result<(), StoreError> {
     migrate_with(connection, &STEPS)

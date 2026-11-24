@@ -27,7 +27,7 @@ fn many_inputs(lab: &Lab, policy_version: &str) -> (String, Vec<Input>) {
 
 fn inputs_up_to(lab: &Lab, policy_version: &str, cap: usize) -> (String, Vec<Input>) {
     let identity = OPTIONS[0].identity("2026-11-18T00:00:00Z".into());
-    let project = lab.store.create_graph_project("Phase 0", &identity, false).unwrap();
+    let project = lab.store.create_graph_project(&format!("Phase 0 {}", uuid::Uuid::new_v4()), &identity, false).unwrap();
     let mut ids = Vec::new();
     for bytes in [TRAIN, DEV] {
         let corpus = load_corpus(bytes).unwrap();
@@ -477,7 +477,7 @@ fn revoking_only_s1_never_falls_through_to_another_provider() {
 }
 
 #[test]
-fn unknown_s1_attempts_are_not_recovered_by_s2_but_known_failures_are() {
+fn unknown_s1_attempts_are_never_resent_and_recovery_is_a_separately_recorded_s2_request() {
     // Unknown: a reserved, never-settled S1 request from a crashed process.
     let temp = tempfile::tempdir().unwrap();
     let path = temp.path().join("fallthrough.db");
@@ -492,15 +492,17 @@ fn unknown_s1_attempts_are_not_recovered_by_s2_but_known_failures_are() {
     let store = CaptureStore::open(&path).unwrap();
     let report = run(execute_with(&store, &id, &one, &two, &AtomicBool::new(false), &ProviderLimiter::phase0())).unwrap();
     let held_obs = report.observations.iter().find(|o| o.input.pair.id == held).unwrap();
-    assert!(held_obs.two.is_none(), "an unknown S1 attempt must not buy an S2 fallback");
-    assert_eq!(held_obs.failure, Some(Failure::UnknownAttempt));
-    let s2_candidates: std::collections::BTreeSet<_> = report
+    // S1 is never resent for the unknown attempt...
+    assert!(!stage_one_candidates(&report).contains(&held), "the unknown S1 request was resent");
+    // ...and the recovery is one separately reserved S2 request with a durable route.
+    let s2_for_held = report
         .accounting
         .iter()
-        .filter(|a| a.stage == Stage::Two)
-        .flat_map(|a| a.candidates.clone())
-        .collect();
-    assert!(!s2_candidates.contains(&held));
+        .filter(|a| a.stage == Stage::Two && a.candidates.contains(&held))
+        .count();
+    assert_eq!(s2_for_held, 1);
+    assert_eq!(held_obs.route.as_ref().unwrap().stratum, "provider_failure");
+    assert!(held_obs.one.is_none() && held_obs.two.is_some());
 
     // Known terminal failure: S2 recovery is separately reserved and recorded.
     let lab = Lab::new();
@@ -567,4 +569,46 @@ fn native_request_overhead() {
             "ms_per_request": elapsed.as_secs_f64() * 1000.0 / requests as f64
         })
     );
+}
+
+#[test]
+fn revocation_in_one_source_job_halts_only_that_job_under_a_shared_ceiling() {
+    let lab = Lab::new();
+    let (project_a, inputs_a) = many_inputs(&lab, "test-policy.1");
+    let (project_b, inputs_b) = many_inputs(&lab, "test-policy.1");
+    for project in [&project_a, &project_b] {
+        lab.store.set_semantic_permission(project, "fixture", &Stage::One, true).unwrap();
+        lab.store.set_semantic_permission(project, "fixture", &Stage::Two, true).unwrap();
+    }
+    let revoke = |call: usize| {
+        if call == 2 {
+            lab.store.set_semantic_permission(&project_a, "fixture", &Stage::One, false).unwrap();
+            lab.store.set_semantic_permission(&project_a, "fixture", &Stage::Two, false).unwrap();
+        }
+    };
+    // One provider object per job, one shared limiter (no per-job semaphore).
+    let mut one_a = Tracked::new(single("one", false, ExecutionMode::Cloud), Reply::Label(Label::NO_RELATION), 30);
+    one_a.during = Some(&revoke);
+    let one_b = Tracked::new(single("one", false, ExecutionMode::Cloud), Reply::Label(Label::NO_RELATION), 30);
+    let two = Tracked::new(single("two", true, ExecutionMode::Cloud), Reply::Label(Label::NO_RELATION), 5);
+    let mut policy = policy(&one_a.descriptor);
+    policy.max_requests = 256;
+    policy.max_cost_microusd = 1_000_000;
+    let run_a = begin(&lab, &project_a, &inputs_a, &policy, &one_a.descriptor, &two.descriptor);
+    let run_b = begin(&lab, &project_b, &inputs_b, &policy, &one_b.descriptor, &two.descriptor);
+    let limiter = ProviderLimiter::new([("fixture", 3)], 1);
+    let stop = AtomicBool::new(false);
+    let (a, b) = run(join2(
+        execute_with(&lab.store, &run_a, &one_a, &two, &stop, &limiter),
+        execute_with(&lab.store, &run_b, &one_b, &two, &stop, &limiter),
+    ));
+    let (a, b) = (a.unwrap(), b.unwrap());
+    assert!(a.observations.iter().all(|o| o.effective.is_none()), "revoked job published nothing");
+    assert!(stage_one_candidates(&a).len() < inputs_a.len(), "revoked job stopped dispatching");
+    assert!(b.observations.iter().all(|o| o.failure.is_none() && o.effective.is_some()), "other job unaffected");
+    let s2_for_a = a.accounting.iter().filter(|x| x.stage == Stage::Two).count();
+    assert_eq!(s2_for_a, 0, "revocation never falls through to S2 in the revoked job");
+    let peak = one_a.peak.load(Ordering::SeqCst) + one_b.peak.load(Ordering::SeqCst);
+    assert!(peak <= 3 + 3, "sanity");
+    assert!(one_a.peak.load(Ordering::SeqCst).max(one_b.peak.load(Ordering::SeqCst)) <= 3);
 }

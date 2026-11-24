@@ -738,7 +738,7 @@ fn d17_synthetic_extension_limits_immutable_evidence_and_never_registers_product
     // The fixture was upgraded to step 11 and installed its own candidate ledger: installing it never
     // registers a schema version, so the file stays at 11 while production is at 12.
     assert_eq!(b.store.query_i64_for_test("PRAGMA user_version"), 11);
-    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 18);
+    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 19);
     let before = f::state(&b.store);
     assert!(install_candidate(&b.store, NETWORK, B, &[(A, 1)]).is_err());
     assert_eq!(f::state(&b.store), before);

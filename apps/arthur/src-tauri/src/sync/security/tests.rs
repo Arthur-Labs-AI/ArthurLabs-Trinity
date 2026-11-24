@@ -418,7 +418,7 @@ fn e19_e22_registry_uses_runtime_owner_and_production_remains_closed() {
     // From schema v12 the import ledger exists in every database, so the real sync store opens;
     // trust (`ClosedTrust`) and the LAN transport are what stay closed until a session builds them.
     assert!(CandidateSyncStore::production(a.store()).is_ok());
-    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 18);
+    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 19);
     assert_eq!(enrollment_store::schema_version(a.store()), 12);
 }
 #[test]

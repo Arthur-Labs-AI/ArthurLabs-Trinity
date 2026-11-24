@@ -1292,7 +1292,7 @@ fn app_worker_prioritizes_pending_extraction_over_classification() {
     let pending = lab.object(&project, "idea", "Pending source", "A second observation.");
     lab.store.enroll_evolution(&project).unwrap();
     publish(&lab, &project, &indexed, ExtractionStatus::Complete);
-    let lease = lab.store.claim_evolution(&project, 0, true).unwrap().unwrap();
+    let lease = lab.store.claim_evolution(&project, 0, true, 1).unwrap().unwrap();
     assert_eq!(lease.event.object, pending);
 }
 
@@ -1495,12 +1495,12 @@ fn exhausted_source_does_not_stop_intake_of_other_queued_sources() {
     lab.object(&project, "idea", "First", "First source.");
     lab.object(&project, "idea", "Second", "Second source.");
     lab.store.enroll_evolution(&project).unwrap();
-    let lease = lab.store.claim_evolution(&project, 0, false).unwrap().unwrap();
-    lab.store.finish_evolution(&lease, 0, State::Deferred, Diagnostic::default(), None).unwrap();
+    let lease = lab.store.claim_evolution(&project, 0, false, 1).unwrap().unwrap();
+    lab.store.finish_evolution(&lease, 0, State::Deferred, Diagnostic::default(), None, false).unwrap();
     lab.store.connection.lock().unwrap().execute(
         "UPDATE cg2_evolution_jobs SET attempt=?2,due=0 WHERE id=?1",
         params![lease.id, MAX_ATTEMPTS]).unwrap();
-    let next = lab.store.claim_evolution(&project, 0, false).unwrap().unwrap();
+    let next = lab.store.claim_evolution(&project, 0, false, 1).unwrap().unwrap();
     assert_ne!(next.event.object, lease.event.object);
     assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg2_evolution_jobs WHERE state='failed'"), 1);
 }
@@ -1750,11 +1750,33 @@ fn graph_freshness_schema18_is_additive_atomic_and_delta_provenance_is_immutable
     assert!(migrate_with_fault_for_test(&mut c,&STEPS,18,MigrationFaultPoint::AfterVersionBump).is_err());
     assert_eq!(c.query_row("PRAGMA user_version",[],|r|r.get::<_,i64>(0)).unwrap(),17);
     assert_eq!(c.query_row("SELECT count(*) FROM sqlite_master WHERE name='cg2_discovery_deltas'",[],|r|r.get::<_,i64>(0)).unwrap(),0);
-    migrate(&mut c).unwrap();
+    migrate_with(&mut c,&STEPS[..18]).unwrap();
     assert_eq!(c.query_row("PRAGMA user_version",[],|r|r.get::<_,i64>(0)).unwrap(),18);
     c.execute("INSERT INTO cg2_discovery_deltas VALUES('00000000-0000-4000-8000-000000000001','historical-object',?1,2,'cg2.discovery.2')",["a".repeat(64)]).unwrap();
     assert!(c.execute("UPDATE cg2_discovery_deltas SET source_generation=3",[]).is_err());
     assert!(c.execute("DELETE FROM cg2_discovery_deltas",[]).is_err());
+}
+
+#[test]
+fn schema19_moves_lease_exclusivity_from_project_to_source_atomically() {
+    use crate::storage::migrations::*;
+    let mut c=Connection::open_in_memory().unwrap();
+    c.pragma_update(None,"foreign_keys",false).unwrap();
+    migrate_with(&mut c,&STEPS[..18]).unwrap();
+    assert!(migrate_with_fault_for_test(&mut c,&STEPS,19,MigrationFaultPoint::AfterVersionBump).is_err());
+    assert_eq!(c.query_row("PRAGMA user_version",[],|r|r.get::<_,i64>(0)).unwrap(),18);
+    let exists=|c:&Connection,name:&str|c.query_row("SELECT count(*) FROM sqlite_master WHERE name=?1",[name],|r|r.get::<_,i64>(0)).unwrap();
+    assert_eq!(exists(&c,"cg2_evolution_owner"),1,"a failed migration keeps project exclusivity");
+    let job=|c:&Connection,id:&str,object:&str|c.execute("INSERT INTO cg2_evolution_jobs(id,project_id,object_id,source_generation,project_generation,state,attempt,snapshot)
+        VALUES(?1,'p',?2,1,1,'running',1,'{}')",params![id,object]);
+    job(&c,"a","o1").unwrap();
+    assert!(job(&c,"b","o2").is_err(),"schema 18: one running job per project");
+    migrate(&mut c).unwrap();
+    assert_eq!(c.query_row("PRAGMA user_version",[],|r|r.get::<_,i64>(0)).unwrap(),19);
+    assert_eq!(exists(&c,"cg2_evolution_owner"),0);
+    job(&c,"b","o2").unwrap();
+    assert!(job(&c,"c","o1").is_err(),"schema 19: never two running jobs for one source");
+    assert_eq!(c.query_row("SELECT count(*) FROM cg2_evolution_jobs",[],|r|r.get::<_,i64>(0)).unwrap(),2);
 }
 
 #[test]
@@ -1799,7 +1821,7 @@ fn graph_native_incremental_live_preflight() {
     let mut base=std::collections::BTreeSet::new();let mut selected=std::collections::BTreeSet::new();
     let mut fresh=std::collections::BTreeSet::new();let mut groups=Vec::new();
     for _ in 0..40 {
-        let Some(lease)=store.claim_evolution(project,2_000_000_000,false).unwrap() else {break;};
+        let Some(lease)=store.claim_evolution(project,2_000_000_000,false,1).unwrap() else {break;};
         let mut diagnostic=Diagnostic::default();
         let (impacts,_)=store.invalidate_impacts(&lease,&mut diagnostic).unwrap();
         let mut discovery=store.discover_graph_candidates(project,&lease.event.object,&Default::default(),&AtomicBool::new(false)).unwrap();
@@ -1814,7 +1836,7 @@ fn graph_native_incremental_live_preflight() {
         }
         drop(c);
         groups.push(serde_json::json!({"object":lease.event.object,"new_nomination_instances":local_fresh,"existing_nomination_instances":reused}));
-        store.finish_evolution(&lease,2_000_000_000,State::Completed,diagnostic,None).unwrap();
+        store.finish_evolution(&lease,2_000_000_000,State::Completed,diagnostic,None,false).unwrap();
     }
     std::fs::write(output,serde_json::to_vec_pretty(&serde_json::json!({"project":project,"delta_sources":queued,"base_unique":base.len(),"with_native_incident_expansion_unique":selected.len(),"new_unique":fresh.len(),"new_claim_pairs":fresh,"groups":groups})).unwrap()).unwrap();
 }
@@ -1869,7 +1891,7 @@ fn phase0_concurrent_streaming_worker_publishes_the_same_graph_as_serial() {
                 0,
                 &pipeline,
                 &AtomicBool::new(false),
-                &limiter,
+                &crate::graph_v2_concurrency::Schedule::with_limiter(limiter.clone()),
             ))
             .unwrap();
             if state.is_none() {
@@ -1894,4 +1916,519 @@ fn phase0_concurrent_streaming_worker_publishes_the_same_graph_as_serial() {
     assert!(!graphs[0].0.is_empty(), "fixture should publish relations");
     assert_eq!(graphs[0].0, graphs[1].0, "concurrency changed the published graph");
     assert_eq!((graphs[0].1, graphs[0].2), (graphs[1].1, graphs[1].2), "concurrency changed request volume");
+}
+
+// ---------------------------------------------------------------------------
+// CGv2.5 Phase 0b: cross-source pipeline.
+// ---------------------------------------------------------------------------
+mod phase0b {
+    use super::*;
+    use crate::graph_v2::app_usage::StepUsage;
+    use crate::graph_v2_concurrency::{join2, ProviderLimiter, Schedule};
+    use crate::graph_v2_pipeline::{drive, Control, Report, Ticket};
+    use std::collections::BTreeSet;
+    use std::sync::{Arc, Mutex};
+    use std::time::Duration;
+
+    const IDEAS: [(&str, &str); 12] = [
+        ("Owner", "The control plane should assign one owner to each active workflow."),
+        ("Отговорник", "Контролният слой определя само един отговорник за всеки активен процес."),
+        ("Online", "App requires permanent internet."),
+        ("Offline", "App requires complete offline operation."),
+        ("Sync", "The editor offers optional online sync."),
+        ("Encrypted sync", "The editor offers encrypted online sync for teams."),
+        ("Plants", "Office plants are watered on Fridays."),
+        ("Meeting", "The team meets on Tuesday mornings."),
+        ("Lunch", "Lunch orders close at eleven."),
+        ("Badges", "Visitors wear paper badges."),
+        ("Printer", "The printer is on the second floor."),
+        ("Parking", "Parking spots rotate monthly."),
+    ];
+
+    /// In-flight and call counters per provider key, plus an "all" total.
+    #[derive(Default)]
+    pub(super) struct Track {
+        state: Mutex<BTreeMap<String, (usize, usize, usize)>>, // live, peak, calls
+    }
+    pub(super) struct Entered<'a>(&'a Track, &'static str);
+    impl Track {
+        fn enter(&self, key: &'static str) -> Entered<'_> {
+            let mut state = self.state.lock().unwrap();
+            for k in [key, "all"] {
+                let entry = state.entry(k.into()).or_default();
+                entry.0 += 1;
+                entry.1 = entry.1.max(entry.0);
+                entry.2 += 1;
+            }
+            Entered(self, key)
+        }
+        fn peak(&self, key: &str) -> usize {
+            self.state.lock().unwrap().get(key).map_or(0, |e| e.1)
+        }
+        fn calls(&self, key: &str) -> usize {
+            self.state.lock().unwrap().get(key).map_or(0, |e| e.2)
+        }
+    }
+    impl Drop for Entered<'_> {
+        fn drop(&mut self) {
+            let mut state = self.0.state.lock().unwrap();
+            for k in [self.1, "all"] {
+                state.get_mut(k).unwrap().0 -= 1;
+            }
+        }
+    }
+
+    struct Slow<'a> {
+        inner: &'a dyn Provider,
+        key: &'static str,
+        delay: u64,
+        track: &'a Track,
+        /// Metered like the app's Drex adapter, through the shared meter.
+        meter: &'a StepUsage,
+    }
+    impl Provider for Slow<'_> {
+        fn descriptor(&self) -> &crate::graph_v2::classification::Descriptor {
+            self.inner.descriptor()
+        }
+        fn classify<'a>(
+            &'a self,
+            request: &'a Request,
+        ) -> crate::async_util::BoxFuture<'a, std::result::Result<Completion, ProviderFailure>> {
+            Box::pin(async move {
+                let _entered = self.track.enter(self.key);
+                // Also count the provider family the shared limiter keys on.
+                let _family = self.track.enter("fixture");
+                let dispatch = self.meter.dispatch(10).expect("step meter admits the request");
+                tokio::time::sleep(Duration::from_millis(self.delay)).await;
+                let result = self.inner.classify(request).await;
+                dispatch.report(7);
+                result
+            })
+        }
+    }
+
+    struct SlowExtractor<'a> {
+        track: &'a Track,
+        delay: u64,
+        fail_once: Mutex<BTreeSet<String>>,
+        during: Option<&'a (dyn Fn(&str) + Send + Sync)>,
+    }
+    impl ClaimExtractor for SlowExtractor<'_> {
+        fn version(&self) -> &str {
+            "evolution-fixture"
+        }
+        fn extract<'a>(
+            &'a self,
+            snapshot: &'a Snapshot,
+        ) -> crate::async_util::BoxFuture<'a, std::result::Result<Extraction, ExtractionFailure>> {
+            Box::pin(async move {
+                let _entered = self.track.enter("p1");
+                tokio::time::sleep(Duration::from_millis(self.delay)).await;
+                if let Some(during) = self.during {
+                    during(&snapshot.title);
+                }
+                if self.fail_once.lock().unwrap().remove(&snapshot.title) {
+                    return Err(ExtractionFailure::MalformedOutput);
+                }
+                Ok(extraction(snapshot, ExtractionStatus::Complete))
+            })
+        }
+    }
+
+    struct SlowEmbed<'a> {
+        identity: EmbeddingIdentity,
+        track: &'a Track,
+        delay: u64,
+        /// Texts containing this marker are indexed much later.
+        late: Option<(&'static str, u64)>,
+    }
+    impl embedding::Provider for SlowEmbed<'_> {
+        fn identity(&self) -> &EmbeddingIdentity {
+            &self.identity
+        }
+        fn embed<'a>(
+            &'a self,
+            texts: &'a [String],
+        ) -> crate::async_util::BoxFuture<'a, std::result::Result<embedding::Batch, embedding::Failure>> {
+            Box::pin(async move {
+                let _entered = self.track.enter("embed");
+                let extra = self
+                    .late
+                    .filter(|(marker, _)| texts.iter().any(|t| t.contains(marker)))
+                    .map_or(0, |(_, ms)| ms);
+                tokio::time::sleep(Duration::from_millis(self.delay + extra)).await;
+                let mut vector = vec![0.0; self.identity.dimensions as usize];
+                vector[0] = 1.0;
+                Ok(embedding::Batch {
+                    provider: self.identity.provider.clone(),
+                    model: self.identity.model.clone(),
+                    model_revision: self.identity.revision.clone(),
+                    inputs: vec![Some(vector); texts.len()],
+                    input_tokens: Some(10),
+                })
+            })
+        }
+    }
+
+    pub(super) struct Outcome {
+        graph: Vec<String>,
+        report: Report,
+        tickets: Vec<(u64, u64)>,
+        first_relation: Option<(Duration, i64)>,
+        elapsed: Duration,
+    }
+
+    fn graph(lab: &Lab, project: &str, titles: &BTreeMap<String, &str>) -> Vec<String> {
+        let mut edges: Vec<String> = active(lab, project)
+            .into_iter()
+            .map(|edge| {
+                // Semantic orientation (source -> target), independent of which
+                // side happened to nominate the pair.
+                let (a, b) = edge.endpoints();
+                let mut ends = [titles[a], titles[b]];
+                if edge.direction == Direction::Symmetric {
+                    ends.sort();
+                }
+                format!("{:?}|{:?}|{}->{}", edge.kind, edge.status, ends[0], ends[1])
+            })
+            .collect();
+        edges.sort();
+        edges.dedup();
+        edges
+    }
+
+    /// Every unordered claim pair is classified by S1 at most once, and every
+    /// verified candidate has at most one verification attempt.
+    fn assert_no_duplicate_dispatch(lab: &Lab) {
+        assert_eq!(
+            lab.store.query_i64_for_test(
+                "SELECT count(*) FROM (SELECT min(json_extract(payload,'$.input.pair.a'),json_extract(payload,'$.input.pair.b')) lo,
+                   max(json_extract(payload,'$.input.pair.a'),json_extract(payload,'$.input.pair.b')) hi
+                 FROM cg2_semantic_observations WHERE json_extract(payload,'$.one') IS NOT NULL
+                 GROUP BY lo,hi HAVING count(*)>1)"
+            ),
+            0,
+            "an unordered claim pair was classified twice"
+        );
+        assert_eq!(
+            lab.store.query_i64_for_test(
+                "SELECT count(*) FROM (SELECT candidate_id FROM cg2_verification_attempts GROUP BY run_id,candidate_id HAVING count(*)>1)"
+            ),
+            0,
+            "a candidate was verified twice"
+        );
+        assert_eq!(
+            lab.store.query_i64_for_test(
+                "SELECT count(*) FROM (SELECT a.candidate_id FROM cg2_semantic_attempts a GROUP BY a.run_id,a.candidate_id,a.stage HAVING count(*)>1)"
+            ),
+            0
+        );
+    }
+
+    /// Job-state and reason counts, for diagnosing waits and churn.
+    fn job_metrics(lab: &Lab) -> serde_json::Value {
+        let c = lab.store.connection.lock().unwrap();
+        let mut states = BTreeMap::new();
+        let mut q = c.prepare("SELECT state,count(*),sum(attempt) FROM cg2_evolution_jobs GROUP BY state").unwrap();
+        for row in q.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?, r.get::<_, i64>(2)?))).unwrap() {
+            let (state, n, attempts) = row.unwrap();
+            states.insert(state, serde_json::json!({"jobs": n, "attempts": attempts}));
+        }
+        let mut reasons = BTreeMap::<String, i64>::new();
+        let mut q = c.prepare("SELECT diagnostic FROM cg2_evolution_attempts WHERE diagnostic IS NOT NULL").unwrap();
+        for row in q.query_map([], |r| r.get::<_, String>(0)).unwrap() {
+            let d: serde_json::Value = serde_json::from_str(&row.unwrap()).unwrap();
+            for reason in d["reasons"].as_array().into_iter().flatten() {
+                *reasons.entry(reason.as_str().unwrap_or_default().into()).or_default() += 1;
+            }
+        }
+        let attempts: i64 = c.query_row("SELECT count(*) FROM cg2_evolution_attempts", [], |r| r.get(0)).unwrap();
+        serde_json::json!({"states": states, "attempt_rows": attempts, "reasons": reasons})
+    }
+
+    pub(super) struct Rig<'a> {
+        lab: Lab,
+        project: String,
+        titles: BTreeMap<String, &'static str>,
+        track: &'a Track,
+    }
+
+    pub(super) fn rig<'a>(track: &'a Track, ideas: &[(&'static str, &'static str)]) -> Rig<'a> {
+        let lab = Lab::new();
+        let project = create(&lab, 0);
+        lab.store.enroll_evolution(&project).unwrap();
+        let titles = ideas
+            .iter()
+            .map(|(title, body)| (lab.object(&project, "idea", title, body), *title))
+            .collect();
+        Rig { lab, project, titles, track }
+    }
+
+    struct Knobs<'a> {
+        fail_once: &'a [&'a str],
+        late: Option<(&'static str, u64)>,
+        extract_during: Option<&'a (dyn Fn(&str) + Send + Sync)>,
+        stop_after: Option<Duration>,
+        abandon_after: Option<Duration>,
+    }
+    impl Default for Knobs<'_> {
+        fn default() -> Self {
+            Self { fail_once: &[], late: None, extract_during: None, stop_after: None, abandon_after: None }
+        }
+    }
+
+    fn execute(rig: &Rig<'_>, schedule: &Schedule, knobs: Knobs<'_>) -> Option<Outcome> {
+        let shared = StepUsage::new(1_000_000, 100_000);
+        let one_inner = Semantic::new("one", false);
+        let two_inner = Semantic::new("two", true);
+        let one = Slow { inner: &one_inner, key: "s1", delay: 15, track: rig.track, meter: &shared };
+        let two = Slow { inner: &two_inner, key: "s2", delay: 25, track: rig.track, meter: &shared };
+        let extractor = SlowExtractor {
+            track: rig.track,
+            delay: 30,
+            fail_once: Mutex::new(knobs.fail_once.iter().map(|t| t.to_string()).collect()),
+            during: knobs.extract_during,
+        };
+        let embed = SlowEmbed { identity: identity(0), track: rig.track, delay: 10, late: knobs.late };
+        let judge = Judge::new(Reason::Grounded);
+        let policy = fixture_policy();
+        let retrieval = Default::default();
+        let pipeline = Pipeline {
+            notices: None,
+            extractor: Some(&extractor),
+            one: &one,
+            two: &two,
+            verifier: Some(&judge),
+            embedding: Some(&embed),
+            semantic: &policy,
+            retrieval: &retrieval,
+            cloud_index: None,
+            stage: None,
+        };
+        let stop = AtomicBool::new(false);
+        let done = AtomicBool::new(false);
+        let tickets = Mutex::new(Vec::new());
+        // Logical clock: every reading advances 5 s, so retry backoff never
+        // turns into real sleeping in tests. Ordering and dues are unchanged.
+        let logical = std::sync::atomic::AtomicI64::new(1_900_000_000);
+        let clock = || logical.fetch_add(5, Ordering::SeqCst);
+        let lab = &rig.lab;
+        let project = rig.project.as_str();
+        let started = std::time::Instant::now();
+        let driver = async {
+            let report = drive(
+                &lab.store,
+                project,
+                &pipeline,
+                schedule,
+                &stop,
+                &clock,
+                || lab.store.app_graph_next_work(project),
+                || Ok(Ticket { id: uuid::Uuid::new_v4().to_string(), meter: Arc::new(StepUsage::new(1_000_000, 10_000)) }),
+                |ticket, result| {
+                    result.as_ref().expect("pipelined step");
+                    tickets.lock().unwrap().push(ticket.meter.take());
+                    Control::Continue
+                },
+            )
+            .await;
+            done.store(true, Ordering::SeqCst);
+            report
+        };
+        let watcher = async {
+            let mut first = None;
+            while !done.load(Ordering::SeqCst) {
+                if let Some(limit) = knobs.stop_after {
+                    if started.elapsed() >= limit {
+                        stop.store(true, Ordering::SeqCst);
+                    }
+                }
+                if first.is_none() && !active(lab, project).is_empty() {
+                    let running = lab
+                        .store
+                        .query_i64_for_test("SELECT count(*) FROM cg2_evolution_jobs WHERE state='running'")
+                        + lab.store.query_i64_for_test(
+                            "SELECT count(*) FROM cg2_evolution_sources WHERE generation>consumed",
+                        );
+                    first = Some((started.elapsed(), running));
+                }
+                tokio::time::sleep(Duration::from_millis(2)).await;
+            }
+            first
+        };
+        let joined = join2(driver, watcher);
+        let (report, first_relation) = match knobs.abandon_after {
+            // Simulated crash: the driver future is dropped mid-flight.
+            Some(limit) => run(async move { tokio::time::timeout(limit, joined).await }).ok()?,
+            None => run(joined),
+        };
+        assert_eq!(shared.take(), (0, 0), "all provider usage was attributed to step meters");
+        Some(Outcome {
+            graph: graph(lab, project, &rig.titles),
+            report,
+            tickets: tickets.into_inner().unwrap(),
+            first_relation,
+            elapsed: started.elapsed(),
+        })
+    }
+
+    fn limits() -> ProviderLimiter {
+        ProviderLimiter::new([("fixture", 3), ("p1", 2), ("embed", 2)], 1)
+    }
+    fn pipelined() -> Schedule {
+        Schedule::pipelined(limits(), 4, "p1", "embed")
+    }
+    fn serial() -> Schedule {
+        let mut schedule = Schedule::with_limiter(ProviderLimiter::serial());
+        schedule.extraction_provider = None;
+        schedule
+    }
+
+    #[test]
+    fn pipelined_scheduler_matches_serial_graph_without_duplicate_dispatch() {
+        let serial_track = Track::default();
+        let serial_rig = rig(&serial_track, &IDEAS);
+        let serial_out = execute(&serial_rig, &serial(), Knobs::default()).unwrap();
+        assert_eq!(serial_out.report.peak_running_steps, 1);
+        assert!(!serial_out.graph.is_empty());
+
+        let track = Track::default();
+        let piped = rig(&track, &IDEAS);
+        let out = execute(&piped, &pipelined(), Knobs::default()).unwrap();
+        println!(
+            "CG25_JOBS {}",
+            serde_json::json!({
+                "serial_ms": serial_out.elapsed.as_millis(), "pipelined_ms": out.elapsed.as_millis(),
+                "serial": job_metrics(&serial_rig.lab), "pipelined": job_metrics(&piped.lab)
+            })
+        );
+        assert_eq!(out.graph, serial_out.graph, "pipelining changed the published graph");
+        // Concurrent jobs really did nominate the same unordered pairs: later
+        // plans recorded them as shared instead of classifying them again.
+        let shared = piped.lab.store.query_i64_for_test(
+            "SELECT coalesce(sum(json_array_length(plan,'$.shared')),0) FROM cg2_evolution_jobs WHERE plan IS NOT NULL",
+        );
+        assert!(shared > 0, "no pair contention was exercised");
+        assert_no_duplicate_dispatch(&piped.lab);
+        assert_no_duplicate_dispatch(&serial_rig.lab);
+
+        // Concurrent extraction across independent sources, under the shared ceiling.
+        assert!(track.peak("p1") >= 2, "P1 never overlapped");
+        assert!(track.peak("p1") <= 2);
+        assert!(track.peak("embed") <= 2);
+        assert!(track.peak("fixture") <= 3, "shared S1/S2 ceiling exceeded");
+        assert!(track.peak("fixture") >= 2, "S1/S2 never overlapped across sources");
+        assert!(out.report.peak_running_steps >= 2 && out.report.peak_running_steps <= 4);
+        // Several providers work at once on different sources.
+        assert!(track.peak("all") >= 3, "providers never overlapped across sources (peak {})", track.peak("all"));
+        // Accounting equivalence: the same paid S1/S2 volume, all attributed per step.
+        let metered: u64 = out.tickets.iter().map(|t| t.0).sum();
+        let calls = (track.calls("s1") + track.calls("s2")) as u64;
+        assert_eq!(metered, 7 * calls, "per-step meters must account for every request");
+        assert!(out.tickets.iter().all(|t| t.1 == 0), "no unresolved usage after settled steps");
+        // Paid volume is reported, not equated: pair nomination order differs
+        // between schedules. Duplicate dispatch is asserted separately.
+        // Progressive publication: the first relation appears while work remains.
+        let (at, remaining) = out.first_relation.expect("a relation was published");
+        assert!(remaining > 0, "the first relation waited for the whole project");
+        assert!(at < out.elapsed);
+        // Frontier convergence: quiescent, with no further deltas or work.
+        assert_eq!(piped.lab.store.refresh_discovery_deltas(&piped.project).unwrap(), 0);
+        assert_eq!(piped.lab.store.app_graph_next_work(&piped.project).unwrap(), None);
+        println!(
+            "CG25_PIPELINE {}",
+            serde_json::json!({
+                "serial_ms": serial_out.elapsed.as_millis(), "pipelined_ms": out.elapsed.as_millis(),
+                "serial_first_relation_ms": serial_out.first_relation.map(|f| f.0.as_millis()),
+                "pipelined_first_relation_ms": out.first_relation.map(|f| f.0.as_millis()),
+                "serial_steps": serial_out.report.steps, "pipelined_steps": out.report.steps,
+                "serial_backoff_wait_ms": serial_out.report.backoff_wait_ms, "pipelined_backoff_wait_ms": out.report.backoff_wait_ms,
+                "serial_empty_claims": serial_out.report.empty_claims, "pipelined_empty_claims": out.report.empty_claims,
+                "deltas_serial": serial_rig.lab.store.query_i64_for_test("SELECT count(*) FROM cg2_discovery_deltas"),
+                "deltas_pipelined": piped.lab.store.query_i64_for_test("SELECT count(*) FROM cg2_discovery_deltas"),
+                "peak": {"p1": track.peak("p1"), "embed": track.peak("embed"), "fixture": track.peak("fixture"), "all": track.peak("all")},
+                "s1_calls": track.calls("s1"), "s2_calls": track.calls("s2"),
+                "serial_s1_calls": serial_track.calls("s1"), "serial_s2_calls": serial_track.calls("s2")
+            })
+        );
+    }
+
+    #[test]
+    fn late_extraction_and_late_embedding_are_recovered_through_the_frontier() {
+        let reference_track = Track::default();
+        let reference = rig(&reference_track, &IDEAS);
+        let expected = execute(&reference, &serial(), Knobs::default()).unwrap().graph;
+
+        let track = Track::default();
+        let late = rig(&track, &IDEAS);
+        let out = execute(
+            &late,
+            &pipelined(),
+            Knobs {
+                // "Offline" fails its first extraction; "Encrypted sync" is indexed last.
+                fail_once: &["Offline"],
+                late: Some(("encrypted online sync", 400)),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(out.graph, expected, "late projections or vectors lost a relation");
+        assert_no_duplicate_dispatch(&late.lab);
+        assert_eq!(late.lab.store.refresh_discovery_deltas(&late.project).unwrap(), 0, "frontier converged");
+        let deltas = late.lab.store.query_i64_for_test("SELECT count(*) FROM cg2_discovery_deltas");
+        assert!(deltas as usize <= IDEAS.len(), "one delta wave at most ({deltas})");
+    }
+
+    #[test]
+    fn cancellation_and_crash_mid_pipeline_never_resend_and_resume_to_the_same_graph() {
+        let reference_track = Track::default();
+        let reference = rig(&reference_track, &IDEAS);
+        let expected = execute(&reference, &serial(), Knobs::default()).unwrap().graph;
+
+        // Cancellation with requests in flight.
+        let track = Track::default();
+        let cancelled = rig(&track, &IDEAS);
+        let out = execute(&cancelled, &pipelined(), Knobs { stop_after: Some(Duration::from_millis(120)), ..Default::default() }).unwrap();
+        assert_eq!(out.report.outcome, "cancelled");
+        assert_eq!(cancelled.lab.store.query_i64_for_test("SELECT count(*) FROM cg2_evolution_jobs WHERE state='running'"), 0);
+        cancelled.lab.store.resume_cancelled_evolution(&cancelled.project).unwrap();
+        let resumed = execute(&cancelled, &pipelined(), Knobs::default()).unwrap();
+        assert_no_duplicate_dispatch(&cancelled.lab);
+        assert!(resumed.graph.iter().all(|edge| expected.contains(edge)), "resume published an unexpected relation");
+
+        // Crash: the driver is dropped with leases and requests outstanding.
+        let crash_track = Track::default();
+        let crashed = rig(&crash_track, &IDEAS);
+        assert!(execute(&crashed, &pipelined(), Knobs { abandon_after: Some(Duration::from_millis(150)), ..Default::default() }).is_none());
+        let interrupted = crashed.lab.store.recover_evolution(&crashed.project).unwrap();
+        assert!(interrupted >= 1, "the crash left running leases");
+        let recovered = execute(&crashed, &pipelined(), Knobs::default()).unwrap();
+        assert_no_duplicate_dispatch(&crashed.lab);
+        assert!(recovered.graph.iter().all(|edge| expected.contains(edge)));
+    }
+
+    #[test]
+    fn a_source_edited_mid_pipeline_never_publishes_a_relation_from_its_old_revision() {
+        let track = Track::default();
+        let edited = rig(&track, &IDEAS);
+        let online = edited.titles.iter().find(|(_, t)| **t == "Online").unwrap().0.clone();
+        let lab = &edited.lab;
+        let fired = AtomicBool::new(false);
+        let edit = |title: &str| {
+            if title == "Plants" && !fired.swap(true, Ordering::SeqCst) {
+                lab.store
+                    .update_object(&online, Changes { body: Some("App works with or without a network.".into()), ..Default::default() })
+                    .unwrap();
+            }
+        };
+        let out = execute(&edited, &pipelined(), Knobs { extract_during: Some(&edit), ..Default::default() }).unwrap();
+        assert!(fired.load(Ordering::SeqCst));
+        assert!(
+            !out.graph.iter().any(|edge| edge.contains("Contradicts")),
+            "a contradiction from the superseded revision was published: {:?}",
+            out.graph
+        );
+        assert_no_duplicate_dispatch(lab);
+        assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg2_evolution_jobs WHERE state='running'"), 0);
+    }
 }

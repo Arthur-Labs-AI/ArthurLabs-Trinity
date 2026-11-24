@@ -501,10 +501,10 @@ pub(super) fn populated(c: &Connection) {
 
 #[test]
 fn steps_one_to_nine_carry_no_sync_schema_and_step_ten_is_the_journal_schema() {
-    assert_eq!(migrations::SCHEMA_VERSION, 18);
+    assert_eq!(migrations::SCHEMA_VERSION, 19);
     assert_eq!(
         migrations::STEPS.iter().map(|s| s.0).collect::<Vec<_>>(),
-        (1..=17).collect::<Vec<_>>()
+        (1..=migrations::SCHEMA_VERSION).collect::<Vec<_>>()
     );
     assert!(migrations::STEPS[..9]
         .iter()
@@ -1436,7 +1436,7 @@ fn synthetic_disk_upgrade_reopens_and_v9_binary_refuses_without_touching_bytes()
     };
     assert!(
         matches!(error, super::capture_store::StoreError::Corrupt(ref message)
-        if message == "schema version 18 is newer than the supported version 17")
+        if *message == format!("schema version {} is newer than the supported version {}", migrations::SCHEMA_VERSION + 1, migrations::SCHEMA_VERSION))
     );
     assert_eq!(std::fs::read(&path).unwrap(), bytes);
     {

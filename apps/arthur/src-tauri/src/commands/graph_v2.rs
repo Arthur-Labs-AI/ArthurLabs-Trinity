@@ -70,10 +70,31 @@ pub(crate) struct Phase0Flags {
     /// Versioned diagnostic selective-negative routing (Muse composition only).
     #[serde(default)]
     pub selective_negative_diagnostic: bool,
+    /// Phase 0b cross-source pipeline: several source jobs at once, sharing
+    /// the provider-aware limiter. Implies `concurrency`.
+    #[serde(default)]
+    pub pipelined: bool,
 }
 impl Phase0Flags {
+    /// Concurrent source jobs in the Phase 0b pipeline.
+    pub(crate) const PIPELINED_JOBS: usize = 4;
+
+    pub(crate) fn schedule(&self, muse: bool) -> crate::graph_v2_concurrency::Schedule {
+        use crate::graph_v2_concurrency::{ProviderLimiter, Schedule};
+        if self.pipelined {
+            Schedule::pipelined(
+                ProviderLimiter::phase0(),
+                Self::PIPELINED_JOBS,
+                if muse { "opencode" } else { "openai" },
+                "openai",
+            )
+        } else {
+            Schedule::with_limiter(self.limiter())
+        }
+    }
+
     pub(crate) fn limiter(&self) -> crate::graph_v2_concurrency::ProviderLimiter {
-        if self.concurrency {
+        if self.concurrency || self.pipelined {
             crate::graph_v2_concurrency::ProviderLimiter::phase0()
         } else {
             crate::graph_v2_concurrency::ProviderLimiter::serial()
@@ -591,7 +612,7 @@ pub fn cg2_start(
 
     let muse = language_provider == "opencode";
     let flags = execution.cg25.unwrap_or_default();
-    let limiter = flags.limiter();
+    let schedule = flags.schedule(muse);
     let jobs = jobs.inner().clone();
     let store = store.inner().clone();
     tauri::async_runtime::spawn(async move {
@@ -644,9 +665,78 @@ pub fn cg2_start(
                 rate: Some(EMBEDDING_RATE),
             }),
         };
+        let throttle_code = |reason: &classification::Failure| -> &'static str {
+            match reason {
+                classification::Failure::NotConfigured => "graph_credentials_rejected",
+                classification::Failure::ProviderQuota if muse => "graph_opencode_quota",
+                classification::Failure::ProviderRateLimit if muse => "graph_opencode_rate_limit",
+                classification::Failure::InvalidSchema if muse => "graph_opencode_request_rejected",
+                classification::Failure::ProviderQuota => "graph_openai_quota",
+                classification::Failure::ProviderRateLimit => "graph_openai_rate_limit",
+                _ if muse => "graph_opencode_throttled",
+                _ => "graph_openai_throttled",
+            }
+        };
         let mut outcome = "paused";
         let mut error = None;
         let mut steps_remaining = STEPS_PER_BATCH;
+        if schedule.pipelining() {
+            // CGv2.5 Phase 0b: several source jobs at once, one durable hold and
+            // one usage meter per step, one shared provider limiter.
+            let report = crate::graph_v2_pipeline::drive(
+                &store,
+                &project_id,
+                &pipeline,
+                &schedule,
+                &stop,
+                &crate::graph_v2_pipeline::wall_clock,
+                || store.app_graph_next_work(&project_id),
+                || {
+                    let id = format!("step:{}", uuid::Uuid::new_v4());
+                    reserve_scoped(store.data_root(), &id, STEP_HOLD, ceiling).map_err(|code| {
+                        (if code == BUDGET { "budget_exhausted" } else { "failed" }, Some(code))
+                    })?;
+                    Ok(crate::graph_v2_pipeline::Ticket {
+                        id,
+                        meter: Arc::new(StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS)),
+                    })
+                },
+                |ticket, result| {
+                    use crate::graph_v2_pipeline::Control;
+                    // As in the serial worker: a failed or overrun step keeps its
+                    // whole durable hold; a successful one releases what it did not use.
+                    if result.is_ok()
+                        && !providers.overrun.load(Ordering::Acquire)
+                        && store.app_graph_has_overrun() == Ok(false)
+                    {
+                        if let Err(code) = settle(store.data_root(), &ticket.id, ticket.meter.take()) {
+                            return Control::Drain { outcome: "failed", error: Some(code) };
+                        }
+                    }
+                    if let Some(reason) = providers.throttle.get() {
+                        return Control::Drain { outcome: "provider_throttled", error: Some(throttle_code(reason)) };
+                    }
+                    if result.is_err() {
+                        return Control::Drain { outcome: "failed", error: Some(STORAGE) };
+                    }
+                    match store.app_graph_has_overrun() {
+                        _ if providers.overrun.load(Ordering::Acquire) => Control::Drain {
+                            outcome: "failed",
+                            error: Some(freeze(store.data_root()).err().unwrap_or(OVERSPEND)),
+                        },
+                        Ok(true) => Control::Drain {
+                            outcome: "failed",
+                            error: Some(freeze(store.data_root()).err().unwrap_or(OVERSPEND)),
+                        },
+                        Ok(false) => Control::Continue,
+                        Err(_) => Control::Drain { outcome: "failed", error: Some(STORAGE) },
+                    }
+                },
+            )
+            .await;
+            outcome = report.outcome;
+            error = report.error;
+        } else {
         loop {
             if stop.load(Ordering::Acquire) {
                 outcome = "cancelled";
@@ -685,7 +775,7 @@ pub fn cg2_start(
                     time::OffsetDateTime::now_utc().unix_timestamp(),
                     &pipeline,
                     &stop,
-                    &limiter,
+                    &schedule,
                 )
                 .await;
             // A crash before settlement keeps the entire durable hold. A
@@ -702,16 +792,7 @@ pub fn cg2_start(
             }
             if let Some(reason) = providers.throttle.get() {
                 outcome = "provider_throttled";
-                error = Some(match reason {
-                    classification::Failure::NotConfigured => "graph_credentials_rejected",
-                    classification::Failure::ProviderQuota if muse => "graph_opencode_quota",
-                    classification::Failure::ProviderRateLimit if muse => "graph_opencode_rate_limit",
-                    classification::Failure::InvalidSchema if muse => "graph_opencode_request_rejected",
-                    classification::Failure::ProviderQuota => "graph_openai_quota",
-                    classification::Failure::ProviderRateLimit => "graph_openai_rate_limit",
-                    _ if muse => "graph_opencode_throttled",
-                    _ => "graph_openai_throttled",
-                });
+                error = Some(throttle_code(reason));
                 break;
             }
             match result {
@@ -736,6 +817,7 @@ pub fn cg2_start(
                     break;
                 }
             }
+        }
         }
         if stop.load(Ordering::Acquire) {
             outcome = "cancelled";

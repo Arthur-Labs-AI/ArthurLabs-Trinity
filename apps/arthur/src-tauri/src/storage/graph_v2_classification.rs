@@ -172,10 +172,14 @@ fn permission(
 /// Whether a stage may still dispatch for this observation.
 ///
 /// S2 runs for an escalated S1 answer, or as an explicit recovery when S1
-/// settled with a *known* terminal provider failure. It never runs as a
-/// fallback when S1 ended in a state that does not authorize more spending:
-/// revoked permission, stale or invalid source, exhausted or overrun budget,
-/// cancellation, timeout or an unknown, possibly transmitted, attempt.
+/// produced no answer. A recovery is a separate S2 request under S2's own
+/// permission generation and reservation, recorded with the durable
+/// `provider_failure` route; the S1 request itself is never resent, so an
+/// unknown, timed-out or cancelled S1 attempt is not duplicated.
+///
+/// S2 never runs when S1 ended in a state that withdraws authorization for
+/// further spending on the candidate: revoked permission, stale or invalid
+/// source, exhausted budget or a cost overrun.
 pub(crate) fn pending_for(stage: &Stage, observation: &Observation) -> bool {
     match stage {
         Stage::One => observation.one.is_none() && observation.two.is_none(),
@@ -191,9 +195,6 @@ pub(crate) fn pending_for(stage: &Stage, observation: &Observation) -> bool {
                                 | Failure::InvalidSource
                                 | Failure::Budget
                                 | Failure::CostOverrun
-                                | Failure::Cancelled
-                                | Failure::Timeout
-                                | Failure::UnknownAttempt
                         )
                     }),
                 }

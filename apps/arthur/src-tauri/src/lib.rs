@@ -14,6 +14,7 @@ mod graph_v2_runtime;
 #[allow(dead_code)]
 mod graph_v2_classification_runtime;
 mod graph_v2_concurrency;
+mod graph_v2_pipeline;
 #[allow(dead_code)]
 // M04.7B: the pure identity core is used through the evolution pipeline; parts are exercised by tests alone
 mod identity;

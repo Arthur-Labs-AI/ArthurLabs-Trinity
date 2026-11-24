@@ -8,7 +8,7 @@ use super::{
     graph_v2_verification::{load_edge, persist, Edge},
     journal::JournaledError,
 };
-use crate::graph_v2_concurrency::ProviderLimiter;
+use crate::graph_v2_concurrency::{ProviderLimiter, Schedule};
 use crate::graph_v2::{
     claims::{Extraction, ExtractionFailure, ExtractionStatus},
     classification::{
@@ -395,11 +395,13 @@ impl CaptureStore {
         })).map_err(JournaledError::flatten)
     }
 
-    fn claim_evolution(&self, project: &str, now: i64, prioritize_extraction: bool) -> Result<Option<Lease>> {
+    fn claim_evolution(&self, project: &str, now: i64, prioritize_extraction: bool, max_running: usize) -> Result<Option<Lease>> {
         self.journaled_write(|w| w.domain(|c| {
             let (project_generation,epoch,archived)=project_clock(c,project)?;
-            let busy:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM cg2_evolution_jobs WHERE project_id=?1 AND state='running')",[project],|r|r.get(0))?;
-            if busy {return Ok(None);}
+            // At most `max_running` leases per project (1 = CGv2), never two
+            // running jobs for the same source object.
+            let running:i64=c.query_row("SELECT count(*) FROM cg2_evolution_jobs WHERE project_id=?1 AND state='running'",[project],|r|r.get(0))?;
+            if running>=max_running.max(1) as i64 {return Ok(None);}
             c.execute("UPDATE cg2_evolution_jobs AS j SET state='stale' WHERE j.project_id=?1
                 AND j.state IN ('pending','partial','deferred','blocked') AND
                 (j.project_generation<>?2 OR j.source_generation<>(SELECT s.generation FROM cg2_evolution_sources s WHERE s.project_id=j.project_id AND s.object_id=j.object_id))",
@@ -414,6 +416,7 @@ impl CaptureStore {
                  FROM cg2_evolution_sources s WHERE s.project_id=?1 AND s.generation>s.consumed
                  AND NOT EXISTS(SELECT 1 FROM cg2_evolution_jobs j WHERE j.project_id=s.project_id AND j.object_id=s.object_id
                  AND j.source_generation=s.generation AND j.project_generation=?2 AND j.due>?3)
+                 AND NOT EXISTS(SELECT 1 FROM cg2_evolution_jobs r WHERE r.project_id=s.project_id AND r.object_id=s.object_id AND r.state='running')
                  ORDER BY CASE WHEN ?4 AND EXISTS(
                     SELECT 1 FROM knowledge_objects o WHERE o.project_id=s.project_id AND o.id=s.object_id
                     AND NOT EXISTS(SELECT 1 FROM cg2_claim_projections p WHERE p.project_id=o.project_id
@@ -456,6 +459,27 @@ impl CaptureStore {
         })).map_err(JournaledError::flatten)
     }
 
+    /// Running jobs whose source still lacks a complete current claim projection.
+    fn running_preparation_jobs(&self, project: &str) -> Result<usize> {
+        let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+        let count: i64 = c.query_row(
+            "SELECT count(*) FROM cg2_evolution_jobs j JOIN knowledge_objects o ON o.id=j.object_id AND o.project_id=j.project_id
+             WHERE j.project_id=?1 AND j.state='running' AND NOT EXISTS(SELECT 1 FROM cg2_claim_projections p
+               WHERE p.project_id=o.project_id AND p.object_id=o.id AND p.revision_id=o.current_revision_id
+               AND json_extract(p.payload,'$.status')='complete')",
+            [project], |r| r.get(0))?;
+        Ok(count as usize)
+    }
+
+    /// Whether the job that owns a pair's classification is still running.
+    fn pair_owner_running(&self, run: &str, candidate: &str) -> Result<bool> {
+        let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+        Ok(c.query_row(
+            "SELECT EXISTS(SELECT 1 FROM cg2_evolution_pairs p JOIN cg2_evolution_jobs j ON j.id=p.job_id
+             WHERE p.run_id=?1 AND p.candidate_id=?2 AND j.state='running')",
+            params![run, candidate], |r| r.get(0))?)
+    }
+
     fn checkpoint_evolution(&self, lease: &Lease, plan: &Plan, inputs: &[Input]) -> Result<bool> {
         self.journaled_write(|w| {
             w.domain(|c| {
@@ -493,6 +517,7 @@ impl CaptureStore {
         state: State,
         mut diagnostic: Diagnostic,
         plan: Option<&Plan>,
+        immediate_yield: bool,
     ) -> Result<State> {
         self.journaled_write(|w| w.domain(|c| {
             let event=&lease.event;
@@ -502,7 +527,10 @@ impl CaptureStore {
                 State::Stale
             };
             let retry=state.retryable() && lease.attempt<MAX_ATTEMPTS;
-            let due=if retry {now.saturating_add(2_i64.pow(lease.attempt as u32))}else{0};
+            // `Pending` is a deliberate yield after indexing, not a failure. In
+            // the Phase 0b pipeline it is immediately eligible again; backoff
+            // remains for genuine partial or deferred outcomes.
+            let due=if retry && !(immediate_yield && state==State::Pending) {now.saturating_add(2_i64.pow(lease.attempt as u32))}else{0};
             let encoded=encode(&diagnostic)?;
             let changed=c.execute("UPDATE cg2_evolution_jobs SET state=?3,due=?4,diagnostic=?5 WHERE id=?1 AND attempt=?2 AND state='running'",
                 params![lease.id,lease.attempt,state.code(),due,encoded])?;
@@ -997,29 +1025,37 @@ impl CaptureStore {
         pipeline: &Pipeline<'_>,
         stop: &AtomicBool,
     ) -> Result<Option<State>> {
-        self.step_evolution_with(project, now, pipeline, stop, &ProviderLimiter::serial()).await
+        self.step_evolution_with(project, now, pipeline, stop, &Schedule::serial()).await
     }
 
-    /// CGv2.5 Phase 0. Within one leased source job, S1, S2 and verification
-    /// requests share a provider-aware in-flight ceiling, and verification of a
-    /// candidate starts as soon as its classification settles. Leasing stays
-    /// one job per project, so source fencing and step settlement are unchanged.
+    /// CGv2.5 Phase 0. S1, S2, P1, embedding and verification requests share a
+    /// provider-aware in-flight ceiling, and verification of a candidate starts
+    /// as soon as its classification settles. With `schedule.max_running > 1`
+    /// several source jobs hold leases at once (Phase 0b); each still has its
+    /// own fence, plan and attempt ledger.
     pub(crate) async fn step_evolution_with(
         &self,
         project: &str,
         now: i64,
         pipeline: &Pipeline<'_>,
         stop: &AtomicBool,
-        limiter: &ProviderLimiter,
+        schedule: &Schedule,
     ) -> Result<Option<State>> {
         self.refresh_discovery_deltas(project)?;
-        let Some(lease) = self.claim_evolution(project, now, pipeline.cloud_index.is_some() && pipeline.extractor.is_some())? else {
+        let mut prioritize = pipeline.cloud_index.is_some() && pipeline.extractor.is_some();
+        if prioritize && schedule.pipelining() {
+            // Keep at least half of the job slots for sources that are already
+            // extracted, so discovery and classification never wait for the
+            // whole project to finish P1.
+            prioritize = self.running_preparation_jobs(project)? * 2 < schedule.max_running;
+        }
+        let Some(lease) = self.claim_evolution(project, now, prioritize, schedule.max_running)? else {
             return Ok(None);
         };
         let mut diagnostic = Diagnostic::default();
         let mut plan = lease.plan.clone();
         let result = self
-            .run_evolution(&lease, pipeline, stop, &mut plan, &mut diagnostic, limiter)
+            .run_evolution(&lease, pipeline, stop, &mut plan, &mut diagnostic, schedule)
             .await;
         let state = match result {
             Ok(state) => state,
@@ -1039,7 +1075,7 @@ impl CaptureStore {
                 State::Failed
             }
         };
-        let state = self.finish_evolution(&lease, now, state, diagnostic, plan.as_ref())?;
+        let state = self.finish_evolution(&lease, now, state, diagnostic, plan.as_ref(), schedule.pipelining())?;
         self.refresh_discovery_deltas(project)?;
         if let Some(notices) = pipeline.notices {
             let _ = notices.send(Notice {
@@ -1060,12 +1096,16 @@ impl CaptureStore {
         stop: &AtomicBool,
         plan: &mut Option<Plan>,
         d: &mut Diagnostic,
-        limiter: &ProviderLimiter,
+        schedule: &Schedule,
     ) -> Result<State> {
+        let limiter = &schedule.limiter;
         let stage = |name| { if let Some(notify) = pipeline.stage { notify(name); } };
         stage("updating");
         let e = &lease.event;
-        let (impacts, overflow) = self.invalidate_impacts(lease, d)?;
+        let (impacts, overflow) = {
+            let _guard = schedule.plan_lock.lock().await;
+            self.invalidate_impacts(lease, d)?
+        };
         if stop.load(Ordering::Relaxed) {
             note(d, "cancelled");
             return Ok(State::Cancelled);
@@ -1113,6 +1153,11 @@ impl CaptureStore {
                 // The app's cloud adapter budgets up to 45 seconds each for
                 // token counting and generation.
                 let timeout = if pipeline.cloud_index.is_some() { 95 } else { 30 };
+                // The provider slot is taken before the deadline starts.
+                let _permit = match schedule.extraction_provider {
+                    Some(provider) => Some(limiter.acquire(provider).await),
+                    None => None,
+                };
                 match tokio::time::timeout(
                     std::time::Duration::from_secs(timeout),
                     self.project_graph_claims(&e.project, &e.object, extractor),
@@ -1159,9 +1204,15 @@ impl CaptureStore {
                     max_cost_microusd: None,
                     rate: None,
                 };
-                match self
+                let _permit = match schedule.embedding_provider {
+                    Some(provider) => Some(limiter.acquire(provider).await),
+                    None => None,
+                };
+                let indexed = self
                     .reconcile_graph_object(&e.project, &e.object, provider, pipeline.cloud_index.as_ref().unwrap_or(&local_budget), stop)
-                    .await
+                    .await;
+                drop(_permit);
+                match indexed
                 {
                     Ok(report) => {
                         let overrun = pipeline.cloud_index.as_ref().is_some_and(|budget| {
@@ -1194,6 +1245,9 @@ impl CaptureStore {
                 }
             }
             stage("discovering");
+            // Planning reads and claims pair ownership across jobs. Hold the
+            // project plan lock from discovery through checkpoint (no awaits).
+            let _plan_guard = schedule.plan_lock.lock().await;
             let mut discovery = match self.discover_graph_candidates(
                 &e.project,
                 &e.object,
@@ -1207,6 +1261,24 @@ impl CaptureStore {
                     return Ok(State::Deferred);
                 }
             };
+            if schedule.pipelining() {
+                // Plan only against partners that are already fully indexed.
+                // Their clocks are then stable, and a partner indexed later is
+                // recovered by the quiescent discovery-frontier delta instead of
+                // staling this plan mid-flight.
+                let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+                let mut ready = BTreeMap::new();
+                let before = discovery.candidates.len();
+                discovery.candidates.retain(|candidate| {
+                    let other = candidate.pair.other.object.clone();
+                    *ready.entry(other.clone()).or_insert_with(|| {
+                        super::graph_v2_index::object_indexed(&c, &e.project, &other).unwrap_or(false)
+                    })
+                });
+                if discovery.candidates.len() < before {
+                    note(d, "partner_awaiting_index");
+                }
+            }
             if discovery.candidates.len() > MAX_CANDIDATES {
                 discovery.candidates.truncate(MAX_CANDIDATES);
                 discovery.partial_budget = true;
@@ -1427,6 +1499,18 @@ impl CaptureStore {
             if stop.load(Ordering::Relaxed) {
                 return Ok(State::Cancelled);
             }
+            // Only the owning job resolves a shared pair. While that owner is
+            // still running, wait instead of verifying the same candidate twice.
+            // Owners always planned earlier, so waits cannot form a cycle.
+            let waited = tokio::time::Instant::now();
+            while self.pair_owner_running(&item.run, &item.candidate)?
+                && waited.elapsed() < schedule.shared_wait
+            {
+                if stop.load(Ordering::Relaxed) {
+                    return Ok(State::Cancelled);
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+            }
             let persisted = {
                 let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
                 super::graph_v2_classification::observation(&c, &item.run, &item.candidate)?
@@ -1440,7 +1524,10 @@ impl CaptureStore {
                 continue;
             }
             if let Some(outcome)=self.retained_evolution_assessment(&item.run,&item.candidate,&fence)? {
-                partial |= self.record_outcome(lease,plan,&impacts,outcome,d)?;
+                partial |= {
+                let _guard = schedule.plan_lock.lock().await;
+                self.record_outcome(lease,plan,&impacts,outcome,d)?
+            };
                 continue;
             }
             stage("verifying");
@@ -1448,7 +1535,10 @@ impl CaptureStore {
                 .verify_evolution_relation(&item.run, &item.candidate, pipeline.verifier, stop, &fence, pipeline.cloud_index.is_some())
                 .await?;
             stage("updating");
-            partial |= self.record_outcome(lease, plan, &impacts, outcome, d)?;
+            partial |= {
+                let _guard = schedule.plan_lock.lock().await;
+                self.record_outcome(lease, plan, &impacts, outcome, d)?
+            };
         }
         let Some(run) = &plan.run else {
             return Ok(if partial {
@@ -1522,7 +1612,10 @@ impl CaptureStore {
             };
             partial |= outcome.partial;
             stage("updating");
-            partial |= self.record_outcome(lease, plan, &impacts, outcome, d)?;
+            partial |= {
+                let _guard = schedule.plan_lock.lock().await;
+                self.record_outcome(lease, plan, &impacts, outcome, d)?
+            };
         }
         let final_report = self.semantic_report(run)?;
         d.stage_requests = final_report.requests;

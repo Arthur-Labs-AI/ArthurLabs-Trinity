@@ -67,6 +67,65 @@ impl ProviderLimiter {
     }
 }
 
+/// How one worker schedules evolution jobs for a project.
+///
+/// `max_running == 1` is the CGv2 / Phase 0a behaviour: one leased source job
+/// at a time. A larger value enables the Phase 0b cross-source pipeline: several
+/// source jobs hold leases at once and share *one* provider limiter, so Drex,
+/// OpenCode and OpenAI can work on different sources simultaneously.
+pub(crate) struct Schedule {
+    pub limiter: ProviderLimiter,
+    pub max_running: usize,
+    /// Serializes the short native sections that read and claim shared state:
+    /// impact invalidation, discovery-to-checkpoint planning (pair ownership)
+    /// and outcome recording. It is never held across a provider request.
+    pub plan_lock: tokio::sync::Mutex<()>,
+    /// Provider family of P1 extraction, for the shared limiter. `None` keeps
+    /// extraction outside the limiter (historical path).
+    pub extraction_provider: Option<&'static str>,
+    /// Provider family of embedding requests, for the shared limiter.
+    pub embedding_provider: Option<&'static str>,
+    /// Longest wait for another running job that owns a shared pair.
+    pub shared_wait: std::time::Duration,
+}
+
+impl Schedule {
+    pub(crate) fn serial() -> Self {
+        Self::with_limiter(ProviderLimiter::serial())
+    }
+
+    /// Phase 0a: concurrency inside one job only.
+    pub(crate) fn with_limiter(limiter: ProviderLimiter) -> Self {
+        Self {
+            limiter,
+            max_running: 1,
+            plan_lock: tokio::sync::Mutex::new(()),
+            extraction_provider: None,
+            embedding_provider: None,
+            shared_wait: std::time::Duration::from_secs(600),
+        }
+    }
+
+    /// Phase 0b: bounded cross-source pipeline.
+    pub(crate) fn pipelined(
+        limiter: ProviderLimiter,
+        max_running: usize,
+        extraction_provider: &'static str,
+        embedding_provider: &'static str,
+    ) -> Self {
+        Self {
+            max_running: max_running.max(1),
+            extraction_provider: Some(extraction_provider),
+            embedding_provider: Some(embedding_provider),
+            ..Self::with_limiter(limiter)
+        }
+    }
+
+    pub(crate) fn pipelining(&self) -> bool {
+        self.max_running > 1
+    }
+}
+
 /// A small unordered set of borrowed futures. It avoids a new dependency and
 /// works with futures that borrow the store, providers and fences.
 pub(crate) struct TaskSet<'a, T> {

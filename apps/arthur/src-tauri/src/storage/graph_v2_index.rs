@@ -333,6 +333,24 @@ pub(super) fn next_unindexed_source(connection: &Connection, project: &str) -> R
     Ok(None)
 }
 
+/// Whether a source has complete current claims and a current vector for every
+/// document. Only such partners are planned against by the Phase 0b pipeline,
+/// so a partner that is indexed later cannot stale an existing plan; the
+/// discovery frontier delta picks it up instead.
+pub(super) fn object_indexed(connection: &Connection, project: &str, object: &str) -> Result<bool> {
+    let scope = Scope::open(connection, project)?;
+    let input = source(connection, project, object)?;
+    if !input.claims_complete {
+        return Ok(false);
+    }
+    for (endpoint, text) in &input.documents {
+        if vector(connection, project, &scope, endpoint, input.generation, text, true)?.is_none() {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
 impl CaptureStore {
     /// The caller supplies a provider and an explicit run budget. P2 installs
     /// no scheduler. A restart can safely revisit the same page.
