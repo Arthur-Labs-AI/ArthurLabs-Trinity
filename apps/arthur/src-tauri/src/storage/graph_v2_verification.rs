@@ -294,6 +294,8 @@ impl CaptureStore {
         // historical; pending/unknown attempts still fence admission itself.
         if edge.status==Status::Deferred && edge.reason==Reason::Budget
             && edge.verifier.as_ref().is_some_and(|v|v.capability_version==crate::providers::graph_app::LEGACY_LUNA_VERIFIER) {return Ok(None);}
+        if edge.status==Status::Deferred && edge.reason==Reason::InvalidSchema
+            && edge.verifier.as_ref().is_some_and(|v|v.capability_version==crate::providers::graph_app::PREVIOUS_MUSE_VERIFIER) {return Ok(None);}
         Ok(Some(Outcome::edge(edge)))
     }
 

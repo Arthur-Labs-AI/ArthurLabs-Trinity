@@ -27,7 +27,8 @@ pub(super) fn reference_roles() -> Value {
     json!(Link::ALL.map(|link| json!({"link":link,"reference_role":link.reference_role()})))
 }
 
-/// P4 knows the exact selected pair; constrain every assertion index in schema.
+/// P4 knows the exact selected pair; constrain assertion indexes with enums.
+/// Go rejects array uniqueness constraints; Rust enforces uniqueness and length.
 /// Native validation remains authoritative (including providers ignoring schema).
 pub(super) fn frames_for(input:&crate::graph_v2::classification::Input)->Value {
     let mut schema=frames();
@@ -35,9 +36,10 @@ pub(super) fn frames_for(input:&crate::graph_v2::classification::Input)->Value {
         for (side,source) in [("a",&input.a),("b",&input.b)] {
             let slots=&mut branch["properties"][side]["properties"];
             let max=source.claim.anchors.len().saturating_sub(1);
-            slots["assertion"]=json!({"type":"integer","minimum":0,"maximum":max});
-            slots["additional_assertions"]=json!({"type":"array","maxItems":max.min(31),"uniqueItems":true,
-                "items":{"type":"integer","minimum":0,"maximum":max}});
+            let indexes=(0..=max).collect::<Vec<_>>();
+            slots["assertion"]=json!({"type":"integer","enum":indexes});
+            slots["additional_assertions"]=json!({"type":"array",
+                "items":{"type":"integer","enum":indexes}});
         }
     }
     schema

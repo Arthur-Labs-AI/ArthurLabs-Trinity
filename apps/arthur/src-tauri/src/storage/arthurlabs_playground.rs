@@ -263,3 +263,20 @@ fn export_muse_live_playground() {
     std::fs::rename(temp,config_path).unwrap();
     println!("muse_live_project={id} sources=40 inference=not_started consent=GUI_required");
 }
+
+#[test]
+#[ignore = "explicit owner-authorized clean-room provisioning; raw ideas only, no inference"]
+fn export_cleanroom_live_qualification() {
+    let path=std::path::PathBuf::from(std::env::var_os("ARTHUR_CLEANROOM_PROFILE").expect("fresh profile required"));
+    assert!(path.is_absolute() && path.file_name().and_then(|s|s.to_str())==Some("dev.kaloyan.arthur.cg2-cleanroom-20261124"));
+    assert!(!path.exists(),"refuse to reuse any prior profile or attempt state");
+    let id={let store=NativeRuntime::acquire(&path).unwrap();prepare(&store,"CGv2 Clean-Room — Muse Policy 11 (40 ideas)")};
+    verify_untouched(&path,&id);
+    let store=NativeRuntime::acquire(&path).unwrap();
+    for table in ["cg2_claim_projections","cg2_embeddings","cg2_semantic_runs","cg2_semantic_observations","cg2_semantic_requests","cg2_verification_attempts","cg2_claim_relations","cg2_relation_history","cg2_evolution_jobs","cg2_discovery_deltas"] {
+        assert_eq!(store.query_i64_for_test(&format!("SELECT count(*) FROM {table}")),0,"{table} must start empty");
+    }
+    AiConfigStore::new(path.join("ai/config.json")).set_setup_completed(true).unwrap();
+    std::fs::write(path.join("graph-diagnostic-config.json"),serde_json::to_vec_pretty(&serde_json::json!({"version":1,"projects":{&id:{"language_provider":"opencode","unlimited":true}}})).unwrap()).unwrap();
+    println!("cleanroom_project={id} sources=40 claims=0 vectors=0 decisions=0 edges=0 inference=not_started");
+}

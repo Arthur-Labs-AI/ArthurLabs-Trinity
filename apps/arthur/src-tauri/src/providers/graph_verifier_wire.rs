@@ -813,6 +813,9 @@ fn graph_correctness_selector_audit_is_complete_bounded_and_contains_no_prose() 
     assert!(nested.iter().any(|v|v["path"]=="/assessment/reading/a/additional_assertions"));
     assert!(nested.iter().any(|v|v["path"]=="/assessment/proof/rivals/supports/a_evidence"));
     let schema=crate::providers::graph_scr::frames_for(&request.observation.input);
-    assert_eq!(schema["anyOf"][0]["properties"]["a"]["properties"]["assertion"]["maximum"],request.observation.input.a.claim.anchors.len()-1);
-    assert_eq!(schema["anyOf"][0]["properties"]["a"]["properties"]["additional_assertions"]["uniqueItems"],true);
+    assert_eq!(schema["anyOf"][0]["properties"]["a"]["properties"]["assertion"]["enum"],json!((0..request.observation.input.a.claim.anchors.len()).collect::<Vec<_>>()));
+    assert!(!schema.to_string().contains("uniqueItems"));
+    // A primary assertion repeated as an additional assertion fails natively.
+    let frame=json!({"reading":{"a":{"assertion":0,"additional_assertions":[0]},"b":{"assertion":0,"additional_assertions":[]},"link":"distinct","scope":"applicable","reference_side":null}});
+    assert!(decode_reading(&serde_json::to_vec(&frame).unwrap(),&request).is_err());
 }

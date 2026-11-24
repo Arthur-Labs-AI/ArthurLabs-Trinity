@@ -272,7 +272,8 @@ impl Reading {
 
     pub(crate) fn label(&self, input: &Input) -> Result<Option<Label>, Failure> {
         for (endpoint, source) in [(&self.a, &input.a), (&self.b, &input.b)] {
-            if endpoint.assertion >= source.claim.anchors.len()
+            if std::iter::once(endpoint.assertion).chain(endpoint.additional_assertions.iter().copied()).collect::<std::collections::BTreeSet<_>>().len() != endpoint.additional_assertions.len()+1
+                || endpoint.assertion >= source.claim.anchors.len()
                 || endpoint.additional_assertions.len() + endpoint.context.len() >= 32
                 || endpoint
                     .additional_assertions

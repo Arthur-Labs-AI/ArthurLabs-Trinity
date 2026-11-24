@@ -43,6 +43,8 @@ pub(crate) const LEGACY_LUNA_EXTRACTOR: &str = "cg2.extraction.unique-quotes.lun
 pub(crate) const PREVIOUS_LUNA_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.2";
 pub(crate) const LUNA_EXTRACTOR: &str = "cg2.extraction.source-preserving.luna.4";
 pub(crate) const LEGACY_LUNA_VERIFIER: &str = "cg2.verification.scr.luna-diagnostic.1";
+pub(crate) const PREVIOUS_MUSE_VERIFIER: &str = "cg2.verification.scr.muse-diagnostic.3";
+pub(crate) const MUSE_VERIFIER: &str = "cg2.verification.scr.muse-diagnostic.4";
 pub(crate) const LUNA_VERIFIER: &str = "cg2.verification.scr.luna-diagnostic.4";
 const APP_CITATION_INSTRUCTIONS: &str = "Each condition, quantifier, scope and time quote must lie entirely inside one anchor or context quote of that same claim. Prefer a complete sentence anchor that includes its qualifiers; do not anchor only the main clause and leave its condition outside. Anchors within one claim must not overlap. Use context_group=null when context is empty. All quoted text must be exact and unique within its source field; expand a repeated fragment to an unambiguous sentence.";
 const SOURCE_PRESERVING_INSTRUCTIONS: &str = "Do not turn temporal sequence (after, before, during), test circumstances, or concessive even when into only_when. Use only_when solely for a necessary condition of the selected governed action. If testing is required before publication, do not assert testing happens only when publishing; preserve the requirement and governed publication in the statement/context. Keep timing in time/context and concessive clauses in context when none of the condition enums fits. Select every independent body proposition, including parallel accounting obligations; do not hide one solely inside another claim's anchor. Resolve pronouns using exact antecedent context from the same source. Preserve rationale as rationale: which supports X does not assert that X exists and must not become an uncertain existence hypothesis. A title is context, not an additional claim when it restates or weakens the body. Do not create title questions or title-only pseudo-claims. Keep the projected predicate and object limited to the selected assertion. Predicate words must occur verbatim in that selected assertion, rather than being inferred from a title or context. Split compound action clauses into distinct propositions; surrounding actions remain context, not evidence that this selected claim asserts them. Scope sentences, historical effects and explanatory rationale must never inherit the main action or become a governing rule. Bind pronoun antecedents with exact context, without replacing the selected predicate. Preserve the same modality, qualifiers and negation as the original assertion. If all distinct assertions cannot fit faithfully, return partial.";
@@ -150,7 +152,7 @@ impl Providers {
                 desc.model = super::chat::MUSE_MODEL.into();
                 desc.revision = Some(desc.model.clone());
                 desc.capability_version = if desc.capability_version.contains("verification") {
-                    "cg2.verification.scr.muse-diagnostic.3".into()
+                    MUSE_VERIFIER.into()
                 } else { "cg2.semantic.scr.muse.1".into() };
                 desc.output_microusd_per_million = 200_000;
             }

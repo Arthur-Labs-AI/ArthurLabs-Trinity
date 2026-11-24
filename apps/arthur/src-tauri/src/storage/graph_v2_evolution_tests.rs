@@ -1378,7 +1378,7 @@ struct PlaygroundJudge<'a> {
 impl Verifier for PlaygroundJudge<'_> {
     fn descriptor(&self) -> &crate::graph_v2::classification::Descriptor { &self.descriptor }
     fn qualified_for(&self, policy: &str) -> bool {
-        policy == crate::graph_v2::verification::LUNA_DIAGNOSTIC_POLICY
+        matches!(policy, crate::graph_v2::verification::LUNA_DIAGNOSTIC_POLICY | crate::graph_v2::verification::MUSE_DIAGNOSTIC_POLICY)
     }
     fn assess<'a>(&'a self, request: &'a crate::graph_v2::verification::Request)
         -> crate::graph_v2::verification::VerificationFuture<'a> {
@@ -1621,14 +1621,18 @@ fn luna_citation_upgrade_preserves_valid_projections_and_unknown_attempts() {
 
 #[test]
 fn p4_wire_upgrade_reuses_classification_and_never_reopens_unknown_attempts() {
+    p4_wire_upgrade_case("openai", Failure::Budget, crate::providers::graph_app::LEGACY_LUNA_VERIFIER);
+    p4_wire_upgrade_case("opencode", Failure::InvalidSchema, crate::providers::graph_app::PREVIOUS_MUSE_VERIFIER);
+}
+fn p4_wire_upgrade_case(provider: &str, failure: Failure, old_version: &str) {
     use crate::providers::{ai::AiService, ai_config::AiConfigStore,
-        secrets::tests::MemorySecretStore, graph_app::{Providers, LEGACY_LUNA_VERIFIER}};
-    struct BudgetVerifier(crate::graph_v2::classification::Descriptor);
+        secrets::tests::MemorySecretStore, graph_app::Providers};
+    struct BudgetVerifier(crate::graph_v2::classification::Descriptor, Failure);
     impl Verifier for BudgetVerifier {
         fn descriptor(&self) -> &crate::graph_v2::classification::Descriptor { &self.0 }
-        fn qualified_for(&self, policy: &str) -> bool { policy == crate::graph_v2::verification::LUNA_DIAGNOSTIC_POLICY }
+        fn qualified_for(&self, policy: &str) -> bool { matches!(policy, crate::graph_v2::verification::LUNA_DIAGNOSTIC_POLICY | crate::graph_v2::verification::MUSE_DIAGNOSTIC_POLICY) }
         fn assess<'a>(&'a self, _: &'a crate::graph_v2::verification::Request) -> crate::graph_v2::verification::VerificationFuture<'a> {
-            Box::pin(async { Err(ProviderFailure { reason: Failure::Budget, input_tokens: None, output_tokens: None }) })
+            Box::pin(async move { Err(ProviderFailure { reason: self.1, input_tokens: None, output_tokens: None }) })
         }
     }
     let lab = Lab::new();
@@ -1639,19 +1643,19 @@ fn p4_wire_upgrade_reuses_classification_and_never_reopens_unknown_attempts() {
     add(&lab, &project, "A", "App requires permanent internet.");
     add(&lab, &project, "B", "App requires complete offline operation.");
     lab.store.enroll_evolution(&project).unwrap();
-    lab.store.grant_app_graph(&project, "openai", true).unwrap();
+    lab.store.grant_app_graph(&project, provider, true).unwrap();
     let root = tempfile::tempdir().unwrap();
     let ai = AiService::new(AiConfigStore::new(root.path().join("ai.json")),
         std::sync::Arc::new(MemorySecretStore::default()), None);
-    let configured = Providers::new(&ai, &std::sync::Arc::new(crate::graph_v2::app_usage::StepUsage::new(120_000, 128)), "openai").unwrap();
+    let configured = Providers::new(&ai, &std::sync::Arc::new(crate::graph_v2::app_usage::StepUsage::new(120_000, 128)), provider).unwrap();
     let one = Semantic { descriptor: configured.one.descriptor().clone(), ..Semantic::new("one", false) };
     let two = Semantic { descriptor: configured.two.descriptor().clone(), ..Semantic::new("two", true) };
     let mut old = configured.verifier.descriptor().clone();
-    old.capability_version = LEGACY_LUNA_VERIFIER.into();
-    let old = BudgetVerifier(old);
+    old.capability_version = old_version.into();
+    let old = BudgetVerifier(old, failure);
     let fixed = PlaygroundJudge { descriptor: configured.verifier.descriptor().clone(), inner: Judge::new(Reason::Grounded) };
     let mut policy = fixture_policy();
-    policy.version = crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING.into();
+    policy.version = if provider=="opencode" {crate::graph_v2::classification::MUSE_DIAGNOSTIC_ROUTING}else{crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING}.into();
     policy.max_cost_microusd = 100_000;
     let mut pipeline = Pipeline { notices: None, extractor: None, one: &one, two: &two,
         verifier: Some(&old), embedding: Some(&Embed(identity(2))), semantic: &policy,
@@ -1683,7 +1687,7 @@ fn p4_wire_upgrade_reuses_classification_and_never_reopens_unknown_attempts() {
     assert_eq!(one.calls.load(Ordering::SeqCst) + two.calls.load(Ordering::SeqCst), classifier_calls);
     assert_eq!(lab.store.evolution_progress(&project).unwrap().review_only_sources, 2);
     assert!(p4_wire_sources(&lab.store.connection.lock().unwrap(), &project).unwrap().is_empty());
-    assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg2_verification_attempts WHERE json_extract(accounting,'$.failure')='budget'"), attempts);
+    assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg2_verification_attempts WHERE json_extract(accounting,'$.failure') IN ('budget','invalid_schema')"), attempts);
 }
 
 #[test]

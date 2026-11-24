@@ -54,17 +54,18 @@ fn luna_citation_sources(c: &Connection, project: &str) -> rusqlite::Result<BTre
 fn p4_wire_sources(c: &Connection, project: &str) -> Result<BTreeSet<String>> {
     let mut query = c.prepare("SELECT e.payload FROM cg2_claim_relations e
         WHERE e.project_id=?1 AND json_extract(e.payload,'$.status')='deferred'
-          AND json_extract(e.payload,'$.reason')='budget'
-          AND json_extract(e.payload,'$.verifier.capability_version')=?2
+          AND ((json_extract(e.payload,'$.reason')='budget' AND json_extract(e.payload,'$.verifier.capability_version')=?2)
+            OR (json_extract(e.payload,'$.reason')='invalid_schema' AND json_extract(e.payload,'$.verifier.capability_version')=?4))
           AND EXISTS(SELECT 1 FROM cg2_verification_attempts a
             WHERE a.run_id=json_extract(e.payload,'$.run') AND a.candidate_id=json_extract(e.payload,'$.observation.input.pair.id')
-              AND a.state='finished' AND json_extract(a.accounting,'$.failure')='budget'
-              AND json_extract(a.payload,'$.descriptor.capability_version')=?2)
+              AND a.state='finished' AND ((json_extract(a.accounting,'$.failure')='budget' AND json_extract(a.payload,'$.descriptor.capability_version')=?2)
+                OR (json_extract(a.accounting,'$.failure')='invalid_schema' AND json_extract(a.payload,'$.descriptor.capability_version')=?4)))
           AND NOT EXISTS(SELECT 1 FROM cg2_verification_attempts a
             WHERE a.run_id=json_extract(e.payload,'$.run') AND a.candidate_id=json_extract(e.payload,'$.observation.input.pair.id')
-              AND (a.state IN ('pending','uncertain') OR json_extract(a.payload,'$.descriptor.capability_version')=?3))")?;
+              AND (a.state IN ('pending','uncertain') OR json_extract(a.payload,'$.descriptor.capability_version') IN (?3,?5)))")?;
     let rows = query.query_map(params![project, crate::providers::graph_app::LEGACY_LUNA_VERIFIER,
-        crate::providers::graph_app::LUNA_VERIFIER], |row| row.get::<_, String>(0))?;
+        crate::providers::graph_app::LUNA_VERIFIER,crate::providers::graph_app::PREVIOUS_MUSE_VERIFIER,
+        crate::providers::graph_app::MUSE_VERIFIER], |row| row.get::<_, String>(0))?;
     let mut objects = BTreeSet::new();
     for raw in rows {
         let edge: Edge = decode(&raw?)?;
