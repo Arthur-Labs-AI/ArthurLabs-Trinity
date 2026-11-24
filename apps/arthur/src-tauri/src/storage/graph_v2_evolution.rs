@@ -8,6 +8,7 @@ use super::{
     graph_v2_verification::{load_edge, persist, Edge},
     journal::JournaledError,
 };
+use crate::graph_v2_concurrency::ProviderLimiter;
 use crate::graph_v2::{
     claims::{Extraction, ExtractionFailure, ExtractionStatus},
     classification::{
@@ -267,7 +268,7 @@ fn pair_key(input: &Input) -> String {
     };
     let mut ends = [identity(&input.a), identity(&input.b)];
     ends.sort();
-    if input.policy_version == crate::graph_v2::classification::MUSE_DIAGNOSTIC_ROUTING {
+    if crate::graph_v2::classification::muse_diagnostic_routing(&input.policy_version) {
         return fingerprint(&(VERSION, &input.policy_version, &input.a.snapshot.key.project.0, &input.project_epoch, ends));
     }
     fingerprint(&(
@@ -996,6 +997,21 @@ impl CaptureStore {
         pipeline: &Pipeline<'_>,
         stop: &AtomicBool,
     ) -> Result<Option<State>> {
+        self.step_evolution_with(project, now, pipeline, stop, &ProviderLimiter::serial()).await
+    }
+
+    /// CGv2.5 Phase 0. Within one leased source job, S1, S2 and verification
+    /// requests share a provider-aware in-flight ceiling, and verification of a
+    /// candidate starts as soon as its classification settles. Leasing stays
+    /// one job per project, so source fencing and step settlement are unchanged.
+    pub(crate) async fn step_evolution_with(
+        &self,
+        project: &str,
+        now: i64,
+        pipeline: &Pipeline<'_>,
+        stop: &AtomicBool,
+        limiter: &ProviderLimiter,
+    ) -> Result<Option<State>> {
         self.refresh_discovery_deltas(project)?;
         let Some(lease) = self.claim_evolution(project, now, pipeline.cloud_index.is_some() && pipeline.extractor.is_some())? else {
             return Ok(None);
@@ -1003,7 +1019,7 @@ impl CaptureStore {
         let mut diagnostic = Diagnostic::default();
         let mut plan = lease.plan.clone();
         let result = self
-            .run_evolution(&lease, pipeline, stop, &mut plan, &mut diagnostic)
+            .run_evolution(&lease, pipeline, stop, &mut plan, &mut diagnostic, limiter)
             .await;
         let state = match result {
             Ok(state) => state,
@@ -1044,6 +1060,7 @@ impl CaptureStore {
         stop: &AtomicBool,
         plan: &mut Option<Plan>,
         d: &mut Diagnostic,
+        limiter: &ProviderLimiter,
     ) -> Result<State> {
         let stage = |name| { if let Some(notify) = pipeline.stage { notify(name); } };
         stage("updating");
@@ -1442,14 +1459,36 @@ impl CaptureStore {
         };
         d.classification_run = Some(run.clone());
         stage("classifying");
-        let classified = crate::graph_v2_classification_runtime::execute(
-            self,
+        // Progressive publication: verification of a settled positive starts
+        // while the rest of the run is still classifying. Outcomes are recorded
+        // afterwards in the original deterministic candidate order.
+        let classified_done = AtomicBool::new(false);
+        let diagnostic = pipeline.cloud_index.is_some();
+        let classify = async {
+            let report = crate::graph_v2_classification_runtime::execute_with(
+                self,
+                run,
+                pipeline.one,
+                pipeline.two,
+                stop,
+                limiter,
+            )
+            .await;
+            classified_done.store(true, Ordering::SeqCst);
+            report
+        };
+        let stream = self.stream_verification(
             run,
-            pipeline.one,
-            pipeline.two,
+            pipeline.verifier,
             stop,
-        )
-        .await?;
+            &fence,
+            diagnostic,
+            limiter,
+            &classified_done,
+        );
+        let (classified, streamed) = crate::graph_v2_concurrency::join2(classify, stream).await;
+        let classified = classified?;
+        let mut streamed = streamed?;
         partial |= classified.partial;
         d.negative_audit = serde_json::to_value(audit_metrics(&classified.observations)).ok();
         for observation in classified.observations {
@@ -1467,16 +1506,20 @@ impl CaptureStore {
                 continue;
             }
             stage("verifying");
-            let outcome = self
-                .verify_evolution_relation(
-                    run,
-                    &observation.input.pair.id,
-                    pipeline.verifier,
-                    stop,
-                    &fence,
-                    pipeline.cloud_index.is_some(),
-                )
-                .await?;
+            let outcome = match streamed.remove(&observation.input.pair.id) {
+                Some(outcome) => outcome?,
+                None => {
+                    self.verify_evolution_relation(
+                        run,
+                        &observation.input.pair.id,
+                        pipeline.verifier,
+                        stop,
+                        &fence,
+                        diagnostic,
+                    )
+                    .await?
+                }
+            };
             partial |= outcome.partial;
             stage("updating");
             partial |= self.record_outcome(lease, plan, &impacts, outcome, d)?;
@@ -1489,6 +1532,62 @@ impl CaptureStore {
         } else {
             State::Completed
         })
+    }
+
+    /// Verify settled positives concurrently while classification continues.
+    /// Each verification persists through the normal fenced verification path,
+    /// so a published proposal is visible to the GUI as soon as it settles.
+    #[allow(clippy::too_many_arguments)]
+    async fn stream_verification(
+        &self,
+        run: &str,
+        verifier: Option<&dyn Verifier>,
+        stop: &AtomicBool,
+        fence: &(dyn Fn(&Connection) -> Result<bool> + Sync),
+        diagnostic: bool,
+        limiter: &ProviderLimiter,
+        classified_done: &AtomicBool,
+    ) -> Result<BTreeMap<String, Result<super::graph_v2_verification::Outcome>>> {
+        let provider = verifier.map(|v| v.descriptor().provider.clone()).unwrap_or_default();
+        let ceiling = limiter.limit(&provider).max(1);
+        let mut started = BTreeSet::new();
+        let mut outcomes = BTreeMap::new();
+        let mut tasks = crate::graph_v2_concurrency::TaskSet::default();
+        loop {
+            // Read the flag before scanning so a final scan always follows it.
+            let done = classified_done.load(Ordering::SeqCst);
+            if !stop.load(Ordering::Relaxed) && tasks.len() < ceiling {
+                for candidate in self.settled_positive_candidates(run)? {
+                    if tasks.len() >= ceiling {
+                        break;
+                    }
+                    if !started.insert(candidate.clone()) {
+                        continue;
+                    }
+                    let provider = provider.as_str();
+                    tasks.push(async move {
+                        let _permit = limiter.acquire(provider).await;
+                        let outcome = self
+                            .verify_evolution_relation(run, &candidate, verifier, stop, fence, diagnostic)
+                            .await;
+                        (candidate, outcome)
+                    });
+                }
+            }
+            if tasks.is_empty() {
+                if done || stop.load(Ordering::Relaxed) {
+                    break;
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+                continue;
+            }
+            if let Ok(Some((candidate, outcome))) =
+                tokio::time::timeout(std::time::Duration::from_millis(100), tasks.next()).await
+            {
+                outcomes.insert(candidate, outcome);
+            }
+        }
+        Ok(outcomes)
     }
 
     fn record_outcome(

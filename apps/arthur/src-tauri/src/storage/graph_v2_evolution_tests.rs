@@ -1818,3 +1818,80 @@ fn graph_native_incremental_live_preflight() {
     }
     std::fs::write(output,serde_json::to_vec_pretty(&serde_json::json!({"project":project,"delta_sources":queued,"base_unique":base.len(),"with_native_incident_expansion_unique":selected.len(),"new_unique":fresh.len(),"new_claim_pairs":fresh,"groups":groups})).unwrap()).unwrap();
 }
+
+/// CGv2.5 Phase 0: provider-aware concurrency and streaming verification must
+/// publish exactly the graph that the serial worker publishes.
+#[test]
+fn phase0_concurrent_streaming_worker_publishes_the_same_graph_as_serial() {
+    use crate::graph_v2_concurrency::ProviderLimiter;
+    let ideas = [
+        ("Owner", "The control plane should assign one owner to each active workflow."),
+        ("Отговорник", "Контролният слой определя само един отговорник за всеки активен процес."),
+        ("Online", "App requires permanent internet."),
+        ("Offline", "App requires complete offline operation."),
+        ("Sync", "The editor offers optional online sync."),
+        ("Encrypted sync", "The editor offers encrypted online sync for teams."),
+        ("Plants", "Office plants are watered on Fridays."),
+        ("Meeting", "The team meets on Tuesday mornings."),
+    ];
+    let mut graphs = Vec::new();
+    for limiter in [ProviderLimiter::serial(), ProviderLimiter::new([("fixture", 3)], 1)] {
+        let lab = Lab::new();
+        let project = create(&lab, 0);
+        lab.store.enroll_evolution(&project).unwrap();
+        let titles: BTreeMap<String, &str> = ideas
+            .iter()
+            .map(|(title, body)| (lab.object(&project, "idea", title, body), *title))
+            .collect();
+        let extractor = Extractor;
+        let one = Semantic::new("one", false);
+        let two = Semantic::new("two", true);
+        let judge = Judge::new(Reason::Grounded);
+        let embed = Embed(identity(0));
+        let policy = fixture_policy();
+        let retrieval = Default::default();
+        let pipeline = Pipeline {
+            notices: None,
+            extractor: Some(&extractor),
+            one: &one,
+            two: &two,
+            verifier: Some(&judge),
+            embedding: Some(&embed),
+            semantic: &policy,
+            retrieval: &retrieval,
+            cloud_index: None,
+            stage: None,
+        };
+        let mut settled = false;
+        for _ in 0..40 {
+            let state = run(lab.store.step_evolution_with(
+                &project,
+                0,
+                &pipeline,
+                &AtomicBool::new(false),
+                &limiter,
+            ))
+            .unwrap();
+            if state.is_none() {
+                settled = true;
+                break;
+            }
+        }
+        assert!(settled, "job intake did not settle");
+        let mut edges: Vec<String> = active(&lab, &project)
+            .into_iter()
+            .map(|edge| {
+                let (a, b) = edge.endpoints();
+                let mut ends = [titles[a], titles[b]];
+                ends.sort();
+                format!("{:?}|{:?}|{}|{}", edge.kind, edge.status, ends[0], ends[1])
+            })
+            .collect();
+        edges.sort();
+        edges.dedup();
+        graphs.push((edges, one.calls.load(Ordering::SeqCst), two.calls.load(Ordering::SeqCst)));
+    }
+    assert!(!graphs[0].0.is_empty(), "fixture should publish relations");
+    assert_eq!(graphs[0].0, graphs[1].0, "concurrency changed the published graph");
+    assert_eq!((graphs[0].1, graphs[0].2), (graphs[1].1, graphs[1].2), "concurrency changed request volume");
+}

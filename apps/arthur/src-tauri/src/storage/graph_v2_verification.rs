@@ -312,7 +312,7 @@ impl CaptureStore {
             let observation = observation(c,run,candidate)?;
             let outcome = |status, reason| Ok(Admission::Complete(Box::new(Outcome::new(observation.clone(),status,reason,None))));
             if (policy == LUNA_DIAGNOSTIC_POLICY) != is_luna_diagnostic_routing(&manifest.policy.version)
-                || (policy == MUSE_DIAGNOSTIC_POLICY) != (manifest.policy.version == crate::graph_v2::classification::MUSE_DIAGNOSTIC_ROUTING) {
+                || (policy == MUSE_DIAGNOSTIC_POLICY) != crate::graph_v2::classification::muse_diagnostic_routing(&manifest.policy.version) {
                 return outcome(Status::Deferred,Reason::PolicyChanged);
             }
             if !fence(c)? { return outcome(Status::Stale,Reason::Stale); }
@@ -505,7 +505,7 @@ impl CaptureStore {
         }
         let mut outcome = self.verify_relation_inner(
             run, candidate, verifier, stop, fence,
-            if self.semantic_manifest(run)?.policy.version == crate::graph_v2::classification::MUSE_DIAGNOSTIC_ROUTING {
+            if crate::graph_v2::classification::muse_diagnostic_routing(&self.semantic_manifest(run)?.policy.version) {
                 MUSE_DIAGNOSTIC_POLICY
             } else {
                 LUNA_DIAGNOSTIC_POLICY

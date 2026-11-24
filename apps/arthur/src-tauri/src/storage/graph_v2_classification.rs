@@ -497,6 +497,20 @@ impl CaptureStore {
         stage: &Stage,
         descriptor: &Descriptor,
     ) -> Result<Option<Work>> {
+        self.reserve_semantic_work_excluding(run, stage, descriptor, &std::collections::BTreeSet::new())
+    }
+
+    /// `in_flight` names requests this executor has dispatched and not yet
+    /// settled. Their candidates are skipped without being marked unknown.
+    /// Any other unsettled attempt, including one left by a crash, is still an
+    /// `UnknownAttempt` and is never resent automatically.
+    pub(crate) fn reserve_semantic_work_excluding(
+        &self,
+        run: &str,
+        stage: &Stage,
+        descriptor: &Descriptor,
+        in_flight: &std::collections::BTreeSet<String>,
+    ) -> Result<Option<Work>> {
         let manifest = self.semantic_manifest(run)?;
         let expected = match stage {
             Stage::One => &manifest.one,
@@ -548,6 +562,9 @@ impl CaptureStore {
                     "SELECT r.id,r.state,r.attempt FROM cg2_semantic_attempts a JOIN cg2_semantic_requests r ON r.id=a.request_id
                      WHERE a.run_id=?1 AND a.candidate_id=?2 AND a.stage=?3",params![run,observation.input.pair.id,stage.name()],
                     |row|Ok((row.get(0)?,row.get(1)?,row.get(2)?))).optional()?;
+                if let Some((ref request_id,ref state,_))=previous {
+                    if state=="in_flight" && in_flight.contains(request_id) {continue;}
+                }
                 if let Some((_,ref state,tries))=previous {
                     // Only explicit known terminal failures get a bounded retry.
                     if state!="finished" || tries>=manifest.policy.max_retries as i64 {
@@ -591,7 +608,7 @@ impl CaptureStore {
             };
             let bytes = if crate::graph_v2::verification::is_luna_diagnostic_routing(&manifest.policy.version)
                 && crate::providers::graph_semantic::exact_luna(descriptor)
-                || manifest.policy.version == MUSE_DIAGNOSTIC_ROUTING && crate::providers::graph_app::exact_muse(descriptor)
+                || crate::graph_v2::classification::muse_diagnostic_routing(&manifest.policy.version) && crate::providers::graph_app::exact_muse(descriptor)
             {
                 descriptor.max_input_bytes
             } else {
@@ -719,6 +736,21 @@ impl CaptureStore {
         .map_err(JournaledError::flatten)
     }
 
+    /// Candidates whose effective classification is a settled positive. Used by
+    /// progressive publication to start verification before the run finishes.
+    pub(crate) fn settled_positive_candidates(&self, run: &str) -> Result<Vec<String>> {
+        let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+        let mut query = c.prepare(
+            "SELECT candidate_id FROM cg2_semantic_observations WHERE run_id=?1
+             AND json_extract(payload,'$.effective.judgement.verdict.detail.outcome')='relation'
+             AND json_extract(payload,'$.failure') IS NULL ORDER BY candidate_id",
+        )?;
+        let rows = query
+            .query_map([run], |row| row.get::<_, String>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(rows)
+    }
+
     /// Durable, current negative samples for a separate review consumer. Reading
     /// this view never dispatches a provider or changes the accepted decision.
     #[allow(dead_code)]
@@ -792,6 +824,10 @@ impl CaptureStore {
 #[cfg(test)]
 #[path = "graph_v2_classification_tests.rs"]
 pub(crate) mod tests;
+
+#[cfg(test)]
+#[path = "graph_v2_concurrency_tests.rs"]
+mod concurrency_tests;
 
 impl CaptureStore {
     pub(crate) fn defer_semantic_stage(

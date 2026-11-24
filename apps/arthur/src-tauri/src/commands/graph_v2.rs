@@ -56,6 +56,48 @@ pub(crate) struct DiagnosticConfig {
 pub(crate) struct ProjectExecution {
     pub language_provider: String,
     pub unlimited: bool,
+    /// CGv2.5 Phase 0 owner flags. Absent means the historical serial path.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cg25: Option<Phase0Flags>,
+}
+/// Every Phase 0 behaviour is off unless the owner enables it per project.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Phase0Flags {
+    /// Provider-aware concurrent dispatch with streaming verification.
+    #[serde(default)]
+    pub concurrency: bool,
+    /// Versioned diagnostic selective-negative routing (Muse composition only).
+    #[serde(default)]
+    pub selective_negative_diagnostic: bool,
+}
+impl Phase0Flags {
+    pub(crate) fn limiter(&self) -> crate::graph_v2_concurrency::ProviderLimiter {
+        if self.concurrency {
+            crate::graph_v2_concurrency::ProviderLimiter::phase0()
+        } else {
+            crate::graph_v2_concurrency::ProviderLimiter::serial()
+        }
+    }
+    /// The S1 routing version for an app run. Selective routing applies only to
+    /// the Muse composition, and never to a production receipt policy.
+    pub(crate) fn routing(&self, muse: bool) -> &'static str {
+        match (muse, self.selective_negative_diagnostic) {
+            (true, true) => classification::MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC,
+            (true, false) => classification::MUSE_DIAGNOSTIC_ROUTING,
+            (false, _) => APP_DIAGNOSTIC_ROUTING,
+        }
+    }
+    pub(crate) fn audit_ppm(&self, muse: bool) -> BTreeMap<String, u32> {
+        if self.routing(muse) == classification::MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC {
+            classification::SELECTIVE_NEGATIVE_AUDIT_PPM
+                .iter()
+                .map(|(stratum, ppm)| ((*stratum).to_owned(), *ppm))
+                .collect()
+        } else {
+            BTreeMap::from([("routine".into(), 50_000)])
+        }
+    }
 }
 fn execution(root: &Path, project: &str) -> AppResult<ProjectExecution> {
     let path = root.join("graph-diagnostic-config.json");
@@ -66,7 +108,7 @@ fn execution(root: &Path, project: &str) -> AppResult<ProjectExecution> {
     };
     if config.version!=1 { return Err("graph_diagnostic_config_invalid"); }
     let selected = config.projects.get(project).cloned().unwrap_or(ProjectExecution {
-        language_provider: GRAPH_LANGUAGE_PROVIDER.into(), unlimited:false });
+        language_provider: GRAPH_LANGUAGE_PROVIDER.into(), unlimited:false, cg25: None });
     if !matches!(selected.language_provider.as_str(), "openai" | "opencode") { return Err("graph_diagnostic_config_invalid"); }
     Ok(selected)
 }
@@ -548,6 +590,8 @@ pub fn cg2_start(
     drop(active);
 
     let muse = language_provider == "opencode";
+    let flags = execution.cg25.unwrap_or_default();
+    let limiter = flags.limiter();
     let jobs = jobs.inner().clone();
     let store = store.inner().clone();
     tauri::async_runtime::spawn(async move {
@@ -565,9 +609,9 @@ pub fn cg2_start(
             ceiling,
         };
         let policy = Policy {
-            version: if muse { classification::MUSE_DIAGNOSTIC_ROUTING.into() } else { APP_DIAGNOSTIC_ROUTING.into() },
+            version: flags.routing(muse).into(),
             seed: 2041,
-            audit_ppm: BTreeMap::from([("routine".into(), 50_000)]),
+            audit_ppm: flags.audit_ppm(muse),
             high_risk: BTreeSet::new(),
             calibration: None,
             previous_error_claims: BTreeSet::new(),
@@ -636,11 +680,12 @@ pub fn cg2_start(
                 break;
             }
             let result = store
-                .step_evolution(
+                .step_evolution_with(
                     &project_id,
                     time::OffsetDateTime::now_utc().unix_timestamp(),
                     &pipeline,
                     &stop,
+                    &limiter,
                 )
                 .await;
             // A crash before settlement keeps the entire durable hold. A
@@ -730,6 +775,32 @@ pub fn cg2_cancel(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn phase0_flags_are_off_by_default_scoped_per_project_and_selective_only_for_muse() {
+        let root = tempfile::tempdir().unwrap();
+        std::fs::write(root.path().join("graph-diagnostic-config.json"),
+            br#"{"version":1,"projects":{
+                "legacy":{"language_provider":"opencode","unlimited":true},
+                "phase0":{"language_provider":"opencode","unlimited":false,
+                          "cg25":{"concurrency":true,"selective_negative_diagnostic":true}},
+                "luna":{"language_provider":"openai","unlimited":false,
+                        "cg25":{"selective_negative_diagnostic":true}}}}"#).unwrap();
+        let legacy = execution(root.path(), "legacy").unwrap().cg25.unwrap_or_default();
+        assert_eq!(legacy, Phase0Flags::default());
+        assert_eq!(legacy.limiter().limit("opencode"), 1);
+        assert_eq!(legacy.routing(true), classification::MUSE_DIAGNOSTIC_ROUTING);
+        let phase0 = execution(root.path(), "phase0").unwrap().cg25.unwrap();
+        assert_eq!(phase0.limiter().limit("opencode"), 4);
+        assert_eq!(phase0.routing(true), classification::MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC);
+        assert_eq!(phase0.audit_ppm(true).len(), classification::SELECTIVE_NEGATIVE_AUDIT_PPM.len());
+        let luna = execution(root.path(), "luna").unwrap().cg25.unwrap();
+        assert_eq!(luna.routing(false), APP_DIAGNOSTIC_ROUTING, "selective routing is Muse-only");
+        assert_eq!(luna.limiter().limit("openai"), 1, "concurrency stays off unless enabled");
+        std::fs::write(root.path().join("graph-diagnostic-config.json"),
+            br#"{"version":1,"projects":{"x":{"language_provider":"opencode","unlimited":false,"cg25":{"bypass":true}}}}"#).unwrap();
+        assert_eq!(execution(root.path(), "x").err(), Some("graph_diagnostic_config_invalid"));
+    }
 
     #[test]
     fn owner_project_configuration_is_scoped_and_unlimited_ledger_keeps_reservations() {

@@ -21,8 +21,34 @@ pub const APP_DIAGNOSTIC_ROUTING: &str = "cg2.drex.confidence-first.1.app-diagno
 
 pub const MUSE_DIAGNOSTIC_ROUTING: &str = "cg2.drex.confidence-first.1.app-muse-diagnostic";
 
+/// CGv2.5 Phase 0 diagnostic selective-negative routing for the Muse app
+/// composition. Explicitly diagnostic: it is never a calibrated receipt, it
+/// never bypasses S2 for a positive, and it is selected only by an owner flag.
+pub const MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC: &str =
+    "cg25.selective-negative.diagnostic.1.app-muse";
+/// Fixed exploratory operating point bound to the version above. Changing it
+/// requires a new version. Chosen above the 0.80 point indicated by the
+/// retained S1/S2 replay (architecture-audit-2026-11-24) to stay conservative.
+pub const SELECTIVE_NEGATIVE_MIN_NO_RELATION: f64 = 0.90;
+/// Audit inclusion rates for closed negatives, in parts per million.
+pub const SELECTIVE_NEGATIVE_AUDIT_PPM: [(&str, u32); 4] = [
+    ("routine", 50_000),
+    ("near_threshold", 200_000),
+    ("mixed_language", 200_000),
+    ("single_channel", 200_000),
+];
+
 pub fn app_diagnostic_routing(version: &str) -> bool {
-    matches!(version, APP_DIAGNOSTIC_ROUTING | MUSE_DIAGNOSTIC_ROUTING)
+    matches!(
+        version,
+        APP_DIAGNOSTIC_ROUTING | MUSE_DIAGNOSTIC_ROUTING | MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC
+    )
+}
+
+/// Both Muse app policies share the Muse diagnostic verifier, accounting and
+/// pair identity. Only S1 routing differs.
+pub fn muse_diagnostic_routing(version: &str) -> bool {
+    matches!(version, MUSE_DIAGNOSTIC_ROUTING | MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC)
 }
 
 pub fn confidence_first_policy(version: &str) -> bool {
@@ -593,6 +619,106 @@ fn confidence_first_route(
     }
 }
 
+/// Bilingual cue words for relations that similarity and S1 confidence are
+/// known to under-detect: replacement, requirement and explicit opposition.
+/// A cue only forces escalation. It is never evidence of a relation.
+const ESCALATION_CUES: [&str; 26] = [
+    "instead of", "replaces", "replaced", "no longer", "supersede", "retire", "deprecat",
+    "requires", "required", "prerequisite", "only if", "unless", "must not", "contradict",
+    "вместо", "заменя", "замени", "вече не", "отменя", "отмени", "изисква", "задължително",
+    "само ако", "освен ако", "не трябва", "противоречи",
+];
+
+fn escalation_cue(input: &Input) -> bool {
+    [&input.a.claim, &input.b.claim].iter().any(|claim| {
+        let text = claim.statement.to_lowercase();
+        ESCALATION_CUES.iter().any(|cue| text.contains(cue))
+    })
+}
+
+fn cyrillic(text: &str) -> bool {
+    text.chars().any(|c| ('\u{0400}'..='\u{04ff}').contains(&c))
+}
+
+/// Diagnostic selective-negative route. A Drex `no_relation` closes without
+/// S2 only when its `no_relation` probability clears the fixed threshold and no
+/// mandatory escalation applies. Every positive, abstention, competing kind,
+/// prerequisite signal or cue word escalates. Closed negatives are audited by
+/// a deterministic stratified sample, and a sampled negative also escalates so
+/// the diagnostic run records an S2 comparison.
+fn selective_negative_route(
+    run_id: &str,
+    input: &Input,
+    semantic: &Semantic,
+    policy: &Policy,
+) -> Route {
+    let judgement = &semantic.judgement;
+    let mut reasons = Vec::new();
+    let no_relation = semantic
+        .drex_scores
+        .as_ref()
+        .and_then(|scores| scores.probabilities.get("no_relation").copied());
+    let prior_dependency = match judgement.verdict {
+        Verdict::Classified(Label::Relation { kind: RelationKind::DependsOn, direction }) => {
+            Some(direction)
+        }
+        _ => None,
+    };
+    match judgement.verdict {
+        Verdict::Classified(Label::NO_RELATION) => match no_relation {
+            Some(p) if p >= SELECTIVE_NEGATIVE_MIN_NO_RELATION => {}
+            _ => reasons.push(EscalationReason::LowConfidence),
+        },
+        // Drex supplies no citations. A positive always needs S2 in Phase 0.
+        Verdict::Classified(Label::Relation { .. }) => {
+            reasons.push(EscalationReason::MissingEvidence)
+        }
+        _ => reasons.push(EscalationReason::LowConfidence),
+    }
+    if !judgement.competing_kinds.is_empty() {
+        reasons.push(EscalationReason::CompetingKinds);
+    }
+    if !judgement.uncertainties.is_empty() {
+        reasons.extend(judgement.uncertainties.iter().cloned());
+    }
+    if prerequisite_signal(input, prior_dependency) {
+        reasons.push(EscalationReason::ExplicitPrerequisite);
+    }
+    if escalation_cue(input) {
+        reasons.push(EscalationReason::HighConsequence);
+    }
+    if semantic.reason == Reason::UntrustedSource {
+        reasons.push(EscalationReason::UntrustedInput);
+    }
+    let mixed = cyrillic(&input.a.claim.statement) != cyrillic(&input.b.claim.statement);
+    let stratum = if mixed {
+        "mixed_language"
+    } else if no_relation.is_some_and(|p| p < SELECTIVE_NEGATIVE_MIN_NO_RELATION + 0.05) {
+        "near_threshold"
+    } else if input.channels.len() == 1 {
+        "single_channel"
+    } else {
+        "routine"
+    };
+    let closes = reasons.is_empty();
+    let sample = closes.then(|| {
+        let rate = policy
+            .audit_ppm
+            .get(stratum)
+            .or_else(|| policy.audit_ppm.get("routine"))
+            .copied()
+            .unwrap_or(SELECTIVE_NEGATIVE_AUDIT_PPM[0].1);
+        AuditSample::select(policy.seed, run_id, stratum, &input.pair, rate)
+            .expect("validated audit policy")
+    });
+    if sample.as_ref().is_some_and(|s| s.sampled) {
+        reasons.push(EscalationReason::NegativeAudit);
+    }
+    reasons.sort_by_key(|r| format!("{r:?}"));
+    reasons.dedup();
+    Route { reasons, sample, stratum: stratum.into() }
+}
+
 pub fn route(
     run_id: &str,
     input: &Input,
@@ -600,6 +726,9 @@ pub fn route(
     descriptor: &Descriptor,
     policy: &Policy,
 ) -> Route {
+    if descriptor.provider == "drex" && policy.version == MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC {
+        return selective_negative_route(run_id, input, semantic, policy);
+    }
     if descriptor.provider == "drex" && confidence_first_policy(&policy.version) {
         return confidence_first_route(run_id, input, semantic, descriptor, policy);
     }

@@ -318,17 +318,17 @@ impl CaptureStore {
         c.query_row(
             "SELECT EXISTS(
                 SELECT 1 FROM cg2_semantic_runs r JOIN cg2_semantic_requests a ON a.run_id=r.id
-                    WHERE json_extract(r.manifest,'$.policy.version') IN (?1,?2)
+                    WHERE json_extract(r.manifest,'$.policy.version') IN (?1,?2,?3)
                         AND json_extract(a.accounting,'$.failure')='cost_overrun'
                 UNION ALL
                 SELECT 1 FROM cg2_semantic_runs r JOIN cg2_verification_attempts a ON a.run_id=r.id
-                    WHERE json_extract(r.manifest,'$.policy.version') IN (?1,?2) AND
+                    WHERE json_extract(r.manifest,'$.policy.version') IN (?1,?2,?3) AND
                         (a.state='overrun' OR json_extract(a.accounting,'$.failure')='cost_overrun')
                 UNION ALL
                 SELECT 1 FROM cg2_evolution_jobs WHERE json_extract(diagnostic,'$.reasons')
                   LIKE '%embedding_accounting_overrun%'
             )",
-            [crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING, crate::graph_v2::classification::MUSE_DIAGNOSTIC_ROUTING],
+            [crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING, crate::graph_v2::classification::MUSE_DIAGNOSTIC_ROUTING, crate::graph_v2::classification::MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC],
             |row| row.get(0),
         )
         .map_err(|_| READ_ERROR)

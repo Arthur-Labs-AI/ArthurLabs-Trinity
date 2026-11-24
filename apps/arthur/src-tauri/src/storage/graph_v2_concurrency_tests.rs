@@ -1,0 +1,431 @@
+//! CGv2.5 Phase 0: concurrent dispatch, recovery and diagnostic selective routing.
+use super::tests::{answer, descriptor, policy, store_seed};
+use super::*;
+use crate::graph_v2::benchmark::load_corpus;
+use crate::graph_v2::classification::{
+    route, DrexScores, MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC, SELECTIVE_NEGATIVE_AUDIT_PPM,
+};
+use crate::graph_v2::decision::{EscalationReason, Verdict};
+use crate::graph_v2::ontology::{Direction, Label, RelationKind};
+use crate::graph_v2::project::ExecutionMode;
+use crate::graph_v2_classification_runtime::{execute, execute_with};
+use crate::graph_v2_concurrency::{join2, ProviderLimiter};
+use crate::providers::graph_embedding::OPTIONS;
+use crate::recall::testing::{run, Lab};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+use std::time::Duration;
+
+const TRAIN: &[u8] =
+    include_bytes!("../../../../../docs/architecture/cognitive-graph-v2/seed-train.json");
+const DEV: &[u8] =
+    include_bytes!("../../../../../docs/architecture/cognitive-graph-v2/seed-development.json");
+
+/// Every seed object in one project, then the candidates of its first object.
+fn many_inputs(lab: &Lab, policy_version: &str) -> (String, Vec<Input>) {
+    let identity = OPTIONS[0].identity("2026-11-18T00:00:00Z".into());
+    let project = lab.store.create_graph_project("Phase 0", &identity, false).unwrap();
+    let mut ids = Vec::new();
+    for bytes in [TRAIN, DEV] {
+        let corpus = load_corpus(bytes).unwrap();
+        for checkpoint in corpus.projects.iter().map(|p| &p.checkpoints[0]) {
+            for object in &checkpoint.objects {
+                ids.push(store_seed(lab, &project.id, object));
+            }
+        }
+    }
+    let mut inputs = Vec::new();
+    for focus in &ids {
+        let discovery = lab
+            .store
+            .discover_graph_candidates(&project.id, focus, &Default::default(), &AtomicBool::new(false))
+            .unwrap();
+        for input in lab.store.classification_inputs(&discovery, policy_version).unwrap() {
+            if !inputs.iter().any(|known: &Input| known.pair.id == input.pair.id) {
+                inputs.push(input);
+            }
+        }
+        if inputs.len() >= 12 {
+            break;
+        }
+    }
+    inputs.truncate(12);
+    assert!(inputs.len() >= 6, "fixture needs several candidates, found {}", inputs.len());
+    let coverage = inputs[0].coverage.clone();
+    for input in &mut inputs {
+        input.coverage = coverage.clone();
+    }
+    (project.id, inputs)
+}
+
+#[derive(Clone, Copy)]
+enum Reply {
+    Label(Label),
+    /// Drex-shaped `no_relation` with the given `no_relation` probability.
+    DrexNegative(f64),
+    Pending,
+}
+
+/// A provider that records in-flight concurrency and optionally waits.
+struct Tracked<'a> {
+    descriptor: Descriptor,
+    reply: Reply,
+    delay: Duration,
+    live: AtomicUsize,
+    peak: AtomicUsize,
+    calls: AtomicUsize,
+    during: Option<&'a (dyn Fn(usize) + Send + Sync)>,
+}
+impl<'a> Tracked<'a> {
+    fn new(descriptor: Descriptor, reply: Reply, delay_ms: u64) -> Self {
+        Self {
+            descriptor,
+            reply,
+            delay: Duration::from_millis(delay_ms),
+            live: AtomicUsize::new(0),
+            peak: AtomicUsize::new(0),
+            calls: AtomicUsize::new(0),
+            during: None,
+        }
+    }
+}
+impl Provider for Tracked<'_> {
+    fn descriptor(&self) -> &Descriptor {
+        &self.descriptor
+    }
+    fn classify<'a>(
+        &'a self,
+        request: &'a Request,
+    ) -> crate::async_util::BoxFuture<'a, std::result::Result<Completion, ProviderFailure>> {
+        Box::pin(async move {
+            let call = self.calls.fetch_add(1, Ordering::SeqCst) + 1;
+            let now = self.live.fetch_add(1, Ordering::SeqCst) + 1;
+            self.peak.fetch_max(now, Ordering::SeqCst);
+            if let Some(during) = self.during {
+                during(call);
+            }
+            if matches!(self.reply, Reply::Pending) {
+                std::future::pending::<()>().await;
+            }
+            tokio::time::sleep(self.delay).await;
+            self.live.fetch_sub(1, Ordering::SeqCst);
+            let answers: Vec<Answer> = request
+                .inputs
+                .iter()
+                .map(|input| match self.reply {
+                    Reply::Label(label) => answer(input, label),
+                    Reply::DrexNegative(p) => {
+                        let mut a = answer(input, Label::NO_RELATION);
+                        a.drex_scores = Some(DrexScores {
+                            choice: "no_relation".into(),
+                            probabilities: BTreeMap::from([("no_relation".into(), p)]),
+                            margin: p,
+                        });
+                        a.confidence = Some(p);
+                        a
+                    }
+                    Reply::Pending => unreachable!(),
+                })
+                .collect();
+            Ok(Completion {
+                bytes: serde_json::to_vec(&serde_json::json!({ "answers": answers })).unwrap(),
+                reported_model: self.descriptor.revision.clone().unwrap(),
+                input_tokens: Some(10),
+                output_tokens: Some(10),
+            })
+        })
+    }
+}
+
+fn single(model: &str, reasoning: bool, mode: ExecutionMode) -> Descriptor {
+    let mut d = descriptor(model, reasoning, mode);
+    d.max_batch = 1;
+    d
+}
+
+fn begin(lab: &Lab, project: &str, inputs: &[Input], policy: &Policy, one: &Descriptor, two: &Descriptor) -> String {
+    lab.store
+        .begin_semantic_run("phase0", project, inputs, inputs[0].coverage.clone(), policy, one, two)
+        .unwrap()
+}
+
+fn verdicts(report: &RunReport) -> Vec<String> {
+    let mut v: Vec<_> = report
+        .observations
+        .iter()
+        .map(|o| format!("{:?}|{:?}|{}", o.effective.as_ref().map(|s| s.judgement.verdict), o.failure, o.two.is_some()))
+        .collect();
+    v.sort();
+    v
+}
+
+#[test]
+fn concurrent_dispatch_matches_serial_outcomes_and_respects_the_provider_ceiling() {
+    let supports = Label::Relation { kind: RelationKind::Supports, direction: Direction::AToB };
+    let mut results = Vec::new();
+    for limiter in [ProviderLimiter::serial(), ProviderLimiter::new([("fixture", 3)], 1)] {
+        let lab = Lab::new();
+        let (project, inputs) = many_inputs(&lab, "test-policy.1");
+        let one = Tracked::new(single("one", false, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 15);
+        let two = Tracked::new(single("two", true, ExecutionMode::Local), Reply::Label(supports), 15);
+        let mut policy = policy(&one.descriptor);
+        policy.max_requests = 256;
+        policy.max_cost_microusd = 1_000_000;
+        let id = begin(&lab, &project, &inputs, &policy, &one.descriptor, &two.descriptor);
+        let report = run(execute_with(&lab.store, &id, &one, &two, &AtomicBool::new(false), &limiter)).unwrap();
+        // Each candidate is dispatched exactly once per stage.
+        assert_eq!(one.calls.load(Ordering::SeqCst), inputs.len());
+        assert_eq!(two.calls.load(Ordering::SeqCst), inputs.len());
+        assert_eq!(report.requests as usize, 2 * inputs.len());
+        assert!(report.accounting.iter().all(|a| a.failure.is_none()));
+        let peak = one.peak.load(Ordering::SeqCst).max(two.peak.load(Ordering::SeqCst));
+        assert!(peak <= limiter.limit("fixture"), "peak {peak} exceeds the ceiling");
+        results.push((verdicts(&report), report.budget_charged_microusd, peak));
+    }
+    let (serial, concurrent) = (&results[0], &results[1]);
+    assert_eq!(serial.0, concurrent.0, "concurrency changed semantic outcomes");
+    assert_eq!(serial.1, concurrent.1, "concurrency changed durable accounting");
+    assert_eq!(serial.2, 1);
+    assert!(concurrent.2 >= 2, "no concurrency was exercised");
+}
+
+#[test]
+fn cancellation_with_requests_in_flight_settles_each_once_and_never_resends() {
+    let lab = Lab::new();
+    let (project, inputs) = many_inputs(&lab, "test-policy.1");
+    let one = Tracked::new(single("one", false, ExecutionMode::Local), Reply::Pending, 0);
+    let two = Tracked::new(single("two", true, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 0);
+    let mut policy = policy(&one.descriptor);
+    policy.max_requests = 256;
+    policy.max_cost_microusd = 1_000_000;
+    let id = begin(&lab, &project, &inputs, &policy, &one.descriptor, &two.descriptor);
+    let stop = AtomicBool::new(false);
+    let limiter = ProviderLimiter::new([("fixture", 4)], 1);
+    let (report, _) = run(join2(
+        execute_with(&lab.store, &id, &one, &two, &stop, &limiter),
+        async {
+            tokio::time::sleep(Duration::from_millis(120)).await;
+            stop.store(true, Ordering::SeqCst);
+        },
+    ));
+    report.unwrap();
+    // Only the first ceiling-full of requests was ever dispatched.
+    assert_eq!(one.calls.load(Ordering::SeqCst), 4);
+    assert_eq!(two.calls.load(Ordering::SeqCst), 0);
+    let report = lab.store.semantic_report(&id).unwrap();
+    assert_eq!(report.requests, 4);
+    let uncertain = report.accounting.iter().filter(|a| a.failure == Some(Failure::Cancelled)).count();
+    assert_eq!(uncertain, 4, "every dispatched request is settled as cancelled");
+
+    // A later run never resends the cancelled, possibly transmitted requests.
+    let retry = Tracked::new(single("one", false, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 0);
+    let report = run(execute_with(&lab.store, &id, &retry, &two, &AtomicBool::new(false), &limiter)).unwrap();
+    assert_eq!(retry.calls.load(Ordering::SeqCst), inputs.len() - 4);
+    assert_eq!(stage_one_candidates(&report).len(), inputs.len(), "each candidate has exactly one S1 request");
+}
+
+/// Every S1-dispatched candidate, failing if any candidate was sent twice.
+fn stage_one_candidates(report: &RunReport) -> std::collections::BTreeSet<String> {
+    let mut seen = std::collections::BTreeSet::new();
+    for accounting in report.accounting.iter().filter(|a| a.stage == Stage::One) {
+        for candidate in &accounting.candidates {
+            assert!(seen.insert(candidate.clone()), "candidate {candidate} was resent");
+        }
+    }
+    seen
+}
+
+#[test]
+fn crash_with_unsettled_reservations_is_not_resent_by_a_concurrent_restart() {
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("phase0.db");
+    let one = Tracked::new(single("one", false, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 5);
+    let two = Tracked::new(single("two", true, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 5);
+    let (id, total, held) = {
+        let lab = Lab { store: CaptureStore::open(&path).unwrap() };
+        let (project, inputs) = many_inputs(&lab, "test-policy.1");
+        let mut policy = policy(&one.descriptor);
+        policy.max_requests = 256;
+        policy.max_cost_microusd = 1_000_000;
+        let id = begin(&lab, &project, &inputs, &policy, &one.descriptor, &two.descriptor);
+        // Two requests reserved by a concurrent executor, then the process dies.
+        let mut held = std::collections::BTreeSet::new();
+        let mut candidates = std::collections::BTreeSet::new();
+        for _ in 0..2 {
+            let work = lab
+                .store
+                .reserve_semantic_work_excluding(&id, &Stage::One, &one.descriptor, &held)
+                .unwrap()
+                .unwrap();
+            held.insert(work.request.id);
+            candidates.extend(work.request.inputs.iter().map(|i| i.pair.id.clone()));
+        }
+        (id, inputs.len(), candidates)
+    };
+    let store = CaptureStore::open(&path).unwrap();
+    let limiter = ProviderLimiter::new([("fixture", 4)], 1);
+    let report = run(execute_with(&store, &id, &one, &two, &AtomicBool::new(false), &limiter)).unwrap();
+    assert_eq!(one.calls.load(Ordering::SeqCst), total - 2);
+    let sent = stage_one_candidates(&report);
+    assert_eq!(sent.len(), total - 2);
+    assert!(sent.is_disjoint(&held), "an unsettled pre-crash request was resent");
+}
+
+#[test]
+fn revocation_during_concurrent_flight_discards_results_and_halts_dispatch() {
+    let lab = Lab::new();
+    let (project, inputs) = many_inputs(&lab, "test-policy.1");
+    lab.store.set_semantic_permission(&project, "fixture", &Stage::One, true).unwrap();
+    lab.store.set_semantic_permission(&project, "fixture", &Stage::Two, true).unwrap();
+    let revoke = |call: usize| {
+        if call == 3 {
+            lab.store.set_semantic_permission(&project, "fixture", &Stage::One, false).unwrap();
+            lab.store.set_semantic_permission(&project, "fixture", &Stage::Two, false).unwrap();
+        }
+    };
+    let mut one = Tracked::new(single("one", false, ExecutionMode::Cloud), Reply::Label(Label::NO_RELATION), 40);
+    one.during = Some(&revoke);
+    let two = Tracked::new(single("two", true, ExecutionMode::Cloud), Reply::Label(Label::NO_RELATION), 0);
+    let mut policy = policy(&one.descriptor);
+    policy.max_requests = 256;
+    policy.max_cost_microusd = 1_000_000;
+    let id = begin(&lab, &project, &inputs, &policy, &one.descriptor, &two.descriptor);
+    let limiter = ProviderLimiter::new([("fixture", 3)], 1);
+    let report = run(execute_with(&lab.store, &id, &one, &two, &AtomicBool::new(false), &limiter)).unwrap();
+    assert_eq!(one.calls.load(Ordering::SeqCst), 3, "no dispatch after revocation");
+    assert_eq!(two.calls.load(Ordering::SeqCst), 0);
+    assert!(report.observations.iter().all(|o| o.effective.is_none()));
+    assert!(report.observations.iter().all(|o| o.failure == Some(Failure::Permission)));
+}
+
+fn drex_semantic(input: &Input, label: Label, no_relation: Option<f64>) -> Semantic {
+    let mut a = answer(input, label);
+    a.drex_scores = no_relation.map(|p| DrexScores {
+        choice: "no_relation".into(),
+        probabilities: BTreeMap::from([("no_relation".into(), p)]),
+        margin: p,
+    });
+    a.semantic(input, &crate::providers::graph_drex::descriptor()).unwrap()
+}
+
+fn selective_policy(routine_ppm: u32) -> Policy {
+    let mut p = policy(&crate::providers::graph_drex::descriptor());
+    p.version = MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC.into();
+    p.calibration = None;
+    p.high_risk = Default::default();
+    p.audit_ppm = SELECTIVE_NEGATIVE_AUDIT_PPM.iter().map(|(s, r)| ((*s).into(), *r)).collect();
+    p.audit_ppm.insert("routine".into(), routine_ppm);
+    p.audit_ppm.insert("near_threshold".into(), routine_ppm);
+    p.audit_ppm.insert("single_channel".into(), routine_ppm);
+    p.audit_ppm.insert("mixed_language".into(), routine_ppm);
+    p
+}
+
+/// A valid fixture input for building semantics, plus a routed copy whose
+/// claim text carries no cue word. Routing reads only the routed copy; claim
+/// text is rewritten there because the original must stay source-valid.
+fn plain_input(lab: &Lab) -> (Input, Input) {
+    let (_, inputs) = many_inputs(lab, MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC);
+    let input = inputs.into_iter().next().unwrap();
+    let mut routed = input.clone();
+    routed.a.claim.statement = "The kiosk keeps transaction records on-device".into();
+    routed.b.claim.statement = "Weekly reports are shared with the team".into();
+    (input, routed)
+}
+
+#[test]
+fn selective_negative_route_closes_only_confident_uncued_negatives() {
+    let lab = Lab::new();
+    let (valid, input) = plain_input(&lab);
+    let drex = crate::providers::graph_drex::descriptor();
+    let policy = selective_policy(1);
+    let close = route("run", &input, &drex_semantic(&valid, Label::NO_RELATION, Some(0.97)), &drex, &policy);
+    assert!(close.reasons.is_empty(), "{:?}", close.reasons);
+    assert!(close.sample.as_ref().is_some_and(|s| !s.sampled));
+
+    let low = route("run", &input, &drex_semantic(&valid, Label::NO_RELATION, Some(0.85)), &drex, &policy);
+    assert_eq!(low.reasons, vec![EscalationReason::LowConfidence]);
+
+    let unscored = route("run", &input, &drex_semantic(&valid, Label::NO_RELATION, None), &drex, &policy);
+    assert_eq!(unscored.reasons, vec![EscalationReason::LowConfidence]);
+
+    let positive = Label::Relation { kind: RelationKind::Duplicates, direction: Direction::Symmetric };
+    let positive = route("run", &input, &drex_semantic(&valid, positive, Some(0.01)), &drex, &policy);
+    assert!(positive.reasons.contains(&EscalationReason::MissingEvidence), "a positive never bypasses S2");
+
+    for cue in ["Use the east gate instead of the south gate", "Входът вече не е южният"] {
+        let mut cued = input.clone();
+        cued.b.claim.statement = cue.into();
+        let routed = route("run", &cued, &drex_semantic(&valid, Label::NO_RELATION, Some(0.99)), &drex, &policy);
+        assert!(routed.reasons.contains(&EscalationReason::HighConsequence), "{cue}");
+    }
+
+    let mut mixed = input.clone();
+    mixed.b.claim.statement = "Седмичните отчети се споделят с екипа".into();
+    let routed = route("run", &mixed, &drex_semantic(&valid, Label::NO_RELATION, Some(0.99)), &drex, &policy);
+    assert_eq!(routed.stratum, "mixed_language");
+
+    let audited = route("run", &input, &drex_semantic(&valid, Label::NO_RELATION, Some(0.92)), &drex, &selective_policy(1_000_000));
+    assert_eq!(audited.reasons, vec![EscalationReason::NegativeAudit]);
+    assert_eq!(audited.stratum, "near_threshold");
+}
+
+#[test]
+fn production_confidence_first_without_a_receipt_still_escalates_every_candidate() {
+    let lab = Lab::new();
+    let (valid, input) = plain_input(&lab);
+    let drex = crate::providers::graph_drex::descriptor();
+    for version in [
+        crate::graph_v2::classification::CONFIDENCE_FIRST_ROUTING,
+        crate::graph_v2::classification::MUSE_DIAGNOSTIC_ROUTING,
+    ] {
+        let mut p = selective_policy(1);
+        p.version = version.into();
+        let routed = route("run", &input, &drex_semantic(&valid, Label::NO_RELATION, Some(0.999)), &drex, &p);
+        assert_eq!(routed.reasons, vec![EscalationReason::UncalibratedConfidence], "{version}");
+    }
+}
+
+#[test]
+fn selective_run_sends_only_escalated_candidates_to_s2() {
+    let lab = Lab::new();
+    let (project, inputs) = many_inputs(&lab, MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC);
+    lab.store.set_semantic_permission(&project, "drex", &Stage::One, true).unwrap();
+    let one = Tracked::new(crate::providers::graph_drex::descriptor(), Reply::DrexNegative(0.97), 5);
+    let two = Tracked::new(single("two", true, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 5);
+    let mut policy = selective_policy(1);
+    policy.max_requests = 256;
+    policy.max_cost_microusd = 1_000_000_000;
+    let id = begin(&lab, &project, &inputs, &policy, &one.descriptor, &two.descriptor);
+    let report = run(execute_with(&lab.store, &id, &one, &two, &AtomicBool::new(false), &ProviderLimiter::phase0())).unwrap();
+    let escalated = report
+        .observations
+        .iter()
+        .filter(|o| o.route.as_ref().is_some_and(|r| !r.reasons.is_empty()))
+        .count();
+    assert_eq!(two.calls.load(Ordering::SeqCst), escalated);
+    assert!(escalated < inputs.len(), "the fixture should close at least one confident negative");
+    for o in &report.observations {
+        assert_eq!(o.failure, None);
+        let negative = o.effective.as_ref().unwrap().judgement.verdict == Verdict::Classified(Label::NO_RELATION);
+        assert!(negative);
+        if o.route.as_ref().unwrap().reasons.is_empty() {
+            assert!(o.two.is_none(), "closed negatives skip S2");
+            assert!(o.route.as_ref().unwrap().sample.is_some(), "closed negatives carry audit provenance");
+        }
+    }
+}
+
+#[test]
+fn serial_wrapper_is_unchanged_for_existing_callers() {
+    let lab = Lab::new();
+    let (project, inputs) = many_inputs(&lab, "test-policy.1");
+    let one = Tracked::new(single("one", false, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 2);
+    let two = Tracked::new(single("two", true, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 2);
+    let mut policy = policy(&one.descriptor);
+    policy.max_requests = 256;
+    policy.max_cost_microusd = 1_000_000;
+    let id = begin(&lab, &project, &inputs, &policy, &one.descriptor, &two.descriptor);
+    run(execute(&lab.store, &id, &one, &two, &AtomicBool::new(false))).unwrap();
+    assert_eq!(one.peak.load(Ordering::SeqCst), 1);
+    assert_eq!(two.peak.load(Ordering::SeqCst), 1);
+}
