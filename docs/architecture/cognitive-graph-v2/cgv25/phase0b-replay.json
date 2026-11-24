@@ -1,0 +1,288 @@
+{
+  "evidence": {
+    "label": "measured",
+    "cancelled_partial_run": true,
+    "wall_s": 3538,
+    "operator_restart_s": 284,
+    "unanswered_requests": 2,
+    "classification_jobs": 11,
+    "extraction_attempts": 39,
+    "first_verification_dispatch_s": 1083
+  },
+  "constants": {
+    "drex_s": [
+      2.07,
+      "derived"
+    ],
+    "native_old_s": [
+      0.39,
+      "measured"
+    ],
+    "native_new_s": [
+      0.041,
+      "derived"
+    ],
+    "embed_s": [
+      0.5,
+      "assumed"
+    ],
+    "job_fixed_s": [
+      1.0,
+      "assumed"
+    ],
+    "reasoner_s": [
+      12.0,
+      "assumed"
+    ]
+  },
+  "scenarios": [
+    {
+      "scenario": "A original serial (measured, cancelled, partial)",
+      "label": "measured",
+      "bounded_completion_s": 3538,
+      "time_to_first_typed_relation_s": 1083,
+      "note": "includes a 284 s operator restart and two ~45 s provider timeouts"
+    },
+    {
+      "scenario": "A' serial replay (no operator gap, no timeouts)",
+      "label": "projection",
+      "bounded_completion_s": 2971,
+      "time_to_first_typed_relation_s": 760,
+      "critical_path_s": {
+        "p1_all_sources": 483,
+        "indexing_barrier": 483,
+        "classification_and_verification": 2488
+      },
+      "provider_utilization": {
+        "opencode": 0.879,
+        "drex": 0.117,
+        "openai": 0.007
+      },
+      "max_concurrent_requests": 2,
+      "queue_wait_request_s": {
+        "opencode": 33884,
+        "openai": 0,
+        "drex": 2608
+      },
+      "expensive_calls": {
+        "s2": 373,
+        "reasoner": 0,
+        "p4": 36
+      }
+    },
+    {
+      "scenario": "B Phase 0a in-job concurrency",
+      "label": "projection",
+      "bounded_completion_s": 1154,
+      "time_to_first_typed_relation_s": 561,
+      "critical_path_s": {
+        "p1_all_sources": 483,
+        "indexing_barrier": 483,
+        "classification_and_verification": 670
+      },
+      "provider_utilization": {
+        "opencode": 0.566,
+        "drex": 0.05,
+        "openai": 0.017
+      },
+      "max_concurrent_requests": 6,
+      "queue_wait_request_s": {
+        "opencode": 7636,
+        "openai": 0,
+        "drex": 300
+      },
+      "expensive_calls": {
+        "s2": 373,
+        "reasoner": 0,
+        "p4": 36
+      }
+    },
+    {
+      "scenario": "C Phase 0a + diagnostic selective routing",
+      "label": "projection",
+      "bounded_completion_s": 808,
+      "time_to_first_typed_relation_s": 519,
+      "critical_path_s": {
+        "p1_all_sources": 483,
+        "indexing_barrier": 483,
+        "classification_and_verification": 325
+      },
+      "provider_utilization": {
+        "opencode": 0.386,
+        "drex": 0.072,
+        "openai": 0.024
+      },
+      "max_concurrent_requests": 6,
+      "queue_wait_request_s": {
+        "opencode": 584,
+        "openai": 0,
+        "drex": 300
+      },
+      "expensive_calls": {
+        "s2": 89,
+        "reasoner": 0,
+        "p4": 36
+      }
+    },
+    {
+      "scenario": "D Phase 0b concurrent extraction + reservation prefilter",
+      "label": "projection",
+      "bounded_completion_s": 451,
+      "time_to_first_typed_relation_s": 161,
+      "critical_path_s": {
+        "p1_all_sources": 126,
+        "indexing_barrier": 126,
+        "classification_and_verification": 325
+      },
+      "provider_utilization": {
+        "opencode": 0.691,
+        "drex": 0.129,
+        "openai": 0.011
+      },
+      "max_concurrent_requests": 6,
+      "queue_wait_request_s": {
+        "opencode": 2601,
+        "openai": 0,
+        "drex": 300
+      },
+      "expensive_calls": {
+        "s2": 89,
+        "reasoner": 0,
+        "p4": 36
+      }
+    },
+    {
+      "scenario": "E Phase 0b cross-source pipeline (4 jobs)",
+      "label": "projection",
+      "bounded_completion_s": 334,
+      "time_to_first_typed_relation_s": 147,
+      "critical_path_s": {
+        "p1_all_sources": 126,
+        "indexing_barrier": 126,
+        "classification_and_verification": 334
+      },
+      "provider_utilization": {
+        "opencode": 0.933,
+        "drex": 0.174,
+        "openai": 0.015
+      },
+      "max_concurrent_requests": 12,
+      "queue_wait_request_s": {
+        "opencode": 10360,
+        "openai": 0,
+        "drex": 710
+      },
+      "expensive_calls": {
+        "s2": 89,
+        "reasoner": 0,
+        "p4": 36
+      }
+    },
+    {
+      "scenario": "F CGv2.5 core without mandatory P1",
+      "label": "projection",
+      "bounded_completion_s": 72,
+      "time_to_first_typed_relation_s": 20,
+      "critical_path_s": {
+        "p1_all_sources": 0,
+        "indexing_barrier": 5,
+        "classification_and_verification": 72
+      },
+      "provider_utilization": {
+        "opencode": 0.458,
+        "drex": 0.805,
+        "openai": 0.068
+      },
+      "max_concurrent_requests": 10,
+      "queue_wait_request_s": {
+        "openai": 86,
+        "drex": 1029,
+        "opencode": 0
+      },
+      "expensive_calls": {
+        "s2": 0,
+        "reasoner": 11,
+        "p4": 0
+      }
+    }
+  ],
+  "routing": {
+    "label": "replay of the diagnostic policy over retained decisions; Muse agreement is not ground truth",
+    "omits": "anchored prerequisite signal (native only): real escalation is at least this high",
+    "sets": {
+      "cleanroom_partial": {
+        "classified_by_s1": 403,
+        "closed_without_s2": 315,
+        "closed_share": 0.7816,
+        "audited_to_s2": 20,
+        "escalated_to_s2": 68,
+        "s2_share": 0.2184,
+        "escalation_reasons": {
+          "low_confidence": 40,
+          "positive": 8,
+          "cue": 30,
+          "competing_kinds": 3,
+          "uncertainty_marker": 2
+        },
+        "cue_trigger_share": 0.0744,
+        "closed_strata": {
+          "routine": 289,
+          "near_threshold": 24,
+          "mixed_language": 6,
+          "single_channel": 16
+        },
+        "s2_positive_among_closed": 2,
+        "s2_positive_among_audited": 0
+      },
+      "muse_original_plus_incremental": {
+        "classified_by_s1": 1289,
+        "closed_without_s2": 894,
+        "closed_share": 0.6936,
+        "audited_to_s2": 95,
+        "escalated_to_s2": 300,
+        "s2_share": 0.3064,
+        "escalation_reasons": {
+          "cue": 132,
+          "low_confidence": 162,
+          "positive": 32,
+          "uncertainty_marker": 4,
+          "competing_kinds": 7
+        },
+        "cue_trigger_share": 0.1024,
+        "closed_strata": {
+          "routine": 666,
+          "mixed_language": 149,
+          "near_threshold": 91,
+          "single_channel": 83
+        },
+        "s2_positive_among_closed": 4,
+        "s2_positive_among_audited": 2
+      },
+      "luna_project": {
+        "classified_by_s1": 782,
+        "closed_without_s2": 524,
+        "closed_share": 0.6701,
+        "audited_to_s2": 36,
+        "escalated_to_s2": 222,
+        "s2_share": 0.3299,
+        "escalation_reasons": {
+          "cue": 161,
+          "low_confidence": 68,
+          "positive": 10,
+          "abstain": 1,
+          "uncertainty_marker": 5,
+          "competing_kinds": 3
+        },
+        "cue_trigger_share": 0.2059,
+        "closed_strata": {
+          "single_channel": 21,
+          "routine": 475,
+          "near_threshold": 50,
+          "mixed_language": 14
+        },
+        "s2_positive_among_closed": 2,
+        "s2_positive_among_audited": 0
+      }
+    }
+  }
+}

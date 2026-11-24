@@ -2,7 +2,7 @@
 
 Every phase is flag-gated and versioned. CGv2 behaviour remains the default until a phase's gate passes and the owner enables it. No phase rewrites historical records.
 
-The December 4 cut-off covers **Phase 0a (done on `codex/cg25-phase0`)** and **Phase 0b (the next bottleneck, small enough to land)**. Everything after it is post-competition.
+The December 4 cut-off covers **Phase 0a and Phase 0b (both implemented on `codex/cg25-phase0`)** and **Phase 0c live qualification**, which needs owner authorization. Everything after that is post-competition.
 
 ```mermaid
 gantt
@@ -10,8 +10,8 @@ gantt
   title CGv2.5 roadmap (indicative)
   section Before Dec 4
   Phase 0a scheduler + selective routing (done)  :done, p0a, 2026-11-24, 1d
-  Phase 0b cross-job P1 prefetch + Drex batching :p0b, 2026-11-25, 5d
-  Phase 0 live qualification (owner-authorized)  :p0q, after p0b, 2d
+  Phase 0b cross-source pipeline (done)          :done, p0b, 2026-11-24, 1d
+  Phase 0c live qualification (owner-authorized)  :p0q, 2026-11-26, 3d
   section After
   Benchmark build (two reviewers)                 :bm, 2026-12-05, 21d
   Phase 1 reasoner + validator + tiers            :p1, 2026-12-05, 25d
@@ -40,21 +40,39 @@ gantt
 
 **Projected effect** (offline replay of measured clean-room latencies): 59 min → ~33 min with concurrency 4, → ~27 min adding diagnostic selective routing. **This is not enough for the product target.** The remaining floor is the serial P1 barrier (483 s) plus serial between-job native time (927 s, including Drex, embedding and SQLite work).
 
-## Phase 0b — the next floor (target: before Dec 4)
+## Phase 0b — cross-source pipeline (implemented; details in [PHASE0B.md](PHASE0B.md))
 
-1. **P1 prefetch in budgeted steps.** Before job intake, extract all sources lacking a complete projection with up to k = 4 concurrent requests. Each batch runs as a normal step: `reserve_scoped` hold, the `StepUsage` meter and settlement. The same `HeldExtraction` duplicate-attempt guard applies. Projected P1 time: 483 s → ~126 s (k = 4) [replay].
-2. **Drex concurrency confirmation.** Phase 0a already runs Drex S1 at ceiling 6 inside a job. Instrument stage timestamps so the 927 s of non-Muse time can finally be split into Drex, embedding, retrieval and SQLite components [currently unmeasured].
-3. **Adaptive backoff:** on 429 or quota, halve that provider's effective ceiling for the run, and record it.
-4. **Stage telemetry:** `first_relation_at`, `published_relations` and per-stage busy and wait seconds in `cg2_processing`.
+**Delivered** behind `cg25.pipelined`:
 
-**Gate:**
+- schema 19 (source-level lease exclusivity) and a bounded multi-lease scheduler;
+- one global provider limiter shared by P1, embedding, S1, S2 and P4 across up to 4 source jobs;
+- concurrent P1 extraction;
+- planning against indexed partners only, with late partners recovered by one quiescent frontier delta wave;
+- a shared-pair owner wait;
+- per-step usage meters, the reservation prefilter (70.6 → 7.5 ms per request offline), immediate post-index yield;
+- the S1→S2 fallthrough fix and settled-vs-uncertain cancellation.
 
-- offline fault tests for prefetch under cancel, revoke and crash;
-- live 40-idea qualification (owner-authorized spend only) ≤ 15 min end to end, first relation ≤ 3 min;
-- zero throttle failures at the chosen ceilings;
-- ledger reconciliation exact.
+**Removes:**
 
-**Why not multi-lease now:** concurrent jobs per project need a fencing review (the `busy` check in `claim_evolution` is a deliberate invariant) and per-step usage attribution. That is too risky for the cut-off. It is Phase 1 work.
+- the project-wide single-lease invariant (the serial path keeps it in code as rollback);
+- the global extraction barrier in pipelined mode;
+- O(N²) reservation decoding.
+
+**Gate (passed offline):**
+
+- identical published graph and paid volume vs serial;
+- zero duplicate dispatch under pair contention;
+- shared ceilings respected;
+- cancellation, crash, stale-revision, late-extraction, late-embedding and cross-job revocation tests;
+- frontier convergence.
+
+**Projected effect** (replay of the cancelled partial clean-room workload): 2,971 s serial → **334 s**, first typed relation 760 s → 147 s. OpenCode at the unqualified ceiling of 4 becomes the binding resource (93%).
+
+## Phase 0c — live qualification (owner-authorized; before Dec 4 if approved)
+
+- Run the concurrency ramp and qualification plan in PHASE0B.md §8.
+- The resulting ceilings replace the conservative defaults.
+- Gate: PHASE0B.md §8 acceptance criteria.
 
 ## Phase 1 — CGv2.5 core (≈ 4 weeks after Dec 4)
 
@@ -62,7 +80,7 @@ gantt
 2. Native validator with about six rules (SPEC §4.6). The rules being demoted remain as explanation metadata.
 3. Tiers and votes (additive migration). Historical rows project to Possible. The UI keeps all seven kinds visible.
 4. Deterministic segmentation plus cue channels. **P1 continues as an experimental retrieval channel.**
-5. Multi-lease job concurrency with a fencing review and per-step usage attribution.
+5. Cross-run Drex wire batching (multi-run settlement) and per-partner run splitting, so Muse starts before a run's S1 completes.
 6. **Benchmark (in parallel; owner reviewers):**
    - ≥ 450 positives across 7 kinds × EN/BG/EN↔BG;
    - ≥ 400 hard negatives and ≥ 400 representative negatives;
