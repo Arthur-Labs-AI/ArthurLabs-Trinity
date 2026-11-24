@@ -288,7 +288,9 @@ fn export_cleanroom_live_qualification() {
 #[ignore = "explicit owner-authorized Phase 0c provisioning; raw ideas only, no inference"]
 fn export_phase0c_live_qualification() {
     // One fresh profile per cold run (run 1 debug, run 2 release).
-    const PHASE0C: [&str; 2] = ["dev.kaloyan.arthur.cg25-phase0c-20261124", "dev.kaloyan.arthur.cg25-phase0c-r2-20261124"];
+    const PHASE0C: [&str; 3] = ["dev.kaloyan.arthur.cg25-phase0c-20261124", "dev.kaloyan.arthur.cg25-phase0c-r2-20261124",
+        "dev.kaloyan.arthur.cg25-phase0c-r3-20261124"];
+    let jobs: Option<usize> = std::env::var("ARTHUR_PHASE0C_JOBS").ok().map(|v| v.parse().unwrap());
     let path = std::path::PathBuf::from(std::env::var_os("ARTHUR_PHASE0C_PROFILE").expect("fresh profile required"));
     assert!(path.is_absolute() && path.file_name().and_then(|s| s.to_str()).is_some_and(|n| PHASE0C.contains(&n)));
     assert_eq!(std::env::var("ARTHUR_PHASE0C_APPROVED").as_deref(), Ok("YES"));
@@ -315,7 +317,11 @@ fn export_phase0c_live_qualification() {
         path.join("graph-diagnostic-config.json"),
         serde_json::to_vec_pretty(&serde_json::json!({"version": 1, "projects": {&id: {
             "language_provider": "opencode", "unlimited": true,
-            "cg25": {"concurrency": true, "pipelined": true, "selective_negative_diagnostic": true}
+            "cg25": if let Some(jobs) = jobs {
+                serde_json::json!({"concurrency": true, "pipelined": true, "selective_negative_diagnostic": true, "pipelined_jobs": jobs})
+            } else {
+                serde_json::json!({"concurrency": true, "pipelined": true, "selective_negative_diagnostic": true})
+            }
         }}}))
         .unwrap(),
     )

@@ -74,6 +74,9 @@ pub(crate) struct Phase0Flags {
     /// the provider-aware limiter. Implies `concurrency`.
     #[serde(default)]
     pub pipelined: bool,
+    /// Concurrent source jobs for the pipeline (default 4, at most 16).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pipelined_jobs: Option<usize>,
 }
 impl Phase0Flags {
     /// Concurrent source jobs in the Phase 0b pipeline.
@@ -84,7 +87,7 @@ impl Phase0Flags {
         if self.pipelined {
             Schedule::pipelined(
                 ProviderLimiter::phase0(),
-                Self::PIPELINED_JOBS,
+                self.pipelined_jobs.unwrap_or(Self::PIPELINED_JOBS).clamp(1, 16),
                 if muse { "opencode" } else { "openai" },
                 "openai",
             )
