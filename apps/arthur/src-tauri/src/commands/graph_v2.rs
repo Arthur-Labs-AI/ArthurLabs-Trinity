@@ -94,7 +94,8 @@ pub(crate) struct Phase0Flags {
     /// CGv2.5: Drex claim pairs per classification request (default 3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drex_batch: Option<usize>,
-    /// Reasoner contract (1 or 2; default 1 until qualified).
+    /// Reasoner contract: 2 by default (qualified in the semantic
+    /// remediation campaign); 1 is the rollback to the run-2 contract.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub reasoner_contract: Option<u8>,
     /// Partners per reasoner request (1..=4; default 4).
@@ -130,6 +131,11 @@ impl Phase0Flags {
     /// The unified reasoner needs native segments (it cites segment indices).
     pub(crate) fn cg25_reasoner(&self) -> bool {
         self.reasoner && self.native_segments
+    }
+
+    /// Rollback to reasoner contract v1 (`cg25.reasoner.1`).
+    pub(crate) fn reasoner_v1(&self) -> bool {
+        self.reasoner_contract == Some(1)
     }
 
     pub(crate) fn limiter(&self) -> crate::graph_v2_concurrency::ProviderLimiter {
@@ -733,10 +739,10 @@ pub fn cg2_start(
     let flags = execution.cg25.unwrap_or_default();
     let mut schedule = flags.schedule(muse);
     if flags.cg25_reasoner() {
-        schedule.reasoner = Some(if flags.reasoner_contract == Some(2) {
-            providers.reasoner_v2.clone()
-        } else {
+        schedule.reasoner = Some(if flags.reasoner_v1() {
             providers.reasoner.clone()
+        } else {
+            providers.reasoner_v2.clone()
         });
         if let Some(batch) = flags.reasoner_batch {
             schedule.reasoner_batch = batch.clamp(1, crate::graph_v2::reasoner::MAX_PARTNERS);
@@ -1013,6 +1019,9 @@ mod tests {
         assert!(schedule.scoped_discovery && schedule.streaming);
         assert_eq!(schedule.extraction_provider, None, "P1 takes no provider slot");
         assert!(flags.cg25_reasoner());
+        assert!(!flags.reasoner_v1(), "contract v2 is the default");
+        let rollback: Phase0Flags = serde_json::from_str(r#"{"reasoner":true,"native_segments":true,"reasoner_contract":1}"#).unwrap();
+        assert!(rollback.reasoner_v1());
         assert_eq!(flags.routing(true), classification::MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC);
         // The reasoner never runs without native segments; defaults stay legacy.
         let partial: Phase0Flags = serde_json::from_str(r#"{"reasoner":true}"#).unwrap();

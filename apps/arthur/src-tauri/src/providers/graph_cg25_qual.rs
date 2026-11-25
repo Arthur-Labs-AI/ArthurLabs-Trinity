@@ -410,3 +410,60 @@ fn cg25_reasoner_semantic_campaign() {
     println!("CG25_SEM_DONE reasoner={} drex_requests={} drex_pairs={} reported_microusd={reported} unresolved={unresolved}",
         results.len(), drex_results.len(), drex_inputs.len());
 }
+
+
+/// Offline: re-apply the current native validator to the stored raw answers
+/// of a campaign (no inference). Requests are rebuilt deterministically from
+/// the frozen cases and groups.
+#[test]
+#[ignore = "offline re-validation of stored campaign answers"]
+fn cg25_revalidate_campaign() {
+    let dir = std::path::PathBuf::from(std::env::var_os("ARTHUR_CG25_SEM_OUT").expect("campaign dir"));
+    let cases: serde_json::Value = serde_json::from_slice(&std::fs::read(std::env::var_os("ARTHUR_CG25_SEM_CASES").unwrap()).unwrap()).unwrap();
+    let groups: serde_json::Value = serde_json::from_slice(&std::fs::read(std::env::var_os("ARTHUR_CG25_SEM_GROUPS").unwrap()).unwrap()).unwrap();
+    let mut ideas = std::collections::BTreeMap::new();
+    for case in cases["cases"].as_array().unwrap() {
+        let id = case["id"].as_str().unwrap();
+        ideas.insert(format!("{id}#F"), campaign_idea(&format!("{id}#F"), &case["focus"]).0);
+        ideas.insert(format!("{id}#P"), campaign_idea(&format!("{id}#P"), &case["partner"]).0);
+    }
+    for group in groups["groups"].as_array().unwrap() {
+        let gid = group["id"].as_str().unwrap();
+        ideas.insert(format!("{gid}#F"), campaign_idea(&format!("{gid}#F"), &group["focus"]).0);
+        for (i, v) in group["partners"].as_array().unwrap().iter().enumerate() {
+            ideas.insert(format!("{gid}#P{i}"), campaign_idea(&format!("{gid}#P{i}"), v).0);
+        }
+    }
+    let input = std::fs::read_to_string(dir.join("reasoner-results.jsonl")).unwrap();
+    let mut out = String::new();
+    let mut changed = 0;
+    for line in input.lines() {
+        let mut row: serde_json::Value = serde_json::from_str(line).unwrap();
+        let contract = if row["contract"] == "v2" { Contract::V2 } else { Contract::V1 };
+        let partners: Vec<String> = row["partners"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect();
+        let focus = partners[0].split('#').next().unwrap().to_string() + "#F";
+        let request = rsn::Request {
+            id: row["request_id"].as_str().unwrap().into(),
+            focus: ideas[&focus].clone(),
+            partners: partners.iter().map(|p| rsn::Partner { idea: ideas[p].clone(), hints: vec![] }).collect(),
+        };
+        if let Some(raw) = row.get("raw").filter(|r| !r.is_null()) {
+            let bytes = serde_json::to_vec(raw).unwrap();
+            let outcome = rsn::decode(&bytes).map_err(|e| format!("{e:?}"))
+                .and_then(|w| rsn::validate_with(contract, &request, &w).map_err(|e| format!("{e:?}")));
+            let new = outcome.as_ref().ok().map(|o| serde_json::to_value(o).unwrap());
+            if new.as_ref() != row.get("outcome") { changed += 1; }
+            row["outcome"] = new.unwrap_or(serde_json::Value::Null);
+            row["validation_error"] = outcome.err().map(serde_json::Value::from).unwrap_or(serde_json::Value::Null);
+        }
+        out.push_str(&row.to_string());
+        out.push('\n');
+    }
+    let target = dir.join("revalidated");
+    std::fs::create_dir_all(&target).unwrap();
+    std::fs::write(target.join("reasoner-results.jsonl"), out).unwrap();
+    for f in ["drex-targeted.json", "meter.json"] {
+        let _ = std::fs::copy(dir.join(f), target.join(f));
+    }
+    println!("CG25_REVALIDATED rows_changed={changed}");
+}

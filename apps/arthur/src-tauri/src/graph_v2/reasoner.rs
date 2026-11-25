@@ -619,7 +619,10 @@ pub fn safeguard(r: &WireRelation) -> Result<(), &'static str> {
             }
         }
         RelationKind::Supersedes => {
-            if r.subject != Subject::SameReferent || r.action == Action::DistinctAction {
+            // A replacement prescribes a different action for the same
+            // referent (east gate instead of south gate); Ontology v2 requires
+            // explicit displacement for the same scope, not the same action.
+            if r.subject != Subject::SameReferent {
                 return Err("supersession_needs_same_referent");
             }
             if r.uncertainty == Uncertainty::High {
@@ -1115,5 +1118,16 @@ pub(crate) mod tests {
         let out: WireOutput = serde_json::from_value(json!({"partners":[{"partner":"P1","abstain":"none","relations":[
             rel("extends", "focus_to_partner", (1, "Ноемврийското решение отменя августовския маршрут за преглед"), (0, "The August design sent every code review through the larger cloud model"), "same_referent", "compatible_action")]}]})).unwrap();
         assert_eq!(validate(&req, &out).unwrap().proposals.len(), 1);
+    }
+
+    #[test]
+    fn a_replacement_with_a_different_action_can_supersede() {
+        let req = request(
+            idea("new", "Gate", "We replace the south gate entrance with the east gate for all couriers."),
+            vec![idea("old", "Courier entrance", "Couriers enter at the south gate.")],
+        );
+        let o = v2(&req, vec![rel2("supersedes", "focus_to_partner", (0, "We replace the south gate entrance with the east gate"), (0, "Couriers enter at the south gate"), "same_referent", "distinct_action",
+            st("in_force", "rule_or_decision", "current"), st("in_force", "rule_or_decision", "current"))]);
+        assert_eq!(o.proposals.len(), 1, "{:?}", o.rejections);
     }
 }
