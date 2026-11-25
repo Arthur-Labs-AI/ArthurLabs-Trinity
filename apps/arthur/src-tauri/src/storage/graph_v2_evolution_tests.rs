@@ -2199,16 +2199,18 @@ mod phase0b {
         bag_embed: bool,
         /// CGv2.5 Phase 1b: native segmentation instead of the P1 fixture.
         native: bool,
+        /// Drex fixture returns the semantic fixture label instead of no_relation.
+        drex_labels: bool,
     }
     impl Default for Knobs<'_> {
         fn default() -> Self {
-            Self { fail_once: &[], late: None, extract_during: None, stop_after: None, abandon_after: None, bag_embed: false, native: false }
+            Self { fail_once: &[], late: None, extract_during: None, stop_after: None, abandon_after: None, bag_embed: false, native: false, drex_labels: false }
         }
     }
 
     fn execute(rig: &Rig<'_>, schedule: &Schedule, knobs: Knobs<'_>) -> Option<Outcome> {
         let shared = StepUsage::new(1_000_000, 100_000);
-        let one_inner = Semantic::new("one", false);
+        let one_inner = Semantic::new("one", knobs.drex_labels);
         let two_inner = Semantic::new("two", true);
         let one = Slow { inner: &one_inner, key: "s1", delay: 15, track: rig.track, meter: &shared };
         let two = Slow { inner: &two_inner, key: "s2", delay: 25, track: rig.track, meter: &shared };
@@ -2600,5 +2602,259 @@ mod phase0b {
         assert_eq!(track.calls("embed_text") - before, 2);
         assert_eq!(track.calls("p1"), 0);
         assert_no_duplicate_dispatch(&r.lab);
+    }
+
+    // -----------------------------------------------------------------------
+    // CGv2.5 Phase 1c/1d: unified evidence reasoner and tiers.
+    // -----------------------------------------------------------------------
+    use crate::graph_v2::reasoner::{self as rsn, Reasoner};
+    use crate::graph_v2::tiers::{IndependentVerifier, VerifierVerdict};
+
+    #[derive(Default)]
+    struct FixtureReasoner {
+        calls: AtomicUsize,
+        log: Mutex<Vec<rsn::Request>>,
+        /// Fail every request with this reason.
+        failure: Option<Failure>,
+        descriptor: OnceCell<crate::graph_v2::classification::Descriptor>,
+    }
+    use std::sync::OnceLock as OnceCell;
+    impl FixtureReasoner {
+        fn failing(reason: Failure) -> Self {
+            Self { failure: Some(reason), ..Default::default() }
+        }
+    }
+    fn texts(idea: &rsn::Idea) -> String {
+        idea.segments.iter().map(|&(s, e)| &idea.body[s..e]).collect::<Vec<_>>().join(" ")
+    }
+    fn first(idea: &rsn::Idea) -> String {
+        let (s, e) = idea.segments[0];
+        idea.body[s..e].trim_end_matches('.').to_string()
+    }
+    impl Reasoner for FixtureReasoner {
+        fn descriptor(&self) -> &crate::graph_v2::classification::Descriptor {
+            self.descriptor.get_or_init(|| {
+                let mut d = descriptor("reasoner", true, ExecutionMode::Local);
+                d.provider = "fixture".into();
+                d.capability_version = "cg25.reasoner.fixture".into();
+                d
+            })
+        }
+        fn reason<'a>(
+            &'a self,
+            request: &'a rsn::Request,
+        ) -> crate::async_util::BoxFuture<'a, std::result::Result<Completion, ProviderFailure>> {
+            Box::pin(async move {
+                self.calls.fetch_add(1, Ordering::SeqCst);
+                self.log.lock().unwrap().push(request.clone());
+                tokio::time::sleep(Duration::from_millis(20)).await;
+                if let Some(reason) = self.failure {
+                    return Err(ProviderFailure { reason, input_tokens: None, output_tokens: None });
+                }
+                let f = texts(&request.focus);
+                let partners: Vec<_> = request.partners.iter().enumerate().map(|(i, p)| {
+                    let o = texts(&p.idea);
+                    let both = |x: &str, y: &str| (f.contains(x) && o.contains(y)) || (f.contains(y) && o.contains(x));
+                    let rel = |kind: &str, direction: &str, action: &str| serde_json::json!({
+                        "kind": kind, "direction": direction,
+                        "focus_quotes": [{"segment": 0, "quote": first(&request.focus)}],
+                        "partner_quotes": [{"segment": 0, "quote": first(&p.idea)}],
+                        "subject": "same_referent", "action": action, "scope": "same", "conditions": "compatible",
+                        "competing": {"kind": "none", "why": "-"}, "uncertainty": "low"});
+                    let relations = if both("permanent internet", "complete offline") {
+                        vec![rel("contradicts", "symmetric", "opposed_action")]
+                    } else if both("optional online sync", "encrypted online sync") {
+                        vec![rel("extends", if f.contains("encrypted") { "focus_to_partner" } else { "partner_to_focus" }, "compatible_action")]
+                    } else {
+                        vec![]
+                    };
+                    let abstain = if relations.is_empty() { "no_relation" } else { "none" };
+                    serde_json::json!({"partner": rsn::alias(i), "relations": relations, "abstain": abstain})
+                }).collect();
+                Ok(Completion {
+                    bytes: serde_json::to_vec(&serde_json::json!({"partners": partners})).unwrap(),
+                    reported_model: "reasoner".into(),
+                    input_tokens: Some(100),
+                    output_tokens: Some(40),
+                })
+            })
+        }
+    }
+
+    struct FixtureVerifier(crate::graph_v2::classification::Descriptor, AtomicUsize);
+    impl IndependentVerifier for FixtureVerifier {
+        fn descriptor(&self) -> &crate::graph_v2::classification::Descriptor {
+            &self.0
+        }
+        fn verify<'a>(
+            &'a self,
+            _proposal: &'a rsn::Proposal,
+            _source: &'a rsn::Idea,
+            _target: &'a rsn::Idea,
+        ) -> std::pin::Pin<Box<dyn std::future::Future<Output = std::result::Result<VerifierVerdict, Failure>> + Send + 'a>> {
+            self.1.fetch_add(1, Ordering::SeqCst);
+            Box::pin(async { Ok(VerifierVerdict::Supports) })
+        }
+    }
+
+    fn reasoning(reasoner: &Arc<FixtureReasoner>) -> Schedule {
+        let mut schedule = scoped(true);
+        schedule.extraction_provider = None;
+        schedule.reasoner = Some(reasoner.clone());
+        schedule
+    }
+
+    fn tiers(lab: &Lab, titles: &BTreeMap<String, &str>) -> Vec<String> {
+        let c = lab.store.connection.lock().unwrap();
+        let mut q = c.prepare("SELECT kind, tier, source_object, target_object, json_extract(payload,'$.agreement.held_by'), direction FROM cg25_relations ORDER BY 1,2").unwrap();
+        let mut out: Vec<String> = q.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, String>(3)?, r.get::<_, Option<String>>(4)?, r.get::<_, String>(5)?)))
+            .unwrap()
+            .map(|r| {
+                let (k, t, s, d, h, dir) = r.unwrap();
+                let mut ends = [titles[&s], titles[&d]];
+                if dir == "symmetric" {
+                    ends.sort();
+                }
+                format!("{k}|{t}|{}->{}|{}", ends[0], ends[1], h.unwrap_or_default())
+            })
+            .collect();
+        out.sort();
+        out
+    }
+
+    fn no_repeated_reasoner_dispatch(lab: &Lab, reasoner: &FixtureReasoner) {
+        // Every unordered idea revision pair was sent at most once.
+        let mut seen = BTreeSet::new();
+        for request in reasoner.log.lock().unwrap().iter() {
+            for p in &request.partners {
+                let mut key = [(&request.focus.object, &request.focus.revision), (&p.idea.object, &p.idea.revision)];
+                key.sort();
+                assert!(seen.insert(format!("{key:?}")), "idea pair dispatched twice: {key:?}");
+            }
+        }
+        assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg25_reasoner_requests WHERE state='in_flight'"), 0);
+    }
+
+    #[test]
+    fn reasoner_mode_publishes_evidence_relations_without_s2_p1_or_p4() {
+        let track = Track::default();
+        let r = rig(&track, &IDEAS);
+        let reasoner = Arc::new(FixtureReasoner::default());
+        execute(&r, &reasoning(&reasoner), native()).unwrap();
+        assert_eq!(track.calls("s2"), 0, "S2 ran in reasoner mode");
+        assert_eq!(track.calls("p1"), 0);
+        assert_eq!(r.lab.store.query_i64_for_test("SELECT count(*) FROM cg2_verification_attempts"), 0, "P4 ran");
+        let got = tiers(&r.lab, &r.titles);
+        // Drex says no_relation for everything here: visible disagreement, Possible.
+        assert_eq!(got, vec![
+            "contradicts|possible|Offline->Online|drex_disagrees".to_string(),
+            "extends|possible|Encrypted sync->Sync|drex_disagrees".to_string(),
+        ], "{got:?}");
+        no_repeated_reasoner_dispatch(&r.lab, &reasoner);
+        let pairs = r.lab.store.query_i64_for_test("SELECT count(*) FROM cg25_idea_pairs");
+        let sent: usize = reasoner.log.lock().unwrap().iter().map(|q| q.partners.len()).sum();
+        assert_eq!(pairs as usize, sent);
+        assert!(reasoner.calls.load(Ordering::SeqCst) < sent.max(1) + 1, "partners were batched per focus");
+        assert!(r.lab.store.query_i64_for_test("SELECT count(*) FROM cg25_idea_pairs WHERE state<>'resolved'") == 0);
+        println!("CG25_REASONER requests={} idea_pairs={} s1={}", reasoner.calls.load(Ordering::SeqCst), pairs, track.calls("s1"));
+    }
+
+    #[test]
+    fn drex_agreement_and_the_independent_verifier_set_tiers() {
+        // Drex agrees: extends becomes Agreed; contradicts (high-impact) is held.
+        let track = Track::default();
+        let r = rig(&track, &IDEAS);
+        let reasoner = Arc::new(FixtureReasoner::default());
+        execute(&r, &reasoning(&reasoner), Knobs { drex_labels: true, ..native() }).unwrap();
+        assert_eq!(tiers(&r.lab, &r.titles), vec![
+            "contradicts|possible|Offline->Online|high_impact_verification_required".to_string(),
+            "extends|agreed|Encrypted sync->Sync|".to_string(),
+        ]);
+        // With an independent verifier both reach Confirmed.
+        let track = Track::default();
+        let r = rig(&track, &IDEAS);
+        let reasoner = Arc::new(FixtureReasoner::default());
+        let mut d = descriptor("verifier", false, ExecutionMode::Local);
+        d.provider = "fixture".into();
+        let verifier = Arc::new(FixtureVerifier(d, AtomicUsize::new(0)));
+        let mut schedule = reasoning(&reasoner);
+        schedule.verifier = Some(verifier.clone());
+        execute(&r, &schedule, Knobs { drex_labels: true, ..native() }).unwrap();
+        assert_eq!(tiers(&r.lab, &r.titles), vec![
+            "contradicts|confirmed|Offline->Online|".to_string(),
+            "extends|confirmed|Encrypted sync->Sync|".to_string(),
+        ]);
+        assert_eq!(verifier.1.load(Ordering::SeqCst), 2);
+        // History is append-only and every relation has version-1 history.
+        assert_eq!(r.lab.store.query_i64_for_test("SELECT count(*) FROM cg25_relation_history"), 2);
+        // Read projection: all seven kinds advertised, tiers, evidence quotes,
+        // and Related neighbors computed from object vectors alone.
+        let view = r.lab.store.cg25_view(&r.project).unwrap();
+        assert_eq!(view.kinds.len(), 7);
+        assert_eq!(view.relations.len(), 2);
+        assert!(view.relations.iter().all(|v| v.tier == "confirmed" && !v.source.quotes.is_empty() && !v.target.quotes.is_empty()));
+        let titled = |o: &str| r.titles[o];
+        assert!(view.related.iter().any(|e| [titled(&e.a), titled(&e.b)].contains(&"Sync") && [titled(&e.a), titled(&e.b)].contains(&"Encrypted sync")),
+            "related neighbors missing: {:?}", view.related);
+        assert!(view.related.iter().all(|e| e.similarity >= crate::storage::graph_v25_scoped::RELEVANCE_MIN));
+    }
+
+    #[test]
+    fn an_unknown_reasoner_attempt_is_never_resent() {
+        let track = Track::default();
+        let r = rig(&track, &IDEAS);
+        let failing = Arc::new(FixtureReasoner::failing(Failure::UnknownAttempt));
+        execute(&r, &reasoning(&failing), native()).unwrap();
+        let sent = failing.calls.load(Ordering::SeqCst);
+        assert!(sent > 0);
+        assert_eq!(r.lab.store.query_i64_for_test("SELECT count(*) FROM cg25_reasoner_requests WHERE state='uncertain'") as usize, sent);
+        // A later healthy run never redispatches the uncertain pairs.
+        let healthy = Arc::new(FixtureReasoner::default());
+        r.lab.store.enroll_evolution(&r.project).unwrap();
+        execute(&r, &reasoning(&healthy), native());
+        assert_eq!(healthy.calls.load(Ordering::SeqCst), 0, "uncertain pairs were resent");
+        assert!(tiers(&r.lab, &r.titles).is_empty());
+        no_repeated_reasoner_dispatch(&r.lab, &failing);
+    }
+
+    #[test]
+    fn a_definite_reasoner_failure_releases_pairs_and_an_edit_rebinds_revisions() {
+        let track = Track::default();
+        let r = rig(&track, &IDEAS);
+        let failing = Arc::new(FixtureReasoner::failing(Failure::Unavailable));
+        execute(&r, &reasoning(&failing), native()).unwrap();
+        assert!(r.lab.store.query_i64_for_test("SELECT count(*) FROM cg25_idea_pairs WHERE state='failed'") > 0);
+        // Editing Offline creates new revision pairs; the healthy reasoner
+        // publishes against the new revision and the relation set is current.
+        let healthy = Arc::new(FixtureReasoner::default());
+        edit(&r, "Offline", "App requires complete offline operation.\nDrafts are kept locally.");
+        execute(&r, &reasoning(&healthy), native()).unwrap();
+        let got = tiers(&r.lab, &r.titles);
+        assert!(got.iter().any(|t| t.starts_with("contradicts|possible|Offline->Online|")), "{got:?}");
+        assert_eq!(r.lab.store.stale_cg25_relations(&r.project).unwrap(), 0);
+        no_repeated_reasoner_dispatch(&r.lab, &healthy);
+        // A further edit stales the published relation, with history.
+        edit(&r, "Online", "App requires permanent internet access at all times.");
+        assert!(r.lab.store.stale_cg25_relations(&r.project).unwrap() >= 1);
+        assert!(r.lab.store.query_i64_for_test("SELECT count(*) FROM cg25_relation_history WHERE tier='stale'") >= 1);
+    }
+
+    #[test]
+    fn cancelling_reasoner_mode_resumes_without_repeating_a_successful_dispatch() {
+        let track = Track::default();
+        let r = rig(&track, &IDEAS);
+        let first = Arc::new(FixtureReasoner::default());
+        let _ = execute(&r, &reasoning(&first), Knobs { stop_after: Some(Duration::from_millis(300)), ..native() });
+        let second = Arc::new(FixtureReasoner::default());
+        r.lab.store.resume_cancelled_evolution(&r.project).unwrap();
+        execute(&r, &reasoning(&second), native()).unwrap();
+        // Together, the two runs sent every idea pair at most once.
+        let combined = FixtureReasoner::default();
+        combined.log.lock().unwrap().extend(first.log.lock().unwrap().iter().cloned());
+        combined.log.lock().unwrap().extend(second.log.lock().unwrap().iter().cloned());
+        no_repeated_reasoner_dispatch(&r.lab, &combined);
+        let got = tiers(&r.lab, &r.titles);
+        assert_eq!(got.len(), 2, "{got:?}");
+        println!("CG25_REASONER_CANCEL first={} second={}", first.calls.load(Ordering::SeqCst), second.calls.load(Ordering::SeqCst));
     }
 }

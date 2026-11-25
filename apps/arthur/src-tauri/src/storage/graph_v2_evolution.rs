@@ -1582,6 +1582,11 @@ impl CaptureStore {
         };
         d.classification_run = Some(run.clone());
         stage("classifying");
+        if let Some(reasoner) = schedule.reasoner.as_deref() {
+            return self
+                .reason_escalated(lease, run, pipeline, schedule, reasoner, stop, limiter, d, partial, &stage)
+                .await;
+        }
         // Progressive publication: verification of a settled positive starts
         // while the rest of the run is still classifying. Outcomes are recorded
         // afterwards in the original deterministic candidate order.
@@ -1663,6 +1668,122 @@ impl CaptureStore {
         } else {
             State::Completed
         })
+    }
+
+    /// CGv2.5 Phase 1c: Drex S1 only, then the unified reasoner for every
+    /// idea pair with at least one claim pair that the gate did not close.
+    #[allow(clippy::too_many_arguments)]
+    async fn reason_escalated(
+        &self,
+        lease: &Lease,
+        run: &str,
+        pipeline: &Pipeline<'_>,
+        schedule: &Schedule,
+        reasoner: &dyn crate::graph_v2::reasoner::Reasoner,
+        stop: &AtomicBool,
+        limiter: &ProviderLimiter,
+        d: &mut Diagnostic,
+        mut partial: bool,
+        stage: &(dyn Fn(&'static str) + Sync),
+    ) -> Result<State> {
+        use crate::graph_v2::decision::Verdict;
+        use crate::graph_v2::ontology::{Direction, Label};
+        use crate::graph_v2::reasoner::{DrexVote, Hint};
+        use crate::graph_v2::classification::Stage;
+        let e = &lease.event;
+        // Relations bound to a superseded revision are moved to stale first.
+        let staled = self.stale_cg25_relations(&e.project)?;
+        if staled > 0 {
+            note(d, &format!("cg25_relations_staled:{staled}"));
+        }
+        let classified = crate::graph_v2_classification_runtime::execute_stages_with(
+            self, run, pipeline.one, pipeline.two, stop, &[Stage::One], limiter,
+        )
+        .await?;
+        partial |= classified.partial;
+        d.negative_audit = serde_json::to_value(audit_metrics(&classified.observations)).ok();
+        let segment_of = |side: &crate::graph_v2::classification::ClaimSource| {
+            side.extraction
+                .claims
+                .iter()
+                .filter(|c| c.anchors.first().is_some_and(|a| a.field == crate::graph_v2::claims::Field::Body))
+                .position(|c| c.id == side.claim.id)
+        };
+        let mut partners: BTreeMap<String, Vec<Hint>> = BTreeMap::new();
+        let mut closed = 0usize;
+        for o in &classified.observations {
+            let Some(one) = &o.one else {
+                if o.failure.is_some() {
+                    note(d, &format!("classification_{:?}", o.failure.unwrap()));
+                    partial = true;
+                }
+                continue;
+            };
+            let negative = matches!(
+                o.effective.as_ref().map(|s| &s.judgement.verdict),
+                Some(Verdict::Classified(Label::NoRelation { .. }))
+            );
+            if negative {
+                closed += 1;
+                continue;
+            }
+            let a_is_focus = o.input.a.snapshot.key.object.0 == e.object;
+            let (f, p) = if a_is_focus { (&o.input.a, &o.input.b) } else { (&o.input.b, &o.input.a) };
+            let (Some(fs), Some(ps)) = (segment_of(f), segment_of(p)) else {
+                partial = true;
+                continue;
+            };
+            let drex = match &one.judgement.verdict {
+                Verdict::Classified(Label::Relation { kind, direction }) => Some(DrexVote {
+                    kind: Some(*kind),
+                    focus_is_source: match direction {
+                        Direction::Symmetric => None,
+                        Direction::AToB => Some(a_is_focus),
+                        Direction::BToA => Some(!a_is_focus),
+                    },
+                }),
+                Verdict::Classified(Label::NoRelation { .. }) => Some(DrexVote { kind: None, focus_is_source: None }),
+                _ => None,
+            };
+            partners
+                .entry(p.snapshot.key.object.0.clone())
+                .or_default()
+                .push(Hint { focus_segment: fs, partner_segment: ps, drex });
+        }
+        note(d, &format!("cg25_gate_closed:{closed}"));
+        note(d, &format!("cg25_escalated_idea_pairs:{}", partners.len()));
+        if partners.is_empty() {
+            return Ok(if partial { State::Partial } else { State::Completed });
+        }
+        stage("verifying");
+        let report = self
+            .reason_about_partners(
+                &e.project,
+                &lease.id,
+                &e.object,
+                &partners,
+                reasoner,
+                schedule.verifier.as_deref(),
+                stop,
+                limiter,
+            )
+            .await?;
+        note(d, &format!("cg25_reasoner_requests:{}", report.requests));
+        note(d, &format!("cg25_published:{}", report.published));
+        if report.owned_elsewhere > 0 {
+            note(d, &format!("cg25_pairs_owned_elsewhere:{}", report.owned_elsewhere));
+        }
+        if report.uncertain > 0 {
+            note(d, "cg25_reasoner_unknown_attempt");
+        }
+        d.verified += report.by_tier.get("agreed").copied().unwrap_or(0) + report.by_tier.get("confirmed").copied().unwrap_or(0);
+        d.review_required += report.by_tier.get("possible").copied().unwrap_or(0);
+        d.no_relation += report.unrelated + closed;
+        if report.cancelled || stop.load(Ordering::Relaxed) {
+            return Ok(State::Cancelled);
+        }
+        partial |= report.partial();
+        Ok(if partial { State::Partial } else { State::Completed })
     }
 
     /// Verify settled positives concurrently while classification continues.

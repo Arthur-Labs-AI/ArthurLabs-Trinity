@@ -114,6 +114,9 @@ pub(crate) struct Providers {
     pub(crate) two: SystemTwo,
     pub(crate) extractor: Extractor,
     pub(crate) verifier: DiagnosticVerifier,
+    /// CGv2.5 Phase 1c unified evidence reasoner (used only with the
+    /// `cg25.reasoner` owner flag).
+    pub(crate) reasoner: Arc<AppReasoner>,
     pub(crate) overrun: Arc<AtomicBool>,
     pub(crate) throttle: Arc<OnceLock<Failure>>,
 }
@@ -125,6 +128,7 @@ impl Providers {
         }
         let path = root.join(format!("graph-generation-{project}.jsonl"));
         for luna in [&mut self.extractor.0, &mut self.two.0, &mut self.verifier.0] { luna.audit = Some(path.clone()); }
+        if let Some(reasoner) = Arc::get_mut(&mut self.reasoner) { reasoner.0.audit = Some(path.clone()); }
         Ok(self)
     }
 
@@ -187,6 +191,14 @@ impl Providers {
                 throttle.clone(),
                 usage.clone(),
             )?),
+            reasoner: Arc::new(AppReasoner(Luna::new(
+                reasoner_descriptor(muse, provider),
+                credential.clone(),
+                session.clone(),
+                overrun.clone(),
+                throttle.clone(),
+                usage.clone(),
+            )?)),
             verifier: DiagnosticVerifier(Luna::new(adapt(p4), credential, session, overrun.clone(), throttle.clone(), usage.clone())?),
             overrun,
             throttle,
@@ -476,6 +488,54 @@ impl Luna {
             dispatch.report(app_usage::cost(input, output, input_rate, output_rate));
         }
         reply
+    }
+}
+
+pub(crate) const LUNA_REASONER: &str = "cg25.reasoner.luna.1";
+pub(crate) const MUSE_REASONER: &str = "cg25.reasoner.muse.1";
+const REASONER_OUTPUT: u32 = 6144;
+
+fn reasoner_descriptor(muse: bool, provider: &str) -> Descriptor {
+    let mut d = descriptor(LUNA_REASONER, false, GENERAL_LIMIT, REASONER_OUTPUT);
+    if muse {
+        d.provider = provider.into();
+        d.model = super::chat::MUSE_MODEL.into();
+        d.revision = Some(d.model.clone());
+        d.capability_version = MUSE_REASONER.into();
+        d.output_microusd_per_million = 200_000;
+    }
+    d
+}
+
+/// The unified reasoner: one structured request per focus batch. The
+/// instructions and strict schema come from `graph_v2::reasoner`; ontology
+/// definitions are appended exactly as for S2.
+pub(crate) struct AppReasoner(Luna);
+impl crate::graph_v2::reasoner::Reasoner for AppReasoner {
+    fn descriptor(&self) -> &Descriptor {
+        self.0.descriptor()
+    }
+    fn reason<'a>(
+        &'a self,
+        request: &'a crate::graph_v2::reasoner::Request,
+    ) -> BoxFuture<'a, Result<Completion, ProviderFailure>> {
+        Box::pin(async move {
+            use crate::graph_v2::reasoner as r;
+            request.validate().map_err(|_| failure(Failure::Budget, None))?;
+            let instructions = format!(
+                "{}\n{}",
+                r::INSTRUCTIONS,
+                include_str!("../../../../../docs/architecture/cognitive-graph-v2/ontology.md")
+            );
+            let body = super::graph_semantic::structured_body(
+                self.descriptor(),
+                &instructions,
+                &r::wire_input(request).to_string(),
+                "cg25_reasoner",
+                r::schema(),
+            );
+            self.0.bounded(self.descriptor(), &body, &request.id, GENERAL_LIMIT).await
+        })
     }
 }
 

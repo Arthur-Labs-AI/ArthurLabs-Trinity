@@ -300,6 +300,7 @@ pub fn run() {
             commands::graph::get_object_neighbors,
             commands::graph::infer_relations,
             commands::graph_v2::cg2_graph,
+            commands::graph_v2::cg25_graph,
             commands::graph_v2::cg2_history,
             commands::graph_v2::cg2_processing,
             commands::graph_v2::cg2_configure_drex,

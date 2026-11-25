@@ -95,6 +95,13 @@ pub(crate) struct Schedule {
     /// CGv2.5 Phase 1a: affected-neighborhood discovery instead of the
     /// project-wide frontier wave.
     pub scoped_discovery: bool,
+    /// CGv2.5 Phase 1c: escalated idea pairs go to the unified evidence
+    /// reasoner instead of S2 + P4. Drex S1 remains the fast negative filter
+    /// and the independent agreement signal.
+    pub reasoner: Option<std::sync::Arc<dyn crate::graph_v2::reasoner::Reasoner>>,
+    /// CGv2.5 Phase 1d: optional independent high-impact verifier. `None`
+    /// keeps high-impact kinds at Possible; no provider is added implicitly.
+    pub verifier: Option<std::sync::Arc<dyn crate::graph_v2::tiers::IndependentVerifier>>,
 }
 
 impl Schedule {
@@ -113,6 +120,8 @@ impl Schedule {
             shared_wait: std::time::Duration::from_secs(600),
             streaming: false,
             scoped_discovery: false,
+            reasoner: None,
+            verifier: None,
         }
     }
 

@@ -76,6 +76,7 @@ pub(crate) mod graph_v2_verification;
 
 pub(crate) mod graph_v2_evolution;
 pub(crate) mod graph_v25_scoped;
+pub(crate) mod graph_v25_reasoner;
 pub(crate) mod graph_v2_app;
 
 #[cfg(test)]

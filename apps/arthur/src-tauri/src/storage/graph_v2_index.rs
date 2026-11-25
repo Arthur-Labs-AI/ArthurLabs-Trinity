@@ -394,6 +394,16 @@ pub(super) fn current_vectors(connection: &Connection, project: &str, object: &s
     Ok(vectors)
 }
 
+/// The object-level (title + body) vector of the current revision, if indexed.
+pub(super) fn object_vector(connection: &Connection, project: &str, object: &str) -> Result<Option<Vec<f32>>> {
+    let scope = Scope::open(connection, project)?;
+    let input = source(connection, project, object)?;
+    match input.documents.first() {
+        Some((endpoint, text)) => vector(connection, project, &scope, endpoint, input.generation, text, true),
+        None => Ok(None),
+    }
+}
+
 /// Current source text (title and body) for the lexical relevance check.
 pub(super) fn current_text(connection: &Connection, project: &str, object: &str) -> Result<String> {
     let input = source(connection, project, object)?;

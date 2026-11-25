@@ -87,6 +87,10 @@ pub(crate) struct Phase0Flags {
     /// generative P1 extractor on the critical path (no P1 provider slot).
     #[serde(default)]
     pub native_segments: bool,
+    /// CGv2.5 Phase 1c: escalated idea pairs go to the unified evidence
+    /// reasoner instead of S2 + P4 (requires `native_segments`).
+    #[serde(default)]
+    pub reasoner: bool,
 }
 impl Phase0Flags {
     /// Concurrent source jobs in the Phase 0b pipeline.
@@ -516,6 +520,16 @@ pub fn cg2_graph(
     )
 }
 
+/// CGv2.5 tiered graph: Related (object vectors, no AI), Possible, Agreed
+/// and Confirmed typed relations with evidence and disagreements.
+#[tauri::command]
+pub fn cg25_graph(
+    store: State<'_, RuntimeHandle>,
+    project_id: String,
+) -> AppResult<crate::storage::graph_v25_reasoner::View> {
+    store.cg25_view(&project_id).map_err(|_| STORAGE)
+}
+
 #[tauri::command]
 pub fn cg2_history(
     store: State<'_, RuntimeHandle>,
@@ -650,6 +664,10 @@ pub fn cg2_start(
     store.resume_cancelled_evolution(&project_id).map_err(|_| STORAGE)?;
     store.resume_luna_citations(&project_id).map_err(|_| STORAGE)?;
     store.resume_p4_wire_failures(&project_id).map_err(|_| STORAGE)?;
+    // CGv2.5: a reasoner request in flight when the process ended may have
+    // reached the provider; it becomes uncertain and is never resent.
+    store.recover_reasoner_requests(&project_id).map_err(|_| STORAGE)?;
+    store.stale_cg25_relations(&project_id).map_err(|_| STORAGE)?;
     if store.app_graph_next_work(&project_id)?.is_none()
         && !store.app_graph_provider_changed(&project_id, language_provider)? {
         return Err("graph_no_eligible_work");
@@ -669,7 +687,10 @@ pub fn cg2_start(
 
     let muse = language_provider == "opencode";
     let flags = execution.cg25.unwrap_or_default();
-    let schedule = flags.schedule(muse);
+    let mut schedule = flags.schedule(muse);
+    if flags.reasoner && flags.native_segments {
+        schedule.reasoner = Some(providers.reasoner.clone());
+    }
     let jobs = jobs.inner().clone();
     let store = store.inner().clone();
     tauri::async_runtime::spawn(async move {
