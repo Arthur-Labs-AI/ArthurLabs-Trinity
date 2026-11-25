@@ -1213,7 +1213,10 @@ fn e2_21_24_signed_metadata_cannot_construct_release_trust_or_activate_schema() 
         SignedImportStore::production(f.owner.store()),
         Err(Error::ActivationPending)
     ));
-    assert_eq!(enrollment_store::schema_version(f.owner.store()), 17);
+    assert_eq!(
+        enrollment_store::schema_version(f.owner.store()),
+        crate::storage::migrations::SCHEMA_VERSION
+    );
     assert!(crate::sync::security::enrollment::live_pairing().is_err());
     assert!(crate::sync::security::transport::ClosedLan
         .dial("192.168.1.2:7431")
