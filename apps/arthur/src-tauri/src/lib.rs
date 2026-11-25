@@ -105,6 +105,9 @@ fn audio_player(_app: &AppHandle) -> Arc<dyn AudioPlayer> {
     Arc::new(tts::player::UnavailablePlayer)
 }
 
+// The pairing, join, link and sync services are unit structs on some targets and carry fields on
+// others (Windows), so `default()` is the one spelling that builds everywhere.
+#[allow(clippy::default_constructed_unit_structs)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default();
@@ -127,14 +130,14 @@ pub fn run() {
             let runtime = NativeRuntime::acquire(&data_dir)?;
             let data_dir = runtime.data_root().to_path_buf();
             app.manage(runtime);
-            app.manage(commands::pairing::PairingService);
-            app.manage(commands::pairing::JoinService);
+            app.manage(commands::pairing::PairingService::default());
+            app.manage(commands::pairing::JoinService::default());
             // What this device remembers about its paired devices, for people to read (see `sync_peers`).
             app.manage(std::sync::Arc::new(sync_peers::PeerBook::new(
                 data_dir.join("sync").join("peers.json"),
             )));
-            app.manage(commands::link::LinkService);
-            app.manage(commands::sync_run::SyncService);
+            app.manage(commands::link::LinkService::default());
+            app.manage(commands::sync_run::SyncService::default());
             // Sync is OFF until a person turns it on (see `sync_settings`).
             app.manage(std::sync::Arc::new(sync_settings::SyncSettings::new(
                 data_dir.join("sync").join("settings.json"),
