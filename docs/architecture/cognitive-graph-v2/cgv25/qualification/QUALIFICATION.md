@@ -2,7 +2,128 @@
 
 Branch `codex/cg25-phase1`. Nothing pushed, merged or released. Evidence is in this folder. Tools are `../tools/cg25_{watch,analyze,semantics}.py` and the owner-gated harnesses `graph_cg25_qual.rs` and `export_cg25_qualification`.
 
-## Verdict
+## Final verdict (run 2, fixed build)
+
+**CONDITIONAL. CGv2.5 is a release candidate for its engineering core, but not for semantic production use.**
+
+- **Engineering core (met):**
+  - The full bounded 40-idea analysis completes in **113.9 s**, against Phase 0c's 724 s.
+  - Related ideas appear in **1.2–1.3 s** after an edit.
+  - Edits run a bounded neighborhood instead of project-wide rediscovery.
+  - **Zero P1, S2 and P4 requests.**
+  - Every integrity check passed: cancel, crash, restart, idle, no duplicate dispatch, durable accounting.
+- **Semantics (not met):**
+  - Source-supported references match Phase 0c (12 of 14 exact), and the Agreed tier is precise (6 of 7 match source-supported references; no negative-control proposition is Agreed).
+  - But the reasoner missed a clear new relation (edit cycle 2). It also re-proposed a supersession after its context made it invalid (edit cycle 4, D9).
+  - Owner-review references are weaker than in Phase 0c.
+  - No independent verifier exists, so high-impact kinds cannot leave Possible.
+
+**Recommendation:** ship the CGv2.5 pipeline as the default *diagnostic* graph, with Possible and Agreed labelled diagnostic and Confirmed only by the user. Before semantic production release, fix D9 (context sensitivity), re-check recall, and qualify an independent verifier.
+
+### Run 2 (fresh profile `dev.kaloyan.arthur.cg25-qual-r2-20261125`, build `142e526`; evidence in `r2/`)
+
+**Cold start** (`r2/cold-analysis.json`)
+
+| Measure | Target | Run 2 | Run 1 (livelock) | Phase 0c run 3 |
+|---|---|---|---|---|
+| All 40 segmented | n/a | 0.5 s | 0.6 s | P1: ~131 s |
+| Related ideas (cold) | n/a | 2.5 s | 2.7 s | ≥ 13 s |
+| First typed relation | 15–25 s | **25.7 s** (0.7 s over) | 42.8 s | 88.4 s |
+| First Agreed | n/a | 32.9 s | 43.9 s | n/a |
+| Full bounded 40-idea analysis | ≤ 180 s | **113.9 s** | not reached | 724 s |
+| Muse requests | 0 P1/S2/P4 | 68 reasoner; 0 P1/S2/P4 | 43 | 578 |
+| Drex requests (pairs per request) | n/a | 194 (5.4) | 144 | 611 (2.4) |
+| OpenAI embedding requests | n/a | 40 | 40 | 40 |
+| Provider utilization | n/a | Drex 90%, Muse 45%, OpenAI 4% | 13% / 5% | n/a |
+| Spend (reported, settled) | n/a | USD 0.092, 0 unresolved | USD 0.064 + 0.031 held | USD 0.27 |
+| Duplicate / unanswered dispatches | 0 | 0 / 0 | 0 / 4 | 0 / 0 |
+| Stale jobs | n/a | 70 | 1,091 | n/a |
+
+- **Drex is the bottleneck (90%)**, as projected.
+- The reasoner's p50 / p95 latency was 5.3 s / 12.0 s, with 1–4 partners per request. There were 0 validation rejections: 37 proposals and 146 unrelated judgements.
+- Routing: 1,053 claim pairs, 725 gate-closed, 328 escalated. 69 audit samples went to the reasoner and none produced a relation.
+
+**Semantics** (`r2/cold-semantics.json`, `r2/negative-controls-proposition-level.json`)
+
+| Reference group | Exact kind + direction | Other kind/direction | Missed | Phase 0c run 3 (exact / other) |
+|---|---|---|---|---|
+| Source-supported (14) | 12 | 2 | 0 | 12 / 2 |
+| Owner review / disputed (12) | 3 | 9 | 0 | 7 / 5 |
+
+| Negative controls (8) | Idea level | Proposition level (original granularity) |
+|---|---|---|
+| Correct | 5 | **6** |
+| False positive | 3 | **2** (R31 extends, R32 duplicates; both **Possible**, Drex disagrees) |
+
+- **Tiers:**
+  - 30 Possible and 7 Agreed. The Agreed are 4 supports and 3 duplicates, three of them EN↔BG.
+  - The Agreed set matches source-supported references exactly in 6 of 7 cases: R01, R02, R03/04, R05/06, R07, R08–10. The seventh is the owner-review R19 (duplicates where the reference says extends).
+  - No negative-control proposition pair is Agreed. On R31's idea pair the Agreed *supports* cites the propositions of the positive R05/R06, not the negative pair.
+- **Historical incorrect Grounded (G07–G10, G13):**
+  - All stay **Possible**.
+  - The supersession cites the governing rules (not the historical cost observation), and the offline-demo contradiction cites the same action (opening the saved project).
+  - Drex agrees on both, so they are held only by the missing high-impact verifier.
+- **Multiple relations per idea pair:** 1 live instance (Isolation test → Source boundaries: Agreed *supports* plus Possible *extends*).
+- **Drex vote compatibility:** 9 of 37 relations had a compatible Drex vote on a cited proposition pair (24%). 27 had a differing vote and 1 had none.
+- **Systematic reasoner deviations:**
+  - *derived_from* for the clean-checkout finding → template decision (R12, R23–R25).
+  - *duplicates* for observation versus rule (R13, R21, R22).
+  - *extends* or *supports* where owner review expected depends_on (R17, R20).
+
+**Incremental: six predefined edit cycles** (`r2/edit-cycles.jsonl`, plan fixed in `edit-plan.json` before any run)
+
+| # | Purpose | Related ready | First new relation | Completion | Drex / reasoner | Sources run (queued of 39 examined) | Stale invalidated | Result |
+|---|---|---|---|---|---|---|---|---|
+| 1 | Unrelated edit | 1.33 s | none | 10.0 s | 8 / 1 | 6 (5) | 0 | ✓ no relation |
+| 2 | New relation (#40 → #23) | 1.30 s | none | 11.4 s | 8 / 1 | 5 (4) | 0 | ✗ #23 was escalated and sent; the reasoner judged it unrelated |
+| 3 | Contradiction introduced | 1.24 s | 17.3 s | 17.4 s | 12 / 2 | 13 (8) | 0 | ✓ contradicts Cloud consent (Possible, high-impact) |
+| 4 | Context invalidates a relation, quotation unchanged | 1.30 s | 16.3 s | 19.6 s | 15 / 3 | 13 (12) | 2 | ✗ the old supersession went stale, but the reasoner re-proposed it on the new revision from the unchanged quotation (Possible: held only by the high-impact rule; Drex agrees). **D9** |
+| 5 | Bulgarian edit | 1.31 s | 20.2 s | 20.8 s | 16 / 2 | 12 (11) | 1 | ✓ extends Restart; **Agreed** supports from Тест на възстановяването |
+| 6 | Revision preserving evidence | 1.32 s | 15.3 s | 20.8 s | 10 / 2 | 6 (4) | 4 | ✓ Agreed supports and duplicates re-established on the new revision; old ones stale |
+
+- **Related ready:** under 2 s in every cycle.
+- **Completion:** 10–21 s, against Phase 0c's edit p50 of 127 s.
+- **Neighborhood:** 4–12 sources queued, against 38–39 in Phase 0c.
+- **Embeddings:** one request per edit, with unchanged sentences reused.
+- **Provider calls:** no S2 or P4 in any cycle.
+- **Unchanged quotation:** the safety rule held. The relation went stale and was never Agreed or Confirmed. But the reasoner itself did not register the changed context.
+
+**Integrity, cancel, crash, restart** (`r2/safety.jsonl`, `r2/campaign-totals.json`)
+
+| Check | Result |
+|---|---|
+| Cancel during an in-flight reasoner request | ✓ The in-flight reasoner response was awaited and recorded. The next request was cancelled before dispatch (`dispatched: 0`). **No Drex request was sent after the stop took effect:** a queued request waited in pacing past the stop and was cancelled by the D2 fix. Its timing "dispatch" event is the wrapper's pre-pacing intent (observability item O1). Two requests sent before the cancel were abandoned and settled `uncertain`, with usage held and no resend. |
+| `kill -9` with a reasoner request in flight | ✓ On relaunch nothing auto-started, and 0 provider records appeared in about 85 s of idle browsing. On resume the request became `uncertain`. **0 of its 4 idea pairs were resent** (they stay claimed). The queue drained. |
+| Duplicate dispatch | 0 of 427 dispatch IDs. 0 of 225 idea revision pairs sent twice. 0 duplicate claim-pair classifications. |
+| Restart persistence | Relations, tiers, queue and accounting were identical after the crash and after a clean quit and relaunch. |
+| Durable accounting (whole profile) | USD 0.121 reported, USD 0.031 unresolved (the 4 uncertain Drex requests from the cancel test). 7 step holds (USD 0.84 reserved) left by the kill stay held, which is conservative by design. |
+| Muse operations (whole profile) | Only `cg25.reasoner.muse.1` (84 dispatches): never P1, S2 or P4 |
+| GUI | `r2/gui-cold-map.png` shows the completed graph. Evidence panels are in `r2/gui-evidence-cycle{3,4}-*.ax.txt`, plus the Agreed list and status dumps. After the kill, macOS placed the window in the Stage Manager strip, so later states were captured as accessibility text instead of screenshots. |
+
+**Defects after run 2**
+
+| ID | Defect | Status |
+|---|---|---|
+| D1, D2 | Livelock; post-cancel Drex send | **Fixed and live-qualified in run 2** |
+| D8 | 19/40 sources shown "finished with incomplete analysis" after a complete analysis. The S1-only run counted escalations awaiting S2 and the candidate cap. | Fixed after run 2 (`ee98fe8`). Status-only; no work lost. Test catches it (2 → 0). Not re-run live. |
+| D9 | The reasoner ignores changed surrounding context when the quoted sentence is unchanged (cycle 4) | Open: needs prompt/contract work (for example, mark changed context and require scope/conditions re-evaluation) plus live re-check |
+| D10 | Recall miss on a clear new relation (cycle 2), and owner-review exactness 3/12 | Open: semantic |
+| D3 | First typed relation 25.7 s (target 15–25 s) | Marginal: streaming S1 → reasoner within a job would help |
+| D6 | Drex proposition-level coverage 24% | Open: consider targeted Drex votes on the reasoner's cited pairs |
+| O1 | Drex timing "dispatch" is logged before pacing | Open: log a separate "sent" event |
+| D7 | Intermittent `cancelling_reasoner_mode…` under full-suite load | Open: not reproducible |
+
+**Independent qualification still required:**
+- an independent high-impact verifier, from another model family
+- human adjudication of the reference set
+- a live re-check after D9 and D10 work
+- D8 confirmation in a live run
+
+---
+
+# Run 1 (first attempt; kept for the record)
+
+## Run 1 verdict
 
 **Not release-candidate ready (NO-GO for RC).** The single fresh 40-idea cold run exposed a scheduler livelock (D1). After about 95 s it stopped making progress, with 16 of 40 sources never planned. I cancelled it and, as instructed, did **not** re-launch a full-corpus run. Both defects found live (D1, D2) are fixed and regression-tested offline. The fixes are **not yet live-qualified**.
 
