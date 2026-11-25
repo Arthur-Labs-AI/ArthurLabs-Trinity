@@ -102,6 +102,8 @@ pub(crate) struct Schedule {
     /// CGv2.5 Phase 1d: optional independent high-impact verifier. `None`
     /// keeps high-impact kinds at Possible; no provider is added implicitly.
     pub verifier: Option<std::sync::Arc<dyn crate::graph_v2::tiers::IndependentVerifier>>,
+    /// Partners per reasoner request (1..=4).
+    pub reasoner_batch: usize,
 }
 
 impl Schedule {
@@ -122,6 +124,7 @@ impl Schedule {
             scoped_discovery: false,
             reasoner: None,
             verifier: None,
+            reasoner_batch: crate::graph_v2::reasoner::MAX_PARTNERS,
         }
     }
 

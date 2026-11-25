@@ -241,6 +241,24 @@ impl CaptureStore {
         stop: &AtomicBool,
         limiter: &ProviderLimiter,
     ) -> Result<ReasonerReport> {
+        self.reason_about_partners_batched(project, job, focus, partners, reasoner, verifier, stop, limiter, reasoner::MAX_PARTNERS).await
+    }
+
+    /// `max_partners` (1..=MAX_PARTNERS) bounds partners per request.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) async fn reason_about_partners_batched(
+        &self,
+        project: &str,
+        job: &str,
+        focus: &str,
+        partners: &BTreeMap<String, Vec<Hint>>,
+        reasoner: &dyn Reasoner,
+        verifier: Option<&dyn IndependentVerifier>,
+        stop: &AtomicBool,
+        limiter: &ProviderLimiter,
+        max_partners: usize,
+    ) -> Result<ReasonerReport> {
+        let max_partners = max_partners.clamp(1, reasoner::MAX_PARTNERS);
         let mut report = ReasonerReport::default();
         let Some(focus_idea) = self.reasoner_idea(project, focus)? else {
             report.unresolved += partners.len();
@@ -257,7 +275,7 @@ impl CaptureStore {
         let mut batches: Vec<Vec<Partner>> = Vec::new();
         for partner in ready {
             let fits = batches.last().is_some_and(|batch| {
-                batch.len() < reasoner::MAX_PARTNERS && {
+                batch.len() < max_partners && {
                     let mut probe = batch.clone();
                     probe.push(partner.clone());
                     reasoner::wire_input(&Request { id: String::new(), focus: focus_idea.clone(), partners: probe })
@@ -390,7 +408,9 @@ impl CaptureStore {
             Ok(c) => c,
         };
         let usage = Some(accounting(completion.input_tokens, completion.output_tokens));
-        let outcome = match reasoner::decode(&completion.bytes).and_then(|w| reasoner::validate(&request, &w)) {
+        let contract = reasoner.contract();
+        let wire = reasoner::decode(&completion.bytes);
+        let outcome = match wire.as_ref().map_err(|e| *e).and_then(|w| reasoner::validate_with(contract, &request, w)) {
             Ok(o) => o,
             Err(e) => {
                 self.settle(project, &id, &focus_end, &owned, "finished", "failed",
@@ -440,7 +460,7 @@ impl CaptureStore {
                             continue;
                         }
                         let rid = relation_id(project, p);
-                        let payload = json!({"version": reasoner::REASONER_VERSION, "request": id,
+                        let payload = json!({"version": contract.version(), "request": id,
                             "operation": descriptor.capability_version, "proposal": p, "agreement": agreement});
                         write_relation(c, project, &rid, p, tier.as_str(), &payload)?;
                         published.push(*tier);
@@ -455,7 +475,10 @@ impl CaptureStore {
                     }
                     c.execute(
                         "UPDATE cg25_reasoner_requests SET state='finished', response=?2, accounting=?3 WHERE id=?1 AND state='in_flight'",
-                        params![id, serde_json::to_string(&json!({"outcome": &outcome})).map_err(|_| Failure::Malformed)?,
+                        // The decoded model answer is kept with the validated
+                        // outcome so semantic failures can be reconstructed.
+                        params![id, serde_json::to_string(&json!({"outcome": &outcome, "contract": contract.version(),
+                            "wire": wire.as_ref().ok()})).map_err(|_| Failure::Malformed)?,
                             usage.as_ref().map(|u| u.to_string())],
                     )?;
                     Ok::<_, Error>((published, stale.len()))

@@ -117,6 +117,8 @@ pub(crate) struct Providers {
     /// CGv2.5 Phase 1c unified evidence reasoner (used only with the
     /// `cg25.reasoner` owner flag).
     pub(crate) reasoner: Arc<AppReasoner>,
+    /// Contract v2 adapter (semantic remediation); selected by owner flag.
+    pub(crate) reasoner_v2: Arc<AppReasoner>,
     pub(crate) overrun: Arc<AtomicBool>,
     pub(crate) throttle: Arc<OnceLock<Failure>>,
 }
@@ -129,6 +131,7 @@ impl Providers {
         let path = root.join(format!("graph-generation-{project}.jsonl"));
         for luna in [&mut self.extractor.0, &mut self.two.0, &mut self.verifier.0] { luna.audit = Some(path.clone()); }
         if let Some(reasoner) = Arc::get_mut(&mut self.reasoner) { reasoner.0.audit = Some(path.clone()); }
+        if let Some(reasoner) = Arc::get_mut(&mut self.reasoner_v2) { reasoner.0.audit = Some(path.clone()); }
         Ok(self)
     }
 
@@ -192,13 +195,21 @@ impl Providers {
                 usage.clone(),
             )?),
             reasoner: Arc::new(AppReasoner(Luna::new(
-                reasoner_descriptor(muse, provider),
+                reasoner_descriptor(muse, provider, crate::graph_v2::reasoner::Contract::V1),
                 credential.clone(),
                 session.clone(),
                 overrun.clone(),
                 throttle.clone(),
                 usage.clone(),
-            )?)),
+            )?, crate::graph_v2::reasoner::Contract::V1)),
+            reasoner_v2: Arc::new(AppReasoner(Luna::new(
+                reasoner_descriptor(muse, provider, crate::graph_v2::reasoner::Contract::V2),
+                credential.clone(),
+                session.clone(),
+                overrun.clone(),
+                throttle.clone(),
+                usage.clone(),
+            )?, crate::graph_v2::reasoner::Contract::V2)),
             verifier: DiagnosticVerifier(Luna::new(adapt(p4), credential, session, overrun.clone(), throttle.clone(), usage.clone())?),
             overrun,
             throttle,
@@ -493,15 +504,18 @@ impl Luna {
 
 pub(crate) const LUNA_REASONER: &str = "cg25.reasoner.luna.1";
 pub(crate) const MUSE_REASONER: &str = "cg25.reasoner.muse.1";
+pub(crate) const LUNA_REASONER_V2: &str = "cg25.reasoner.luna.2";
+pub(crate) const MUSE_REASONER_V2: &str = "cg25.reasoner.muse.2";
 const REASONER_OUTPUT: u32 = 6144;
 
-fn reasoner_descriptor(muse: bool, provider: &str) -> Descriptor {
-    let mut d = descriptor(LUNA_REASONER, false, GENERAL_LIMIT, REASONER_OUTPUT);
+fn reasoner_descriptor(muse: bool, provider: &str, contract: crate::graph_v2::reasoner::Contract) -> Descriptor {
+    let v2 = contract == crate::graph_v2::reasoner::Contract::V2;
+    let mut d = descriptor(if v2 { LUNA_REASONER_V2 } else { LUNA_REASONER }, false, GENERAL_LIMIT, REASONER_OUTPUT);
     if muse {
         d.provider = provider.into();
         d.model = super::chat::MUSE_MODEL.into();
         d.revision = Some(d.model.clone());
-        d.capability_version = MUSE_REASONER.into();
+        d.capability_version = if v2 { MUSE_REASONER_V2 } else { MUSE_REASONER }.into();
         d.output_microusd_per_million = 200_000;
     }
     d
@@ -510,10 +524,13 @@ fn reasoner_descriptor(muse: bool, provider: &str) -> Descriptor {
 /// The unified reasoner: one structured request per focus batch. The
 /// instructions and strict schema come from `graph_v2::reasoner`; ontology
 /// definitions are appended exactly as for S2.
-pub(crate) struct AppReasoner(Luna);
+pub(crate) struct AppReasoner(Luna, crate::graph_v2::reasoner::Contract);
 impl crate::graph_v2::reasoner::Reasoner for AppReasoner {
     fn descriptor(&self) -> &Descriptor {
         self.0.descriptor()
+    }
+    fn contract(&self) -> crate::graph_v2::reasoner::Contract {
+        self.1
     }
     fn reason<'a>(
         &'a self,
@@ -522,17 +539,13 @@ impl crate::graph_v2::reasoner::Reasoner for AppReasoner {
         Box::pin(async move {
             use crate::graph_v2::reasoner as r;
             request.validate().map_err(|_| failure(Failure::Budget, None))?;
-            let instructions = format!(
-                "{}\n{}",
-                r::INSTRUCTIONS,
-                include_str!("../../../../../docs/architecture/cognitive-graph-v2/ontology.md")
-            );
+            let instructions = r::system_prompt(self.1);
             let body = super::graph_semantic::structured_body(
                 self.descriptor(),
                 &instructions,
                 &r::wire_input(request).to_string(),
                 "cg25_reasoner",
-                r::schema(),
+                self.1.schema(),
             );
             self.0.bounded(self.descriptor(), &body, &request.id, GENERAL_LIMIT).await
         })

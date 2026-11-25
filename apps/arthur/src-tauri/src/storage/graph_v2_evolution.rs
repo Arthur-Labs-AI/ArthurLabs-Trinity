@@ -1607,7 +1607,7 @@ impl CaptureStore {
         stage("classifying");
         if let Some(reasoner) = schedule.reasoner.as_deref() {
             return self
-                .reason_escalated(lease, run, pipeline, schedule, reasoner, stop, limiter, d, partial, &stage)
+                .reason_escalated(lease, run, &plan.shared, pipeline, schedule, reasoner, stop, limiter, d, partial, &stage)
                 .await;
         }
         // Progressive publication: verification of a settled positive starts
@@ -1700,6 +1700,7 @@ impl CaptureStore {
         &self,
         lease: &Lease,
         run: &str,
+        shared: &[SharedPair],
         pipeline: &Pipeline<'_>,
         schedule: &Schedule,
         reasoner: &dyn crate::graph_v2::reasoner::Reasoner,
@@ -1736,9 +1737,27 @@ impl CaptureStore {
                 .filter(|c| c.anchors.first().is_some_and(|a| a.field == crate::graph_v2::claims::Field::Body))
                 .position(|c| c.id == side.claim.id)
         };
+        // D7: claim pairs this source already classified in an earlier run
+        // (for example before a cancellation re-plan) arrive as shared pairs.
+        // Their persisted S1 observations are escalated like this run's own;
+        // idea-pair ownership prevents a second reasoner dispatch.
+        let mut observations: Vec<crate::graph_v2::classification::Observation> = classified.observations.clone();
+        {
+            let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+            for item in shared {
+                let o = super::graph_v2_classification::observation(&c, &item.run, &item.candidate)?;
+                if o.one.is_none() {
+                    // The owner run has not classified it yet: retry later.
+                    partial = true;
+                    note(d, "cg25_shared_pair_pending");
+                    continue;
+                }
+                observations.push(o);
+            }
+        }
         let mut partners: BTreeMap<String, Vec<Hint>> = BTreeMap::new();
         let mut closed = 0usize;
-        for o in &classified.observations {
+        for o in &observations {
             let Some(one) = &o.one else {
                 if o.failure.is_some() {
                     note(d, &format!("classification_{:?}", o.failure.unwrap()));
@@ -1784,7 +1803,7 @@ impl CaptureStore {
         }
         stage("reasoning");
         let report = self
-            .reason_about_partners(
+            .reason_about_partners_batched(
                 &e.project,
                 &lease.id,
                 &e.object,
@@ -1793,6 +1812,7 @@ impl CaptureStore {
                 schedule.verifier.as_deref(),
                 stop,
                 limiter,
+                schedule.reasoner_batch,
             )
             .await?;
         note(d, &format!("cg25_reasoner_requests:{}", report.requests));

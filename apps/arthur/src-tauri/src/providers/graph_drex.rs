@@ -71,6 +71,9 @@ pub(crate) struct Drex {
     /// The run's stop flag. Checked after every pacing or retry wait, so a
     /// request reserved before a user cancellation is never sent after it.
     stop: std::sync::OnceLock<Arc<std::sync::atomic::AtomicBool>>,
+    /// Called with the request id immediately before each network send
+    /// (after pacing and the stop check), including 429 retries.
+    on_send: std::sync::OnceLock<Arc<dyn Fn(&str) + Send + Sync>>,
 }
 
 /// Measured on the qualification account (Phase 0c): at most 121 accepted
@@ -429,6 +432,11 @@ impl Drex {
         let _ = self.stop.set(stop);
     }
 
+    /// Observe actual network sends (O1: intent vs dispatch).
+    pub(crate) fn observe_sends(&self, f: Arc<dyn Fn(&str) + Send + Sync>) {
+        let _ = self.on_send.set(f);
+    }
+
     fn stopped(&self) -> bool {
         self.stop.get().is_some_and(|s| s.load(std::sync::atomic::Ordering::Acquire))
     }
@@ -441,6 +449,7 @@ impl Drex {
             rate_limited: std::sync::atomic::AtomicU64::new(0),
             pace: tokio::sync::Mutex::new(None),
             stop: std::sync::OnceLock::new(),
+            on_send: std::sync::OnceLock::new(),
             interval: Duration::from_millis(60_000 / PACED_REQUESTS_PER_MINUTE),
             client: reqwest::Client::builder()
                 .timeout(Duration::from_secs(60))
@@ -486,6 +495,9 @@ impl Drex {
             // Nothing has been sent yet: a stop here is a clean cancellation.
             if self.stopped() {
                 return Err(fail(Failure::Cancelled));
+            }
+            if let Some(observe) = self.on_send.get() {
+                observe(&request.id);
             }
             let response = self
                 .client
@@ -757,6 +769,9 @@ mod tests {
         provider.endpoint = endpoint;
         let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
         provider.cancel_on(stop.clone());
+        let sent = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+        let counter = sent.clone();
+        provider.observe_sends(Arc::new(move |_: &str| { counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst); }));
         let ((a, b), c) = run(async {
             // The first request takes the current slot; the other two wait in
             // pacing. A user cancellation arrives while they wait.
@@ -772,6 +787,8 @@ mod tests {
         assert_eq!(outcomes.iter().filter(|o| o.is_ok()).count(), 1, "{outcomes:?}");
         assert_eq!(outcomes.iter().filter(|o| **o == Err(Failure::Cancelled)).count(), 2, "{outcomes:?}");
         assert_eq!(rx.try_iter().count(), 1, "a cancelled request reached the provider");
+        // O1: the send observer reports exactly the requests that left the process.
+        assert_eq!(sent.load(std::sync::atomic::Ordering::SeqCst), 1);
     }
 
     #[test]

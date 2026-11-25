@@ -94,6 +94,12 @@ pub(crate) struct Phase0Flags {
     /// CGv2.5: Drex claim pairs per classification request (default 3).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drex_batch: Option<usize>,
+    /// Reasoner contract (1 or 2; default 1 until qualified).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reasoner_contract: Option<u8>,
+    /// Partners per reasoner request (1..=4; default 4).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reasoner_batch: Option<usize>,
 }
 impl Phase0Flags {
     /// Concurrent source jobs in the Phase 0b pipeline.
@@ -383,6 +389,7 @@ impl Provider for ObservedS2<'_> {
 /// Best-effort timing log for providers that are not in the protected Muse
 /// audit (Drex, embeddings) and for pipeline steps. Never holds credentials or
 /// source text; a write failure never affects a request.
+#[derive(Clone)]
 pub(crate) struct Timing(Option<std::path::PathBuf>);
 impl Timing {
     pub(crate) fn for_project(root: &Path, project: &str) -> Self {
@@ -429,7 +436,9 @@ impl Provider for MeteredDrex<'_> {
                 input_tokens: None,
                 output_tokens: None,
             })?;
-            self.3.log(serde_json::json!({"provider":"drex","request_id":request.id,"state":"dispatch","pairs":request.inputs.len()}));
+            // O1: "queued" is the intent before pacing; the adapter logs
+            // "dispatch" at the actual network send.
+            self.3.log(serde_json::json!({"provider":"drex","request_id":request.id,"state":"queued","pairs":request.inputs.len()}));
             let result = self.0.classify(request).await;
             self.3.log(serde_json::json!({"provider":"drex","request_id":request.id,
                 "state": if result.is_ok() {"response"} else {"failure"},
@@ -724,7 +733,14 @@ pub fn cg2_start(
     let flags = execution.cg25.unwrap_or_default();
     let mut schedule = flags.schedule(muse);
     if flags.cg25_reasoner() {
-        schedule.reasoner = Some(providers.reasoner.clone());
+        schedule.reasoner = Some(if flags.reasoner_contract == Some(2) {
+            providers.reasoner_v2.clone()
+        } else {
+            providers.reasoner.clone()
+        });
+        if let Some(batch) = flags.reasoner_batch {
+            schedule.reasoner_batch = batch.clamp(1, crate::graph_v2::reasoner::MAX_PARTNERS);
+        }
     }
     let jobs = jobs.inner().clone();
     let store = store.inner().clone();
@@ -759,6 +775,12 @@ pub fn cg2_start(
             notify: &stage,
         };
         let timing = Timing::for_project(store.data_root(), &project_id);
+        {
+            let sends = timing.clone();
+            providers.one.observe_sends(Arc::new(move |id: &str| {
+                sends.log(serde_json::json!({"provider":"drex","request_id":id,"state":"dispatch"}));
+            }));
+        }
         let drex = MeteredDrex(&providers.one, &usage, &providers.throttle, &timing);
         let embedding = MeteredEmbedding(&embedding, &usage, &providers.throttle, &timing);
         let segments = crate::graph_v2::segments::SegmentExtractor;
