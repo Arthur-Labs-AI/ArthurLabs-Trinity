@@ -1305,7 +1305,15 @@ impl CaptureStore {
             let clocks = {
                 let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
                 let mut clocks = BTreeMap::new();
-                for candidate in &discovery.candidates {
+                // CGv2.5 reasoner mode fences only the focus and project epoch.
+                // Partner currency is enforced where it matters: every reasoner
+                // publication re-checks both endpoint revisions in its own
+                // transaction, and partner edits re-discover through scoped
+                // deltas. Partner generation clocks here caused a stale cascade
+                // (a stale job bumps its own generation, staling every plan
+                // that lists it as a partner).
+                let partners: &[_] = if schedule.reasoner.is_some() { &[] } else { &discovery.candidates };
+                for candidate in partners {
                     for object in [&candidate.pair.focus.object, &candidate.pair.other.object] {
                         clocks.insert(
                             object.clone(),
@@ -1508,7 +1516,18 @@ impl CaptureStore {
         d.alignment = plan.alignment.clone();
         d.coverage = Some(plan.coverage.clone());
         d.discovery = plan.discovery.clone();
-        let mut partial = plan.coverage.incomplete()
+        // In reasoner mode a candidate cap is a deterministic bound, not a
+        // retryable gap: retrying replans the same capped set. It stays noted
+        // (`candidate_coverage_bounded`); scoped reconciliation covers partners
+        // that become relevant later.
+        let coverage_incomplete = if schedule.reasoner.is_some() {
+            let mut coverage = plan.coverage.clone();
+            coverage.partial_budget = false;
+            coverage.incomplete()
+        } else {
+            plan.coverage.incomplete()
+        };
+        let mut partial = coverage_incomplete
             || plan.more_impact
             || d.review_required > 0
             || d.shared_deferred > 0;

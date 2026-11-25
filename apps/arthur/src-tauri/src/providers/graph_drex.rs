@@ -68,6 +68,9 @@ pub(crate) struct Drex {
     /// under the account's request-per-minute window.
     pace: tokio::sync::Mutex<Option<tokio::time::Instant>>,
     interval: Duration,
+    /// The run's stop flag. Checked after every pacing or retry wait, so a
+    /// request reserved before a user cancellation is never sent after it.
+    stop: std::sync::OnceLock<Arc<std::sync::atomic::AtomicBool>>,
 }
 
 /// Measured on the qualification account (Phase 0c): at most 121 accepted
@@ -421,6 +424,15 @@ impl Drex {
         self
     }
 
+    /// Bind the run's cancellation flag (once per adapter instance).
+    pub(crate) fn cancel_on(&self, stop: Arc<std::sync::atomic::AtomicBool>) {
+        let _ = self.stop.set(stop);
+    }
+
+    fn stopped(&self) -> bool {
+        self.stop.get().is_some_and(|s| s.load(std::sync::atomic::Ordering::Acquire))
+    }
+
     pub(super) fn new(credential: Arc<dyn CredentialSource>) -> Result<Self, Failure> {
         Ok(Self {
             descriptor: descriptor(),
@@ -428,6 +440,7 @@ impl Drex {
             endpoint: ENDPOINT.into(),
             rate_limited: std::sync::atomic::AtomicU64::new(0),
             pace: tokio::sync::Mutex::new(None),
+            stop: std::sync::OnceLock::new(),
             interval: Duration::from_millis(60_000 / PACED_REQUESTS_PER_MINUTE),
             client: reqwest::Client::builder()
                 .timeout(Duration::from_secs(60))
@@ -470,6 +483,10 @@ impl Drex {
                 slot
             };
             tokio::time::sleep_until(slot).await;
+            // Nothing has been sent yet: a stop here is a clean cancellation.
+            if self.stopped() {
+                return Err(fail(Failure::Cancelled));
+            }
             let response = self
                 .client
                 .post(&self.endpoint)
@@ -729,6 +746,32 @@ mod tests {
         let floor = Duration::from_millis(2 * 60_000 / PACED_REQUESTS_PER_MINUTE);
         assert!(started.elapsed() >= floor, "three concurrent sends span at least two pacing intervals");
         assert_eq!(rx.try_iter().count(), 3);
+    }
+
+    #[test]
+    fn a_stop_during_pacing_cancels_without_sending() {
+        let request = request();
+        let ok = raw("200 OK", "", &wire("no_relation").to_string());
+        let (endpoint, rx) = serve_script(vec![ok.clone(), ok.clone(), ok]);
+        let mut provider = Drex::new(Arc::new(FixtureKey)).unwrap();
+        provider.endpoint = endpoint;
+        let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        provider.cancel_on(stop.clone());
+        let ((a, b), c) = run(async {
+            // The first request takes the current slot; the other two wait in
+            // pacing. A user cancellation arrives while they wait.
+            let cancel = async {
+                tokio::time::sleep(Duration::from_millis(50)).await;
+                stop.store(true, std::sync::atomic::Ordering::Release);
+            };
+            let two = crate::graph_v2_concurrency::join2(provider.classify(&request), provider.classify(&request));
+            let (pair, ()) = crate::graph_v2_concurrency::join2(two, cancel).await;
+            (pair, provider.classify(&request).await)
+        });
+        let outcomes = [a.map(|_| ()).map_err(|e| e.reason), b.map(|_| ()).map_err(|e| e.reason), c.map(|_| ()).map_err(|e| e.reason)];
+        assert_eq!(outcomes.iter().filter(|o| o.is_ok()).count(), 1, "{outcomes:?}");
+        assert_eq!(outcomes.iter().filter(|o| **o == Err(Failure::Cancelled)).count(), 2, "{outcomes:?}");
+        assert_eq!(rx.try_iter().count(), 1, "a cancelled request reached the provider");
     }
 
     #[test]

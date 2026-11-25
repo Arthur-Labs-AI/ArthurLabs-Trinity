@@ -2872,4 +2872,51 @@ mod phase0b {
         assert_eq!(got.len(), 2, "{got:?}");
         println!("CG25_REASONER_CANCEL first={} second={}", first.calls.load(Ordering::SeqCst), second.calls.load(Ordering::SeqCst));
     }
+
+    /// Qualification defect D1: with dense partner sets and 8 concurrent jobs,
+    /// a stale job bumped its own generation, staling every job whose plan
+    /// clocks included it, which bumped theirs in turn (a never-ending
+    /// cascade). The driver must drain and every source must plan.
+    #[test]
+    fn reasoner_mode_with_dense_partners_does_not_livelock_on_stale_cascades() {
+        let ideas: Vec<(&'static str, &'static str)> = (0..40)
+            .map(|i| {
+                let title: &'static str = Box::leak(format!("Dense {i}").into_boxed_str());
+                let body: &'static str = Box::leak(format!(
+                    "The shared workflow ledger records owner {} and checkpoint {}. Agents replay the queue for topic {}.",
+                    i % 5, i % 7, i % 3).into_boxed_str());
+                (title, body)
+            })
+            .collect();
+        let track = Track::default();
+        let r = rig(&track, &ideas);
+        let reasoner = Arc::new(FixtureReasoner::default());
+        let mut schedule = reasoning(&reasoner);
+        schedule.max_running = 8;
+        let out = execute(&r, &schedule, Knobs { abandon_after: Some(Duration::from_secs(600)), ..native() });
+        let stale = r.lab.store.query_i64_for_test("SELECT count(*) FROM cg2_evolution_jobs WHERE state='stale'");
+        let planned = r.lab.store.query_i64_for_test("SELECT count(DISTINCT object_id) FROM cg2_evolution_jobs WHERE plan IS NOT NULL");
+        println!("CG25_DENSE drained={} stale={stale} planned={planned} reasoner={}", out.is_some(), reasoner.calls.load(Ordering::SeqCst));
+        {
+            let c = r.lab.store.connection.lock().unwrap();
+            let mut q = c.prepare("SELECT value, count(*) FROM cg2_evolution_jobs j, json_each(j.diagnostic,'$.reasons') WHERE j.state='stale' GROUP BY 1 ORDER BY 2 DESC LIMIT 12").unwrap();
+            let reasons: Vec<(String, i64)> = q.query_map([], |x| Ok((x.get(0)?, x.get(1)?))).unwrap().map(|x| x.unwrap()).collect();
+            let mut q = c.prepare("SELECT coalesce(cause,'-'), sum(generation) FROM cg2_evolution_sources GROUP BY 1").unwrap();
+            let causes: Vec<(String, i64)> = q.query_map([], |x| Ok((x.get(0)?, x.get(1)?))).unwrap().map(|x| x.unwrap()).collect();
+            let epochs: (i64, i64) = c.query_row("SELECT generation, discovery_epoch FROM cg2_evolution_projects", [], |x| Ok((x.get(0)?, x.get(1)?))).unwrap();
+            println!("CG25_DENSE_REASONS {reasons:?} causes={causes:?} project(generation,discovery_epoch)={epochs:?}");
+        }
+        // The cascade signature: plans fenced out by a changed clock that was
+        // not the source's own projection publication.
+        let cascade = r.lab.store.query_i64_for_test(
+            "SELECT count(*) FROM cg2_evolution_jobs j WHERE j.state='stale'
+              AND EXISTS(SELECT 1 FROM json_each(j.diagnostic,'$.reasons') WHERE value='source_or_lease_changed')
+              AND NOT EXISTS(SELECT 1 FROM json_each(j.diagnostic,'$.reasons') WHERE value='claim_projection_published')");
+        println!("CG25_DENSE_CASCADE {cascade}");
+        assert!(out.is_some(), "the driver did not drain within 600 s (stale={stale}, planned={planned})");
+        assert_eq!(planned, 40, "every source plans");
+        assert_eq!(cascade, 0, "stale cascade through partner clocks");
+        assert!(stale < 200, "stale jobs {stale} for 40 sources");
+        no_repeated_reasoner_dispatch(&r.lab, &reasoner);
+    }
 }

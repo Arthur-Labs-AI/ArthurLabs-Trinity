@@ -708,6 +708,7 @@ pub fn cg2_start(
     }
     store.grant_app_graph(&project_id, language_provider, true)?;
     let stop = Arc::new(AtomicBool::new(false));
+    providers.one.cancel_on(stop.clone());
     active.insert(
         project_id.clone(),
         Job {
