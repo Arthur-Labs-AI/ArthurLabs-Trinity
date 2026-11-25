@@ -162,6 +162,8 @@ pub(super) fn write_relation(
     let body = serde_json::to_string(payload).map_err(|_| Failure::Malformed)?;
     let version = match existing {
         Some((_, ref t)) if t == tier => return Ok(false),
+        // A user decision on this exact revision pair is never overwritten by AI signals.
+        Some((_, ref t)) if t == "confirmed" || t == "rejected" => return Ok(false),
         Some((v, _)) => {
             c.execute(
                 "UPDATE cg25_relations SET tier=?2, version=?3, payload=?4, updated_at=?5 WHERE id=?1 AND version=?6",
@@ -491,6 +493,47 @@ impl CaptureStore {
                     params![id, state, response.to_string(), accounting.as_ref().map(|a| a.to_string())],
                 )?;
                 Ok::<_, Error>(())
+            })
+        })
+        .map_err(JournaledError::flatten)
+    }
+
+    /// Explicit user decision. `accept` moves a current Possible or Agreed
+    /// relation to Confirmed; otherwise it is Rejected. Bound to the exact
+    /// revision pair: a later revision creates a new relation that needs a
+    /// new decision.
+    pub(crate) fn decide_cg25_relation(&self, project: &str, id: &str, accept: bool) -> Result<String> {
+        self.journaled_write(|w| {
+            w.domain(|c| {
+                let row: Option<(i64, String, String)> = c
+                    .query_row(
+                        "SELECT r.version, r.tier, r.payload FROM cg25_relations r WHERE r.id=?1 AND r.project_id=?2
+                          AND EXISTS(SELECT 1 FROM knowledge_objects o WHERE o.id=r.source_object AND o.current_revision_id=r.source_revision)
+                          AND EXISTS(SELECT 1 FROM knowledge_objects o WHERE o.id=r.target_object AND o.current_revision_id=r.target_revision)",
+                        params![id, project],
+                        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+                    )
+                    .optional()?;
+                let Some((version, tier, payload)) = row else {
+                    return Err(Failure::Stale.into());
+                };
+                if !matches!(tier.as_str(), "possible" | "agreed") {
+                    return Err(Failure::Stale.into());
+                }
+                let next = if accept { "confirmed" } else { "rejected" };
+                let mut value: serde_json::Value = serde_json::from_str(&payload).map_err(|_| Failure::Malformed)?;
+                value["decision"] = json!({"by": "user", "accept": accept, "from_tier": tier, "at": now_rfc3339()?});
+                let body = value.to_string();
+                let now = now_rfc3339()?;
+                c.execute(
+                    "UPDATE cg25_relations SET tier=?2, version=?3, payload=?4, updated_at=?5 WHERE id=?1 AND version=?6",
+                    params![id, next, version + 1, body, now, version],
+                )?;
+                c.execute(
+                    "INSERT INTO cg25_relation_history(relation_id,version,tier,payload,at) VALUES(?1,?2,?3,?4,?5)",
+                    params![id, version + 1, next, body, now],
+                )?;
+                Ok::<_, Error>(next.to_string())
             })
         })
         .map_err(JournaledError::flatten)

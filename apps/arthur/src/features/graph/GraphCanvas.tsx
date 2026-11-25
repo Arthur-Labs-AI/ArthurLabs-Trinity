@@ -144,25 +144,28 @@ export function GraphCanvas({
         const colour = `var(--rel-${relation.kind})`;
         const prefix = mini ? "mm" : "m";
         const marker = geometry.arrow ? `url(#${prefix}-${relation.kind})` : undefined;
-        const suggested = relation.cg2?.status === "suggested";
+        const tier = relation.related ? "related" : relation.cg25?.tier;
+        // Weaker evidence is drawn weaker: Related faint, Possible dashed, high uncertainty fainter still.
+        const suggested = relation.cg2?.status === "suggested" || tier === "possible";
+        const faint = tier === "related" || relation.cg25?.uncertainty === "high";
         const name = translate("Edge: {p0} {p1} {p2}", { p0: titles.get(relation.sourceObjectId) ?? "?", p1: RELATION_LABELS[relation.kind], p2: titles.get(relation.targetObjectId) ?? "?" });
         const select = () => onSelect?.({ type: "edge", id: relation.id });
         return (
-          <g key={relation.id} className={`edge${dim ? " dim" : ""}${selected ? " selected" : ""}`} data-kind={relation.kind} data-verification={relation.cg2?.status}>
+          <g key={relation.id} className={`edge${dim ? " dim" : ""}${selected ? " selected" : ""}`} data-kind={relation.kind} data-verification={relation.cg2?.status} data-tier={tier}>
             {selected && <path d={edge.path} fill="none" stroke={colour} strokeWidth={10} opacity={0.18} strokeLinecap="round" />}
             <path
               d={edge.path}
               fill="none"
               stroke={colour}
-              strokeWidth={geometry.width * (selected ? 1.25 : 1)}
+              strokeWidth={geometry.width * (selected ? 1.25 : 1) * (tier === "confirmed" ? 1.5 : 1)}
               strokeDasharray={suggested ? "4 5" : geometry.dash || undefined}
-              opacity={suggested ? 0.65 : undefined}
+              opacity={faint ? 0.35 : suggested ? 0.65 : undefined}
               strokeLinecap={geometry.round ? "round" : "butt"}
               markerEnd={marker}
               markerStart={geometry.arrow === "bars" ? marker : undefined}
             />
             {geometry.double && <path d={edge.path} fill="none" stroke="var(--ground)" strokeWidth={1.7} />}
-            {!mini && onSelect && <path className="edge-hit" d={edge.path} role="button" tabIndex={0} aria-label={suggested ? `${name} · ${translate("Suggested")}` : name} aria-pressed={selected} onClick={(event) => { event.stopPropagation(); select(); }} onKeyDown={activate(select)} />}
+            {!mini && onSelect && <path className="edge-hit" d={edge.path} role="button" tabIndex={0} aria-label={tier ? `${name} · ${translate(tier === "related" ? "Related" : tier === "possible" ? "Possible" : tier === "agreed" ? "Agreed" : "Confirmed")}` : suggested ? `${name} · ${translate("Suggested")}` : name} aria-pressed={selected} onClick={(event) => { event.stopPropagation(); select(); }} onKeyDown={activate(select)} />}
           </g>
         );
       })}

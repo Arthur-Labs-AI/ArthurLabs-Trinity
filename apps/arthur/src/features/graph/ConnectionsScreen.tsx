@@ -9,8 +9,8 @@ import { useLineageSummaries } from "../lineage/lineage-summaries";
 import { useProjects } from "../projects/projects-context";
 import { GraphCanvas, type Selection } from "./GraphCanvas";
 import { useGraphState } from "./graph-context";
-import { CONNECTION_KINDS, matchesStatus, useConnectionRelations, type ConnectionKind, type ConnectionRelation, type ConnectionStatus } from "./connection-relations";
-import { ConnectionEvidence, GraphAnalysisConsent, GraphAnalysisState, VerificationFilter, verificationLabel } from "./ConnectionEvidence";
+import { CONNECTION_KINDS, matchesStatus, tierOf, useConnectionRelations, type ConnectionKind, type ConnectionRelation, type ConnectionStatus } from "./connection-relations";
+import { Cg25Evidence, ConnectionEvidence, GraphAnalysisConsent, GraphAnalysisState, RelatedEvidence, TierFilter, VerificationFilter, tierLabel, verificationLabel } from "./ConnectionEvidence";
 import { ORIGIN_LABELS, RELATION_LABELS, RELATION_MEANINGS, relationVerbFrom } from "./relation-style";
 import "./connections.css";
 import { useT, translate, msg } from "../../i18n";
@@ -179,7 +179,9 @@ export function ConnectionsScreen() {
 
         <GraphAnalysisConsent />
         <GraphAnalysisState eligible={index.eligible} />
-        {index.eligible && <VerificationFilter value={verification} choose={(value) => { setVerification(value); if (edge && !matchesStatus(edge, value)) setSelection(null); }} />}
+        {index.eligible && (index.tiered
+          ? <TierFilter value={verification} counts={index.tierCounts} choose={(value) => { setVerification(value); if (edge && !matchesStatus(edge, value)) setSelection(null); }} />
+          : <VerificationFilter value={verification} choose={(value) => { setVerification(value); if (edge && !matchesStatus(edge, value)) setSelection(null); }} />)}
         {index.failed && <p role="alert">{t("Could not read Cognitive Graph relationships.")}</p>}
 
         {objects.length === 0 && knowledgeStatus === "ready" ? (
@@ -232,7 +234,7 @@ export function ConnectionsScreen() {
                       </span>
                       <span className="rv" title={ORIGIN_LABELS[relation.origin]}>
                         <OriginDot relation={relation} />
-                        {relation.cg2 ? verificationLabel(relation.cg2.status) : ORIGIN_LABELS[relation.origin]}
+                        {tierOf(relation) ? tierLabel(tierOf(relation)!) : relation.cg2 ? verificationLabel(relation.cg2.status) : ORIGIN_LABELS[relation.origin]}
                       </span>
                     </button>
                   </li>
@@ -259,7 +261,7 @@ export function ConnectionsScreen() {
           <>
             <div className="insp-head">
               <div className="meta">
-                <span className="kindname">{edge.cg2?.status === "deferred" ? t("Deferred proposal") : t("Connection")}</span>
+                <span className="kindname">{edge.cg2?.status === "deferred" ? t("Deferred proposal") : edge.related ? t("Related ideas") : edge.cg25 ? tierLabel(edge.cg25.tier) : t("Connection")}</span>
                 <span aria-hidden="true">·</span>
                 <span>{(edge.kind !== "supports" && isSymmetricRelationKind(edge.kind)) ? translate("No direction") : translate("Directional")}</span>
               </div>
@@ -292,13 +294,15 @@ export function ConnectionsScreen() {
               <div className="sec-h">
                 <h3 id="means-heading">{t("What this means")}</h3>
               </div>
-              <p className="note">{edge.cg2?.status === "deferred" ? t("This relationship was proposed but has not passed verification.") : RELATION_MEANINGS[edge.kind]}</p>
+              <p className="note">{edge.cg2?.status === "deferred" ? t("This relationship was proposed but has not passed verification.") : edge.related ? t("These ideas are similar in meaning. No relationship type has been proposed.") : RELATION_MEANINGS[edge.kind]}</p>
             </section>
             <section className="sec" aria-labelledby="origin-heading">
               <div className="sec-h">
                 <h3 id="origin-heading">{t("Origin")}</h3>
               </div>
-              {edge.cg2 && active ? <ConnectionEvidence edge={edge.cg2} projectId={active.id} /> : <dl className="kv">
+              {edge.cg25 && active ? <Cg25Evidence edge={edge.cg25} projectId={active.id} decided={() => { index.refresh(); setSelection(null); }} />
+                : edge.related ? <RelatedEvidence edge={edge.related} />
+                : edge.cg2 && active ? <ConnectionEvidence edge={edge.cg2} projectId={active.id} /> : <dl className="kv">
                 <dt>{t("Created by")}</dt>
                 <dd>
                   <OriginDot relation={edge} />
@@ -311,7 +315,7 @@ export function ConnectionsScreen() {
                 <dt>{t("Direction")}</dt>
                 <dd>{(edge.kind !== "supports" && isSymmetricRelationKind(edge.kind)) ? translate("{p0} ↔ {p1} (no direction)", { p0: titleOf(edge.sourceObjectId), p1: titleOf(edge.targetObjectId) }) : `${titleOf(edge.sourceObjectId)} → ${titleOf(edge.targetObjectId)}`}</dd>
               </dl>}
-              {!edge.cg2 && edge.origin === "model" && <p className="note" style={{ marginTop: 12 }}>{t("Arthur proposed this link and checked it twice before saving it. Nothing here changes your ideas.")}</p>}
+              {!edge.cg2 && !edge.cg25 && edge.origin === "model" && <p className="note" style={{ marginTop: 12 }}>{t("Arthur proposed this link and checked it twice before saving it. Nothing here changes your ideas.")}</p>}
             </section>
           </>
         ) : node ? (

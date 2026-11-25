@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { cognitiveGraph, type Relation } from "../../client/cognitive-graph";
+import { cognitiveGraph, type Cg25Related, type Cg25Relation, type Cg25Tier, type Relation } from "../../client/cognitive-graph";
 import { translate, useT } from "../../i18n";
 import { GraphEmbeddingSetup } from "../projects/GraphEmbeddingSetup";
 import { useProjects } from "../projects/projects-context";
 import { useGraphState } from "./graph-context";
-import type { ConnectionStatus } from "./connection-relations";
+import { CG25_TIERS, type ConnectionStatus } from "./connection-relations";
+import { RELATION_LABELS } from "./relation-style";
 import { graphStatus } from "./use-graph";
 
 export function verificationLabel(status: Relation["status"]) {
@@ -23,6 +24,102 @@ export function VerificationFilter({ value, choose }: { value: ConnectionStatus;
     <button type="button" aria-pressed={value === "all"} onClick={() => choose("all")}>{t("All")}</button>
     <button type="button" aria-pressed={value === "verified"} onClick={() => choose("verified")}>{t("Verified")}</button>
     <button type="button" aria-pressed={value === "suggested"} onClick={() => choose("suggested")}>{t("Suggested")}</button>
+  </div>;
+}
+
+export function tierLabel(tier: Cg25Tier) {
+  switch (tier) {
+    case "related": return translate("Related");
+    case "possible": return translate("Possible");
+    case "agreed": return translate("Agreed");
+    case "confirmed": return translate("Confirmed");
+  }
+}
+
+const TIER_MEANINGS: Record<Cg25Tier, string> = {
+  related: "Similar ideas by meaning. No relationship type has been proposed.",
+  possible: "A proposed relationship with exact source evidence. Not independently agreed.",
+  agreed: "Independent semantic signals agree on the same propositions and every native check passed. Agreement is not proof.",
+  confirmed: "You accepted this relationship for these exact revisions.",
+};
+
+/** CGv2.5 tiers replace the legacy verification filter when the project has tiered output. */
+export function TierFilter({ value, choose, counts }: { value: ConnectionStatus; choose: (status: ConnectionStatus) => void; counts: readonly (readonly [Cg25Tier, number])[] }) {
+  const t = useT();
+  const count = (tier: Cg25Tier) => counts.find(([name]) => name === tier)?.[1] ?? 0;
+  return <div className="seg flat connection-verification" role="group" aria-label={t("Relationship confidence")}>
+    <button type="button" aria-pressed={value === "all"} onClick={() => choose("all")}>{t("All")}</button>
+    {CG25_TIERS.map((tier) => <button key={tier} type="button" data-tier={tier} aria-pressed={value === tier} onClick={() => choose(tier)}>
+      {tierLabel(tier)} <span className="n">{count(tier)}</span>
+    </button>)}
+  </div>;
+}
+
+const HELD_BY: Record<string, string> = {
+  drex_disagrees: "Drex System One labelled the cited propositions differently.",
+  no_independent_signal: "No independent classification exists for the cited propositions.",
+  high_impact_verification_required: "This relationship type needs an additional independent verifier, which is not configured.",
+  verifier_refutes: "The independent verifier disagreed.",
+  verifier_uncertain: "The independent verifier could not decide.",
+  reasoner_uncertain: "The reasoner marked this relationship as highly uncertain.",
+};
+
+export function RelatedEvidence({ edge }: { edge: Cg25Related }) {
+  const t = useT();
+  return <>
+    <p className="note"><strong>{tierLabel("related")}</strong> · {t("Similarity {value}", { value: edge.similarity.toFixed(2) })}</p>
+    <p className="note">{t(TIER_MEANINGS.related)}</p>
+  </>;
+}
+
+export function Cg25Evidence({ edge, projectId, decided }: { edge: Cg25Relation; projectId: string; decided: () => void }) {
+  const t = useT();
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const a = edge.agreement;
+  const decide = async (accept: boolean) => {
+    setBusy(true);
+    setFailure(null);
+    try {
+      await cognitiveGraph.decide(projectId, edge.id, accept);
+      decided();
+    } catch {
+      setFailure(t("A source changed or this relationship was already decided. Refresh to see the current state."));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return <div className={`cg25-evidence tier-${edge.tier}`} data-tier={edge.tier}>
+    <p className="note"><strong>{tierLabel(edge.tier)}</strong>
+      {edge.uncertainty === "high" && <> · {t("High uncertainty")}</>}
+      {a?.high_impact && <> · {t("High-impact type")}</>}
+    </p>
+    <p className="note">{t(TIER_MEANINGS[edge.tier])}</p>
+    {a?.held_by && <p className="note">{t(HELD_BY[a.held_by] ?? "A required agreement check was not satisfied.")}</p>}
+    <dl className="kv">
+      <dt>{t("Direction")}</dt>
+      <dd>{edge.direction === "symmetric" ? `${edge.source.title} ↔ ${edge.target.title}` : `${edge.source.title} → ${edge.target.title}`}</dd>
+      <dt>{t("Drex System One")}</dt>
+      <dd>{a?.drex_agrees ? t("Agrees on the cited propositions") : a?.drex_silent ? t("No vote on the cited propositions") : t("Disagrees")}
+        {!!a?.drex_disagrees.length && <> ({a.drex_disagrees.map((k) => k === "no_relation" ? t("no relationship") : RELATION_LABELS[k as keyof typeof RELATION_LABELS] ?? k).join(", ")})</>}</dd>
+      {a?.verifier && <><dt>{t("Independent verifier")}</dt><dd>{a.verifier}</dd></>}
+      {edge.competing.kind && edge.competing.kind !== "none" && <><dt>{t("Competing reading")}</dt>
+        <dd>{edge.competing.kind === "no_relation" ? t("no relationship") : RELATION_LABELS[edge.competing.kind as keyof typeof RELATION_LABELS] ?? edge.competing.kind}{edge.competing.why ? ` — ${edge.competing.why}` : ""}</dd></>}
+      <dt>{t("Uncertainty")}</dt><dd>{edge.uncertainty ?? "—"}</dd>
+      <dt>{t("Source revision")}</dt><dd><code>{edge.source.revision}</code></dd>
+      <dt>{t("Target revision")}</dt><dd><code>{edge.target.revision}</code></dd>
+      <dt>{t("Version")}</dt><dd>{edge.version}</dd>
+    </dl>
+    <h3>{t("Source evidence")}</h3>
+    {[edge.source, edge.target].map((end) => <div key={end.object} className="cg25-quotes">
+      <p className="note"><strong>{end.title}</strong></p>
+      {end.quotes.map((quote, index) => <blockquote key={index}>{quote}</blockquote>)}
+    </div>)}
+    {edge.tier !== "confirmed" && <div className="row-actions">
+      <button type="button" className="btn" disabled={busy} onClick={() => void decide(true)}>{t("Confirm relationship")}</button>
+      <button type="button" className="btn ghost" disabled={busy} onClick={() => void decide(false)}>{t("Reject")}</button>
+    </div>}
+    {failure && <p role="alert" className="note">{failure}</p>}
   </div>;
 }
 

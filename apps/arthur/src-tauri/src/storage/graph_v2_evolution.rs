@@ -1156,7 +1156,7 @@ impl CaptureStore {
         if extractor_changed || d.alignment.iter().any(|a| a.change == Change::Incomplete) {
             note(d, "claims_incomplete");
             if let Some(extractor) = pipeline.extractor {
-                stage("extracting");
+                stage(if extractor.version() == crate::graph_v2::segments::SEGMENTS_VERSION { "segmenting" } else { "extracting" });
                 // Publication advances the clock; the next job freezes it.
                 // The app's cloud adapter budgets up to 45 seconds each for
                 // token counting and generation.
@@ -1755,7 +1755,7 @@ impl CaptureStore {
         if partners.is_empty() {
             return Ok(if partial { State::Partial } else { State::Completed });
         }
-        stage("verifying");
+        stage("reasoning");
         let report = self
             .reason_about_partners(
                 &e.project,

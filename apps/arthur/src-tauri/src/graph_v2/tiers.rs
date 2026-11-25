@@ -1,17 +1,19 @@
 //! CGv2.5 Phase 1d: relation tiers and agreement.
 //!
-//! Related   - object-vector neighbors; no AI judgement, no kind.
-//! Possible  - a reasoner proposal with validated exact evidence.
-//! Agreed    - Possible, and Drex independently labelled one of the *cited*
-//!             proposition pairs with the same kind and direction; high-impact
-//!             kinds (contradicts, supersedes, depends_on) additionally need a
-//!             passing independent verifier.
-//! Confirmed - Agreed, and a passing independent verifier (any kind).
+//! Related   - embedding similarity between ideas; no typed relation, no AI.
+//! Possible  - a proposed typed relation with validated exact source evidence.
+//! Agreed    - Possible, and an independent semantic signal is compatible:
+//!             Drex labelled one of the *cited* proposition pairs with the same
+//!             kind and direction, and every native validation passed.
+//!             contradicts, supersedes and depends_on additionally need a
+//!             passing independent verifier before they can be Agreed.
+//! Confirmed - explicit user acceptance only (`accept_cg25_relation`). No AI
+//!             signal, verifier included, ever assigns Confirmed.
 //!
-//! Agreement is not truth: it is two independent signals concurring on the
-//! same propositions. Disagreements are kept and shown, never discarded.
-//! Without a configured verifier nothing becomes Confirmed and high-impact
-//! kinds stop at Possible. No provider is ever added implicitly.
+//! Agreement is not truth: it is independent signals concurring on the same
+//! propositions. Disagreements are kept and shown, never discarded. Without
+//! a configured verifier, high-impact kinds stay Possible. No provider is
+//! ever added implicitly.
 
 use super::ontology::RelationKind;
 use super::reasoner::{DrexVote, Hint, Proposal, Uncertainty};
@@ -123,7 +125,7 @@ pub fn assess(p: &Proposal, focus: &str, hints: &[Hint], verifier: Option<Verifi
         Tier::Possible
     } else {
         match verifier {
-            Some(VerifierVerdict::Supports) => Tier::Confirmed,
+            Some(VerifierVerdict::Supports) => Tier::Agreed,
             Some(VerifierVerdict::Refutes) => {
                 held_by = Some("verifier_refutes".into());
                 Tier::Possible
@@ -200,9 +202,21 @@ mod tests {
         let (tier, a) = assess(&p, "f", &agree, None);
         assert_eq!((tier, a.held_by.as_deref()), (Tier::Possible, Some("high_impact_verification_required")));
         assert!(wants_verifier(&p, &a));
-        assert_eq!(assess(&p, "f", &agree, Some(VerifierVerdict::Supports)).0, Tier::Confirmed);
+        assert_eq!(assess(&p, "f", &agree, Some(VerifierVerdict::Supports)).0, Tier::Agreed);
         assert_eq!(assess(&p, "f", &agree, Some(VerifierVerdict::Uncertain)).0, Tier::Possible);
         assert_eq!(assess(&p, "f", &agree, Some(VerifierVerdict::Refutes)).0, Tier::Possible);
+    }
+
+    #[test]
+    fn no_ai_signal_ever_assigns_confirmed() {
+        for kind in ["supports", "contradicts"] {
+            let p = proposal(kind, if kind == "contradicts" { "symmetric" } else { "focus_to_partner" }, "same_referent",
+                if kind == "contradicts" { "opposed_action" } else { "compatible_action" });
+            let vote = hint(0, 0, Some(p.kind), if p.symmetric { None } else { Some(true) });
+            for verdict in [None, Some(VerifierVerdict::Supports), Some(VerifierVerdict::Uncertain), Some(VerifierVerdict::Refutes)] {
+                assert!(assess(&p, "f", &[vote.clone()], verdict).0 < Tier::Confirmed);
+            }
+        }
     }
 
     #[test]

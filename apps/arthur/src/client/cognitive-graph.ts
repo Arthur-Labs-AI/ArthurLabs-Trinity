@@ -57,6 +57,48 @@ export interface GraphPage {
   nextNode: string | null;
   nextRelation: string | null;
 }
+/** CGv2.5 tiered graph (`cg25_graph`). */
+export type Cg25Tier = "related" | "possible" | "agreed" | "confirmed";
+export interface Cg25End {
+  object: string;
+  revision: string;
+  title: string;
+  quotes: string[];
+}
+export interface Cg25Agreement {
+  version: string;
+  drex_agrees: boolean;
+  drex_disagrees: string[];
+  drex_silent: boolean;
+  verifier: "supports" | "refutes" | "uncertain" | null;
+  high_impact: boolean;
+  held_by: string | null;
+}
+export interface Cg25Relation {
+  id: string;
+  kind: RelationKind;
+  direction: "a_to_b" | "symmetric";
+  tier: Exclude<Cg25Tier, "related">;
+  version: number;
+  source: Cg25End;
+  target: Cg25End;
+  agreement: Cg25Agreement | null;
+  competing: { kind: string | null; why: string | null };
+  uncertainty: "low" | "medium" | "high" | null;
+}
+export interface Cg25Related {
+  a: string;
+  b: string;
+  similarity: number;
+}
+export interface Cg25View {
+  version: string;
+  kinds: RelationKind[];
+  tiers: Cg25Tier[];
+  related: Cg25Related[];
+  relations: Cg25Relation[];
+}
+
 interface ProcessingJob {
   id: string;
   state: string;
@@ -109,4 +151,8 @@ export const cognitiveGraph = {
   start: (projectId: string, consent: boolean, authorizedMicrousd: number, languageProvider?: string, retryObject?: string) =>
     invoke<void>("cg2_start", { projectId, consent, authorizedMicrousd, languageProvider, retryObject }),
   cancel: (projectId: string) => invoke<void>("cg2_cancel", { projectId }),
+  cg25: (projectId: string) => invoke<Cg25View>("cg25_graph", { projectId }),
+  /** Confirmed is explicit user acceptance; rejection removes the relation from the graph. */
+  decide: (projectId: string, relationId: string, accept: boolean) =>
+    invoke<string>("cg25_decide", { projectId, relationId, accept }),
 };

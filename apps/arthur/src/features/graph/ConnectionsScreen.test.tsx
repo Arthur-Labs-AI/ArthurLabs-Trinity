@@ -2,7 +2,7 @@ import { INBOX_PROJECT_ID } from "@arthur/contracts";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { KnowledgeObject } from "@arthur/contracts";
-import { cognitiveGraph, type Processing, type Relation } from "../../client/cognitive-graph";
+import { cognitiveGraph, type Cg25View, type Processing, type Relation } from "../../client/cognitive-graph";
 import { RelationError, type ArthurClient } from "../../client/arthur-client";
 import { createPreviewClient, type PreviewClientOptions } from "../../client/preview-client";
 import { deferred, renderApp } from "../../test/render";
@@ -227,6 +227,54 @@ describe("ConnectionsScreen", () => {
       read.mockRestore();
       availability.mockRestore();
     }
+  });
+
+  it("renders CGv2.5 tiers, evidence, agreement and revisions, and Confirmed only by the user", async () => {
+    const { client, by } = await graph();
+    const a = by("Faster capture"); const b = by("Graph notes"); const c = by("Conflict handling");
+    const options = await client.listGraphEmbeddingOptions();
+    const option = options.find((entry) => entry.provider === "openai")!;
+    const embedding = await client.initializeInboxGraph({ optionId: option.id, confirmed: true, cloudConsent: true });
+    const view: Cg25View = {
+      version: "cg25.tiers.1",
+      kinds: ["duplicates", "extends", "depends_on", "contradicts", "derived_from", "supersedes", "supports"],
+      tiers: ["related", "possible", "agreed", "confirmed"],
+      related: [{ a: b.id, b: c.id, similarity: 0.61 }],
+      relations: [{
+        id: "rel-1", kind: "contradicts", direction: "symmetric", tier: "possible", version: 1,
+        source: { object: a.id, revision: "rev-a1", title: a.title, quotes: ["Capture should be faster"] },
+        target: { object: b.id, revision: "rev-b1", title: b.title, quotes: ["Notes on the graph"] },
+        agreement: { version: "cg25.tiers.1", drex_agrees: false, drex_disagrees: ["no_relation"], drex_silent: false,
+          verifier: null, high_impact: true, held_by: "drex_disagrees" },
+        competing: { kind: "no_relation", why: "different actions" }, uncertainty: "medium",
+      }],
+    };
+    const availability = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
+    const read = vi.spyOn(cognitiveGraph, "page").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
+    const tiered = vi.spyOn(cognitiveGraph, "cg25").mockResolvedValue(view);
+    const decide = vi.spyOn(cognitiveGraph, "decide").mockResolvedValue("confirmed");
+    try {
+      await open({ ...client, kind: "desktop", getGraphEmbedding: async () => embedding });
+      const filter = within(await screen.findByRole("group", { name: "Relationship confidence" }));
+      expect(filter.getByRole("button", { name: /Possible 1/ })).toBeTruthy();
+      expect(filter.getByRole("button", { name: /Related 1/ })).toBeTruthy();
+      // Possible is dashed; Related is faint; both are named with their tier.
+      expect(map().querySelector("[data-tier=possible] path[stroke-dasharray]")).toBeTruthy();
+      expect(map().querySelector("[data-tier=related] path[opacity='0.35']")).toBeTruthy();
+      fireEvent.click(within(map()).getByRole("button", { name: /contradicts.*Possible/ }));
+      expect(within(details()).getByText("Capture should be faster")).toBeTruthy();
+      expect(within(details()).getByText("Notes on the graph")).toBeTruthy();
+      expect(within(details()).getByText("Drex System One labelled the cited propositions differently.")).toBeTruthy();
+      expect(within(details()).getByText("rev-a1")).toBeTruthy();
+      expect(within(details()).getByText(/↔/)).toBeTruthy();
+      fireEvent.click(within(details()).getByRole("button", { name: "Confirm relationship" }));
+      await waitFor(() => expect(decide).toHaveBeenCalledWith(INBOX_PROJECT_ID, "rel-1", true));
+      fireEvent.click(within(map()).getByRole("button", { name: /related to.*Related/ }));
+      expect(within(details()).getByText("Similarity 0.61", { exact: false })).toBeTruthy();
+      // The filter isolates one tier.
+      fireEvent.click(filter.getByRole("button", { name: /Agreed/ }));
+      expect(within(map()).queryByRole("button", { name: /contradicts/ })).toBeNull();
+    } finally { availability.mockRestore(); read.mockRestore(); tiered.mockRestore(); decide.mockRestore(); }
   });
 
   it("guides the user when there is nothing to show yet", async () => {

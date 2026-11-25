@@ -530,6 +530,17 @@ pub fn cg25_graph(
     store.cg25_view(&project_id).map_err(|_| STORAGE)
 }
 
+/// CGv2.5: Confirmed is explicit user acceptance; rejection hides the relation.
+#[tauri::command]
+pub fn cg25_decide(
+    store: State<'_, RuntimeHandle>,
+    project_id: String,
+    relation_id: String,
+    accept: bool,
+) -> AppResult<String> {
+    store.decide_cg25_relation(&project_id, &relation_id, accept).map_err(|_| "graph_relation_stale")
+}
+
 #[tauri::command]
 pub fn cg2_history(
     store: State<'_, RuntimeHandle>,

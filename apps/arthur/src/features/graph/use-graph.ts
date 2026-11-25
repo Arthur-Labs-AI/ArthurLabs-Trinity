@@ -36,6 +36,8 @@ const messageOf = (error: unknown): string => (error instanceof Error ? error.me
 const graphPhases: Record<string, string> = {
   queued: "Graph analysis queued.",
   extracting: "Extracting claims…",
+  segmenting: "Segmenting ideas into source sentences…",
+  reasoning: "Reading idea pairs with the evidence reasoner…",
   embedding: "Generating claim embeddings…",
   discovering: "Finding candidate relationships…",
   classifying: "Classifying with Drex System One…",

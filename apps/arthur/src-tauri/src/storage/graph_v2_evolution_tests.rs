@@ -2770,7 +2770,7 @@ mod phase0b {
             "contradicts|possible|Offline->Online|high_impact_verification_required".to_string(),
             "extends|agreed|Encrypted sync->Sync|".to_string(),
         ]);
-        // With an independent verifier both reach Confirmed.
+        // With an independent verifier both reach Agreed, never Confirmed.
         let track = Track::default();
         let r = rig(&track, &IDEAS);
         let reasoner = Arc::new(FixtureReasoner::default());
@@ -2781,17 +2781,30 @@ mod phase0b {
         schedule.verifier = Some(verifier.clone());
         execute(&r, &schedule, Knobs { drex_labels: true, ..native() }).unwrap();
         assert_eq!(tiers(&r.lab, &r.titles), vec![
-            "contradicts|confirmed|Offline->Online|".to_string(),
-            "extends|confirmed|Encrypted sync->Sync|".to_string(),
+            "contradicts|agreed|Offline->Online|".to_string(),
+            "extends|agreed|Encrypted sync->Sync|".to_string(),
         ]);
         assert_eq!(verifier.1.load(Ordering::SeqCst), 2);
-        // History is append-only and every relation has version-1 history.
         assert_eq!(r.lab.store.query_i64_for_test("SELECT count(*) FROM cg25_relation_history"), 2);
+        // Confirmed only by explicit user acceptance; a re-run never overwrites it.
+        let ids: Vec<String> = {
+            let c = r.lab.store.connection.lock().unwrap();
+            let mut q = c.prepare("SELECT id FROM cg25_relations ORDER BY kind").unwrap();
+            q.query_map([], |row| row.get(0)).unwrap().map(|x| x.unwrap()).collect()
+        };
+        assert_eq!(r.lab.store.decide_cg25_relation(&r.project, &ids[0], true).unwrap(), "confirmed");
+        assert_eq!(r.lab.store.decide_cg25_relation(&r.project, &ids[1], false).unwrap(), "rejected");
+        assert!(r.lab.store.decide_cg25_relation(&r.project, &ids[0], true).is_err(), "decided twice");
+        assert_eq!(tiers(&r.lab, &r.titles), vec![
+            "contradicts|confirmed|Offline->Online|".to_string(),
+            "extends|rejected|Encrypted sync->Sync|".to_string(),
+        ]);
         // Read projection: all seven kinds advertised, tiers, evidence quotes,
         // and Related neighbors computed from object vectors alone.
         let view = r.lab.store.cg25_view(&r.project).unwrap();
         assert_eq!(view.kinds.len(), 7);
-        assert_eq!(view.relations.len(), 2);
+        // Rejected relations are hidden from the projection.
+        assert_eq!(view.relations.len(), 1);
         assert!(view.relations.iter().all(|v| v.tier == "confirmed" && !v.source.quotes.is_empty() && !v.target.quotes.is_empty()));
         let titled = |o: &str| r.titles[o];
         assert!(view.related.iter().any(|e| [titled(&e.a), titled(&e.b)].contains(&"Sync") && [titled(&e.a), titled(&e.b)].contains(&"Encrypted sync")),
