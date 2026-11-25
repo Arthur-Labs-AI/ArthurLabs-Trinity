@@ -1723,7 +1723,11 @@ impl CaptureStore {
             self, run, pipeline.one, pipeline.two, stop, &[Stage::One], limiter,
         )
         .await?;
-        partial |= classified.partial;
+        // `RunReport::partial` counts escalations awaiting S2 and the run's
+        // candidate cap; in reasoner mode the reasoner owns escalations and
+        // the cap is a deterministic bound. Only S1 gaps leave work behind.
+        partial |= classified.observations.iter().any(|o| o.one.is_none())
+            || classified.accounting.iter().any(|a| a.failure == Some(Failure::CostOverrun));
         d.negative_audit = serde_json::to_value(audit_metrics(&classified.observations)).ok();
         let segment_of = |side: &crate::graph_v2::classification::ClaimSource| {
             side.extraction

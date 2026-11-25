@@ -1,0 +1,2 @@
+{"mode": "cancel", "title": "Proof requirement for changing build rules", "started_at": "2026-11-25T14:08:14.613720+00:00", "trigger_at": "2026-11-25T14:08:21.925249+00:00", "reasoner_in_flight": 1, "drex_in_flight": 2, "cancel_pressed_at": "2026-11-25T14:08:22.103383+00:00"}
+{"mode": "kill", "title": "Source boundaries for agent tools", "started_at": "2026-11-25T14:10:31.996179+00:00", "trigger_at": "2026-11-25T14:10:32.695732+00:00", "reasoner_in_flight": 1, "drex_in_flight": 0, "killed_at": "2026-11-25T14:10:32.700073+00:00"}

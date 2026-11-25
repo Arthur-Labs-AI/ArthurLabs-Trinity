@@ -336,9 +336,10 @@ fn export_phase0c_live_qualification() {
 #[test]
 #[ignore = "explicit owner-authorized CGv2.5 qualification provisioning; raw ideas only, no inference"]
 fn export_cg25_qualification() {
-    const PROFILE: &str = "dev.kaloyan.arthur.cg25-qual-20261125";
+    // One fresh profile per authorized run (r2: re-run on the fixed build).
+    const PROFILES: [&str; 2] = ["dev.kaloyan.arthur.cg25-qual-20261125", "dev.kaloyan.arthur.cg25-qual-r2-20261125"];
     let path = std::path::PathBuf::from(std::env::var_os("ARTHUR_CG25_QUAL_ROOT").expect("fresh profile required"));
-    assert!(path.is_absolute() && path.file_name().and_then(|s| s.to_str()) == Some(PROFILE));
+    assert!(path.is_absolute() && path.file_name().and_then(|s| s.to_str()).is_some_and(|n| PROFILES.contains(&n)));
     assert_eq!(std::env::var("ARTHUR_CG25_QUAL_APPROVED").as_deref(), Ok("YES"));
     let drex_batch: usize = std::env::var("ARTHUR_CG25_DREX_BATCH").expect("qualified Drex batch").parse().unwrap();
     if path.exists() {

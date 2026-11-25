@@ -1,0 +1,40 @@
+111 AXGroup | Connection details | 
+112 AXStaticText |  | Possible
+113 AXStaticText |  | No direction
+114 AXHeading | User-facing service notice contradicts Cloud escalation consent | 2
+115 AXStaticText |  | User-facing service notice contradicts Cloud escalation consent
+116 AXGroup | Ends | 
+117 AXButton | Idea User-facing service notice | 
+118 AXStaticText |  | contradicts
+119 AXButton | Idea Cloud escalation consent | 
+120 AXGroup | WHAT THIS MEANS | 
+121 AXHeading | WHAT THIS MEANS | 3
+122 AXStaticText |  | WHAT THIS MEANS
+124 AXStaticText |  | The two materially conflict. No direction.
+125 AXGroup | ORIGIN | 
+126 AXHeading | ORIGIN | 3
+127 AXStaticText |  | ORIGIN
+129 AXStaticText |  | Possible · High-impact type
+131 AXStaticText |  | A proposed relationship with exact source evidence. Not independently agreed.
+133 AXStaticText |  | This relationship type needs an additional independent verifier, which is not configured.
+136 AXStaticText |  | Direction
+138 AXStaticText |  | User-facing service notice ↔ Cloud escalation consent
+140 AXStaticText |  | Drex System One
+142 AXStaticText |  | Agrees on the cited propositions
+144 AXStaticText |  | Uncertainty
+146 AXStaticText |  | low
+148 AXStaticText |  | Source revision
+151 AXStaticText |  | 847ea675-6eec-48ce-80ba-fd1eaaf7496c
+153 AXStaticText |  | Target revision
+156 AXStaticText |  | 55c7645a-b572-4e89-8d81-c11238503487
+158 AXStaticText |  | Version
+160 AXStaticText |  | 1
+161 AXHeading | Source evidence | 3
+162 AXStaticText |  | Source evidence
+164 AXStaticText |  | User-facing service notice
+166 AXStaticText |  | To avoid delays, the app may send source files to the cloud model automatically, without asking the developer first.
+168 AXStaticText |  | Cloud escalation consent
+170 AXStaticText |  | Cloud inference is permitted only after the developer sees the intended provider and approves the source exposure.
+172 AXButton | Confirm relationship | 
+173 AXButton | Reject | 
+179 AXStaticText |  | Arthur Studio

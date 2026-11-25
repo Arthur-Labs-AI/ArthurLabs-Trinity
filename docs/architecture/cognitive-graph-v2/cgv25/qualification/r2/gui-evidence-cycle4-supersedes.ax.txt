@@ -1,0 +1,43 @@
+111 AXGroup | Connection details | 
+112 AXStaticText |  | Possible
+113 AXStaticText |  | Directional
+114 AXHeading | Нов маршрут за преглед supersedesOld default review path | 2
+115 AXStaticText |  | Нов маршрут за преглед supersedes Old default review path
+116 AXGroup | Ends | 
+117 AXButton | Idea Нов маршрут за преглед | 
+118 AXStaticText |  | supersedes
+119 AXButton | Idea Old default review path | 
+120 AXGroup | WHAT THIS MEANS | 
+121 AXHeading | WHAT THIS MEANS | 3
+122 AXStaticText |  | WHAT THIS MEANS
+124 AXStaticText |  | The first replaces the second as the current knowledge.
+125 AXGroup | ORIGIN | 
+126 AXHeading | ORIGIN | 3
+127 AXStaticText |  | ORIGIN
+129 AXStaticText |  | Possible · High-impact type
+131 AXStaticText |  | A proposed relationship with exact source evidence. Not independently agreed.
+133 AXStaticText |  | This relationship type needs an additional independent verifier, which is not configured.
+136 AXStaticText |  | Direction
+138 AXStaticText |  | Нов маршрут за преглед → Old default review path
+140 AXStaticText |  | Drex System One
+142 AXStaticText |  | Agrees on the cited propositions
+144 AXStaticText |  | Competing reading
+146 AXStaticText |  | contradicts
+147 AXStaticText |  |  — Both oppose the old route but focus explicitly retires it rather than merely coexisting incompatibly.
+149 AXStaticText |  | Uncertainty
+151 AXStaticText |  | low
+153 AXStaticText |  | Source revision
+156 AXStaticText |  | 12e86f62-2616-4d00-b254-659a42949345
+158 AXStaticText |  | Target revision
+161 AXStaticText |  | 30004453-b13f-46c9-9b6c-40ac7cbc8f86
+163 AXStaticText |  | Version
+165 AXStaticText |  | 1
+166 AXHeading | Source evidence | 3
+167 AXStaticText |  | Source evidence
+169 AXStaticText |  | Нов маршрут за преглед
+171 AXStaticText |  | Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел.
+173 AXStaticText |  | Old default review path
+175 AXStaticText |  | The August design sent every code review through the larger cloud model.
+177 AXButton | Confirm relationship | 
+178 AXButton | Reject | 
+184 AXStaticText |  | Arthur Studio

@@ -1,0 +1,8 @@
+62 AXCheckBox | Граница на съгласието при облачна заявка duplicates Cloud escalation consent  Agreed | 0
+64 AXCheckBox | Laptop pilot observations supports Локален модел за кратки обобщения  Agreed | 0
+66 AXCheckBox | Isolation test with a moved source supports Смяна на достъпа по време на работа  Agreed | 0
+68 AXCheckBox | Тест на възстановяването след прекъсване supports Резерв при прекъсната заявка  Agreed | 0
+70 AXCheckBox | Isolation test with a moved source supports Run ledger ownership  Agreed | 0
+72 AXCheckBox | Един отговорник за изпълнението duplicates Run ledger ownership  Agreed | 0
+74 AXCheckBox | Смяна на достъпа по време на работа duplicates Source boundaries for agent tools  Agreed | 0
+76 AXCheckBox | Isolation test with a moved source supports Source boundaries for agent tools  Agreed | 0

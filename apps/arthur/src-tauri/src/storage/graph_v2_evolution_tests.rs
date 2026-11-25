@@ -2916,6 +2916,20 @@ mod phase0b {
         assert!(out.is_some(), "the driver did not drain within 600 s (stale={stale}, planned={planned})");
         assert_eq!(planned, 40, "every source plans");
         assert_eq!(cascade, 0, "stale cascade through partner clocks");
+        // D8: no source ends Partial merely because its escalations were
+        // reasoned by another job or its candidate set was capped.
+        let partial_latest = r.lab.store.query_i64_for_test(
+            "SELECT count(*) FROM cg2_evolution_jobs j WHERE j.state='partial' AND j.rowid=(SELECT max(rowid) FROM cg2_evolution_jobs k WHERE k.object_id=j.object_id)
+              AND coalesce(json_extract(j.diagnostic,'$.coverage.missing_vectors'),0)=0
+              AND coalesce(json_extract(j.diagnostic,'$.coverage.partial_claims'),0)=0");
+        if partial_latest > 0 {
+            let c = r.lab.store.connection.lock().unwrap();
+            let mut q = c.prepare("SELECT j.attempt, json_remove(j.diagnostic,'$.discovery','$.alignment','$.negative_audit','$.index') FROM cg2_evolution_jobs j WHERE j.state='partial' AND j.rowid=(SELECT max(rowid) FROM cg2_evolution_jobs k WHERE k.object_id=j.object_id) LIMIT 3").unwrap();
+            for row in q.query_map([], |x| Ok((x.get::<_, i64>(0)?, x.get::<_, String>(1)?))).unwrap() {
+                println!("CG25_PARTIAL {:?}", row.unwrap());
+            }
+        }
+        assert_eq!(partial_latest, 0, "sources reported incomplete after a complete analysis");
         assert!(stale < 200, "stale jobs {stale} for 40 sources");
         no_repeated_reasoner_dispatch(&r.lab, &reasoner);
     }
