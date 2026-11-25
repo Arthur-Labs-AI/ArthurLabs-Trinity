@@ -7,17 +7,18 @@ Everything reported here is measured from retained records of the live run:
 the protected Muse provider audit, the Drex/embedding/step timing log, the
 native SQLite ledger, the step-spend ledger and the read-only watcher.
 """
-import collections, json, sqlite3, sys
+import collections, json, re, sqlite3, sys
 from datetime import datetime, timezone
 
 
 def ts(text):
+    """Parse audit ('2026-11-25 8:27:48.1 +00:00:00', unpadded hour) and ISO timestamps."""
     text = text.strip()
-    if text.endswith("+00:00:00"):
-        base = text.split(" +")[0]
-        if "." not in base:
-            base += ".000000"
-        return datetime.strptime(base.ljust(26, "0")[:26], "%Y-%m-%d %H:%M:%S.%f").replace(tzinfo=timezone.utc)
+    match = re.match(r"(\d+-\d+-\d+)[ T](\d+):(\d+):([\d.]+)", text)
+    if match:
+        day, hour, minute, second = match.groups()
+        return datetime.strptime(f"{day} {int(hour):02d}:{minute}:{float(second):09.6f}",
+                                 "%Y-%m-%d %H:%M:%S.%f").replace(tzinfo=timezone.utc)
     return datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
