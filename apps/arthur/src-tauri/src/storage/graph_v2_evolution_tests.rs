@@ -1347,6 +1347,68 @@ fn export_graph_application_journey() {
     }
 }
 
+#[cfg(feature = "cg2-ui-fixture")]
+#[test]
+#[ignore = "seeds the isolated local app profile for the CGv2.5 UI journey"]
+fn export_cg25_application_journey() {
+    // Deterministic synthetic corpus shared with tools/cg2_ui_fixture.py --cg25. No provider is called.
+    let corpus: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../../tools/cg25_fixture_corpus.json"
+    ))
+    .unwrap();
+    let root = std::path::PathBuf::from(std::env::var_os("ARTHUR_CG25_FIXTURE_EXPORT").unwrap());
+    assert!(root.is_absolute() && !root.exists());
+    assert_eq!(
+        root.file_name().and_then(|s| s.to_str()),
+        Some("dev.kaloyan.arthur.cg2journey")
+    );
+    std::fs::create_dir(&root).unwrap();
+    let lab = Lab {
+        store: CaptureStore::open(&root.join("arthur.db")).unwrap(),
+    };
+    let project = lab
+        .store
+        .create_graph_project(corpus["project"].as_str().unwrap(), &identity(2), true)
+        .unwrap()
+        .id;
+    for idea in corpus["ideas"].as_array().unwrap() {
+        lab.object(
+            &project,
+            idea["kind"].as_str().unwrap(),
+            idea["title"].as_str().unwrap(),
+            idea["body"].as_str().unwrap(),
+        );
+    }
+    lab.store.set_active_project(&project).unwrap();
+    // CGv2.5 is enabled per project through the same owner-controlled diagnostic config the app reads.
+    // `ARTHUR_CG25_FIXTURE_FLAGS` overrides the flags (for the rollback runs); absent means the corpus flags.
+    let flags = match std::env::var("ARTHUR_CG25_FIXTURE_FLAGS") {
+        Ok(text) if !text.is_empty() => serde_json::from_str(&text).unwrap(),
+        _ => corpus["flags"].clone(),
+    };
+    let config = serde_json::json!({"version":1,"projects":{project.clone():{
+        "language_provider":"openai","unlimited":false,"cg25":flags}}});
+    std::fs::write(
+        root.join("graph-diagnostic-config.json"),
+        serde_json::to_vec_pretty(&config).unwrap(),
+    )
+    .unwrap();
+    crate::providers::ai_config::AiConfigStore::new(root.join("ai/config.json"))
+        .set_setup_completed(true)
+        .unwrap();
+    use crate::providers::{
+        credentials::ApiKey,
+        registry::ProviderId,
+        secrets::{FileSecretStore, SecretStore},
+    };
+    let secrets = FileSecretStore::new(root.join("credentials"));
+    for provider in [ProviderId::Drex, ProviderId::OpenAi] {
+        secrets
+            .set(provider, &ApiKey::parse("cg2-loopback-fixture").unwrap())
+            .unwrap();
+    }
+}
+
 #[test]
 fn arthurlabs_sized_queue_retains_work_between_batches_without_dispatch() {
     let lab = Lab::new();

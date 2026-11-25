@@ -1,0 +1,320 @@
+{
+  "note": "Deterministic offline CGv2.5 GUI fixture. Synthetic sentences only; scripted answers and embeddings, never live inference. Pairs listed in relations or related_only share an embedding direction; every other idea has its own.",
+  "project": "Engineering notes",
+  "flags": {
+    "concurrency": true,
+    "pipelined": true,
+    "streaming": true,
+    "scoped_discovery": true,
+    "native_segments": true,
+    "reasoner": true,
+    "drex_batch": 6,
+    "reasoner_batch": 4
+  },
+  "ideas": [
+    {
+      "title": "Release cadence",
+      "kind": "idea",
+      "body": "The team ships a release every two weeks."
+    },
+    {
+      "title": "Release rhythm",
+      "kind": "idea",
+      "body": "Releases go out every two weeks."
+    },
+    {
+      "title": "Retention policy",
+      "kind": "idea",
+      "body": "Backups are kept for thirty days and weekly copies are kept for a year."
+    },
+    {
+      "title": "Backup basics",
+      "kind": "idea",
+      "body": "Backups are kept for thirty days."
+    },
+    {
+      "title": "Latency finding",
+      "kind": "note",
+      "body": "Median latency fell from 400 ms to 120 ms after caching was enabled."
+    },
+    {
+      "title": "Caching rule",
+      "kind": "decision",
+      "body": "Caching must stay enabled in production."
+    },
+    {
+      "title": "Cache rollout decision",
+      "kind": "decision",
+      "body": "Caching is enabled in every region because the latency test showed a threefold gain."
+    },
+    {
+      "title": "Latency test result",
+      "kind": "note",
+      "body": "The latency test showed a threefold gain with caching."
+    },
+    {
+      "title": "Tabs rule",
+      "kind": "decision",
+      "body": "All source files must be indented with tabs."
+    },
+    {
+      "title": "Spaces rule",
+      "kind": "decision",
+      "body": "All source files must be indented with four spaces."
+    },
+    {
+      "title": "Deploy step",
+      "kind": "idea",
+      "body": "Deployment cannot start until the database migration has finished."
+    },
+    {
+      "title": "Migration step",
+      "kind": "idea",
+      "body": "The database migration must finish first."
+    },
+    {
+      "title": "New retry limit",
+      "kind": "decision",
+      "body": "The retry limit is now five, replacing the earlier limit of three."
+    },
+    {
+      "title": "Old retry limit",
+      "kind": "decision",
+      "body": "The retry limit is three."
+    },
+    {
+      "title": "Hosting costs",
+      "kind": "note",
+      "body": "Hosting costs rose ten percent last quarter."
+    },
+    {
+      "title": "Budget review",
+      "kind": "decision",
+      "body": "The budget needs to be reviewed this year."
+    },
+    {
+      "title": "Standup time",
+      "kind": "idea",
+      "body": "The daily standup is at nine thirty."
+    },
+    {
+      "title": "Daily meeting hour",
+      "kind": "idea",
+      "body": "Everyone meets at half past nine each morning."
+    },
+    {
+      "title": "Onboarding checklist",
+      "kind": "idea",
+      "body": "New hires receive a laptop and an account on day one."
+    },
+    {
+      "title": "First day setup",
+      "kind": "idea",
+      "body": "On the first day a newcomer gets equipment and access."
+    }
+  ],
+  "relations": [
+    {
+      "kind": "duplicates",
+      "source": "Release cadence",
+      "target": "Release rhythm",
+      "drex": "agree",
+      "alignment": [
+        "same_referent",
+        "same_action",
+        "same",
+        "compatible"
+      ],
+      "source_status": [
+        "in_force",
+        "rule_or_decision",
+        "current"
+      ],
+      "target_status": [
+        "in_force",
+        "rule_or_decision",
+        "current"
+      ]
+    },
+    {
+      "kind": "extends",
+      "source": "Retention policy",
+      "target": "Backup basics",
+      "drex": "agree",
+      "alignment": [
+        "same_referent",
+        "same_action",
+        "narrower",
+        "compatible"
+      ],
+      "source_status": [
+        "in_force",
+        "rule_or_decision",
+        "current"
+      ],
+      "target_status": [
+        "in_force",
+        "rule_or_decision",
+        "current"
+      ]
+    },
+    {
+      "kind": "supports",
+      "source": "Latency finding",
+      "target": "Caching rule",
+      "drex": "agree",
+      "alignment": [
+        "same_referent",
+        "compatible_action",
+        "overlapping",
+        "compatible"
+      ],
+      "source_status": [
+        "in_force",
+        "observation_or_result",
+        "historical"
+      ],
+      "target_status": [
+        "in_force",
+        "rule_or_decision",
+        "current"
+      ]
+    },
+    {
+      "kind": "derived_from",
+      "source": "Cache rollout decision",
+      "target": "Latency test result",
+      "drex": "agree",
+      "alignment": [
+        "same_referent",
+        "compatible_action",
+        "overlapping",
+        "compatible"
+      ],
+      "source_status": [
+        "in_force",
+        "rule_or_decision",
+        "current"
+      ],
+      "target_status": [
+        "in_force",
+        "observation_or_result",
+        "historical"
+      ]
+    },
+    {
+      "kind": "contradicts",
+      "source": "Tabs rule",
+      "target": "Spaces rule",
+      "drex": "agree",
+      "alignment": [
+        "same_referent",
+        "opposed_action",
+        "same",
+        "compatible"
+      ],
+      "source_status": [
+        "in_force",
+        "rule_or_decision",
+        "current"
+      ],
+      "target_status": [
+        "in_force",
+        "rule_or_decision",
+        "current"
+      ]
+    },
+    {
+      "kind": "depends_on",
+      "source": "Deploy step",
+      "target": "Migration step",
+      "drex": "agree",
+      "alignment": [
+        "same_referent",
+        "compatible_action",
+        "overlapping",
+        "compatible"
+      ],
+      "source_status": [
+        "in_force",
+        "rule_or_decision",
+        "current"
+      ],
+      "target_status": [
+        "in_force",
+        "rule_or_decision",
+        "current"
+      ]
+    },
+    {
+      "kind": "supersedes",
+      "source": "New retry limit",
+      "target": "Old retry limit",
+      "drex": "agree",
+      "alignment": [
+        "same_referent",
+        "distinct_action",
+        "same",
+        "compatible"
+      ],
+      "source_status": [
+        "in_force",
+        "rule_or_decision",
+        "current"
+      ],
+      "target_status": [
+        "in_force",
+        "rule_or_decision",
+        "historical"
+      ]
+    },
+    {
+      "kind": "supports",
+      "source": "Hosting costs",
+      "target": "Budget review",
+      "drex": "disagree",
+      "alignment": [
+        "related_referent",
+        "compatible_action",
+        "overlapping",
+        "compatible"
+      ],
+      "source_status": [
+        "in_force",
+        "observation_or_result",
+        "current"
+      ],
+      "target_status": [
+        "in_force",
+        "rule_or_decision",
+        "current"
+      ]
+    }
+  ],
+  "expected": {
+    "agreed": [
+      "duplicates",
+      "extends",
+      "supports",
+      "derived_from"
+    ],
+    "possible_high_impact_held": [
+      "contradicts",
+      "depends_on",
+      "supersedes"
+    ],
+    "possible_drex_disagrees": [
+      "supports"
+    ]
+  },
+  "related_only": [
+    [
+      "Standup time",
+      "Daily meeting hour"
+    ],
+    [
+      "Onboarding checklist",
+      "First day setup"
+    ]
+  ]
+}
