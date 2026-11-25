@@ -4,7 +4,9 @@ use crate::graph_v2::classification::{Answer, Outcome as Proposal};
 use std::{sync::Mutex, time::Duration};
 
 const CEILING: u64 = 1_000_000;
-use crate::providers::graph_luna_wire::{decode_completion, request_pair, validate_count, INPUT_CAP};
+use crate::providers::graph_luna_wire::{
+    decode_completion, request_pair, validate_count, INPUT_CAP,
+};
 const SCR_P4_INPUT_CAP: u64 = 12_288;
 const SCR_P4_OUTPUT_CAP: u32 = 2_048;
 const PLAN: [(&str, Arm); 7] = [
@@ -57,7 +59,11 @@ impl Responses<'_> {
             return Err(fail(Failure::ModelMismatch));
         }
         if self.retain_replies {
-            let operation = if url == self.base { "generation" } else { "input_count" };
+            let operation = if url == self.base {
+                "generation"
+            } else {
+                "input_count"
+            };
             self.log(json!({"state":"dispatch_started","operation":operation,"attempt":attempt}));
         }
         let mut response = self
@@ -103,7 +109,8 @@ impl Responses<'_> {
         desc: &Descriptor,
         chat: &Value,
     ) -> Result<Completion, ProviderFailure> {
-        self.send_bounded(operation, attempt, desc, chat, INPUT_CAP).await
+        self.send_bounded(operation, attempt, desc, chat, INPUT_CAP)
+            .await
     }
 
     async fn send_bounded(
@@ -143,8 +150,11 @@ impl Responses<'_> {
             .counted_request(operation, attempt, desc, input, async {
                 let response = self.post(self.base, attempt, &generation).await?;
                 if response["service_tier"] != "default"
-                    || response.pointer("/usage/input_tokens_details/cache_write_tokens")
-                        .and_then(Value::as_u64).unwrap_or(0) != 0
+                    || response
+                        .pointer("/usage/input_tokens_details/cache_write_tokens")
+                        .and_then(Value::as_u64)
+                        .unwrap_or(0)
+                        != 0
                 {
                     self.log(json!({"state":"unexpected_billing","attempt":attempt,
                         "service_tier":response["service_tier"],"usage":response["usage"]}));
@@ -180,7 +190,8 @@ impl Provider for Reasoner<'_> {
             }
             let chat =
                 crate::providers::graph_semantic::body(&self.descriptor, request).map_err(fail)?;
-            let response = self.wire
+            let response = self
+                .wire
                 .send("system_two", &request.id, &self.descriptor, &chat)
                 .await?;
             crate::providers::graph_semantic::normalize_scr(response, request)
@@ -250,23 +261,41 @@ impl Judge<'_> {
         let chat = verifier_wire::reading_body(&desc, request);
         let mut response = self
             .wire
-            .send_bounded("verification_reading", &format!("{}-reading", request.attempt),
-                &desc, &chat, SCR_P4_INPUT_CAP)
+            .send_bounded(
+                "verification_reading",
+                &format!("{}-reading", request.attempt),
+                &desc,
+                &chat,
+                SCR_P4_INPUT_CAP,
+            )
             .await?;
         let failed = |reason, completion: &Completion| ProviderFailure {
-            reason, input_tokens: completion.input_tokens, output_tokens: completion.output_tokens,
+            reason,
+            input_tokens: completion.input_tokens,
+            output_tokens: completion.output_tokens,
         };
         let reading = verifier_wire::decode_reading(&response.bytes, request)
             .map_err(|reason| failed(reason, &response))?;
-        let label = reading.label(&request.observation.input)
+        let label = reading
+            .label(&request.observation.input)
             .map_err(|reason| failed(reason, &response))?;
         self.wire.log(json!({"state":"independent_reading","attempt":request.attempt,"reading":reading,"label":label}));
         let proof_reply = if let Some(Label::Relation { kind, .. }) = label {
             let chat = verifier_wire::proof_body(&desc, request, &reading, kind);
-            let proof = self.wire.send_bounded("verification", &request.attempt,
-                &desc, &chat, SCR_P4_INPUT_CAP).await.map_err(|mut failure| {
+            let proof = self
+                .wire
+                .send_bounded(
+                    "verification",
+                    &request.attempt,
+                    &desc,
+                    &chat,
+                    SCR_P4_INPUT_CAP,
+                )
+                .await
+                .map_err(|mut failure| {
                     failure.input_tokens = sum_usage(response.input_tokens, failure.input_tokens);
-                    failure.output_tokens = sum_usage(response.output_tokens, failure.output_tokens);
+                    failure.output_tokens =
+                        sum_usage(response.output_tokens, failure.output_tokens);
                     failure
                 })?;
             response.input_tokens = sum_usage(response.input_tokens, proof.input_tokens);
@@ -275,20 +304,22 @@ impl Judge<'_> {
         } else {
             None
         };
-        let (combined, review) = verifier_wire::combine_reading(reading, proof_reply.as_deref(), request)
-            .map_err(|reason| failed(reason, &response))?;
+        let (combined, review) =
+            verifier_wire::combine_reading(reading, proof_reply.as_deref(), request)
+                .map_err(|reason| failed(reason, &response))?;
         response.bytes = combined;
         self.wire.log(
             json!({"state":"independent_reply","attempt":request.attempt,
             "decision":verifier_wire::scr_selection(&response.bytes, request),"review":review}),
         );
-        response.bytes = verifier_wire::scr_normalize(&response.bytes, request).map_err(|reason| {
-            ProviderFailure {
-                reason,
-                input_tokens: response.input_tokens,
-                output_tokens: response.output_tokens,
-            }
-        })?;
+        response.bytes =
+            verifier_wire::scr_normalize(&response.bytes, request).map_err(|reason| {
+                ProviderFailure {
+                    reason,
+                    input_tokens: response.input_tokens,
+                    output_tokens: response.output_tokens,
+                }
+            })?;
         Ok(response)
     }
     async fn bootstrap(&self, request: &verification::Request) -> Result<(), ProviderFailure> {
@@ -307,7 +338,7 @@ fn scr_verifier_descriptor(descriptor: &Descriptor) -> Descriptor {
 }
 
 fn sum_usage(a: Option<u64>, b: Option<u64>) -> Option<u64> {
-    let (a,b) = a.zip(b)?;
+    let (a, b) = a.zip(b)?;
     a.checked_add(b)
 }
 impl Verifier for Judge<'_> {

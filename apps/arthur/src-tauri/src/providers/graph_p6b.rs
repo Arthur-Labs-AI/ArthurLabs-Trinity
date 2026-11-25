@@ -440,7 +440,13 @@ async fn run_case(
 
     let (total, inputs) = lab
         .store
-        .selected_graph_inputs(&project, &objects[0].0, &objects[1].0, MAX_PAIRS, &policy.version)
+        .selected_graph_inputs(
+            &project,
+            &objects[0].0,
+            &objects[1].0,
+            MAX_PAIRS,
+            &policy.version,
+        )
         .unwrap();
     let selected = inputs.len();
     let stop = AtomicBool::new(false);
@@ -1135,10 +1141,14 @@ mod tests {
 
     #[test]
     fn graph_application_same_model_diagnostic_keeps_grounded_suggestion() {
-        let (continued, result, _, _) = offline_case_with_policy(15, false, false, false, false, true);
+        let (continued, result, _, _) =
+            offline_case_with_policy(15, false, false, false, false, true);
         assert!(continued, "{result}");
         let observation = &result["semantic"]["observations"][0];
-        assert_eq!(observation["input"]["policy_version"], classification::APP_DIAGNOSTIC_ROUTING);
+        assert_eq!(
+            observation["input"]["policy_version"],
+            classification::APP_DIAGNOSTIC_ROUTING
+        );
         assert_eq!(observation["two"]["judgement"]["model"], LUNA_MODEL);
         let edge = &result["native_relation_groups"]["groups"][0]["edges"][0];
         assert_eq!(edge["policy"], verification::LUNA_DIAGNOSTIC_POLICY);

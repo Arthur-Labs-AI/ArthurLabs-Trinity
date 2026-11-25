@@ -138,7 +138,11 @@ fn relation(edge: Edge) -> AppResult<Relation> {
         status,
         diagnostic,
         reason: edge.reason,
-        verification_diagnostics: crate::graph_v2::verification::proof_diagnostics(&edge.observation, edge.assessment.as_ref(), &edge.policy),
+        verification_diagnostics: crate::graph_v2::verification::proof_diagnostics(
+            &edge.observation,
+            edge.assessment.as_ref(),
+            &edge.policy,
+        ),
         evidence_policy: edge.policy,
         evidence: edge.evidence,
         classification: edge.observation.effective.as_ref().map(summary),
@@ -328,19 +332,32 @@ impl CaptureStore {
                 SELECT 1 FROM cg2_evolution_jobs WHERE json_extract(diagnostic,'$.reasons')
                   LIKE '%embedding_accounting_overrun%'
             )",
-            [crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING, crate::graph_v2::classification::MUSE_DIAGNOSTIC_ROUTING, crate::graph_v2::classification::MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC],
+            [
+                crate::graph_v2::classification::APP_DIAGNOSTIC_ROUTING,
+                crate::graph_v2::classification::MUSE_DIAGNOSTIC_ROUTING,
+                crate::graph_v2::classification::MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC,
+            ],
             |row| row.get(0),
         )
         .map_err(|_| READ_ERROR)
     }
 
-    pub(crate) fn app_graph_provider_changed(&self, project: &str, language_provider: &str) -> AppResult<bool> {
+    pub(crate) fn app_graph_provider_changed(
+        &self,
+        project: &str,
+        language_provider: &str,
+    ) -> AppResult<bool> {
         let c = self.connection.lock().map_err(|_| READ_ERROR)?;
         open_project_in(&c, project).map_err(|_| "graph_project_unavailable")?;
         graph_provider_changed(&c, project, language_provider).map_err(|_| READ_ERROR)
     }
 
-    pub(crate) fn grant_app_graph(&self, project: &str, language_provider: &str, enabled: bool) -> AppResult<()> {
+    pub(crate) fn grant_app_graph(
+        &self,
+        project: &str,
+        language_provider: &str,
+        enabled: bool,
+    ) -> AppResult<()> {
         self.journaled_write(|writer| writer.domain(|c| -> Result<_, super::graph_v2_classification::Error> {
             open_project_in(c, project)?;
             if enabled && graph_provider_changed(c, project, language_provider)? {

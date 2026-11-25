@@ -42,7 +42,10 @@ impl Tier {
 }
 
 pub fn high_impact(kind: RelationKind) -> bool {
-    matches!(kind, RelationKind::Contradicts | RelationKind::Supersedes | RelationKind::DependsOn)
+    matches!(
+        kind,
+        RelationKind::Contradicts | RelationKind::Supersedes | RelationKind::DependsOn
+    )
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -62,7 +65,12 @@ pub trait IndependentVerifier: Send + Sync {
         source: &'a super::reasoner::Idea,
         target: &'a super::reasoner::Idea,
     ) -> std::pin::Pin<
-        Box<dyn std::future::Future<Output = Result<VerifierVerdict, super::classification::Failure>> + Send + 'a>,
+        Box<
+            dyn std::future::Future<
+                    Output = Result<VerifierVerdict, super::classification::Failure>,
+                > + Send
+                + 'a,
+        >,
     >;
 }
 
@@ -91,7 +99,12 @@ fn same_orientation(p: &Proposal, focus_is_source_in_proposal: bool, vote: &Drex
 }
 
 /// `focus` is the object that was the request focus (hints are oriented to it).
-pub fn assess(p: &Proposal, focus: &str, hints: &[Hint], verifier: Option<VerifierVerdict>) -> (Tier, Agreement) {
+pub fn assess(
+    p: &Proposal,
+    focus: &str,
+    hints: &[Hint],
+    verifier: Option<VerifierVerdict>,
+) -> (Tier, Agreement) {
     let focus_is_source = p.source.object == focus;
     let (focus_segments, partner_segments) = if focus_is_source {
         (&p.source_segments, &p.target_segments)
@@ -102,13 +115,17 @@ pub fn assess(p: &Proposal, focus: &str, hints: &[Hint], verifier: Option<Verifi
     let mut disagrees = Vec::new();
     let mut silent = true;
     for h in hints {
-        if !(focus_segments.contains(&h.focus_segment) && partner_segments.contains(&h.partner_segment)) {
+        if !(focus_segments.contains(&h.focus_segment)
+            && partner_segments.contains(&h.partner_segment))
+        {
             continue;
         }
         let Some(vote) = &h.drex else { continue };
         silent = false;
         match vote.kind {
-            Some(kind) if kind == p.kind && same_orientation(p, focus_is_source, vote) => agrees = true,
+            Some(kind) if kind == p.kind && same_orientation(p, focus_is_source, vote) => {
+                agrees = true
+            }
             Some(kind) => disagrees.push(super::reasoner::kind_name(kind).to_string()),
             None => disagrees.push("no_relation".into()),
         }
@@ -121,7 +138,14 @@ pub fn assess(p: &Proposal, focus: &str, hints: &[Hint], verifier: Option<Verifi
         held_by = Some("reasoner_uncertain".into());
         Tier::Possible
     } else if !agrees {
-        held_by = Some(if silent { "no_independent_signal" } else { "drex_disagrees" }.into());
+        held_by = Some(
+            if silent {
+                "no_independent_signal"
+            } else {
+                "drex_disagrees"
+            }
+            .into(),
+        );
         Tier::Possible
     } else {
         match verifier {
@@ -170,7 +194,11 @@ mod tests {
     fn proposal(kind: &str, direction: &str, subject: &str, action: &str) -> Proposal {
         let req = request(
             idea("f", "F", "Teams must work offline. Drafts sync later."),
-            vec![idea("g", "G", "Teams need permanent internet. Reports are weekly.")],
+            vec![idea(
+                "g",
+                "G",
+                "Teams need permanent internet. Reports are weekly.",
+            )],
         );
         let out: WireOutput = serde_json::from_value(json!({"partners":[{"partner":"P1","abstain":"none","relations":[
             rel(kind, direction, (0, "Teams must work offline"), (0, "Teams need permanent internet"), subject, action)]}]})).unwrap();
@@ -178,42 +206,111 @@ mod tests {
     }
 
     fn hint(f: usize, p: usize, kind: Option<RelationKind>, focus_is_source: Option<bool>) -> Hint {
-        Hint { focus_segment: f, partner_segment: p, drex: Some(DrexVote { kind, focus_is_source }) }
+        Hint {
+            focus_segment: f,
+            partner_segment: p,
+            drex: Some(DrexVote {
+                kind,
+                focus_is_source,
+            }),
+        }
     }
 
     #[test]
     fn drex_agreement_on_cited_propositions_makes_low_impact_kinds_agreed() {
-        let p = proposal("supports", "focus_to_partner", "related_referent", "compatible_action");
-        let (tier, a) = assess(&p, "f", &[hint(0, 0, Some(RelationKind::Supports), Some(true))], None);
+        let p = proposal(
+            "supports",
+            "focus_to_partner",
+            "related_referent",
+            "compatible_action",
+        );
+        let (tier, a) = assess(
+            &p,
+            "f",
+            &[hint(0, 0, Some(RelationKind::Supports), Some(true))],
+            None,
+        );
         assert_eq!(tier, Tier::Agreed);
         assert!(a.drex_agrees && a.drex_disagrees.is_empty());
         // Same kind but reversed direction is not agreement.
-        let (tier, a) = assess(&p, "f", &[hint(0, 0, Some(RelationKind::Supports), Some(false))], None);
-        assert_eq!((tier, a.held_by.as_deref()), (Tier::Possible, Some("drex_disagrees")));
+        let (tier, a) = assess(
+            &p,
+            "f",
+            &[hint(0, 0, Some(RelationKind::Supports), Some(false))],
+            None,
+        );
+        assert_eq!(
+            (tier, a.held_by.as_deref()),
+            (Tier::Possible, Some("drex_disagrees"))
+        );
         // A Drex label on a non-cited proposition pair does not count.
-        let (tier, a) = assess(&p, "f", &[hint(1, 1, Some(RelationKind::Supports), Some(true))], None);
+        let (tier, a) = assess(
+            &p,
+            "f",
+            &[hint(1, 1, Some(RelationKind::Supports), Some(true))],
+            None,
+        );
         assert_eq!((tier, a.drex_silent), (Tier::Possible, true));
     }
 
     #[test]
     fn high_impact_kinds_need_the_independent_verifier() {
-        let p = proposal("contradicts", "symmetric", "same_referent", "opposed_action");
+        let p = proposal(
+            "contradicts",
+            "symmetric",
+            "same_referent",
+            "opposed_action",
+        );
         let agree = [hint(0, 0, Some(RelationKind::Contradicts), None)];
         let (tier, a) = assess(&p, "f", &agree, None);
-        assert_eq!((tier, a.held_by.as_deref()), (Tier::Possible, Some("high_impact_verification_required")));
+        assert_eq!(
+            (tier, a.held_by.as_deref()),
+            (Tier::Possible, Some("high_impact_verification_required"))
+        );
         assert!(wants_verifier(&p, &a));
-        assert_eq!(assess(&p, "f", &agree, Some(VerifierVerdict::Supports)).0, Tier::Agreed);
-        assert_eq!(assess(&p, "f", &agree, Some(VerifierVerdict::Uncertain)).0, Tier::Possible);
-        assert_eq!(assess(&p, "f", &agree, Some(VerifierVerdict::Refutes)).0, Tier::Possible);
+        assert_eq!(
+            assess(&p, "f", &agree, Some(VerifierVerdict::Supports)).0,
+            Tier::Agreed
+        );
+        assert_eq!(
+            assess(&p, "f", &agree, Some(VerifierVerdict::Uncertain)).0,
+            Tier::Possible
+        );
+        assert_eq!(
+            assess(&p, "f", &agree, Some(VerifierVerdict::Refutes)).0,
+            Tier::Possible
+        );
     }
 
     #[test]
     fn no_ai_signal_ever_assigns_confirmed() {
         for kind in ["supports", "contradicts"] {
-            let p = proposal(kind, if kind == "contradicts" { "symmetric" } else { "focus_to_partner" }, "same_referent",
-                if kind == "contradicts" { "opposed_action" } else { "compatible_action" });
-            let vote = hint(0, 0, Some(p.kind), if p.symmetric { None } else { Some(true) });
-            for verdict in [None, Some(VerifierVerdict::Supports), Some(VerifierVerdict::Uncertain), Some(VerifierVerdict::Refutes)] {
+            let p = proposal(
+                kind,
+                if kind == "contradicts" {
+                    "symmetric"
+                } else {
+                    "focus_to_partner"
+                },
+                "same_referent",
+                if kind == "contradicts" {
+                    "opposed_action"
+                } else {
+                    "compatible_action"
+                },
+            );
+            let vote = hint(
+                0,
+                0,
+                Some(p.kind),
+                if p.symmetric { None } else { Some(true) },
+            );
+            for verdict in [
+                None,
+                Some(VerifierVerdict::Supports),
+                Some(VerifierVerdict::Uncertain),
+                Some(VerifierVerdict::Refutes),
+            ] {
                 assert!(assess(&p, "f", &[vote.clone()], verdict).0 < Tier::Confirmed);
             }
         }
@@ -221,10 +318,26 @@ mod tests {
 
     #[test]
     fn disagreement_is_kept_visible() {
-        let p = proposal("contradicts", "symmetric", "same_referent", "opposed_action");
-        let (tier, a) = assess(&p, "f", &[hint(0, 0, None, None), hint(0, 0, Some(RelationKind::Extends), Some(true))], None);
+        let p = proposal(
+            "contradicts",
+            "symmetric",
+            "same_referent",
+            "opposed_action",
+        );
+        let (tier, a) = assess(
+            &p,
+            "f",
+            &[
+                hint(0, 0, None, None),
+                hint(0, 0, Some(RelationKind::Extends), Some(true)),
+            ],
+            None,
+        );
         assert_eq!(tier, Tier::Possible);
-        assert_eq!(a.drex_disagrees, vec!["extends".to_string(), "no_relation".to_string()]);
+        assert_eq!(
+            a.drex_disagrees,
+            vec!["extends".to_string(), "no_relation".to_string()]
+        );
     }
 
     /// Structural replay of the 13 historical CGv2 Grounded relations
@@ -235,10 +348,19 @@ mod tests {
     #[test]
     fn historical_grounded_cases_never_reach_agreed_without_drex() {
         let cases = [
-            ("G01", "supports", false), ("G02", "supports", false),
-            ("G03", "supports", true), ("G04", "supports", true), ("G05", "supports", true), ("G06", "supports", true),
-            ("G07", "contradicts", false), ("G08", "contradicts", false), ("G09", "contradicts", false),
-            ("G10", "supersedes", false), ("G11", "duplicates", true), ("G12", "supersedes", true), ("G13", "supersedes", false),
+            ("G01", "supports", false),
+            ("G02", "supports", false),
+            ("G03", "supports", true),
+            ("G04", "supports", true),
+            ("G05", "supports", true),
+            ("G06", "supports", true),
+            ("G07", "contradicts", false),
+            ("G08", "contradicts", false),
+            ("G09", "contradicts", false),
+            ("G10", "supersedes", false),
+            ("G11", "duplicates", true),
+            ("G12", "supersedes", true),
+            ("G13", "supersedes", false),
         ];
         let mut agreed = Vec::new();
         for (case, kind, drex_positive) in cases {

@@ -213,6 +213,7 @@ pub enum SearchError {
     MissingFocus,
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn discover(
     docs: &[Document],
     focus: &str,
@@ -528,6 +529,7 @@ fn admit_claims(
     let focus: BTreeSet<_> = claims.iter().map(|&i| &ranked[i].pair.focus).collect();
     let mut chosen = BTreeMap::<usize, &'static str>::new();
     let mut counts = BTreeMap::<&str, usize>::new();
+    #[allow(clippy::too_many_arguments)]
     fn take<'a>(
         i: usize,
         reason: &'static str,

@@ -50,18 +50,26 @@ impl Bound {
         // server-side input cap and its private framing/schema overhead can vary.
         let (provider, model, input, output, input_rate, output_rate) =
             match (d.provider.as_str(), d.revision.as_deref()) {
-                ("drex", Some("drex-max-v1.1")) => {
-                    ("drex", "drex-max-v1.1", graph_drex::INPUT_TOKEN_LIMIT, None, 30_000, 0)
-                }
-                ("openai", Some(crate::providers::graph_semantic::LUNA_MODEL))
-                    if counted && crate::providers::graph_semantic::exact_luna(d) => (
-                    "openai",
-                    crate::providers::graph_semantic::LUNA_MODEL,
-                    922_000,
-                    Some(4096),
-                    crate::providers::graph_semantic::LUNA_STANDARD_INPUT,
-                    crate::providers::graph_semantic::LUNA_STANDARD_OUTPUT,
+                ("drex", Some("drex-max-v1.1")) => (
+                    "drex",
+                    "drex-max-v1.1",
+                    graph_drex::INPUT_TOKEN_LIMIT,
+                    None,
+                    30_000,
+                    0,
                 ),
+                ("openai", Some(crate::providers::graph_semantic::LUNA_MODEL))
+                    if counted && crate::providers::graph_semantic::exact_luna(d) =>
+                {
+                    (
+                        "openai",
+                        crate::providers::graph_semantic::LUNA_MODEL,
+                        922_000,
+                        Some(4096),
+                        crate::providers::graph_semantic::LUNA_STANDARD_INPUT,
+                        crate::providers::graph_semantic::LUNA_STANDARD_OUTPUT,
+                    )
+                }
                 ("openai", Some("gpt-4.1-mini-2025-04-14")) => (
                     "openai",
                     "gpt-4.1-mini-2025-04-14",

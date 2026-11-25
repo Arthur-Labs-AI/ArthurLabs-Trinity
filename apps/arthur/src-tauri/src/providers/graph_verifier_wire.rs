@@ -2,15 +2,6 @@
 use super::graph_extraction_wire::{arr, nullable};
 use super::graph_semantic::{enumeration as en, object, structured_body};
 use crate::graph_v2::{
-    classification::{fingerprint, Descriptor, Failure},
-    ontology::{Direction, Label, RelationKind},
-    verification,
-};
-use serde::Deserialize;
-#[cfg(test)]
-use std::collections::BTreeSet;
-use serde_json::{json, Value};
-use crate::graph_v2::{
     claims::Modality,
     classification::{anchor, decode_wire_error, required_nullable, AnchorRef, Side},
     decision::EvidenceRole,
@@ -20,6 +11,15 @@ use crate::graph_v2::{
     },
     verification::{Assessment, ClaimRole, Contrast, Finding, Reason, Request, RoleAssessment},
 };
+use crate::graph_v2::{
+    classification::{fingerprint, Descriptor, Failure},
+    ontology::{Direction, Label, RelationKind},
+    verification,
+};
+use serde::Deserialize;
+use serde_json::{json, Value};
+#[cfg(test)]
+use std::collections::BTreeSet;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -265,7 +265,9 @@ pub(super) fn reading_body(descriptor: &Descriptor, request: &Request) -> Value 
         })
         .to_string(),
         "cg2_scr_blind_reading",
-        object(json!({"reading":crate::providers::graph_scr::frames_for(&request.observation.input)})),
+        object(
+            json!({"reading":crate::providers::graph_scr::frames_for(&request.observation.input)}),
+        ),
     )
 }
 
@@ -283,40 +285,98 @@ pub(super) fn decode_reading(bytes: &[u8], request: &Request) -> Result<Reading,
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct FocusReview {
-    a_predicate: String, b_predicate: String,
+    a_predicate: String,
+    b_predicate: String,
     a_role: crate::graph_v2::proposition_contract::PropositionRole,
     b_role: crate::graph_v2::proposition_contract::PropositionRole,
-    same_action: Finding, compatible_scope: Finding,
-    compatible_conditions: Finding, compatible_time: Finding,
+    same_action: Finding,
+    compatible_scope: Finding,
+    compatible_conditions: Finding,
+    compatible_time: Finding,
     displacement_quote: Option<String>,
 }
 impl FocusReview {
-    fn bind(self, request:&Request, reading:&Reading)->Result<crate::graph_v2::proposition_contract::FocusProof,Failure> {
-        use crate::graph_v2::{claims::{Span,Field},proposition_contract::{FocusProof,FocusEndpoint}};
-        let input=&request.observation.input;
-        let exact=|quote:String,source:&crate::graph_v2::classification::ClaimSource,selected:Option<usize>|->Result<Span,Failure>{
-            if quote.trim().is_empty() {return Err(Failure::InvalidCitation);}
-            let mut found=source.snapshot.body.match_indices(&quote).filter(|(start,_)|selected.is_none_or(|index|source.claim.anchors.get(index).is_some_and(|a|a.field==Field::Body && a.start_utf8<=*start && a.end_utf8>=*start+quote.len())));
-            let Some((start,_))=found.next() else {return Err(Failure::InvalidCitation);};
-            if found.next().is_some() {return Err(Failure::InvalidCitation);}
-            Ok(Span{field:Field::Body,start_utf8:start,end_utf8:start+quote.len(),quote})
+    fn bind(
+        self,
+        request: &Request,
+        reading: &Reading,
+    ) -> Result<crate::graph_v2::proposition_contract::FocusProof, Failure> {
+        use crate::graph_v2::{
+            claims::{Field, Span},
+            proposition_contract::{FocusEndpoint, FocusProof},
+        };
+        let input = &request.observation.input;
+        let exact = |quote: String,
+                     source: &crate::graph_v2::classification::ClaimSource,
+                     selected: Option<usize>|
+         -> Result<Span, Failure> {
+            if quote.trim().is_empty() {
+                return Err(Failure::InvalidCitation);
+            }
+            let mut found = source
+                .snapshot
+                .body
+                .match_indices(&quote)
+                .filter(|(start, _)| {
+                    selected.is_none_or(|index| {
+                        source.claim.anchors.get(index).is_some_and(|a| {
+                            a.field == Field::Body
+                                && a.start_utf8 <= *start
+                                && a.end_utf8 >= *start + quote.len()
+                        })
+                    })
+                });
+            let Some((start, _)) = found.next() else {
+                return Err(Failure::InvalidCitation);
+            };
+            if found.next().is_some() {
+                return Err(Failure::InvalidCitation);
+            }
+            Ok(Span {
+                field: Field::Body,
+                start_utf8: start,
+                end_utf8: start + quote.len(),
+                quote,
+            })
         };
         // Displacement is bound to the independently read replacement side.
-        let label=match reading.label(input)? {Some(Label::Relation{direction,..})=>Some(direction),_=>None};
-        let source=if label==Some(Direction::AToB) {&input.a}else{&input.b};
-        Ok(FocusProof {a:FocusEndpoint{predicate:exact(self.a_predicate,&input.a,Some(reading.a.assertion))?,role:self.a_role},
-            b:FocusEndpoint{predicate:exact(self.b_predicate,&input.b,Some(reading.b.assertion))?,role:self.b_role},
-            same_action:self.same_action,compatible_scope:self.compatible_scope,
-            compatible_conditions:self.compatible_conditions,compatible_time:self.compatible_time,
-            displacement:self.displacement_quote.map(|q|exact(q,source,None)).transpose()?})
+        let label = match reading.label(input)? {
+            Some(Label::Relation { direction, .. }) => Some(direction),
+            _ => None,
+        };
+        let source = if label == Some(Direction::AToB) {
+            &input.a
+        } else {
+            &input.b
+        };
+        Ok(FocusProof {
+            a: FocusEndpoint {
+                predicate: exact(self.a_predicate, &input.a, Some(reading.a.assertion))?,
+                role: self.a_role,
+            },
+            b: FocusEndpoint {
+                predicate: exact(self.b_predicate, &input.b, Some(reading.b.assertion))?,
+                role: self.b_role,
+            },
+            same_action: self.same_action,
+            compatible_scope: self.compatible_scope,
+            compatible_conditions: self.compatible_conditions,
+            compatible_time: self.compatible_time,
+            displacement: self
+                .displacement_quote
+                .map(|q| exact(q, source, None))
+                .transpose()?,
+        })
     }
 }
-fn focus_schema()->Value {
-    let finding=en(&[Finding::Satisfied,Finding::Failed,Finding::Uncertain]);
-    let role=json!({"type":"string","enum":["proposition","governing_rule","scope_only","explanation","observation","unresolved"]});
-    object(json!({"a_predicate":{"type":"string"},"b_predicate":{"type":"string"},"a_role":role,"b_role":role,
+fn focus_schema() -> Value {
+    let finding = en(&[Finding::Satisfied, Finding::Failed, Finding::Uncertain]);
+    let role = json!({"type":"string","enum":["proposition","governing_rule","scope_only","explanation","observation","unresolved"]});
+    object(
+        json!({"a_predicate":{"type":"string"},"b_predicate":{"type":"string"},"a_role":role,"b_role":role,
         "same_action":finding,"compatible_scope":finding,"compatible_conditions":finding,"compatible_time":finding,
-        "displacement_quote":nullable(json!({"type":"string"}))}))
+        "displacement_quote":nullable(json!({"type":"string"}))}),
+    )
 }
 
 pub(super) fn proof_body(
@@ -390,10 +450,23 @@ pub(super) fn combine_reading(
     let (proof, diagnostics) = if let Some(bytes) = proof {
         let review: Review =
             serde_json::from_slice(bytes).map_err(|error| decode_wire_error(&error))?;
-        let focus=review.focus.map(|f|f.bind(request,&reading)).transpose()?;
-        let selected_propositions=match reading.label(&request.observation.input)? {
-            Some(Label::Relation{kind,direction})=>crate::graph_v2::proposition_contract::diagnostics(&request.observation.input,kind,direction,focus.as_ref()).into_iter().map(str::to_owned).collect(),
-            _=>Vec::new(),
+        let focus = review
+            .focus
+            .map(|f| f.bind(request, &reading))
+            .transpose()?;
+        let selected_propositions = match reading.label(&request.observation.input)? {
+            Some(Label::Relation { kind, direction }) => {
+                crate::graph_v2::proposition_contract::diagnostics(
+                    &request.observation.input,
+                    kind,
+                    direction,
+                    focus.as_ref(),
+                )
+                .into_iter()
+                .map(str::to_owned)
+                .collect()
+            }
+            _ => Vec::new(),
         };
         let diagnostics = ReviewDiagnostics {
             selected_propositions,
@@ -512,7 +585,14 @@ pub(super) fn scr_normalize(bytes: &[u8], request: &Request) -> Result<Vec<u8>, 
                     .find(|basis| basis.proves(kind))
                     .ok_or(Failure::InvalidAssessment)?,
             };
-            let conditions=scr_proof.focus.as_ref().map_or(if crate::graph_v2::proposition_contract::required(kind) {Finding::Uncertain}else{Finding::Satisfied},|p|p.compatible_conditions);
+            let conditions = scr_proof.focus.as_ref().map_or(
+                if crate::graph_v2::proposition_contract::required(kind) {
+                    Finding::Uncertain
+                } else {
+                    Finding::Satisfied
+                },
+                |p| p.compatible_conditions,
+            );
             let proof = WireProof {
                 focus: scr_proof.focus,
                 source,
@@ -773,49 +853,116 @@ fn proof_schema_requires_all_rivals_with_an_explicit_unresolved_choice() {
 }
 
 /// Retain numeric selector identity, bounds and shape only, never model prose.
-pub(super) fn selector_diagnostics(value:&Value,request:&Request)->Vec<Value> {
-    let mut result=Vec::new();
-    let prefix=if value.get("assessment").is_some() {"/assessment"}else{""};
-    for (side,source) in [("a",&request.observation.input.a),("b",&request.observation.input.b)] {
-        for (path,bound,array) in [
-            (format!("{prefix}/reading/{side}/assertion"),source.claim.anchors.len(),false),
-            (format!("{prefix}/reading/{side}/additional_assertions"),source.claim.anchors.len(),true),
-            (format!("{prefix}/reading/{side}/context"),source.claim.context.len(),true),
-            (format!("{prefix}/reviewed_{side}_context"),source.claim.context.len(),true),
+pub(super) fn selector_diagnostics(value: &Value, request: &Request) -> Vec<Value> {
+    let mut result = Vec::new();
+    let prefix = if value.get("assessment").is_some() {
+        "/assessment"
+    } else {
+        ""
+    };
+    for (side, source) in [
+        ("a", &request.observation.input.a),
+        ("b", &request.observation.input.b),
+    ] {
+        for (path, bound, array) in [
+            (
+                format!("{prefix}/reading/{side}/assertion"),
+                source.claim.anchors.len(),
+                false,
+            ),
+            (
+                format!("{prefix}/reading/{side}/additional_assertions"),
+                source.claim.anchors.len(),
+                true,
+            ),
+            (
+                format!("{prefix}/reading/{side}/context"),
+                source.claim.context.len(),
+                true,
+            ),
+            (
+                format!("{prefix}/reviewed_{side}_context"),
+                source.claim.context.len(),
+                true,
+            ),
         ] {
-            let Some(v)=value.pointer(&path) else {continue;};
+            let Some(v) = value.pointer(&path) else {
+                continue;
+            };
             if array {
-                if let Some(a)=v.as_array() {
+                if let Some(a) = v.as_array() {
                     result.push(json!({"path":path,"length":a.len(),"bound_exclusive":bound,
                         "indexes":a.iter().take(32).map(|x|x.as_i64()).collect::<Vec<_>>(),
                         "invalid_positions":a.iter().enumerate().take(32).filter_map(|(i,x)|(!x.as_u64().is_some_and(|n|n<bound as u64)).then_some(i)).collect::<Vec<_>>()}));
-                } else {result.push(json!({"path":path,"invalid_shape":true}));}
-            } else {result.push(json!({"path":path,"index":v.as_i64(),"bound_exclusive":bound,"valid":v.as_u64().is_some_and(|n|n<bound as u64)}));}
+                } else {
+                    result.push(json!({"path":path,"invalid_shape":true}));
+                }
+            } else {
+                result.push(json!({"path":path,"index":v.as_i64(),"bound_exclusive":bound,"valid":v.as_u64().is_some_and(|n|n<bound as u64)}));
+            }
         }
         for kind in RelationKind::ALL {
-            let name=serde_json::to_value(kind).unwrap();let path=if prefix.is_empty() {format!("/rivals/{}/{side}_evidence",name.as_str().unwrap())}else{format!("{prefix}/proof/rivals/{}/{side}_evidence",name.as_str().unwrap())};
-            if let Some(v)=value.pointer(&path) {result.push(json!({"path":path,"index":v.as_i64(),"bound_exclusive":source.claim.anchors.len(),"valid":v.as_u64().is_some_and(|n|n<source.claim.anchors.len() as u64)}));}
+            let name = serde_json::to_value(kind).unwrap();
+            let path = if prefix.is_empty() {
+                format!("/rivals/{}/{side}_evidence", name.as_str().unwrap())
+            } else {
+                format!(
+                    "{prefix}/proof/rivals/{}/{side}_evidence",
+                    name.as_str().unwrap()
+                )
+            };
+            if let Some(v) = value.pointer(&path) {
+                result.push(json!({"path":path,"index":v.as_i64(),"bound_exclusive":source.claim.anchors.len(),"valid":v.as_u64().is_some_and(|n|n<source.claim.anchors.len() as u64)}));
+            }
         }
     }
-    result.truncate(32);result
+    result.truncate(32);
+    result
 }
 
 #[cfg(test)]
 #[test]
 fn graph_correctness_selector_audit_is_complete_bounded_and_contains_no_prose() {
     let data:Value=serde_json::from_str(include_str!("../../../../../docs/architecture/cognitive-graph-v2/incremental-live-2026-11-23/graph.json")).unwrap();
-    let row=&data["relations"][0];let assessment:Assessment=serde_json::from_value(row["assessment"].clone()).unwrap();
-    let request=Request{attempt:assessment.attempt,policy:verification::MUSE_DIAGNOSTIC_POLICY,rubric:verification::rubric(assessment.kind),observation:serde_json::from_value(row["observation"].clone()).unwrap()};
-    let v=json!({"reading":{"a":{"assertion":0,"additional_assertions":[1,-1,"private-response-prose"],"context":[999]},"b":{"assertion":1}},"reviewed_a_context":[500],"rivals":{"supports":{"a_evidence":999,"b_evidence":0}},"private":"credential-like-prose"});
-    let d=selector_diagnostics(&v,&request);let s=serde_json::to_string(&d).unwrap();assert!(!s.contains("private-response-prose"));assert!(!s.contains("credential-like-prose"));
-    for path in ["/reading/a/additional_assertions","/reading/a/context","/reviewed_a_context","/rivals/supports/a_evidence","/rivals/supports/b_evidence"] {assert!(d.iter().any(|v|v["path"]==path),"{path}");}
-    let nested=selector_diagnostics(&json!({"assessment":{"reading":v["reading"].clone(),"proof":{"rivals":v["rivals"].clone()}}}),&request);
-    assert!(nested.iter().any(|v|v["path"]=="/assessment/reading/a/additional_assertions"));
-    assert!(nested.iter().any(|v|v["path"]=="/assessment/proof/rivals/supports/a_evidence"));
-    let schema=crate::providers::graph_scr::frames_for(&request.observation.input);
-    assert_eq!(schema["anyOf"][0]["properties"]["a"]["properties"]["assertion"]["enum"],json!((0..request.observation.input.a.claim.anchors.len()).collect::<Vec<_>>()));
+    let row = &data["relations"][0];
+    let assessment: Assessment = serde_json::from_value(row["assessment"].clone()).unwrap();
+    let request = Request {
+        attempt: assessment.attempt,
+        policy: verification::MUSE_DIAGNOSTIC_POLICY,
+        rubric: verification::rubric(assessment.kind),
+        observation: serde_json::from_value(row["observation"].clone()).unwrap(),
+    };
+    let v = json!({"reading":{"a":{"assertion":0,"additional_assertions":[1,-1,"private-response-prose"],"context":[999]},"b":{"assertion":1}},"reviewed_a_context":[500],"rivals":{"supports":{"a_evidence":999,"b_evidence":0}},"private":"credential-like-prose"});
+    let d = selector_diagnostics(&v, &request);
+    let s = serde_json::to_string(&d).unwrap();
+    assert!(!s.contains("private-response-prose"));
+    assert!(!s.contains("credential-like-prose"));
+    for path in [
+        "/reading/a/additional_assertions",
+        "/reading/a/context",
+        "/reviewed_a_context",
+        "/rivals/supports/a_evidence",
+        "/rivals/supports/b_evidence",
+    ] {
+        assert!(d.iter().any(|v| v["path"] == path), "{path}");
+    }
+    let nested = selector_diagnostics(
+        &json!({"assessment":{"reading":v["reading"].clone(),"proof":{"rivals":v["rivals"].clone()}}}),
+        &request,
+    );
+    assert!(nested
+        .iter()
+        .any(|v| v["path"] == "/assessment/reading/a/additional_assertions"));
+    assert!(nested
+        .iter()
+        .any(|v| v["path"] == "/assessment/proof/rivals/supports/a_evidence"));
+    let schema = crate::providers::graph_scr::frames_for(&request.observation.input);
+    assert_eq!(
+        schema["anyOf"][0]["properties"]["a"]["properties"]["assertion"]["enum"],
+        json!((0..request.observation.input.a.claim.anchors.len()).collect::<Vec<_>>())
+    );
     assert!(!schema.to_string().contains("uniqueItems"));
     // A primary assertion repeated as an additional assertion fails natively.
-    let frame=json!({"reading":{"a":{"assertion":0,"additional_assertions":[0]},"b":{"assertion":0,"additional_assertions":[]},"link":"distinct","scope":"applicable","reference_side":null}});
-    assert!(decode_reading(&serde_json::to_vec(&frame).unwrap(),&request).is_err());
+    let frame = json!({"reading":{"a":{"assertion":0,"additional_assertions":[0]},"b":{"assertion":0,"additional_assertions":[]},"link":"distinct","scope":"applicable","reference_side":null}});
+    assert!(decode_reading(&serde_json::to_vec(&frame).unwrap(), &request).is_err());
 }

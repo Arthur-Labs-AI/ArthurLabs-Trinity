@@ -76,8 +76,10 @@ pub fn decode(bytes: &[u8], dimensions: usize) -> Result<Vec<f32>, Failure> {
         return Err(Failure::Corrupt);
     }
     let values: Vec<_> = bytes
-        .chunks_exact(4)
-        .map(|part| f32::from_le_bytes(part.try_into().expect("exact chunk")))
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|part| f32::from_le_bytes(*part))
         .collect();
     let energy = values.iter().map(|v| f64::from(*v).powi(2)).sum::<f64>();
     if (energy - 1.0).abs() <= 0.001 {

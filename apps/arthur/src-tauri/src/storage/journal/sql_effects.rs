@@ -107,15 +107,20 @@ pub(super) fn text<'a>(row: &'a RowImage, f: &str) -> Result<&'a str> {
 }
 
 pub(super) fn has_project_extension(c: &Connection, entity: EntityKind) -> bool {
-    entity == EntityKind::Projects && c.query_row("PRAGMA user_version", [], |row| row.get::<_, i64>(0))
-        .is_ok_and(|version| version >= 13)
+    entity == EntityKind::Projects
+        && c.query_row("PRAGMA user_version", [], |row| row.get::<_, i64>(0))
+            .is_ok_and(|version| version >= 13)
 }
 
 pub(super) fn projection(entity: EntityKind, prefix: &str, extension: bool) -> String {
     let base = format!(
         "json_object({})",
-        entity.all_fields().iter().map(|field| format!("'{field}',{prefix}{field}"))
-            .collect::<Vec<_>>().join(",")
+        entity
+            .all_fields()
+            .iter()
+            .map(|field| format!("'{field}',{prefix}{field}"))
+            .collect::<Vec<_>>()
+            .join(",")
     );
     if extension {
         let field = codec::PROJECT_EMBEDDING_FIELD;

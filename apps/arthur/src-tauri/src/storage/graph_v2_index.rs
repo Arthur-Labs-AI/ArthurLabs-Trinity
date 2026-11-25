@@ -343,18 +343,35 @@ fn cancelled(stop: &AtomicBool) -> Result<()> {
 }
 
 /// Uses the same freshness checks as retrieval; row presence alone is insufficient.
-pub(super) fn next_unindexed_source(connection: &Connection, project: &str) -> Result<Option<String>> {
+pub(super) fn next_unindexed_source(
+    connection: &Connection,
+    project: &str,
+) -> Result<Option<String>> {
     let scope = Scope::open(connection, project)?;
-    let mut query = connection.prepare("SELECT s.object_id FROM cg2_evolution_sources s
+    let mut query = connection.prepare(
+        "SELECT s.object_id FROM cg2_evolution_sources s
         JOIN knowledge_objects o ON o.id=s.object_id AND o.project_id=s.project_id
-        WHERE s.project_id=?1 AND s.generation>s.consumed ORDER BY s.object_id")?;
+        WHERE s.project_id=?1 AND s.generation>s.consumed ORDER BY s.object_id",
+    )?;
     let objects = query.query_map([project], |row| row.get::<_, String>(0))?;
     for object in objects {
         let object = object?;
         let input = source(connection, project, &object)?;
-        if !input.claims_complete { continue; }
+        if !input.claims_complete {
+            continue;
+        }
         for (endpoint, text) in &input.documents {
-            if vector(connection, project, &scope, endpoint, input.generation, text, true)?.is_none() {
+            if vector(
+                connection,
+                project,
+                &scope,
+                endpoint,
+                input.generation,
+                text,
+                true,
+            )?
+            .is_none()
+            {
                 return Ok(Some(object));
             }
         }
@@ -373,7 +390,17 @@ pub(super) fn object_indexed(connection: &Connection, project: &str, object: &st
         return Ok(false);
     }
     for (endpoint, text) in &input.documents {
-        if vector(connection, project, &scope, endpoint, input.generation, text, true)?.is_none() {
+        if vector(
+            connection,
+            project,
+            &scope,
+            endpoint,
+            input.generation,
+            text,
+            true,
+        )?
+        .is_none()
+        {
             return Ok(false);
         }
     }
@@ -382,12 +409,24 @@ pub(super) fn object_indexed(connection: &Connection, project: &str, object: &st
 
 /// Every current vector of a source (object document plus each claim or
 /// segment document). Missing or stale vectors are skipped.
-pub(super) fn current_vectors(connection: &Connection, project: &str, object: &str) -> Result<Vec<Vec<f32>>> {
+pub(super) fn current_vectors(
+    connection: &Connection,
+    project: &str,
+    object: &str,
+) -> Result<Vec<Vec<f32>>> {
     let scope = Scope::open(connection, project)?;
     let input = source(connection, project, object)?;
     let mut vectors = Vec::new();
     for (endpoint, text) in &input.documents {
-        if let Some(v) = vector(connection, project, &scope, endpoint, input.generation, text, true)? {
+        if let Some(v) = vector(
+            connection,
+            project,
+            &scope,
+            endpoint,
+            input.generation,
+            text,
+            true,
+        )? {
             vectors.push(v);
         }
     }
@@ -395,11 +434,23 @@ pub(super) fn current_vectors(connection: &Connection, project: &str, object: &s
 }
 
 /// The object-level (title + body) vector of the current revision, if indexed.
-pub(super) fn object_vector(connection: &Connection, project: &str, object: &str) -> Result<Option<Vec<f32>>> {
+pub(super) fn object_vector(
+    connection: &Connection,
+    project: &str,
+    object: &str,
+) -> Result<Option<Vec<f32>>> {
     let scope = Scope::open(connection, project)?;
     let input = source(connection, project, object)?;
     match input.documents.first() {
-        Some((endpoint, text)) => vector(connection, project, &scope, endpoint, input.generation, text, true),
+        Some((endpoint, text)) => vector(
+            connection,
+            project,
+            &scope,
+            endpoint,
+            input.generation,
+            text,
+            true,
+        ),
         None => Ok(None),
     }
 }
@@ -407,7 +458,11 @@ pub(super) fn object_vector(connection: &Connection, project: &str, object: &str
 /// Current source text (title and body) for the lexical relevance check.
 pub(super) fn current_text(connection: &Connection, project: &str, object: &str) -> Result<String> {
     let input = source(connection, project, object)?;
-    Ok(input.documents.first().map(|(_, text)| text.clone()).unwrap_or_default())
+    Ok(input
+        .documents
+        .first()
+        .map(|(_, text)| text.clone())
+        .unwrap_or_default())
 }
 
 /// Highest cosine similarity between any pair of document vectors.
@@ -452,18 +507,30 @@ impl CaptureStore {
         budget: &IndexBudget,
         stop: &AtomicBool,
     ) -> Result<IndexReport> {
-        self.reconcile_graph_index_selection(project, after, None, provider, budget, stop).await
+        self.reconcile_graph_index_selection(project, after, None, provider, budget, stop)
+            .await
     }
 
     pub(super) async fn reconcile_graph_object(
-        &self, project:&str, object:&str, provider:&dyn Provider, budget:&IndexBudget, stop:&AtomicBool,
+        &self,
+        project: &str,
+        object: &str,
+        provider: &dyn Provider,
+        budget: &IndexBudget,
+        stop: &AtomicBool,
     ) -> Result<IndexReport> {
-        self.reconcile_graph_index_selection(project, "", Some(object), provider, budget, stop).await
+        self.reconcile_graph_index_selection(project, "", Some(object), provider, budget, stop)
+            .await
     }
 
     async fn reconcile_graph_index_selection(
-        &self, project:&str, after:&str, object:Option<&str>,
-        provider:&dyn Provider, budget:&IndexBudget, stop:&AtomicBool,
+        &self,
+        project: &str,
+        after: &str,
+        object: Option<&str>,
+        provider: &dyn Provider,
+        budget: &IndexBudget,
+        stop: &AtomicBool,
     ) -> Result<IndexReport> {
         if !(1..=500).contains(&budget.max_objects) || budget.max_requests > 2048 {
             return Err(Failure::Budget.into());
@@ -511,7 +578,14 @@ impl CaptureStore {
                             false,
                         )? {
                             Some(found) => Ok(Some(found)),
-                            None => same_text(&connection, project, &scope, endpoint, input.generation, text),
+                            None => same_text(
+                                &connection,
+                                project,
+                                &scope,
+                                endpoint,
+                                input.generation,
+                                text,
+                            ),
                         }
                     })
                     .collect::<Result<Vec<_>>>()?;
@@ -748,7 +822,12 @@ impl CaptureStore {
             let (graph, graph_truncated) = neighborhood(&connection, project, focus, policy, stop)?;
             (
                 scope,
-                (documents, statuses, super::graph_v2_evolution::discovery_frontier(&connection, project).map_err(|_| Failure::Budget)?),
+                (
+                    documents,
+                    statuses,
+                    super::graph_v2_evolution::discovery_frontier(&connection, project)
+                        .map_err(|_| Failure::Budget)?,
+                ),
                 graph,
                 graph_truncated,
                 partial_claims,
@@ -787,7 +866,9 @@ impl CaptureStore {
         }
         result.diagnostics["frontier"] = serde_json::json!(frontier);
         result.stamp = Some(retrieval::DiscoveryStamp {
-            project: project.into(), epoch: scope.updated, objects: statuses,
+            project: project.into(),
+            epoch: scope.updated,
+            objects: statuses,
         });
         Ok(result)
     }

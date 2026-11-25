@@ -508,9 +508,13 @@ mod tests {
             OpenAiSemantic::new(other, Arc::new(Key(true)), "http://127.0.0.1:1"),
             Err(Failure::Unsupported)
         ));
-        let openai = OpenAiSemantic::new(d.clone(), Arc::new(Key(true)), "http://127.0.0.1:1").unwrap();
+        let openai =
+            OpenAiSemantic::new(d.clone(), Arc::new(Key(true)), "http://127.0.0.1:1").unwrap();
         assert_eq!(
-            run(openai.send(&json!({"model":"gpt-4.1"}), "wrong-model")).err().unwrap().reason,
+            run(openai.send(&json!({"model":"gpt-4.1"}), "wrong-model"))
+                .err()
+                .unwrap()
+                .reason,
             Failure::ModelMismatch
         );
         let provider = OpenAiSemantic::new(d, Arc::new(Key(false)), "http://127.0.0.1:1").unwrap();

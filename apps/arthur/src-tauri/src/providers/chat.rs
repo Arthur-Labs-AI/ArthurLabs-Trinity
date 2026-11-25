@@ -108,7 +108,9 @@ pub struct Completion {
 
 impl Completion {
     pub fn model_is_expected(&self) -> bool {
-        self.model.as_deref().is_some_and(|model| model_matches(model, &self.requested_model))
+        self.model
+            .as_deref()
+            .is_some_and(|model| model_matches(model, &self.requested_model))
     }
 }
 
@@ -163,17 +165,25 @@ pub async fn complete_json_detailed(
     let (key, opencode) = credentials.chat_key().ok_or(ChatFailure::NotConfigured)?;
     let mut body = request_body(&request);
     let model = if opencode { MUSE_MODEL } else { request.model };
-    let endpoint = if opencode { OPENCODE_CHAT } else { request.endpoint };
+    let endpoint = if opencode {
+        OPENCODE_CHAT
+    } else {
+        request.endpoint
+    };
     let mut outgoing = client.post(endpoint).bearer_auth(key.expose());
     if opencode {
         body["model"] = json!(MUSE_MODEL);
-        body.as_object_mut().expect("chat request is an object").remove("temperature");
+        body.as_object_mut()
+            .expect("chat request is an object")
+            .remove("temperature");
         body["reasoning_effort"] = json!("minimal");
         body["max_completion_tokens"] = json!(request.max_output_tokens.unwrap_or(4096));
-        outgoing = outgoing.header("User-Agent", "ArthurStudio/0.1")
+        outgoing = outgoing
+            .header("User-Agent", "ArthurStudio/0.1")
             .header("x-opencode-session", uuid::Uuid::new_v4().to_string());
     }
-    let response = outgoing.json(&body)
+    let response = outgoing
+        .json(&body)
         .send()
         .await
         .map_err(|_| ChatFailure::Network)?;

@@ -441,7 +441,12 @@ fn required_citation(
 fn modern_policy(policy: &str) -> bool {
     matches!(
         policy,
-        POLICY | LUNA_DIAGNOSTIC_POLICY | MUSE_DIAGNOSTIC_POLICY | "cg2.evidence.10" | "cg2.evidence.10.luna-diagnostic.1" | "cg2.evidence.10.muse-diagnostic.1"
+        POLICY
+            | LUNA_DIAGNOSTIC_POLICY
+            | MUSE_DIAGNOSTIC_POLICY
+            | "cg2.evidence.10"
+            | "cg2.evidence.10.luna-diagnostic.1"
+            | "cg2.evidence.10.muse-diagnostic.1"
     )
 }
 fn refinement_compatible(
@@ -562,27 +567,59 @@ pub fn proof_diagnostics(
     if !focus_policy(policy) && super::proposition_contract::required(a.kind) {
         out.push("historical_policy_requires_proposition_review".into());
     }
-    if focus_policy(policy) && a.kind==RelationKind::Contradicts
-        && !a.proof.as_ref().is_some_and(|p|p.subject==super::semantic_contract::SubjectLink::SameReferent) {
+    if focus_policy(policy)
+        && a.kind == RelationKind::Contradicts
+        && !a
+            .proof
+            .as_ref()
+            .is_some_and(|p| p.subject == super::semantic_contract::SubjectLink::SameReferent)
+    {
         out.push("contradiction_subject_identity_not_established".into());
     }
-    if focus_policy(policy) && super::proposition_contract::required(a.kind)
-        && a.proof.as_ref().is_some_and(|p|p.focus.is_some()) && !focus_predicates_cited(observation,a) {
+    if focus_policy(policy)
+        && super::proposition_contract::required(a.kind)
+        && a.proof.as_ref().is_some_and(|p| p.focus.is_some())
+        && !focus_predicates_cited(observation, a)
+    {
         out.push("selected_predicate_not_cited".into());
     }
     if focus_policy(policy) {
-        out.extend(super::proposition_contract::diagnostics(&observation.input,a.kind,a.direction,a.proof.as_ref().and_then(|p|p.focus.as_ref())).into_iter().map(str::to_owned));
+        out.extend(
+            super::proposition_contract::diagnostics(
+                &observation.input,
+                a.kind,
+                a.direction,
+                a.proof.as_ref().and_then(|p| p.focus.as_ref()),
+            )
+            .into_iter()
+            .map(str::to_owned),
+        );
     }
     out.truncate(24);
     out
 }
 
-fn focus_predicates_cited(observation:&Observation,answer:&Assessment)->bool {
-    let Some(p)=answer.proof.as_ref().and_then(|p|p.focus.as_ref()) else {return false;};
-    [(&observation.input.a,&p.a),(&observation.input.b,&p.b)].iter().all(|(source,focus)|answer.evidence.iter().any(|e|e.claim==source.claim.id && e.role!=EvidenceRole::Context && e.span.covers(&focus.predicate)))
+fn focus_predicates_cited(observation: &Observation, answer: &Assessment) -> bool {
+    let Some(p) = answer.proof.as_ref().and_then(|p| p.focus.as_ref()) else {
+        return false;
+    };
+    [(&observation.input.a, &p.a), (&observation.input.b, &p.b)]
+        .iter()
+        .all(|(source, focus)| {
+            answer.evidence.iter().any(|e| {
+                e.claim == source.claim.id
+                    && e.role != EvidenceRole::Context
+                    && e.span.covers(&focus.predicate)
+            })
+        })
 }
 
-pub fn focus_policy(policy:&str)->bool { matches!(policy,POLICY|LUNA_DIAGNOSTIC_POLICY|MUSE_DIAGNOSTIC_POLICY) }
+pub fn focus_policy(policy: &str) -> bool {
+    matches!(
+        policy,
+        POLICY | LUNA_DIAGNOSTIC_POLICY | MUSE_DIAGNOSTIC_POLICY
+    )
+}
 
 fn semantic_contract_holds(
     observation: &Observation,
@@ -598,9 +635,23 @@ fn semantic_contract_holds(
         .proof
         .as_ref()
         .is_some_and(|proof| proof.confirms(input, kind, direction, &answer.evidence))
-        && (!focus_policy(policy) || !super::proposition_contract::required(kind) || focus_predicates_cited(observation,answer))
-        && (!focus_policy(policy) || kind!=RelationKind::Contradicts || answer.proof.as_ref().is_some_and(|p|p.subject==super::semantic_contract::SubjectLink::SameReferent))
-        && (!focus_policy(policy) || super::proposition_contract::diagnostics(input,kind,direction,answer.proof.as_ref().and_then(|p|p.focus.as_ref())).is_empty())
+        && (!focus_policy(policy)
+            || !super::proposition_contract::required(kind)
+            || focus_predicates_cited(observation, answer))
+        && (!focus_policy(policy)
+            || kind != RelationKind::Contradicts
+            || answer
+                .proof
+                .as_ref()
+                .is_some_and(|p| p.subject == super::semantic_contract::SubjectLink::SameReferent))
+        && (!focus_policy(policy)
+            || super::proposition_contract::diagnostics(
+                input,
+                kind,
+                direction,
+                answer.proof.as_ref().and_then(|p| p.focus.as_ref()),
+            )
+            .is_empty())
         && (kind != RelationKind::Extends || refinement_compatible(input, direction, policy))
         && (kind != RelationKind::DependsOn || !sufficient_trigger_only(input, direction))
 }
@@ -857,5 +908,5 @@ mod remediation_tests {
 }
 
 #[cfg(test)]
-#[path="verification_correctness_tests.rs"]
+#[path = "verification_correctness_tests.rs"]
 mod correctness_tests;

@@ -46,7 +46,11 @@ pub struct Edge {
 
 impl Edge {
     pub(super) fn trusted_verified(&self) -> bool {
-        self.status == Status::Verified && (self.origin == Origin::User || self.policy == POLICY || self.policy == crate::graph_v2::verification::LEGACY_POLICY || self.policy == "cg2.evidence.10")
+        self.status == Status::Verified
+            && (self.origin == Origin::User
+                || self.policy == POLICY
+                || self.policy == crate::graph_v2::verification::LEGACY_POLICY
+                || self.policy == "cg2.evidence.10")
     }
 
     pub fn endpoints(&self) -> (&str, &str) {
@@ -95,6 +99,7 @@ impl Outcome {
 }
 
 #[derive(Clone, Copy)]
+#[allow(clippy::enum_variant_names)]
 pub enum Review {
     Confirm,
     Reject,
@@ -274,28 +279,57 @@ impl CaptureStore {
     // Discovery refresh reuses a completed assessment under its original policy.
     // Explicit verify_relation still performs a separately requested re-verification.
     pub(super) fn retained_evolution_assessment(
-        &self, run: &str, candidate: &str, fence: &Fence<'_>,
+        &self,
+        run: &str,
+        candidate: &str,
+        fence: &Fence<'_>,
     ) -> Result<Option<Outcome>> {
-        let c=self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        if !fence(&c)? {return Err(Failure::Stale.into());}
-        let manifest=manifest(&c,run)?;
-        let observed=observation(&c,run,candidate)?;
-        if current(&c,&observed.input).is_err() || !observation_permissions(&c,run,&manifest,&observed)? {return Ok(None);}
+        let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+        if !fence(&c)? {
+            return Err(Failure::Stale.into());
+        }
+        let manifest = manifest(&c, run)?;
+        let observed = observation(&c, run, candidate)?;
+        if current(&c, &observed.input).is_err()
+            || !observation_permissions(&c, run, &manifest, &observed)?
+        {
+            return Ok(None);
+        }
         let finished:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM cg2_verification_attempts WHERE run_id=?1 AND candidate_id=?2 AND state='finished')",params![run,candidate],|r|r.get(0))?;
-        if !finished {return Ok(None);}
-        let claims=pair(&observed.input.a.claim.id.0,&observed.input.b.claim.id.0);
-        let id=fingerprint(&(&manifest.project,claims,ONTOLOGY_VERSION));
-        let Some(edge)=load_edge(&c,&id)? else {return Ok(None);};
-        if edge.run!=run || edge.observation.input.pair.id!=candidate
-            || current(&c,&edge.observation.input).is_err()
-            || matches!(edge.status,Status::Stale|Status::Superseded) {return Ok(None);}
+        if !finished {
+            return Ok(None);
+        }
+        let claims = pair(&observed.input.a.claim.id.0, &observed.input.b.claim.id.0);
+        let id = fingerprint(&(&manifest.project, claims, ONTOLOGY_VERSION));
+        let Some(edge) = load_edge(&c, &id)? else {
+            return Ok(None);
+        };
+        if edge.run != run
+            || edge.observation.input.pair.id != candidate
+            || current(&c, &edge.observation.input).is_err()
+            || matches!(edge.status, Status::Stale | Status::Superseded)
+        {
+            return Ok(None);
+        }
         // The separately gated legacy wire-budget recovery must reach admission
         // under the new descriptor. Other completed diagnostic outcomes remain
         // historical; pending/unknown attempts still fence admission itself.
-        if edge.status==Status::Deferred && edge.reason==Reason::Budget
-            && edge.verifier.as_ref().is_some_and(|v|v.capability_version==crate::providers::graph_app::LEGACY_LUNA_VERIFIER) {return Ok(None);}
-        if edge.status==Status::Deferred && edge.reason==Reason::InvalidSchema
-            && edge.verifier.as_ref().is_some_and(|v|v.capability_version==crate::providers::graph_app::PREVIOUS_MUSE_VERIFIER) {return Ok(None);}
+        if edge.status == Status::Deferred
+            && edge.reason == Reason::Budget
+            && edge.verifier.as_ref().is_some_and(|v| {
+                v.capability_version == crate::providers::graph_app::LEGACY_LUNA_VERIFIER
+            })
+        {
+            return Ok(None);
+        }
+        if edge.status == Status::Deferred
+            && edge.reason == Reason::InvalidSchema
+            && edge.verifier.as_ref().is_some_and(|v| {
+                v.capability_version == crate::providers::graph_app::PREVIOUS_MUSE_VERIFIER
+            })
+        {
+            return Ok(None);
+        }
         Ok(Some(Outcome::edge(edge)))
     }
 
@@ -497,20 +531,35 @@ impl CaptureStore {
     }
 
     pub(super) async fn verify_evolution_relation(
-        &self, run: &str, candidate: &str, verifier: Option<&dyn Verifier>,
-        stop: &AtomicBool, fence: &Fence<'_>, diagnostic: bool,
+        &self,
+        run: &str,
+        candidate: &str,
+        verifier: Option<&dyn Verifier>,
+        stop: &AtomicBool,
+        fence: &Fence<'_>,
+        diagnostic: bool,
     ) -> Result<Outcome> {
         if !diagnostic {
-            return self.verify_relation_fenced(run, candidate, verifier, stop, fence).await;
+            return self
+                .verify_relation_fenced(run, candidate, verifier, stop, fence)
+                .await;
         }
-        let outcome = self.verify_relation_inner(
-            run, candidate, verifier, stop, fence,
-            if crate::graph_v2::classification::muse_diagnostic_routing(&self.semantic_manifest(run)?.policy.version) {
-                MUSE_DIAGNOSTIC_POLICY
-            } else {
-                LUNA_DIAGNOSTIC_POLICY
-            },
-        ).await?;
+        let outcome = self
+            .verify_relation_inner(
+                run,
+                candidate,
+                verifier,
+                stop,
+                fence,
+                if crate::graph_v2::classification::muse_diagnostic_routing(
+                    &self.semantic_manifest(run)?.policy.version,
+                ) {
+                    MUSE_DIAGNOSTIC_POLICY
+                } else {
+                    LUNA_DIAGNOSTIC_POLICY
+                },
+            )
+            .await?;
         // The run-level partial flag is folded in once per job by the caller
         // (`run_evolution`), from a report taken after every verification. A
         // full report per candidate made each job O(N^2) in native work.
@@ -525,9 +574,16 @@ impl CaptureStore {
         verifier: &dyn Verifier,
         stop: &AtomicBool,
     ) -> Result<Outcome> {
-        let mut outcome = self.verify_relation_inner(
-            run, candidate, Some(verifier), stop, &|_| Ok(true), LUNA_DIAGNOSTIC_POLICY,
-        ).await?;
+        let mut outcome = self
+            .verify_relation_inner(
+                run,
+                candidate,
+                Some(verifier),
+                stop,
+                &|_| Ok(true),
+                LUNA_DIAGNOSTIC_POLICY,
+            )
+            .await?;
         outcome.partial |= self.semantic_report(run)?.partial;
         Ok(outcome)
     }
@@ -800,7 +856,11 @@ impl CaptureStore {
     }
 
     #[cfg(unix)]
-    pub(crate) fn diagnostic_relation_groups(&self, project: &str, limit: u32) -> Result<RelationPage> {
+    pub(crate) fn diagnostic_relation_groups(
+        &self,
+        project: &str,
+        limit: u32,
+    ) -> Result<RelationPage> {
         self.relation_groups(project, "", limit, true)
     }
 
@@ -839,7 +899,8 @@ impl CaptureStore {
                 edge.status = Status::Stale;
                 edge.reason = Reason::Stale;
             }
-            if edge.status == Status::Verified && !edge.trusted_verified()
+            if edge.status == Status::Verified
+                && !edge.trusted_verified()
                 && !(diagnostic && diagnostic_policy(&edge.policy))
             {
                 edge.status = Status::ReviewRequired;

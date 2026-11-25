@@ -66,8 +66,7 @@ impl OpenAiDistiller {
         )
         .await?;
         // the answer is trusted only if it came from the model that was asked for; there is no fallback to another one
-        if !completion.model_is_expected()
-        {
+        if !completion.model_is_expected() {
             return Err(DistillError::InvalidOutput(
                 "the answer did not come from the requested model".into(),
             ));

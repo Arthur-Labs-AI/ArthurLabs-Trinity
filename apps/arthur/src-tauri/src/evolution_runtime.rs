@@ -139,13 +139,21 @@ pub fn build(
         dir.join(format!("{provider}-synthesis.json")),
         provider,
         Purpose::Synthesis,
-        if muse { "opencode-muse-synthesis-1" } else { SYNTHESIS_DISCLOSURE_VERSION },
+        if muse {
+            "opencode-muse-synthesis-1"
+        } else {
+            SYNTHESIS_DISCLOSURE_VERSION
+        },
     ));
     let verification_authorization = Arc::new(ProviderAuthorization::new(
         dir.join(format!("{provider}-verification.json")),
         provider,
         Purpose::Verification,
-        if muse { "opencode-muse-verification-1" } else { VERIFICATION_DISCLOSURE_VERSION },
+        if muse {
+            "opencode-muse-verification-1"
+        } else {
+            VERIFICATION_DISCLOSURE_VERSION
+        },
     ));
 
     let transport = ReqwestTransport::production().map_err(|e| e.to_string())?;
@@ -241,7 +249,10 @@ impl EvolutionRuntime {
         let muse = self.synthesis_authorization.provider() == "opencode";
         let display = if muse { "OpenCode Go" } else { "OpenAI" };
         let disclosure = |points: &[&str]| {
-            let mut lines: Vec<String> = points.iter().map(|point| point.replace("OpenAI", display)).collect();
+            let mut lines: Vec<String> = points
+                .iter()
+                .map(|point| point.replace("OpenAI", display))
+                .collect();
             if muse {
                 lines.push("Muse Spark 1.3 Contributor may use submitted text and model output to train Meta models.".into());
             }

@@ -2624,7 +2624,10 @@ mod tests {
         for _ in 0..3 {
             CaptureStore::open(&path).unwrap();
         }
-        assert_eq!(user_version(&Connection::open(&path).unwrap()), SCHEMA_VERSION);
+        assert_eq!(
+            user_version(&Connection::open(&path).unwrap()),
+            SCHEMA_VERSION
+        );
     }
 
     #[test]

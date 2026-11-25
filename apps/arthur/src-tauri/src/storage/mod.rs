@@ -8,15 +8,15 @@ pub(crate) mod device_identity_store;
 pub(crate) mod device_identity_store;
 pub(crate) mod enrollment_store;
 pub mod evidence_store;
-pub(crate) mod graph_v2_store;
-#[allow(dead_code)]
-pub(crate) mod graph_v2_index;
-#[allow(dead_code)] // Claim processing is injected by authorized native consumers.
-pub(crate) mod graph_v2_claims;
-#[cfg(test)]
-mod graph_v2_tests;
 #[cfg(test)]
 mod evidence_store_tests;
+#[allow(dead_code)] // Claim processing is injected by authorized native consumers.
+pub(crate) mod graph_v2_claims;
+#[allow(dead_code)]
+pub(crate) mod graph_v2_index;
+pub(crate) mod graph_v2_store;
+#[cfg(test)]
+mod graph_v2_tests;
 pub mod identity_store;
 #[cfg(test)]
 mod identity_store_tests;
@@ -74,10 +74,10 @@ pub(crate) mod graph_v2_classification;
 
 pub(crate) mod graph_v2_verification;
 
-pub(crate) mod graph_v2_evolution;
-pub(crate) mod graph_v25_scoped;
 pub(crate) mod graph_v25_reasoner;
+pub(crate) mod graph_v25_scoped;
 pub(crate) mod graph_v2_app;
+pub(crate) mod graph_v2_evolution;
 
 #[cfg(test)]
 mod arthurlabs_playground;

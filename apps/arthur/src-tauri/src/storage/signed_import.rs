@@ -946,6 +946,7 @@ impl<'a> Admission<'a> {
                     ))?
                 };
                 #[cfg(not(any(windows, target_os = "android")))]
+                #[allow(clippy::diverging_sub_expression)]
                 let signed: SignedOriginal = return Err(Error::Trust);
                 let bytes = trust(signed.bytes())?;
                 c.execute(

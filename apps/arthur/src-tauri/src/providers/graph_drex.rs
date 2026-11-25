@@ -73,6 +73,7 @@ pub(crate) struct Drex {
     stop: std::sync::OnceLock<Arc<std::sync::atomic::AtomicBool>>,
     /// Called with the request id immediately before each network send
     /// (after pacing and the stop check), including 429 retries.
+    #[allow(clippy::type_complexity)]
     on_send: std::sync::OnceLock<Arc<dyn Fn(&str) + Send + Sync>>,
 }
 
@@ -438,7 +439,9 @@ impl Drex {
     }
 
     fn stopped(&self) -> bool {
-        self.stop.get().is_some_and(|s| s.load(std::sync::atomic::Ordering::Acquire))
+        self.stop
+            .get()
+            .is_some_and(|s| s.load(std::sync::atomic::Ordering::Acquire))
     }
 
     pub(super) fn new(credential: Arc<dyn CredentialSource>) -> Result<Self, Failure> {
@@ -515,7 +518,8 @@ impl Drex {
                 })?;
             if response.status().as_u16() == 429 && attempt < RATE_LIMIT_RETRIES {
                 attempt += 1;
-                self.rate_limited.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                self.rate_limited
+                    .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 tokio::time::sleep(retry_after(response.headers())).await;
                 continue;
             }
@@ -694,11 +698,18 @@ mod tests {
                     request.extend_from_slice(&chunk[..n]);
                     if let Some(end) = test_support::find(&request, b"\r\n\r\n") {
                         let head = String::from_utf8_lossy(&request[..end]).to_lowercase();
-                        let len: usize = head.lines().find_map(|l| l.strip_prefix("content-length:"))
-                            .map(|v| v.trim().parse().unwrap()).unwrap_or(0);
-                        if request.len() - (end + 4) >= len { break; }
+                        let len: usize = head
+                            .lines()
+                            .find_map(|l| l.strip_prefix("content-length:"))
+                            .map(|v| v.trim().parse().unwrap())
+                            .unwrap_or(0);
+                        if request.len() - (end + 4) >= len {
+                            break;
+                        }
                     }
-                    if n == 0 { break; }
+                    if n == 0 {
+                        break;
+                    }
                 }
                 stream.write_all(reply.as_bytes()).unwrap();
                 tx.send(index).unwrap();
@@ -714,31 +725,56 @@ mod tests {
     #[test]
     fn rate_limited_requests_are_retried_after_retry_after_ms_and_never_billed_as_budget() {
         let request = request();
-        let refused = raw("429 Too Many Requests", "retry-after-ms: 300\r\nretry-after: 1\r\n",
-            r#"{"error":{"type":"rate_limit_error","message":"Requests per minute exceeded for this account."}}"#);
+        let refused = raw(
+            "429 Too Many Requests",
+            "retry-after-ms: 300\r\nretry-after: 1\r\n",
+            r#"{"error":{"type":"rate_limit_error","message":"Requests per minute exceeded for this account."}}"#,
+        );
         let ok = raw("200 OK", "", &wire("supports_b_to_a").to_string());
         let (endpoint, rx) = serve_script(vec![refused.clone(), refused, ok]);
         let mut provider = Drex::new(Arc::new(FixtureKey)).unwrap();
         provider.endpoint = endpoint;
         let started = std::time::Instant::now();
         assert!(run(provider.classify(&request)).is_ok());
-        assert!(started.elapsed() >= Duration::from_millis(600), "retry-after-ms was honoured");
-        assert_eq!(provider.rate_limited.load(std::sync::atomic::Ordering::Relaxed), 2);
+        assert!(
+            started.elapsed() >= Duration::from_millis(600),
+            "retry-after-ms was honoured"
+        );
+        assert_eq!(
+            provider
+                .rate_limited
+                .load(std::sync::atomic::Ordering::Relaxed),
+            2
+        );
         assert_eq!(rx.try_iter().count(), 3);
 
         // Exhausted retries surface as a rate limit, not as budget exhaustion.
-        let refused = raw("429 Too Many Requests", "retry-after-ms: 250\r\n", r#"{"error":{"type":"rate_limit_error"}}"#);
+        let refused = raw(
+            "429 Too Many Requests",
+            "retry-after-ms: 250\r\n",
+            r#"{"error":{"type":"rate_limit_error"}}"#,
+        );
         let (endpoint, _rx) = serve_script(vec![refused; (RATE_LIMIT_RETRIES + 1) as usize]);
         let mut provider = Drex::new(Arc::new(FixtureKey)).unwrap();
         provider.endpoint = endpoint;
-        assert_eq!(run(provider.classify(&request)).err().unwrap().reason, Failure::ProviderRateLimit);
+        assert_eq!(
+            run(provider.classify(&request)).err().unwrap().reason,
+            Failure::ProviderRateLimit
+        );
 
         // Insufficient credit is not retried.
-        let credit = raw("402 Payment Required", "", r#"{"error":{"type":"insufficient_credit"}}"#);
+        let credit = raw(
+            "402 Payment Required",
+            "",
+            r#"{"error":{"type":"insufficient_credit"}}"#,
+        );
         let (endpoint, rx) = serve_script(vec![credit]);
         let mut provider = Drex::new(Arc::new(FixtureKey)).unwrap();
         provider.endpoint = endpoint;
-        assert_eq!(run(provider.classify(&request)).err().unwrap().reason, Failure::Budget);
+        assert_eq!(
+            run(provider.classify(&request)).err().unwrap().reason,
+            Failure::Budget
+        );
         assert_eq!(rx.try_iter().count(), 1);
     }
 
@@ -751,12 +787,18 @@ mod tests {
         provider.endpoint = endpoint;
         let started = std::time::Instant::now();
         let ((a, b), c) = run(async {
-            let two = crate::graph_v2_concurrency::join2(provider.classify(&request), provider.classify(&request));
+            let two = crate::graph_v2_concurrency::join2(
+                provider.classify(&request),
+                provider.classify(&request),
+            );
             crate::graph_v2_concurrency::join2(two, provider.classify(&request)).await
         });
         assert!(a.is_ok() && b.is_ok() && c.is_ok());
         let floor = Duration::from_millis(2 * 60_000 / PACED_REQUESTS_PER_MINUTE);
-        assert!(started.elapsed() >= floor, "three concurrent sends span at least two pacing intervals");
+        assert!(
+            started.elapsed() >= floor,
+            "three concurrent sends span at least two pacing intervals"
+        );
         assert_eq!(rx.try_iter().count(), 3);
     }
 
@@ -771,7 +813,9 @@ mod tests {
         provider.cancel_on(stop.clone());
         let sent = Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let counter = sent.clone();
-        provider.observe_sends(Arc::new(move |_: &str| { counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst); }));
+        provider.observe_sends(Arc::new(move |_: &str| {
+            counter.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        }));
         let ((a, b), c) = run(async {
             // The first request takes the current slot; the other two wait in
             // pacing. A user cancellation arrives while they wait.
@@ -779,14 +823,36 @@ mod tests {
                 tokio::time::sleep(Duration::from_millis(50)).await;
                 stop.store(true, std::sync::atomic::Ordering::Release);
             };
-            let two = crate::graph_v2_concurrency::join2(provider.classify(&request), provider.classify(&request));
+            let two = crate::graph_v2_concurrency::join2(
+                provider.classify(&request),
+                provider.classify(&request),
+            );
             let (pair, ()) = crate::graph_v2_concurrency::join2(two, cancel).await;
             (pair, provider.classify(&request).await)
         });
-        let outcomes = [a.map(|_| ()).map_err(|e| e.reason), b.map(|_| ()).map_err(|e| e.reason), c.map(|_| ()).map_err(|e| e.reason)];
-        assert_eq!(outcomes.iter().filter(|o| o.is_ok()).count(), 1, "{outcomes:?}");
-        assert_eq!(outcomes.iter().filter(|o| **o == Err(Failure::Cancelled)).count(), 2, "{outcomes:?}");
-        assert_eq!(rx.try_iter().count(), 1, "a cancelled request reached the provider");
+        let outcomes = [
+            a.map(|_| ()).map_err(|e| e.reason),
+            b.map(|_| ()).map_err(|e| e.reason),
+            c.map(|_| ()).map_err(|e| e.reason),
+        ];
+        assert_eq!(
+            outcomes.iter().filter(|o| o.is_ok()).count(),
+            1,
+            "{outcomes:?}"
+        );
+        assert_eq!(
+            outcomes
+                .iter()
+                .filter(|o| **o == Err(Failure::Cancelled))
+                .count(),
+            2,
+            "{outcomes:?}"
+        );
+        assert_eq!(
+            rx.try_iter().count(),
+            1,
+            "a cancelled request reached the provider"
+        );
         // O1: the send observer reports exactly the requests that left the process.
         assert_eq!(sent.load(std::sync::atomic::Ordering::SeqCst), 1);
     }

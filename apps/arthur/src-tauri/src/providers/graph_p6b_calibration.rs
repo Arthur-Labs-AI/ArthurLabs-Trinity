@@ -802,7 +802,8 @@ mod tests {
         assert!((0..64).map(evaluate).any(|route| route.reasons.is_empty()));
         assert!((0..256)
             .map(evaluate)
-            .any(|route| route.reasons.is_empty() && route.sample.is_some_and(|sample| sample.sampled)));
+            .any(|route| route.reasons.is_empty()
+                && route.sample.is_some_and(|sample| sample.sampled)));
         restored
             .one
             .as_mut()

@@ -187,7 +187,10 @@ pub(crate) fn pending_for(stage: &Stage, observation: &Observation) -> bool {
         Stage::Two => {
             observation.two.is_none()
                 && match &observation.one {
-                    Some(_) => observation.route.as_ref().is_some_and(|r| !r.reasons.is_empty()),
+                    Some(_) => observation
+                        .route
+                        .as_ref()
+                        .is_some_and(|r| !r.reasons.is_empty()),
                     None => !observation.failure.is_some_and(|failure| {
                         matches!(
                             failure,
@@ -363,13 +366,18 @@ impl CaptureStore {
         let snapshot = input.snapshot();
         let generation = generation(&c, object)?;
         let publication = fingerprint(&projection.extraction);
-        Ok(projection.extraction.claims.iter().map(|claim| ClaimSource {
-            snapshot: snapshot.clone(),
-            publication: publication.clone(),
-            extraction: projection.extraction.clone(),
-            claim: claim.clone(),
-            generation,
-        }).collect())
+        Ok(projection
+            .extraction
+            .claims
+            .iter()
+            .map(|claim| ClaimSource {
+                snapshot: snapshot.clone(),
+                publication: publication.clone(),
+                extraction: projection.extraction.clone(),
+                claim: claim.clone(),
+                generation,
+            })
+            .collect())
     }
 
     /// Pair-stage evaluation with preselected objects. Only current, complete
@@ -399,26 +407,48 @@ impl CaptureStore {
             }
             objects.insert(
                 object.to_owned(),
-                (revision.clone(), generation(&c, object)?, Some(fingerprint(&projection.extraction))),
+                (
+                    revision.clone(),
+                    generation(&c, object)?,
+                    Some(fingerprint(&projection.extraction)),
+                ),
             );
-            sides.push(projection.extraction.claims.into_iter().map(|claim| Endpoint {
-                object: object.to_owned(),
-                revision: revision.clone(),
-                claim: Some(claim.id.0),
-            }).collect::<Vec<_>>());
+            sides.push(
+                projection
+                    .extraction
+                    .claims
+                    .into_iter()
+                    .map(|claim| Endpoint {
+                        object: object.to_owned(),
+                        revision: revision.clone(),
+                        claim: Some(claim.id.0),
+                    })
+                    .collect::<Vec<_>>(),
+            );
         }
         drop(c);
         let total = sides[0].len() * sides[1].len();
-        let candidates = sides[0].iter().flat_map(|focus| {
-            sides[1].iter().map(move |other| retrieval::Candidate {
-                pair: retrieval::Pair { focus: focus.clone(), other: other.clone() },
-                channels: BTreeMap::from([(retrieval::Channel::Exhaustive, 1)]),
-                score: 1.0,
+        let candidates = sides[0]
+            .iter()
+            .flat_map(|focus| {
+                sides[1].iter().map(move |other| retrieval::Candidate {
+                    pair: retrieval::Pair {
+                        focus: focus.clone(),
+                        other: other.clone(),
+                    },
+                    channels: BTreeMap::from([(retrieval::Channel::Exhaustive, 1)]),
+                    score: 1.0,
+                })
             })
-        }).take(limit).collect();
+            .take(limit)
+            .collect();
         let selection = Discovery {
             diagnostics: serde_json::Value::Null,
-            stamp: Some(retrieval::DiscoveryStamp { project: project.into(), epoch, objects }),
+            stamp: Some(retrieval::DiscoveryStamp {
+                project: project.into(),
+                epoch,
+                objects,
+            }),
             candidates,
             channel_hits: BTreeMap::new(),
             ranked_pairs: total,
@@ -433,6 +463,7 @@ impl CaptureStore {
         Ok((total, self.classification_inputs(&selection, policy)?))
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn begin_semantic_run(
         &self,
         logical_id: &str,
@@ -531,7 +562,12 @@ impl CaptureStore {
         stage: &Stage,
         descriptor: &Descriptor,
     ) -> Result<Option<Work>> {
-        self.reserve_semantic_work_excluding(run, stage, descriptor, &std::collections::BTreeSet::new())
+        self.reserve_semantic_work_excluding(
+            run,
+            stage,
+            descriptor,
+            &std::collections::BTreeSet::new(),
+        )
     }
 
     /// `in_flight` names requests this executor has dispatched and not yet
@@ -818,8 +854,12 @@ impl CaptureStore {
     /// this view never dispatches a provider or changes the accepted decision.
     #[allow(dead_code)]
     pub(crate) fn pending_negative_audits(&self, run: &str) -> Result<Vec<Observation>> {
-        Ok(self.semantic_report(run)?.observations.into_iter()
-            .filter(Observation::pending_negative_audit).collect())
+        Ok(self
+            .semantic_report(run)?
+            .observations
+            .into_iter()
+            .filter(Observation::pending_negative_audit)
+            .collect())
     }
 
     pub(crate) fn semantic_report(&self, run: &str) -> Result<RunReport> {

@@ -80,7 +80,11 @@ impl OpenAiAnswerModel {
 
 impl AnswerModel for OpenAiAnswerModel {
     fn model_name(&self) -> String {
-        if self.credentials.uses_opencode() { chat::MUSE_MODEL.into() } else { self.model.clone() }
+        if self.credentials.uses_opencode() {
+            chat::MUSE_MODEL.into()
+        } else {
+            self.model.clone()
+        }
     }
 
     fn complete<'a>(

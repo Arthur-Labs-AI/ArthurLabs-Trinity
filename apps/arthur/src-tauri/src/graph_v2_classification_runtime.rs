@@ -1,8 +1,8 @@
 //! Explicit native P3 runner. No commands, scheduler or edge writes.
 use crate::graph_v2::classification::*;
+use crate::graph_v2_concurrency::{ProviderLimiter, TaskSet};
 use crate::storage::capture_store::CaptureStore;
 use crate::storage::graph_v2_classification::{Accounting, Error, Result, RunReport, Work};
-use crate::graph_v2_concurrency::{ProviderLimiter, TaskSet};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -67,7 +67,16 @@ pub(crate) async fn execute_with(
     stop: &AtomicBool,
     limiter: &ProviderLimiter,
 ) -> Result<RunReport> {
-    execute_stages_with(store, run, one, two, stop, &[Stage::One, Stage::Two], limiter).await
+    execute_stages_with(
+        store,
+        run,
+        one,
+        two,
+        stop,
+        &[Stage::One, Stage::Two],
+        limiter,
+    )
+    .await
 }
 
 /// Also used by the isolated comparison harness to run a single stage.
@@ -79,7 +88,16 @@ pub(crate) async fn execute_stages(
     stop: &AtomicBool,
     stages: &[Stage],
 ) -> Result<RunReport> {
-    execute_stages_with(store, run, one, two, stop, stages, &ProviderLimiter::serial()).await
+    execute_stages_with(
+        store,
+        run,
+        one,
+        two,
+        stop,
+        stages,
+        &ProviderLimiter::serial(),
+    )
+    .await
 }
 
 /// Stage outcome of one dispatched request, before settlement.
@@ -103,8 +121,7 @@ async fn dispatch(
             // A response that already arrived is settled with its real usage,
             // even when a stop, revocation or deadline is observed in the same
             // tick. Only a genuinely outstanding request becomes uncertain.
-            if let Ok(response) =
-                tokio::time::timeout(std::time::Duration::ZERO, &mut future).await
+            if let Ok(response) = tokio::time::timeout(std::time::Duration::ZERO, &mut future).await
             {
                 break response;
             }
@@ -263,7 +280,17 @@ pub(crate) async fn execute_streaming(
     stop: &AtomicBool,
     limiter: &ProviderLimiter,
 ) -> Result<RunReport> {
-    execute_lanes(store, run, one, two, stop, &[Stage::One, Stage::Two], limiter, true).await
+    execute_lanes(
+        store,
+        run,
+        one,
+        two,
+        stop,
+        &[Stage::One, Stage::Two],
+        limiter,
+        true,
+    )
+    .await
 }
 
 struct Lane<'p> {
@@ -318,7 +345,11 @@ async fn execute_lanes(
         for index in 0..lanes.len() {
             // Without streaming, a later lane starts only when every earlier
             // lane is finished (the historical sequential stages).
-            if !streaming && lanes[..index].iter().any(|l| !(l.halted || l.exhausted) || l.active > 0) {
+            if !streaming
+                && lanes[..index]
+                    .iter()
+                    .any(|l| !(l.halted || l.exhausted) || l.active > 0)
+            {
                 break;
             }
             let require_s1 = streaming && has_s1 && lanes[index].stage == Stage::Two;
@@ -344,13 +375,24 @@ async fn execute_lanes(
                 };
                 let lane = &mut lanes[index];
                 let descriptor = lane.provider.descriptor();
-                match store.reserve_semantic_work_streaming(run, &lane.stage, descriptor, &lane.in_flight, require_s1) {
+                match store.reserve_semantic_work_streaming(
+                    run,
+                    &lane.stage,
+                    descriptor,
+                    &lane.in_flight,
+                    require_s1,
+                ) {
                     Ok(Some(work)) => {
                         lane.reservations += 1;
                         lane.active += 1;
                         lane.in_flight.insert(work.request.id.clone());
                         let provider = lane.provider;
-                        tasks.push(async move { (index, dispatch(store, run, provider, stop, work, permit).await) });
+                        tasks.push(async move {
+                            (
+                                index,
+                                dispatch(store, run, provider, stop, work, permit).await,
+                            )
+                        });
                     }
                     Ok(None) => lane.exhausted = true,
                     Err(Error::Domain(

@@ -242,7 +242,9 @@ fn drex_phase2a_entrypoint() {
                 .expect("valid native P1 inputs");
         assert_eq!(inputs.len(), requests.len());
         for request in &mut requests {
-            let mut input = inputs.remove(&request.id).expect("matching frozen P1 input");
+            let mut input = inputs
+                .remove(&request.id)
+                .expect("matching frozen P1 input");
             assert_eq!(input.pair.id, request.id);
             // Hand-authored diagnostic projections leave publication generation to native Rust.
             for source in [&mut input.a, &mut input.b] {

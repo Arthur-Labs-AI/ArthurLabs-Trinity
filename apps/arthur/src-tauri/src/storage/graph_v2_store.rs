@@ -59,7 +59,10 @@ fn set_state(
     Ok(())
 }
 
-pub(super) fn embedding_in(connection: &Connection, project_id: &str) -> Result<Option<ProjectEmbedding>> {
+pub(super) fn embedding_in(
+    connection: &Connection,
+    project_id: &str,
+) -> Result<Option<ProjectEmbedding>> {
     let Some(raw) = raw_identity(connection, project_id)? else {
         return Ok(None);
     };
@@ -120,13 +123,19 @@ impl CaptureStore {
 
     #[cfg(test)]
     pub(super) fn stage_graph_project(
-        &self, name: &str, identity: &EmbeddingIdentity,
+        &self,
+        name: &str,
+        identity: &EmbeddingIdentity,
     ) -> Result<Project> {
         self.create_graph_project_with_state(name, identity, false, Availability::Unchecked)
     }
 
     fn create_graph_project_with_state(
-        &self, name: &str, identity: &EmbeddingIdentity, consent: bool, availability: Availability,
+        &self,
+        name: &str,
+        identity: &EmbeddingIdentity,
+        consent: bool,
+        availability: Availability,
     ) -> Result<Project> {
         let raw = encode_identity(identity)?;
         self.journaled_write(|scope| {

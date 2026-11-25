@@ -419,7 +419,10 @@ fn e19_e22_registry_uses_runtime_owner_and_production_remains_closed() {
     // trust (`ClosedTrust`) and the LAN transport are what stay closed until a session builds them.
     assert!(CandidateSyncStore::production(a.store()).is_ok());
     assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 20);
-    assert_eq!(enrollment_store::schema_version(a.store()), 12);
+    assert_eq!(
+        enrollment_store::schema_version(a.store()),
+        crate::storage::migrations::SCHEMA_VERSION
+    );
 }
 #[test]
 fn e09_memory_deadline_cannot_extend_the_durable_challenge() {

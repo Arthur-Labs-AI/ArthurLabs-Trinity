@@ -30,7 +30,10 @@ fn first_acquisition_and_reuse_share_the_same_store() {
     assert!(Arc::ptr_eq(&first, &second));
     assert!(std::ptr::eq(first.store(), second.store()));
     assert_eq!(second.list().unwrap(), vec![capture]);
-    assert_eq!(schema_version(&first), 17);
+    assert_eq!(
+        schema_version(&first),
+        crate::storage::migrations::SCHEMA_VERSION
+    );
     assert_eq!(first.query_i64_for_test("PRAGMA foreign_keys"), 1);
     assert_eq!(first.query_i64_for_test("PRAGMA synchronous"), 2);
 }
@@ -215,7 +218,10 @@ fn a_failed_store_open_preserves_the_file_and_releases_both_reservation_and_lock
     // This file belongs only to the temporary fixture; no production recovery deletes a DB.
     fs::remove_file(&db).unwrap();
     let reopened = NativeRuntime::acquire(dir.path()).unwrap();
-    assert_eq!(schema_version(&reopened), 17);
+    assert_eq!(
+        schema_version(&reopened),
+        crate::storage::migrations::SCHEMA_VERSION
+    );
 }
 
 #[test]
@@ -307,7 +313,10 @@ fn existing_v9_captures_provenance_and_revision_history_are_unchanged() {
     assert_eq!(runtime.object_lineage(&object.id).unwrap(), lineage);
     // Acquisition upgrades a v9 database to the journal schema; every row it held is unchanged
     // and a second acquisition finds the same data.
-    assert_eq!(schema_version(&runtime), 17);
+    assert_eq!(
+        schema_version(&runtime),
+        crate::storage::migrations::SCHEMA_VERSION
+    );
     assert_ne!(
         fs::read(&db).unwrap(),
         before,
@@ -508,4 +517,182 @@ fn n7b_runtime_reacquisition_shares_coordinator_and_drop_cancels() {
     drop(second);
     let replacement = NativeRuntime::acquire(dir.path()).unwrap();
     assert!(replacement.transport_candidate().begin(h).is_ok());
+}
+
+/// Every row of every table the v9 schema had, as text, so an upgrade can be compared with it.
+fn v9_table_dump(db: &Path, tables: &[(String, Vec<String>)]) -> Vec<(String, Vec<Vec<String>>)> {
+    let c = rusqlite::Connection::open(db).unwrap();
+    tables
+        .iter()
+        .map(|(table, cols)| {
+            let list = cols
+                .iter()
+                .map(|c| format!("quote(\"{c}\")"))
+                .collect::<Vec<_>>()
+                .join(",");
+            let mut s = c
+                .prepare(&format!("SELECT {list} FROM \"{table}\" ORDER BY {list}"))
+                .unwrap();
+            let rows = s
+                .query_map([], |r| {
+                    (0..cols.len()).map(|i| r.get::<_, String>(i)).collect()
+                })
+                .unwrap()
+                .map(|r| r.unwrap())
+                .collect();
+            (table.clone(), rows)
+        })
+        .collect()
+}
+
+#[test]
+fn v9_database_copy_migrates_to_current_schema_preserving_user_data() {
+    use crate::storage::relation_store::NewRelation;
+    let original = tempfile::tempdir().unwrap();
+    let db = original.path().join("arthur.db");
+    let store = CaptureStore::open_v9(&db).unwrap();
+    let project = store.create_project("Representative project").unwrap();
+    let mut objects = Vec::new();
+    for (n, body) in [
+        "Mobile capture first",
+        "Voice notes second",
+        "Sync design third",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let capture = store.create(text(body)).unwrap();
+        let object = store
+            .record_distillation(
+                &capture.id,
+                vec![NewKnowledgeObject {
+                    kind: "idea".into(),
+                    title: format!("Idea {n}"),
+                    body: (*body).into(),
+                    source_start: 0,
+                    source_end: body.chars().count() as i64,
+                }],
+            )
+            .unwrap()
+            .remove(0);
+        store
+            .update_object(
+                &object.id,
+                Changes {
+                    body: Some(format!("{body}, edited by the user")),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        objects.push(object);
+    }
+    store
+        .create_relation(
+            NewRelation {
+                kind: "extends".into(),
+                source_object_id: objects[0].id.clone(),
+                target_object_id: objects[1].id.clone(),
+            },
+            "user",
+        )
+        .unwrap();
+    let relations = store.list_relations().unwrap();
+    let listed = store.list_knowledge_objects().unwrap();
+    let lineages: Vec<_> = objects
+        .iter()
+        .map(|o| store.object_lineage(&o.id).unwrap())
+        .collect();
+    let projects = store.list_projects(true).unwrap();
+    assert!(projects.iter().any(|p| p.id == project.id));
+    drop(store);
+
+    // A verified copy of the v9 database; the original is never opened again.
+    let work = tempfile::tempdir().unwrap();
+    let copy = work.path().join("arthur.db");
+    {
+        let src = rusqlite::Connection::open(&db).unwrap();
+        src.execute("VACUUM INTO ?1", [copy.to_str().unwrap()])
+            .unwrap();
+    }
+    let c = rusqlite::Connection::open(&copy).unwrap();
+    assert_eq!(
+        c.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
+            .unwrap(),
+        9
+    );
+    assert_eq!(
+        c.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))
+            .unwrap(),
+        "ok"
+    );
+    let tables: Vec<(String, Vec<String>)> = {
+        let names: Vec<String> = c
+            .prepare(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'",
+            )
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .map(|r| r.unwrap())
+            .collect();
+        names
+            .into_iter()
+            .map(|t| {
+                let cols = c
+                    .prepare(&format!("PRAGMA table_info(\"{t}\")"))
+                    .unwrap()
+                    .query_map([], |r| r.get::<_, String>(1))
+                    .unwrap()
+                    .map(|r| r.unwrap())
+                    .collect();
+                (t, cols)
+            })
+            .collect()
+    };
+    assert!(tables.len() >= 8);
+    let before = v9_table_dump(&copy, &tables);
+    drop(c);
+    let original_bytes = fs::read(&db).unwrap();
+
+    // The application's own migration path, on the copy.
+    let runtime = NativeRuntime::acquire(work.path()).unwrap();
+    assert_eq!(
+        schema_version(&runtime),
+        crate::storage::migrations::STEPS.len() as i64
+    );
+    assert_eq!(runtime.list_knowledge_objects().unwrap(), listed);
+    for (o, l) in objects.iter().zip(&lineages) {
+        assert_eq!(&runtime.object_lineage(&o.id).unwrap(), l);
+    }
+    drop(runtime);
+    let after = rusqlite::Connection::open(&copy).unwrap();
+    assert_eq!(
+        after
+            .query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))
+            .unwrap(),
+        "ok"
+    );
+    assert_eq!(
+        after
+            .query_row("PRAGMA foreign_key_check", [], |r| r
+                .get::<_, Option<String>>(0))
+            .ok()
+            .flatten(),
+        None
+    );
+    drop(after);
+    // Every pre-existing row survives byte-for-byte in the columns v9 had.
+    let migrated = v9_table_dump(&copy, &tables);
+    for ((t, b), (_, a)) in before.iter().zip(&migrated) {
+        assert!(
+            b.iter().all(|row| a.contains(row)),
+            "rows of {t} changed by the migration"
+        );
+    }
+    assert!(!relations.is_empty());
+    // Restart: a second acquisition sees the same data, and the original file was untouched.
+    let again = NativeRuntime::acquire(work.path()).unwrap();
+    assert_eq!(again.list_knowledge_objects().unwrap(), listed);
+    assert_eq!(again.list_relations().unwrap(), relations);
+    assert_eq!(fs::read(&db).unwrap(), original_bytes);
 }

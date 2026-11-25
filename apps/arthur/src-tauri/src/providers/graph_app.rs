@@ -49,18 +49,32 @@ pub(crate) const LUNA_VERIFIER: &str = "cg2.verification.scr.luna-diagnostic.4";
 const APP_CITATION_INSTRUCTIONS: &str = "Each condition, quantifier, scope and time quote must lie entirely inside one anchor or context quote of that same claim. Prefer a complete sentence anchor that includes its qualifiers; do not anchor only the main clause and leave its condition outside. Anchors within one claim must not overlap. Use context_group=null when context is empty. All quoted text must be exact and unique within its source field; expand a repeated fragment to an unambiguous sentence.";
 const SOURCE_PRESERVING_INSTRUCTIONS: &str = "Do not turn temporal sequence (after, before, during), test circumstances, or concessive even when into only_when. Use only_when solely for a necessary condition of the selected governed action. If testing is required before publication, do not assert testing happens only when publishing; preserve the requirement and governed publication in the statement/context. Keep timing in time/context and concessive clauses in context when none of the condition enums fits. Select every independent body proposition, including parallel accounting obligations; do not hide one solely inside another claim's anchor. Resolve pronouns using exact antecedent context from the same source. Preserve rationale as rationale: which supports X does not assert that X exists and must not become an uncertain existence hypothesis. A title is context, not an additional claim when it restates or weakens the body. Do not create title questions or title-only pseudo-claims. Keep the projected predicate and object limited to the selected assertion. Predicate words must occur verbatim in that selected assertion, rather than being inferred from a title or context. Split compound action clauses into distinct propositions; surrounding actions remain context, not evidence that this selected claim asserts them. Scope sentences, historical effects and explanatory rationale must never inherit the main action or become a governing rule. Bind pronoun antecedents with exact context, without replacing the selected predicate. Preserve the same modality, qualifiers and negation as the original assertion. If all distinct assertions cannot fit faithfully, return partial.";
 fn validate_body_assertions(result: &Extraction) -> Result<(), Failure> {
-    if result.claims.iter().any(|c| c.anchors.iter().all(|a| a.field == crate::graph_v2::claims::Field::Title)) {
+    if result.claims.iter().any(|c| {
+        c.anchors
+            .iter()
+            .all(|a| a.field == crate::graph_v2::claims::Field::Title)
+    }) {
         return Err(Failure::InvalidAssessment);
     }
     Ok(())
 }
 fn extraction_body(descriptor: &Descriptor, snapshot: &Snapshot) -> Value {
-    let instructions = if descriptor.capability_version == LUNA_EXTRACTOR || descriptor.capability_version == MUSE_EXTRACTOR {
-        format!("{EXTRACT_INSTRUCTIONS} {APP_CITATION_INSTRUCTIONS} {SOURCE_PRESERVING_INSTRUCTIONS}")
-    } else { EXTRACT_INSTRUCTIONS.to_owned() };
-    structured_body(descriptor, &instructions,
+    let instructions = if descriptor.capability_version == LUNA_EXTRACTOR
+        || descriptor.capability_version == MUSE_EXTRACTOR
+    {
+        format!(
+            "{EXTRACT_INSTRUCTIONS} {APP_CITATION_INSTRUCTIONS} {SOURCE_PRESERVING_INSTRUCTIONS}"
+        )
+    } else {
+        EXTRACT_INSTRUCTIONS.to_owned()
+    };
+    structured_body(
+        descriptor,
+        &instructions,
         &json!({"title":snapshot.title,"body":snapshot.body}).to_string(),
-        "cg2_extraction", extraction_schema())
+        "cg2_extraction",
+        extraction_schema(),
+    )
 }
 pub(crate) const CAPPED_MUSE_EXTRACTOR: &str = "cg2.extraction.unique-quotes.luna.1.muse";
 pub(crate) const PREVIOUS_MUSE_EXTRACTOR: &str = "cg2.extraction.unique-quotes.muse.3";
@@ -124,35 +138,42 @@ pub(crate) struct Providers {
 }
 
 impl Providers {
-    pub(crate) fn with_audit(mut self, root: &std::path::Path, project: &str) -> Result<Self, &'static str> {
-        if !project.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-'|'_')) {
+    pub(crate) fn with_audit(
+        mut self,
+        root: &std::path::Path,
+        project: &str,
+    ) -> Result<Self, &'static str> {
+        if !project
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+        {
             return Err("graph_diagnostic_config_invalid");
         }
         let path = root.join(format!("graph-generation-{project}.jsonl"));
-        for luna in [&mut self.extractor.0, &mut self.two.0, &mut self.verifier.0] { luna.audit = Some(path.clone()); }
-        if let Some(reasoner) = Arc::get_mut(&mut self.reasoner) { reasoner.0.audit = Some(path.clone()); }
-        if let Some(reasoner) = Arc::get_mut(&mut self.reasoner_v2) { reasoner.0.audit = Some(path.clone()); }
+        for luna in [&mut self.extractor.0, &mut self.two.0, &mut self.verifier.0] {
+            luna.audit = Some(path.clone());
+        }
+        if let Some(reasoner) = Arc::get_mut(&mut self.reasoner) {
+            reasoner.0.audit = Some(path.clone());
+        }
+        if let Some(reasoner) = Arc::get_mut(&mut self.reasoner_v2) {
+            reasoner.0.audit = Some(path.clone());
+        }
         Ok(self)
     }
 
-    pub(crate) fn new(ai: &AiService, usage: &Arc<StepUsage>, provider: &str) -> Result<Self, Failure> {
+    pub(crate) fn new(
+        ai: &AiService,
+        usage: &Arc<StepUsage>,
+        provider: &str,
+    ) -> Result<Self, Failure> {
         let muse = provider == "opencode";
         let credential = ai
             .named_graph_credential(provider)
             .ok_or(Failure::NotConfigured)?;
         let s2 = system_two_descriptor();
-        let mut p1 = descriptor(
-            LUNA_EXTRACTOR,
-            false,
-            GENERAL_LIMIT,
-            2048,
-        );
-        let p4 = descriptor(
-            LUNA_VERIFIER,
-            false,
-            P4_LIMIT * 2,
-            P4_OUTPUT * 2,
-        );
+        let mut p1 = descriptor(LUNA_EXTRACTOR, false, GENERAL_LIMIT, 2048);
+        let p4 = descriptor(LUNA_VERIFIER, false, P4_LIMIT * 2, P4_OUTPUT * 2);
         let adapt = |mut desc: Descriptor| {
             if muse {
                 desc.provider = provider.into();
@@ -160,7 +181,9 @@ impl Providers {
                 desc.revision = Some(desc.model.clone());
                 desc.capability_version = if desc.capability_version.contains("verification") {
                     MUSE_VERIFIER.into()
-                } else { "cg2.semantic.scr.muse.1".into() };
+                } else {
+                    "cg2.semantic.scr.muse.1".into()
+                };
                 desc.output_microusd_per_million = 200_000;
             }
             desc
@@ -194,23 +217,36 @@ impl Providers {
                 throttle.clone(),
                 usage.clone(),
             )?),
-            reasoner: Arc::new(AppReasoner(Luna::new(
-                reasoner_descriptor(muse, provider, crate::graph_v2::reasoner::Contract::V1),
-                credential.clone(),
-                session.clone(),
+            reasoner: Arc::new(AppReasoner(
+                Luna::new(
+                    reasoner_descriptor(muse, provider, crate::graph_v2::reasoner::Contract::V1),
+                    credential.clone(),
+                    session.clone(),
+                    overrun.clone(),
+                    throttle.clone(),
+                    usage.clone(),
+                )?,
+                crate::graph_v2::reasoner::Contract::V1,
+            )),
+            reasoner_v2: Arc::new(AppReasoner(
+                Luna::new(
+                    reasoner_descriptor(muse, provider, crate::graph_v2::reasoner::Contract::V2),
+                    credential.clone(),
+                    session.clone(),
+                    overrun.clone(),
+                    throttle.clone(),
+                    usage.clone(),
+                )?,
+                crate::graph_v2::reasoner::Contract::V2,
+            )),
+            verifier: DiagnosticVerifier(Luna::new(
+                adapt(p4),
+                credential,
+                session,
                 overrun.clone(),
                 throttle.clone(),
                 usage.clone(),
-            )?, crate::graph_v2::reasoner::Contract::V1)),
-            reasoner_v2: Arc::new(AppReasoner(Luna::new(
-                reasoner_descriptor(muse, provider, crate::graph_v2::reasoner::Contract::V2),
-                credential.clone(),
-                session.clone(),
-                overrun.clone(),
-                throttle.clone(),
-                usage.clone(),
-            )?, crate::graph_v2::reasoner::Contract::V2)),
-            verifier: DiagnosticVerifier(Luna::new(adapt(p4), credential, session, overrun.clone(), throttle.clone(), usage.clone())?),
+            )?),
             overrun,
             throttle,
         })
@@ -231,8 +267,13 @@ fn throttle_reason(bytes: &[u8]) -> Failure {
     };
     for key in ["code", "type"] {
         match payload["error"][key].as_str() {
-            Some("insufficient_quota" | "credit_balance_exhausted" | "organization_usage_limit_exceeded"
-                | "organization_spend_limit_exceeded" | "project_spend_limit_exceeded") => {
+            Some(
+                "insufficient_quota"
+                | "credit_balance_exhausted"
+                | "organization_usage_limit_exceeded"
+                | "organization_spend_limit_exceeded"
+                | "project_spend_limit_exceeded",
+            ) => {
                 return Failure::ProviderQuota;
             }
             Some("rate_limit_exceeded") => return Failure::ProviderRateLimit,
@@ -258,10 +299,22 @@ async fn read_throttle_reason(response: &mut reqwest::Response) -> Failure {
 #[cfg(test)]
 #[test]
 fn graph_v2_luna_distinguishes_throttling_from_local_budget() {
-    assert_eq!(throttle_reason(br#"{"error":{"code":"rate_limit_exceeded"}}"#), Failure::ProviderRateLimit);
-    assert_eq!(throttle_reason(br#"{"error":{"code":"project_spend_limit_exceeded"}}"#), Failure::ProviderQuota);
-    assert_eq!(throttle_reason(br#"{"error":{"type":"insufficient_quota","code":null}}"#), Failure::ProviderQuota);
-    assert_eq!(throttle_reason(b"Too Many Requests"), Failure::ProviderThrottled);
+    assert_eq!(
+        throttle_reason(br#"{"error":{"code":"rate_limit_exceeded"}}"#),
+        Failure::ProviderRateLimit
+    );
+    assert_eq!(
+        throttle_reason(br#"{"error":{"code":"project_spend_limit_exceeded"}}"#),
+        Failure::ProviderQuota
+    );
+    assert_eq!(
+        throttle_reason(br#"{"error":{"type":"insufficient_quota","code":null}}"#),
+        Failure::ProviderQuota
+    );
+    assert_eq!(
+        throttle_reason(b"Too Many Requests"),
+        Failure::ProviderThrottled
+    );
 }
 
 struct Luna {
@@ -309,24 +362,42 @@ impl Luna {
 
     fn audit(&self, attempt: &str, event: Value) -> Result<(), ProviderFailure> {
         use std::io::Write;
-        let Some(path) = &self.audit else { return Ok(()); };
+        let Some(path) = &self.audit else {
+            return Ok(());
+        };
         let mut options = std::fs::OpenOptions::new();
         options.create(true).append(true);
-        #[cfg(unix)] { use std::os::unix::fs::OpenOptionsExt; options.mode(0o600); }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            options.mode(0o600);
+        }
         let record = json!({"at":time::OffsetDateTime::now_utc().to_string(),
             "request_id":attempt,"provider":self.descriptor.provider,"model":self.descriptor.model,
             "operation":self.descriptor.capability_version,"event":event});
-        let mut bytes = serde_json::to_vec(&record).map_err(|_| failure(Failure::Unavailable,None))?;
+        let mut bytes =
+            serde_json::to_vec(&record).map_err(|_| failure(Failure::Unavailable, None))?;
         bytes.push(b'\n');
-        options.open(path).and_then(|mut f| { f.write_all(&bytes)?; f.sync_data() })
-            .map_err(|_| failure(Failure::Unavailable,None))
+        options
+            .open(path)
+            .and_then(|mut f| {
+                f.write_all(&bytes)?;
+                f.sync_data()
+            })
+            .map_err(|_| failure(Failure::Unavailable, None))
     }
 
-    fn validation_audit(&self, request: &verification::Request, stage: &str, bytes: &[u8], reason: Failure) {
+    fn validation_audit(
+        &self,
+        request: &verification::Request,
+        stage: &str,
+        bytes: &[u8],
+        reason: Failure,
+    ) {
         // Selector positions and response identity only; no arbitrary response
         // prose, source quotes, headers or credentials in diagnostic events.
-        let value:Value=serde_json::from_slice(bytes).unwrap_or(Value::Null);
-        let slots=wire::selector_diagnostics(&value,request);
+        let value: Value = serde_json::from_slice(bytes).unwrap_or(Value::Null);
+        let slots = wire::selector_diagnostics(&value, request);
         let _=self.audit(&request.attempt,json!({"state":"validation_failure","stage":stage,
             "candidate_id":request.observation.input.pair.id,"failure":reason,
             "response_bytes":bytes.len(),"response_sha256":crate::graph_v2::embedding::digest(bytes),
@@ -344,25 +415,27 @@ impl Luna {
             .credential
             .api_key()
             .ok_or_else(|| failure(Failure::NotConfigured, None))?;
-        let mut outgoing = self.http.post(endpoint).bearer_auth(key.expose())
+        let mut outgoing = self
+            .http
+            .post(endpoint)
+            .bearer_auth(key.expose())
             .header("Idempotency-Key", attempt);
         if exact_muse(self.descriptor()) {
-            outgoing = outgoing.header("User-Agent", "ArthurStudio/0.1")
+            outgoing = outgoing
+                .header("User-Agent", "ArthurStudio/0.1")
                 .header("x-opencode-session", &self.session);
         }
         self.audit(attempt, json!({"state":"dispatch","endpoint":endpoint}))?;
-        let mut response = outgoing.json(body).send()
-            .await
-            .map_err(|err| {
-                failure(
-                    if err.is_timeout() {
-                        Failure::Timeout
-                    } else {
-                        Failure::UnknownAttempt
-                    },
-                    None,
-                )
-            })?;
+        let mut response = outgoing.json(body).send().await.map_err(|err| {
+            failure(
+                if err.is_timeout() {
+                    Failure::Timeout
+                } else {
+                    Failure::UnknownAttempt
+                },
+                None,
+            )
+        })?;
         if !response.status().is_success() {
             let status = response.status().as_u16();
             self.audit(attempt, json!({"state":"http_error","http_status":status}))?;
@@ -370,7 +443,10 @@ impl Luna {
                 400 if exact_muse(self.descriptor()) => {
                     let mut bytes = Vec::new();
                     while let Ok(Some(chunk)) = response.chunk().await {
-                        if bytes.len()+chunk.len()>8192 { break; } bytes.extend_from_slice(&chunk);
+                        if bytes.len() + chunk.len() > 8192 {
+                            break;
+                        }
+                        bytes.extend_from_slice(&chunk);
                     }
                     if let Ok(e) = serde_json::from_slice::<Value>(&bytes) {
                         self.audit(attempt, json!({"state":"request_rejected","http_status":status,
@@ -381,7 +457,8 @@ impl Luna {
                     Failure::InvalidSchema
                 }
                 404 if exact_muse(self.descriptor()) => {
-                    let _ = self.throttle.set(Failure::InvalidSchema); Failure::InvalidSchema
+                    let _ = self.throttle.set(Failure::InvalidSchema);
+                    Failure::InvalidSchema
                 }
                 401 | 403 => {
                     let _ = self.throttle.set(Failure::NotConfigured);
@@ -411,9 +488,12 @@ impl Luna {
         }
         let parsed: Value = serde_json::from_slice(&bytes)
             .map_err(|err| failure(classification::decode_wire_error(&err), None))?;
-        self.audit(attempt, json!({"state":"response","http_status":200,
+        self.audit(
+            attempt,
+            json!({"state":"response","http_status":200,
             "response_model":parsed.get("model"),"response_status":parsed.get("status"),
-            "usage":parsed.get("usage"),"allowance":parsed.pointer("/opencode/allowance")}))?;
+            "usage":parsed.get("usage"),"allowance":parsed.pointer("/opencode/allowance")}),
+        )?;
         Ok(parsed)
     }
 
@@ -448,7 +528,9 @@ impl Luna {
         let muse = exact_muse(descriptor);
         let response = if muse {
             let mut generation = generation;
-            let object = generation.as_object_mut().expect("responses request is an object");
+            let object = generation
+                .as_object_mut()
+                .expect("responses request is an object");
             for field in ["truncation", "service_tier", "temperature"] {
                 object.remove(field);
             }
@@ -493,7 +575,11 @@ impl Luna {
             || (reply.is_ok() && input.zip(output).is_none())
         {
             self.overrun.store(true, Ordering::Release);
-            return Err(ProviderFailure { reason: Failure::CostOverrun, input_tokens: input, output_tokens: output });
+            return Err(ProviderFailure {
+                reason: Failure::CostOverrun,
+                input_tokens: input,
+                output_tokens: output,
+            });
         }
         if let Some((input, output)) = input.zip(output) {
             dispatch.report(app_usage::cost(input, output, input_rate, output_rate));
@@ -508,9 +594,18 @@ pub(crate) const LUNA_REASONER_V2: &str = "cg25.reasoner.luna.2";
 pub(crate) const MUSE_REASONER_V2: &str = "cg25.reasoner.muse.2";
 const REASONER_OUTPUT: u32 = 6144;
 
-fn reasoner_descriptor(muse: bool, provider: &str, contract: crate::graph_v2::reasoner::Contract) -> Descriptor {
+fn reasoner_descriptor(
+    muse: bool,
+    provider: &str,
+    contract: crate::graph_v2::reasoner::Contract,
+) -> Descriptor {
     let v2 = contract == crate::graph_v2::reasoner::Contract::V2;
-    let mut d = descriptor(if v2 { LUNA_REASONER_V2 } else { LUNA_REASONER }, false, GENERAL_LIMIT, REASONER_OUTPUT);
+    let mut d = descriptor(
+        if v2 { LUNA_REASONER_V2 } else { LUNA_REASONER },
+        false,
+        GENERAL_LIMIT,
+        REASONER_OUTPUT,
+    );
     if muse {
         d.provider = provider.into();
         d.model = super::chat::MUSE_MODEL.into();
@@ -538,7 +633,9 @@ impl crate::graph_v2::reasoner::Reasoner for AppReasoner {
     ) -> BoxFuture<'a, Result<Completion, ProviderFailure>> {
         Box::pin(async move {
             use crate::graph_v2::reasoner as r;
-            request.validate().map_err(|_| failure(Failure::Budget, None))?;
+            request
+                .validate()
+                .map_err(|_| failure(Failure::Budget, None))?;
             let instructions = r::system_prompt(self.1);
             let body = super::graph_semantic::structured_body(
                 self.descriptor(),
@@ -547,7 +644,9 @@ impl crate::graph_v2::reasoner::Reasoner for AppReasoner {
                 "cg25_reasoner",
                 self.1.schema(),
             );
-            self.0.bounded(self.descriptor(), &body, &request.id, GENERAL_LIMIT).await
+            self.0
+                .bounded(self.descriptor(), &body, &request.id, GENERAL_LIMIT)
+                .await
         })
     }
 }
@@ -584,8 +683,18 @@ impl ClaimExtractor for Extractor {
     }
     fn accepts_complete_projection(&self, version: &str) -> bool {
         version == self.version()
-            || (self.version() == LUNA_EXTRACTOR && matches!(version, LEGACY_LUNA_EXTRACTOR | PREVIOUS_LUNA_EXTRACTOR | "cg2.extraction.source-preserving.luna.3"))
-            || (self.version() == MUSE_EXTRACTOR && matches!(version, PREVIOUS_MUSE_EXTRACTOR | "cg2.extraction.source-preserving.muse.4"))
+            || (self.version() == LUNA_EXTRACTOR
+                && matches!(
+                    version,
+                    LEGACY_LUNA_EXTRACTOR
+                        | PREVIOUS_LUNA_EXTRACTOR
+                        | "cg2.extraction.source-preserving.luna.3"
+                ))
+            || (self.version() == MUSE_EXTRACTOR
+                && matches!(
+                    version,
+                    PREVIOUS_MUSE_EXTRACTOR | "cg2.extraction.source-preserving.muse.4"
+                ))
     }
     fn extract<'a>(
         &'a self,
@@ -599,7 +708,7 @@ impl ClaimExtractor for Extractor {
                 .bounded(self.0.descriptor(), &body, &attempt, GENERAL_LIMIT)
                 .await
                 .map_err(|failure| ExtractionFailure::Provider(failure.reason))?;
-            let result=extraction(&reply.bytes, snapshot).map_err(ExtractionFailure::Provider)?;
+            let result = extraction(&reply.bytes, snapshot).map_err(ExtractionFailure::Provider)?;
             validate_body_assertions(&result).map_err(ExtractionFailure::Provider)?;
             Ok(result)
         })
@@ -639,8 +748,11 @@ impl Verifier for DiagnosticVerifier {
                     P4_LIMIT,
                 )
                 .await?;
-            let reading = wire::decode_reading(&reply.bytes, request)
-                .map_err(|reason| {self.0.validation_audit(request,"p4_reading",&reply.bytes,reason);failure(reason,Some(&reply))})?;
+            let reading = wire::decode_reading(&reply.bytes, request).map_err(|reason| {
+                self.0
+                    .validation_audit(request, "p4_reading", &reply.bytes, reason);
+                failure(reason, Some(&reply))
+            })?;
             let label = reading
                 .label(&request.observation.input)
                 .map_err(|reason| failure(reason, Some(&reply)))?;
@@ -662,10 +774,21 @@ impl Verifier for DiagnosticVerifier {
                 None
             };
             let (combined, review) = wire::combine_reading(reading, proof.as_deref(), request)
-                .map_err(|reason| {self.0.validation_audit(request,"p4_proof",proof.as_deref().unwrap_or(&[]),reason);failure(reason,Some(&reply))})?;
+                .map_err(|reason| {
+                    self.0.validation_audit(
+                        request,
+                        "p4_proof",
+                        proof.as_deref().unwrap_or(&[]),
+                        reason,
+                    );
+                    failure(reason, Some(&reply))
+                })?;
             self.0.audit(&request.attempt,json!({"state":"evidence_review","candidate_id":request.observation.input.pair.id,"checks":review}))?;
-            reply.bytes = wire::scr_normalize(&combined, request)
-                .map_err(|reason| {self.0.validation_audit(request,"p4_native_contract",&combined,reason);failure(reason,Some(&reply))})?;
+            reply.bytes = wire::scr_normalize(&combined, request).map_err(|reason| {
+                self.0
+                    .validation_audit(request, "p4_native_contract", &combined, reason);
+                failure(reason, Some(&reply))
+            })?;
             Ok(reply)
         })
     }
@@ -675,38 +798,61 @@ fn sum(a: Option<u64>, b: Option<u64>) -> Option<u64> {
     a?.checked_add(b?)
 }
 
-
 #[cfg(test)]
 #[test]
 fn graph_authentication_rejection_stops_the_session_without_exposing_response_text() {
     use super::{ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
     use crate::{recall::testing::run, test_support::serve_once};
     let root = tempfile::tempdir().unwrap();
-    let ai = AiService::new(AiConfigStore::new(root.path().join("ai.json")),
-        Arc::new(MemorySecretStore::default()), None);
+    let ai = AiService::new(
+        AiConfigStore::new(root.path().join("ai.json")),
+        Arc::new(MemorySecretStore::default()),
+        None,
+    );
     ai.set_credential("openai", "fixture-only-key").unwrap();
     let usage = Arc::new(StepUsage::new(120_000, 128));
     let providers = Providers::new(&ai, &usage, "openai").unwrap();
-    let (endpoint, _observed) = serve_once("/responses", "401 Unauthorized", "private provider detail".into());
-    let result = run(providers.extractor.0.post(&endpoint, "fixture-attempt", &json!({})));
+    let (endpoint, _observed) = serve_once(
+        "/responses",
+        "401 Unauthorized",
+        "private provider detail".into(),
+    );
+    let result = run(providers
+        .extractor
+        .0
+        .post(&endpoint, "fixture-attempt", &json!({})));
     assert_eq!(result.err().unwrap().reason, Failure::NotConfigured);
     assert_eq!(providers.throttle.get(), Some(&Failure::NotConfigured));
 }
-
 
 #[cfg(test)]
 #[test]
 fn live_p4_request_uses_the_byte_limit_before_the_token_preflight() {
     use super::{ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
     let input = serde_json::from_str(include_str!(
-        "../../../../../docs/architecture/cognitive-graph-v2/live-p4-wire-reproduction.json")).unwrap();
-    let request = verification::Request { attempt: "offline".into(), policy: verification::LUNA_DIAGNOSTIC_POLICY,
+        "../../../../../docs/architecture/cognitive-graph-v2/live-p4-wire-reproduction.json"
+    ))
+    .unwrap();
+    let request = verification::Request {
+        attempt: "offline".into(),
+        policy: verification::LUNA_DIAGNOSTIC_POLICY,
         rubric: verification::rubric(crate::graph_v2::ontology::RelationKind::DependsOn),
-        observation: classification::Observation { input, one: None, two: None, effective: None,
-            route: None, failure: None, awaiting_verification: true } };
+        observation: classification::Observation {
+            input,
+            one: None,
+            two: None,
+            effective: None,
+            route: None,
+            failure: None,
+            awaiting_verification: true,
+        },
+    };
     let root = tempfile::tempdir().unwrap();
-    let ai = AiService::new(AiConfigStore::new(root.path().join("ai.json")),
-        Arc::new(MemorySecretStore::default()), None);
+    let ai = AiService::new(
+        AiConfigStore::new(root.path().join("ai.json")),
+        Arc::new(MemorySecretStore::default()),
+        None,
+    );
     let usage = Arc::new(StepUsage::new(120_000, 128));
     let providers = Providers::new(&ai, &usage, "openai").unwrap();
     let mut phase = providers.verifier.descriptor().clone();
@@ -719,25 +865,47 @@ fn live_p4_request_uses_the_byte_limit_before_the_token_preflight() {
     // No credentials/network: reaching credential validation proves this real
     // request passed the byte gate. Its token cap remains 12,288.
     let error = crate::recall::testing::run(providers.verifier.0.bounded(
-        &phase, &body, "offline-wire-regression", P4_LIMIT)).err().unwrap();
+        &phase,
+        &body,
+        "offline-wire-regression",
+        P4_LIMIT,
+    ))
+    .err()
+    .unwrap();
     assert_eq!(error.reason, Failure::NotConfigured);
     assert_eq!(usage.take(), (0, 0));
 }
 
 #[cfg(test)]
 #[test]
-fn graph_source_preserving_contract_rejects_title_pseudo_claims_and_reuses_historical_complete_projection() {
-    let corpus:Vec<Value>=serde_json::from_slice(include_bytes!("../../../../../docs/architecture/cognitive-graph-v2/semantic-audit-2026-11-23/corpus.json")).unwrap();
-    let r=corpus.iter().find(|r|r["number"]==2).unwrap();
-    let mut e:Extraction=serde_json::from_value(r["payload"].clone()).unwrap();
-    assert_eq!(validate_body_assertions(&e),Err(Failure::InvalidAssessment));
-    e.claims.remove(0);assert_eq!(validate_body_assertions(&e),Ok(()));
-    use super::{ai_config::AiConfigStore,secrets::tests::MemorySecretStore};
-    let root=tempfile::tempdir().unwrap();
-    let ai=AiService::new(AiConfigStore::new(root.path().join("ai.json")),Arc::new(MemorySecretStore::default()),None);
-    let usage=Arc::new(StepUsage::new(120000,128));
-    let providers=Providers::new(&ai,&usage,"opencode").unwrap();
-    assert!(providers.extractor.accepts_complete_projection(PREVIOUS_MUSE_EXTRACTOR));
-    assert_eq!(providers.extractor.version(),MUSE_EXTRACTOR);
-    assert!(!providers.extractor.accepts_complete_projection("unqualified-extractor"));
+fn graph_source_preserving_contract_rejects_title_pseudo_claims_and_reuses_historical_complete_projection(
+) {
+    let corpus: Vec<Value> = serde_json::from_slice(include_bytes!(
+        "../../../../../docs/architecture/cognitive-graph-v2/semantic-audit-2026-11-23/corpus.json"
+    ))
+    .unwrap();
+    let r = corpus.iter().find(|r| r["number"] == 2).unwrap();
+    let mut e: Extraction = serde_json::from_value(r["payload"].clone()).unwrap();
+    assert_eq!(
+        validate_body_assertions(&e),
+        Err(Failure::InvalidAssessment)
+    );
+    e.claims.remove(0);
+    assert_eq!(validate_body_assertions(&e), Ok(()));
+    use super::{ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
+    let root = tempfile::tempdir().unwrap();
+    let ai = AiService::new(
+        AiConfigStore::new(root.path().join("ai.json")),
+        Arc::new(MemorySecretStore::default()),
+        None,
+    );
+    let usage = Arc::new(StepUsage::new(120000, 128));
+    let providers = Providers::new(&ai, &usage, "opencode").unwrap();
+    assert!(providers
+        .extractor
+        .accepts_complete_projection(PREVIOUS_MUSE_EXTRACTOR));
+    assert_eq!(providers.extractor.version(), MUSE_EXTRACTOR);
+    assert!(!providers
+        .extractor
+        .accepts_complete_projection("unqualified-extractor"));
 }

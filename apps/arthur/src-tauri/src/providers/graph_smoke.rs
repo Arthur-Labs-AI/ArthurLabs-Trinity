@@ -1,5 +1,8 @@
 //! One-time synthetic acceptance. No application entry point or production grants.
-use super::graph_extraction_wire::{arr, nullable, quote_schema, span, resolve_quotes, extraction, extraction_schema, EXTRACT_INSTRUCTIONS, EXTRACT_MAX_CLAIMS};
+use super::graph_extraction_wire::{
+    arr, extraction, extraction_schema, nullable, quote_schema, resolve_quotes, span,
+    EXTRACT_INSTRUCTIONS, EXTRACT_MAX_CLAIMS,
+};
 use super::{
     ai::AiService,
     ai_config::AiConfigStore,

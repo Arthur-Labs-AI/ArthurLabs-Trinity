@@ -19,9 +19,9 @@ use super::capture_store::{now_rfc3339, CaptureStore, StoreError};
 use super::graph_v2_claims::{current_source, projection_in};
 use super::graph_v2_classification::{Error, Result};
 use super::journal::JournaledError;
+use crate::graph_v2::claims::{ExtractionStatus, Field};
 use crate::graph_v2::classification::{fingerprint, Failure};
 use crate::graph_v2::project::ExecutionMode;
-use crate::graph_v2::claims::{ExtractionStatus, Field};
 use crate::graph_v2::reasoner::{self, Hint, Idea, Partner, Proposal, Reasoner, Request};
 use crate::graph_v2::segments::SEGMENTS_VERSION;
 use crate::graph_v2::tiers::{self, IndependentVerifier, Tier};
@@ -73,15 +73,30 @@ impl ReasonerReport {
     }
 }
 
-fn low_high<'a>(a: &'a reasoner::Endpoint, b: &'a reasoner::Endpoint) -> (&'a reasoner::Endpoint, &'a reasoner::Endpoint) {
-    if a.object < b.object { (a, b) } else { (b, a) }
+fn low_high<'a>(
+    a: &'a reasoner::Endpoint,
+    b: &'a reasoner::Endpoint,
+) -> (&'a reasoner::Endpoint, &'a reasoner::Endpoint) {
+    if a.object < b.object {
+        (a, b)
+    } else {
+        (b, a)
+    }
 }
 
 fn endpoint(idea: &Idea) -> reasoner::Endpoint {
-    reasoner::Endpoint { object: idea.object.clone(), revision: idea.revision.clone() }
+    reasoner::Endpoint {
+        object: idea.object.clone(),
+        revision: idea.revision.clone(),
+    }
 }
 
-fn permission(c: &Connection, project: &str, mode: ExecutionMode, provider: &str) -> Result<Option<i64>> {
+fn permission(
+    c: &Connection,
+    project: &str,
+    mode: ExecutionMode,
+    provider: &str,
+) -> Result<Option<i64>> {
     if mode == ExecutionMode::Local {
         return Ok(Some(0));
     }
@@ -95,18 +110,22 @@ fn permission(c: &Connection, project: &str, mode: ExecutionMode, provider: &str
 }
 
 fn current_revision(c: &Connection, project: &str, object: &str) -> Result<Option<String>> {
-    Ok(c
-        .query_row(
-            "SELECT current_revision_id FROM knowledge_objects WHERE project_id=?1 AND id=?2",
-            params![project, object],
-            |r| r.get(0),
-        )
-        .optional()?
-        .flatten())
+    Ok(c.query_row(
+        "SELECT current_revision_id FROM knowledge_objects WHERE project_id=?1 AND id=?2",
+        params![project, object],
+        |r| r.get(0),
+    )
+    .optional()?
+    .flatten())
 }
 
 /// Pair state for one unordered revision pair.
-fn pair_state(c: &Connection, project: &str, a: &reasoner::Endpoint, b: &reasoner::Endpoint) -> Result<Option<(String, String)>> {
+fn pair_state(
+    c: &Connection,
+    project: &str,
+    a: &reasoner::Endpoint,
+    b: &reasoner::Endpoint,
+) -> Result<Option<(String, String)>> {
     let (lo, hi) = low_high(a, b);
     Ok(c
         .query_row(
@@ -118,7 +137,14 @@ fn pair_state(c: &Connection, project: &str, a: &reasoner::Endpoint, b: &reasone
         .optional()?)
 }
 
-fn set_pair(c: &Connection, project: &str, a: &reasoner::Endpoint, b: &reasoner::Endpoint, owner: &str, state: &str) -> Result<()> {
+fn set_pair(
+    c: &Connection,
+    project: &str,
+    a: &reasoner::Endpoint,
+    b: &reasoner::Endpoint,
+    owner: &str,
+    state: &str,
+) -> Result<()> {
     let (lo, hi) = low_high(a, b);
     c.execute(
         "INSERT INTO cg25_idea_pairs(project_id,low_object,low_revision,high_object,high_revision,owner_request,state)
@@ -143,7 +169,11 @@ pub(crate) fn relation_id(project: &str, p: &Proposal) -> String {
 }
 
 fn direction_text(p: &Proposal) -> &'static str {
-    if p.symmetric { "symmetric" } else { "a_to_b" }
+    if p.symmetric {
+        "symmetric"
+    } else {
+        "a_to_b"
+    }
 }
 
 /// Insert or move a relation to `tier`, appending immutable history.
@@ -157,7 +187,11 @@ pub(super) fn write_relation(
 ) -> Result<bool> {
     let now = now_rfc3339()?;
     let existing: Option<(i64, String)> = c
-        .query_row("SELECT version, tier FROM cg25_relations WHERE id=?1", [id], |r| Ok((r.get(0)?, r.get(1)?)))
+        .query_row(
+            "SELECT version, tier FROM cg25_relations WHERE id=?1",
+            [id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
         .optional()?;
     let body = serde_json::to_string(payload).map_err(|_| Failure::Malformed)?;
     let version = match existing {
@@ -197,7 +231,9 @@ impl CaptureStore {
         let Some(projection) = projection_in(&c, &source)? else {
             return Ok(None);
         };
-        if projection.extractor != SEGMENTS_VERSION || projection.extraction.status != ExtractionStatus::Complete {
+        if projection.extractor != SEGMENTS_VERSION
+            || projection.extraction.status != ExtractionStatus::Complete
+        {
             return Ok(None);
         }
         let segments = projection
@@ -241,7 +277,18 @@ impl CaptureStore {
         stop: &AtomicBool,
         limiter: &ProviderLimiter,
     ) -> Result<ReasonerReport> {
-        self.reason_about_partners_batched(project, job, focus, partners, reasoner, verifier, stop, limiter, reasoner::MAX_PARTNERS).await
+        self.reason_about_partners_batched(
+            project,
+            job,
+            focus,
+            partners,
+            reasoner,
+            verifier,
+            stop,
+            limiter,
+            reasoner::MAX_PARTNERS,
+        )
+        .await
     }
 
     /// `max_partners` (1..=MAX_PARTNERS) bounds partners per request.
@@ -267,7 +314,10 @@ impl CaptureStore {
         let mut ready = Vec::new();
         for (object, hints) in partners {
             match self.reasoner_idea(project, object)? {
-                Some(idea) if idea.object != focus => ready.push(Partner { idea, hints: hints.clone() }),
+                Some(idea) if idea.object != focus => ready.push(Partner {
+                    idea,
+                    hints: hints.clone(),
+                }),
                 _ => report.unresolved += 1,
             }
         }
@@ -278,9 +328,13 @@ impl CaptureStore {
                 batch.len() < max_partners && {
                     let mut probe = batch.clone();
                     probe.push(partner.clone());
-                    reasoner::wire_input(&Request { id: String::new(), focus: focus_idea.clone(), partners: probe })
-                        .to_string()
-                        .len()
+                    reasoner::wire_input(&Request {
+                        id: String::new(),
+                        focus: focus_idea.clone(),
+                        partners: probe,
+                    })
+                    .to_string()
+                    .len()
                         <= reasoner::MAX_WIRE_BYTES
                 }
             });
@@ -294,7 +348,9 @@ impl CaptureStore {
         let mut tasks = crate::graph_v2_concurrency::TaskSet::default();
         for batch in batches {
             let focus_idea = focus_idea.clone();
-            tasks.push(self.reason_batch(project, job, focus_idea, batch, reasoner, verifier, stop, limiter));
+            tasks.push(self.reason_batch(
+                project, job, focus_idea, batch, reasoner, verifier, stop, limiter,
+            ));
         }
         while let Some(result) = tasks.next().await {
             report.fold(result?);
@@ -369,9 +425,22 @@ impl CaptureStore {
         if owned.is_empty() {
             return Ok(report);
         }
-        let request = Request { id: id.clone(), focus: focus.clone(), partners: owned.clone() };
+        let request = Request {
+            id: id.clone(),
+            focus: focus.clone(),
+            partners: owned.clone(),
+        };
         if request.validate().is_err() {
-            self.settle(project, &id, &focus_end, &owned, "finished", "failed", json!({"failure": "request_invalid"}), None)?;
+            self.settle(
+                project,
+                &id,
+                &focus_end,
+                &owned,
+                "finished",
+                "failed",
+                json!({"failure": "request_invalid"}),
+                None,
+            )?;
             report.failed += owned.len();
             return Ok(report);
         }
@@ -391,30 +460,62 @@ impl CaptureStore {
         }
         report.requests += 1;
         let response = reasoner.reason(&request).await;
-        let accounting = |i: Option<u64>, o: Option<u64>| json!({"input_tokens": i, "output_tokens": o});
+        let accounting =
+            |i: Option<u64>, o: Option<u64>| json!({"input_tokens": i, "output_tokens": o});
         let completion = match response {
             Err(f) if matches!(f.reason, Failure::UnknownAttempt | Failure::Timeout) => {
-                self.settle(project, &id, &focus_end, &owned, "uncertain", "claimed",
-                    json!({"failure": f.reason}), Some(accounting(f.input_tokens, f.output_tokens)))?;
+                self.settle(
+                    project,
+                    &id,
+                    &focus_end,
+                    &owned,
+                    "uncertain",
+                    "claimed",
+                    json!({"failure": f.reason}),
+                    Some(accounting(f.input_tokens, f.output_tokens)),
+                )?;
                 report.uncertain += owned.len();
                 return Ok(report);
             }
             Err(f) => {
-                self.settle(project, &id, &focus_end, &owned, "finished", "failed",
-                    json!({"failure": f.reason}), Some(accounting(f.input_tokens, f.output_tokens)))?;
+                self.settle(
+                    project,
+                    &id,
+                    &focus_end,
+                    &owned,
+                    "finished",
+                    "failed",
+                    json!({"failure": f.reason}),
+                    Some(accounting(f.input_tokens, f.output_tokens)),
+                )?;
                 report.failed += owned.len();
                 return Ok(report);
             }
             Ok(c) => c,
         };
-        let usage = Some(accounting(completion.input_tokens, completion.output_tokens));
+        let usage = Some(accounting(
+            completion.input_tokens,
+            completion.output_tokens,
+        ));
         let contract = reasoner.contract();
         let wire = reasoner::decode(&completion.bytes);
-        let outcome = match wire.as_ref().map_err(|e| *e).and_then(|w| reasoner::validate_with(contract, &request, w)) {
+        let outcome = match wire
+            .as_ref()
+            .map_err(|e| *e)
+            .and_then(|w| reasoner::validate_with(contract, &request, w))
+        {
             Ok(o) => o,
             Err(e) => {
-                self.settle(project, &id, &focus_end, &owned, "finished", "failed",
-                    json!({"failure": format!("{e:?}")}), usage)?;
+                self.settle(
+                    project,
+                    &id,
+                    &focus_end,
+                    &owned,
+                    "finished",
+                    "failed",
+                    json!({"failure": format!("{e:?}")}),
+                    usage,
+                )?;
                 report.failed += owned.len();
                 return Ok(report);
             }
@@ -425,11 +526,27 @@ impl CaptureStore {
         // Optional independent verification of agreed candidates (high-impact
         // kinds need it to leave Possible). Runs before publication so the
         // publishing transaction stays short.
-        let hints_of = |object: &str| owned.iter().find(|p| p.idea.object == object).map(|p| p.hints.as_slice()).unwrap_or(&[]);
-        let idea_of = |object: &str| if object == focus.object { Some(&focus) } else { owned.iter().map(|p| &p.idea).find(|i| i.object == object) };
+        let hints_of = |object: &str| {
+            owned
+                .iter()
+                .find(|p| p.idea.object == object)
+                .map(|p| p.hints.as_slice())
+                .unwrap_or(&[])
+        };
+        let idea_of = |object: &str| {
+            if object == focus.object {
+                Some(&focus)
+            } else {
+                owned.iter().map(|p| &p.idea).find(|i| i.object == object)
+            }
+        };
         let mut assessed = Vec::new();
         for p in &outcome.proposals {
-            let partner = if p.source.object == focus.object { &p.target.object } else { &p.source.object };
+            let partner = if p.source.object == focus.object {
+                &p.target.object
+            } else {
+                &p.source.object
+            };
             let (_, first) = tiers::assess(p, &focus.object, hints_of(partner), None);
             let mut verdict = None;
             if let (Some(v), true) = (verifier, tiers::wants_verifier(p, &first)) {
@@ -525,7 +642,12 @@ impl CaptureStore {
     /// relation to Confirmed; otherwise it is Rejected. Bound to the exact
     /// revision pair: a later revision creates a new relation that needs a
     /// new decision.
-    pub(crate) fn decide_cg25_relation(&self, project: &str, id: &str, accept: bool) -> Result<String> {
+    pub(crate) fn decide_cg25_relation(
+        &self,
+        project: &str,
+        id: &str,
+        accept: bool,
+    ) -> Result<String> {
         self.journaled_write(|w| {
             w.domain(|c| {
                 let row: Option<(i64, String, String)> = c
@@ -641,13 +763,23 @@ pub(crate) struct View {
 impl CaptureStore {
     pub(crate) fn cg25_view(&self, project: &str) -> Result<View> {
         let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let mut q = c.prepare("SELECT id, title FROM knowledge_objects WHERE project_id=?1 ORDER BY seq")?;
-        let objects: Vec<(String, String)> =
-            q.query_map([project], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
-        let titles: BTreeMap<&str, &str> = objects.iter().map(|(o, t)| (o.as_str(), t.as_str())).collect();
+        let mut q =
+            c.prepare("SELECT id, title FROM knowledge_objects WHERE project_id=?1 ORDER BY seq")?;
+        let objects: Vec<(String, String)> = q
+            .query_map([project], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<std::result::Result<_, _>>()?;
+        let titles: BTreeMap<&str, &str> = objects
+            .iter()
+            .map(|(o, t)| (o.as_str(), t.as_str()))
+            .collect();
         let vectors: Vec<(String, Vec<f32>)> = objects
             .iter()
-            .filter_map(|(o, _)| super::graph_v2_index::object_vector(&c, project, o).ok().flatten().map(|v| (o.clone(), v)))
+            .filter_map(|(o, _)| {
+                super::graph_v2_index::object_vector(&c, project, o)
+                    .ok()
+                    .flatten()
+                    .map(|v| (o.clone(), v))
+            })
             .collect();
         let mut related = BTreeMap::new();
         for (i, (a, va)) in vectors.iter().enumerate() {
@@ -655,7 +787,15 @@ impl CaptureStore {
                 .iter()
                 .enumerate()
                 .filter(|(j, _)| *j != i)
-                .map(|(_, (b, vb))| (super::graph_v2_index::max_cosine(std::slice::from_ref(va), std::slice::from_ref(vb)), b))
+                .map(|(_, (b, vb))| {
+                    (
+                        super::graph_v2_index::max_cosine(
+                            std::slice::from_ref(va),
+                            std::slice::from_ref(vb),
+                        ),
+                        b,
+                    )
+                })
                 .filter(|(s, _)| *s >= super::graph_v25_scoped::RELEVANCE_MIN)
                 .collect();
             near.sort_by(|x, y| y.0.total_cmp(&x.0));
@@ -669,7 +809,16 @@ impl CaptureStore {
              WHERE project_id=?1 AND tier NOT IN ('stale','rejected') ORDER BY created_at, id",
         )?;
         let rows: Vec<(String, String, String, String, i64, String)> = q
-            .query_map([project], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?)))?
+            .query_map([project], |r| {
+                Ok((
+                    r.get(0)?,
+                    r.get(1)?,
+                    r.get(2)?,
+                    r.get(3)?,
+                    r.get(4)?,
+                    r.get(5)?,
+                ))
+            })?
             .collect::<std::result::Result<_, _>>()?;
         let relations = rows
             .into_iter()
@@ -679,7 +828,11 @@ impl CaptureStore {
                 let end = |side: &str| {
                     let object = p[side]["object"].as_str().unwrap_or_default().to_string();
                     ViewEnd {
-                        title: titles.get(object.as_str()).copied().unwrap_or_default().to_string(),
+                        title: titles
+                            .get(object.as_str())
+                            .copied()
+                            .unwrap_or_default()
+                            .to_string(),
                         revision: p[side]["revision"].as_str().unwrap_or_default().to_string(),
                         quotes: p[format!("{side}_spans")]
                             .as_array()
@@ -706,9 +859,25 @@ impl CaptureStore {
             .collect();
         Ok(View {
             version: crate::graph_v2::tiers::TIERS_VERSION,
-            kinds: ["duplicates", "extends", "depends_on", "contradicts", "derived_from", "supersedes", "supports"],
-            tiers: [Tier::Related.as_str(), Tier::Possible.as_str(), Tier::Agreed.as_str(), Tier::Confirmed.as_str()],
-            related: related.into_iter().map(|((a, b), similarity)| RelatedEdge { a, b, similarity }).collect(),
+            kinds: [
+                "duplicates",
+                "extends",
+                "depends_on",
+                "contradicts",
+                "derived_from",
+                "supersedes",
+                "supports",
+            ],
+            tiers: [
+                Tier::Related.as_str(),
+                Tier::Possible.as_str(),
+                Tier::Agreed.as_str(),
+                Tier::Confirmed.as_str(),
+            ],
+            related: related
+                .into_iter()
+                .map(|((a, b), similarity)| RelatedEdge { a, b, similarity })
+                .collect(),
             relations,
         })
     }

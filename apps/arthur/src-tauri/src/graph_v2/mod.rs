@@ -8,14 +8,14 @@ pub mod project;
 pub const ONTOLOGY_VERSION: &str = "cg2.ontology.1";
 pub const CLAIMS_VERSION: &str = "cg2.claims.1";
 
-pub mod retrieval;
 pub mod embedding;
+pub mod retrieval;
 
 pub mod classification;
 pub mod drex_calibration;
 
-pub mod verification;
 pub(crate) mod semantic_contract;
+pub mod verification;
 
 pub mod evolution;
 
@@ -24,6 +24,6 @@ pub(crate) mod semantic_representation;
 pub(crate) mod app_usage;
 
 pub mod proposition_contract;
-pub mod segments;
 pub mod reasoner;
+pub mod segments;
 pub mod tiers;

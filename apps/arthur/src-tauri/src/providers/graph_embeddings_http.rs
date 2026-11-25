@@ -50,12 +50,7 @@ impl OpenAiGraph {
         let endpoint = super::embed::DEFAULT_ENDPOINT;
         #[cfg(feature = "cg2-ui-fixture")]
         let endpoint = "http://127.0.0.1:15492/v1/embeddings";
-        Self::with_endpoint(
-            identity,
-            credential,
-            endpoint,
-            Duration::from_secs(30),
-        )
+        Self::with_endpoint(identity, credential, endpoint, Duration::from_secs(30))
     }
 
     fn with_endpoint(

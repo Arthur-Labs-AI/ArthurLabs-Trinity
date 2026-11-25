@@ -25,8 +25,8 @@ use super::verdict::{parse_verdict, response_schema, user_message, SYSTEM_PROMPT
 use super::{ModelIdentity, RevisionVerifier, UnavailableReason, Verdict, VerifyRequest};
 use crate::async_util::BoxFuture;
 use crate::providers::chat::{
-    complete_json_detailed, ChatFailure, ChatRequest, Completion, Sampling,
-    DEFAULT_ENDPOINT, LUNA_MODEL, LUNA_PRICE_IN, LUNA_PRICE_OUT,
+    complete_json_detailed, ChatFailure, ChatRequest, Completion, Sampling, DEFAULT_ENDPOINT,
+    LUNA_MODEL, LUNA_PRICE_IN, LUNA_PRICE_OUT,
 };
 use crate::providers::credentials::CredentialSource;
 
@@ -170,15 +170,20 @@ impl OpenAiRevisionVerifier {
             usage.prompt_tokens += completion.prompt_tokens.unwrap_or(0);
             usage.completion_tokens += completion.completion_tokens.unwrap_or(0);
             usage.reasoning_tokens += completion.reasoning_tokens.unwrap_or(0);
-            usage.estimated_cost_usd += completion.prompt_tokens.unwrap_or(0) as f64 * LUNA_PRICE_IN
-                + completion.completion_tokens.unwrap_or(0) as f64 * if completion.requested_model == crate::providers::chat::MUSE_MODEL { crate::providers::chat::MUSE_PRICE_OUT } else { LUNA_PRICE_OUT };
+            usage.estimated_cost_usd += completion.prompt_tokens.unwrap_or(0) as f64
+                * LUNA_PRICE_IN
+                + completion.completion_tokens.unwrap_or(0) as f64
+                    * if completion.requested_model == crate::providers::chat::MUSE_MODEL {
+                        crate::providers::chat::MUSE_PRICE_OUT
+                    } else {
+                        LUNA_PRICE_OUT
+                    };
         }
         let invalid = |code: &'static str| {
             self.fail(code);
             Verdict::Unavailable(UnavailableReason::InvalidResponse)
         };
-        if !completion.model_is_expected()
-        {
+        if !completion.model_is_expected() {
             return invalid("model_mismatch");
         }
         if completion.finish_reason.as_deref() != Some("stop") {
@@ -256,7 +261,11 @@ impl OpenAiRevisionVerifier {
 impl RevisionVerifier for OpenAiRevisionVerifier {
     fn identity(&self) -> ModelIdentity {
         if self.credential.uses_opencode() {
-            return ModelIdentity { provider: "opencode", family: "muse-spark", model: crate::providers::chat::MUSE_MODEL.into() };
+            return ModelIdentity {
+                provider: "opencode",
+                family: "muse-spark",
+                model: crate::providers::chat::MUSE_MODEL.into(),
+            };
         }
         ModelIdentity {
             provider: "openai",

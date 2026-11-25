@@ -73,7 +73,11 @@ fn require_project(connection: &Connection, project: &str) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn current_source(connection: &Connection, project: &str, object: &str) -> Result<ProjectionInput> {
+pub(super) fn current_source(
+    connection: &Connection,
+    project: &str,
+    object: &str,
+) -> Result<ProjectionInput> {
     let head: Option<(String, i64)> = connection
         .query_row(
             "SELECT o.current_revision_id,COALESCE(g.generation,0) FROM knowledge_objects o
@@ -116,7 +120,10 @@ fn projection_fingerprint(source: &ProjectionInput, extractor: &str) -> String {
     format!("{:x}", hash.finalize())
 }
 
-pub(super) fn projection_in(connection: &Connection, source: &ProjectionInput) -> Result<Option<Projection>> {
+pub(super) fn projection_in(
+    connection: &Connection,
+    source: &ProjectionInput,
+) -> Result<Option<Projection>> {
     let key = &source.snapshot.key;
     let row: Option<(String, String, String)> = connection
         .query_row(

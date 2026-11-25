@@ -136,9 +136,15 @@ impl AiConfigStore {
     }
 
     pub fn select_opencode(&self) -> io::Result<()> {
-        let _guard = self.lock.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let _guard = self
+            .lock
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
         let mut current = self.read();
-        current.bindings.insert(Capability::Llm.as_str().into(), ProviderId::OpenCode.as_str().into());
+        current.bindings.insert(
+            Capability::Llm.as_str().into(),
+            ProviderId::OpenCode.as_str().into(),
+        );
         self.write(current.setup_completed, &current)
     }
 

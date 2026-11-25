@@ -659,7 +659,10 @@ fn fresh_dependency_contract_distinguishes_sufficiency_and_rejects_reversed_nece
 #[test]
 fn blind_negative_keeps_a_proposed_prerequisite_open() {
     let fixture = input(
-        ("The cabinet must stay locked without a seal.", "must stay locked"),
+        (
+            "The cabinet must stay locked without a seal.",
+            "must stay locked",
+        ),
         ("Пломбата е поставена.", "е поставена"),
     );
     let (request, mut answer) =
@@ -683,8 +686,7 @@ fn blind_negative_keeps_a_proposed_prerequisite_open() {
 #[test]
 fn independent_competitor_requires_its_own_roles_and_citations_to_reject() {
     let fixture = input(CONTRASTS[3].0, CONTRASTS[3].1);
-    let (request, _) =
-        request_and_answer(fixture.clone(), RelationKind::Extends, Direction::AToB);
+    let (request, _) = request_and_answer(fixture.clone(), RelationKind::Extends, Direction::AToB);
     let (_, mut answer) = request_and_answer(fixture, RelationKind::Supports, Direction::AToB);
     answer.kind = RelationKind::Extends;
     answer.predicate = Finding::Failed;
@@ -744,7 +746,11 @@ fn replay_standing_qualification_v6() {
             rubric: verification::rubric(answer.kind),
             observation: serde_json::from_value(edge["observation"].clone()).unwrap(),
         };
-        assert_eq!(adjudicate(&request, &answer), Ok((status, reason)), "{case}");
+        assert_eq!(
+            adjudicate(&request, &answer),
+            Ok((status, reason)),
+            "{case}"
+        );
     }
 }
 
@@ -843,16 +849,19 @@ mod scr {
         let reply = Completion {
             bytes: serde_json::to_vec(&json!({"answers":[{
                 "candidate_id":input.pair.id,"reading":Frame::scripted(reading)
-            }]})).unwrap(),
+            }]}))
+            .unwrap(),
             reported_model: provider.revision.clone().unwrap(),
             input_tokens: Some(0),
             output_tokens: Some(0),
         };
-        let completed = graph_semantic::normalize_scr(reply, &source).unwrap_or_else(|failure| {
-            panic!("classification normalization: {:?}", failure.reason)
-        });
+        let completed = graph_semantic::normalize_scr(reply, &source)
+            .unwrap_or_else(|failure| panic!("classification normalization: {:?}", failure.reason));
         let effective = classification::parse(&completed.bytes, &source.inputs, &provider)
-            .unwrap().remove(&input.pair.id).unwrap().unwrap();
+            .unwrap()
+            .remove(&input.pair.id)
+            .unwrap()
+            .unwrap();
         assert_eq!(effective.reading.as_ref(), Some(reading));
         let Verdict::Classified(label @ Label::Relation { kind, .. }) = effective.judgement.verdict
         else {
@@ -860,7 +869,10 @@ mod scr {
         };
         let mut observation = observation(input, label);
         observation.effective = Some(effective);
-        assert!(verification::grounding(&observation, &observation.effective.as_ref().unwrap().judgement.evidence));
+        assert!(verification::grounding(
+            &observation,
+            &observation.effective.as_ref().unwrap().judgement.evidence
+        ));
         let request = verification::Request {
             attempt: "scr-stage-four".into(),
             policy: verification::POLICY,
@@ -877,11 +889,18 @@ mod scr {
             Some(Label::Relation { kind, .. }) => {
                 let mut findings = serde_json::Map::new();
                 for &rival in rivals(kind) {
-                    let key = serde_json::to_value(rival).unwrap().as_str().unwrap().into();
-                    findings.insert(key, json!({
-                        "reason":RivalReason::exclusion(kind,rival),
-                        "a_evidence":reading.a.assertion,"b_evidence":reading.b.assertion
-                    }));
+                    let key = serde_json::to_value(rival)
+                        .unwrap()
+                        .as_str()
+                        .unwrap()
+                        .into();
+                    findings.insert(
+                        key,
+                        json!({
+                            "reason":RivalReason::exclusion(kind,rival),
+                            "a_evidence":reading.a.assertion,"b_evidence":reading.b.assertion
+                        }),
+                    );
                 }
                 json!({"a_modality":input.a.claim.modality,"b_modality":input.b.claim.modality,
                     "subject":if kind == RelationKind::Extends { SubjectLink::SameReferent }
@@ -893,10 +912,7 @@ mod scr {
         json!({"assessment":{"reading":reading,"proof":proof}})
     }
 
-    fn verify(
-        request: &verification::Request,
-        reply: Value,
-    ) -> Result<(Status, Reason), Failure> {
+    fn verify(request: &verification::Request, reply: Value) -> Result<(Status, Reason), Failure> {
         let normalized =
             verifier_wire::scr_normalize(&serde_json::to_vec(&reply).unwrap(), request)?;
         let (status, final_assessment) = verification::assess(request, &normalized).unwrap();
@@ -909,65 +925,136 @@ mod scr {
         use RelationKind as K;
         use Role::*;
         let examples = [
-            (("Без контролен печат архивът не приема заявката.", "не приема"),
-             ("Контролният печат е положен.", "е положен"),
-             ActionForbiddenWithoutCondition, GovernedAction, RequiredCondition, K::DependsOn),
-            (("The audit measured a temperature drop.", "measured"),
-             ("Въз основа на измерения спад комисията избра вариант C.", "избра"),
-             ExplicitInference, OriginatingPremise, InferredConclusion, K::DerivedFrom),
-            (("Седем изпитвания показаха, че платформата издържа тежестта.", "показаха"),
-             ("The platform can hold the weight.", "can hold"),
-             ObservationBearsOnSeparateProposition, ObservedEvidence, SupportedProposition, K::Supports),
-            (("The inspection recorded a cracked hinge on the lower door.", "recorded"),
-             ("The inspection recorded a cracked hinge.", "recorded"),
-             SamePropositionRefined, RefinedProposition, BaseProposition, K::Extends),
-            (("Правило Z3 отменя остарялото правило Z1.", "отменя"),
-             ("Правило Z1 важи за товарния вход.", "важи"),
-             ExplicitReplacement, ReplacementRule, ReplacedRule, K::Supersedes),
-            (("The east gate stays closed overnight.", "stays closed"),
-             ("През нощта източната порта остава затворена.", "остава затворена"),
-             EquivalentCommitments, EquivalentProposition, EquivalentProposition, K::Duplicates),
-            (("The control log says the night shift ended at 04:00.", "ended"),
-             ("The same control log says the night shift did not end at 04:00.", "did not end"),
-             IncompatibleCommitments, IncompatibleProposition, IncompatibleProposition, K::Contradicts),
+            (
+                (
+                    "Без контролен печат архивът не приема заявката.",
+                    "не приема",
+                ),
+                ("Контролният печат е положен.", "е положен"),
+                ActionForbiddenWithoutCondition,
+                GovernedAction,
+                RequiredCondition,
+                K::DependsOn,
+            ),
+            (
+                ("The audit measured a temperature drop.", "measured"),
+                (
+                    "Въз основа на измерения спад комисията избра вариант C.",
+                    "избра",
+                ),
+                ExplicitInference,
+                OriginatingPremise,
+                InferredConclusion,
+                K::DerivedFrom,
+            ),
+            (
+                (
+                    "Седем изпитвания показаха, че платформата издържа тежестта.",
+                    "показаха",
+                ),
+                ("The platform can hold the weight.", "can hold"),
+                ObservationBearsOnSeparateProposition,
+                ObservedEvidence,
+                SupportedProposition,
+                K::Supports,
+            ),
+            (
+                (
+                    "The inspection recorded a cracked hinge on the lower door.",
+                    "recorded",
+                ),
+                ("The inspection recorded a cracked hinge.", "recorded"),
+                SamePropositionRefined,
+                RefinedProposition,
+                BaseProposition,
+                K::Extends,
+            ),
+            (
+                ("Правило Z3 отменя остарялото правило Z1.", "отменя"),
+                ("Правило Z1 важи за товарния вход.", "важи"),
+                ExplicitReplacement,
+                ReplacementRule,
+                ReplacedRule,
+                K::Supersedes,
+            ),
+            (
+                ("The east gate stays closed overnight.", "stays closed"),
+                (
+                    "През нощта източната порта остава затворена.",
+                    "остава затворена",
+                ),
+                EquivalentCommitments,
+                EquivalentProposition,
+                EquivalentProposition,
+                K::Duplicates,
+            ),
+            (
+                (
+                    "The control log says the night shift ended at 04:00.",
+                    "ended",
+                ),
+                (
+                    "The same control log says the night shift did not end at 04:00.",
+                    "did not end",
+                ),
+                IncompatibleCommitments,
+                IncompatibleProposition,
+                IncompatibleProposition,
+                K::Contradicts,
+            ),
         ];
         for (a, b, link, a_role, b_role, kind) in examples {
             let source = input(a, b);
             let interpreted = reading(link, a_role, b_role, &source);
             let (request, label) = classified(source, &interpreted);
-            assert_eq!(label, Label::Relation {
-                kind,
-                direction: if kind.symmetric() {
-                    Direction::Symmetric
-                } else if kind == K::DerivedFrom {
-                    Direction::BToA
-                } else {
-                    Direction::AToB
-                },
-            });
+            assert_eq!(
+                label,
+                Label::Relation {
+                    kind,
+                    direction: if kind.symmetric() {
+                        Direction::Symmetric
+                    } else if kind == K::DerivedFrom {
+                        Direction::BToA
+                    } else {
+                        Direction::AToB
+                    },
+                }
+            );
             // Role-frame fixtures establish interpretation, but old wire proofs
             // do not carry policy-11 selected endpoint evidence for these kinds.
             let expected = if crate::graph_v2::proposition_contract::required(kind) {
                 (Status::Suggested, Reason::AmbiguousPrimary)
-            } else { (Status::Verified, Reason::Grounded) };
-            assert_eq!(verify(&request, provider_reply(&request, &interpreted)), Ok(expected));
+            } else {
+                (Status::Verified, Reason::Grounded)
+            };
+            assert_eq!(
+                verify(&request, provider_reply(&request, &interpreted)),
+                Ok(expected)
+            );
             if kind == K::DerivedFrom {
                 let mut reversed = interpreted.clone();
                 std::mem::swap(&mut reversed.a.role, &mut reversed.b.role);
-                assert_eq!(reversed.label(&request.observation.input), Ok(Some(Label::Relation {
-                    kind, direction: Direction::AToB,
-                })));
-                assert_eq!(verify(&request, provider_reply(&request, &reversed)),
-                    Ok((Status::Suggested, Reason::SemanticInterpretationMismatch)));
+                assert_eq!(
+                    reversed.label(&request.observation.input),
+                    Ok(Some(Label::Relation {
+                        kind,
+                        direction: Direction::AToB,
+                    }))
+                );
+                assert_eq!(
+                    verify(&request, provider_reply(&request, &reversed)),
+                    Ok((Status::Suggested, Reason::SemanticInterpretationMismatch))
+                );
             }
             let mut ambiguous = interpreted.clone();
             ambiguous.a.role = Ambiguous;
-            assert_eq!(verify(&request, provider_reply(&request, &ambiguous)),
-                Ok((Status::Suggested, Reason::SemanticInterpretationMismatch)));
+            assert_eq!(
+                verify(&request, provider_reply(&request, &ambiguous)),
+                Ok((Status::Suggested, Reason::SemanticInterpretationMismatch))
+            );
             let mut invalid = provider_reply(&request, &interpreted);
             invalid["assessment"]["reading"]["b"]["assertion"] = json!(100);
-            assert_eq!(verify(&request, invalid),
-                Err(Failure::InvalidCitation));
+            assert_eq!(verify(&request, invalid), Err(Failure::InvalidCitation));
         }
     }
 
@@ -986,27 +1073,50 @@ mod scr {
         let (request, _) = classified(source.clone(), &observation);
         let mut proof = provider_reply(&request, &observation);
         proof["assessment"]["proof"]["rivals"]["extends"]["b_evidence"] = json!(19);
-        assert_eq!(verify(&request, proof), Ok((Status::Suggested, Reason::AmbiguousPrimary)));
+        assert_eq!(
+            verify(&request, proof),
+            Ok((Status::Suggested, Reason::AmbiguousPrimary))
+        );
         let mut incompatible = observation.clone();
         incompatible.scope = Scope::Incompatible;
-        assert_eq!(verify(&request, provider_reply(&request, &incompatible)),
-            Ok((Status::Suggested, Reason::SemanticInterpretationMismatch)));
+        assert_eq!(
+            verify(&request, provider_reply(&request, &incompatible)),
+            Ok((Status::Suggested, Reason::SemanticInterpretationMismatch))
+        );
 
         let trigger = input(
-            ("The hopper opens if the green pedal is pressed or if its timer expires.", "opens"),
+            (
+                "The hopper opens if the green pedal is pressed or if its timer expires.",
+                "opens",
+            ),
             ("Натиснат е зеленият педал.", "натиснат е"),
         );
         let sufficiency = reading(
-            Link::ConditionSufficientOnly, Role::GovernedAction, Role::SufficientTrigger, &trigger,
+            Link::ConditionSufficientOnly,
+            Role::GovernedAction,
+            Role::SufficientTrigger,
+            &trigger,
         );
         assert_eq!(sufficiency.label(&trigger), Ok(None));
 
         let (other, _) = request_and_answer(source, RelationKind::Extends, Direction::BToA);
-        assert_eq!(verifier_wire::reading_body(&config().verification, &request),
-            verifier_wire::reading_body(&config().verification, &other));
         assert_eq!(
-            verifier_wire::proof_body(&config().verification, &request, &observation, RelationKind::Supports),
-            verifier_wire::proof_body(&config().verification, &other, &observation, RelationKind::Supports),
+            verifier_wire::reading_body(&config().verification, &request),
+            verifier_wire::reading_body(&config().verification, &other)
+        );
+        assert_eq!(
+            verifier_wire::proof_body(
+                &config().verification,
+                &request,
+                &observation,
+                RelationKind::Supports
+            ),
+            verifier_wire::proof_body(
+                &config().verification,
+                &other,
+                &observation,
+                RelationKind::Supports
+            ),
         );
     }
 
@@ -1014,7 +1124,10 @@ mod scr {
     fn neutral_reading_carries_context_but_proof_must_review_it() {
         let mut source = input(
             ("The prototype moved three millimeters.", "moved"),
-            ("Since the prototype moved three millimeters, the team chose a wider spacer.", "chose"),
+            (
+                "Since the prototype moved three millimeters, the team chose a wider spacer.",
+                "chose",
+            ),
         );
         let statement = &source.b.snapshot.body;
         let split = statement.find("the team").unwrap();
@@ -1022,18 +1135,28 @@ mod scr {
         source.b.claim.anchors[0].quote = statement[split..].into();
         source.b.claim.statement = statement[split..].into();
         source.b.claim.context.push(Span {
-            field: Field::Body, start_utf8: 0, end_utf8: split - 1, quote: statement[..split - 1].into(),
+            field: Field::Body,
+            start_utf8: 0,
+            end_utf8: split - 1,
+            quote: statement[..split - 1].into(),
         });
         update_projection(&mut source.b);
         let interpreted = reading(
-            Link::ExplicitInference, Role::OriginatingPremise, Role::InferredConclusion, &source,
+            Link::ExplicitInference,
+            Role::OriginatingPremise,
+            Role::InferredConclusion,
+            &source,
         );
         let (request, _) = classified(source, &interpreted);
-        let response = serde_json::to_vec(&json!({"reading":Frame::scripted(&interpreted)})).unwrap();
+        let response =
+            serde_json::to_vec(&json!({"reading":Frame::scripted(&interpreted)})).unwrap();
         let independent = verifier_wire::decode_reading(&response, &request).unwrap();
         assert_eq!(independent.b.context, vec![0]);
         assert_eq!(independent, interpreted);
-        assert_eq!(verifier_wire::combine_reading(independent.clone(), None, &request), Err(Failure::InvalidAssessment));
+        assert_eq!(
+            verifier_wire::combine_reading(independent.clone(), None, &request),
+            Err(Failure::InvalidAssessment)
+        );
 
         let mut proof = provider_reply(&request, &independent)["assessment"]["proof"].clone();
         proof["reading_applicability"] = json!("satisfied");
@@ -1044,13 +1167,18 @@ mod scr {
         ] {
             proof["reviewed_b_context"] = reviewed.clone();
             let bytes = serde_json::to_vec(&proof).unwrap();
-            let (combined, diagnostics) = verifier_wire::combine_reading(independent.clone(), Some(&bytes), &request).unwrap();
+            let (combined, diagnostics) =
+                verifier_wire::combine_reading(independent.clone(), Some(&bytes), &request)
+                    .unwrap();
             let diagnostics = diagnostics.unwrap();
             assert!(diagnostics.a_context_complete);
             assert_eq!(diagnostics.b_context_complete, reviewed == json!([0]));
             assert_eq!(diagnostics.applicability, Finding::Satisfied);
             assert!(!diagnostics.other_competitor_unresolved);
-            assert_eq!(verify(&request, serde_json::from_slice(&combined).unwrap()), Ok(expected));
+            assert_eq!(
+                verify(&request, serde_json::from_slice(&combined).unwrap()),
+                Ok(expected)
+            );
         }
     }
 
@@ -1059,22 +1187,72 @@ mod scr {
     fn replay_standing_scr_sources() {
         let path = std::env::var_os("ARTHUR_CG2_STANDING_V6_REPLAY_EVENTS").unwrap();
         let bytes = fs::read(path).unwrap();
-        assert_eq!(crate::graph_v2::benchmark::digest(&bytes),
-            "cffb62e10918c23de4eafefff6a2db6a6363a9fa1ef2eef10fcb79edd7816ff5");
-        let events: Vec<Value> = std::str::from_utf8(&bytes).unwrap().lines()
-            .map(|line| serde_json::from_str(line).unwrap()).collect();
+        assert_eq!(
+            crate::graph_v2::benchmark::digest(&bytes),
+            "cffb62e10918c23de4eafefff6a2db6a6363a9fa1ef2eef10fcb79edd7816ff5"
+        );
+        let events: Vec<Value> = std::str::from_utf8(&bytes)
+            .unwrap()
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
         use Link::*;
         use RelationKind as K;
         use Role::*;
         for (id, link, a, b, kind, direction) in [
-            ("17", ActionForbiddenWithoutCondition, GovernedAction, RequiredCondition, K::DependsOn, Direction::AToB),
-            ("26", ExplicitInference, OriginatingPremise, InferredConclusion, K::DerivedFrom, Direction::BToA),
-            ("41", ObservationBearsOnSeparateProposition, ObservedEvidence, SupportedProposition, K::Supports, Direction::AToB),
-            ("bg-en-support", ObservationBearsOnSeparateProposition, ObservedEvidence, SupportedProposition, K::Supports, Direction::AToB),
-            ("bg-report-extension", SamePropositionRefined, RefinedProposition, BaseProposition, K::Extends, Direction::AToB),
-            ("en-ambiguous", SamePropositionRefined, RefinedProposition, BaseProposition, K::Extends, Direction::AToB),
+            (
+                "17",
+                ActionForbiddenWithoutCondition,
+                GovernedAction,
+                RequiredCondition,
+                K::DependsOn,
+                Direction::AToB,
+            ),
+            (
+                "26",
+                ExplicitInference,
+                OriginatingPremise,
+                InferredConclusion,
+                K::DerivedFrom,
+                Direction::BToA,
+            ),
+            (
+                "41",
+                ObservationBearsOnSeparateProposition,
+                ObservedEvidence,
+                SupportedProposition,
+                K::Supports,
+                Direction::AToB,
+            ),
+            (
+                "bg-en-support",
+                ObservationBearsOnSeparateProposition,
+                ObservedEvidence,
+                SupportedProposition,
+                K::Supports,
+                Direction::AToB,
+            ),
+            (
+                "bg-report-extension",
+                SamePropositionRefined,
+                RefinedProposition,
+                BaseProposition,
+                K::Extends,
+                Direction::AToB,
+            ),
+            (
+                "en-ambiguous",
+                SamePropositionRefined,
+                RefinedProposition,
+                BaseProposition,
+                K::Extends,
+                Direction::AToB,
+            ),
         ] {
-            let edge = &events.iter().find(|event| event["state"] == "decision" && event["case"] == id).unwrap()["edge"];
+            let edge = &events
+                .iter()
+                .find(|event| event["state"] == "decision" && event["case"] == id)
+                .unwrap()["edge"];
             let saved: Observation = serde_json::from_value(edge["observation"].clone()).unwrap();
             let interpreted = reading(link, a, b, &saved.input);
             let (request, label) = classified(saved.input, &interpreted);
@@ -1084,23 +1262,46 @@ mod scr {
             } else {
                 (Status::Verified, Reason::Grounded)
             };
-            assert_eq!(verify(&request, provider_reply(&request, &interpreted)), Ok(expected), "{id}");
+            assert_eq!(
+                verify(&request, provider_reply(&request, &interpreted)),
+                Ok(expected),
+                "{id}"
+            );
         }
     }
 }
 
 #[test]
 fn graph_held_out_report_paraphrase_retains_subject_modality_direction_and_rival_gates() {
-    let a=("The coastal survey report logged four of nine samples above the limit.","logged");
-    let b=("Докладът от крайбрежното изследване показва проби над границата.","показва");
-    let (r,mut proof)=request_and_answer(input(a,b),RelationKind::Extends,Direction::AToB);
-    assert_eq!(adjudicate(&r,&proof),Ok((Status::Verified,Reason::Grounded)));
-    proof.proof.as_mut().unwrap().subject=crate::graph_v2::semantic_contract::SubjectLink::Unlinked;
-    assert_eq!(adjudicate(&r,&proof),Ok((Status::Suggested,Reason::AmbiguousPrimary)));
-    let (r,mut proof)=request_and_answer(input(a,b),RelationKind::Extends,Direction::AToB);
-    proof.proof.as_mut().unwrap().source=Some(classification::Side::B);
-    assert_ne!(adjudicate(&r,&proof),Ok((Status::Verified,Reason::Grounded)));
-    let (r,mut proof)=request_and_answer(input(a,b),RelationKind::Extends,Direction::AToB);
-    proof.proof.as_mut().unwrap().b_modality=crate::graph_v2::claims::Modality::Desire;
-    assert_ne!(adjudicate(&r,&proof),Ok((Status::Verified,Reason::Grounded)));
+    let a = (
+        "The coastal survey report logged four of nine samples above the limit.",
+        "logged",
+    );
+    let b = (
+        "Докладът от крайбрежното изследване показва проби над границата.",
+        "показва",
+    );
+    let (r, mut proof) = request_and_answer(input(a, b), RelationKind::Extends, Direction::AToB);
+    assert_eq!(
+        adjudicate(&r, &proof),
+        Ok((Status::Verified, Reason::Grounded))
+    );
+    proof.proof.as_mut().unwrap().subject =
+        crate::graph_v2::semantic_contract::SubjectLink::Unlinked;
+    assert_eq!(
+        adjudicate(&r, &proof),
+        Ok((Status::Suggested, Reason::AmbiguousPrimary))
+    );
+    let (r, mut proof) = request_and_answer(input(a, b), RelationKind::Extends, Direction::AToB);
+    proof.proof.as_mut().unwrap().source = Some(classification::Side::B);
+    assert_ne!(
+        adjudicate(&r, &proof),
+        Ok((Status::Verified, Reason::Grounded))
+    );
+    let (r, mut proof) = request_and_answer(input(a, b), RelationKind::Extends, Direction::AToB);
+    proof.proof.as_mut().unwrap().b_modality = crate::graph_v2::claims::Modality::Desire;
+    assert_ne!(
+        adjudicate(&r, &proof),
+        Ok((Status::Verified, Reason::Grounded))
+    );
 }

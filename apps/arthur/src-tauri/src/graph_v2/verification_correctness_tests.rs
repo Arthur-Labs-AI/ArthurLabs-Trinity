@@ -370,7 +370,8 @@ fn graph_correctness_context_quantifier_cannot_make_an_effect_a_governing_rule()
 #[test]
 #[ignore = "read-only qualification of explicitly supplied saved real-provider evidence"]
 fn export_saved_native_evidence_qualification() {
-    let input = std::env::var_os("ARTHUR_SAVED_EVIDENCE_INPUT").expect("saved relation rows required");
+    let input =
+        std::env::var_os("ARTHUR_SAVED_EVIDENCE_INPUT").expect("saved relation rows required");
     let output = std::env::var_os("ARTHUR_SAVED_EVIDENCE_OUTPUT").expect("report path required");
     let rows: Vec<Value> = serde_json::from_slice(&std::fs::read(input).unwrap()).unwrap();
     let mut results = Vec::new();
@@ -378,16 +379,22 @@ fn export_saved_native_evidence_qualification() {
         let r = row.get("payload").unwrap_or(&row);
         assert_eq!(r["policy"], MUSE_DIAGNOSTIC_POLICY);
         if r["assessment"].is_null() {
-            results.push(json!({"id":r["id"],"persisted_reason":r["reason"],"saved_assessment":false}));
+            results.push(
+                json!({"id":r["id"],"persisted_reason":r["reason"],"saved_assessment":false}),
+            );
             continue;
         }
         let answer: Assessment = serde_json::from_value(r["assessment"].clone()).unwrap();
-        let request = Request { attempt:answer.attempt.clone(), policy:MUSE_DIAGNOSTIC_POLICY,
-            rubric:rubric(answer.kind), observation:serde_json::from_value(r["observation"].clone()).unwrap() };
+        let request = Request {
+            attempt: answer.attempt.clone(),
+            policy: MUSE_DIAGNOSTIC_POLICY,
+            rubric: rubric(answer.kind),
+            observation: serde_json::from_value(r["observation"].clone()).unwrap(),
+        };
         let (status, checked) = assess(&request, &serde_json::to_vec(&answer).unwrap()).unwrap();
-        assert_eq!(serde_json::to_value(checked.reason).unwrap(),r["reason"]);
+        assert_eq!(serde_json::to_value(checked.reason).unwrap(), r["reason"]);
         results.push(json!({"id":r["id"],"persisted_reason":r["reason"],"saved_assessment":true,
             "native_status":status,"diagnostics":proof_diagnostics(&request.observation,Some(&answer),request.policy)}));
     }
-    std::fs::write(output,serde_json::to_vec_pretty(&results).unwrap()).unwrap();
+    std::fs::write(output, serde_json::to_vec_pretty(&results).unwrap()).unwrap();
 }

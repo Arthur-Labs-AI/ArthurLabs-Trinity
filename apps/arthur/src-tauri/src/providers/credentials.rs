@@ -33,7 +33,9 @@ impl fmt::Debug for ApiKey {
 pub trait CredentialSource: Send + Sync {
     fn api_key(&self) -> Option<ApiKey>;
 
-    fn uses_opencode(&self) -> bool { false }
+    fn uses_opencode(&self) -> bool {
+        false
+    }
 
     fn chat_key(&self) -> Option<(ApiKey, bool)> {
         self.api_key().map(|key| (key, false))

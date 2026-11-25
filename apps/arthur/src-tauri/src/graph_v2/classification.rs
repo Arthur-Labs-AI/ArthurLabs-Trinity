@@ -48,13 +48,19 @@ pub fn app_diagnostic_routing(version: &str) -> bool {
 /// Both Muse app policies share the Muse diagnostic verifier, accounting and
 /// pair identity. Only S1 routing differs.
 pub fn muse_diagnostic_routing(version: &str) -> bool {
-    matches!(version, MUSE_DIAGNOSTIC_ROUTING | MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC)
+    matches!(
+        version,
+        MUSE_DIAGNOSTIC_ROUTING | MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC
+    )
 }
 
 pub fn confidence_first_policy(version: &str) -> bool {
     matches!(
         version,
-        CONFIDENCE_FIRST_ROUTING | LUNA_DIAGNOSTIC_CONFIDENCE_FIRST | APP_DIAGNOSTIC_ROUTING | MUSE_DIAGNOSTIC_ROUTING
+        CONFIDENCE_FIRST_ROUTING
+            | LUNA_DIAGNOSTIC_CONFIDENCE_FIRST
+            | APP_DIAGNOSTIC_ROUTING
+            | MUSE_DIAGNOSTIC_ROUTING
     )
 }
 
@@ -623,10 +629,32 @@ fn confidence_first_route(
 /// known to under-detect: replacement, requirement and explicit opposition.
 /// A cue only forces escalation. It is never evidence of a relation.
 const ESCALATION_CUES: [&str; 26] = [
-    "instead of", "replaces", "replaced", "no longer", "supersede", "retire", "deprecat",
-    "requires", "required", "prerequisite", "only if", "unless", "must not", "contradict",
-    "вместо", "заменя", "замени", "вече не", "отменя", "отмени", "изисква", "задължително",
-    "само ако", "освен ако", "не трябва", "противоречи",
+    "instead of",
+    "replaces",
+    "replaced",
+    "no longer",
+    "supersede",
+    "retire",
+    "deprecat",
+    "requires",
+    "required",
+    "prerequisite",
+    "only if",
+    "unless",
+    "must not",
+    "contradict",
+    "вместо",
+    "заменя",
+    "замени",
+    "вече не",
+    "отменя",
+    "отмени",
+    "изисква",
+    "задължително",
+    "само ако",
+    "освен ако",
+    "не трябва",
+    "противоречи",
 ];
 
 fn escalation_cue(input: &Input) -> bool {
@@ -659,9 +687,10 @@ fn selective_negative_route(
         .as_ref()
         .and_then(|scores| scores.probabilities.get("no_relation").copied());
     let prior_dependency = match judgement.verdict {
-        Verdict::Classified(Label::Relation { kind: RelationKind::DependsOn, direction }) => {
-            Some(direction)
-        }
+        Verdict::Classified(Label::Relation {
+            kind: RelationKind::DependsOn,
+            direction,
+        }) => Some(direction),
         _ => None,
     };
     match judgement.verdict {
@@ -716,7 +745,11 @@ fn selective_negative_route(
     }
     reasons.sort_by_key(|r| format!("{r:?}"));
     reasons.dedup();
-    Route { reasons, sample, stratum: stratum.into() }
+    Route {
+        reasons,
+        sample,
+        stratum: stratum.into(),
+    }
 }
 
 pub fn route(
@@ -849,7 +882,10 @@ pub fn route(
     .to_owned();
     let negative = judgement.verdict == Verdict::Classified(Label::NO_RELATION);
     let confident_negative = if descriptor.provider == "drex" {
-        let receipt = policy.calibration.as_ref().and_then(|c| c.drex_selective.as_ref())
+        let receipt = policy
+            .calibration
+            .as_ref()
+            .and_then(|c| c.drex_selective.as_ref())
             .filter(|receipt| receipt.matches(descriptor, policy));
         let threshold = match judgement.verdict {
             Verdict::Classified(label) => receipt.and_then(|r| r.threshold(label)),
@@ -870,7 +906,9 @@ pub fn route(
             (None, _) => reasons.push(EscalationReason::UncalibratedConfidence),
             _ => reasons.push(EscalationReason::LowConfidence),
         }
-        negative && p.zip(policy.calibration.as_ref()).is_some_and(|(p, c)| p >= c.negative_min)
+        negative
+            && p.zip(policy.calibration.as_ref())
+                .is_some_and(|(p, c)| p >= c.negative_min)
     };
     let sample = confident_negative.then(|| {
         AuditSample::select(

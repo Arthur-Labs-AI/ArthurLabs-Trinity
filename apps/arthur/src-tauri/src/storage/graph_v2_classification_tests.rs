@@ -1532,9 +1532,11 @@ fn exercise_drex_negative_routing(version: &str, audit_in_s2: bool) {
         uncertain.outcome = Outcome::Uncertain;
         uncertain.reason = Reason::AmbiguousDirection;
         let uncertain = uncertain.semantic(input, one.descriptor()).unwrap();
-        assert!(!route("fixture", input, &uncertain, one.descriptor(), &policy)
-            .reasons
-            .is_empty());
+        assert!(
+            !route("fixture", input, &uncertain, one.descriptor(), &policy)
+                .reasons
+                .is_empty()
+        );
 
         let mut annotated = semantic.clone();
         annotated.judgement.uncertainties = vec![
@@ -1542,9 +1544,11 @@ fn exercise_drex_negative_routing(version: &str, audit_in_s2: bool) {
             EscalationReason::ScopeOrTime,
             EscalationReason::HighConsequence,
         ];
-        assert!(route("fixture", input, &annotated, one.descriptor(), &policy)
-            .reasons
-            .is_empty());
+        assert!(
+            route("fixture", input, &annotated, one.descriptor(), &policy)
+                .reasons
+                .is_empty()
+        );
     }
 
     for audit in [false, true] {

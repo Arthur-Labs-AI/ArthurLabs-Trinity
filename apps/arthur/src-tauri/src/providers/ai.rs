@@ -25,18 +25,26 @@ struct BoundCredential {
 impl CredentialSource for BoundCredential {
     fn api_key(&self) -> Option<ApiKey> {
         let configured = self.config.read().provider_for(self.capability);
-        if self.pinned.is_some_and(|pinned| pinned != configured) { return None; }
+        if self.pinned.is_some_and(|pinned| pinned != configured) {
+            return None;
+        }
         self.store.get(configured)
     }
 
     fn uses_opencode(&self) -> bool {
-        self.pinned.unwrap_or_else(|| self.config.read().provider_for(self.capability)) == ProviderId::OpenCode
+        self.pinned
+            .unwrap_or_else(|| self.config.read().provider_for(self.capability))
+            == ProviderId::OpenCode
     }
 
     fn chat_key(&self) -> Option<(ApiKey, bool)> {
         let provider = self.config.read().provider_for(self.capability);
-        if self.pinned.is_some_and(|pinned| pinned != provider) { return None; }
-        self.store.get(provider).map(|key| (key, provider == ProviderId::OpenCode))
+        if self.pinned.is_some_and(|pinned| pinned != provider) {
+            return None;
+        }
+        self.store
+            .get(provider)
+            .map(|key| (key, provider == ProviderId::OpenCode))
     }
 }
 
@@ -158,19 +166,29 @@ impl AiService {
         self.config.read().provider_for(Capability::Llm).as_str()
     }
 
-    pub(crate) fn named_graph_credential(&self, provider: &str) -> Option<Arc<dyn CredentialSource>> {
-        Some(Arc::new(NamedGraphCredential { provider: ProviderId::parse(provider)?, store: self.store.clone() }))
+    pub(crate) fn named_graph_credential(
+        &self,
+        provider: &str,
+    ) -> Option<Arc<dyn CredentialSource>> {
+        Some(Arc::new(NamedGraphCredential {
+            provider: ProviderId::parse(provider)?,
+            store: self.store.clone(),
+        }))
     }
 
     pub(crate) fn drex_credential(&self) -> Arc<dyn CredentialSource> {
-        Arc::new(NamedGraphCredential { provider: ProviderId::Drex, store: self.store.clone() })
+        Arc::new(NamedGraphCredential {
+            provider: ProviderId::Drex,
+            store: self.store.clone(),
+        })
     }
 
     pub(crate) fn configure_drex(&self, secret: Option<&str>) -> Result<(), AiError> {
         match secret {
             Some(secret) => self.set_credential("drex", secret),
             None => self.delete_credential("drex"),
-        }.map(|_| ())
+        }
+        .map(|_| ())
     }
 
     pub fn credential_for(&self, capability: Capability) -> Arc<dyn CredentialSource> {
@@ -236,9 +254,11 @@ impl AiService {
         let key = ApiKey::parse(secret).ok_or(AiError::InvalidCredentialFormat)?;
         self.store.set(provider, &key)?;
         if provider == ProviderId::OpenCode {
-            self.config.select_opencode().map_err(|_| AiError::Storage {
-                message: "the text generation provider could not be saved".into(),
-            })?;
+            self.config
+                .select_opencode()
+                .map_err(|_| AiError::Storage {
+                    message: "the text generation provider could not be saved".into(),
+                })?;
         }
         Ok(self.snapshot())
     }
@@ -311,7 +331,8 @@ impl AiService {
                     self.api_base.as_deref().unwrap_or(provider.api_base()),
                     &key,
                     super::chat::MUSE_MODEL,
-                ).await
+                )
+                .await
             }
             Some(key) => {
                 probe_models(
@@ -381,10 +402,18 @@ mod tests {
         service.set_credential("openai", "old-fixture-key").unwrap();
         let old_evolution = service.evolution_credential();
         let llm = service.credential_for(Capability::Llm);
-        service.set_credential("opencode", "fixture-go-key").unwrap();
+        service
+            .set_credential("opencode", "fixture-go-key")
+            .unwrap();
         assert!(old_evolution.api_key().is_none());
-        assert_eq!(llm.chat_key().map(|(key, go)| (key.expose().to_string(), go)), Some(("fixture-go-key".into(), true)));
-        assert!(!service.credential_for(Capability::Embeddings).uses_opencode());
+        assert_eq!(
+            llm.chat_key()
+                .map(|(key, go)| (key.expose().to_string(), go)),
+            Some(("fixture-go-key".into(), true))
+        );
+        assert!(!service
+            .credential_for(Capability::Embeddings)
+            .uses_opencode());
         assert_eq!(service.language_provider(), "opencode");
         service.delete_credential("opencode").unwrap();
         assert!(llm.chat_key().is_none());
@@ -420,27 +449,40 @@ mod tests {
     #[test]
     fn drex_is_write_only_and_uses_the_same_slot_as_graph_analysis() {
         let dir = tempfile::tempdir().unwrap();
-        let service = || AiService::new(
-            AiConfigStore::new(dir.path().join("ai.json")),
-            Arc::new(crate::providers::secrets::FileSecretStore::new(dir.path().join("secrets"))),
-            None,
-        );
+        let service = || {
+            AiService::new(
+                AiConfigStore::new(dir.path().join("ai.json")),
+                Arc::new(crate::providers::secrets::FileSecretStore::new(
+                    dir.path().join("secrets"),
+                )),
+                None,
+            )
+        };
         let first = service();
         let config = first.set_credential("drex", "drex-fixture-secret").unwrap();
-        assert!(config.providers.iter().any(|provider| {
-            provider.id == ProviderId::Drex && provider.has_credential
-        }));
+        assert!(config
+            .providers
+            .iter()
+            .any(|provider| { provider.id == ProviderId::Drex && provider.has_credential }));
         assert!(config.capabilities.iter().all(|capability| {
             capability.provider == ProviderId::OpenAi
                 && capability.status == CapabilityStatus::NeedsCredential
         }));
-        assert!(!serde_json::to_string(&config).unwrap().contains("drex-fixture-secret"));
+        assert!(!serde_json::to_string(&config)
+            .unwrap()
+            .contains("drex-fixture-secret"));
         drop(first);
 
         let reopened = service();
-        assert_eq!(reopened.drex_credential().api_key().unwrap().expose(), "drex-fixture-secret");
+        assert_eq!(
+            reopened.drex_credential().api_key().unwrap().expose(),
+            "drex-fixture-secret"
+        );
         reopened.set_credential("drex", "drex-replacement").unwrap();
-        assert_eq!(reopened.drex_credential().api_key().unwrap().expose(), "drex-replacement");
+        assert_eq!(
+            reopened.drex_credential().api_key().unwrap().expose(),
+            "drex-replacement"
+        );
         reopened.delete_credential("drex").unwrap();
         assert!(reopened.drex_credential().api_key().is_none());
     }
@@ -645,5 +687,4 @@ mod tests {
         assert!(seen.starts_with("GET /models/text-embedding-3-small HTTP/1.1"));
         assert!(seen.ends_with("\r\n\r\n"));
     }
-
 }

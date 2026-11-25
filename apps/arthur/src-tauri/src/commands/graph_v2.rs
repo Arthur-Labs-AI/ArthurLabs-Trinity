@@ -10,6 +10,7 @@ use std::{
 };
 use tauri::State;
 
+use crate::providers::graph_app::{CAPPED_MUSE_EXTRACTOR, MUSE_EXTRACTOR};
 use crate::{
     async_util::BoxFuture,
     graph_v2::{
@@ -29,7 +30,6 @@ use crate::{
         graph_v2_index::IndexBudget,
     },
 };
-use crate::providers::graph_app::{CAPPED_MUSE_EXTRACTOR, MUSE_EXTRACTOR};
 
 // CGv2 has a frozen provider composition independent of general chat settings.
 const GRAPH_LANGUAGE_PROVIDER: &str = "openai";
@@ -113,7 +113,9 @@ impl Phase0Flags {
         let mut schedule = if self.pipelined {
             Schedule::pipelined(
                 ProviderLimiter::phase0(),
-                self.pipelined_jobs.unwrap_or(Self::PIPELINED_JOBS).clamp(1, 16),
+                self.pipelined_jobs
+                    .unwrap_or(Self::PIPELINED_JOBS)
+                    .clamp(1, 16),
                 if muse { "opencode" } else { "openai" },
                 "openai",
             )
@@ -168,14 +170,30 @@ impl Phase0Flags {
 fn execution(root: &Path, project: &str) -> AppResult<ProjectExecution> {
     let path = root.join("graph-diagnostic-config.json");
     let config: DiagnosticConfig = match std::fs::read(path) {
-        Ok(bytes) => serde_json::from_slice(&bytes).map_err(|_| "graph_diagnostic_config_invalid")?,
-        Err(e) if e.kind()==std::io::ErrorKind::NotFound => DiagnosticConfig { version:1, ..Default::default() },
+        Ok(bytes) => {
+            serde_json::from_slice(&bytes).map_err(|_| "graph_diagnostic_config_invalid")?
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => DiagnosticConfig {
+            version: 1,
+            ..Default::default()
+        },
         Err(_) => return Err(STORAGE),
     };
-    if config.version!=1 { return Err("graph_diagnostic_config_invalid"); }
-    let selected = config.projects.get(project).cloned().unwrap_or(ProjectExecution {
-        language_provider: GRAPH_LANGUAGE_PROVIDER.into(), unlimited:false, cg25: None });
-    if !matches!(selected.language_provider.as_str(), "openai" | "opencode") { return Err("graph_diagnostic_config_invalid"); }
+    if config.version != 1 {
+        return Err("graph_diagnostic_config_invalid");
+    }
+    let selected = config
+        .projects
+        .get(project)
+        .cloned()
+        .unwrap_or(ProjectExecution {
+            language_provider: GRAPH_LANGUAGE_PROVIDER.into(),
+            unlimited: false,
+            cg25: None,
+        });
+    if !matches!(selected.language_provider.as_str(), "openai" | "opencode") {
+        return Err("graph_diagnostic_config_invalid");
+    }
     Ok(selected)
 }
 
@@ -298,7 +316,9 @@ fn reserve_scoped(root: &Path, id: &str, amount: u64, ceiling: Option<u64>) -> A
     if frozen {
         return Err(OVERSPEND);
     }
-    if ceiling.is_some_and(|limit| spend(&tx).map_or(true, |s| s.committed().saturating_add(amount)>limit)) {
+    if ceiling.is_some_and(|limit| {
+        spend(&tx).map_or(true, |s| s.committed().saturating_add(amount) > limit)
+    }) {
         return Err(BUDGET);
     }
     let inserted = tx
@@ -342,33 +362,62 @@ impl ClaimExtractor for HeldExtraction<'_> {
             if self.version() == MUSE_EXTRACTOR {
                 let old_id = classification::fingerprint(&("p1", CAPPED_MUSE_EXTRACTOR, key));
                 let was_reserved: bool = ledger(self.store.data_root())
-                    .and_then(|db| db.query_row("SELECT EXISTS(SELECT 1 FROM holds WHERE id=?1)", [&old_id], |r| r.get(0)).map_err(|_| STORAGE))
+                    .and_then(|db| {
+                        db.query_row(
+                            "SELECT EXISTS(SELECT 1 FROM holds WHERE id=?1)",
+                            [&old_id],
+                            |r| r.get(0),
+                        )
+                        .map_err(|_| STORAGE)
+                    })
                     .map_err(|_| ExtractionFailure::Unavailable)?;
-                if was_reserved && !self.store.truncated_muse_sources(&key.project.0)
-                    .map_err(|_| ExtractionFailure::Unavailable)?.contains(&key.object.0) {
+                if was_reserved
+                    && !self
+                        .store
+                        .truncated_muse_sources(&key.project.0)
+                        .map_err(|_| ExtractionFailure::Unavailable)?
+                        .contains(&key.object.0)
+                {
                     return Err(ExtractionFailure::AttemptAlreadyRecorded);
                 }
             }
             if self.version() == crate::providers::graph_app::LUNA_EXTRACTOR {
-                let old_id = classification::fingerprint(&("p1", crate::providers::graph_app::LEGACY_LUNA_EXTRACTOR, key));
+                let old_id = classification::fingerprint(&(
+                    "p1",
+                    crate::providers::graph_app::LEGACY_LUNA_EXTRACTOR,
+                    key,
+                ));
                 let was_reserved: bool = ledger(self.store.data_root())
-                    .and_then(|db| db.query_row("SELECT EXISTS(SELECT 1 FROM holds WHERE id=?1)", [&old_id], |r| r.get(0)).map_err(|_| STORAGE))
+                    .and_then(|db| {
+                        db.query_row(
+                            "SELECT EXISTS(SELECT 1 FROM holds WHERE id=?1)",
+                            [&old_id],
+                            |r| r.get(0),
+                        )
+                        .map_err(|_| STORAGE)
+                    })
                     .map_err(|_| ExtractionFailure::Unavailable)?;
-                if was_reserved && !self.store.luna_citation_recovery_sources(&key.project.0)
-                    .map_err(|_| ExtractionFailure::Unavailable)?.contains(&key.object.0) {
+                if was_reserved
+                    && !self
+                        .store
+                        .luna_citation_recovery_sources(&key.project.0)
+                        .map_err(|_| ExtractionFailure::Unavailable)?
+                        .contains(&key.object.0)
+                {
                     return Err(ExtractionFailure::AttemptAlreadyRecorded);
                 }
             }
             let id = classification::fingerprint(&("p1", self.version(), key));
             // The step already holds the monetary cap. This marker prevents resending an
             // interrupted extraction on the same immutable source revision.
-            reserve_scoped(self.store.data_root(), &id, 0, self.ceiling)
-                .map_err(|code| match code {
+            reserve_scoped(self.store.data_root(), &id, 0, self.ceiling).map_err(
+                |code| match code {
                     "graph_attempt_already_reserved" => ExtractionFailure::AttemptAlreadyRecorded,
                     BUDGET => ExtractionFailure::Provider(classification::Failure::Budget),
                     OVERSPEND => ExtractionFailure::Provider(classification::Failure::CostOverrun),
                     _ => ExtractionFailure::Unavailable,
-                })?;
+                },
+            )?;
             self.inner.extract(snapshot).await
         })
     }
@@ -399,7 +448,9 @@ impl Provider for ObservedS2<'_> {
 pub(crate) struct Timing(Option<std::path::PathBuf>);
 impl Timing {
     pub(crate) fn for_project(root: &Path, project: &str) -> Self {
-        let valid = project.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'));
+        let valid = project
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'));
         Self(valid.then(|| root.join(format!("graph-timing-{project}.jsonl"))))
     }
     pub(crate) fn log(&self, event: serde_json::Value) {
@@ -421,7 +472,12 @@ impl Timing {
     }
 }
 
-struct MeteredDrex<'a>(&'a dyn Provider, &'a StepUsage, &'a std::sync::OnceLock<classification::Failure>, &'a Timing);
+struct MeteredDrex<'a>(
+    &'a dyn Provider,
+    &'a StepUsage,
+    &'a std::sync::OnceLock<classification::Failure>,
+    &'a Timing,
+);
 impl Provider for MeteredDrex<'_> {
     fn descriptor(&self) -> &Descriptor {
         self.0.descriptor()
@@ -432,7 +488,11 @@ impl Provider for MeteredDrex<'_> {
     ) -> BoxFuture<'a, Result<Completion, ProviderFailure>> {
         Box::pin(async move {
             if let Some(&reason) = self.2.get() {
-                return Err(ProviderFailure { reason, input_tokens: None, output_tokens: None });
+                return Err(ProviderFailure {
+                    reason,
+                    input_tokens: None,
+                    output_tokens: None,
+                });
             }
             let rate = self.descriptor().input_microusd_per_million;
             let bound =
@@ -446,11 +506,17 @@ impl Provider for MeteredDrex<'_> {
             // "dispatch" at the actual network send.
             self.3.log(serde_json::json!({"provider":"drex","request_id":request.id,"state":"queued","pairs":request.inputs.len()}));
             let result = self.0.classify(request).await;
-            self.3.log(serde_json::json!({"provider":"drex","request_id":request.id,
+            self.3.log(
+                serde_json::json!({"provider":"drex","request_id":request.id,
                 "state": if result.is_ok() {"response"} else {"failure"},
                 "failure": result.as_ref().err().map(|e| format!("{:?}", e.reason)),
-                "input_tokens": result.as_ref().ok().and_then(|r| r.input_tokens)}));
-            if result.as_ref().err().is_some_and(|error| error.reason == classification::Failure::NotConfigured) {
+                "input_tokens": result.as_ref().ok().and_then(|r| r.input_tokens)}),
+            );
+            if result
+                .as_ref()
+                .err()
+                .is_some_and(|error| error.reason == classification::Failure::NotConfigured)
+            {
                 let _ = self.2.set(classification::Failure::NotConfigured);
             }
             if let Ok(reply) = &result {
@@ -466,7 +532,12 @@ impl Provider for MeteredDrex<'_> {
     }
 }
 
-struct MeteredEmbedding<'a>(&'a dyn embedding::Provider, &'a StepUsage, &'a std::sync::OnceLock<classification::Failure>, &'a Timing);
+struct MeteredEmbedding<'a>(
+    &'a dyn embedding::Provider,
+    &'a StepUsage,
+    &'a std::sync::OnceLock<classification::Failure>,
+    &'a Timing,
+);
 impl embedding::Provider for MeteredEmbedding<'_> {
     fn identity(&self) -> &crate::graph_v2::project::EmbeddingIdentity {
         self.0.identity()
@@ -476,7 +547,9 @@ impl embedding::Provider for MeteredEmbedding<'_> {
         texts: &'a [String],
     ) -> BoxFuture<'a, Result<embedding::Batch, embedding::Failure>> {
         Box::pin(async move {
-            if self.2.get().is_some() { return Err(embedding::Failure::Credential); }
+            if self.2.get().is_some() {
+                return Err(embedding::Failure::Credential);
+            }
             let bound = texts.iter().map(|text| text.len() as u64).sum();
             let dispatch = self
                 .1
@@ -485,7 +558,8 @@ impl embedding::Provider for MeteredEmbedding<'_> {
             let id = uuid::Uuid::new_v4().to_string();
             self.3.log(serde_json::json!({"provider":"openai","request_id":id,"state":"dispatch","texts":texts.len()}));
             let result = self.0.embed(texts).await;
-            self.3.log(serde_json::json!({"provider":"openai","request_id":id,
+            self.3
+                .log(serde_json::json!({"provider":"openai","request_id":id,
                 "state": if result.is_ok() {"response"} else {"failure"},
                 "input_tokens": result.as_ref().ok().and_then(|r| r.input_tokens)}));
             if matches!(&result, Err(embedding::Failure::Credential)) {
@@ -563,7 +637,9 @@ pub fn cg25_decide(
     relation_id: String,
     accept: bool,
 ) -> AppResult<String> {
-    store.decide_cg25_relation(&project_id, &relation_id, accept).map_err(|_| "graph_relation_stale")
+    store
+        .decide_cg25_relation(&project_id, &relation_id, accept)
+        .map_err(|_| "graph_relation_stale")
 }
 
 #[tauri::command]
@@ -577,9 +653,13 @@ pub fn cg2_history(
 }
 
 fn restored_phase(progress: &Progress) -> &'static str {
-    if progress.jobs.get("running").copied().unwrap_or(0) > 0 { "interrupted" }
-    else if progress.dirty_sources > 0 || progress.incomplete_sources > 0 { "paused" }
-    else { "completed" }
+    if progress.jobs.get("running").copied().unwrap_or(0) > 0 {
+        "interrupted"
+    } else if progress.dirty_sources > 0 || progress.incomplete_sources > 0 {
+        "paused"
+    } else {
+        "completed"
+    }
 }
 
 #[tauri::command]
@@ -608,8 +688,10 @@ pub fn cg2_processing(
         .unwrap_or((false, None, None));
     let halted = frozen(store.data_root())? || store.app_graph_has_overrun()?;
     let spend = spend(&ledger(store.data_root())?)?;
-    let progress = enrolled.then(|| store.evolution_progress(&project_id))
-        .transpose().map_err(|_| STORAGE)?;
+    let progress = enrolled
+        .then(|| store.evolution_progress(&project_id))
+        .transpose()
+        .map_err(|_| STORAGE)?;
     let phase = phase.or_else(|| progress.as_ref().map(restored_phase));
     Ok(Processing {
         enrolled,
@@ -618,8 +700,11 @@ pub fn cg2_processing(
         error: error.or_else(|| halted.then_some(OVERSPEND)),
         embedding_ready,
         openai_configured: ai.has_credential("openai").unwrap_or(false),
-        language_provider_configured: ai.has_credential(&execution.language_provider).unwrap_or(false),
-        provider_changed: store.app_graph_provider_changed(&project_id, &execution.language_provider)?,
+        language_provider_configured: ai
+            .has_credential(&execution.language_provider)
+            .unwrap_or(false),
+        provider_changed: store
+            .app_graph_provider_changed(&project_id, &execution.language_provider)?,
         language_provider: execution.language_provider,
         budget_unlimited: execution.unlimited,
         drex_configured: ai.drex_credential().api_key().is_some(),
@@ -641,6 +726,7 @@ pub fn cg2_configure_drex(ai: State<'_, Arc<AiService>>, secret: Option<String>)
         .map_err(|_| "graph_credential_not_saved")
 }
 
+#[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub fn cg2_start(
     store: State<'_, RuntimeHandle>,
@@ -664,24 +750,31 @@ pub fn cg2_start(
     let language_provider = configured_provider;
     if !ai.has_credential("openai").unwrap_or(false)
         || !ai.has_credential(language_provider).unwrap_or(false)
-        || ai.drex_credential().api_key().is_none() {
+        || ai.drex_credential().api_key().is_none()
+    {
         return Err("graph_credentials_required");
     }
     let config = store
         .graph_embedding(&project_id)
         .map_err(|_| STORAGE)?
-        .filter(|cfg| cfg.cloud_consent && cfg.availability == crate::graph_v2::project::Availability::Available)
+        .filter(|cfg| {
+            cfg.cloud_consent
+                && cfg.availability == crate::graph_v2::project::Availability::Available
+        })
         .ok_or("graph_embedding_consent_required")?;
     let embedding = OpenAiGraph::for_project(&ai, &config.identity)
         .map_err(|_| "graph_embedding_unavailable")?;
     let usage = Arc::new(StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS));
-    let mut providers = Providers::new(&ai, &usage, language_provider).map_err(|_| "graph_providers_unavailable")?
+    let mut providers = Providers::new(&ai, &usage, language_provider)
+        .map_err(|_| "graph_providers_unavailable")?
         .with_audit(store.data_root(), &project_id)?;
     // CGv2.5: Drex batch size selected by the batch qualification.
     if let Some(batch) = execution.cg25.and_then(|f| f.drex_batch) {
         let batch = batch.clamp(1, Phase0Flags::MAX_DREX_BATCH);
         // Batches above 3 use the 64 KiB body envelope validated by the probe.
-        providers.one = providers.one.with_batch_limits(batch, if batch > 3 { 65_536 } else { 24_576 });
+        providers.one = providers
+            .one
+            .with_batch_limits(batch, if batch > 3 { 65_536 } else { 24_576 });
     }
     let mut active = jobs.0.lock().map_err(|_| STORAGE)?;
     if active.values().any(|job| job.running) {
@@ -691,14 +784,21 @@ pub fn cg2_start(
         return Err(OVERSPEND);
     }
     let committed = spend(&ledger(store.data_root())?)?.committed();
-    let ceiling = if execution.unlimited { None } else { Some(committed.saturating_add(authorized_microusd).min(MAX_TOTAL)) };
-    if ceiling.is_some_and(|limit| committed.saturating_add(STEP_HOLD)>limit) {
+    let ceiling = if execution.unlimited {
+        None
+    } else {
+        Some(committed.saturating_add(authorized_microusd).min(MAX_TOTAL))
+    };
+    if ceiling.is_some_and(|limit| committed.saturating_add(STEP_HOLD) > limit) {
         return Err(BUDGET);
     }
     store.enroll_evolution(&project_id).map_err(|_| STORAGE)?;
     store.recover_evolution(&project_id).map_err(|_| STORAGE)?;
     if let Some(object) = retry_object {
-        if !store.retry_evolution(&project_id, &object).map_err(|_| STORAGE)? {
+        if !store
+            .retry_evolution(&project_id, &object)
+            .map_err(|_| STORAGE)?
+        {
             return Err("graph_retry_unavailable");
         }
     }
@@ -706,19 +806,34 @@ pub fn cg2_start(
     // start; only a pending bounded reconciliation is honoured.
     let scoped_project = execution.cg25.is_some_and(|f| f.scoped_discovery);
     if scoped_project {
-        store.refresh_scoped_reconciliation(&project_id).map_err(|_| STORAGE)?;
+        store
+            .refresh_scoped_reconciliation(&project_id)
+            .map_err(|_| STORAGE)?;
     } else {
-        store.refresh_discovery_deltas(&project_id).map_err(|_| STORAGE)?;
+        store
+            .refresh_discovery_deltas(&project_id)
+            .map_err(|_| STORAGE)?;
     }
-    store.resume_cancelled_evolution(&project_id).map_err(|_| STORAGE)?;
-    store.resume_luna_citations(&project_id).map_err(|_| STORAGE)?;
-    store.resume_p4_wire_failures(&project_id).map_err(|_| STORAGE)?;
+    store
+        .resume_cancelled_evolution(&project_id)
+        .map_err(|_| STORAGE)?;
+    store
+        .resume_luna_citations(&project_id)
+        .map_err(|_| STORAGE)?;
+    store
+        .resume_p4_wire_failures(&project_id)
+        .map_err(|_| STORAGE)?;
     // CGv2.5: a reasoner request in flight when the process ended may have
     // reached the provider; it becomes uncertain and is never resent.
-    store.recover_reasoner_requests(&project_id).map_err(|_| STORAGE)?;
-    store.stale_cg25_relations(&project_id).map_err(|_| STORAGE)?;
+    store
+        .recover_reasoner_requests(&project_id)
+        .map_err(|_| STORAGE)?;
+    store
+        .stale_cg25_relations(&project_id)
+        .map_err(|_| STORAGE)?;
     if store.app_graph_next_work(&project_id)?.is_none()
-        && !store.app_graph_provider_changed(&project_id, language_provider)? {
+        && !store.app_graph_provider_changed(&project_id, language_provider)?
+    {
         return Err("graph_no_eligible_work");
     }
     store.grant_app_graph(&project_id, language_provider, true)?;
@@ -784,7 +899,8 @@ pub fn cg2_start(
         {
             let sends = timing.clone();
             providers.one.observe_sends(Arc::new(move |id: &str| {
-                sends.log(serde_json::json!({"provider":"drex","request_id":id,"state":"dispatch"}));
+                sends
+                    .log(serde_json::json!({"provider":"drex","request_id":id,"state":"dispatch"}));
             }));
         }
         let drex = MeteredDrex(&providers.one, &usage, &providers.throttle, &timing);
@@ -887,87 +1003,91 @@ pub fn cg2_start(
             outcome = report.outcome;
             error = report.error;
         } else {
-        loop {
-            if stop.load(Ordering::Acquire) {
-                outcome = "cancelled";
-                break;
-            }
-            let now = time::OffsetDateTime::now_utc().unix_timestamp();
-            match store.app_graph_next_work(&project_id) {
-                Ok(None) => break,
-                Ok(Some(due)) if due > now => {
-                    stage("waiting_to_retry");
-                    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
-                    continue;
-                }
-                Ok(Some(_)) => {}
-                Err(code) => {
-                    outcome = "failed";
-                    error = Some(code);
+            loop {
+                if stop.load(Ordering::Acquire) {
+                    outcome = "cancelled";
                     break;
                 }
-            }
-            if steps_remaining == 0 {
-                tokio::task::yield_now().await;
-                steps_remaining = STEPS_PER_BATCH;
-                continue;
-            }
-            steps_remaining -= 1;
-            let step = format!("step:{}", uuid::Uuid::new_v4());
-            if let Err(code) = reserve_scoped(store.data_root(), &step, STEP_HOLD, ceiling) {
-                outcome = if code == BUDGET { "budget_exhausted" } else { "failed" };
-                error = Some(code);
-                break;
-            }
-            let result = store
-                .step_evolution_with(
-                    &project_id,
-                    time::OffsetDateTime::now_utc().unix_timestamp(),
-                    &pipeline,
-                    &stop,
-                    &schedule,
-                )
-                .await;
-            // A crash before settlement keeps the entire durable hold. A
-            // successful step can release only the allowance it did not use.
-            if result.is_ok()
-                && !providers.overrun.load(Ordering::Acquire)
-                && store.app_graph_has_overrun() == Ok(false)
-            {
-                if let Err(code) = settle(store.data_root(), &step, usage.take()) {
-                    outcome = "failed";
-                    error = Some(code);
-                    break;
-                }
-            }
-            if let Some(reason) = providers.throttle.get() {
-                outcome = "provider_throttled";
-                error = Some(throttle_code(reason));
-                break;
-            }
-            match result {
-                Ok(None) => break,
-                Ok(Some(_)) => {
-                    let halt = store.app_graph_has_overrun();
-                    if providers.overrun.load(Ordering::Acquire) || halt == Ok(true) {
-                        let archived = freeze(store.data_root());
+                let now = time::OffsetDateTime::now_utc().unix_timestamp();
+                match store.app_graph_next_work(&project_id) {
+                    Ok(None) => break,
+                    Ok(Some(due)) if due > now => {
+                        stage("waiting_to_retry");
+                        tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+                        continue;
+                    }
+                    Ok(Some(_)) => {}
+                    Err(code) => {
                         outcome = "failed";
-                        error = Some(archived.err().unwrap_or(OVERSPEND));
+                        error = Some(code);
                         break;
                     }
-                    if halt.is_err() {
+                }
+                if steps_remaining == 0 {
+                    tokio::task::yield_now().await;
+                    steps_remaining = STEPS_PER_BATCH;
+                    continue;
+                }
+                steps_remaining -= 1;
+                let step = format!("step:{}", uuid::Uuid::new_v4());
+                if let Err(code) = reserve_scoped(store.data_root(), &step, STEP_HOLD, ceiling) {
+                    outcome = if code == BUDGET {
+                        "budget_exhausted"
+                    } else {
+                        "failed"
+                    };
+                    error = Some(code);
+                    break;
+                }
+                let result = store
+                    .step_evolution_with(
+                        &project_id,
+                        time::OffsetDateTime::now_utc().unix_timestamp(),
+                        &pipeline,
+                        &stop,
+                        &schedule,
+                    )
+                    .await;
+                // A crash before settlement keeps the entire durable hold. A
+                // successful step can release only the allowance it did not use.
+                if result.is_ok()
+                    && !providers.overrun.load(Ordering::Acquire)
+                    && store.app_graph_has_overrun() == Ok(false)
+                {
+                    if let Err(code) = settle(store.data_root(), &step, usage.take()) {
+                        outcome = "failed";
+                        error = Some(code);
+                        break;
+                    }
+                }
+                if let Some(reason) = providers.throttle.get() {
+                    outcome = "provider_throttled";
+                    error = Some(throttle_code(reason));
+                    break;
+                }
+                match result {
+                    Ok(None) => break,
+                    Ok(Some(_)) => {
+                        let halt = store.app_graph_has_overrun();
+                        if providers.overrun.load(Ordering::Acquire) || halt == Ok(true) {
+                            let archived = freeze(store.data_root());
+                            outcome = "failed";
+                            error = Some(archived.err().unwrap_or(OVERSPEND));
+                            break;
+                        }
+                        if halt.is_err() {
+                            outcome = "failed";
+                            error = Some(STORAGE);
+                            break;
+                        }
+                    }
+                    Err(_) => {
                         outcome = "failed";
                         error = Some(STORAGE);
                         break;
                     }
                 }
-                Err(_) => {
-                    outcome = "failed";
-                    error = Some(STORAGE);
-                    break;
-                }
             }
-        }
         }
         if stop.load(Ordering::Acquire) {
             outcome = "cancelled";
@@ -1013,16 +1133,26 @@ mod tests {
         let flags: Phase0Flags = serde_json::from_str(
             r#"{"pipelined":true,"pipelined_jobs":8,"streaming":true,"scoped_discovery":true,
                 "native_segments":true,"reasoner":true,"selective_negative_diagnostic":true}"#,
-        ).unwrap();
+        )
+        .unwrap();
         let schedule = flags.schedule(true);
         assert_eq!(schedule.max_running, 8);
         assert!(schedule.scoped_discovery && schedule.streaming);
-        assert_eq!(schedule.extraction_provider, None, "P1 takes no provider slot");
+        assert_eq!(
+            schedule.extraction_provider, None,
+            "P1 takes no provider slot"
+        );
         assert!(flags.cg25_reasoner());
         assert!(!flags.reasoner_v1(), "contract v2 is the default");
-        let rollback: Phase0Flags = serde_json::from_str(r#"{"reasoner":true,"native_segments":true,"reasoner_contract":1}"#).unwrap();
+        let rollback: Phase0Flags = serde_json::from_str(
+            r#"{"reasoner":true,"native_segments":true,"reasoner_contract":1}"#,
+        )
+        .unwrap();
         assert!(rollback.reasoner_v1());
-        assert_eq!(flags.routing(true), classification::MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC);
+        assert_eq!(
+            flags.routing(true),
+            classification::MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC
+        );
         // The reasoner never runs without native segments; defaults stay legacy.
         let partial: Phase0Flags = serde_json::from_str(r#"{"reasoner":true}"#).unwrap();
         assert!(!partial.cg25_reasoner());
@@ -1034,137 +1164,251 @@ mod tests {
     #[test]
     fn phase0_flags_are_off_by_default_scoped_per_project_and_selective_only_for_muse() {
         let root = tempfile::tempdir().unwrap();
-        std::fs::write(root.path().join("graph-diagnostic-config.json"),
+        std::fs::write(
+            root.path().join("graph-diagnostic-config.json"),
             br#"{"version":1,"projects":{
                 "legacy":{"language_provider":"opencode","unlimited":true},
                 "phase0":{"language_provider":"opencode","unlimited":false,
                           "cg25":{"concurrency":true,"selective_negative_diagnostic":true}},
                 "luna":{"language_provider":"openai","unlimited":false,
-                        "cg25":{"selective_negative_diagnostic":true}}}}"#).unwrap();
-        let legacy = execution(root.path(), "legacy").unwrap().cg25.unwrap_or_default();
+                        "cg25":{"selective_negative_diagnostic":true}}}}"#,
+        )
+        .unwrap();
+        let legacy = execution(root.path(), "legacy")
+            .unwrap()
+            .cg25
+            .unwrap_or_default();
         assert_eq!(legacy, Phase0Flags::default());
         assert_eq!(legacy.limiter().limit("opencode"), 1);
-        assert_eq!(legacy.routing(true), classification::MUSE_DIAGNOSTIC_ROUTING);
+        assert_eq!(
+            legacy.routing(true),
+            classification::MUSE_DIAGNOSTIC_ROUTING
+        );
         let phase0 = execution(root.path(), "phase0").unwrap().cg25.unwrap();
         assert_eq!(phase0.limiter().limit("opencode"), 8);
-        assert_eq!(phase0.routing(true), classification::MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC);
-        assert_eq!(phase0.audit_ppm(true).len(), classification::SELECTIVE_NEGATIVE_AUDIT_PPM.len());
+        assert_eq!(
+            phase0.routing(true),
+            classification::MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC
+        );
+        assert_eq!(
+            phase0.audit_ppm(true).len(),
+            classification::SELECTIVE_NEGATIVE_AUDIT_PPM.len()
+        );
         let luna = execution(root.path(), "luna").unwrap().cg25.unwrap();
-        assert_eq!(luna.routing(false), APP_DIAGNOSTIC_ROUTING, "selective routing is Muse-only");
-        assert_eq!(luna.limiter().limit("openai"), 1, "concurrency stays off unless enabled");
+        assert_eq!(
+            luna.routing(false),
+            APP_DIAGNOSTIC_ROUTING,
+            "selective routing is Muse-only"
+        );
+        assert_eq!(
+            luna.limiter().limit("openai"),
+            1,
+            "concurrency stays off unless enabled"
+        );
         std::fs::write(root.path().join("graph-diagnostic-config.json"),
             br#"{"version":1,"projects":{"x":{"language_provider":"opencode","unlimited":false,"cg25":{"bypass":true}}}}"#).unwrap();
-        assert_eq!(execution(root.path(), "x").err(), Some("graph_diagnostic_config_invalid"));
+        assert_eq!(
+            execution(root.path(), "x").err(),
+            Some("graph_diagnostic_config_invalid")
+        );
     }
 
     #[test]
     fn owner_project_configuration_is_scoped_and_unlimited_ledger_keeps_reservations() {
         let root = tempfile::tempdir().unwrap();
-        assert_eq!(execution(root.path(), "old").unwrap().language_provider, "openai");
+        assert_eq!(
+            execution(root.path(), "old").unwrap().language_provider,
+            "openai"
+        );
         std::fs::write(root.path().join("graph-diagnostic-config.json"),
             br#"{"version":1,"projects":{"muse":{"language_provider":"opencode","unlimited":true}}}"#).unwrap();
         let selected = execution(root.path(), "muse").unwrap();
-        assert_eq!(selected.language_provider, "opencode"); assert!(selected.unlimited);
+        assert_eq!(selected.language_provider, "opencode");
+        assert!(selected.unlimited);
         assert!(!execution(root.path(), "old").unwrap().unlimited);
         reserve(root.path(), "historical", MAX_TOTAL, MAX_TOTAL).unwrap();
-        assert_eq!(reserve(root.path(), "step:bounded", STEP_HOLD, MAX_TOTAL), Err(BUDGET));
+        assert_eq!(
+            reserve(root.path(), "step:bounded", STEP_HOLD, MAX_TOTAL),
+            Err(BUDGET)
+        );
         reserve_scoped(root.path(), "step:owner-unlimited", STEP_HOLD, None).unwrap();
-        assert_eq!(reserve_scoped(root.path(), "step:owner-unlimited", STEP_HOLD, None), Err("graph_attempt_already_reserved"));
-        settle(root.path(), "step:owner-unlimited", (100,200)).unwrap();
+        assert_eq!(
+            reserve_scoped(root.path(), "step:owner-unlimited", STEP_HOLD, None),
+            Err("graph_attempt_already_reserved")
+        );
+        settle(root.path(), "step:owner-unlimited", (100, 200)).unwrap();
         let current = spend(&ledger(root.path()).unwrap()).unwrap();
-        assert_eq!(current.committed(), MAX_TOTAL+300);
+        assert_eq!(current.committed(), MAX_TOTAL + 300);
         assert_eq!(current.unresolved_usage_microusd, 200);
         assert_eq!(current.prior_unsettled_envelopes_microusd, MAX_TOTAL);
     }
 
     #[test]
     fn muse_configuration_uses_exact_model_contracts_and_independent_verifier() {
-        use crate::providers::{ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
         use crate::graph_v2::verification::Verifier;
+        use crate::providers::{ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
         let root = tempfile::tempdir().unwrap();
-        let ai = AiService::new(AiConfigStore::new(root.path().join("ai.json")), Arc::new(MemorySecretStore::default()), None);
+        let ai = AiService::new(
+            AiConfigStore::new(root.path().join("ai.json")),
+            Arc::new(MemorySecretStore::default()),
+            None,
+        );
         let usage = Arc::new(StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS));
         let providers = Providers::new(&ai, &usage, "opencode").unwrap();
         assert_eq!(providers.extractor.version(), MUSE_EXTRACTOR);
-        for d in [providers.two.descriptor(),providers.verifier.descriptor()] {
-            assert_eq!(d.provider,"opencode"); assert_eq!(d.model,"muse-spark-1.3-contributor");
-            assert!(d.valid()); assert_eq!(d.output_microusd_per_million,200_000);
+        for d in [providers.two.descriptor(), providers.verifier.descriptor()] {
+            assert_eq!(d.provider, "opencode");
+            assert_eq!(d.model, "muse-spark-1.3-contributor");
+            assert!(d.valid());
+            assert_eq!(d.output_microusd_per_million, 200_000);
         }
-        assert_ne!(providers.two.descriptor().key(),providers.verifier.descriptor().key());
-        assert!(providers.verifier.qualified_for(crate::graph_v2::verification::MUSE_DIAGNOSTIC_POLICY));
-        assert!(!providers.verifier.qualified_for(crate::graph_v2::verification::POLICY));
+        assert_ne!(
+            providers.two.descriptor().key(),
+            providers.verifier.descriptor().key()
+        );
+        assert!(providers
+            .verifier
+            .qualified_for(crate::graph_v2::verification::MUSE_DIAGNOSTIC_POLICY));
+        assert!(!providers
+            .verifier
+            .qualified_for(crate::graph_v2::verification::POLICY));
     }
 
     #[test]
     fn graph_composition_stays_on_luna_when_general_text_provider_changes() {
-        use crate::providers::{ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
         use crate::graph_v2::verification::Verifier;
+        use crate::providers::{ai_config::AiConfigStore, secrets::tests::MemorySecretStore};
         let root = tempfile::tempdir().unwrap();
-        let ai = AiService::new(AiConfigStore::new(root.path().join("ai.json")),
-            Arc::new(MemorySecretStore::default()), None);
+        let ai = AiService::new(
+            AiConfigStore::new(root.path().join("ai.json")),
+            Arc::new(MemorySecretStore::default()),
+            None,
+        );
         ai.set_credential("opencode", "fixture-go-key").unwrap();
         assert_eq!(ai.language_provider(), "opencode");
         let usage = Arc::new(StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS));
         let providers = Providers::new(&ai, &usage, GRAPH_LANGUAGE_PROVIDER).unwrap();
-        assert_eq!(providers.extractor.version(), crate::providers::graph_app::LUNA_EXTRACTOR);
+        assert_eq!(
+            providers.extractor.version(),
+            crate::providers::graph_app::LUNA_EXTRACTOR
+        );
         for descriptor in [providers.two.descriptor(), providers.verifier.descriptor()] {
             assert_eq!(descriptor.provider, "openai");
             assert_eq!(descriptor.model, "gpt-6-luna");
         }
-        assert_eq!(providers.one.descriptor(), &crate::providers::graph_drex::descriptor());
+        assert_eq!(
+            providers.one.descriptor(),
+            &crate::providers::graph_drex::descriptor()
+        );
     }
 
     #[test]
     fn rejected_embedding_credentials_halt_without_releasing_unknown_usage() {
         struct Rejected(crate::graph_v2::project::EmbeddingIdentity);
         impl embedding::Provider for Rejected {
-            fn identity(&self) -> &crate::graph_v2::project::EmbeddingIdentity { &self.0 }
-            fn embed<'a>(&'a self, _: &'a [String]) -> BoxFuture<'a, Result<embedding::Batch, embedding::Failure>> {
+            fn identity(&self) -> &crate::graph_v2::project::EmbeddingIdentity {
+                &self.0
+            }
+            fn embed<'a>(
+                &'a self,
+                _: &'a [String],
+            ) -> BoxFuture<'a, Result<embedding::Batch, embedding::Failure>> {
                 Box::pin(async { Err(embedding::Failure::Credential) })
             }
         }
-        let provider = Rejected(crate::providers::graph_embedding::OPTIONS[2].identity("2026-11-22T00:00:00Z".into()));
+        let provider = Rejected(
+            crate::providers::graph_embedding::OPTIONS[2].identity("2026-11-22T00:00:00Z".into()),
+        );
         let usage = StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS);
         let halt = std::sync::OnceLock::new();
         let metered = MeteredEmbedding(&provider, &usage, &halt, &Timing(None));
         use crate::graph_v2::embedding::Provider;
-        assert!(matches!(crate::recall::testing::run(metered.embed(&["fixture".into()])), Err(embedding::Failure::Credential)));
+        assert!(matches!(
+            crate::recall::testing::run(metered.embed(&["fixture".into()])),
+            Err(embedding::Failure::Credential)
+        ));
         assert_eq!(halt.get(), Some(&classification::Failure::NotConfigured));
         assert!(usage.take().1 > 0);
     }
 
     #[test]
     fn luna_wire_upgrade_does_not_dispatch_over_an_unknown_legacy_hold() {
-        use crate::{runtime::NativeRuntime, storage::{capture_store::CreateCaptureInput, knowledge_store::NewKnowledgeObject}};
         use crate::providers::graph_app::{LEGACY_LUNA_EXTRACTOR, LUNA_EXTRACTOR};
+        use crate::{
+            runtime::NativeRuntime,
+            storage::{capture_store::CreateCaptureInput, knowledge_store::NewKnowledgeObject},
+        };
         use std::sync::atomic::AtomicUsize;
         struct NeverDispatch(AtomicUsize);
         impl ClaimExtractor for NeverDispatch {
-            fn version(&self) -> &str { LUNA_EXTRACTOR }
-            fn extract<'a>(&'a self, _: &'a Snapshot) -> BoxFuture<'a, Result<Extraction, ExtractionFailure>> {
+            fn version(&self) -> &str {
+                LUNA_EXTRACTOR
+            }
+            fn extract<'a>(
+                &'a self,
+                _: &'a Snapshot,
+            ) -> BoxFuture<'a, Result<Extraction, ExtractionFailure>> {
                 self.0.fetch_add(1, Ordering::SeqCst);
                 Box::pin(async { Err(ExtractionFailure::Unavailable) })
             }
         }
         let root = tempfile::tempdir().unwrap();
         let store = NativeRuntime::acquire(root.path()).unwrap();
-        let project = store.create_graph_project("Unknown hold",
-            &crate::providers::graph_embedding::OPTIONS[2].identity("2026-11-22T00:00:00Z".into()), true).unwrap().id;
-        let capture = store.create(CreateCaptureInput { source: "text".into(), content: "A. Source.".into(),
-            project_id: Some(project.clone()) }).unwrap();
-        let object = store.record_distillation(&capture.id, vec![NewKnowledgeObject { kind: "idea".into(),
-            title: "A".into(), body: "Source.".into(), source_start: 0, source_end: 10 }]).unwrap().remove(0);
+        let project = store
+            .create_graph_project(
+                "Unknown hold",
+                &crate::providers::graph_embedding::OPTIONS[2]
+                    .identity("2026-11-22T00:00:00Z".into()),
+                true,
+            )
+            .unwrap()
+            .id;
+        let capture = store
+            .create(CreateCaptureInput {
+                source: "text".into(),
+                content: "A. Source.".into(),
+                project_id: Some(project.clone()),
+            })
+            .unwrap();
+        let object = store
+            .record_distillation(
+                &capture.id,
+                vec![NewKnowledgeObject {
+                    kind: "idea".into(),
+                    title: "A".into(),
+                    body: "Source.".into(),
+                    source_start: 0,
+                    source_end: 10,
+                }],
+            )
+            .unwrap()
+            .remove(0);
         let source = store.graph_claim_source(&project, &object.id).unwrap();
         let snapshot = source.snapshot();
         let old = classification::fingerprint(&("p1", LEGACY_LUNA_EXTRACTOR, &snapshot.key));
         reserve(root.path(), &old, 0, MAX_TOTAL).unwrap();
         let inner = NeverDispatch(AtomicUsize::new(0));
         let stop = AtomicBool::new(false);
-        let held = HeldExtraction { inner: &inner, store: &store, stop: &stop, ceiling: Some(MAX_TOTAL) };
-        assert!(matches!(crate::recall::testing::run(held.extract(snapshot)), Err(ExtractionFailure::AttemptAlreadyRecorded)));
+        let held = HeldExtraction {
+            inner: &inner,
+            store: &store,
+            stop: &stop,
+            ceiling: Some(MAX_TOTAL),
+        };
+        assert!(matches!(
+            crate::recall::testing::run(held.extract(snapshot)),
+            Err(ExtractionFailure::AttemptAlreadyRecorded)
+        ));
         assert_eq!(inner.0.load(Ordering::SeqCst), 0);
         let new = classification::fingerprint(&("p1", LUNA_EXTRACTOR, &snapshot.key));
-        assert!(!ledger(root.path()).unwrap().query_row("SELECT EXISTS(SELECT 1 FROM holds WHERE id=?1)", [&new], |r| r.get::<_, bool>(0)).unwrap());
+        assert!(!ledger(root.path())
+            .unwrap()
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM holds WHERE id=?1)",
+                [&new],
+                |r| r.get::<_, bool>(0)
+            )
+            .unwrap());
     }
 
     #[test]
@@ -1176,10 +1420,23 @@ mod tests {
         let project = store.create_project("Restart status").unwrap().id;
         store.enroll_evolution(&project).unwrap();
         drop(store);
-        let lab = Lab { store: CaptureStore::open(&path).unwrap() };
-        assert_eq!(restored_phase(&lab.store.evolution_progress(&project).unwrap()), "completed");
-        lab.object(&project, "idea", "Queued source", "Waiting for explicit analysis.");
-        assert_eq!(restored_phase(&lab.store.evolution_progress(&project).unwrap()), "paused");
+        let lab = Lab {
+            store: CaptureStore::open(&path).unwrap(),
+        };
+        assert_eq!(
+            restored_phase(&lab.store.evolution_progress(&project).unwrap()),
+            "completed"
+        );
+        lab.object(
+            &project,
+            "idea",
+            "Queued source",
+            "Waiting for explicit analysis.",
+        );
+        assert_eq!(
+            restored_phase(&lab.store.evolution_progress(&project).unwrap()),
+            "paused"
+        );
     }
 
     #[test]
@@ -1196,7 +1453,10 @@ mod tests {
             spend(&ledger(root.path()).unwrap()).unwrap().committed(),
             MAX_TOTAL
         );
-        assert_eq!(reserve(root.path(), "step-3", STEP_HOLD, MAX_TOTAL), Err(BUDGET));
+        assert_eq!(
+            reserve(root.path(), "step-3", STEP_HOLD, MAX_TOTAL),
+            Err(BUDGET)
+        );
         freeze(root.path()).unwrap();
         assert_eq!(reserve(root.path(), "step-4", 0, MAX_TOTAL), Err(OVERSPEND));
     }
@@ -1232,7 +1492,13 @@ mod tests {
             settle(root.path(), &id, (1_000, 0)).unwrap();
         }
         reserve(root.path(), "step:unknown", STEP_HOLD, ceiling).unwrap();
-        assert_eq!(reserve(root.path(), "step:next", STEP_HOLD, ceiling), Err(BUDGET));
-        assert_eq!(spend(&ledger(root.path()).unwrap()).unwrap().committed(), prior + 16_000 + STEP_HOLD);
+        assert_eq!(
+            reserve(root.path(), "step:next", STEP_HOLD, ceiling),
+            Err(BUDGET)
+        );
+        assert_eq!(
+            spend(&ledger(root.path()).unwrap()).unwrap().committed(),
+            prior + 16_000 + STEP_HOLD
+        );
     }
 }

@@ -20,11 +20,11 @@
 //! highest-scoring sources are queued and one bounded project-wide
 //! reconciliation pass is requested for quiescence.
 use super::capture_store::CaptureStore;
+use super::capture_store::StoreError;
 use super::graph_v2_classification::Result;
 use super::graph_v2_index::{content_tokens, current_text, current_vectors, max_cosine};
-use super::capture_store::StoreError;
-use crate::graph_v2::classification::Failure;
 use crate::graph_v2::classification::fingerprint;
+use crate::graph_v2::classification::Failure;
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -111,11 +111,21 @@ pub(crate) fn plan_record(
             unindexed.insert(object);
         }
     }
-    Ok(ScopedPlan { version: VERSION.into(), floor, bounded, partners: partners.clone(), unindexed })
+    Ok(ScopedPlan {
+        version: VERSION.into(),
+        floor,
+        bounded,
+        partners: partners.clone(),
+        unindexed,
+    })
 }
 
 /// Latest scoped record of every other planned, fully indexed source.
-fn planned_neighbors(c: &Connection, project: &str, focus: &str) -> Result<Vec<(String, ScopedPlan)>> {
+fn planned_neighbors(
+    c: &Connection,
+    project: &str,
+    focus: &str,
+) -> Result<Vec<(String, ScopedPlan)>> {
     let mut query = c.prepare(
         "SELECT j.object_id, j.plan FROM cg2_evolution_jobs j
          WHERE j.project_id=?1 AND j.object_id<>?2 AND j.plan IS NOT NULL
@@ -123,7 +133,9 @@ fn planned_neighbors(c: &Connection, project: &str, focus: &str) -> Result<Vec<(
                WHERE k.project_id=j.project_id AND k.object_id=j.object_id AND k.plan IS NOT NULL)",
     )?;
     let rows = query
-        .query_map(params![project, focus], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
+        .query_map(params![project, focus], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+        })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     let mut out = Vec::new();
     let mut seen = BTreeSet::new();
@@ -137,7 +149,9 @@ fn planned_neighbors(c: &Connection, project: &str, focus: &str) -> Result<Vec<(
             .and_then(|d| d.get("scoped"))
             .and_then(|s| serde_json::from_value::<ScopedPlan>(s.clone()).ok())
         {
-            if scoped.version == VERSION && super::graph_v2_index::object_indexed(c, project, &object).unwrap_or(false) {
+            if scoped.version == VERSION
+                && super::graph_v2_index::object_indexed(c, project, &object).unwrap_or(false)
+            {
                 out.push((object, scoped));
             }
         }
@@ -202,7 +216,10 @@ impl CaptureStore {
                 }
                 let theirs = current_vectors(&c, project, &object).unwrap_or_default();
                 let dense = max_cosine(&mine, &theirs);
-                let lexical = jaccard(&my_tokens, &content_tokens(&current_text(&c, project, &object).unwrap_or_default()));
+                let lexical = jaccard(
+                    &my_tokens,
+                    &content_tokens(&current_text(&c, project, &object).unwrap_or_default()),
+                );
                 if dense >= scoped.admission() || lexical >= LEXICAL_MIN {
                     candidates.push((object, dense.max(lexical), "newly_relevant"));
                 } else if planned_revision.is_some() && scoped.bounded {
@@ -285,9 +302,13 @@ impl CaptureStore {
     pub(crate) fn refresh_scoped_reconciliation(&self, project: &str) -> Result<usize> {
         let requested: bool = {
             let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-            c.query_row("SELECT requested FROM cg25_reconcile WHERE project_id=?1", [project], |r| r.get::<_, i64>(0))
-                .optional()?
-                .is_some_and(|v| v == 1)
+            c.query_row(
+                "SELECT requested FROM cg25_reconcile WHERE project_id=?1",
+                [project],
+                |r| r.get::<_, i64>(0),
+            )
+            .optional()?
+            .is_some_and(|v| v == 1)
         };
         if !requested {
             return Ok(0);
@@ -305,7 +326,10 @@ impl CaptureStore {
         if queued > 0 || !busy_after {
             self.journaled_write(|w| {
                 w.domain(|c| {
-                    c.execute("UPDATE cg25_reconcile SET requested=0 WHERE project_id=?1", [project])?;
+                    c.execute(
+                        "UPDATE cg25_reconcile SET requested=0 WHERE project_id=?1",
+                        [project],
+                    )?;
                     Ok::<_, super::graph_v2_classification::Error>(())
                 })
             })
@@ -321,7 +345,12 @@ mod tests {
 
     #[test]
     fn admission_uses_floor_when_bounded_and_relevance_minimum_otherwise() {
-        let mut plan = ScopedPlan { version: VERSION.into(), floor: Some(0.62), bounded: true, ..Default::default() };
+        let mut plan = ScopedPlan {
+            version: VERSION.into(),
+            floor: Some(0.62),
+            bounded: true,
+            ..Default::default()
+        };
         assert_eq!(plan.admission(), 0.62);
         plan.bounded = false;
         assert_eq!(plan.admission(), RELEVANCE_MIN);

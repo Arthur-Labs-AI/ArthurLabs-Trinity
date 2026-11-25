@@ -22,7 +22,10 @@ pub(crate) struct ProviderLimiter {
 }
 
 impl ProviderLimiter {
-    pub(crate) fn new(limits: impl IntoIterator<Item = (&'static str, usize)>, default: usize) -> Self {
+    pub(crate) fn new(
+        limits: impl IntoIterator<Item = (&'static str, usize)>,
+        default: usize,
+    ) -> Self {
         let default = default.max(1);
         let mut map = BTreeMap::new();
         let mut sizes = BTreeMap::new();
@@ -31,7 +34,12 @@ impl ProviderLimiter {
             map.insert(provider.to_owned(), Arc::new(Semaphore::new(size)));
             sizes.insert(provider.to_owned(), size);
         }
-        Self { limits: map, sizes, default, fallback: Arc::new(Semaphore::new(default)) }
+        Self {
+            limits: map,
+            sizes,
+            default,
+            fallback: Arc::new(Semaphore::new(default)),
+        }
     }
 
     /// One request at a time for every provider. This is the historical behaviour
@@ -224,7 +232,10 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     fn runtime() -> tokio::runtime::Runtime {
-        tokio::runtime::Builder::new_current_thread().enable_time().build().unwrap()
+        tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap()
     }
 
     #[test]
@@ -259,7 +270,10 @@ mod tests {
             assert_eq!(limiter.limit(provider), 1);
         }
         let held = limiter.try_acquire("drex").unwrap();
-        assert!(limiter.try_acquire("opencode").is_none(), "serial shares one fallback slot");
+        assert!(
+            limiter.try_acquire("opencode").is_none(),
+            "serial shares one fallback slot"
+        );
         drop(held);
     }
 

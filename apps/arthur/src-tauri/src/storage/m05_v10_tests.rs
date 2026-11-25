@@ -269,7 +269,9 @@ fn fingerprint(c: &Connection) -> Vec<(String, Vec<Vec<Value>>)> {
                 .unwrap()
                 .collect::<rusqlite::Result<Vec<_>>>()
                 .unwrap()
-                .into_iter().filter(|column| column != "graph_embedding").collect();
+                .into_iter()
+                .filter(|column| column != "graph_embedding")
+                .collect();
             let mut s = c
                 .prepare(&format!(
                     "SELECT {} FROM {table} ORDER BY {}",
@@ -1427,7 +1429,9 @@ fn synthetic_disk_upgrade_reopens_and_v9_binary_refuses_without_touching_bytes()
     // version ahead of this build is refused without a byte changing.
     {
         let ahead = Connection::open(&path).unwrap();
-        ahead.pragma_update(None, "user_version", migrations::SCHEMA_VERSION + 1).unwrap();
+        ahead
+            .pragma_update(None, "user_version", migrations::SCHEMA_VERSION + 1)
+            .unwrap();
     }
     let bytes = std::fs::read(&path).unwrap();
     let error = match CaptureStore::open(&path) {
@@ -1519,8 +1523,7 @@ fn seal_and_new_incarnation_keep_old_tip_and_cannot_reactivate_it() {
 }
 
 #[test]
-fn steps_eleven_through_seventeen_add_the_pairing_import_and_graph_tables_and_keep_every_row(
-) {
+fn steps_eleven_through_seventeen_add_the_pairing_import_and_graph_tables_and_keep_every_row() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("v10.db");
     let store = CaptureStore::open_v9(&path).unwrap();
@@ -1535,8 +1538,17 @@ fn steps_eleven_through_seventeen_add_the_pairing_import_and_graph_tables_and_ke
     // The production opener takes the v10 file to the current schema and starts the journal.
     let store = CaptureStore::open(&path).unwrap();
     let c = store.connection.lock().unwrap();
-    assert_eq!(scalar(&c, "PRAGMA user_version"), migrations::SCHEMA_VERSION);
-    assert_eq!(scalar(&c, "SELECT count(*) FROM projects WHERE graph_embedding IS NOT NULL"), 0);
+    assert_eq!(
+        scalar(&c, "PRAGMA user_version"),
+        migrations::SCHEMA_VERSION
+    );
+    assert_eq!(
+        scalar(
+            &c,
+            "SELECT count(*) FROM projects WHERE graph_embedding IS NOT NULL"
+        ),
+        0
+    );
     assert_eq!(fingerprint(&c), before);
     assert_eq!(counts(&c), counts_before);
     let added: BTreeSet<String> = names(&c, "table", "*")
@@ -1561,7 +1573,17 @@ fn steps_eleven_through_seventeen_add_the_pairing_import_and_graph_tables_and_ke
     .iter()
     .map(|s| s.to_string())
     .collect();
-    for line in migrations::SCHEMA_V12.lines().chain(migrations::SCHEMA_V13.lines()).chain(migrations::SCHEMA_V14.lines()).chain(migrations::SCHEMA_V15.lines()).chain(migrations::SCHEMA_V16.lines()).chain(migrations::SCHEMA_V17.lines()).chain(migrations::SCHEMA_V18.lines()).chain(migrations::SCHEMA_V19.lines()).chain(migrations::SCHEMA_V20.lines()) {
+    for line in migrations::SCHEMA_V12
+        .lines()
+        .chain(migrations::SCHEMA_V13.lines())
+        .chain(migrations::SCHEMA_V14.lines())
+        .chain(migrations::SCHEMA_V15.lines())
+        .chain(migrations::SCHEMA_V16.lines())
+        .chain(migrations::SCHEMA_V17.lines())
+        .chain(migrations::SCHEMA_V18.lines())
+        .chain(migrations::SCHEMA_V19.lines())
+        .chain(migrations::SCHEMA_V20.lines())
+    {
         if let Some(rest) = line.strip_prefix("CREATE TABLE ") {
             expected.insert(rest.split('(').next().unwrap().trim().to_string());
         }

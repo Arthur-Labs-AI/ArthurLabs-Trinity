@@ -85,7 +85,9 @@ impl Idea {
         }
     }
     fn text(&self, segment: usize) -> Option<&str> {
-        self.segments.get(segment).and_then(|&(s, e)| self.body.get(s..e))
+        self.segments
+            .get(segment)
+            .and_then(|&(s, e)| self.body.get(s..e))
     }
 }
 
@@ -124,7 +126,10 @@ pub trait Reasoner: Send + Sync {
     ) -> std::pin::Pin<
         Box<
             dyn std::future::Future<
-                    Output = Result<super::classification::Completion, super::classification::ProviderFailure>,
+                    Output = Result<
+                        super::classification::Completion,
+                        super::classification::ProviderFailure,
+                    >,
                 > + Send
                 + 'a,
         >,
@@ -186,7 +191,11 @@ pub fn alias(index: usize) -> String {
 /// `MAX_SEGMENTS`, each clipped to `MAX_SEGMENT_BYTES` on a char boundary.
 /// Indices stay the native indices, so citations remain exact.
 fn shown(idea: &Idea, hinted: &BTreeSet<usize>) -> Vec<Value> {
-    let mut order: Vec<usize> = hinted.iter().copied().filter(|&i| i < idea.segments.len()).collect();
+    let mut order: Vec<usize> = hinted
+        .iter()
+        .copied()
+        .filter(|&i| i < idea.segments.len())
+        .collect();
     order.extend((0..idea.segments.len()).filter(|i| !hinted.contains(i)));
     order.truncate(MAX_SEGMENTS);
     order.sort_unstable();
@@ -204,8 +213,11 @@ fn shown(idea: &Idea, hinted: &BTreeSet<usize>) -> Vec<Value> {
 }
 
 pub fn wire_input(request: &Request) -> Value {
-    let focus_hints: BTreeSet<usize> =
-        request.partners.iter().flat_map(|p| p.hints.iter().map(|h| h.focus_segment)).collect();
+    let focus_hints: BTreeSet<usize> = request
+        .partners
+        .iter()
+        .flat_map(|p| p.hints.iter().map(|h| h.focus_segment))
+        .collect();
     json!({
         "focus": {"title": request.focus.title, "segments": shown(&request.focus, &focus_hints)},
         "partners": request.partners.iter().enumerate().map(|(i, p)| {
@@ -262,7 +274,8 @@ Each relation quotes exact text: focus_quotes from focus segments only, partner_
 State subject, action, scope and conditions alignment. direction is focus_to_partner, partner_to_focus or symmetric. Give the strongest competing interpretation and why in one short sentence. Use uncertainty high when underdetermined. \
 You do not verify relations; an independent check happens elsewhere. Do not emit reasoning traces.";
 
-const ONTOLOGY: &str = include_str!("../../../../../docs/architecture/cognitive-graph-v2/ontology.md");
+const ONTOLOGY: &str =
+    include_str!("../../../../../docs/architecture/cognitive-graph-v2/ontology.md");
 
 /// The exact system prompt for a contract. v1 appends the whole ontology
 /// file (as qualified). v2 appends only the relation table with its examples
@@ -272,7 +285,10 @@ pub fn system_prompt(contract: Contract) -> String {
     match contract {
         Contract::V1 => format!("{}\n{}", INSTRUCTIONS, ONTOLOGY),
         Contract::V2 => {
-            let table = ONTOLOGY.split("## P4 operational contract").next().unwrap_or(ONTOLOGY);
+            let table = ONTOLOGY
+                .split("## P4 operational contract")
+                .next()
+                .unwrap_or(ONTOLOGY);
             format!("{}\n{}", INSTRUCTIONS_V2, table.trim_end())
         }
     }
@@ -296,12 +312,25 @@ pub fn schema_v2() -> Value {
 }
 
 fn object(properties: Value) -> Value {
-    let required: Vec<String> = properties.as_object().expect("properties").keys().cloned().collect();
+    let required: Vec<String> = properties
+        .as_object()
+        .expect("properties")
+        .keys()
+        .cloned()
+        .collect();
     json!({"type":"object","additionalProperties":false,"properties":properties,"required":required})
 }
 
 fn kinds() -> Vec<&'static str> {
-    vec!["duplicates", "extends", "depends_on", "contradicts", "derived_from", "supersedes", "supports"]
+    vec![
+        "duplicates",
+        "extends",
+        "depends_on",
+        "contradicts",
+        "derived_from",
+        "supersedes",
+        "supports",
+    ]
 }
 
 pub fn schema() -> Value {
@@ -321,11 +350,13 @@ pub fn schema() -> Value {
         "competing":object(json!({"kind":{"type":"string","enum":competing_kinds},"why":{"type":"string"}})),
         "uncertainty":{"type":"string","enum":["low","medium","high"]},
     }));
-    object(json!({"partners":{"type":"array","maxItems":MAX_PARTNERS,"items":object(json!({
-        "partner":{"type":"string"},
-        "relations":{"type":"array","maxItems":MAX_RELATIONS_PER_PAIR,"items":relation},
-        "abstain":{"type":"string","enum":["none","no_relation","insufficient_evidence","ambiguous"]},
-    }))}}))
+    object(
+        json!({"partners":{"type":"array","maxItems":MAX_PARTNERS,"items":object(json!({
+            "partner":{"type":"string"},
+            "relations":{"type":"array","maxItems":MAX_RELATIONS_PER_PAIR,"items":relation},
+            "abstain":{"type":"string","enum":["none","no_relation","insufficient_evidence","ambiguous"]},
+        }))}}),
+    )
 }
 
 // ----------------------------------------------------------------------------
@@ -351,6 +382,7 @@ pub enum Subject {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[allow(clippy::enum_variant_names)]
 pub enum Action {
     SameAction,
     CompatibleAction,
@@ -412,6 +444,7 @@ pub struct Competing {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+#[allow(clippy::enum_variant_names)]
 pub enum Force {
     InForce,
     ProposedOrDraft,
@@ -614,7 +647,10 @@ pub fn safeguard(r: &WireRelation) -> Result<(), &'static str> {
             }
         }
         RelationKind::Duplicates => {
-            if r.subject != Subject::SameReferent || r.action != Action::SameAction || r.scope != Scope::Same {
+            if r.subject != Subject::SameReferent
+                || r.action != Action::SameAction
+                || r.scope != Scope::Same
+            {
                 return Err("duplicate_needs_same_referent_action_scope");
             }
         }
@@ -643,7 +679,11 @@ pub fn safeguard(r: &WireRelation) -> Result<(), &'static str> {
 /// target) must be compatible with the kind. These rules restate Relation
 /// Ontology v2 over the model's own reading of the complete sources; they
 /// contain no keyword matching and never upgrade a relation.
-pub fn status_compatible(kind: RelationKind, source: &Status, target: &Status) -> Result<(), &'static str> {
+pub fn status_compatible(
+    kind: RelationKind,
+    source: &Status,
+    target: &Status,
+) -> Result<(), &'static str> {
     use Force::*;
     use PropositionType::*;
     let committed = |s: &Status| s.force == InForce;
@@ -663,7 +703,10 @@ pub fn status_compatible(kind: RelationKind, source: &Status, target: &Status) -
             if source.kind != target.kind {
                 return Err("contradiction_type_mismatch");
             }
-            if matches!((source.time, target.time), (Time::Historical, Time::Current) | (Time::Current, Time::Historical)) {
+            if matches!(
+                (source.time, target.time),
+                (Time::Historical, Time::Current) | (Time::Current, Time::Historical)
+            ) {
                 return Err("contradiction_disjoint_time");
             }
         }
@@ -719,8 +762,10 @@ fn inconsistent(a: RelationKind, b: RelationKind) -> bool {
     use RelationKind::*;
     matches!(
         (a, b),
-        (Contradicts, Duplicates) | (Duplicates, Contradicts)
-            | (Contradicts, Supports) | (Supports, Contradicts)
+        (Contradicts, Duplicates)
+            | (Duplicates, Contradicts)
+            | (Contradicts, Supports)
+            | (Supports, Contradicts)
     )
 }
 
@@ -728,10 +773,17 @@ pub fn validate(request: &Request, output: &WireOutput) -> Result<Outcome, Outpu
     validate_with(Contract::V1, request, output)
 }
 
-pub fn validate_with(contract: Contract, request: &Request, output: &WireOutput) -> Result<Outcome, OutputError> {
+pub fn validate_with(
+    contract: Contract,
+    request: &Request,
+    output: &WireOutput,
+) -> Result<Outcome, OutputError> {
     let mut outcome = Outcome::default();
     let mut answered = BTreeSet::new();
-    let endpoint = |idea: &Idea| Endpoint { object: idea.object.clone(), revision: idea.revision.clone() };
+    let endpoint = |idea: &Idea| Endpoint {
+        object: idea.object.clone(),
+        revision: idea.revision.clone(),
+    };
     for wp in &output.partners {
         let index = (0..request.partners.len())
             .find(|&i| alias(i) == wp.partner)
@@ -749,14 +801,22 @@ pub fn validate_with(contract: Contract, request: &Request, output: &WireOutput)
             continue;
         }
         if wp.abstain != Abstain::None {
-            outcome.rejections.push(Rejection { partner: object.clone(), kind: None, reason: "abstain_with_relations" });
+            outcome.rejections.push(Rejection {
+                partner: object.clone(),
+                kind: None,
+                reason: "abstain_with_relations",
+            });
             outcome.unresolved.push(object);
             continue;
         }
         let mut accepted: Vec<Proposal> = Vec::new();
         let mut seen = BTreeSet::new();
         for r in &wp.relations {
-            let reject = |reason| Rejection { partner: object.clone(), kind: Some(r.kind), reason };
+            let reject = |reason| Rejection {
+                partner: object.clone(),
+                kind: Some(r.kind),
+                reason,
+            };
             if !seen.insert((kind_name(r.kind), r.direction as u8)) {
                 outcome.rejections.push(reject("duplicate_relation"));
                 continue;
@@ -785,12 +845,19 @@ pub fn validate_with(contract: Contract, request: &Request, output: &WireOutput)
                 WireDirection::PartnerToFocus => true,
                 WireDirection::Symmetric => p.object < f.object,
             };
-            let ((source, (ss, sg)), (target, (ts, tg))) =
-                if swap { ((p, other), (f, focus)) } else { ((f, focus), (p, other)) };
-            let (source_status, target_status) =
-                if swap { (r.partner_status, r.focus_status) } else { (r.focus_status, r.partner_status) };
+            let ((source, (ss, sg)), (target, (ts, tg))) = if swap {
+                ((p, other), (f, focus))
+            } else {
+                ((f, focus), (p, other))
+            };
+            let (source_status, target_status) = if swap {
+                (r.partner_status, r.focus_status)
+            } else {
+                (r.focus_status, r.partner_status)
+            };
             if contract == Contract::V2 {
-                let (Some(ss_), Some(ts_)) = (source_status.as_ref(), target_status.as_ref()) else {
+                let (Some(ss_), Some(ts_)) = (source_status.as_ref(), target_status.as_ref())
+                else {
                     outcome.rejections.push(reject("missing_semantic_status"));
                     continue;
                 };
@@ -819,10 +886,16 @@ pub fn validate_with(contract: Contract, request: &Request, output: &WireOutput)
                 target_status,
             });
         }
-        let clash = accepted.iter().any(|a| accepted.iter().any(|b| inconsistent(a.kind, b.kind)));
+        let clash = accepted
+            .iter()
+            .any(|a| accepted.iter().any(|b| inconsistent(a.kind, b.kind)));
         if clash {
             for a in &accepted {
-                outcome.rejections.push(Rejection { partner: object.clone(), kind: Some(a.kind), reason: "inconsistent_relations" });
+                outcome.rejections.push(Rejection {
+                    partner: object.clone(),
+                    kind: Some(a.kind),
+                    reason: "inconsistent_relations",
+                });
             }
             outcome.unresolved.push(object);
         } else if accepted.is_empty() {
@@ -845,18 +918,41 @@ pub(crate) mod tests {
 
     pub(crate) fn idea(object: &str, title: &str, body: &str) -> Idea {
         let segments = super::super::segments::sentences(body);
-        Idea { object: object.into(), revision: format!("{object}@1"), title: title.into(), body: body.into(), segments }
+        Idea {
+            object: object.into(),
+            revision: format!("{object}@1"),
+            title: title.into(),
+            body: body.into(),
+            segments,
+        }
     }
 
     pub(crate) fn request(focus: Idea, partners: Vec<Idea>) -> Request {
         Request {
             id: "req".into(),
             focus,
-            partners: partners.into_iter().map(|idea| Partner { idea, hints: vec![Hint { focus_segment: 0, partner_segment: 0, drex: None }] }).collect(),
+            partners: partners
+                .into_iter()
+                .map(|idea| Partner {
+                    idea,
+                    hints: vec![Hint {
+                        focus_segment: 0,
+                        partner_segment: 0,
+                        drex: None,
+                    }],
+                })
+                .collect(),
         }
     }
 
-    pub(crate) fn rel(kind: &str, direction: &str, f: (i64, &str), p: (i64, &str), subject: &str, action: &str) -> Value {
+    pub(crate) fn rel(
+        kind: &str,
+        direction: &str,
+        f: (i64, &str),
+        p: (i64, &str),
+        subject: &str,
+        action: &str,
+    ) -> Value {
         json!({"kind":kind,"direction":direction,
             "focus_quotes":[{"segment":f.0,"quote":f.1}],"partner_quotes":[{"segment":p.0,"quote":p.1}],
             "subject":subject,"action":action,"scope":"same","conditions":"compatible",
@@ -869,10 +965,18 @@ pub(crate) mod tests {
 
     fn sample() -> Request {
         request(
-            idea("b-offline", "Offline", "App requires complete offline operation. Drafts are kept locally."),
+            idea(
+                "b-offline",
+                "Offline",
+                "App requires complete offline operation. Drafts are kept locally.",
+            ),
             vec![
                 idea("a-online", "Online", "App requires permanent internet."),
-                idea("c-owner", "Отговорник", "Контролният слой определя само един отговорник."),
+                idea(
+                    "c-owner",
+                    "Отговорник",
+                    "Контролният слой определя само един отговорник.",
+                ),
             ],
         )
     }
@@ -889,7 +993,10 @@ pub(crate) mod tests {
         assert!(wire.contains("\"partner\":\"P1\""));
         // Drex votes never reach the reasoner.
         let mut voted = req.clone();
-        voted.partners[0].hints[0].drex = Some(DrexVote { kind: Some(RelationKind::Contradicts), focus_is_source: None });
+        voted.partners[0].hints[0].drex = Some(DrexVote {
+            kind: Some(RelationKind::Contradicts),
+            focus_is_source: None,
+        });
         assert_eq!(wire_input(&voted), wire_input(&req));
     }
 
@@ -906,7 +1013,10 @@ pub(crate) mod tests {
         // Symmetric: ordered by object ID.
         assert_eq!(p.source.object, "a-online");
         assert_eq!(p.target.object, "b-offline");
-        assert_eq!(&req.focus.body[p.target_spans[0].start_utf8..p.target_spans[0].end_utf8], "requires complete offline operation");
+        assert_eq!(
+            &req.focus.body[p.target_spans[0].start_utf8..p.target_spans[0].end_utf8],
+            "requires complete offline operation"
+        );
         assert_eq!(o.unrelated, vec!["c-owner".to_string()]);
     }
 
@@ -914,19 +1024,45 @@ pub(crate) mod tests {
     fn invented_mixed_or_ambiguous_quotes_are_rejected() {
         let req = sample();
         for (f, p, reason) in [
-            ((0, "requires full offline mode"), (0, "requires permanent internet"), "quote_not_in_segment"),
+            (
+                (0, "requires full offline mode"),
+                (0, "requires permanent internet"),
+                "quote_not_in_segment",
+            ),
             // Partner quote taken from the focus: evidence mixing.
-            ((0, "requires complete offline operation"), (0, "Drafts are kept locally"), "quote_not_in_segment"),
-            ((7, "App"), (0, "requires permanent internet"), "unknown_segment"),
-            ((-1, "Offline"), (0, "requires permanent internet"), "no_body_citation"),
+            (
+                (0, "requires complete offline operation"),
+                (0, "Drafts are kept locally"),
+                "quote_not_in_segment",
+            ),
+            (
+                (7, "App"),
+                (0, "requires permanent internet"),
+                "unknown_segment",
+            ),
+            (
+                (-1, "Offline"),
+                (0, "requires permanent internet"),
+                "no_body_citation",
+            ),
         ] {
-            let o = validate(&req, &out(json!([{"partner":"P1","abstain":"none","relations":[
-                rel("contradicts","symmetric",f,p,"same_referent","opposed_action")]}]))).unwrap();
+            let o = validate(
+                &req,
+                &out(json!([{"partner":"P1","abstain":"none","relations":[
+                rel("contradicts","symmetric",f,p,"same_referent","opposed_action")]}])),
+            )
+            .unwrap();
             assert!(o.proposals.is_empty());
             assert_eq!(o.rejections[0].reason, reason);
-            assert_eq!(o.unresolved, vec!["a-online".to_string(), "c-owner".to_string()]);
+            assert_eq!(
+                o.unresolved,
+                vec!["a-online".to_string(), "c-owner".to_string()]
+            );
         }
-        let dup = request(idea("f", "T", "Sync now, then sync now again."), vec![idea("g", "U", "Sync now please.")]);
+        let dup = request(
+            idea("f", "T", "Sync now, then sync now again."),
+            vec![idea("g", "U", "Sync now please.")],
+        );
         for (quote, reason) in [("ync now", "quote_not_unique"), ("Sy", "quote_too_short")] {
             let o = validate(&dup, &out(json!([{"partner":"P1","abstain":"none","relations":[
                 rel("extends","focus_to_partner",(0,quote),(0,"Sync now please"),"same_referent","compatible_action")]}]))).unwrap();
@@ -949,13 +1085,20 @@ pub(crate) mod tests {
     #[test]
     fn supersession_endpoints_follow_the_stated_direction() {
         let req = request(
-            idea("z-new", "New policy", "This policy replaces the 2024 retention rule."),
+            idea(
+                "z-new",
+                "New policy",
+                "This policy replaces the 2024 retention rule.",
+            ),
             vec![idea("a-old", "Old rule", "Retain logs for 30 days.")],
         );
         let o = validate(&req, &out(json!([{"partner":"P1","abstain":"none","relations":[
             rel("supersedes","focus_to_partner",(0,"replaces the 2024 retention rule"),(0,"Retain logs for 30 days"),"same_referent","same_action")]}]))).unwrap();
         let p = &o.proposals[0];
-        assert_eq!((p.source.object.as_str(), p.target.object.as_str()), ("z-new", "a-old"));
+        assert_eq!(
+            (p.source.object.as_str(), p.target.object.as_str()),
+            ("z-new", "a-old")
+        );
         let o = validate(&req, &out(json!([{"partner":"P1","abstain":"none","relations":[
             rel("supersedes","symmetric",(0,"replaces the 2024 retention rule"),(0,"Retain logs for 30 days"),"same_referent","same_action")]}]))).unwrap();
         assert_eq!(o.rejections[0].reason, "direction_shape");
@@ -964,8 +1107,16 @@ pub(crate) mod tests {
     #[test]
     fn multiple_relations_per_pair_and_inconsistent_sets() {
         let req = request(
-            idea("f", "Ledger", "Each run has one owner. The owner records transitions in a ledger."),
-            vec![idea("g", "Audit", "Audits read the run ledger to find the owner.")],
+            idea(
+                "f",
+                "Ledger",
+                "Each run has one owner. The owner records transitions in a ledger.",
+            ),
+            vec![idea(
+                "g",
+                "Audit",
+                "Audits read the run ledger to find the owner.",
+            )],
         );
         let both = json!([{"partner":"P1","abstain":"none","relations":[
             rel("supports","focus_to_partner",(1,"records transitions in a ledger"),(0,"Audits read the run ledger"),"related_referent","compatible_action"),
@@ -978,15 +1129,29 @@ pub(crate) mod tests {
             rel("contradicts","symmetric",(0,"Each run has one owner"),(0,"to find the owner"),"same_referent","opposed_action")]}]);
         let o = validate(&req, &out(clash)).unwrap();
         assert!(o.proposals.is_empty());
-        assert!(o.rejections.iter().all(|r| r.reason == "inconsistent_relations"));
+        assert!(o
+            .rejections
+            .iter()
+            .all(|r| r.reason == "inconsistent_relations"));
     }
 
     #[test]
     fn unknown_or_repeated_partners_fail_the_whole_response() {
         let req = sample();
-        assert_eq!(validate(&req, &out(json!([{"partner":"P9","abstain":"no_relation","relations":[]}]))), Err(OutputError::UnknownPartner));
         assert_eq!(
-            validate(&req, &out(json!([{"partner":"P1","abstain":"no_relation","relations":[]},{"partner":"P1","abstain":"no_relation","relations":[]}]))),
+            validate(
+                &req,
+                &out(json!([{"partner":"P9","abstain":"no_relation","relations":[]}]))
+            ),
+            Err(OutputError::UnknownPartner)
+        );
+        assert_eq!(
+            validate(
+                &req,
+                &out(
+                    json!([{"partner":"P1","abstain":"no_relation","relations":[]},{"partner":"P1","abstain":"no_relation","relations":[]}])
+                )
+            ),
             Err(OutputError::DuplicatePartner)
         );
         assert_eq!(decode(br#"{"partners":[{"partner":"P1","relations":[],"abstain":"none","verified":true}]}"#).err(), Some(OutputError::Malformed));
@@ -995,14 +1160,25 @@ pub(crate) mod tests {
     #[test]
     fn bilingual_duplicate_is_accepted_with_exact_cyrillic_spans() {
         let req = request(
-            idea("en", "Owner", "The control plane should assign one owner to each active workflow."),
-            vec![idea("bg", "Отговорник", "Контролният слой определя само един отговорник за всеки активен процес.")],
+            idea(
+                "en",
+                "Owner",
+                "The control plane should assign one owner to each active workflow.",
+            ),
+            vec![idea(
+                "bg",
+                "Отговорник",
+                "Контролният слой определя само един отговорник за всеки активен процес.",
+            )],
         );
         let o = validate(&req, &out(json!([{"partner":"P1","abstain":"none","relations":[
             rel("duplicates","symmetric",(0,"assign one owner to each active workflow"),(0,"само един отговорник за всеки активен процес"),"same_referent","same_action")]}]))).unwrap();
         let p = &o.proposals[0];
         assert_eq!(p.source.object, "bg");
-        assert_eq!(&req.partners[0].idea.body[p.source_spans[0].start_utf8..p.source_spans[0].end_utf8], "само един отговорник за всеки активен процес");
+        assert_eq!(
+            &req.partners[0].idea.body[p.source_spans[0].start_utf8..p.source_spans[0].end_utf8],
+            "само един отговорник за всеки активен процес"
+        );
     }
 
     #[test]
@@ -1013,9 +1189,17 @@ pub(crate) mod tests {
             body.push_str(&long);
             body.push(' ');
         }
-        let req = request(idea("f", "T", &body), (0..4).map(|i| idea(&format!("p{i}"), "U", &body)).collect());
+        let req = request(
+            idea("f", "T", &body),
+            (0..4).map(|i| idea(&format!("p{i}"), "U", &body)).collect(),
+        );
         assert_eq!(req.validate(), Err(RequestError::TooLarge));
-        let five = request(idea("f", "T", "a b c."), (0..5).map(|i| idea(&format!("p{i}"), "U", "x y z.")).collect());
+        let five = request(
+            idea("f", "T", "a b c."),
+            (0..5)
+                .map(|i| idea(&format!("p{i}"), "U", "x y z."))
+                .collect(),
+        );
         assert_eq!(five.validate(), Err(RequestError::TooManyPartners));
     }
 
@@ -1023,7 +1207,16 @@ pub(crate) mod tests {
         json!({"force": force, "type": kind, "time": time})
     }
 
-    fn rel2(kind: &str, direction: &str, f: (i64, &str), p: (i64, &str), subject: &str, action: &str, fs: Value, ps: Value) -> Value {
+    fn rel2(
+        kind: &str,
+        direction: &str,
+        f: (i64, &str),
+        p: (i64, &str),
+        subject: &str,
+        action: &str,
+        fs: Value,
+        ps: Value,
+    ) -> Value {
         let mut r = rel(kind, direction, f, p, subject, action);
         r["focus_status"] = fs;
         r["partner_status"] = ps;
@@ -1031,7 +1224,10 @@ pub(crate) mod tests {
     }
 
     fn v2(req: &Request, relations: Vec<Value>) -> Outcome {
-        let out: WireOutput = serde_json::from_value(json!({"partners":[{"partner":"P1","abstain":"none","relations":relations}]})).unwrap();
+        let out: WireOutput = serde_json::from_value(
+            json!({"partners":[{"partner":"P1","abstain":"none","relations":relations}]}),
+        )
+        .unwrap();
         validate_with(Contract::V2, req, &out).unwrap()
     }
 
@@ -1045,40 +1241,122 @@ pub(crate) mod tests {
     #[test]
     fn v2_schema_requires_status_and_prompt_drops_the_p4_section() {
         let s = schema_v2().to_string();
-        assert!(s.contains("focus_status") && s.contains("proposed_or_draft") && s.contains("observation_or_result"));
-        assert!(!schema().to_string().contains("focus_status"), "v1 contract unchanged");
+        assert!(
+            s.contains("focus_status")
+                && s.contains("proposed_or_draft")
+                && s.contains("observation_or_result")
+        );
+        assert!(
+            !schema().to_string().contains("focus_status"),
+            "v1 contract unchanged"
+        );
         let p2 = system_prompt(Contract::V2);
-        assert!(p2.contains("effective time or trigger") && !p2.contains("P4 operational contract"));
-        assert!(system_prompt(Contract::V1).contains("P4 operational contract"), "v1 prompt unchanged");
+        assert!(
+            p2.contains("effective time or trigger") && !p2.contains("P4 operational contract")
+        );
+        assert!(
+            system_prompt(Contract::V1).contains("P4 operational contract"),
+            "v1 prompt unchanged"
+        );
         assert_eq!(Contract::V2.version(), "cg25.reasoner.2");
     }
 
     #[test]
     fn a_draft_cannot_supersede_but_an_adopted_rule_can() {
         let req = route_pair();
-        let q = ((1, "Ноемврийското решение отменя августовския маршрут за преглед"), (0, "The August design sent every code review through the larger cloud model"));
-        let draft = v2(&req, vec![rel2("supersedes", "focus_to_partner", q.0, q.1, "same_referent", "same_action",
-            st("proposed_or_draft", "rule_or_decision", "future"), st("in_force", "rule_or_decision", "current"))]);
+        let q = (
+            (
+                1,
+                "Ноемврийското решение отменя августовския маршрут за преглед",
+            ),
+            (
+                0,
+                "The August design sent every code review through the larger cloud model",
+            ),
+        );
+        let draft = v2(
+            &req,
+            vec![rel2(
+                "supersedes",
+                "focus_to_partner",
+                q.0,
+                q.1,
+                "same_referent",
+                "same_action",
+                st("proposed_or_draft", "rule_or_decision", "future"),
+                st("in_force", "rule_or_decision", "current"),
+            )],
+        );
         assert!(draft.proposals.is_empty());
-        assert_eq!(draft.rejections[0].reason, "supersession_source_not_in_force");
-        let adopted = v2(&req, vec![rel2("supersedes", "focus_to_partner", q.0, q.1, "same_referent", "same_action",
-            st("in_force", "rule_or_decision", "current"), st("rejected_or_retired", "rule_or_decision", "historical"))]);
+        assert_eq!(
+            draft.rejections[0].reason,
+            "supersession_source_not_in_force"
+        );
+        let adopted = v2(
+            &req,
+            vec![rel2(
+                "supersedes",
+                "focus_to_partner",
+                q.0,
+                q.1,
+                "same_referent",
+                "same_action",
+                st("in_force", "rule_or_decision", "current"),
+                st("rejected_or_retired", "rule_or_decision", "historical"),
+            )],
+        );
         assert_eq!(adopted.proposals.len(), 1);
-        assert_eq!(adopted.proposals[0].source_status.unwrap().force, Force::InForce);
+        assert_eq!(
+            adopted.proposals[0].source_status.unwrap().force,
+            Force::InForce
+        );
         // The historical cost observation is never the retired governing rule (G10/G13).
-        let effect = v2(&req, vec![rel2("supersedes", "focus_to_partner", q.0, (1, "That made small changes cost as much as release changes"), "same_referent", "same_action",
-            st("in_force", "rule_or_decision", "current"), st("in_force", "observation_or_result", "historical"))]);
-        assert_eq!(effect.rejections[0].reason, "supersession_target_not_governing_rule");
+        let effect = v2(
+            &req,
+            vec![rel2(
+                "supersedes",
+                "focus_to_partner",
+                q.0,
+                (1, "That made small changes cost as much as release changes"),
+                "same_referent",
+                "same_action",
+                st("in_force", "rule_or_decision", "current"),
+                st("in_force", "observation_or_result", "historical"),
+            )],
+        );
+        assert_eq!(
+            effect.rejections[0].reason,
+            "supersession_target_not_governing_rule"
+        );
     }
 
     #[test]
     fn a_draft_can_still_support_extend_or_duplicate() {
         let req = request(
-            idea("f", "Draft", "Draft for discussion. Local checks run first for every change."),
-            vec![idea("g", "Pilot", "In the pilot, local checks caught most formatting issues before review.")],
+            idea(
+                "f",
+                "Draft",
+                "Draft for discussion. Local checks run first for every change.",
+            ),
+            vec![idea(
+                "g",
+                "Pilot",
+                "In the pilot, local checks caught most formatting issues before review.",
+            )],
         );
-        let o = v2(&req, vec![rel2("supports", "partner_to_focus", (1, "Local checks run first for every change"), (0, "local checks caught most formatting issues"), "same_referent", "compatible_action",
-            st("proposed_or_draft", "rule_or_decision", "future"), st("in_force", "observation_or_result", "historical"))]);
+        let o = v2(
+            &req,
+            vec![rel2(
+                "supports",
+                "partner_to_focus",
+                (1, "Local checks run first for every change"),
+                (0, "local checks caught most formatting issues"),
+                "same_referent",
+                "compatible_action",
+                st("proposed_or_draft", "rule_or_decision", "future"),
+                st("in_force", "observation_or_result", "historical"),
+            )],
+        );
         assert_eq!(o.proposals.len(), 1, "{:?}", o.rejections);
     }
 
@@ -1088,32 +1366,118 @@ pub(crate) mod tests {
             idea("f", "Test", "At the restart test the platform kept the attempt identifier and did not repeat the request."),
             vec![idea("g", "Rule", "If the app stops after dispatch, keep the attempt identifier and never repeat the request.")],
         );
-        let q = ((0, "the platform kept the attempt identifier"), (0, "keep the attempt identifier and never repeat the request"));
-        let dup = v2(&req, vec![rel2("duplicates", "symmetric", q.0, q.1, "same_referent", "same_action",
-            st("in_force", "observation_or_result", "historical"), st("in_force", "rule_or_decision", "current"))]);
+        let q = (
+            (0, "the platform kept the attempt identifier"),
+            (
+                0,
+                "keep the attempt identifier and never repeat the request",
+            ),
+        );
+        let dup = v2(
+            &req,
+            vec![rel2(
+                "duplicates",
+                "symmetric",
+                q.0,
+                q.1,
+                "same_referent",
+                "same_action",
+                st("in_force", "observation_or_result", "historical"),
+                st("in_force", "rule_or_decision", "current"),
+            )],
+        );
         assert_eq!(dup.rejections[0].reason, "duplicate_status_mismatch");
-        let sup = v2(&req, vec![rel2("supports", "focus_to_partner", q.0, q.1, "same_referent", "same_action",
-            st("in_force", "observation_or_result", "historical"), st("in_force", "rule_or_decision", "current"))]);
+        let sup = v2(
+            &req,
+            vec![rel2(
+                "supports",
+                "focus_to_partner",
+                q.0,
+                q.1,
+                "same_referent",
+                "same_action",
+                st("in_force", "observation_or_result", "historical"),
+                st("in_force", "rule_or_decision", "current"),
+            )],
+        );
         assert_eq!(sup.proposals.len(), 1);
-        let alt = v2(&req, vec![rel2("contradicts", "symmetric", q.0, q.1, "same_referent", "opposed_action",
-            st("proposed_or_draft", "rule_or_decision", "future"), st("in_force", "rule_or_decision", "current"))]);
-        assert_eq!(alt.rejections[0].reason, "contradiction_needs_two_commitments_in_force");
-        let then_now = v2(&req, vec![rel2("contradicts", "symmetric", q.0, q.1, "same_referent", "opposed_action",
-            st("in_force", "rule_or_decision", "historical"), st("in_force", "rule_or_decision", "current"))]);
+        let alt = v2(
+            &req,
+            vec![rel2(
+                "contradicts",
+                "symmetric",
+                q.0,
+                q.1,
+                "same_referent",
+                "opposed_action",
+                st("proposed_or_draft", "rule_or_decision", "future"),
+                st("in_force", "rule_or_decision", "current"),
+            )],
+        );
+        assert_eq!(
+            alt.rejections[0].reason,
+            "contradiction_needs_two_commitments_in_force"
+        );
+        let then_now = v2(
+            &req,
+            vec![rel2(
+                "contradicts",
+                "symmetric",
+                q.0,
+                q.1,
+                "same_referent",
+                "opposed_action",
+                st("in_force", "rule_or_decision", "historical"),
+                st("in_force", "rule_or_decision", "current"),
+            )],
+        );
         assert_eq!(then_now.rejections[0].reason, "contradiction_disjoint_time");
     }
 
     #[test]
     fn v2_requires_status_and_orients_it_with_direction() {
         let req = route_pair();
-        let missing = v2(&req, vec![rel("extends", "focus_to_partner", (1, "Ноемврийското решение отменя августовския маршрут за преглед"), (0, "The August design sent every code review through the larger cloud model"), "same_referent", "compatible_action")]);
+        let missing = v2(
+            &req,
+            vec![rel(
+                "extends",
+                "focus_to_partner",
+                (
+                    1,
+                    "Ноемврийското решение отменя августовския маршрут за преглед",
+                ),
+                (
+                    0,
+                    "The August design sent every code review through the larger cloud model",
+                ),
+                "same_referent",
+                "compatible_action",
+            )],
+        );
         assert_eq!(missing.rejections[0].reason, "missing_semantic_status");
-        let o = v2(&req, vec![rel2("derived_from", "partner_to_focus", (1, "Ноемврийското решение отменя августовския маршрут за преглед"), (1, "That made small changes cost as much as release changes"), "related_referent", "compatible_action",
-            st("in_force", "observation_or_result", "historical"), st("in_force", "rule_or_decision", "current"))]);
+        let o = v2(
+            &req,
+            vec![rel2(
+                "derived_from",
+                "partner_to_focus",
+                (
+                    1,
+                    "Ноемврийското решение отменя августовския маршрут за преглед",
+                ),
+                (1, "That made small changes cost as much as release changes"),
+                "related_referent",
+                "compatible_action",
+                st("in_force", "observation_or_result", "historical"),
+                st("in_force", "rule_or_decision", "current"),
+            )],
+        );
         // Partner (decision) -> focus (finding): oriented source = partner.
         assert_eq!(o.proposals.len(), 1, "{:?}", o.rejections);
         assert_eq!(o.proposals[0].source.object, "old");
-        assert_eq!(o.proposals[0].source_status.unwrap().kind, PropositionType::RuleOrDecision);
+        assert_eq!(
+            o.proposals[0].source_status.unwrap().kind,
+            PropositionType::RuleOrDecision
+        );
         // v1 ignores status entirely (rollback path unchanged).
         let out: WireOutput = serde_json::from_value(json!({"partners":[{"partner":"P1","abstain":"none","relations":[
             rel("extends", "focus_to_partner", (1, "Ноемврийското решение отменя августовския маршрут за преглед"), (0, "The August design sent every code review through the larger cloud model"), "same_referent", "compatible_action")]}]})).unwrap();
@@ -1123,11 +1487,30 @@ pub(crate) mod tests {
     #[test]
     fn a_replacement_with_a_different_action_can_supersede() {
         let req = request(
-            idea("new", "Gate", "We replace the south gate entrance with the east gate for all couriers."),
-            vec![idea("old", "Courier entrance", "Couriers enter at the south gate.")],
+            idea(
+                "new",
+                "Gate",
+                "We replace the south gate entrance with the east gate for all couriers.",
+            ),
+            vec![idea(
+                "old",
+                "Courier entrance",
+                "Couriers enter at the south gate.",
+            )],
         );
-        let o = v2(&req, vec![rel2("supersedes", "focus_to_partner", (0, "We replace the south gate entrance with the east gate"), (0, "Couriers enter at the south gate"), "same_referent", "distinct_action",
-            st("in_force", "rule_or_decision", "current"), st("in_force", "rule_or_decision", "current"))]);
+        let o = v2(
+            &req,
+            vec![rel2(
+                "supersedes",
+                "focus_to_partner",
+                (0, "We replace the south gate entrance with the east gate"),
+                (0, "Couriers enter at the south gate"),
+                "same_referent",
+                "distinct_action",
+                st("in_force", "rule_or_decision", "current"),
+                st("in_force", "rule_or_decision", "current"),
+            )],
+        );
         assert_eq!(o.proposals.len(), 1, "{:?}", o.rejections);
     }
 }

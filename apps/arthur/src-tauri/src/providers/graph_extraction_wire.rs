@@ -152,15 +152,24 @@ pub(super) fn extraction(bytes: &[u8], snapshot: &Snapshot) -> Result<Extraction
 #[test]
 fn live_citation_reproduction_requires_the_condition_inside_an_anchor() {
     let fixture: Value = serde_json::from_str(include_str!(
-        "../../../../../docs/architecture/cognitive-graph-v2/live-citation-reproduction.json")).unwrap();
+        "../../../../../docs/architecture/cognitive-graph-v2/live-citation-reproduction.json"
+    ))
+    .unwrap();
     let snapshot: Snapshot = serde_json::from_value(fixture["snapshot"].clone()).unwrap();
     let mut reply = fixture["reply"].clone();
-    assert!(matches!(extraction(&serde_json::to_vec(&reply).unwrap(), &snapshot), Err(Failure::InvalidCitation)));
+    assert!(matches!(
+        extraction(&serde_json::to_vec(&reply).unwrap(), &snapshot),
+        Err(Failure::InvalidCitation)
+    ));
     // Preserve the exact qualifier and its only_when semantics. Expanding the
     // proposition anchor, rather than relaxing validation, satisfies the contract.
-    reply["claims"][0]["anchors"][0]["quote"] = json!(snapshot.body.split_once(". ").unwrap().0.to_owned() + ".");
+    reply["claims"][0]["anchors"][0]["quote"] =
+        json!(snapshot.body.split_once(". ").unwrap().0.to_owned() + ".");
     let corrected = extraction(&serde_json::to_vec(&reply).unwrap(), &snapshot).unwrap();
     assert_eq!(corrected.claims.len(), 3);
-    assert_eq!(corrected.claims[0].conditions[0].kind, crate::graph_v2::claims::ConditionKind::OnlyWhen);
+    assert_eq!(
+        corrected.claims[0].conditions[0].kind,
+        crate::graph_v2::claims::ConditionKind::OnlyWhen
+    );
     corrected.validate(&snapshot).unwrap();
 }

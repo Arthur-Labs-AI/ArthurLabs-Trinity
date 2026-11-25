@@ -402,11 +402,18 @@ fn insert_row(c: &Connection, e: EntityKind, row: &codec::RowImage) -> Result<us
         fields.push(codec::PROJECT_EMBEDDING_FIELD);
         let mut values = insert_values(e, row)?;
         values.push(sql_value(value)?);
-        return c.execute(&insert_fields(e, &fields), rusqlite::params_from_iter(values))
+        return c
+            .execute(
+                &insert_fields(e, &fields),
+                rusqlite::params_from_iter(values),
+            )
             .map_err(|_| Error::Storage);
     }
-    c.execute(&insert_sql(e), rusqlite::params_from_iter(insert_values(e, row)?))
-        .map_err(|_| Error::Storage)
+    c.execute(
+        &insert_sql(e),
+        rusqlite::params_from_iter(insert_values(e, row)?),
+    )
+    .map_err(|_| Error::Storage)
 }
 fn insert_sql(e: EntityKind) -> String {
     insert_fields(e, e.all_fields())
@@ -516,7 +523,11 @@ fn scoped_effect(
     let extension = sql_effects::has_project_extension(c, e);
     let json = |prefix: &str| sql_effects::projection(e, prefix, extension);
     let prior = if update { json("OLD.") } else { "NULL".into() };
-    let after = if deleting { "NULL".into() } else { json("NEW.") };
+    let after = if deleting {
+        "NULL".into()
+    } else {
+        json("NEW.")
+    };
     let predicate = format!("arthur_g3_row('{}',{},{} )=0", e.as_str(), after, prior);
     let guarded = if update && !deleting {
         original.replacen("\nWHEN ", &format!("\nWHEN ({predicate}) AND "), 1)

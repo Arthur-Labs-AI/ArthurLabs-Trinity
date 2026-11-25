@@ -10,8 +10,8 @@
 use crate::graph_v2::app_usage::{StepUsage, STEP_METER};
 use crate::graph_v2_concurrency::{Schedule, TaskSet};
 use crate::storage::capture_store::CaptureStore;
-use crate::storage::graph_v2_evolution::{Pipeline, State};
 use crate::storage::graph_v2_classification::Result;
+use crate::storage::graph_v2_evolution::{Pipeline, State};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
@@ -26,7 +26,10 @@ pub(crate) struct Ticket {
 pub(crate) enum Control {
     Continue,
     /// Stop launching, let in-flight steps finish and settle, then return.
-    Drain { outcome: &'static str, error: Option<&'static str> },
+    Drain {
+        outcome: &'static str,
+        error: Option<&'static str>,
+    },
 }
 
 #[derive(Debug, Default)]
@@ -52,6 +55,7 @@ pub(crate) fn wall_clock() -> i64 {
 /// * `next_work` reports the earliest due time of queued work (`None`: empty).
 /// * `begin` reserves a durable hold for one step and returns its ticket.
 /// * `end` settles a finished step and may ask the driver to drain.
+#[allow(clippy::too_many_arguments)]
 pub(crate) async fn drive<W, B, E>(
     store: &CaptureStore,
     project: &str,
@@ -68,7 +72,10 @@ where
     B: FnMut() -> std::result::Result<Ticket, (&'static str, Option<&'static str>)>,
     E: FnMut(Ticket, &Result<Option<State>>) -> Control,
 {
-    let mut report = Report { outcome: "paused", ..Default::default() };
+    let mut report = Report {
+        outcome: "paused",
+        ..Default::default()
+    };
     let mut tasks: TaskSet<'_, (Ticket, usize, Result<Option<State>>)> = TaskSet::default();
     let mut draining = false;
     // A step that could not claim a lease means every claimable source is
@@ -109,7 +116,10 @@ where
             report.steps += 1;
             tasks.push(async move {
                 let result = STEP_METER
-                    .scope(meter, store.step_evolution_with(project, now(), pipeline, stop, schedule))
+                    .scope(
+                        meter,
+                        store.step_evolution_with(project, now(), pipeline, stop, schedule),
+                    )
                     .await;
                 (ticket, peers, result)
             });

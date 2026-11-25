@@ -38,23 +38,47 @@ fn percentile(sorted: &[f64], p: f64) -> f64 {
 #[test]
 #[ignore = "owner-authorized live provider ramp; dispatches paid requests"]
 fn phase0c_provider_ramp() {
-    let root = std::path::PathBuf::from(std::env::var_os("ARTHUR_PHASE0C_RAMP_ROOT").expect("ramp profile"));
+    let root = std::path::PathBuf::from(
+        std::env::var_os("ARTHUR_PHASE0C_RAMP_ROOT").expect("ramp profile"),
+    );
     assert!(root.is_absolute() && root.join("credentials").is_dir());
-    assert_eq!(std::env::var("ARTHUR_PHASE0C_APPROVED").as_deref(), Ok("YES"));
+    assert_eq!(
+        std::env::var("ARTHUR_PHASE0C_APPROVED").as_deref(),
+        Ok("YES")
+    );
     let provider_name = std::env::var("ARTHUR_PHASE0C_PROVIDER").expect("opencode|drex");
-    let levels: Vec<usize> = std::env::var("ARTHUR_PHASE0C_LEVELS").expect("levels")
-        .split(',').map(|v| v.trim().parse().unwrap()).collect();
-    let per_level: usize = std::env::var("ARTHUR_PHASE0C_PER_LEVEL").unwrap_or("24".into()).parse().unwrap();
-    let out = std::path::PathBuf::from(std::env::var_os("ARTHUR_PHASE0C_OUT").expect("output path"));
+    let levels: Vec<usize> = std::env::var("ARTHUR_PHASE0C_LEVELS")
+        .expect("levels")
+        .split(',')
+        .map(|v| v.trim().parse().unwrap())
+        .collect();
+    let per_level: usize = std::env::var("ARTHUR_PHASE0C_PER_LEVEL")
+        .unwrap_or("24".into())
+        .parse()
+        .unwrap();
+    let out =
+        std::path::PathBuf::from(std::env::var_os("ARTHUR_PHASE0C_OUT").expect("output path"));
     let raw: serde_json::Value = serde_json::from_slice(
-        &std::fs::read(std::env::var_os("ARTHUR_PHASE0C_INPUTS").expect("frozen observations")).unwrap()).unwrap();
-    let inputs: Vec<Input> = raw.as_array().unwrap().iter()
+        &std::fs::read(std::env::var_os("ARTHUR_PHASE0C_INPUTS").expect("frozen observations"))
+            .unwrap(),
+    )
+    .unwrap();
+    let inputs: Vec<Input> = raw
+        .as_array()
+        .unwrap()
+        .iter()
         .map(|o| serde_json::from_value(o["payload"]["input"].clone()).unwrap())
         .collect();
     let drex = provider_name == "drex";
     let batch = if drex { 3 } else { 1 };
-    let offset: usize = std::env::var("ARTHUR_PHASE0C_OFFSET").unwrap_or("0".into()).parse().unwrap();
-    assert!(inputs.len() >= offset + levels.len() * per_level, "not enough distinct frozen pairs");
+    let offset: usize = std::env::var("ARTHUR_PHASE0C_OFFSET")
+        .unwrap_or("0".into())
+        .parse()
+        .unwrap();
+    assert!(
+        inputs.len() >= offset + levels.len() * per_level,
+        "not enough distinct frozen pairs"
+    );
 
     let ai = AiService::new(
         AiConfigStore::new(root.join("ai/config.json")),
@@ -62,16 +86,24 @@ fn phase0c_provider_ramp() {
         None,
     );
     let usage = Arc::new(StepUsage::new(u64::MAX / 4, u32::MAX));
-    let providers = Providers::new(&ai, &usage, "opencode").expect("configured providers")
-        .with_audit(&root, "phase0c-ramp").unwrap();
+    let providers = Providers::new(&ai, &usage, "opencode")
+        .expect("configured providers")
+        .with_audit(&root, "phase0c-ramp")
+        .unwrap();
     let provider: &dyn Provider = if drex { &providers.one } else { &providers.two };
     let descriptor = provider.descriptor().clone();
     let run_id = uuid::Uuid::new_v4().to_string();
 
-    let runtime = tokio::runtime::Builder::new_multi_thread().enable_all().build().unwrap();
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .enable_all()
+        .build()
+        .unwrap();
     // Skip pairs used by an earlier ramp so provider-side prompt caching cannot
     // flatter later levels.
-    let mut cursor: usize = std::env::var("ARTHUR_PHASE0C_OFFSET").unwrap_or("0".into()).parse().unwrap();
+    let mut cursor: usize = std::env::var("ARTHUR_PHASE0C_OFFSET")
+        .unwrap_or("0".into())
+        .parse()
+        .unwrap();
     // "p95": stop on 1.5x p95 inflation (noisy at n=32). "throughput": stop on
     // throttle, timeout, or < 10% requests/s gain over the previous level.
     let rule = std::env::var("ARTHUR_PHASE0C_STOP").unwrap_or("p95".into());
@@ -84,10 +116,15 @@ fn phase0c_provider_ramp() {
         // Batch exactly like the native reservation: add pairs while the
         // adapter's wire body still fits, splitting oversized batches.
         let fits = |chunk: &[Input]| -> bool {
-            if !drex { return true; }
+            if !drex {
+                return true;
+            }
             let probe = Request {
-                id: "0".repeat(64), stage: Stage::One, inputs: chunk.to_vec(),
-                prior: vec![None; chunk.len()], reasons: vec![vec![]; chunk.len()],
+                id: "0".repeat(64),
+                stage: Stage::One,
+                inputs: chunk.to_vec(),
+                prior: vec![None; chunk.len()],
+                reasons: vec![vec![]; chunk.len()],
             };
             crate::providers::graph_drex::body(&probe, &descriptor).is_ok()
         };
@@ -98,7 +135,10 @@ fn phase0c_provider_ramp() {
                 chunk.push(inputs[cursor].clone());
                 if !fits(&chunk) {
                     chunk.pop();
-                    if chunk.is_empty() { cursor += 1; continue; } // single pair too large: skipped
+                    if chunk.is_empty() {
+                        cursor += 1;
+                        continue;
+                    } // single pair too large: skipped
                     break;
                 }
                 cursor += 1;
@@ -106,7 +146,10 @@ fn phase0c_provider_ramp() {
             assert!(!chunk.is_empty(), "frozen pairs exhausted");
             chunks.push(chunk);
         }
-        let retries_before = providers.one.rate_limited.load(std::sync::atomic::Ordering::Relaxed);
+        let retries_before = providers
+            .one
+            .rate_limited
+            .load(std::sync::atomic::Ordering::Relaxed);
         let pairs_in_level: usize = chunks.iter().map(Vec::len).sum();
         let level_started = Instant::now();
         let results = runtime.block_on(async {
@@ -125,7 +168,9 @@ fn phase0c_provider_ramp() {
                     let queued = level_started.elapsed();
                     let _permit = semaphore.acquire_owned().await.unwrap();
                     let started = level_started.elapsed();
-                    let reply = tokio::time::timeout(Duration::from_secs(65), provider.classify(&request)).await;
+                    let reply =
+                        tokio::time::timeout(Duration::from_secs(65), provider.classify(&request))
+                            .await;
                     let ended = level_started.elapsed();
                     (index, request, queued, started, ended, reply)
                 });
@@ -147,31 +192,62 @@ fn phase0c_provider_ramp() {
         let mut last_end = 0.0f64;
         for (index, request, queued, started, ended, reply) in results {
             let (outcome, valid, input_tokens, output_tokens) = match reply {
-                Err(_) => { timeouts += 1; ("timeout".to_string(), 0, None, None) }
+                Err(_) => {
+                    timeouts += 1;
+                    ("timeout".to_string(), 0, None, None)
+                }
                 Ok(Err(error)) => {
-                    if matches!(error.reason, Failure::ProviderRateLimit | Failure::ProviderQuota | Failure::ProviderThrottled) {
+                    if matches!(
+                        error.reason,
+                        Failure::ProviderRateLimit
+                            | Failure::ProviderQuota
+                            | Failure::ProviderThrottled
+                    ) {
                         throttled += 1;
                     } else if error.reason == Failure::Timeout {
                         timeouts += 1;
                     } else {
                         failed += 1;
                     }
-                    (format!("{:?}", error.reason), 0, error.input_tokens, error.output_tokens)
+                    (
+                        format!("{:?}", error.reason),
+                        0,
+                        error.input_tokens,
+                        error.output_tokens,
+                    )
                 }
                 Ok(Ok(completion)) => {
                     let valid = parse(&completion.bytes, &request.inputs, &descriptor)
                         .map(|answers| answers.values().filter(|a| a.is_ok()).count())
                         .unwrap_or(0);
-                    if valid == request.inputs.len() { ok += 1 } else { failed += 1 }
-                    ("ok".to_string(), valid, completion.input_tokens, completion.output_tokens)
+                    if valid == request.inputs.len() {
+                        ok += 1
+                    } else {
+                        failed += 1
+                    }
+                    (
+                        "ok".to_string(),
+                        valid,
+                        completion.input_tokens,
+                        completion.output_tokens,
+                    )
                 }
             };
             latencies.push((ended - started).as_secs_f64());
             waits.push((started - queued).as_secs_f64());
             first_start = first_start.min(started.as_secs_f64());
             last_end = last_end.max(ended.as_secs_f64());
-            samples.push(Sample { level, index, queued_ms: queued.as_millis(), started_ms: started.as_millis(),
-                ended_ms: ended.as_millis(), outcome, valid_answers: valid, input_tokens, output_tokens });
+            samples.push(Sample {
+                level,
+                index,
+                queued_ms: queued.as_millis(),
+                started_ms: started.as_millis(),
+                ended_ms: ended.as_millis(),
+                outcome,
+                valid_answers: valid,
+                input_tokens,
+                output_tokens,
+            });
         }
         latencies.sort_by(|a, b| a.partial_cmp(b).unwrap());
         waits.sort_by(|a, b| a.partial_cmp(b).unwrap());
@@ -195,11 +271,16 @@ fn phase0c_provider_ramp() {
         }
         let rps = per_level as f64 / wall;
         if rule == "p95" && p95 > 1.5 * base {
-            stopped = Some(format!("level {level}: p95 {p95:.2}s > 1.5x baseline {base:.2}s"));
+            stopped = Some(format!(
+                "level {level}: p95 {p95:.2}s > 1.5x baseline {base:.2}s"
+            ));
             break;
         }
         if rule == "throughput" && previous_rps.is_some_and(|prev| rps < 1.10 * prev) {
-            stopped = Some(format!("level {level}: {rps:.3} req/s < 1.10x previous {:.3}", previous_rps.unwrap()));
+            stopped = Some(format!(
+                "level {level}: {rps:.3} req/s < 1.10x previous {:.3}",
+                previous_rps.unwrap()
+            ));
             break;
         }
         previous_rps = Some(rps);
@@ -212,5 +293,8 @@ fn phase0c_provider_ramp() {
         "samples": samples,
     });
     std::fs::write(&out, serde_json::to_vec_pretty(&report).unwrap()).unwrap();
-    println!("CG25_RAMP_DONE stopped={:?} meter_reported={reported} unresolved={unresolved}", report["stopped"]);
+    println!(
+        "CG25_RAMP_DONE stopped={:?} meter_reported={reported} unresolved={unresolved}",
+        report["stopped"]
+    );
 }

@@ -9,12 +9,12 @@ mod evolution_runtime;
 mod graph;
 #[allow(dead_code)] // P0 benchmark and provider-neutral interfaces include later-phase consumers.
 mod graph_v2;
-#[allow(dead_code)] // Explicit native indexing entry point for a later caller.
-mod graph_v2_runtime;
 #[allow(dead_code)]
 mod graph_v2_classification_runtime;
 mod graph_v2_concurrency;
 mod graph_v2_pipeline;
+#[allow(dead_code)] // Explicit native indexing entry point for a later caller.
+mod graph_v2_runtime;
 #[allow(dead_code)]
 // M04.7B: the pure identity core is used through the evolution pipeline; parts are exercised by tests alone
 mod identity;
@@ -120,19 +120,21 @@ pub fn run() {
             let data_dir = app.path().app_data_dir()?;
             #[cfg(feature = "cg2-ui-fixture")]
             if app.config().identifier != "dev.kaloyan.arthur.cg2journey" {
-                return Err(std::io::Error::other("CGv2 fixtures require the isolated QA profile").into());
+                return Err(
+                    std::io::Error::other("CGv2 fixtures require the isolated QA profile").into(),
+                );
             }
             let runtime = NativeRuntime::acquire(&data_dir)?;
             let data_dir = runtime.data_root().to_path_buf();
             app.manage(runtime);
-            app.manage(commands::pairing::PairingService::default());
-            app.manage(commands::pairing::JoinService::default());
+            app.manage(commands::pairing::PairingService);
+            app.manage(commands::pairing::JoinService);
             // What this device remembers about its paired devices, for people to read (see `sync_peers`).
             app.manage(std::sync::Arc::new(sync_peers::PeerBook::new(
                 data_dir.join("sync").join("peers.json"),
             )));
-            app.manage(commands::link::LinkService::default());
-            app.manage(commands::sync_run::SyncService::default());
+            app.manage(commands::link::LinkService);
+            app.manage(commands::sync_run::SyncService);
             // Sync is OFF until a person turns it on (see `sync_settings`).
             app.manage(std::sync::Arc::new(sync_settings::SyncSettings::new(
                 data_dir.join("sync").join("settings.json"),

@@ -1919,9 +1919,11 @@ mod r1;
 
 #[cfg(test)]
 mod graph_compat_tests {
-    use super::*;
     use super::super::engine::{guard_graph_snapshot, has_graph_project};
-    use crate::sync_api::bootstrap::{canonical, hex, SnapshotCore, SnapshotImage, SnapshotRow, BOOTSTRAP_PROFILE};
+    use super::*;
+    use crate::sync_api::bootstrap::{
+        canonical, hex, SnapshotCore, SnapshotImage, SnapshotRow, BOOTSTRAP_PROFILE,
+    };
 
     #[test]
     fn legacy_bootstrap_guard_accepts_legacy_bytes_and_rejects_project_identity_in_rows_and_history(

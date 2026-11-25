@@ -85,7 +85,11 @@ pub fn segment(snapshot: &Snapshot) -> Extraction {
                 modality: modality(&text),
                 epistemic_status: EpistemicStatus::Asserted,
                 anchors: vec![anchor],
-                context: if field == Field::Title { Vec::new() } else { context.clone() },
+                context: if field == Field::Title {
+                    Vec::new()
+                } else {
+                    context.clone()
+                },
                 context_group: None,
                 conditions,
                 quantifiers: Vec::new(),
@@ -97,7 +101,11 @@ pub fn segment(snapshot: &Snapshot) -> Extraction {
     Extraction {
         version: CLAIMS_VERSION.into(),
         key: snapshot.key.clone(),
-        status: if partial { ExtractionStatus::Partial } else { ExtractionStatus::Complete },
+        status: if partial {
+            ExtractionStatus::Partial
+        } else {
+            ExtractionStatus::Complete
+        },
         claims,
     }
 }
@@ -107,7 +115,12 @@ fn span(snapshot: &Snapshot, field: Field, start: usize, end: usize) -> Span {
         Field::Title => &snapshot.title,
         Field::Body => &snapshot.body,
     };
-    Span { field, start_utf8: start, end_utf8: end, quote: text[start..end].to_string() }
+    Span {
+        field,
+        start_utf8: start,
+        end_utf8: end,
+        quote: text[start..end].to_string(),
+    }
 }
 
 /// Byte range of `text[start..end]` without surrounding whitespace, list
@@ -130,11 +143,15 @@ fn trimmed(text: &str, mut start: usize, end: usize) -> Option<(usize, usize)> {
 /// that is followed by whitespace.
 fn marker(rest: &str) -> Option<usize> {
     let first = rest.chars().next()?;
-    let n = if matches!(first, '-' | '*' | '\u{2022}' | '\u{2013}' | '\u{2014}' | '\u{b7}') {
+    let n = if matches!(
+        first,
+        '-' | '*' | '\u{2022}' | '\u{2013}' | '\u{2014}' | '\u{b7}'
+    ) {
         first.len_utf8()
     } else {
         let digits = rest.chars().take_while(|c| c.is_ascii_digit()).count();
-        let n = if digits == 0 && first.is_alphabetic() && rest[first.len_utf8()..].starts_with(')') {
+        let n = if digits == 0 && first.is_alphabetic() && rest[first.len_utf8()..].starts_with(')')
+        {
             first.len_utf8()
         } else {
             digits
@@ -148,8 +165,8 @@ fn marker(rest: &str) -> Option<usize> {
 }
 
 const ABBREVIATIONS: &[&str] = &[
-    "e.g", "i.e", "etc", "vs", "mr", "mrs", "ms", "dr", "prof", "st", "no", "fig", "approx",
-    "т.е", "напр", "др", "г", "гр", "ул", "бел", "вж", "с-р", "проф", "д-р", "стр", "млн", "млрд",
+    "e.g", "i.e", "etc", "vs", "mr", "mrs", "ms", "dr", "prof", "st", "no", "fig", "approx", "т.е",
+    "напр", "др", "г", "гр", "ул", "бел", "вж", "с-р", "проф", "д-р", "стр", "млн", "млрд",
 ];
 
 /// Sentence ranges over `body`. Boundaries: newlines, `.`, `!`, `?`, `…`
@@ -170,7 +187,8 @@ pub fn sentences(body: &str) -> Vec<(usize, usize)> {
             while j < chars.len() && matches!(chars[j].1, '.' | '!' | '?' | '…') {
                 j += 1;
             }
-            while j < chars.len() && matches!(chars[j].1, '"' | '\'' | ')' | ']' | '»' | '”' | '’') {
+            while j < chars.len() && matches!(chars[j].1, '"' | '\'' | ')' | ']' | '»' | '”' | '’')
+            {
                 j += 1;
             }
             let next = chars.get(j).map(|&(_, c)| c);
@@ -216,7 +234,10 @@ fn abbreviation(body: &str, start: usize, dot: usize) -> bool {
         return true;
     }
     // Enumerators at the start of a line or sentence ("1. First").
-    if word.len() <= 3 && word.chars().all(|c| c.is_ascii_digit()) && before[..word_start].trim().is_empty() {
+    if word.len() <= 3
+        && word.chars().all(|c| c.is_ascii_digit())
+        && before[..word_start].trim().is_empty()
+    {
         return true;
     }
     ABBREVIATIONS.contains(&word.as_str())
@@ -226,7 +247,11 @@ fn abbreviation(body: &str, start: usize, dot: usize) -> bool {
 fn find_words(text: &str, cue: &str) -> Vec<(usize, usize)> {
     let mut out = Vec::new();
     for (i, _) in text.char_indices() {
-        if text[..i].chars().next_back().is_some_and(char::is_alphanumeric) {
+        if text[..i]
+            .chars()
+            .next_back()
+            .is_some_and(char::is_alphanumeric)
+        {
             continue;
         }
         let mut t = text[i..].char_indices();
@@ -243,7 +268,12 @@ fn find_words(text: &str, cue: &str) -> Vec<(usize, usize)> {
                 }
             }
         }
-        if matched && !text[end..].chars().next().is_some_and(char::is_alphanumeric) {
+        if matched
+            && !text[end..]
+                .chars()
+                .next()
+                .is_some_and(char::is_alphanumeric)
+        {
             out.push((i, end));
         }
     }
@@ -300,13 +330,35 @@ pub fn conditions(text: &str) -> Vec<(ConditionKind, usize, usize)> {
 }
 
 const NEGATION: &[&str] = &[
-    "not", "never", "no", "cannot", "can't", "don't", "doesn't", "won't", "isn't", "aren't",
-    "shouldn't", "mustn't", "without", "neither", "nor", "не", "никога", "без", "няма", "нито",
+    "not",
+    "never",
+    "no",
+    "cannot",
+    "can't",
+    "don't",
+    "doesn't",
+    "won't",
+    "isn't",
+    "aren't",
+    "shouldn't",
+    "mustn't",
+    "without",
+    "neither",
+    "nor",
+    "не",
+    "никога",
+    "без",
+    "няма",
+    "нито",
     "не бива",
 ];
 
 pub fn polarity(text: &str) -> Polarity {
-    if has_any(text, NEGATION) { Polarity::Negative } else { Polarity::Positive }
+    if has_any(text, NEGATION) {
+        Polarity::Negative
+    } else {
+        Polarity::Positive
+    }
 }
 
 pub fn modality(text: &str) -> Modality {
@@ -314,13 +366,69 @@ pub fn modality(text: &str) -> Modality {
         return Modality::Question;
     }
     let cues: &[(&[&str], Modality)] = &[
-        (&["must not", "mustn't", "should not", "shouldn't", "never", "forbidden", "prohibited",
-           "не трябва", "не бива", "забранено", "никога"], Modality::Prohibition),
-        (&["must", "should", "need to", "needs to", "required", "requires", "have to", "has to",
-           "трябва", "необходимо", "изисква", "задължително"], Modality::Requirement),
-        (&["want", "wants", "wish", "would like", "искам", "иска", "искаме", "бих искал"], Modality::Desire),
-        (&["will", "plan to", "going to", "ще", "планираме", "планирам"], Modality::Plan),
-        (&["may", "might", "could", "maybe", "perhaps", "може", "би могло", "вероятно"], Modality::Possibility),
+        (
+            &[
+                "must not",
+                "mustn't",
+                "should not",
+                "shouldn't",
+                "never",
+                "forbidden",
+                "prohibited",
+                "не трябва",
+                "не бива",
+                "забранено",
+                "никога",
+            ],
+            Modality::Prohibition,
+        ),
+        (
+            &[
+                "must",
+                "should",
+                "need to",
+                "needs to",
+                "required",
+                "requires",
+                "have to",
+                "has to",
+                "трябва",
+                "необходимо",
+                "изисква",
+                "задължително",
+            ],
+            Modality::Requirement,
+        ),
+        (
+            &[
+                "want",
+                "wants",
+                "wish",
+                "would like",
+                "искам",
+                "иска",
+                "искаме",
+                "бих искал",
+            ],
+            Modality::Desire,
+        ),
+        (
+            &["will", "plan to", "going to", "ще", "планираме", "планирам"],
+            Modality::Plan,
+        ),
+        (
+            &[
+                "may",
+                "might",
+                "could",
+                "maybe",
+                "perhaps",
+                "може",
+                "би могло",
+                "вероятно",
+            ],
+            Modality::Possibility,
+        ),
     ];
     cues.iter()
         .find(|(words, _)| has_any(text, words))
@@ -350,10 +458,20 @@ mod tests {
 
     #[test]
     fn english_sentences_have_exact_spans_and_title_context() {
-        let s = snap("Offline mode", "The app must work offline. Sync happens later, e.g. at night! Is 2.5 MB enough?");
+        let s = snap(
+            "Offline mode",
+            "The app must work offline. Sync happens later, e.g. at night! Is 2.5 MB enough?",
+        );
         let e = segment(&s);
         e.validate(&s).unwrap();
-        assert_eq!(quotes(&e), ["The app must work offline.", "Sync happens later, e.g. at night!", "Is 2.5 MB enough?"]);
+        assert_eq!(
+            quotes(&e),
+            [
+                "The app must work offline.",
+                "Sync happens later, e.g. at night!",
+                "Is 2.5 MB enough?"
+            ]
+        );
         assert_eq!(e.claims[0].modality, Modality::Requirement);
         assert_eq!(e.claims[2].modality, Modality::Question);
         assert_eq!(e.claims[0].context[0].quote, "Offline mode");
@@ -368,8 +486,21 @@ mod tests {
         assert_eq!(e.claims.len(), 3, "{:?}", quotes(&e));
         assert_eq!(e.claims[0].polarity, Polarity::Negative);
         assert_eq!(e.claims[0].modality, Modality::Prohibition);
-        let kinds: Vec<_> = e.claims[1].conditions.iter().map(|c| (c.kind, c.source.quote.as_str())).collect();
-        assert_eq!(kinds, [(ConditionKind::OnlyWhen, "само ако има Wi-Fi"), (ConditionKind::Unless, "освен ако потребителят не избере друго")]);
+        let kinds: Vec<_> = e.claims[1]
+            .conditions
+            .iter()
+            .map(|c| (c.kind, c.source.quote.as_str()))
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                (ConditionKind::OnlyWhen, "само ако има Wi-Fi"),
+                (
+                    ConditionKind::Unless,
+                    "освен ако потребителят не избере друго"
+                )
+            ]
+        );
         assert_eq!(e.claims[2].statement, "Напр. в 22 ч. всеки ден");
     }
 
@@ -403,11 +534,16 @@ mod tests {
 
     #[test]
     fn deterministic_and_capped() {
-        let body: String = (0..300).map(|i| format!("Sentence number {i} is here. ")).collect();
+        let body: String = (0..300)
+            .map(|i| format!("Sentence number {i} is here. "))
+            .collect();
         let s = snap("Many", &body);
         let a = segment(&s);
         let b = segment(&s);
-        assert_eq!(serde_json::to_string(&a).unwrap(), serde_json::to_string(&b).unwrap());
+        assert_eq!(
+            serde_json::to_string(&a).unwrap(),
+            serde_json::to_string(&b).unwrap()
+        );
         assert_eq!(a.claims.len(), MAX_SEGMENTS);
         assert_eq!(a.status, ExtractionStatus::Partial);
         a.validate(&s).unwrap();
@@ -418,7 +554,10 @@ mod tests {
         let s = snap("Émoji 🚀", "Café ☕ is open. Ще бъде 🚀 скоро… Готово");
         let e = segment(&s);
         e.validate(&s).unwrap();
-        assert_eq!(quotes(&e), ["Café ☕ is open.", "Ще бъде 🚀 скоро…", "Готово"]);
+        assert_eq!(
+            quotes(&e),
+            ["Café ☕ is open.", "Ще бъде 🚀 скоро…", "Готово"]
+        );
     }
 
     /// Offline export for the Phase 1b retrieval comparison. Read-only.
@@ -428,7 +567,9 @@ mod tests {
     fn export_segments_for_retrieval_comparison() {
         let db = std::env::var("CG25_SEGMENTS_DB").expect("CG25_SEGMENTS_DB");
         let out = std::env::var("CG25_SEGMENTS_OUT").expect("CG25_SEGMENTS_OUT");
-        let c = rusqlite::Connection::open_with_flags(&db, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).unwrap();
+        let c =
+            rusqlite::Connection::open_with_flags(&db, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+                .unwrap();
         let mut q = c.prepare("SELECT id, coalesce(project_id,''), title, body FROM knowledge_objects ORDER BY seq").unwrap();
         let rows: Vec<serde_json::Value> = q
             .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, String>(3)?)))

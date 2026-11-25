@@ -152,7 +152,17 @@ impl std::error::Error for ProjectError {}
 /// Serialized as `{ code, message }`, matching `ProjectErrorPayload`.
 impl Serialize for ProjectError {
     fn serialize<S: Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {
-        let mut state = serializer.serialize_struct("ProjectError", if matches!(self, Self::EmbeddingUnavailable(_) | Self::ManualEdgeConflict(_)) { 3 } else { 2 })?;
+        let mut state = serializer.serialize_struct(
+            "ProjectError",
+            if matches!(
+                self,
+                Self::EmbeddingUnavailable(_) | Self::ManualEdgeConflict(_)
+            ) {
+                3
+            } else {
+                2
+            },
+        )?;
         state.serialize_field("code", self.code())?;
         state.serialize_field("message", &self.message())?;
         match self {
@@ -399,7 +409,11 @@ pub(super) fn create_project_in(connection: &Connection, name: &str) -> Res<Proj
     create_project_row(connection, name, None)
 }
 
-pub(super) fn create_project_row(connection: &Connection, name: &str, embedding: Option<&str>) -> Res<Project> {
+pub(super) fn create_project_row(
+    connection: &Connection,
+    name: &str,
+    embedding: Option<&str>,
+) -> Res<Project> {
     let name = clean_name(name)?;
     ensure_name_free(connection, &name, None)?;
     let id = uuid::Uuid::new_v4().to_string();

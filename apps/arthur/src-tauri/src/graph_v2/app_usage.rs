@@ -41,11 +41,17 @@ impl StepUsage {
         match scoped {
             Some(meter) => {
                 meter.admit(bound)?;
-                Some(Dispatch { usage: Meter::Owned(meter), bound })
+                Some(Dispatch {
+                    usage: Meter::Owned(meter),
+                    bound,
+                })
             }
             None => {
                 self.admit(bound)?;
-                Some(Dispatch { usage: Meter::Borrowed(self), bound })
+                Some(Dispatch {
+                    usage: Meter::Borrowed(self),
+                    bound,
+                })
             }
         }
     }
@@ -110,7 +116,10 @@ mod tests {
 
     #[test]
     fn scoped_steps_attribute_usage_to_their_own_meter() {
-        let runtime = tokio::runtime::Builder::new_current_thread().enable_time().build().unwrap();
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_time()
+            .build()
+            .unwrap();
         let shared = Arc::new(StepUsage::new(1_000, 10));
         let a = Arc::new(StepUsage::new(500, 4));
         let b = Arc::new(StepUsage::new(500, 4));
@@ -130,15 +139,27 @@ mod tests {
             let (mut done_a, mut done_b) = (false, false);
             std::future::poll_fn(|cx| {
                 use std::future::Future;
-                if !done_a { done_a = first.as_mut().poll(cx).is_ready(); }
-                if !done_b { done_b = second.as_mut().poll(cx).is_ready(); }
-                if done_a && done_b { std::task::Poll::Ready(()) } else { std::task::Poll::Pending }
+                if !done_a {
+                    done_a = first.as_mut().poll(cx).is_ready();
+                }
+                if !done_b {
+                    done_b = second.as_mut().poll(cx).is_ready();
+                }
+                if done_a && done_b {
+                    std::task::Poll::Ready(())
+                } else {
+                    std::task::Poll::Pending
+                }
             })
             .await;
         });
         assert_eq!(a.take(), (7, 50));
         assert_eq!(b.take(), (11, 50));
-        assert_eq!(shared.take(), (0, 0), "scoped usage never leaks into the shared meter");
+        assert_eq!(
+            shared.take(),
+            (0, 0),
+            "scoped usage never leaks into the shared meter"
+        );
         // Outside any scope the provider's own meter is used, as before.
         shared.dispatch(30).unwrap().report(3);
         assert_eq!(shared.take(), (3, 0));
@@ -146,7 +167,10 @@ mod tests {
         let tight = Arc::new(StepUsage::new(100, 1));
         runtime.block_on(STEP_METER.scope(tight, async {
             assert!(shared.dispatch(60).is_some());
-            assert!(shared.dispatch(10).is_none(), "request cap of the step applies");
+            assert!(
+                shared.dispatch(10).is_none(),
+                "request cap of the step applies"
+            );
         }));
     }
 }

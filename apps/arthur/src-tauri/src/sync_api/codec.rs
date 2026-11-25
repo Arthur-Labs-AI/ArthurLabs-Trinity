@@ -1391,7 +1391,9 @@ fn validate_facet_transition(update: &FacetUpdate) -> Result<(), CodecError> {
     if update.entity == EntityKind::Projects
         && update.before.get(PROJECT_EMBEDDING_FIELD) != update.after.get(PROJECT_EMBEDDING_FIELD)
     {
-        return Err(CodecError::ImmutableFieldChanged { field: PROJECT_EMBEDDING_FIELD });
+        return Err(CodecError::ImmutableFieldChanged {
+            field: PROJECT_EMBEDDING_FIELD,
+        });
     }
     // Immutable fields: every catalog field outside all facets must be equal.
     for field in update.entity.all_fields() {

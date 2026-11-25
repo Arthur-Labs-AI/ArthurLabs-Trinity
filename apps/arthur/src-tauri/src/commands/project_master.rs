@@ -118,9 +118,7 @@ pub async fn export_project_master(
         ChatFailure::Refused => "The model declined to generate the document.".to_string(),
         ChatFailure::Unreadable(reason) => format!("The model returned {reason}."),
     })?;
-    if !result.model_is_expected()
-        || result.finish_reason.as_deref() != Some("stop")
-    {
+    if !result.model_is_expected() || result.finish_reason.as_deref() != Some("stop") {
         return Err("The model didn't return a complete result.".into());
     }
     let document: MasterDocument = serde_json::from_str(&result.text)

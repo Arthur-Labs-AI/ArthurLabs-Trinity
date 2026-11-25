@@ -8,7 +8,6 @@ use super::{
     graph_v2_verification::{load_edge, persist, Edge},
     journal::JournaledError,
 };
-use crate::graph_v2_concurrency::{ProviderLimiter, Schedule};
 use crate::graph_v2::{
     claims::{Extraction, ExtractionFailure, ExtractionStatus},
     classification::{
@@ -20,6 +19,7 @@ use crate::graph_v2::{
     verification::{Origin, Reason, Status, Verifier},
     ONTOLOGY_VERSION,
 };
+use crate::graph_v2_concurrency::{ProviderLimiter, Schedule};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -48,7 +48,10 @@ const FAILED_LUNA_CITATIONS: &str = "SELECT p.object_id FROM cg2_claim_projectio
 
 fn luna_citation_sources(c: &Connection, project: &str) -> rusqlite::Result<BTreeSet<String>> {
     let mut query = c.prepare(FAILED_LUNA_CITATIONS)?;
-    let rows = query.query_map(params![project, crate::providers::graph_app::LEGACY_LUNA_EXTRACTOR], |row| row.get(0))?;
+    let rows = query.query_map(
+        params![project, crate::providers::graph_app::LEGACY_LUNA_EXTRACTOR],
+        |row| row.get(0),
+    )?;
     rows.collect()
 }
 
@@ -64,9 +67,16 @@ fn p4_wire_sources(c: &Connection, project: &str) -> Result<BTreeSet<String>> {
           AND NOT EXISTS(SELECT 1 FROM cg2_verification_attempts a
             WHERE a.run_id=json_extract(e.payload,'$.run') AND a.candidate_id=json_extract(e.payload,'$.observation.input.pair.id')
               AND (a.state IN ('pending','uncertain') OR json_extract(a.payload,'$.descriptor.capability_version') IN (?3,?5)))")?;
-    let rows = query.query_map(params![project, crate::providers::graph_app::LEGACY_LUNA_VERIFIER,
-        crate::providers::graph_app::LUNA_VERIFIER,crate::providers::graph_app::PREVIOUS_MUSE_VERIFIER,
-        crate::providers::graph_app::MUSE_VERIFIER], |row| row.get::<_, String>(0))?;
+    let rows = query.query_map(
+        params![
+            project,
+            crate::providers::graph_app::LEGACY_LUNA_VERIFIER,
+            crate::providers::graph_app::LUNA_VERIFIER,
+            crate::providers::graph_app::PREVIOUS_MUSE_VERIFIER,
+            crate::providers::graph_app::MUSE_VERIFIER
+        ],
+        |row| row.get::<_, String>(0),
+    )?;
     let mut objects = BTreeSet::new();
     for raw in rows {
         let edge: Edge = decode(&raw?)?;
@@ -269,7 +279,13 @@ fn pair_key(input: &Input) -> String {
     let mut ends = [identity(&input.a), identity(&input.b)];
     ends.sort();
     if crate::graph_v2::classification::muse_diagnostic_routing(&input.policy_version) {
-        return fingerprint(&(VERSION, &input.policy_version, &input.a.snapshot.key.project.0, &input.project_epoch, ends));
+        return fingerprint(&(
+            VERSION,
+            &input.policy_version,
+            &input.a.snapshot.key.project.0,
+            &input.project_epoch,
+            ends,
+        ));
     }
     fingerprint(&(
         VERSION,
@@ -341,17 +357,27 @@ fn fenced(c: &Connection, lease: &Lease, clocks: &BTreeMap<String, i64>) -> Resu
 /// changes. Delta scheduling and model/human relation outcomes cannot advance it.
 /// O(1): no source bodies or vector blobs are scanned on a processing-status poll.
 pub(super) fn discovery_frontier(c: &Connection, project: &str) -> Result<String> {
-    let (generation,epoch):(i64,i64)=c.query_row(
-        "SELECT generation,discovery_epoch FROM cg2_evolution_projects WHERE project_id=?1",
-        [project],|r|Ok((r.get(0)?,r.get(1)?))).optional()?.unwrap_or((0,0));
-    Ok(fingerprint(&("cg2.discovery.2",project,generation,epoch)))
+    let (generation, epoch): (i64, i64) = c
+        .query_row(
+            "SELECT generation,discovery_epoch FROM cg2_evolution_projects WHERE project_id=?1",
+            [project],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()?
+        .unwrap_or((0, 0));
+    Ok(fingerprint(&(
+        "cg2.discovery.2",
+        project,
+        generation,
+        epoch,
+    )))
 }
 
 fn discovery_delta_pending(c: &Connection, project: &str) -> Result<bool> {
-    let frontier=match discovery_frontier(c,project) {
-        Ok(f)=>f,
-        Err(Error::Domain(Failure::Budget))=>return Ok(false),
-        Err(e)=>return Err(e),
+    let frontier = match discovery_frontier(c, project) {
+        Ok(f) => f,
+        Err(Error::Domain(Failure::Budget)) => return Ok(false),
+        Err(e) => return Err(e),
     };
     Ok(c.query_row("SELECT EXISTS(SELECT 1 FROM cg2_evolution_sources s
         JOIN cg2_evolution_projects ep ON ep.project_id=s.project_id
@@ -395,7 +421,13 @@ impl CaptureStore {
         })).map_err(JournaledError::flatten)
     }
 
-    fn claim_evolution(&self, project: &str, now: i64, prioritize_extraction: bool, max_running: usize) -> Result<Option<Lease>> {
+    fn claim_evolution(
+        &self,
+        project: &str,
+        now: i64,
+        prioritize_extraction: bool,
+        max_running: usize,
+    ) -> Result<Option<Lease>> {
         self.journaled_write(|w| w.domain(|c| {
             let (project_generation,epoch,archived)=project_clock(c,project)?;
             // At most `max_running` leases per project (1 = CGv2), never two
@@ -556,23 +588,32 @@ impl CaptureStore {
     /// A fresh interactive run may resume a cancelled lease with its
     /// existing plan and attempt ledger. Unknown provider work isn't resent.
     pub(crate) fn resume_cancelled_evolution(&self, project: &str) -> Result<()> {
-        self.journaled_write(|w| w.domain(|c| {
-            c.execute("UPDATE cg2_evolution_sources AS s SET consumed=generation-1
+        self.journaled_write(|w| {
+            w.domain(|c| {
+                c.execute(
+                    "UPDATE cg2_evolution_sources AS s SET consumed=generation-1
                 WHERE s.project_id=?1 AND EXISTS (
                     SELECT 1 FROM cg2_evolution_jobs j
                     JOIN cg2_evolution_projects p ON p.project_id=j.project_id
                     WHERE j.project_id=s.project_id AND j.object_id=s.object_id
                     AND j.source_generation=s.generation AND j.project_generation=p.generation
                     AND j.state='cancelled' AND j.attempt<?2
-                )", params![project, MAX_ATTEMPTS])?;
-            Ok(())
-        })).map_err(JournaledError::flatten)
+                )",
+                    params![project, MAX_ATTEMPTS],
+                )?;
+                Ok(())
+            })
+        })
+        .map_err(JournaledError::flatten)
     }
 
     pub(crate) fn truncated_muse_sources(&self, project: &str) -> Result<BTreeSet<String>> {
         let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
         let mut query = c.prepare(TRUNCATED_MUSE_SOURCES)?;
-        let rows = query.query_map(params![project, crate::providers::graph_app::CAPPED_MUSE_EXTRACTOR], |row| row.get(0))?;
+        let rows = query.query_map(
+            params![project, crate::providers::graph_app::CAPPED_MUSE_EXTRACTOR],
+            |row| row.get(0),
+        )?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
@@ -602,13 +643,19 @@ impl CaptureStore {
     }
 
     pub(crate) fn resume_p4_wire_failures(&self, project: &str) -> Result<()> {
-        self.journaled_write(|w| w.domain(|c| {
-            for object in p4_wire_sources(c, project)? {
-                c.execute("UPDATE cg2_evolution_sources SET generation=generation+1,cause='resumed'
-                    WHERE project_id=?1 AND object_id=?2 AND generation=consumed", params![project,object])?;
-            }
-            Ok(())
-        })).map_err(JournaledError::flatten)
+        self.journaled_write(|w| {
+            w.domain(|c| {
+                for object in p4_wire_sources(c, project)? {
+                    c.execute(
+                        "UPDATE cg2_evolution_sources SET generation=generation+1,cause='resumed'
+                    WHERE project_id=?1 AND object_id=?2 AND generation=consumed",
+                        params![project, object],
+                    )?;
+                }
+                Ok(())
+            })
+        })
+        .map_err(JournaledError::flatten)
     }
 
     pub(crate) fn retry_evolution(&self, project: &str, object: &str) -> Result<bool> {
@@ -642,32 +689,40 @@ impl CaptureStore {
              JOIN cg2_evolution_projects p ON p.project_id=s.project_id
              JOIN cg2_evolution_jobs j ON j.project_id=s.project_id AND j.object_id=s.object_id
                AND j.source_generation=s.generation AND j.project_generation=p.generation
-             WHERE s.project_id=?1 AND s.generation=s.consumed AND j.state='partial'"
+             WHERE s.project_id=?1 AND s.generation=s.consumed AND j.state='partial'",
         )?;
         let diagnostics = review_jobs.query_map([project], |r| r.get::<_, String>(0))?;
         let mut review_only_sources = 0;
         for raw in diagnostics {
             let diagnostic: Diagnostic = decode(&raw?)?;
-            if diagnostic.review_required > 0 && diagnostic.reasons.is_empty()
-                && diagnostic.deferred == 0 && diagnostic.shared_deferred == 0
-                && diagnostic.coverage.as_ref().is_some_and(|coverage| !coverage.incomplete())
+            if diagnostic.review_required > 0
+                && diagnostic.reasons.is_empty()
+                && diagnostic.deferred == 0
+                && diagnostic.shared_deferred == 0
+                && diagnostic
+                    .coverage
+                    .as_ref()
+                    .is_some_and(|coverage| !coverage.incomplete())
             {
                 review_only_sources += 1;
             }
         }
         // Read-only availability: a late vector can create work without a source
         // clock change. The GUI must allow disclosure/Run before enqueueing it.
-        let discovery_pending = dirty_sources == 0 && discovery_delta_pending(&c,project)?;
-        let can_resume = discovery_pending || dirty_sources > 0 || !luna_citation_sources(&c, project)?.is_empty()
-            || !p4_wire_sources(&c, project)?.is_empty() || c.query_row(
-            "SELECT EXISTS(SELECT 1 FROM cg2_evolution_sources s
+        let discovery_pending = dirty_sources == 0 && discovery_delta_pending(&c, project)?;
+        let can_resume = discovery_pending
+            || dirty_sources > 0
+            || !luna_citation_sources(&c, project)?.is_empty()
+            || !p4_wire_sources(&c, project)?.is_empty()
+            || c.query_row(
+                "SELECT EXISTS(SELECT 1 FROM cg2_evolution_sources s
              JOIN cg2_evolution_projects p ON p.project_id=s.project_id
              JOIN cg2_evolution_jobs j ON j.project_id=s.project_id AND j.object_id=s.object_id
                     AND j.source_generation=s.generation AND j.project_generation=p.generation
              WHERE s.project_id=?1 AND j.state='cancelled' AND j.attempt<?2)",
-            params![project, MAX_ATTEMPTS],
-            |row| row.get::<_, bool>(0),
-        )?;
+                params![project, MAX_ATTEMPTS],
+                |row| row.get::<_, bool>(0),
+            )?;
         let mut counts = c.prepare(
             "SELECT state,count(*) FROM cg2_evolution_jobs WHERE project_id=?1 GROUP BY state",
         )?;
@@ -684,13 +739,18 @@ impl CaptureStore {
                 r.get::<_, Option<String>>(4)?,
             ))
         })?;
-        let recent=rows.map(|row| {
-            let(id,state,attempt,event,diagnostic)=row?;
-            Ok(ProgressEntry {
-                id, state, attempt, event: decode(&event)?,
-                diagnostic: diagnostic.map(|raw| decode(&raw)).transpose()?,
+        let recent = rows
+            .map(|row| {
+                let (id, state, attempt, event, diagnostic) = row?;
+                Ok(ProgressEntry {
+                    id,
+                    state,
+                    attempt,
+                    event: decode(&event)?,
+                    diagnostic: diagnostic.map(|raw| decode(&raw)).transpose()?,
+                })
             })
-        }).collect::<Result<_>>()?;
+            .collect::<Result<_>>()?;
         Ok(Progress {
             events,
             dirty_sources,
@@ -1025,7 +1085,8 @@ impl CaptureStore {
         pipeline: &Pipeline<'_>,
         stop: &AtomicBool,
     ) -> Result<Option<State>> {
-        self.step_evolution_with(project, now, pipeline, stop, &Schedule::serial()).await
+        self.step_evolution_with(project, now, pipeline, stop, &Schedule::serial())
+            .await
     }
 
     /// CGv2.5 Phase 0. S1, S2, P1, embedding and verification requests share a
@@ -1053,7 +1114,8 @@ impl CaptureStore {
             // whole project to finish P1.
             prioritize = self.running_preparation_jobs(project)? * 2 < schedule.max_running;
         }
-        let Some(lease) = self.claim_evolution(project, now, prioritize, schedule.max_running)? else {
+        let Some(lease) = self.claim_evolution(project, now, prioritize, schedule.max_running)?
+        else {
             return Ok(None);
         };
         let mut diagnostic = Diagnostic::default();
@@ -1079,7 +1141,14 @@ impl CaptureStore {
                 State::Failed
             }
         };
-        let state = self.finish_evolution(&lease, now, state, diagnostic, plan.as_ref(), schedule.pipelining())?;
+        let state = self.finish_evolution(
+            &lease,
+            now,
+            state,
+            diagnostic,
+            plan.as_ref(),
+            schedule.pipelining(),
+        )?;
         if schedule.scoped_discovery {
             self.refresh_scoped_reconciliation(project)?;
         } else {
@@ -1107,7 +1176,11 @@ impl CaptureStore {
         schedule: &Schedule,
     ) -> Result<State> {
         let limiter = &schedule.limiter;
-        let stage = |name| { if let Some(notify) = pipeline.stage { notify(name); } };
+        let stage = |name| {
+            if let Some(notify) = pipeline.stage {
+                notify(name);
+            }
+        };
         stage("updating");
         let e = &lease.event;
         let (impacts, overflow) = {
@@ -1134,9 +1207,9 @@ impl CaptureStore {
         if (pipeline.cloud_index.is_none()
             || !crate::graph_v2::classification::app_diagnostic_routing(&pipeline.semantic.version))
             && [pipeline.one.descriptor(), pipeline.two.descriptor()]
-            .into_iter()
-            .chain(pipeline.verifier.map(|v| v.descriptor()))
-            .any(|d| d.mode != ExecutionMode::Local)
+                .into_iter()
+                .chain(pipeline.verifier.map(|v| v.descriptor()))
+                .any(|d| d.mode != ExecutionMode::Local)
         {
             note(d, "paid_execution_disabled");
             return Ok(State::Blocked);
@@ -1150,17 +1223,31 @@ impl CaptureStore {
         let extractor_changed = if let Some(extractor) = pipeline.extractor {
             self.current_graph_claims(&e.project, &e.object)
                 .map_err(|_| Error::Domain(Failure::Unavailable))?
-                .is_some_and(|projection| projection.extraction.status != ExtractionStatus::Complete
-                    || !extractor.accepts_complete_projection(&projection.extractor))
-        } else { false };
+                .is_some_and(|projection| {
+                    projection.extraction.status != ExtractionStatus::Complete
+                        || !extractor.accepts_complete_projection(&projection.extractor)
+                })
+        } else {
+            false
+        };
         if extractor_changed || d.alignment.iter().any(|a| a.change == Change::Incomplete) {
             note(d, "claims_incomplete");
             if let Some(extractor) = pipeline.extractor {
-                stage(if extractor.version() == crate::graph_v2::segments::SEGMENTS_VERSION { "segmenting" } else { "extracting" });
+                stage(
+                    if extractor.version() == crate::graph_v2::segments::SEGMENTS_VERSION {
+                        "segmenting"
+                    } else {
+                        "extracting"
+                    },
+                );
                 // Publication advances the clock; the next job freezes it.
                 // The app's cloud adapter budgets up to 45 seconds each for
                 // token counting and generation.
-                let timeout = if pipeline.cloud_index.is_some() { 95 } else { 30 };
+                let timeout = if pipeline.cloud_index.is_some() {
+                    95
+                } else {
+                    30
+                };
                 // The provider slot is taken before the deadline starts.
                 let _permit = match schedule.extraction_provider {
                     Some(provider) => Some(limiter.acquire(provider).await),
@@ -1175,11 +1262,15 @@ impl CaptureStore {
                     Ok(Ok(_)) => note(d, "claim_projection_published"),
                     Ok(Err(ProjectionError::Provider(ExtractionFailure::Provider(reason)))) => {
                         note(d, &format!("claim_extraction_provider_{reason:?}"));
-                        if reason == Failure::Truncated && extractor.version() == crate::providers::graph_app::MUSE_EXTRACTOR {
+                        if reason == Failure::Truncated
+                            && extractor.version() == crate::providers::graph_app::MUSE_EXTRACTOR
+                        {
                             return Ok(State::Blocked);
                         }
                     }
-                    Ok(Err(ProjectionError::Provider(ExtractionFailure::AttemptAlreadyRecorded))) => {
+                    Ok(Err(ProjectionError::Provider(
+                        ExtractionFailure::AttemptAlreadyRecorded,
+                    ))) => {
                         note(d, "claim_extraction_attempt_already_recorded");
                         return Ok(State::Blocked);
                     }
@@ -1200,10 +1291,9 @@ impl CaptureStore {
             return Err(Failure::Stale.into());
         }
         if plan.is_none() {
-            if let Some(provider) = pipeline
-                .embedding
-                .filter(|p| p.identity().mode == ExecutionMode::Local || pipeline.cloud_index.is_some())
-            {
+            if let Some(provider) = pipeline.embedding.filter(|p| {
+                p.identity().mode == ExecutionMode::Local || pipeline.cloud_index.is_some()
+            }) {
                 stage("embedding");
                 let local_budget = IndexBudget {
                     max_objects: 1,
@@ -1217,15 +1307,22 @@ impl CaptureStore {
                     None => None,
                 };
                 let indexed = self
-                    .reconcile_graph_object(&e.project, &e.object, provider, pipeline.cloud_index.as_ref().unwrap_or(&local_budget), stop)
+                    .reconcile_graph_object(
+                        &e.project,
+                        &e.object,
+                        provider,
+                        pipeline.cloud_index.as_ref().unwrap_or(&local_budget),
+                        stop,
+                    )
                     .await;
                 drop(_permit);
-                match indexed
-                {
+                match indexed {
                     Ok(report) => {
                         let overrun = pipeline.cloud_index.as_ref().is_some_and(|budget| {
                             report.estimated_tokens > budget.max_input_tokens
-                                || report.cost_microusd.zip(budget.max_cost_microusd)
+                                || report
+                                    .cost_microusd
+                                    .zip(budget.max_cost_microusd)
                                     .is_some_and(|(cost, cap)| cost > cap)
                         });
                         d.index = serde_json::to_value(&report).ok();
@@ -1248,8 +1345,10 @@ impl CaptureStore {
                     }
                     Err(_) => {
                         note(d, "embedding_unavailable");
-                        if pipeline.cloud_index.is_some() { return Ok(State::Deferred); }
-                    },
+                        if pipeline.cloud_index.is_some() {
+                            return Ok(State::Deferred);
+                        }
+                    }
                 }
             }
             stage("discovering");
@@ -1280,7 +1379,8 @@ impl CaptureStore {
                 discovery.candidates.retain(|candidate| {
                     let other = candidate.pair.other.object.clone();
                     *ready.entry(other.clone()).or_insert_with(|| {
-                        super::graph_v2_index::object_indexed(&c, &e.project, &other).unwrap_or(false)
+                        super::graph_v2_index::object_indexed(&c, &e.project, &other)
+                            .unwrap_or(false)
                     })
                 });
                 if discovery.candidates.len() < before {
@@ -1312,7 +1412,11 @@ impl CaptureStore {
                 // deltas. Partner generation clocks here caused a stale cascade
                 // (a stale job bumps its own generation, staling every plan
                 // that lists it as a partner).
-                let partners: &[_] = if schedule.reasoner.is_some() { &[] } else { &discovery.candidates };
+                let partners: &[_] = if schedule.reasoner.is_some() {
+                    &[]
+                } else {
+                    &discovery.candidates
+                };
                 for candidate in partners {
                     for object in [&candidate.pair.focus.object, &candidate.pair.other.object] {
                         clocks.insert(
@@ -1469,10 +1573,19 @@ impl CaptureStore {
                     .collect();
                 let record = {
                     let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-                    super::graph_v25_scoped::plan_record(&c, &e.project, &e.object, &partners, discovery.partial_budget)?
+                    super::graph_v25_scoped::plan_record(
+                        &c,
+                        &e.project,
+                        &e.object,
+                        &partners,
+                        discovery.partial_budget,
+                    )?
                 };
                 if let Some(map) = scoped_diagnostics.as_object_mut() {
-                    map.insert("scoped".into(), serde_json::to_value(&record).unwrap_or_default());
+                    map.insert(
+                        "scoped".into(),
+                        serde_json::to_value(&record).unwrap_or_default(),
+                    );
                 }
             }
             let created = Plan {
@@ -1497,7 +1610,10 @@ impl CaptureStore {
             if schedule.scoped_discovery {
                 let report = self.enqueue_scoped_deltas(&e.project, &e.object)?;
                 note(d, &format!("scoped_examined:{}", report.examined));
-                note(d, &format!("scoped_queued:{}", report.queued + report.already_pending));
+                note(
+                    d,
+                    &format!("scoped_queued:{}", report.queued + report.already_pending),
+                );
                 if report.overflow > 0 {
                     note(d, "scoped_reconciliation_requested");
                 }
@@ -1550,7 +1666,11 @@ impl CaptureStore {
         // CGv2.5 reasoner mode: shared claim pairs belong to the owning run;
         // idea-pair ownership decides who reasons about them. Legacy P4
         // verification of shared pairs never runs here.
-        let shared: &[_] = if schedule.reasoner.is_some() { &[] } else { &plan.shared };
+        let shared: &[_] = if schedule.reasoner.is_some() {
+            &[]
+        } else {
+            &plan.shared
+        };
         for item in shared {
             if stop.load(Ordering::Relaxed) {
                 return Ok(State::Cancelled);
@@ -1579,16 +1699,25 @@ impl CaptureStore {
                 partial = true;
                 continue;
             }
-            if let Some(outcome)=self.retained_evolution_assessment(&item.run,&item.candidate,&fence)? {
+            if let Some(outcome) =
+                self.retained_evolution_assessment(&item.run, &item.candidate, &fence)?
+            {
                 partial |= {
-                let _guard = schedule.plan_lock.lock().await;
-                self.record_outcome(lease,plan,&impacts,outcome,d)?
-            };
+                    let _guard = schedule.plan_lock.lock().await;
+                    self.record_outcome(lease, plan, &impacts, outcome, d)?
+                };
                 continue;
             }
             stage("verifying");
             let outcome = self
-                .verify_evolution_relation(&item.run, &item.candidate, pipeline.verifier, stop, &fence, pipeline.cloud_index.is_some())
+                .verify_evolution_relation(
+                    &item.run,
+                    &item.candidate,
+                    pipeline.verifier,
+                    stop,
+                    &fence,
+                    pipeline.cloud_index.is_some(),
+                )
                 .await?;
             stage("updating");
             partial |= {
@@ -1607,7 +1736,19 @@ impl CaptureStore {
         stage("classifying");
         if let Some(reasoner) = schedule.reasoner.as_deref() {
             return self
-                .reason_escalated(lease, run, &plan.shared, pipeline, schedule, reasoner, stop, limiter, d, partial, &stage)
+                .reason_escalated(
+                    lease,
+                    run,
+                    &plan.shared,
+                    pipeline,
+                    schedule,
+                    reasoner,
+                    stop,
+                    limiter,
+                    d,
+                    partial,
+                    &stage,
+                )
                 .await;
         }
         // Progressive publication: verification of a settled positive starts
@@ -1618,12 +1759,22 @@ impl CaptureStore {
         let classify = async {
             let report = if schedule.streaming {
                 crate::graph_v2_classification_runtime::execute_streaming(
-                    self, run, pipeline.one, pipeline.two, stop, limiter,
+                    self,
+                    run,
+                    pipeline.one,
+                    pipeline.two,
+                    stop,
+                    limiter,
                 )
                 .await
             } else {
                 crate::graph_v2_classification_runtime::execute_with(
-                    self, run, pipeline.one, pipeline.two, stop, limiter,
+                    self,
+                    run,
+                    pipeline.one,
+                    pipeline.two,
+                    stop,
+                    limiter,
                 )
                 .await
             };
@@ -1710,10 +1861,10 @@ impl CaptureStore {
         mut partial: bool,
         stage: &(dyn Fn(&'static str) + Sync),
     ) -> Result<State> {
+        use crate::graph_v2::classification::Stage;
         use crate::graph_v2::decision::Verdict;
         use crate::graph_v2::ontology::{Direction, Label};
         use crate::graph_v2::reasoner::{DrexVote, Hint};
-        use crate::graph_v2::classification::Stage;
         let e = &lease.event;
         // Relations bound to a superseded revision are moved to stale first.
         let staled = self.stale_cg25_relations(&e.project)?;
@@ -1721,31 +1872,46 @@ impl CaptureStore {
             note(d, &format!("cg25_relations_staled:{staled}"));
         }
         let classified = crate::graph_v2_classification_runtime::execute_stages_with(
-            self, run, pipeline.one, pipeline.two, stop, &[Stage::One], limiter,
+            self,
+            run,
+            pipeline.one,
+            pipeline.two,
+            stop,
+            &[Stage::One],
+            limiter,
         )
         .await?;
         // `RunReport::partial` counts escalations awaiting S2 and the run's
         // candidate cap; in reasoner mode the reasoner owns escalations and
         // the cap is a deterministic bound. Only S1 gaps leave work behind.
         partial |= classified.observations.iter().any(|o| o.one.is_none())
-            || classified.accounting.iter().any(|a| a.failure == Some(Failure::CostOverrun));
+            || classified
+                .accounting
+                .iter()
+                .any(|a| a.failure == Some(Failure::CostOverrun));
         d.negative_audit = serde_json::to_value(audit_metrics(&classified.observations)).ok();
         let segment_of = |side: &crate::graph_v2::classification::ClaimSource| {
             side.extraction
                 .claims
                 .iter()
-                .filter(|c| c.anchors.first().is_some_and(|a| a.field == crate::graph_v2::claims::Field::Body))
+                .filter(|c| {
+                    c.anchors
+                        .first()
+                        .is_some_and(|a| a.field == crate::graph_v2::claims::Field::Body)
+                })
                 .position(|c| c.id == side.claim.id)
         };
         // D7: claim pairs this source already classified in an earlier run
         // (for example before a cancellation re-plan) arrive as shared pairs.
         // Their persisted S1 observations are escalated like this run's own;
         // idea-pair ownership prevents a second reasoner dispatch.
-        let mut observations: Vec<crate::graph_v2::classification::Observation> = classified.observations.clone();
+        let mut observations: Vec<crate::graph_v2::classification::Observation> =
+            classified.observations.clone();
         {
             let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
             for item in shared {
-                let o = super::graph_v2_classification::observation(&c, &item.run, &item.candidate)?;
+                let o =
+                    super::graph_v2_classification::observation(&c, &item.run, &item.candidate)?;
                 if o.one.is_none() {
                     // The owner run has not classified it yet: retry later.
                     partial = true;
@@ -1759,8 +1925,8 @@ impl CaptureStore {
         let mut closed = 0usize;
         for o in &observations {
             let Some(one) = &o.one else {
-                if o.failure.is_some() {
-                    note(d, &format!("classification_{:?}", o.failure.unwrap()));
+                if let Some(failure) = o.failure {
+                    note(d, &format!("classification_{:?}", failure));
                     partial = true;
                 }
                 continue;
@@ -1774,7 +1940,11 @@ impl CaptureStore {
                 continue;
             }
             let a_is_focus = o.input.a.snapshot.key.object.0 == e.object;
-            let (f, p) = if a_is_focus { (&o.input.a, &o.input.b) } else { (&o.input.b, &o.input.a) };
+            let (f, p) = if a_is_focus {
+                (&o.input.a, &o.input.b)
+            } else {
+                (&o.input.b, &o.input.a)
+            };
             let (Some(fs), Some(ps)) = (segment_of(f), segment_of(p)) else {
                 partial = true;
                 continue;
@@ -1788,18 +1958,29 @@ impl CaptureStore {
                         Direction::BToA => Some(!a_is_focus),
                     },
                 }),
-                Verdict::Classified(Label::NoRelation { .. }) => Some(DrexVote { kind: None, focus_is_source: None }),
+                Verdict::Classified(Label::NoRelation { .. }) => Some(DrexVote {
+                    kind: None,
+                    focus_is_source: None,
+                }),
                 _ => None,
             };
             partners
                 .entry(p.snapshot.key.object.0.clone())
                 .or_default()
-                .push(Hint { focus_segment: fs, partner_segment: ps, drex });
+                .push(Hint {
+                    focus_segment: fs,
+                    partner_segment: ps,
+                    drex,
+                });
         }
         note(d, &format!("cg25_gate_closed:{closed}"));
         note(d, &format!("cg25_escalated_idea_pairs:{}", partners.len()));
         if partners.is_empty() {
-            return Ok(if partial { State::Partial } else { State::Completed });
+            return Ok(if partial {
+                State::Partial
+            } else {
+                State::Completed
+            });
         }
         stage("reasoning");
         let report = self
@@ -1818,19 +1999,27 @@ impl CaptureStore {
         note(d, &format!("cg25_reasoner_requests:{}", report.requests));
         note(d, &format!("cg25_published:{}", report.published));
         if report.owned_elsewhere > 0 {
-            note(d, &format!("cg25_pairs_owned_elsewhere:{}", report.owned_elsewhere));
+            note(
+                d,
+                &format!("cg25_pairs_owned_elsewhere:{}", report.owned_elsewhere),
+            );
         }
         if report.uncertain > 0 {
             note(d, "cg25_reasoner_unknown_attempt");
         }
-        d.verified += report.by_tier.get("agreed").copied().unwrap_or(0) + report.by_tier.get("confirmed").copied().unwrap_or(0);
+        d.verified += report.by_tier.get("agreed").copied().unwrap_or(0)
+            + report.by_tier.get("confirmed").copied().unwrap_or(0);
         d.review_required += report.by_tier.get("possible").copied().unwrap_or(0);
         d.no_relation += report.unrelated + closed;
         if report.cancelled || stop.load(Ordering::Relaxed) {
             return Ok(State::Cancelled);
         }
         partial |= report.partial();
-        Ok(if partial { State::Partial } else { State::Completed })
+        Ok(if partial {
+            State::Partial
+        } else {
+            State::Completed
+        })
     }
 
     /// Verify settled positives concurrently while classification continues.
@@ -1847,7 +2036,9 @@ impl CaptureStore {
         limiter: &ProviderLimiter,
         classified_done: &AtomicBool,
     ) -> Result<BTreeMap<String, Result<super::graph_v2_verification::Outcome>>> {
-        let provider = verifier.map(|v| v.descriptor().provider.clone()).unwrap_or_default();
+        let provider = verifier
+            .map(|v| v.descriptor().provider.clone())
+            .unwrap_or_default();
         let ceiling = limiter.limit(&provider).max(1);
         let mut started = BTreeSet::new();
         let mut outcomes = BTreeMap::new();
@@ -1867,7 +2058,9 @@ impl CaptureStore {
                     tasks.push(async move {
                         let _permit = limiter.acquire(provider).await;
                         let outcome = self
-                            .verify_evolution_relation(run, &candidate, verifier, stop, fence, diagnostic)
+                            .verify_evolution_relation(
+                                run, &candidate, verifier, stop, fence, diagnostic,
+                            )
                             .await;
                         (candidate, outcome)
                     });
