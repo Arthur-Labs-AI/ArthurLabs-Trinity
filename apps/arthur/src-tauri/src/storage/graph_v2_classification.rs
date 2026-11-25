@@ -179,7 +179,8 @@ fn permission(
 ///
 /// S2 never runs when S1 ended in a state that withdraws authorization for
 /// further spending on the candidate: revoked permission, stale or invalid
-/// source, exhausted budget or a cost overrun.
+/// source, exhausted budget, a cost overrun, or an explicit user cancellation
+/// (no automatic recovery spending after the person pressed Cancel).
 pub(crate) fn pending_for(stage: &Stage, observation: &Observation) -> bool {
     match stage {
         Stage::One => observation.one.is_none() && observation.two.is_none(),
@@ -195,6 +196,7 @@ pub(crate) fn pending_for(stage: &Stage, observation: &Observation) -> bool {
                                 | Failure::InvalidSource
                                 | Failure::Budget
                                 | Failure::CostOverrun
+                                | Failure::Cancelled
                         )
                     }),
                 }
@@ -605,10 +607,17 @@ impl CaptureStore {
                 if let Some((ref request_id,ref state,_))=previous {
                     if state=="in_flight" && in_flight.contains(request_id) {continue;}
                 }
-                if let Some((_,ref state,tries))=previous {
+                if let Some((ref request_id,ref state,tries))=previous {
                     // Only explicit known terminal failures get a bounded retry.
                     if state!="finished" || tries>=manifest.policy.max_retries as i64 {
-                        if state!="finished" {observation.failure=Some(Failure::UnknownAttempt);save(c,run,&observation)?;}
+                        if state!="finished" {
+                            // A request settled as user-cancelled keeps that reason so
+                            // no recovery is bought for it; anything else is unknown.
+                            let cancelled:bool=c.query_row("SELECT json_extract(accounting,'$.failure')='cancelled' FROM cg2_semantic_requests WHERE id=?1",
+                                [request_id],|row|row.get::<_,Option<bool>>(0))?.unwrap_or(false);
+                            observation.failure=Some(if cancelled {Failure::Cancelled} else {Failure::UnknownAttempt});
+                            save(c,run,&observation)?;
+                        }
                         continue;
                     }
                 }

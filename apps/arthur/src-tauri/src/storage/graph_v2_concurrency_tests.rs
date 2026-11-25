@@ -232,9 +232,22 @@ fn cancellation_with_requests_in_flight_settles_each_once_and_never_resends() {
     assert_eq!(uncertain, 4, "every dispatched request is settled as cancelled");
 
     // A later run never resends the cancelled, possibly transmitted requests.
+    let cancelled: std::collections::BTreeSet<String> = report
+        .accounting
+        .iter()
+        .filter(|a| a.failure == Some(Failure::Cancelled))
+        .flat_map(|a| a.candidates.clone())
+        .collect();
     let retry = Tracked::new(single("one", false, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 0);
     let report = run(execute_with(&lab.store, &id, &retry, &two, &AtomicBool::new(false), &limiter)).unwrap();
     assert_eq!(retry.calls.load(Ordering::SeqCst), inputs.len() - 4);
+    // No automatic recovery spending after an explicit cancellation.
+    let s2_after_cancel = report
+        .accounting
+        .iter()
+        .filter(|a| a.stage == Stage::Two && a.candidates.iter().any(|c| cancelled.contains(c)))
+        .count();
+    assert_eq!(s2_after_cancel, 0, "a cancelled S1 attempt must not buy an S2 recovery");
     assert_eq!(stage_one_candidates(&report).len(), inputs.len(), "each candidate has exactly one S1 request");
 }
 
