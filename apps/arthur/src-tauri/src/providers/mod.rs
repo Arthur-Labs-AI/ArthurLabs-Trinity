@@ -37,3 +37,5 @@ pub(crate) mod graph_app;
 
 #[cfg(test)]
 mod graph_phase0c;
+#[cfg(test)]
+mod graph_cg25_qual;

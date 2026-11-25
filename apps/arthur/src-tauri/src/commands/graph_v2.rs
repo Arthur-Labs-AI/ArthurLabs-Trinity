@@ -91,10 +91,15 @@ pub(crate) struct Phase0Flags {
     /// reasoner instead of S2 + P4 (requires `native_segments`).
     #[serde(default)]
     pub reasoner: bool,
+    /// CGv2.5: Drex claim pairs per classification request (default 3).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drex_batch: Option<usize>,
 }
 impl Phase0Flags {
     /// Concurrent source jobs in the Phase 0b pipeline.
     pub(crate) const PIPELINED_JOBS: usize = 4;
+    /// Largest Drex batch the qualification probe may select.
+    pub(crate) const MAX_DREX_BATCH: usize = 8;
 
     pub(crate) fn schedule(&self, muse: bool) -> crate::graph_v2_concurrency::Schedule {
         use crate::graph_v2_concurrency::{ProviderLimiter, Schedule};
@@ -655,8 +660,14 @@ pub fn cg2_start(
     let embedding = OpenAiGraph::for_project(&ai, &config.identity)
         .map_err(|_| "graph_embedding_unavailable")?;
     let usage = Arc::new(StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS));
-    let providers = Providers::new(&ai, &usage, language_provider).map_err(|_| "graph_providers_unavailable")?
+    let mut providers = Providers::new(&ai, &usage, language_provider).map_err(|_| "graph_providers_unavailable")?
         .with_audit(store.data_root(), &project_id)?;
+    // CGv2.5: Drex batch size selected by the batch qualification.
+    if let Some(batch) = execution.cg25.and_then(|f| f.drex_batch) {
+        let batch = batch.clamp(1, Phase0Flags::MAX_DREX_BATCH);
+        // Batches above 3 use the 64 KiB body envelope validated by the probe.
+        providers.one = providers.one.with_batch_limits(batch, if batch > 3 { 65_536 } else { 24_576 });
+    }
     let mut active = jobs.0.lock().map_err(|_| STORAGE)?;
     if active.values().any(|job| job.running) {
         return Err("graph_analysis_already_running");

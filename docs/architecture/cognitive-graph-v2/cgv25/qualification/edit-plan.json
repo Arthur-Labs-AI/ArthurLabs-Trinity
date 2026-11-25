@@ -1,0 +1,23 @@
+{
+  "note": "Predefined before the cold run; bodies are complete replacements applied through the GUI editor.",
+  "cycles": [
+    {"n": 1, "purpose": "unrelated textual edit", "idea": 30, "title": "Editor shortcuts for recurring reviews",
+     "body": "Offer a shortcut to open the current review checklist in the editor. The shortcut changes navigation only, and a developer can keep using the checklist through the menu whenever they prefer.",
+     "expect": "neighborhood limited to #30's own partners; no project-wide rediscovery; no new typed relation"},
+    {"n": 2, "purpose": "new relationship to a previously unrelated idea", "idea": 40, "title": "Quiet hours for release notifications",
+     "body": "For the beta, send release notifications in the workspace’s local business hours. An urgent incident page follows the on-call schedule, which is a separate notification policy. Release notifications never include source text or secrets; they carry only the run identifier, stage name and failure category.",
+     "expect": "a new typed relation to #23 Redacted traces for team support (supports/extends)"},
+    {"n": 3, "purpose": "contradiction introduced by an edit", "idea": 38, "title": "User-facing service notice",
+     "body": "When the status page is delayed, place a plain notice in the app that shows the last confirmed update. The notice needs a timestamp and wording that distinguishes an outage from an unknown state. To avoid delays, the app may send source files to the cloud model automatically, without asking the developer first.",
+     "expect": "contradicts #16 Cloud escalation consent and/or #17 (high-impact: Possible without a verifier)"},
+    {"n": 4, "purpose": "valid relationship invalidated through context; quotation unchanged", "idea": 19, "title": "Нов маршрут за преглед",
+     "body": "Чернова за обсъждане, която още не е одобрена. Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел. Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение. Докато черновата не бъде приета, августовският маршрут остава в сила.",
+     "expect": "the #19 -> #18 supersedes relation from the old revision becomes stale and is not re-published as supersedes although its quotation is unchanged"},
+    {"n": 5, "purpose": "Bulgarian-language edit", "idea": 20, "title": "Резерв при прекъсната заявка",
+     "body": "При прекъсване след изпращане държим резерва до изясняване на потреблението. Ако доставчикът върне надеждни данни, освобождаваме само неизползваната част и пазим отделно сумата по конфигурираната тарифа. Ако приложението се рестартира след изпращане, отбелязваме резултата като несигурен и не изпращаме заявката отново.",
+     "expect": "a relation to #33 Restart during provider response and/or #34 (duplicates/supports)"},
+    {"n": 6, "purpose": "revision that preserves existing evidence", "idea": 1, "title": "Run ledger ownership",
+     "body": "The control plane should assign one owner to each active workflow. The owner records transitions in a durable run ledger so that a human can tell which agent was responsible when a run paused or failed.",
+     "expect": "unchanged first sentence keeps its embedding (reuse); relations to #2/#3 re-established on the new revision; old-revision relations stale"}
+  ]
+}

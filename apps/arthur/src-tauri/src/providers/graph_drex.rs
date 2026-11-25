@@ -412,6 +412,15 @@ fn parse(bytes: &[u8], request: &Request) -> Result<Completion, ProviderFailure>
 }
 
 impl Drex {
+    /// CGv2.5: classification batch limits selected by the batch
+    /// qualification. The descriptor (and therefore the run manifest key)
+    /// changes with them, so runs never mix batch contracts.
+    pub(crate) fn with_batch_limits(mut self, max_batch: usize, max_input_bytes: usize) -> Self {
+        self.descriptor.max_batch = max_batch;
+        self.descriptor.max_input_bytes = max_input_bytes;
+        self
+    }
+
     pub(super) fn new(credential: Arc<dyn CredentialSource>) -> Result<Self, Failure> {
         Ok(Self {
             descriptor: descriptor(),
