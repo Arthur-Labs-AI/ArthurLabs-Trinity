@@ -228,6 +228,35 @@ fn vector(
         .and_then(|bytes| decode(bytes, stored.dimensions).ok()))
 }
 
+/// CGv2.5 Phase 1b: segment identity is revision-bound, so an edit gives
+/// unchanged sentences new claim IDs. Their embedding input is
+/// byte-identical, so a vector stored for the same object, embedding space,
+/// template, dimensions and input hash is reused instead of re-embedded.
+fn same_text(
+    connection: &Connection,
+    project: &str,
+    scope: &Scope,
+    item: &Endpoint,
+    generation: i64,
+    text: &str,
+) -> Result<Option<Vec<f32>>> {
+    if item.claim.is_none() {
+        return Ok(None);
+    }
+    let dimensions = scope.config.identity.dimensions as usize;
+    let bytes: Option<Vec<u8>> = connection
+        .query_row(
+            "SELECT vector FROM cg2_embeddings WHERE project_id=?1 AND object_id=?2 AND claim_id<>''
+              AND generation=?3 AND space=?4 AND template=?5 AND dimensions=?6 AND input_hash=?7
+              AND vector IS NOT NULL LIMIT 1",
+            params![project, item.object, generation, scope.space,
+                scope.config.identity.input_template, dimensions as u32, digest(text.as_bytes())],
+            |row| row.get(0),
+        )
+        .optional()?;
+    Ok(bytes.and_then(|bytes| decode(&bytes, dimensions).ok()))
+}
+
 fn save(
     connection: &Connection,
     project: &str,
@@ -462,7 +491,7 @@ impl CaptureStore {
                     .documents
                     .iter()
                     .map(|(endpoint, text)| {
-                        vector(
+                        match vector(
                             &connection,
                             project,
                             &scope,
@@ -470,7 +499,10 @@ impl CaptureStore {
                             input.generation,
                             text,
                             false,
-                        )
+                        )? {
+                            Some(found) => Ok(Some(found)),
+                            None => same_text(&connection, project, &scope, endpoint, input.generation, text),
+                        }
                     })
                     .collect::<Result<Vec<_>>>()?;
                 (input, existing)

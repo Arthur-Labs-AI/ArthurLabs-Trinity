@@ -83,6 +83,10 @@ pub(crate) struct Phase0Flags {
     /// CGv2.5 Phase 1a: affected-neighborhood discovery.
     #[serde(default)]
     pub scoped_discovery: bool,
+    /// CGv2.5 Phase 1b: deterministic native segmentation replaces the
+    /// generative P1 extractor on the critical path (no P1 provider slot).
+    #[serde(default)]
+    pub native_segments: bool,
 }
 impl Phase0Flags {
     /// Concurrent source jobs in the Phase 0b pipeline.
@@ -102,6 +106,9 @@ impl Phase0Flags {
         };
         schedule.streaming = self.streaming;
         schedule.scoped_discovery = self.scoped_discovery;
+        if self.native_segments {
+            schedule.extraction_provider = None;
+        }
         schedule
     }
 
@@ -698,9 +705,14 @@ pub fn cg2_start(
         let timing = Timing::for_project(store.data_root(), &project_id);
         let drex = MeteredDrex(&providers.one, &usage, &providers.throttle, &timing);
         let embedding = MeteredEmbedding(&embedding, &usage, &providers.throttle, &timing);
+        let segments = crate::graph_v2::segments::SegmentExtractor;
         let pipeline = Pipeline {
             notices: None,
-            extractor: Some(&extractor),
+            extractor: if flags.native_segments {
+                Some(&segments as &dyn crate::graph_v2::claims::ClaimExtractor)
+            } else {
+                Some(&extractor)
+            },
             one: &drex,
             two: &two,
             verifier: Some(&providers.verifier),

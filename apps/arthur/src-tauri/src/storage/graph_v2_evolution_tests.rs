@@ -2069,6 +2069,9 @@ mod phase0b {
         ) -> crate::async_util::BoxFuture<'a, std::result::Result<embedding::Batch, embedding::Failure>> {
             Box::pin(async move {
                 let _entered = self.track.enter("embed");
+                for _ in texts {
+                    drop(self.track.enter("embed_text"));
+                }
                 let extra = self
                     .late
                     .filter(|(marker, _)| texts.iter().any(|t| t.contains(marker)))
@@ -2194,10 +2197,12 @@ mod phase0b {
         stop_after: Option<Duration>,
         abandon_after: Option<Duration>,
         bag_embed: bool,
+        /// CGv2.5 Phase 1b: native segmentation instead of the P1 fixture.
+        native: bool,
     }
     impl Default for Knobs<'_> {
         fn default() -> Self {
-            Self { fail_once: &[], late: None, extract_during: None, stop_after: None, abandon_after: None, bag_embed: false }
+            Self { fail_once: &[], late: None, extract_during: None, stop_after: None, abandon_after: None, bag_embed: false, native: false }
         }
     }
 
@@ -2217,9 +2222,10 @@ mod phase0b {
         let judge = Judge::new(Reason::Grounded);
         let policy = fixture_policy();
         let retrieval = Default::default();
+        let segments = crate::graph_v2::segments::SegmentExtractor;
         let pipeline = Pipeline {
             notices: None,
-            extractor: Some(&extractor),
+            extractor: if knobs.native { Some(&segments as &dyn ClaimExtractor) } else { Some(&extractor) },
             one: &one,
             two: &two,
             verifier: Some(&judge),
@@ -2545,5 +2551,54 @@ mod phase0b {
         assert!(r.lab.store.query_i64_for_test(
             "SELECT count(*) FROM cg2_claim_relations WHERE json_extract(payload,'$.status')='stale'") > 0,
             "the old relation was not marked stale");
+    }
+
+    // -----------------------------------------------------------------------
+    // CGv2.5 Phase 1b: native segmentation off the P1 critical path.
+    // -----------------------------------------------------------------------
+    fn native() -> Knobs<'static> {
+        Knobs { bag_embed: true, native: true, ..Default::default() }
+    }
+
+    #[test]
+    fn native_segments_publish_the_same_graph_without_any_generative_extraction() {
+        let legacy_track = Track::default();
+        let legacy = rig(&legacy_track, &IDEAS);
+        let expected = execute(&legacy, &scoped(true), bag()).unwrap();
+        let track = Track::default();
+        let r = rig(&track, &IDEAS);
+        let mut schedule = scoped(true);
+        schedule.extraction_provider = None;
+        let out = execute(&r, &schedule, native()).unwrap();
+        assert_eq!(track.calls("p1"), 0, "generative extraction ran on the critical path");
+        assert!(legacy_track.calls("p1") >= IDEAS.len());
+        assert_eq!(out.graph, expected.graph, "native segmentation changed the fixture graph");
+        assert_no_duplicate_dispatch(&r.lab);
+        assert_eq!(
+            r.lab.store.query_i64_for_test(&format!(
+                "SELECT count(*) FROM cg2_claim_projections WHERE extractor='{}'",
+                crate::graph_v2::segments::SEGMENTS_VERSION
+            )),
+            IDEAS.len() as i64
+        );
+        println!("CG25_SEGMENTS legacy_p1={} native_p1=0 legacy_wall={:?} native_wall={:?}",
+            legacy_track.calls("p1"), expected.elapsed, out.elapsed);
+    }
+
+    #[test]
+    fn an_edit_re_embeds_only_changed_segments() {
+        let track = Track::default();
+        let r = rig(&track, &IDEAS);
+        let mut schedule = scoped(true);
+        schedule.extraction_provider = None;
+        execute(&r, &schedule, native()).unwrap();
+        let before = track.calls("embed_text");
+        edit(&r, "Offline", "App requires complete offline operation.\nDrafts are kept locally.");
+        execute(&r, &schedule, native()).unwrap();
+        // The object document and the new sentence; the unchanged sentence
+        // keeps its vector although its claim ID is revision-bound.
+        assert_eq!(track.calls("embed_text") - before, 2);
+        assert_eq!(track.calls("p1"), 0);
+        assert_no_duplicate_dispatch(&r.lab);
     }
 }

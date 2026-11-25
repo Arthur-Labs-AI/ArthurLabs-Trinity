@@ -24,3 +24,4 @@ pub(crate) mod semantic_representation;
 pub(crate) mod app_usage;
 
 pub mod proposition_contract;
+pub mod segments;
