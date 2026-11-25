@@ -90,6 +90,11 @@ pub(crate) struct Schedule {
     pub embedding_provider: Option<&'static str>,
     /// Longest wait for another running job that owns a shared pair.
     pub shared_wait: std::time::Duration,
+    /// CGv2.5 Phase 1a: S2 starts as soon as an eligible S1 answer exists.
+    pub streaming: bool,
+    /// CGv2.5 Phase 1a: affected-neighborhood discovery instead of the
+    /// project-wide frontier wave.
+    pub scoped_discovery: bool,
 }
 
 impl Schedule {
@@ -106,6 +111,8 @@ impl Schedule {
             extraction_provider: None,
             embedding_provider: None,
             shared_wait: std::time::Duration::from_secs(600),
+            streaming: false,
+            scoped_discovery: false,
         }
     }
 

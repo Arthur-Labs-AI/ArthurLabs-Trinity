@@ -625,3 +625,85 @@ fn revocation_in_one_source_job_halts_only_that_job_under_a_shared_ceiling() {
     assert!(peak <= 3 + 3, "sanity");
     assert!(one_a.peak.load(Ordering::SeqCst).max(one_b.peak.load(Ordering::SeqCst)) <= 3);
 }
+
+/// Records every dispatch (stage, candidates, start and end) for ordering checks.
+struct Logged<'a> {
+    inner: Tracked<'a>,
+    stage: Stage,
+    log: &'a std::sync::Mutex<Vec<(Stage, Vec<String>, std::time::Instant, std::time::Instant)>>,
+    /// Extra delay for calls whose 1-based index is listed (slow Drex batches).
+    slow: &'a [usize],
+}
+impl Provider for Logged<'_> {
+    fn descriptor(&self) -> &Descriptor {
+        self.inner.descriptor()
+    }
+    fn classify<'a>(
+        &'a self,
+        request: &'a Request,
+    ) -> crate::async_util::BoxFuture<'a, std::result::Result<Completion, ProviderFailure>> {
+        Box::pin(async move {
+            let started = std::time::Instant::now();
+            let call = self.inner.calls.load(Ordering::SeqCst) + 1;
+            if self.slow.contains(&call) {
+                tokio::time::sleep(Duration::from_millis(200)).await;
+            }
+            let result = self.inner.classify(request).await;
+            let candidates = request.inputs.iter().map(|i| i.pair.id.clone()).collect();
+            self.log.lock().unwrap().push((self.stage.clone(), candidates, started, std::time::Instant::now()));
+            result
+        })
+    }
+}
+
+#[test]
+fn streaming_starts_s2_before_s1_finishes_and_never_runs_s2_ahead_of_its_own_s1() {
+    use crate::graph_v2_classification_runtime::execute_streaming;
+    let supports = Label::Relation { kind: RelationKind::Supports, direction: Direction::AToB };
+    let mut outcomes = Vec::new();
+    for streaming in [false, true] {
+        let lab = Lab::new();
+        let (project, inputs) = many_inputs(&lab, "test-policy.1");
+        let log = std::sync::Mutex::new(Vec::new());
+        let slow = [inputs.len()]; // the last Drex batch is slow
+        let one = Logged {
+            inner: Tracked::new(single("one", false, ExecutionMode::Local), Reply::Label(Label::NO_RELATION), 5),
+            stage: Stage::One, log: &log, slow: &slow,
+        };
+        let two = Logged {
+            inner: Tracked::new(single("two", true, ExecutionMode::Local), Reply::Label(supports), 5),
+            stage: Stage::Two, log: &log, slow: &[],
+        };
+        let mut policy = policy(one.descriptor());
+        policy.max_requests = 256;
+        policy.max_cost_microusd = 1_000_000;
+        let id = begin(&lab, &project, &inputs, &policy, one.descriptor(), two.descriptor());
+        let limiter = ProviderLimiter::new([("fixture", 3)], 1);
+        let report = if streaming {
+            run(execute_streaming(&lab.store, &id, &one, &two, &AtomicBool::new(false), &limiter)).unwrap()
+        } else {
+            run(execute_with(&lab.store, &id, &one, &two, &AtomicBool::new(false), &limiter)).unwrap()
+        };
+        let log = log.lock().unwrap().clone();
+        let last_s1_end = log.iter().filter(|e| e.0 == Stage::One).map(|e| e.3).max().unwrap();
+        let first_s2_start = log.iter().filter(|e| e.0 == Stage::Two).map(|e| e.2).min().unwrap();
+        if streaming {
+            assert!(first_s2_start < last_s1_end, "S2 waited for every S1 batch");
+        } else {
+            assert!(first_s2_start >= last_s1_end, "sequential mode must keep stage order");
+        }
+        // Per candidate, S2 starts only after that candidate's S1 finished.
+        for (stage, candidates, start, _) in log.iter().filter(|e| e.0 == Stage::Two) {
+            assert_eq!(*stage, Stage::Two);
+            for c in candidates {
+                let s1_end = log.iter().find(|e| e.0 == Stage::One && e.1.contains(c)).map(|e| e.3)
+                    .expect("S2 dispatched for a candidate with no S1 request");
+                assert!(*start >= s1_end, "S2 ran ahead of its own S1 answer");
+            }
+        }
+        assert_eq!(one.inner.calls.load(Ordering::SeqCst), inputs.len());
+        assert_eq!(two.inner.calls.load(Ordering::SeqCst), inputs.len());
+        outcomes.push((verdicts(&report), report.budget_charged_microusd, report.requests));
+    }
+    assert_eq!(outcomes[0], outcomes[1], "streaming changed outcomes or accounting");
+}

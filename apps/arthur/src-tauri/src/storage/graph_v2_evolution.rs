@@ -1041,7 +1041,11 @@ impl CaptureStore {
         stop: &AtomicBool,
         schedule: &Schedule,
     ) -> Result<Option<State>> {
-        self.refresh_discovery_deltas(project)?;
+        if schedule.scoped_discovery {
+            self.refresh_scoped_reconciliation(project)?;
+        } else {
+            self.refresh_discovery_deltas(project)?;
+        }
         let mut prioritize = pipeline.cloud_index.is_some() && pipeline.extractor.is_some();
         if prioritize && schedule.pipelining() {
             // Keep at least half of the job slots for sources that are already
@@ -1076,7 +1080,11 @@ impl CaptureStore {
             }
         };
         let state = self.finish_evolution(&lease, now, state, diagnostic, plan.as_ref(), schedule.pipelining())?;
-        self.refresh_discovery_deltas(project)?;
+        if schedule.scoped_discovery {
+            self.refresh_scoped_reconciliation(project)?;
+        } else {
+            self.refresh_discovery_deltas(project)?;
+        }
         if let Some(notices) = pipeline.notices {
             let _ = notices.send(Notice {
                 project: lease.event.project,
@@ -1442,8 +1450,25 @@ impl CaptureStore {
                     pipeline.two.descriptor(),
                 )?)
             };
+            // CGv2.5 Phase 1a: record this source's relevance floor and partner
+            // revisions, so later changes can re-discover only affected sources.
+            let mut scoped_diagnostics = discovery.diagnostics.clone();
+            if schedule.scoped_discovery {
+                let partners: BTreeMap<String, String> = discovery
+                    .candidates
+                    .iter()
+                    .map(|c| (c.pair.other.object.clone(), c.pair.other.revision.clone()))
+                    .collect();
+                let record = {
+                    let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+                    super::graph_v25_scoped::plan_record(&c, &e.project, &e.object, &partners, discovery.partial_budget)?
+                };
+                if let Some(map) = scoped_diagnostics.as_object_mut() {
+                    map.insert("scoped".into(), serde_json::to_value(&record).unwrap_or_default());
+                }
+            }
             let created = Plan {
-                discovery: Some(discovery.diagnostics.clone()),
+                discovery: Some(scoped_diagnostics),
                 run,
                 clocks,
                 coverage,
@@ -1461,6 +1486,14 @@ impl CaptureStore {
                 return Err(Failure::Stale.into());
             }
             *plan = Some(created);
+            if schedule.scoped_discovery {
+                let report = self.enqueue_scoped_deltas(&e.project, &e.object)?;
+                note(d, &format!("scoped_examined:{}", report.examined));
+                note(d, &format!("scoped_queued:{}", report.queued + report.already_pending));
+                if report.overflow > 0 {
+                    note(d, "scoped_reconciliation_requested");
+                }
+            }
         }
         let plan = plan.as_ref().expect("persisted plan");
         d.review_required = plan.review_required;
@@ -1555,15 +1588,17 @@ impl CaptureStore {
         let classified_done = AtomicBool::new(false);
         let diagnostic = pipeline.cloud_index.is_some();
         let classify = async {
-            let report = crate::graph_v2_classification_runtime::execute_with(
-                self,
-                run,
-                pipeline.one,
-                pipeline.two,
-                stop,
-                limiter,
-            )
-            .await;
+            let report = if schedule.streaming {
+                crate::graph_v2_classification_runtime::execute_streaming(
+                    self, run, pipeline.one, pipeline.two, stop, limiter,
+                )
+                .await
+            } else {
+                crate::graph_v2_classification_runtime::execute_with(
+                    self, run, pipeline.one, pipeline.two, stop, limiter,
+                )
+                .await
+            };
             classified_done.store(true, Ordering::SeqCst);
             report
         };

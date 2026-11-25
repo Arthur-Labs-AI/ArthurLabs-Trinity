@@ -351,6 +351,57 @@ pub(super) fn object_indexed(connection: &Connection, project: &str, object: &st
     Ok(true)
 }
 
+/// Every current vector of a source (object document plus each claim or
+/// segment document). Missing or stale vectors are skipped.
+pub(super) fn current_vectors(connection: &Connection, project: &str, object: &str) -> Result<Vec<Vec<f32>>> {
+    let scope = Scope::open(connection, project)?;
+    let input = source(connection, project, object)?;
+    let mut vectors = Vec::new();
+    for (endpoint, text) in &input.documents {
+        if let Some(v) = vector(connection, project, &scope, endpoint, input.generation, text, true)? {
+            vectors.push(v);
+        }
+    }
+    Ok(vectors)
+}
+
+/// Current source text (title and body) for the lexical relevance check.
+pub(super) fn current_text(connection: &Connection, project: &str, object: &str) -> Result<String> {
+    let input = source(connection, project, object)?;
+    Ok(input.documents.first().map(|(_, text)| text.clone()).unwrap_or_default())
+}
+
+/// Highest cosine similarity between any pair of document vectors.
+pub(crate) fn max_cosine(a: &[Vec<f32>], b: &[Vec<f32>]) -> f64 {
+    let mut best = f64::MIN;
+    for x in a {
+        for y in b {
+            if x.len() != y.len() || x.is_empty() {
+                continue;
+            }
+            let (mut dot, mut nx, mut ny) = (0f64, 0f64, 0f64);
+            for (p, q) in x.iter().zip(y) {
+                dot += f64::from(*p) * f64::from(*q);
+                nx += f64::from(*p) * f64::from(*p);
+                ny += f64::from(*q) * f64::from(*q);
+            }
+            if nx > 0.0 && ny > 0.0 {
+                best = best.max(dot / (nx.sqrt() * ny.sqrt()));
+            }
+        }
+    }
+    best
+}
+
+/// Lowercased content tokens (letters of any script, length >= 4), used as a
+/// language-agnostic lexical relevance signal for scoped discovery.
+pub(crate) fn content_tokens(text: &str) -> BTreeSet<String> {
+    text.split(|c: char| !c.is_alphanumeric())
+        .filter(|t| t.chars().count() >= 4)
+        .map(|t| t.to_lowercase())
+        .collect()
+}
+
 impl CaptureStore {
     /// The caller supplies a provider and an explicit run budget. P2 installs
     /// no scheduler. A restart can safely revisit the same page.

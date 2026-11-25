@@ -1771,7 +1771,7 @@ fn schema19_moves_lease_exclusivity_from_project_to_source_atomically() {
         VALUES(?1,'p',?2,1,1,'running',1,'{}')",params![id,object]);
     job(&c,"a","o1").unwrap();
     assert!(job(&c,"b","o2").is_err(),"schema 18: one running job per project");
-    migrate(&mut c).unwrap();
+    migrate_with(&mut c,&STEPS[..19]).unwrap();
     assert_eq!(c.query_row("PRAGMA user_version",[],|r|r.get::<_,i64>(0)).unwrap(),19);
     assert_eq!(exists(&c,"cg2_evolution_owner"),0);
     job(&c,"b","o2").unwrap();
@@ -2041,6 +2041,23 @@ mod phase0b {
         delay: u64,
         /// Texts containing this marker are indexed much later.
         late: Option<(&'static str, u64)>,
+        /// Content-dependent bag-of-words vectors instead of one shared vector.
+        bag: bool,
+    }
+    /// Hashed bag of content tokens, normalized: similar wording, similar vector.
+    fn bag_vector(text: &str, dims: usize) -> Vec<f32> {
+        let mut v = vec![0f32; dims];
+        for token in crate::storage::graph_v2_index::content_tokens(text) {
+            let h = crate::graph_v2::embedding::digest(token.as_bytes());
+            let slot = usize::from_str_radix(&h[..8], 16).unwrap() % dims;
+            v[slot] += 1.0;
+        }
+        let norm = v.iter().map(|x| x * x).sum::<f32>().sqrt().max(1e-6);
+        v.iter_mut().for_each(|x| *x /= norm);
+        if v.iter().all(|x| *x == 0.0) {
+            v[0] = 1.0;
+        }
+        v
     }
     impl embedding::Provider for SlowEmbed<'_> {
         fn identity(&self) -> &EmbeddingIdentity {
@@ -2059,11 +2076,17 @@ mod phase0b {
                 tokio::time::sleep(Duration::from_millis(self.delay + extra)).await;
                 let mut vector = vec![0.0; self.identity.dimensions as usize];
                 vector[0] = 1.0;
+                let dims = self.identity.dimensions as usize;
+                let inputs = if self.bag {
+                    texts.iter().map(|t| Some(bag_vector(t, dims))).collect()
+                } else {
+                    vec![Some(vector); texts.len()]
+                };
                 Ok(embedding::Batch {
                     provider: self.identity.provider.clone(),
                     model: self.identity.model.clone(),
                     model_revision: self.identity.revision.clone(),
-                    inputs: vec![Some(vector); texts.len()],
+                    inputs,
                     input_tokens: Some(10),
                 })
             })
@@ -2170,10 +2193,11 @@ mod phase0b {
         extract_during: Option<&'a (dyn Fn(&str) + Send + Sync)>,
         stop_after: Option<Duration>,
         abandon_after: Option<Duration>,
+        bag_embed: bool,
     }
     impl Default for Knobs<'_> {
         fn default() -> Self {
-            Self { fail_once: &[], late: None, extract_during: None, stop_after: None, abandon_after: None }
+            Self { fail_once: &[], late: None, extract_during: None, stop_after: None, abandon_after: None, bag_embed: false }
         }
     }
 
@@ -2189,7 +2213,7 @@ mod phase0b {
             fail_once: Mutex::new(knobs.fail_once.iter().map(|t| t.to_string()).collect()),
             during: knobs.extract_during,
         };
-        let embed = SlowEmbed { identity: identity(0), track: rig.track, delay: 10, late: knobs.late };
+        let embed = SlowEmbed { identity: identity(0), track: rig.track, delay: 10, late: knobs.late, bag: knobs.bag_embed };
         let judge = Judge::new(Reason::Grounded);
         let policy = fixture_policy();
         let retrieval = Default::default();
@@ -2430,5 +2454,96 @@ mod phase0b {
         );
         assert_no_duplicate_dispatch(lab);
         assert_eq!(lab.store.query_i64_for_test("SELECT count(*) FROM cg2_evolution_jobs WHERE state='running'"), 0);
+    }
+
+    // -----------------------------------------------------------------------
+    // CGv2.5 Phase 1a: scoped discovery and streaming classification.
+    // -----------------------------------------------------------------------
+    fn scoped(streaming: bool) -> Schedule {
+        let mut schedule = pipelined();
+        schedule.scoped_discovery = true;
+        schedule.streaming = streaming;
+        schedule
+    }
+
+    fn deltas(lab: &Lab) -> i64 {
+        lab.store.query_i64_for_test("SELECT count(*) FROM cg2_discovery_deltas")
+    }
+
+    fn edit(rig: &Rig<'_>, title: &str, body: &str) {
+        let id = rig.titles.iter().find(|(_, t)| **t == title).unwrap().0.clone();
+        rig.lab.store.update_object(&id, Changes { body: Some(body.into()), ..Default::default() }).unwrap();
+    }
+
+    fn bag() -> Knobs<'static> {
+        Knobs { bag_embed: true, ..Default::default() }
+    }
+
+    #[test]
+    fn scoped_cold_start_publishes_the_same_graph_as_project_wide_discovery() {
+        let legacy_track = Track::default();
+        let legacy = rig(&legacy_track, &IDEAS);
+        let expected = execute(&legacy, &pipelined(), bag()).unwrap();
+        let track = Track::default();
+        let scoped_rig = rig(&track, &IDEAS);
+        let out = execute(&scoped_rig, &scoped(true), bag()).unwrap();
+        assert_eq!(out.graph, expected.graph, "scoped discovery changed the cold-start graph");
+        assert_no_duplicate_dispatch(&scoped_rig.lab);
+        assert!(deltas(&scoped_rig.lab) <= deltas(&legacy.lab), "scoped cold start did more rediscovery");
+        println!("CG25_SCOPED_COLD legacy_deltas={} scoped_deltas={} legacy_s1={} scoped_s1={}",
+            deltas(&legacy.lab), deltas(&scoped_rig.lab), legacy_track.calls("s1"), track.calls("s1"));
+    }
+
+    #[test]
+    fn an_unrelated_edit_does_not_trigger_project_wide_rediscovery() {
+        let mut measured = Vec::new();
+        for schedule in [pipelined(), scoped(true)] {
+            let track = Track::default();
+            let r = rig(&track, &IDEAS);
+            execute(&r, &schedule, bag()).unwrap();
+            let before = (deltas(&r.lab), track.calls("s1"), track.calls("s2"));
+            edit(&r, "Plants", "Office plants are watered on Mondays.");
+            execute(&r, &schedule, bag()).unwrap();
+            let after = (deltas(&r.lab), track.calls("s1"), track.calls("s2"));
+            assert_no_duplicate_dispatch(&r.lab);
+            measured.push((after.0 - before.0, after.1 - before.1, after.2 - before.2));
+        }
+        let (legacy, scoped) = (measured[0], measured[1]);
+        println!("CG25_SCOPED_EDIT legacy(deltas,s1,s2)={legacy:?} scoped={scoped:?}");
+        assert!(legacy.0 >= 5, "fixture should show project-wide rediscovery under legacy ({legacy:?})");
+        assert!(scoped.0 <= 2, "an unrelated edit re-queued {} other sources", scoped.0);
+        assert!(scoped.1 <= legacy.1, "scoped edit used more Drex work");
+    }
+
+    #[test]
+    fn an_edit_that_makes_a_neighbor_newly_relevant_matches_project_wide_rediscovery() {
+        // Meeting now states the offline requirement that conflicts with "Online".
+        let body = "App requires complete offline operation.\nThe team meets on Tuesday mornings.";
+        let mut graphs = Vec::new();
+        for schedule in [pipelined(), scoped(true)] {
+            let track = Track::default();
+            let r = rig(&track, &IDEAS);
+            execute(&r, &schedule, bag()).unwrap();
+            edit(&r, "Meeting", body);
+            graphs.push(execute(&r, &schedule, bag()).unwrap().graph);
+            assert_no_duplicate_dispatch(&r.lab);
+        }
+        assert_eq!(graphs[1], graphs[0], "scoped discovery missed what project-wide rediscovery finds");
+        assert!(graphs[1].iter().any(|e| e.contains("Meeting")), "the edit created no relation: {:?}", graphs[1]);
+    }
+
+    #[test]
+    fn a_context_change_invalidates_the_previously_valid_relation() {
+        let track = Track::default();
+        let r = rig(&track, &IDEAS);
+        let before = execute(&r, &scoped(true), bag()).unwrap();
+        assert!(before.graph.iter().any(|e| e.starts_with("Contradicts") && e.contains("Offline")));
+        edit(&r, "Offline", "App supports a small local cache for drafts.");
+        let after = execute(&r, &scoped(true), bag()).unwrap();
+        assert!(!after.graph.iter().any(|e| e.starts_with("Contradicts") && e.contains("Offline")),
+            "a relation from the superseded revision survived: {:?}", after.graph);
+        assert!(r.lab.store.query_i64_for_test(
+            "SELECT count(*) FROM cg2_claim_relations WHERE json_extract(payload,'$.status')='stale'") > 0,
+            "the old relation was not marked stale");
     }
 }

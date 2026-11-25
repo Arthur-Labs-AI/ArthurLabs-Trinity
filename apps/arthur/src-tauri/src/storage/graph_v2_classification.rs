@@ -545,6 +545,19 @@ impl CaptureStore {
         descriptor: &Descriptor,
         in_flight: &std::collections::BTreeSet<String>,
     ) -> Result<Option<Work>> {
+        self.reserve_semantic_work_streaming(run, stage, descriptor, in_flight, false)
+    }
+
+    /// With `require_s1`, S2 skips candidates whose S1 has not produced an
+    /// answer or a recorded failure yet, so streaming S2 never runs ahead of S1.
+    pub(crate) fn reserve_semantic_work_streaming(
+        &self,
+        run: &str,
+        stage: &Stage,
+        descriptor: &Descriptor,
+        in_flight: &std::collections::BTreeSet<String>,
+        require_s1: bool,
+    ) -> Result<Option<Work>> {
         let manifest = self.semantic_manifest(run)?;
         let expected = match stage {
             Stage::One => &manifest.one,
@@ -600,6 +613,7 @@ impl CaptureStore {
                 current(c,&observation.input)?;
                 let eligible=pending_for(stage,&observation);
                 if !eligible {continue;}
+                if require_s1 && *stage==Stage::Two && observation.one.is_none() && observation.failure.is_none() {continue;}
                 let previous:Option<(String,String,i64)>=c.query_row(
                     "SELECT r.id,r.state,r.attempt FROM cg2_semantic_attempts a JOIN cg2_semantic_requests r ON r.id=a.request_id
                      WHERE a.run_id=?1 AND a.candidate_id=?2 AND a.stage=?3",params![run,observation.input.pair.id,stage.name()],

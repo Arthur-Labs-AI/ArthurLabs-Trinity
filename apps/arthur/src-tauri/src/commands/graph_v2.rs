@@ -77,6 +77,12 @@ pub(crate) struct Phase0Flags {
     /// Concurrent source jobs for the pipeline (default 4, at most 16).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pipelined_jobs: Option<usize>,
+    /// CGv2.5 Phase 1a: streaming S1 -> S2 inside a run.
+    #[serde(default)]
+    pub streaming: bool,
+    /// CGv2.5 Phase 1a: affected-neighborhood discovery.
+    #[serde(default)]
+    pub scoped_discovery: bool,
 }
 impl Phase0Flags {
     /// Concurrent source jobs in the Phase 0b pipeline.
@@ -84,7 +90,7 @@ impl Phase0Flags {
 
     pub(crate) fn schedule(&self, muse: bool) -> crate::graph_v2_concurrency::Schedule {
         use crate::graph_v2_concurrency::{ProviderLimiter, Schedule};
-        if self.pipelined {
+        let mut schedule = if self.pipelined {
             Schedule::pipelined(
                 ProviderLimiter::phase0(),
                 self.pipelined_jobs.unwrap_or(Self::PIPELINED_JOBS).clamp(1, 16),
@@ -93,7 +99,10 @@ impl Phase0Flags {
             )
         } else {
             Schedule::with_limiter(self.limiter())
-        }
+        };
+        schedule.streaming = self.streaming;
+        schedule.scoped_discovery = self.scoped_discovery;
+        schedule
     }
 
     pub(crate) fn limiter(&self) -> crate::graph_v2_concurrency::ProviderLimiter {

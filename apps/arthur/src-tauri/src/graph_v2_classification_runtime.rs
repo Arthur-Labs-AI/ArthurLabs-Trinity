@@ -249,94 +249,164 @@ pub(crate) async fn execute_stages_with(
     stages: &[Stage],
     limiter: &ProviderLimiter,
 ) -> Result<RunReport> {
+    execute_lanes(store, run, one, two, stop, stages, limiter, false).await
+}
+
+/// CGv2.5 Phase 1a: S1 and S2 run as concurrent lanes. A candidate becomes
+/// S2-eligible as soon as its own S1 answer settles and escalates, instead of
+/// after every Drex batch of the run. Both lanes share the provider limiter.
+pub(crate) async fn execute_streaming(
+    store: &CaptureStore,
+    run: &str,
+    one: &dyn Provider,
+    two: &dyn Provider,
+    stop: &AtomicBool,
+    limiter: &ProviderLimiter,
+) -> Result<RunReport> {
+    execute_lanes(store, run, one, two, stop, &[Stage::One, Stage::Two], limiter, true).await
+}
+
+struct Lane<'p> {
+    stage: Stage,
+    provider: &'p dyn Provider,
+    ceiling: usize,
+    in_flight: BTreeSet<String>,
+    active: usize,
+    reservations: u32,
+    exhausted: bool,
+    halted: bool,
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn execute_lanes(
+    store: &CaptureStore,
+    run: &str,
+    one: &dyn Provider,
+    two: &dyn Provider,
+    stop: &AtomicBool,
+    stages: &[Stage],
+    limiter: &ProviderLimiter,
+    streaming: bool,
+) -> Result<RunReport> {
     let manifest = store.semantic_manifest(run)?;
     if one.descriptor() != &manifest.one || two.descriptor() != &manifest.two {
         return Err(Failure::Malformed.into());
     }
-    for stage in stages {
-        let provider = match stage {
-            Stage::One => one,
-            Stage::Two => two,
-        };
-        let descriptor = provider.descriptor();
-        let ceiling = limiter.limit(&descriptor.provider).max(1);
-        let mut in_flight = BTreeSet::new();
-        let mut tasks: TaskSet<'_, Dispatched> = TaskSet::default();
-        let mut reservations = 0u32;
-        let mut exhausted = false;
-        let mut halted = false;
-        let mut fatal: Option<Error> = None;
-        loop {
-            // Fill up to the provider ceiling. A permit is taken before the
-            // durable reservation, so a reserved request is dispatched at once.
-            while !exhausted && !halted && tasks.len() < ceiling {
+    let mut lanes: Vec<Lane<'_>> = stages
+        .iter()
+        .map(|stage| {
+            let provider = match stage {
+                Stage::One => one,
+                Stage::Two => two,
+            };
+            Lane {
+                stage: stage.clone(),
+                provider,
+                ceiling: limiter.limit(&provider.descriptor().provider).max(1),
+                in_flight: BTreeSet::new(),
+                active: 0,
+                reservations: 0,
+                exhausted: false,
+                halted: false,
+            }
+        })
+        .collect();
+    let has_s1 = stages.contains(&Stage::One);
+    let mut tasks: TaskSet<'_, (usize, Dispatched)> = TaskSet::default();
+    let mut fatal: Option<Error> = None;
+    loop {
+        for index in 0..lanes.len() {
+            // Without streaming, a later lane starts only when every earlier
+            // lane is finished (the historical sequential stages).
+            if !streaming && lanes[..index].iter().any(|l| !(l.halted || l.exhausted) || l.active > 0) {
+                break;
+            }
+            let require_s1 = streaming && has_s1 && lanes[index].stage == Stage::Two;
+            loop {
+                let lane = &mut lanes[index];
+                if lane.exhausted || lane.halted || lane.active >= lane.ceiling {
+                    break;
+                }
                 if stop.load(Ordering::Relaxed) {
-                    halted = true;
+                    lane.halted = true;
                     break;
                 }
                 // The durable request cap bounds retry loops and process restarts.
-                if reservations > manifest.policy.max_requests {
+                if lane.reservations > manifest.policy.max_requests {
+                    lane.exhausted = true;
                     break;
                 }
-                let permit = match limiter.try_acquire(&descriptor.provider) {
+                let family = lane.provider.descriptor().provider.clone();
+                let permit = match limiter.try_acquire(&family) {
                     Some(permit) => permit,
-                    None if tasks.is_empty() => limiter.acquire(&descriptor.provider).await,
+                    None if tasks.is_empty() => limiter.acquire(&family).await,
                     None => break,
                 };
-                match store.reserve_semantic_work_excluding(run, stage, descriptor, &in_flight) {
+                let lane = &mut lanes[index];
+                let descriptor = lane.provider.descriptor();
+                match store.reserve_semantic_work_streaming(run, &lane.stage, descriptor, &lane.in_flight, require_s1) {
                     Ok(Some(work)) => {
-                        reservations += 1;
-                        in_flight.insert(work.request.id.clone());
-                        tasks.push(dispatch(store, run, provider, stop, work, permit));
+                        lane.reservations += 1;
+                        lane.active += 1;
+                        lane.in_flight.insert(work.request.id.clone());
+                        let provider = lane.provider;
+                        tasks.push(async move { (index, dispatch(store, run, provider, stop, work, permit).await) });
                     }
-                    Ok(None) => exhausted = true,
+                    Ok(None) => lane.exhausted = true,
                     Err(Error::Domain(
                         reason @ (Failure::Permission
                         | Failure::Budget
                         | Failure::Stale
                         | Failure::InvalidSource),
                     )) => {
-                        if let Err(error) = store.defer_semantic_stage(run, stage, reason) {
+                        if let Err(error) = store.defer_semantic_stage(run, &lane.stage, reason) {
                             fatal = Some(error);
                         }
-                        halted = true;
+                        lane.halted = true;
                     }
                     Err(error @ (Error::Project(_) | Error::Projection(_))) => {
                         if let Err(error) =
-                            store.defer_semantic_stage(run, stage, mapped_failure(&error))
+                            store.defer_semantic_stage(run, &lane.stage, mapped_failure(&error))
                         {
                             fatal = Some(error);
                         }
-                        halted = true;
+                        lane.halted = true;
                     }
                     Err(error) => {
                         fatal = Some(error);
-                        halted = true;
+                        lane.halted = true;
                     }
                 }
             }
-            let Some((work, response)) = tasks.next().await else {
-                break;
-            };
-            in_flight.remove(&work.request.id);
-            // A settled request can make a bounded retry eligible again.
-            exhausted = false;
-            match settle(store, run, descriptor, &work, response) {
-                Ok(true) => halted = true,
-                Ok(false) => {}
-                Err(error) => {
-                    // Keep draining so every dispatched request is settled.
-                    fatal.get_or_insert(error);
-                    halted = true;
-                }
+        }
+        let Some((index, (work, response))) = tasks.next().await else {
+            break;
+        };
+        let lane = &mut lanes[index];
+        lane.in_flight.remove(&work.request.id);
+        lane.active -= 1;
+        let settled_stage = lane.stage.clone();
+        let descriptor = lane.provider.descriptor();
+        match settle(store, run, descriptor, &work, response) {
+            Ok(true) => lanes[index].halted = true,
+            Ok(false) => {}
+            Err(error) => {
+                // Keep draining so every dispatched request is settled.
+                fatal.get_or_insert(error);
+                lanes[index].halted = true;
             }
         }
-        if let Some(error) = fatal {
-            return Err(error);
+        // A settled request can make a bounded retry eligible again; a settled
+        // S1 answer can make new S2 work eligible.
+        lanes[index].exhausted = false;
+        if settled_stage == Stage::One {
+            for lane in lanes.iter_mut().filter(|l| l.stage == Stage::Two) {
+                lane.exhausted = false;
+            }
         }
-        if halted && stop.load(Ordering::Relaxed) {
-            break;
-        }
+    }
+    if let Some(error) = fatal {
+        return Err(error);
     }
     store.semantic_report(run)
 }
