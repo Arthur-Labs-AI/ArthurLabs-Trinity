@@ -1528,7 +1528,11 @@ impl CaptureStore {
                 return Err(Failure::Stale.into());
             }
         }
-        for item in &plan.shared {
+        // CGv2.5 reasoner mode: shared claim pairs belong to the owning run;
+        // idea-pair ownership decides who reasons about them. Legacy P4
+        // verification of shared pairs never runs here.
+        let shared: &[_] = if schedule.reasoner.is_some() { &[] } else { &plan.shared };
+        for item in shared {
             if stop.load(Ordering::Relaxed) {
                 return Ok(State::Cancelled);
             }

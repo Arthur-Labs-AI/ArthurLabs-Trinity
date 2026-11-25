@@ -2240,6 +2240,7 @@ mod phase0b {
         let stop = AtomicBool::new(false);
         let done = AtomicBool::new(false);
         let tickets = Mutex::new(Vec::new());
+        let first_seen: Mutex<Option<(Duration, i64)>> = Mutex::new(None);
         // Logical clock: every reading advances 5 s, so retry backoff never
         // turns into real sleeping in tests. Ordering and dues are unchanged.
         let logical = std::sync::atomic::AtomicI64::new(1_900_000_000);
@@ -2260,6 +2261,18 @@ mod phase0b {
                 |ticket, result| {
                     result.as_ref().expect("pipelined step");
                     tickets.lock().unwrap().push(ticket.meter.take());
+                    // Sampled at every step completion, not by a timer, so CPU
+                    // load cannot make the measurement miss the first relation.
+                    let mut first = first_seen.lock().unwrap();
+                    if first.is_none() && !active(lab, project).is_empty() {
+                        let running = lab
+                            .store
+                            .query_i64_for_test("SELECT count(*) FROM cg2_evolution_jobs WHERE state='running'")
+                            + lab.store.query_i64_for_test(
+                                "SELECT count(*) FROM cg2_evolution_sources WHERE generation>consumed",
+                            );
+                        *first = Some((started.elapsed(), running));
+                    }
                     Control::Continue
                 },
             )
@@ -2268,28 +2281,17 @@ mod phase0b {
             report
         };
         let watcher = async {
-            let mut first = None;
             while !done.load(Ordering::SeqCst) {
                 if let Some(limit) = knobs.stop_after {
                     if started.elapsed() >= limit {
                         stop.store(true, Ordering::SeqCst);
                     }
                 }
-                if first.is_none() && !active(lab, project).is_empty() {
-                    let running = lab
-                        .store
-                        .query_i64_for_test("SELECT count(*) FROM cg2_evolution_jobs WHERE state='running'")
-                        + lab.store.query_i64_for_test(
-                            "SELECT count(*) FROM cg2_evolution_sources WHERE generation>consumed",
-                        );
-                    first = Some((started.elapsed(), running));
-                }
                 tokio::time::sleep(Duration::from_millis(2)).await;
             }
-            first
         };
         let joined = join2(driver, watcher);
-        let (report, first_relation) = match knobs.abandon_after {
+        let (report, ()) = match knobs.abandon_after {
             // Simulated crash: the driver future is dropped mid-flight.
             Some(limit) => run(async move { tokio::time::timeout(limit, joined).await }).ok()?,
             None => run(joined),
@@ -2299,7 +2301,7 @@ mod phase0b {
             graph: graph(lab, project, &rig.titles),
             report,
             tickets: tickets.into_inner().unwrap(),
-            first_relation,
+            first_relation: first_seen.into_inner().unwrap(),
             elapsed: started.elapsed(),
         })
     }

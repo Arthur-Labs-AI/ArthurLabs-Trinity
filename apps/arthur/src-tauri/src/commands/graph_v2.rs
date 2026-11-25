@@ -116,6 +116,11 @@ impl Phase0Flags {
         schedule
     }
 
+    /// The unified reasoner needs native segments (it cites segment indices).
+    pub(crate) fn cg25_reasoner(&self) -> bool {
+        self.reasoner && self.native_segments
+    }
+
     pub(crate) fn limiter(&self) -> crate::graph_v2_concurrency::ProviderLimiter {
         if self.concurrency || self.pipelined {
             crate::graph_v2_concurrency::ProviderLimiter::phase0()
@@ -671,7 +676,14 @@ pub fn cg2_start(
             return Err("graph_retry_unavailable");
         }
     }
-    store.refresh_discovery_deltas(&project_id).map_err(|_| STORAGE)?;
+    // Scoped (CGv2.5) projects never run the project-wide frontier wave at
+    // start; only a pending bounded reconciliation is honoured.
+    let scoped_project = execution.cg25.is_some_and(|f| f.scoped_discovery);
+    if scoped_project {
+        store.refresh_scoped_reconciliation(&project_id).map_err(|_| STORAGE)?;
+    } else {
+        store.refresh_discovery_deltas(&project_id).map_err(|_| STORAGE)?;
+    }
     store.resume_cancelled_evolution(&project_id).map_err(|_| STORAGE)?;
     store.resume_luna_citations(&project_id).map_err(|_| STORAGE)?;
     store.resume_p4_wire_failures(&project_id).map_err(|_| STORAGE)?;
@@ -699,7 +711,7 @@ pub fn cg2_start(
     let muse = language_provider == "opencode";
     let flags = execution.cg25.unwrap_or_default();
     let mut schedule = flags.schedule(muse);
-    if flags.reasoner && flags.native_segments {
+    if flags.cg25_reasoner() {
         schedule.reasoner = Some(providers.reasoner.clone());
     }
     let jobs = jobs.inner().clone();
@@ -955,6 +967,26 @@ pub fn cg2_cancel(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn cg25_flags_activate_the_full_phase1_pipeline() {
+        let flags: Phase0Flags = serde_json::from_str(
+            r#"{"pipelined":true,"pipelined_jobs":8,"streaming":true,"scoped_discovery":true,
+                "native_segments":true,"reasoner":true,"selective_negative_diagnostic":true}"#,
+        ).unwrap();
+        let schedule = flags.schedule(true);
+        assert_eq!(schedule.max_running, 8);
+        assert!(schedule.scoped_discovery && schedule.streaming);
+        assert_eq!(schedule.extraction_provider, None, "P1 takes no provider slot");
+        assert!(flags.cg25_reasoner());
+        assert_eq!(flags.routing(true), classification::MUSE_SELECTIVE_NEGATIVE_DIAGNOSTIC);
+        // The reasoner never runs without native segments; defaults stay legacy.
+        let partial: Phase0Flags = serde_json::from_str(r#"{"reasoner":true}"#).unwrap();
+        assert!(!partial.cg25_reasoner());
+        let legacy = Phase0Flags::default();
+        assert!(!legacy.cg25_reasoner() && !legacy.schedule(true).scoped_discovery);
+        assert!(legacy.schedule(true).reasoner.is_none());
+    }
 
     #[test]
     fn phase0_flags_are_off_by_default_scoped_per_project_and_selective_only_for_muse() {
