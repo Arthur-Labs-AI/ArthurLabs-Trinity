@@ -69,11 +69,15 @@ where
     E: FnMut(Ticket, &Result<Option<State>>) -> Control,
 {
     let mut report = Report { outcome: "paused", ..Default::default() };
-    let mut tasks: TaskSet<'_, (Ticket, Result<Option<State>>)> = TaskSet::default();
+    let mut tasks: TaskSet<'_, (Ticket, usize, Result<Option<State>>)> = TaskSet::default();
     let mut draining = false;
     // A step that could not claim a lease means every claimable source is
     // running or not yet due. Launch nothing more until another step ends.
     let mut saturated = false;
+    // "Nothing claimable" is terminal only when the empty claim was made with
+    // no other step running (the serial worker's condition). An empty claim
+    // made while every slot was busy says nothing once those steps finish.
+    let mut terminal = false;
     loop {
         if stop.load(Ordering::Acquire) && !draining {
             report.outcome = "cancelled";
@@ -101,12 +105,13 @@ where
                 }
             };
             let meter = ticket.meter.clone();
+            let peers = tasks.len();
             report.steps += 1;
             tasks.push(async move {
                 let result = STEP_METER
                     .scope(meter, store.step_evolution_with(project, now(), pipeline, stop, schedule))
                     .await;
-                (ticket, result)
+                (ticket, peers, result)
             });
             report.peak_running_steps = report.peak_running_steps.max(tasks.len());
         }
@@ -123,10 +128,13 @@ where
                     saturated = false;
                     continue;
                 }
-                // Work is due but the last step could claim nothing while no
-                // other step was running: same terminal condition as serial.
-                Ok(Some(_)) if saturated => break,
-                Ok(Some(_)) => continue,
+                // Work is due but a step launched alone could claim nothing:
+                // the serial worker's terminal condition.
+                Ok(Some(_)) if terminal => break,
+                Ok(Some(_)) => {
+                    saturated = false;
+                    continue;
+                }
                 Err(code) => {
                     report.outcome = "failed";
                     report.error = Some(code);
@@ -134,10 +142,11 @@ where
                 }
             }
         }
-        if let Ok(Some((ticket, result))) =
+        if let Ok(Some((ticket, peers, result))) =
             tokio::time::timeout(Duration::from_secs(1), tasks.next()).await
         {
             saturated = matches!(result, Ok(None));
+            terminal = saturated && peers == 0;
             report.empty_claims += usize::from(saturated);
             if let Control::Drain { outcome, error } = end(ticket, &result) {
                 if !draining {
