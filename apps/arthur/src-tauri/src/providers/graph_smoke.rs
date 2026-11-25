@@ -778,7 +778,7 @@ fn independent_verifier_blinds_the_proposal_and_validates_indexed_citations() {
     );
 }
 
-#[path = "graph_quality.rs"]
+#[path = "graph_quality_tests.rs"]
 mod quality;
 
 #[path = "graph_semantic_contract_tests.rs"]

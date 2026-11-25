@@ -1,4 +1,8 @@
 import type {
+  Cg25View,
+  GraphPage,
+  Processing,
+  Relation as GraphRelation,
   Capture,
   CognitiveRelation,
   CreateCaptureInput,
@@ -479,6 +483,25 @@ export interface ArthurClient {
   createProject(name: string, selection?: GraphEmbeddingSelection): Promise<Project>;
   listGraphEmbeddingOptions(): Promise<GraphEmbeddingOption[]>;
   getGraphEmbedding(projectId: string): Promise<ProjectEmbedding | null>;
+
+  // --- Cognitive Graph runtime (CGv2 / CGv2.5) -------------------------------------------------------------
+  // Typed access to the native graph analysis. Provider readiness arrives as typed capability fields on
+  // `GraphProcessing`, never as credentials. Nothing here sends data to a provider without the explicit
+  // consent flag on `startGraphAnalysis`.
+
+  /** Whether this build has a native graph analysis runtime. False in the browser preview. */
+  graphAnalysisAvailable(): boolean;
+  getGraphPage(projectId: string, nodesAfter?: string | null, relationsAfter?: string | null): Promise<GraphPage>;
+  getRelationHistory(projectId: string, relationId: string, before?: number): Promise<GraphRelation[]>;
+  getGraphProcessing(projectId: string): Promise<Processing>;
+  /** Saves (or, with an empty secret, removes) the Drex key. The key is never returned. */
+  configureDrex(secret: string): Promise<void>;
+  startGraphAnalysis(projectId: string, consent: boolean, authorizedMicrousd: number, languageProvider?: string, retryObject?: string): Promise<void>;
+  cancelGraphAnalysis(projectId: string): Promise<void>;
+  /** The CGv2.5 tiered view: Related, Possible and Agreed. Confirmed exists only after explicit user acceptance. */
+  getTieredGraph(projectId: string): Promise<Cg25View>;
+  /** Explicit user decision on a proposed relation: accept confirms it, reject removes it. */
+  decideTieredRelation(projectId: string, relationId: string, accept: boolean): Promise<string>;
   initializeInboxGraph(selection: GraphEmbeddingSelection): Promise<ProjectEmbedding>;
   setGraphEmbeddingConsent(projectId: string, enabled: boolean): Promise<ProjectEmbedding>;
   renameProject(projectId: string, name: string): Promise<Project>;

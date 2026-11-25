@@ -17,6 +17,10 @@ import {
   isOrganizationStatus,
   isGraphEmbeddingOption,
   isProjectEmbedding,
+  type Cg25View,
+  type GraphPage,
+  type Processing,
+  type Relation as GraphRelation,
   type GraphEmbeddingOption,
   type GraphEmbeddingSelection,
   type ProjectEmbedding,
@@ -916,4 +920,78 @@ export async function restoreRevisionOverIpc(objectId: string, targetRevisionId:
   );
   if (!isThoughtRevision(payload)) throw new Error("Native layer returned an invalid revision");
   return payload;
+}
+
+// --- Cognitive Graph v2 / v2.5 runtime ---------------------------------------------------------------------
+// Typed operations over the native `cg2_*` / `cg25_*` commands. The wire shapes are produced by the Rust
+// commands in `commands/graph_v2.rs`; readiness is turned into typed capability fields here, once, so the UI
+// never reads provider-specific wire names.
+
+/** Whether the native graph analysis runtime exists in this build (a browser/preview build has none). */
+export function graphAnalysisAvailableOverIpc(): boolean {
+  return isTauri();
+}
+
+export function getGraphPageOverIpc(
+  projectId: string,
+  nodesAfter: string | null = "",
+  relationsAfter: string | null = "",
+  call: Invoke = invoke,
+): Promise<GraphPage> {
+  return call("cg2_graph", { projectId, nodesAfter, relationsAfter }) as Promise<GraphPage>;
+}
+
+export function getRelationHistoryOverIpc(
+  projectId: string,
+  relationId: string,
+  before?: number,
+  call: Invoke = invoke,
+): Promise<GraphRelation[]> {
+  return call("cg2_history", { projectId, relationId, before }) as Promise<GraphRelation[]>;
+}
+
+type RawProcessing = Omit<Processing, "embeddingProviderConfigured" | "credentialsMissing"> & {
+  openaiConfigured: boolean;
+};
+
+export async function getGraphProcessingOverIpc(projectId: string, call: Invoke = invoke): Promise<Processing> {
+  const { openaiConfigured, ...rest } = (await call("cg2_processing", { projectId })) as RawProcessing;
+  return {
+    ...rest,
+    embeddingProviderConfigured: openaiConfigured,
+    credentialsMissing: !openaiConfigured || !rest.drexConfigured || rest.languageProviderConfigured === false,
+  };
+}
+
+export async function configureDrexOverIpc(secret: string, call: Invoke = invoke): Promise<void> {
+  await call("cg2_configure_drex", { secret: secret || null });
+}
+
+export async function startGraphAnalysisOverIpc(
+  projectId: string,
+  consent: boolean,
+  authorizedMicrousd: number,
+  languageProvider?: string,
+  retryObject?: string,
+  call: Invoke = invoke,
+): Promise<void> {
+  await call("cg2_start", { projectId, consent, authorizedMicrousd, languageProvider, retryObject });
+}
+
+export async function cancelGraphAnalysisOverIpc(projectId: string, call: Invoke = invoke): Promise<void> {
+  await call("cg2_cancel", { projectId });
+}
+
+export function getTieredGraphOverIpc(projectId: string, call: Invoke = invoke): Promise<Cg25View> {
+  return call("cg25_graph", { projectId }) as Promise<Cg25View>;
+}
+
+/** Confirmed is explicit user acceptance; rejection removes the relation from the graph. */
+export async function decideTieredRelationOverIpc(
+  projectId: string,
+  relationId: string,
+  accept: boolean,
+  call: Invoke = invoke,
+): Promise<string> {
+  return (await call("cg25_decide", { projectId, relationId, accept })) as string;
 }

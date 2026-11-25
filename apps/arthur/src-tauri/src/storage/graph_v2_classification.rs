@@ -463,6 +463,7 @@ impl CaptureStore {
         Ok((total, self.classification_inputs(&selection, policy)?))
     }
 
+    // Persists one durable run header; the arguments mirror its columns.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn begin_semantic_run(
         &self,

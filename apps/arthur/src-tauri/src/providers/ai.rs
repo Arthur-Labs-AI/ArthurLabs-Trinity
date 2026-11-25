@@ -183,6 +183,11 @@ impl AiService {
         })
     }
 
+    /// Whether a Drex key is saved. Commands ask this typed question instead of reading the key.
+    pub(crate) fn drex_configured(&self) -> bool {
+        self.drex_credential().api_key().is_some()
+    }
+
     pub(crate) fn configure_drex(&self, secret: Option<&str>) -> Result<(), AiError> {
         match secret {
             Some(secret) => self.set_credential("drex", secret),

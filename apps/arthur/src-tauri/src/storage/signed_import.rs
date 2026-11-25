@@ -946,6 +946,7 @@ impl<'a> Admission<'a> {
                     ))?
                 };
                 #[cfg(not(any(windows, target_os = "android")))]
+                // Signing exists only on Windows and Android; every other build fails closed by design.
                 #[allow(clippy::diverging_sub_expression)]
                 let signed: SignedOriginal = return Err(Error::Trust);
                 let bytes = trust(signed.bytes())?;

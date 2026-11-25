@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { type AiCapability, type ProviderTestResult } from "@arthur/contracts";
+import { setupProvider, type AiCapability, type ProviderTestResult } from "@arthur/contracts";
 import { Mark } from "../../components/icons";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useAiConfig } from "./ai-config-context";
@@ -27,7 +27,7 @@ export function SetupFlow() {
   const btn = mobile ? "m-pbtn" : "btn";
   const voice = client.capabilities.voiceCapture;
   const config = ai.config;
-  const provider = config?.providers.find((provider) => provider.id === "openai");
+  const provider = config ? setupProvider(config) : undefined;
   const connected = provider?.hasCredential ?? false;
   const steps: Step[] = voice ? ["welcome", "connect", "speech", "test", "done"] : ["welcome", "connect", "test", "done"];
   const next = () => setStep(steps[Math.min(steps.indexOf(step) + 1, steps.length - 1)] ?? "done");

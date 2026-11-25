@@ -9,6 +9,7 @@ import { CAPABILITY_FALLBACK, CAPABILITY_LABEL, OUTCOME_DETAIL, OUTCOME_LABEL } 
 import { KeyForm } from "./KeyForm";
 import "./ai.css";
 import { useT, translate } from "../../i18n";
+import { graphAnalysisDisclosureNote } from "../../i18n/graph-analysis-text";
 
 type Variant = "desktop" | "mobile";
 
@@ -81,7 +82,7 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
               </span>
             </div>
             {provider.id === "drex" && (
-              <p className="ai-fine">{t("Drex Max v1.1 classifies relationships when you run Find connections in a project with Cognitive Graph enabled. Graph analysis also needs OpenAI and your consent before any source data is sent.")}</p>
+              <p className="ai-fine">{graphAnalysisDisclosureNote()}</p>
             )}
             {provider.id === "opencode" && (
               <p className="ai-fine">{t("Use your OpenCode Go key for Muse Spark 1.3 Contributor text generation.")}</p>

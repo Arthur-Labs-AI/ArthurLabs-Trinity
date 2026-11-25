@@ -57,6 +57,9 @@ pub(crate) fn descriptor() -> Descriptor {
     }
 }
 
+/// Observer called with the request id immediately before each network send.
+type SendObserver = Arc<dyn Fn(&str) + Send + Sync>;
+
 pub(crate) struct Drex {
     descriptor: Descriptor,
     credential: Arc<dyn CredentialSource>,
@@ -73,8 +76,7 @@ pub(crate) struct Drex {
     stop: std::sync::OnceLock<Arc<std::sync::atomic::AtomicBool>>,
     /// Called with the request id immediately before each network send
     /// (after pacing and the stop check), including 429 retries.
-    #[allow(clippy::type_complexity)]
-    on_send: std::sync::OnceLock<Arc<dyn Fn(&str) + Send + Sync>>,
+    on_send: std::sync::OnceLock<SendObserver>,
 }
 
 /// Measured on the qualification account (Phase 0c): at most 121 accepted

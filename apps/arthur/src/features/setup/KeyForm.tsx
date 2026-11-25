@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import type { AiProviderId } from "@arthur/contracts";
 import { useAiConfig } from "./ai-config-context";
 import { useT, translate } from "../../i18n";
+import { providerKeyPlaceholder } from "../../i18n/graph-analysis-text";
 
 /**
  * The one place a credential is typed. It is write-only: the value lives in this input until the native layer has stored it,
@@ -46,7 +47,7 @@ export function KeyForm({ provider, providerName, variant, submitLabel = transla
         autoCorrect="off"
         spellCheck={false}
         inputMode="text"
-        placeholder={provider === "openai" ? t("sk-…") : undefined}
+        placeholder={providerKeyPlaceholder(provider)}
         disabled={busy}
         data-form-type="other"
       />

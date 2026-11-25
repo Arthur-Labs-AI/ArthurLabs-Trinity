@@ -74,10 +74,15 @@ pub(crate) mod graph_v2_classification;
 
 pub(crate) mod graph_v2_verification;
 
+pub(crate) mod graph_diagnostic_spend;
+#[cfg(all(test, unix))]
+pub(crate) mod graph_standing_spend;
 pub(crate) mod graph_v25_reasoner;
 pub(crate) mod graph_v25_scoped;
 pub(crate) mod graph_v2_app;
 pub(crate) mod graph_v2_evolution;
+#[cfg(test)]
+pub(crate) mod readonly_inspection;
 
 #[cfg(test)]
 mod arthurlabs_playground;

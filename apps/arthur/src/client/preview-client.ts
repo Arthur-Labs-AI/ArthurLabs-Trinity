@@ -1235,6 +1235,16 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
         return toProject(project);
       }),
     listGraphEmbeddingOptions: () => Promise.resolve(graphOptions.map((option) => ({ ...option }))),
+    // The preview has no native graph analysis: nothing is available and nothing is sent anywhere.
+    graphAnalysisAvailable: () => false,
+    getGraphPage: () => Promise.resolve({ nodes: [], relations: [], nextNode: null, nextRelation: null }),
+    getRelationHistory: () => Promise.resolve([]),
+    getGraphProcessing: () => Promise.reject(new Error("Graph analysis is not available in the preview.")),
+    configureDrex: () => Promise.reject(new Error("Graph analysis is not available in the preview.")),
+    startGraphAnalysis: () => Promise.reject(new Error("Graph analysis is not available in the preview.")),
+    cancelGraphAnalysis: () => Promise.resolve(),
+    getTieredGraph: () => Promise.reject(new Error("Graph analysis is not available in the preview.")),
+    decideTieredRelation: () => Promise.reject(new Error("Graph analysis is not available in the preview.")),
     getGraphEmbedding: (projectId) => projectResult(() => {
       const project = findProject(projectId);
       const settings = graphSettings.get(projectId);

@@ -382,6 +382,7 @@ pub enum Subject {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+// The serde names are the frozen Reasoner Contract v2 vocabulary; renaming would change the wire.
 #[allow(clippy::enum_variant_names)]
 pub enum Action {
     SameAction,
@@ -444,6 +445,7 @@ pub struct Competing {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+// The serde names are the frozen Reasoner Contract v2 vocabulary; renaming would change the wire.
 #[allow(clippy::enum_variant_names)]
 pub enum Force {
     InForce,

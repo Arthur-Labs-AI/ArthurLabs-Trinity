@@ -519,34 +519,9 @@ fn n7b_runtime_reacquisition_shares_coordinator_and_drop_cancels() {
     assert!(replacement.transport_candidate().begin(h).is_ok());
 }
 
-/// Every row of every table the v9 schema had, as text, so an upgrade can be compared with it.
-fn v9_table_dump(db: &Path, tables: &[(String, Vec<String>)]) -> Vec<(String, Vec<Vec<String>>)> {
-    let c = rusqlite::Connection::open(db).unwrap();
-    tables
-        .iter()
-        .map(|(table, cols)| {
-            let list = cols
-                .iter()
-                .map(|c| format!("quote(\"{c}\")"))
-                .collect::<Vec<_>>()
-                .join(",");
-            let mut s = c
-                .prepare(&format!("SELECT {list} FROM \"{table}\" ORDER BY {list}"))
-                .unwrap();
-            let rows = s
-                .query_map([], |r| {
-                    (0..cols.len()).map(|i| r.get::<_, String>(i)).collect()
-                })
-                .unwrap()
-                .map(|r| r.unwrap())
-                .collect();
-            (table.clone(), rows)
-        })
-        .collect()
-}
-
 #[test]
 fn v9_database_copy_migrates_to_current_schema_preserving_user_data() {
+    use crate::storage::readonly_inspection as inspect;
     use crate::storage::relation_store::NewRelation;
     let original = tempfile::tempdir().unwrap();
     let db = original.path().join("arthur.db");
@@ -609,49 +584,12 @@ fn v9_database_copy_migrates_to_current_schema_preserving_user_data() {
     // A verified copy of the v9 database; the original is never opened again.
     let work = tempfile::tempdir().unwrap();
     let copy = work.path().join("arthur.db");
-    {
-        let src = rusqlite::Connection::open(&db).unwrap();
-        src.execute("VACUUM INTO ?1", [copy.to_str().unwrap()])
-            .unwrap();
-    }
-    let c = rusqlite::Connection::open(&copy).unwrap();
-    assert_eq!(
-        c.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
-            .unwrap(),
-        9
-    );
-    assert_eq!(
-        c.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))
-            .unwrap(),
-        "ok"
-    );
-    let tables: Vec<(String, Vec<String>)> = {
-        let names: Vec<String> = c
-            .prepare(
-                "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'",
-            )
-            .unwrap()
-            .query_map([], |r| r.get(0))
-            .unwrap()
-            .map(|r| r.unwrap())
-            .collect();
-        names
-            .into_iter()
-            .map(|t| {
-                let cols = c
-                    .prepare(&format!("PRAGMA table_info(\"{t}\")"))
-                    .unwrap()
-                    .query_map([], |r| r.get::<_, String>(1))
-                    .unwrap()
-                    .map(|r| r.unwrap())
-                    .collect();
-                (t, cols)
-            })
-            .collect()
-    };
+    inspect::vacuum_copy(&db, &copy);
+    assert_eq!(inspect::user_version(&copy), 9);
+    assert_eq!(inspect::integrity_check(&copy), "ok");
+    let tables = inspect::table_shapes(&copy);
     assert!(tables.len() >= 8);
-    let before = v9_table_dump(&copy, &tables);
-    drop(c);
+    let before = inspect::table_rows(&copy, &tables);
     let original_bytes = fs::read(&db).unwrap();
 
     // The application's own migration path, on the copy.
@@ -665,24 +603,10 @@ fn v9_database_copy_migrates_to_current_schema_preserving_user_data() {
         assert_eq!(&runtime.object_lineage(&o.id).unwrap(), l);
     }
     drop(runtime);
-    let after = rusqlite::Connection::open(&copy).unwrap();
-    assert_eq!(
-        after
-            .query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))
-            .unwrap(),
-        "ok"
-    );
-    assert_eq!(
-        after
-            .query_row("PRAGMA foreign_key_check", [], |r| r
-                .get::<_, Option<String>>(0))
-            .ok()
-            .flatten(),
-        None
-    );
-    drop(after);
+    assert_eq!(inspect::integrity_check(&copy), "ok");
+    assert_eq!(inspect::foreign_key_violations(&copy), 0);
     // Every pre-existing row survives byte-for-byte in the columns v9 had.
-    let migrated = v9_table_dump(&copy, &tables);
+    let migrated = inspect::table_rows(&copy, &tables);
     for ((t, b), (_, a)) in before.iter().zip(&migrated) {
         assert!(
             b.iter().all(|row| a.contains(row)),

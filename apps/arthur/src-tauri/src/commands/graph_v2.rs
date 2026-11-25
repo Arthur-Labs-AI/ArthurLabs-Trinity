@@ -1,4 +1,4 @@
-use rusqlite::{params, Connection};
+use crate::storage::graph_diagnostic_spend::{LedgerError, Spend, SpendLedger};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -197,69 +197,23 @@ fn execution(root: &Path, project: &str) -> AppResult<ProjectExecution> {
     Ok(selected)
 }
 
-/// Append-only application diagnostic reservations. The Phase 2A ledger belongs
-/// to its own harness. Each finished step may append one settlement.
-fn ledger(root: &Path) -> AppResult<Connection> {
-    let db = Connection::open(root.join("graph-diagnostic-spend.sqlite")).map_err(|_| STORAGE)?;
-    db.execute_batch(
-        "CREATE TABLE IF NOT EXISTS holds (
-        id TEXT PRIMARY KEY, reserved INTEGER NOT NULL CHECK(reserved >= 0)
-    ) STRICT;
-    CREATE TABLE IF NOT EXISTS step_settlements (
-        id TEXT PRIMARY KEY REFERENCES holds(id),
-        reported INTEGER NOT NULL CHECK(reported >= 0),
-        unresolved INTEGER NOT NULL CHECK(unresolved >= 0)
-    ) STRICT;",
-    )
-    .map_err(|_| STORAGE)?;
-    Ok(db)
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-struct Spend {
-    reported_at_configured_rates_microusd: u64,
-    unresolved_usage_microusd: u64,
-    outstanding_reservations_microusd: u64,
-    prior_unsettled_envelopes_microusd: u64,
-    provider_invoice_microusd: Option<u64>,
-}
-
-impl Spend {
-    fn committed(&self) -> u64 {
-        self.reported_at_configured_rates_microusd
-            + self.unresolved_usage_microusd
-            + self.outstanding_reservations_microusd
-            + self.prior_unsettled_envelopes_microusd
+/// Maps the storage ledger's typed errors onto the command layer's stable error codes.
+fn ledger_code(error: LedgerError) -> &'static str {
+    match error {
+        LedgerError::Storage => STORAGE,
+        LedgerError::Frozen => OVERSPEND,
+        LedgerError::BudgetExhausted => BUDGET,
+        LedgerError::AlreadyReserved => "graph_attempt_already_reserved",
     }
 }
 
-fn spend(db: &Connection) -> AppResult<Spend> {
-    db.query_row(
-        "SELECT coalesce(sum(s.reported),0), coalesce(sum(s.unresolved),0),
-                coalesce(sum(CASE WHEN s.id IS NULL AND h.id GLOB 'step:*' THEN h.reserved ELSE 0 END),0),
-                coalesce(sum(CASE WHEN s.id IS NULL AND h.id NOT GLOB 'step:*' THEN h.reserved ELSE 0 END),0)
-         FROM holds h LEFT JOIN step_settlements s ON h.id=s.id",
-        [],
-        |r| {
-            Ok((
-                r.get::<_, i64>(0)?,
-                r.get::<_, i64>(1)?,
-                r.get::<_, i64>(2)?,
-                r.get::<_, i64>(3)?,
-            ))
-        },
-    )
-    .map_err(|_| STORAGE)
-    .and_then(|(reported, unresolved, outstanding, prior)| {
-        Ok(Spend {
-            reported_at_configured_rates_microusd: u64::try_from(reported).map_err(|_| STORAGE)?,
-            unresolved_usage_microusd: u64::try_from(unresolved).map_err(|_| STORAGE)?,
-            outstanding_reservations_microusd: u64::try_from(outstanding).map_err(|_| STORAGE)?,
-            prior_unsettled_envelopes_microusd: u64::try_from(prior).map_err(|_| STORAGE)?,
-            provider_invoice_microusd: None,
-        })
-    })
+/// The append-only application diagnostic ledger under `root` (persistence lives in `storage`).
+fn ledger(root: &Path) -> SpendLedger {
+    SpendLedger::at(root)
+}
+
+fn spend(ledger: &SpendLedger) -> AppResult<Spend> {
+    ledger.spend().map_err(ledger_code)
 }
 
 fn settle(root: &Path, id: &str, (reported, unresolved): (u64, u64)) -> AppResult<()> {
@@ -267,34 +221,17 @@ fn settle(root: &Path, id: &str, (reported, unresolved): (u64, u64)) -> AppResul
         freeze(root)?;
         return Err(OVERSPEND);
     }
-    let changed = ledger(root)?
-        .execute(
-            "INSERT INTO step_settlements SELECT id,?2,?3 FROM holds WHERE id=?1 AND id GLOB 'step:*' AND reserved=?4",
-            params![id, reported as i64, unresolved as i64, STEP_HOLD as i64],
-        )
-        .map_err(|_| STORAGE)?;
-    if changed == 1 {
-        Ok(())
-    } else {
-        Err(STORAGE)
-    }
+    ledger(root)
+        .settle_step(id, reported, unresolved, STEP_HOLD)
+        .map_err(ledger_code)
 }
 
 fn frozen(root: &Path) -> AppResult<bool> {
-    ledger(root)?
-        .query_row(
-            "SELECT EXISTS(SELECT 1 FROM holds WHERE id='overrun')",
-            [],
-            |row| row.get(0),
-        )
-        .map_err(|_| STORAGE)
+    ledger(root).is_frozen().map_err(ledger_code)
 }
 
 fn freeze(root: &Path) -> AppResult<()> {
-    ledger(root)?
-        .execute("INSERT OR IGNORE INTO holds VALUES('overrun',0)", [])
-        .map(|_| ())
-        .map_err(|_| STORAGE)
+    ledger(root).freeze().map_err(ledger_code)
 }
 
 #[cfg(test)]
@@ -302,35 +239,9 @@ fn reserve(root: &Path, id: &str, amount: u64, authorized_ceiling: u64) -> AppRe
     reserve_scoped(root, id, amount, Some(authorized_ceiling.min(MAX_TOTAL)))
 }
 fn reserve_scoped(root: &Path, id: &str, amount: u64, ceiling: Option<u64>) -> AppResult<()> {
-    let mut db = ledger(root)?;
-    let tx = db
-        .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
-        .map_err(|_| STORAGE)?;
-    let frozen: bool = tx
-        .query_row(
-            "SELECT EXISTS(SELECT 1 FROM holds WHERE id='overrun')",
-            [],
-            |row| row.get(0),
-        )
-        .map_err(|_| STORAGE)?;
-    if frozen {
-        return Err(OVERSPEND);
-    }
-    if ceiling.is_some_and(|limit| {
-        spend(&tx).map_or(true, |s| s.committed().saturating_add(amount) > limit)
-    }) {
-        return Err(BUDGET);
-    }
-    let inserted = tx
-        .execute(
-            "INSERT OR IGNORE INTO holds VALUES(?1,?2)",
-            params![id, amount as i64],
-        )
-        .map_err(|_| STORAGE)?;
-    if inserted != 1 {
-        return Err("graph_attempt_already_reserved");
-    }
-    tx.commit().map_err(|_| STORAGE)
+    ledger(root)
+        .reserve(id, amount, ceiling)
+        .map_err(ledger_code)
 }
 
 struct HeldExtraction<'a> {
@@ -361,15 +272,8 @@ impl ClaimExtractor for HeldExtraction<'_> {
             }
             if self.version() == MUSE_EXTRACTOR {
                 let old_id = classification::fingerprint(&("p1", CAPPED_MUSE_EXTRACTOR, key));
-                let was_reserved: bool = ledger(self.store.data_root())
-                    .and_then(|db| {
-                        db.query_row(
-                            "SELECT EXISTS(SELECT 1 FROM holds WHERE id=?1)",
-                            [&old_id],
-                            |r| r.get(0),
-                        )
-                        .map_err(|_| STORAGE)
-                    })
+                let was_reserved = ledger(self.store.data_root())
+                    .is_reserved(&old_id)
                     .map_err(|_| ExtractionFailure::Unavailable)?;
                 if was_reserved
                     && !self
@@ -387,15 +291,8 @@ impl ClaimExtractor for HeldExtraction<'_> {
                     crate::providers::graph_app::LEGACY_LUNA_EXTRACTOR,
                     key,
                 ));
-                let was_reserved: bool = ledger(self.store.data_root())
-                    .and_then(|db| {
-                        db.query_row(
-                            "SELECT EXISTS(SELECT 1 FROM holds WHERE id=?1)",
-                            [&old_id],
-                            |r| r.get(0),
-                        )
-                        .map_err(|_| STORAGE)
-                    })
+                let was_reserved = ledger(self.store.data_root())
+                    .is_reserved(&old_id)
                     .map_err(|_| ExtractionFailure::Unavailable)?;
                 if was_reserved
                     && !self
@@ -687,7 +584,7 @@ pub fn cg2_processing(
         .map(|job| (job.running, Some(job.phase), job.error))
         .unwrap_or((false, None, None));
     let halted = frozen(store.data_root())? || store.app_graph_has_overrun()?;
-    let spend = spend(&ledger(store.data_root())?)?;
+    let spend = spend(&ledger(store.data_root()))?;
     let progress = enrolled
         .then(|| store.evolution_progress(&project_id))
         .transpose()
@@ -707,7 +604,7 @@ pub fn cg2_processing(
             .app_graph_provider_changed(&project_id, &execution.language_provider)?,
         language_provider: execution.language_provider,
         budget_unlimited: execution.unlimited,
-        drex_configured: ai.drex_credential().api_key().is_some(),
+        drex_configured: ai.drex_configured(),
         max_batch_microusd: STEP_HOLD * u64::from(STEPS_PER_BATCH),
         reservation_step_microusd: STEP_HOLD,
         remaining_microusd: if halted || execution.unlimited {
@@ -726,6 +623,7 @@ pub fn cg2_configure_drex(ai: State<'_, Arc<AiService>>, secret: Option<String>)
         .map_err(|_| "graph_credential_not_saved")
 }
 
+// Tauri command: every parameter is one named IPC field of the frozen wire contract.
 #[allow(clippy::too_many_arguments)]
 #[tauri::command]
 pub fn cg2_start(
@@ -750,7 +648,7 @@ pub fn cg2_start(
     let language_provider = configured_provider;
     if !ai.has_credential("openai").unwrap_or(false)
         || !ai.has_credential(language_provider).unwrap_or(false)
-        || ai.drex_credential().api_key().is_none()
+        || !ai.drex_configured()
     {
         return Err("graph_credentials_required");
     }
@@ -783,7 +681,7 @@ pub fn cg2_start(
     if frozen(store.data_root())? || store.app_graph_has_overrun()? {
         return Err(OVERSPEND);
     }
-    let committed = spend(&ledger(store.data_root())?)?.committed();
+    let committed = spend(&ledger(store.data_root()))?.committed();
     let ceiling = if execution.unlimited {
         None
     } else {
@@ -1237,7 +1135,7 @@ mod tests {
             Err("graph_attempt_already_reserved")
         );
         settle(root.path(), "step:owner-unlimited", (100, 200)).unwrap();
-        let current = spend(&ledger(root.path()).unwrap()).unwrap();
+        let current = spend(&ledger(root.path())).unwrap();
         assert_eq!(current.committed(), MAX_TOTAL + 300);
         assert_eq!(current.unresolved_usage_microusd, 200);
         assert_eq!(current.prior_unsettled_envelopes_microusd, MAX_TOTAL);
@@ -1401,14 +1299,7 @@ mod tests {
         ));
         assert_eq!(inner.0.load(Ordering::SeqCst), 0);
         let new = classification::fingerprint(&("p1", LUNA_EXTRACTOR, &snapshot.key));
-        assert!(!ledger(root.path())
-            .unwrap()
-            .query_row(
-                "SELECT EXISTS(SELECT 1 FROM holds WHERE id=?1)",
-                [&new],
-                |r| r.get::<_, bool>(0)
-            )
-            .unwrap());
+        assert!(!ledger(root.path()).is_reserved(&new).unwrap());
     }
 
     #[test]
@@ -1449,10 +1340,7 @@ mod tests {
             Err("graph_attempt_already_reserved")
         );
         reserve(root.path(), "step-2", STEP_HOLD, MAX_TOTAL).unwrap();
-        assert_eq!(
-            spend(&ledger(root.path()).unwrap()).unwrap().committed(),
-            MAX_TOTAL
-        );
+        assert_eq!(spend(&ledger(root.path())).unwrap().committed(), MAX_TOTAL);
         assert_eq!(
             reserve(root.path(), "step-3", STEP_HOLD, MAX_TOTAL),
             Err(BUDGET)
@@ -1471,7 +1359,7 @@ mod tests {
         let _unmetered = metering.dispatch(1200).unwrap();
         assert!(metering.dispatch(STEP_HOLD).is_none());
         settle(root.path(), "step:finished", metering.take()).unwrap();
-        let totals = spend(&ledger(root.path()).unwrap()).unwrap();
+        let totals = spend(&ledger(root.path())).unwrap();
         assert_eq!(totals.reported_at_configured_rates_microusd, 32);
         assert_eq!(totals.unresolved_usage_microusd, 1200);
         assert_eq!(totals.outstanding_reservations_microusd, STEP_HOLD);
@@ -1497,7 +1385,7 @@ mod tests {
             Err(BUDGET)
         );
         assert_eq!(
-            spend(&ledger(root.path()).unwrap()).unwrap().committed(),
+            spend(&ledger(root.path())).unwrap().committed(),
             prior + 16_000 + STEP_HOLD
         );
     }

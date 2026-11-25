@@ -1,7 +1,8 @@
-import { invoke, isTauri } from "@tauri-apps/api/core";
+// Cognitive Graph v2/v2.5 runtime view types. Transport-independent: the native layer, the preview and the
+// tests all produce and consume these shapes through `ArthurClient`.
 
-export const kinds = ["supports", "extends", "depends_on", "contradicts", "derived_from", "duplicates", "supersedes"] as const;
-export type RelationKind = (typeof kinds)[number];
+export const cg2RelationKinds = ["supports", "extends", "depends_on", "contradicts", "derived_from", "duplicates", "supersedes"] as const;
+export type RelationKind = (typeof cg2RelationKinds)[number];
 
 export interface Span {
   field: "title" | "body";
@@ -111,12 +112,15 @@ export interface Processing {
   running: boolean;
   phase: string | null;
   error: string | null;
-  openaiConfigured: boolean;
+  /** The embedding provider has a saved credential. */
+  embeddingProviderConfigured: boolean;
   languageProvider?: "openai" | "opencode";
   languageProviderConfigured?: boolean;
   budgetUnlimited?: boolean;
   providerChanged?: boolean;
   drexConfigured: boolean;
+  /** True when any provider this analysis needs has no saved credential (so it cannot start). */
+  credentialsMissing: boolean;
   embeddingReady: boolean;
   maxBatchMicrousd: number;
   reservationStepMicrousd: number;
@@ -139,20 +143,3 @@ export interface Processing {
     recent: ProcessingJob[];
   } | null;
 }
-
-export const cognitiveGraph = {
-  available: isTauri,
-  page: (projectId: string, nodesAfter: string | null = "", relationsAfter: string | null = "") =>
-    invoke<GraphPage>("cg2_graph", { projectId, nodesAfter, relationsAfter }),
-  history: (projectId: string, relationId: string, before?: number) =>
-    invoke<Relation[]>("cg2_history", { projectId, relationId, before }),
-  processing: (projectId: string) => invoke<Processing>("cg2_processing", { projectId }),
-  configureDrex: (secret: string) => invoke<void>("cg2_configure_drex", { secret: secret || null }),
-  start: (projectId: string, consent: boolean, authorizedMicrousd: number, languageProvider?: string, retryObject?: string) =>
-    invoke<void>("cg2_start", { projectId, consent, authorizedMicrousd, languageProvider, retryObject }),
-  cancel: (projectId: string) => invoke<void>("cg2_cancel", { projectId }),
-  cg25: (projectId: string) => invoke<Cg25View>("cg25_graph", { projectId }),
-  /** Confirmed is explicit user acceptance; rejection removes the relation from the graph. */
-  decide: (projectId: string, relationId: string, accept: boolean) =>
-    invoke<string>("cg25_decide", { projectId, relationId, accept }),
-};

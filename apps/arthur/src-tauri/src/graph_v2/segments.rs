@@ -567,15 +567,9 @@ mod tests {
     fn export_segments_for_retrieval_comparison() {
         let db = std::env::var("CG25_SEGMENTS_DB").expect("CG25_SEGMENTS_DB");
         let out = std::env::var("CG25_SEGMENTS_OUT").expect("CG25_SEGMENTS_OUT");
-        let c =
-            rusqlite::Connection::open_with_flags(&db, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
-                .unwrap();
-        let mut q = c.prepare("SELECT id, coalesce(project_id,''), title, body FROM knowledge_objects ORDER BY seq").unwrap();
-        let rows: Vec<serde_json::Value> = q
-            .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, String>(3)?)))
-            .unwrap()
-            .map(|row| {
-                let (id, project, title, body) = row.unwrap();
+        let rows: Vec<serde_json::Value> = crate::storage::readonly_inspection::knowledge_objects(std::path::Path::new(&db))
+            .into_iter()
+            .map(|(id, project, title, body)| {
                 let e = segment(&snap(&title, &body));
                 e.validate(&snap(&title, &body)).unwrap();
                 serde_json::json!({

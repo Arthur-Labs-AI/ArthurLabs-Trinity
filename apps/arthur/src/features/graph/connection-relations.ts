@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { RELATION_KINDS, type CognitiveRelation, type CognitiveRelationKind } from "@arthur/contracts";
-import { cognitiveGraph, type Cg25Related, type Cg25Relation, type Cg25Tier, type Cg25View, type Relation } from "../../client/cognitive-graph";
+import type { Cg25Related, Cg25Relation, Cg25Tier, Cg25View, Relation } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useKnowledge } from "../knowledge/knowledge-context";
 import { useProjects } from "../projects/projects-context";
@@ -73,7 +73,7 @@ export function useConnectionRelations() {
   const refresh = useCallback(() => bump((version) => version + 1), []);
 
   useEffect(() => {
-    if (!activeProjectId || client.kind === "preview" || !cognitiveGraph.available()) return;
+    if (!activeProjectId || client.kind === "preview" || !client.graphAnalysisAvailable()) return;
     let current = true;
     let reading = false;
     const load = async () => {
@@ -85,14 +85,14 @@ export function useConnectionRelations() {
         if (eligible) {
           let cursor: string | null = "";
           do {
-            const page = await cognitiveGraph.page(activeProjectId, null, cursor);
+            const page = await client.getGraphPage(activeProjectId, null, cursor);
             if (!current) return;
             edges.push(...page.relations);
             cursor = page.nextRelation;
           } while (cursor !== null);
         }
         // CGv2.5 view: absent on builds or projects without it; legacy edges still show.
-        const view = eligible ? await cognitiveGraph.cg25(activeProjectId).catch(() => undefined) : undefined;
+        const view = eligible ? await client.getTieredGraph(activeProjectId).catch(() => undefined) : undefined;
         if (current) setRead({ project: activeProjectId, eligible, edges, view, objects });
       } catch {
         if (current) setRead({ project: activeProjectId, eligible: true, edges: [], objects, failed: true });

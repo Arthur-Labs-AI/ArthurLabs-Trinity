@@ -55,6 +55,7 @@ pub(crate) fn wall_clock() -> i64 {
 /// * `next_work` reports the earliest due time of queued work (`None`: empty).
 /// * `begin` reserves a durable hold for one step and returns its ticket.
 /// * `end` settles a finished step and may ask the driver to drain.
+// Scheduler driver of the frozen pipeline: store, plan, callbacks and limits are independent inputs.
 #[allow(clippy::too_many_arguments)]
 pub(crate) async fn drive<W, B, E>(
     store: &CaptureStore,

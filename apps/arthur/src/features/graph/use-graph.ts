@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { CognitiveRelation, CreateRelationInput, ExternalObject } from "@arthur/contracts";
-import { cognitiveGraph, type Processing } from "../../client/cognitive-graph";
+import type { CognitiveRelation, CreateRelationInput, ExternalObject, Processing } from "@arthur/contracts";
+import type { ArthurClient } from "../../client/arthur-client";
 import { describeEmptyInference } from "./inference-message";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useProjects } from "../projects/projects-context";
 import { useKnowledge } from "../knowledge/knowledge-context";
 import { translate } from "../../i18n";
+import { graphConsentMessage, graphKeysNeededMessage, graphStatusMessage } from "../../i18n/graph-analysis-text";
 
 export interface GraphState {
   status: "loading" | "ready" | "error";
@@ -33,79 +34,18 @@ export interface GraphState {
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
-const graphPhases: Record<string, string> = {
-  queued: "Graph analysis queued.",
-  extracting: "Extracting claims…",
-  segmenting: "Segmenting ideas into source sentences…",
-  reasoning: "Reading idea pairs with the evidence reasoner…",
-  embedding: "Generating claim embeddings…",
-  discovering: "Finding candidate relationships…",
-  classifying: "Classifying with Drex System One…",
-  escalating: "Reviewing uncertain classifications with Luna System Two…",
-  verifying: "Checking relationship evidence with blinded P4…",
-  cancelling: "Stopping after the current safe checkpoint…",
-  waiting_to_retry: "Waiting to retry pending sources…",
-  updating: "Updating the graph…",
-};
+export const graphStatus = graphStatusMessage;
 
-export function graphStatus(process: Processing): string {
-  if (process.error === "graph_accounting_overrun") {
-    return translate("Graph analysis is blocked because provider usage exceeded its reservation.");
-  }
-  if (process.error === "graph_diagnostic_budget_exhausted") {
-    return translate("Graph analysis stopped at its spending limit. Saved relationships are available.");
-  }
-  if (process.error === "graph_credentials_rejected") {
-    if (process.languageProvider === "opencode") return translate("A graph provider rejected its credentials. Check OpenCode Go, OpenAI and Drex keys in Settings → AI & Voice before resuming.");
-    return translate("A graph provider rejected its credentials. Check OpenAI and Drex keys in Settings → AI & Voice before resuming.");
-  }
-  if (process.error === "graph_opencode_throttled") {
-    return translate("OpenCode Go rejected the request. Check the workspace’s usage and model access.");
-  }
-  if (process.error === "graph_provider_changed") {
-    return translate("The text provider changed. Start Connect All again to review the new provider disclosure.");
-  }
-  if (process.error === "graph_openai_quota") {
-    return translate("OpenAI denied the request because of an API quota or spending limit. Check the project’s API billing and limits before running again.");
-  }
-  if (process.error === "graph_openai_rate_limit") {
-    return translate("OpenAI reached its API rate limit. Graph analysis stopped and saved the remaining queue.");
-  }
-  if (process.error === "graph_openai_throttled") {
-    return translate("OpenAI returned HTTP 429. Check the project’s API quota and rate limits before running again.");
-  }
-
-  if (process.error === "graph_opencode_quota") return translate("OpenCode Go denied the request because of an account quota or usage limit. The remaining queue is saved.");
-  if (process.error === "graph_opencode_rate_limit") return translate("OpenCode Go reached a provider usage or rate limit. The remaining queue is saved.");
-  if (process.error === "graph_opencode_request_rejected") return translate("OpenCode Go rejected the model request. Native diagnostics preserve the response category and remaining queue.");
-  if (process.error) return translate("Graph analysis failed. Processing details are stored in the native history.");
-  if (process.running && process.languageProvider === "opencode" && process.phase === "escalating")
-    return translate("Reviewing uncertain classifications with Muse System Two…");
-  if (process.running) return translate(graphPhases[process.phase ?? ""] ?? "Graph analysis is running.");
-  switch (process.phase) {
-    case "interrupted": return translate("The previous analysis was interrupted. Connect All can resume the saved queue.");
-    case "completed": return translate("Graph analysis finished.");
-    case "cancelled": return translate("Graph analysis cancelled.");
-    case "paused": return translate(process.progress && process.progress.dirty_sources === 0
-      && process.progress.incomplete_sources > 0
-      && process.progress.incomplete_sources === process.progress.review_only_sources
-      ? "Analysis finished with suggestions awaiting review."
-      : "Graph analysis ended with incomplete sources.");
-    default: return translate("Graph processing status is available in the native history.");
-  }
-}
-
-async function inferCognitiveGraph(project: string, isCurrent: () => boolean, update: (message: string) => void, authorize: (message: string) => Promise<boolean>, observe: (process: Processing) => void) {
-  let process = await cognitiveGraph.processing(project);
+async function inferCognitiveGraph(client: ArthurClient, project: string, isCurrent: () => boolean, update: (message: string) => void, authorize: (message: string) => Promise<boolean>, observe: (process: Processing) => void) {
+  let process = await client.getGraphProcessing(project);
   if (!isCurrent()) return;
   observe(process);
   if (!process.running) {
-    const muse = process.languageProvider === "opencode";
     if (process.error === "graph_accounting_overrun") {
       throw new Error(translate("Graph analysis is blocked because provider usage exceeded its reservation."));
     }
-    if (!process.openaiConfigured || !process.drexConfigured || process.languageProviderConfigured === false) {
-      throw new Error(translate(muse ? "Graph analysis needs OpenCode Go, OpenAI embeddings, and Drex keys in Settings → AI & Voice." : "Add OpenAI and Drex keys in Settings → AI & Voice to run graph analysis."));
+    if (process.credentialsMissing) {
+      throw new Error(graphKeysNeededMessage(process.languageProvider));
     }
     if (!process.embeddingReady) {
       return;
@@ -120,26 +60,15 @@ async function inferCognitiveGraph(project: string, isCurrent: () => boolean, up
     if (!process.budgetUnlimited && authorizedMicrousd < process.reservationStepMicrousd) {
       throw new Error(translate("The diagnostic graph budget is exhausted."));
     }
-    const money = (microusd: number) => new Intl.NumberFormat("en", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 6,
-      useGrouping: false,
-    }).format(microusd / 1_000_000);
-    if (!await authorize(translate(
-      process.budgetUnlimited ? muse ? "Analyze all eligible ideas using Muse Spark 1.3 Contributor through OpenCode Go? OpenCode receives source text and claim context, and Meta may train on submitted content and outputs. OpenAI receives text for embeddings. Drex receives claim pairs and relevant context. This project has no total monetary ceiling. Durable request reservations and usage accounting remain active, and processing continues automatically until the eligible queue finishes or an error requires attention."
-        : "Analyze all eligible ideas in this project? OpenAI receives source text and claim context. Drex receives claim pairs and relevant context. This project has no total monetary ceiling. Durable request reservations and usage accounting remain active, and processing continues automatically until the eligible queue finishes or an error requires attention."
-      : muse ? "Analyze all eligible ideas using Muse Spark 1.3 Contributor through OpenCode Go? OpenCode receives source text and claim context, and Meta may train on submitted content and outputs. OpenAI receives text for embeddings. Drex receives claim pairs and relevant context. Batches run automatically up to USD {batch} per batch and USD {amount} total."
-        : "Analyze all eligible ideas in this project? OpenAI receives source text and claim context. Drex receives claim pairs and relevant context. Processing continues automatically in batches of up to USD {batch}, with a total spending limit of USD {amount}.",
-      { amount: money(authorizedMicrousd), batch: money(Math.min(authorizedMicrousd, process.maxBatchMicrousd)) },
-    )) || !isCurrent()) return;
-    await cognitiveGraph.start(project, true, authorizedMicrousd, process.languageProvider);
-    process = await cognitiveGraph.processing(project);
+    if (!await authorize(graphConsentMessage(process, authorizedMicrousd)) || !isCurrent()) return;
+    await client.startGraphAnalysis(project, true, authorizedMicrousd, process.languageProvider);
+    process = await client.getGraphProcessing(project);
   }
   while (process.running && isCurrent()) {
     observe(process);
     update(graphStatus(process));
     await new Promise<void>((resolve) => window.setTimeout(resolve, 750));
-    process = await cognitiveGraph.processing(project);
+    process = await client.getGraphProcessing(project);
   }
   if (!isCurrent()) return;
   observe(process);
@@ -164,14 +93,14 @@ export function useGraph(): GraphState {
   const [nativeRun, setNativeRun] = useState<{ project: string; value: Processing }>();
   const processing = nativeRun?.project === activeProjectId ? nativeRun.value : null;
   useEffect(() => {
-    if (!activeProjectId || client.kind === "preview" || !cognitiveGraph.available() || inferring) return;
+    if (!activeProjectId || client.kind === "preview" || !client.graphAnalysisAvailable() || inferring) return;
     let active = true;
     let timer: number | undefined;
     const read = async () => {
       try {
         if (!await client.getGraphEmbedding(activeProjectId)) return;
         if (!active) return;
-        const value = await cognitiveGraph.processing(activeProjectId);
+        const value = await client.getGraphProcessing(activeProjectId);
         if (!active) return;
         setNativeRun({ project: activeProjectId, value });
         if (value.running) timer = window.setTimeout(() => void read(), 750);
@@ -186,7 +115,7 @@ export function useGraph(): GraphState {
   const cancelAnalysis = useCallback(async () => {
     if (!activeProjectId || !processing?.running) return;
     try {
-      await cognitiveGraph.cancel(activeProjectId);
+      await client.cancelGraphAnalysis(activeProjectId);
     } catch (failure) {
       if (shownScope.current === activeProjectId) setError(messageOf(failure));
     }
@@ -262,9 +191,9 @@ export function useGraph(): GraphState {
     setError(null);
     setNotice(null);
     try {
-      if (activeProjectId && cognitiveGraph.available() && await client.getGraphEmbedding(activeProjectId)) {
+      if (activeProjectId && client.graphAnalysisAvailable() && await client.getGraphEmbedding(activeProjectId)) {
         const isCurrent = () => shownScope.current === activeProjectId;
-        await inferCognitiveGraph(activeProjectId, isCurrent, setNotice, authorize, (value) => setNativeRun({ project: activeProjectId, value }));
+        await inferCognitiveGraph(client, activeProjectId, isCurrent, setNotice, authorize, (value) => setNativeRun({ project: activeProjectId, value }));
         if (isCurrent()) await refresh();
         return;
       }

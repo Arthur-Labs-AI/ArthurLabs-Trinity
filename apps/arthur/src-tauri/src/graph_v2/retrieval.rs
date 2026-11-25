@@ -213,6 +213,7 @@ pub enum SearchError {
     MissingFocus,
 }
 
+// Frozen retrieval policy: each argument is an independent input; bundling them would reshape the retrieval API.
 #[allow(clippy::too_many_arguments)]
 pub fn discover(
     docs: &[Document],
@@ -529,6 +530,7 @@ fn admit_claims(
     let focus: BTreeSet<_> = claims.iter().map(|&i| &ranked[i].pair.focus).collect();
     let mut chosen = BTreeMap::<usize, &'static str>::new();
     let mut counts = BTreeMap::<&str, usize>::new();
+    // Local helper over the frozen scoring state; the loop locals are passed explicitly.
     #[allow(clippy::too_many_arguments)]
     fn take<'a>(
         i: usize,

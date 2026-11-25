@@ -3,6 +3,7 @@ use super::*;
 use crate::providers::graph_smoke::semantic_contract_tests::{
     answer, input as contrast_input, CONTRASTS,
 };
+use crate::storage::readonly_inspection;
 
 const MAX_SPEND: u64 = 800_000;
 const CASE_NAMES: [&str; 6] = [
@@ -257,18 +258,14 @@ fn check_grants(root: &Path, plan: &[Focal]) {
     // Check each isolated grant before any paid request. Native semantics and
     // the writer also recheck relevant permission generations at dispatch.
     for focal in plan {
-        let conn = rusqlite::Connection::open_with_flags(
-            root.join(format!("{}.sqlite", focal.id)),
-            rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
-        )
-        .unwrap();
+        let db = root.join(format!("{}.sqlite", focal.id));
         let project = &focal.input.a.snapshot.key.project.0;
-        assert!(conn.query_row::<bool,_,_>(
-            "SELECT EXISTS(SELECT 1 FROM cg2_verification_permissions WHERE project_id=?1 AND provider='openai' AND enabled=1)",
-            [project],|row|row.get(0)).unwrap());
-        assert!(conn.query_row::<bool,_,_>(
-            "SELECT EXISTS(SELECT 1 FROM cg2_semantic_permissions WHERE project_id=?1 AND provider='openai' AND stage='two' AND enabled=1)",
-            [project],|row|row.get(0)).unwrap());
+        assert!(readonly_inspection::verification_permission_enabled(
+            &db, project, "openai"
+        ));
+        assert!(readonly_inspection::semantic_permission_enabled(
+            &db, project, "openai", "two"
+        ));
     }
 }
 

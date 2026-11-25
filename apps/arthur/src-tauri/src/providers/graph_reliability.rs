@@ -1,6 +1,7 @@
 //! Isolated replay of the saved P6-A development failures. Paid entry is ignored.
 use super::*;
 use crate::graph_v2::classification::{Answer, Outcome as Proposal};
+use crate::storage::readonly_inspection;
 use std::{sync::Mutex, time::Duration};
 
 const CEILING: u64 = 1_000_000;
@@ -396,20 +397,11 @@ fn archive_grants(original: &Path) {
             "shared".into()
         };
         let file = original.join(format!("{case}-{suffix}.sqlite"));
-        let conn =
-            rusqlite::Connection::open_with_flags(file, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
-                .unwrap();
-        let project: String = conn
-            .query_row(
-                "SELECT id FROM projects WHERE name='Synthetic quality development'",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert!(conn.query_row::<bool, _, _>(
-            "SELECT EXISTS (SELECT 1 FROM cg2_verification_permissions WHERE project_id=?1 AND provider='openai' AND enabled=1)",
-            [&project], |row| row.get(0)
-        ).unwrap());
+        let project =
+            readonly_inspection::project_id_by_name(&file, "Synthetic quality development");
+        assert!(readonly_inspection::verification_permission_enabled(
+            &file, &project, "openai"
+        ));
     }
 }
 

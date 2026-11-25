@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { cognitiveGraph, type Cg25Related, type Cg25Relation, type Cg25Tier, type Relation } from "../../client/cognitive-graph";
+import type { Cg25Related, Cg25Relation, Cg25Tier, Relation } from "@arthur/contracts";
+import { useArthurClient } from "../../hooks/use-arthur-client";
+import { graphKeysNeededMessage } from "../../i18n/graph-analysis-text";
 import { translate, useT } from "../../i18n";
 import { GraphEmbeddingSetup } from "../projects/GraphEmbeddingSetup";
 import { useProjects } from "../projects/projects-context";
@@ -74,6 +76,7 @@ export function RelatedEvidence({ edge }: { edge: Cg25Related }) {
 
 export function Cg25Evidence({ edge, projectId, decided }: { edge: Cg25Relation; projectId: string; decided: () => void }) {
   const t = useT();
+  const client = useArthurClient();
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const a = edge.agreement;
@@ -81,7 +84,7 @@ export function Cg25Evidence({ edge, projectId, decided }: { edge: Cg25Relation;
     setBusy(true);
     setFailure(null);
     try {
-      await cognitiveGraph.decide(projectId, edge.id, accept);
+      await client.decideTieredRelation(projectId, edge.id, accept);
       decided();
     } catch {
       setFailure(t("A source changed or this relationship was already decided. Refresh to see the current state."));
@@ -148,13 +151,11 @@ export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
   const previousInterrupted = !processing.running && Boolean(processing.progress?.jobs.running);
   const phase = processing.phase;
   const spend = processing.spend;
-  const needKeys = !processing.openaiConfigured || !processing.drexConfigured || processing.languageProviderConfigured === false;
+  const needKeys = processing.credentialsMissing;
   return <div className="graph-analysis-consent" aria-live="polite">
     {!inferring && !notice && !error && phase &&
       <p role={processing.error ? "alert" : "status"} className="note">{graphStatus(processing)}</p>}
-    {needKeys && <p className="note">{t(processing.languageProvider === "opencode"
-      ? "Graph analysis needs OpenCode Go, OpenAI embeddings, and Drex keys in Settings → AI & Voice."
-      : "Add OpenAI and Drex keys in Settings → AI & Voice to run graph analysis.")}</p>}
+    {needKeys && <p className="note">{graphKeysNeededMessage(processing.languageProvider)}</p>}
     {active && !needKeys && !processing.embeddingReady && (
       setupProject === active.id
         ? <GraphEmbeddingSetup key={active.id} project={active} onClose={() => setSetupProject(null)} />
@@ -189,16 +190,17 @@ export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
 
 export function ConnectionEvidence({ edge, projectId }: { edge: Relation; projectId: string }) {
   const t = useT();
+  const client = useArthurClient();
   const [history, setHistory] = useState<{ key: string; items?: Relation[] }>();
   const key = `${projectId}:${edge.id}:${edge.version}:${edge.status}`;
   useEffect(() => {
     let active = true;
-    void cognitiveGraph.history(projectId, edge.id, edge.version).then(
+    void client.getRelationHistory(projectId, edge.id, edge.version).then(
       (items) => { if (active) setHistory({ key, items }); },
       () => { if (active) setHistory({ key }); },
     );
     return () => { active = false; };
-  }, [edge.id, edge.version, key, projectId]);
+  }, [client, edge.id, edge.version, key, projectId]);
 
   const historicalReview = edge.reason === "grounded" && edge.verificationDiagnostics?.includes("historical_policy_requires_proposition_review");
   const semanticLabel = historicalReview ? "Historical assessment; review required" : edge.reason === "grounded" ? "Native evidence supported" : edge.reason === "ambiguous_primary" ? "Ambiguous" : edge.reason === "semantic_interpretation_mismatch" ? "Interpretation disputed" : undefined;

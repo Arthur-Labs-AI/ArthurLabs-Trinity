@@ -99,6 +99,7 @@ impl Outcome {
 }
 
 #[derive(Clone, Copy)]
+// The variants are the persisted review decisions.
 #[allow(clippy::enum_variant_names)]
 pub enum Review {
     Confirm,

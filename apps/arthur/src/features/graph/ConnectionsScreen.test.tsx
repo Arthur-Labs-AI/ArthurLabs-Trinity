@@ -2,7 +2,7 @@ import { INBOX_PROJECT_ID } from "@arthur/contracts";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { KnowledgeObject } from "@arthur/contracts";
-import { cognitiveGraph, type Cg25View, type Processing, type Relation } from "../../client/cognitive-graph";
+import type { Cg25View, Processing, Relation } from "@arthur/contracts";
 import { RelationError, type ArthurClient } from "../../client/arthur-client";
 import { createPreviewClient, type PreviewClientOptions } from "../../client/preview-client";
 import { deferred, renderApp } from "../../test/render";
@@ -40,16 +40,16 @@ const open = async (client: ArthurClient) => {
 describe("ConnectionsScreen", () => {
   it("shows review-only suggestions without claiming inference is incomplete", async () => {
     const { client } = await graph();
-    const availability = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
-    const processing = vi.spyOn(cognitiveGraph, "processing").mockResolvedValue({
+    const availability = vi.spyOn(client, "graphAnalysisAvailable").mockReturnValue(true);
+    const processing = vi.spyOn(client, "getGraphProcessing").mockResolvedValue({
       enrolled: true, running: false, phase: "paused", error: null,
-      openaiConfigured: true, drexConfigured: true, embeddingReady: true,
+      embeddingProviderConfigured: true, credentialsMissing: false, drexConfigured: true, embeddingReady: true,
       maxBatchMicrousd: 960_000, reservationStepMicrousd: 120_000, remainingMicrousd: 4_728_468,
       progress: { events: 16, dirty_sources: 0, incomplete_sources: 2, review_only_sources: 2,
         sources_without_complete_claims: 0, can_resume: false, jobs: {}, recent: [] },
     });
-    const read = vi.spyOn(cognitiveGraph, "page").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
-    const start = vi.spyOn(cognitiveGraph, "start");
+    const read = vi.spyOn(client, "getGraphPage").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
+    const start = vi.spyOn(client, "startGraphAnalysis");
     try {
       await open({ ...client, kind: "desktop", getGraphEmbedding: async () => ({
         identity: { provider: "openai", model: "text-embedding-3-small", revision: null,
@@ -82,19 +82,19 @@ describe("ConnectionsScreen", () => {
     };
     const ready: Processing = {
       enrolled: false, running: false, phase: null, error: null,
-      openaiConfigured: true, drexConfigured: true, embeddingReady: true,
+      embeddingProviderConfigured: true, credentialsMissing: false, drexConfigured: true, embeddingReady: true,
       maxBatchMicrousd: 960_000, reservationStepMicrousd: 120_000, remainingMicrousd: 4_728_468, progress: null,
     };
-    const availability = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
-    const processing = vi.spyOn(cognitiveGraph, "processing").mockResolvedValue({ ...ready, embeddingReady: false });
+    const availability = vi.spyOn(client, "graphAnalysisAvailable").mockReturnValue(true);
+    const processing = vi.spyOn(client, "getGraphProcessing").mockResolvedValue({ ...ready, embeddingReady: false });
     let embedding = { ...eligible, cloudConsent: false };
     const setGraphEmbeddingConsent = vi.fn(async () => {
       embedding = eligible;
       processing.mockResolvedValue(ready);
       return embedding;
     });
-    const read = vi.spyOn(cognitiveGraph, "page").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
-    const start = vi.spyOn(cognitiveGraph, "start").mockImplementation(async () => {
+    const read = vi.spyOn(client, "getGraphPage").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
+    const start = vi.spyOn(client, "startGraphAnalysis").mockImplementation(async () => {
       processing.mockResolvedValue({ ...ready, enrolled: true, running: true, phase: "embedding",
         progress: { events: 10, dirty_sources: 2, incomplete_sources: 0, sources_without_complete_claims: 0, can_resume: true, jobs: {}, recent: [] } });
     });
@@ -158,9 +158,9 @@ describe("ConnectionsScreen", () => {
       status: "deferred", diagnostic: true, reason: "invalid_citation", evidence: [],
       classification: null, systemOne: null, verifier: "muse-spark-1.3-contributor", updatedAt: "2026-11-23T00:00:00Z",
     };
-    const availability = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
-    const read = vi.spyOn(cognitiveGraph, "page").mockResolvedValue({ nodes: [], relations: [deferred], nextNode: null, nextRelation: null });
-    const history = vi.spyOn(cognitiveGraph, "history").mockResolvedValue([]);
+    const availability = vi.spyOn(client, "graphAnalysisAvailable").mockReturnValue(true);
+    const read = vi.spyOn(client, "getGraphPage").mockResolvedValue({ nodes: [], relations: [deferred], nextNode: null, nextRelation: null });
+    const history = vi.spyOn(client, "getRelationHistory").mockResolvedValue([]);
     try {
       await open({ ...client, kind: "desktop", getGraphEmbedding: async () => embedding });
       await waitFor(() => expect(read).toHaveBeenCalled());
@@ -197,9 +197,9 @@ describe("ConnectionsScreen", () => {
     const options = await client.listGraphEmbeddingOptions();
     const option = options.find((entry) => entry.provider === "openai")!;
     const embedding = await client.initializeInboxGraph({ optionId: option.id, confirmed: true, cloudConsent: true });
-    const availability = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
-    const read = vi.spyOn(cognitiveGraph, "page").mockResolvedValue({ nodes: [], relations: [suggested], nextNode: null, nextRelation: null });
-    const history = vi.spyOn(cognitiveGraph, "history").mockResolvedValue([]);
+    const availability = vi.spyOn(client, "graphAnalysisAvailable").mockReturnValue(true);
+    const read = vi.spyOn(client, "getGraphPage").mockResolvedValue({ nodes: [], relations: [suggested], nextNode: null, nextRelation: null });
+    const history = vi.spyOn(client, "getRelationHistory").mockResolvedValue([]);
     try {
       await open({ ...client, kind: "desktop", getGraphEmbedding: async () => embedding });
       fireEvent.click(await within(map()).findByRole("button", { name: /supports.*Suggested/ }));
@@ -249,10 +249,10 @@ describe("ConnectionsScreen", () => {
         competing: { kind: "no_relation", why: "different actions" }, uncertainty: "medium",
       }],
     };
-    const availability = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
-    const read = vi.spyOn(cognitiveGraph, "page").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
-    const tiered = vi.spyOn(cognitiveGraph, "cg25").mockResolvedValue(view);
-    const decide = vi.spyOn(cognitiveGraph, "decide").mockResolvedValue("confirmed");
+    const availability = vi.spyOn(client, "graphAnalysisAvailable").mockReturnValue(true);
+    const read = vi.spyOn(client, "getGraphPage").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
+    const tiered = vi.spyOn(client, "getTieredGraph").mockResolvedValue(view);
+    const decide = vi.spyOn(client, "decideTieredRelation").mockResolvedValue("confirmed");
     try {
       await open({ ...client, kind: "desktop", getGraphEmbedding: async () => embedding });
       const filter = within(await screen.findByRole("group", { name: "Relationship confidence" }));

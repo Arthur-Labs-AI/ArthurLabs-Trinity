@@ -102,3 +102,10 @@ export function capabilityStatus(config: AiConfig | null, capability: AiCapabili
 export function isCapabilityReady(config: AiConfig | null, capability: AiCapability): boolean {
   return capabilityStatus(config, capability)?.status === "ready";
 }
+
+/** The provider the first-run setup connects (it serves recognition, distillation and embeddings). */
+export const SETUP_PROVIDER: AiProviderId = "openai";
+
+export function setupProvider(config: AiConfig): AiProviderStatus | undefined {
+  return config.providers.find((provider) => provider.id === SETUP_PROVIDER);
+}

@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { createPreviewClient } from "../../client/preview-client";
 import { deferred } from "../../test/render";
 import { useGraph } from "./use-graph";
-import { cognitiveGraph, type Processing } from "../../client/cognitive-graph";
+import type { Processing } from "@arthur/contracts";
 
 const scope = vi.hoisted(() => ({ activeProjectId: "first", dataVersion: 0 }));
 const knowledge = vi.hoisted(() => ({ objects: [] as unknown[] }));
@@ -54,14 +54,13 @@ it("ignores stale graph refresh results and errors after project switching", asy
 
 
 it("rereads native processing after source revisions refresh the knowledge collection", async () => {
-  const available = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
   const progress = { events: 1, dirty_sources: 0, incomplete_sources: 1,
     sources_without_complete_claims: 0, can_resume: false, jobs: {}, recent: [] };
   const initial: Processing = { enrolled: true, running: false, phase: "paused", error: null,
-    openaiConfigured: true, drexConfigured: true, embeddingReady: true,
+    embeddingProviderConfigured: true, credentialsMissing: false, drexConfigured: true, embeddingReady: true,
     maxBatchMicrousd: 960000, reservationStepMicrousd: 120000, remainingMicrousd: 4000000, progress };
-  const processing = vi.spyOn(cognitiveGraph, "processing").mockResolvedValue(initial);
-  context.client = { ...createPreviewClient(), kind: "desktop", getGraphEmbedding: async () => ({}) };
+  const processing = vi.fn().mockResolvedValue(initial);
+  context.client = { ...createPreviewClient(), kind: "desktop", graphAnalysisAvailable: () => true, getGraphProcessing: processing, getGraphEmbedding: async () => ({}) } as typeof context.client;
   scope.activeProjectId = "first";
   try {
     const { result, rerender } = renderHook(() => useGraph());
@@ -71,20 +70,20 @@ it("rereads native processing after source revisions refresh the knowledge colle
     rerender();
     await waitFor(() => expect(result.current.processing?.progress?.dirty_sources).toBe(1));
     expect(result.current.processing?.progress?.can_resume).toBe(true);
-  } finally { processing.mockRestore(); available.mockRestore(); }
+  } finally { processing.mockRestore(); }
 });
 
 it("authorizes the scoped Muse run without a total cap and preserves real GUI disclosure", async () => {
-  const available = vi.spyOn(cognitiveGraph, "available").mockReturnValue(true);
   const state: Processing = { enrolled:false,running:false,phase:null,error:null,
-    openaiConfigured:true,drexConfigured:true,embeddingReady:true,languageProvider:"opencode",
+    embeddingProviderConfigured: true, credentialsMissing: false,drexConfigured:true,embeddingReady:true,languageProvider:"opencode",
     languageProviderConfigured:true,budgetUnlimited:true,maxBatchMicrousd:960000,
     reservationStepMicrousd:120000,remainingMicrousd:0,progress:null };
-  const processing = vi.spyOn(cognitiveGraph,"processing").mockResolvedValue(state);
-  const page = vi.spyOn(cognitiveGraph,"page").mockResolvedValue({nodes:[],relations:[],nextNode:null,nextRelation:null});
-  const start = vi.spyOn(cognitiveGraph,"start").mockResolvedValue();
-  context.client = { ...createPreviewClient(),kind:"desktop",getGraphEmbedding:async()=>({}),
-    getProjectGraph:async()=>({projectId:"muse",objects:[],relations:[],externalObjects:[]}) };
+  const processing = vi.fn().mockResolvedValue(state);
+  const page = vi.fn().mockResolvedValue({nodes:[],relations:[],nextNode:null,nextRelation:null});
+  const start = vi.fn().mockResolvedValue(undefined);
+  context.client = { ...createPreviewClient(),kind:"desktop",graphAnalysisAvailable:()=>true,getGraphProcessing:processing,getGraphPage:page,startGraphAnalysis:start,
+    getGraphEmbedding:async()=>({}),
+    getProjectGraph:async()=>({projectId:"muse",objects:[],relations:[],externalObjects:[]}) } as typeof context.client;
   scope.activeProjectId="muse";
   try {
     const { result }=renderHook(()=>useGraph());
@@ -96,5 +95,5 @@ it("authorizes the scoped Muse run without a total cap and preserves real GUI di
     expect(result.current.consent?.message).not.toContain("Luna");
     await act(async()=>{result.current.consent?.answer(true);await running;});
     expect(start).toHaveBeenCalledWith("muse",true,0,"opencode");
-  } finally { available.mockRestore();processing.mockRestore();page.mockRestore();start.mockRestore(); }
+  } finally { processing.mockRestore();page.mockRestore();start.mockRestore(); }
 });
