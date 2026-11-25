@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CognitiveEvidence } from "@arthur/contracts";
 import { useProjects } from "../projects/projects-context";
+import { translate } from "../../i18n";
 
 export type EvidenceTarget = "idea" | "capture" | "evolution" | "connections" | "project";
 
@@ -43,7 +44,7 @@ export function useEvidenceNav(open: (target: EvidenceTarget, objectId: string) 
       const switched = await switchTo(evidence.projectId);
       if (!switched) {
         pending.current = null;
-        setNotice(`${nameOf(evidence.projectId) ?? evidence.projectName} couldn't be opened.`);
+        setNotice(translate("{p0} couldn't be opened.", { p0: nameOf(evidence.projectId) ?? evidence.projectName }));
       }
     },
     [activeProjectId, switchTo, nameOf],

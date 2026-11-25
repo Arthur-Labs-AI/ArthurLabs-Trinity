@@ -3,9 +3,9 @@
 //! 2. Ownership: DeviceIdentityStore signs; CaptureStore serializes all trust writes.
 //! 3. Direction: primitives use leaf contracts; owner adapters consume primitives.
 //! 4. Boundary: public keys/signatures/opaque bindings, never private keys or SQL.
-//! 5. Failure: typed refusal; PAKE/TLS/routes have no release acceptance constructor.
+//! 5. Failure: typed refusal; pairing/TLS/routes have no release acceptance constructor.
 //! 6. Lifecycle: explicit key creation/deletion, immutable revocations, boot cancellation.
-//! 7. Seams: deterministic clock/RNG and explicitly test-only PAKE metadata proofs.
+//! 7. Seams: deterministic clock/RNG and explicitly test-only pairing metadata proofs.
 //! 8. Compatibility: test-installed forward-only SQL, no production migration/routing.
 //! 9. Observation: categories only; secrets have neither Debug nor Serialize.
 //! 10. Security: pinned admin, shared durable attempt reservation, exact-key approval.
@@ -31,9 +31,10 @@ pub(crate) mod n7a_tests;
 pub(crate) mod native_io_lab;
 #[path = "../sync/security/network_watch.rs"]
 pub(crate) mod network_watch;
-#[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
-#[path = "../sync/security/pake_qualification.rs"]
-pub(crate) mod pake_qualification;
+#[path = "../sync/security/pairing_qr.rs"]
+pub(crate) mod pairing_qr;
+#[path = "../sync/security/possession.rs"]
+pub(crate) mod possession;
 #[path = "../sync/security/route_candidate.rs"]
 pub(crate) mod route_candidate;
 #[path = "../sync/security/route_observer.rs"]

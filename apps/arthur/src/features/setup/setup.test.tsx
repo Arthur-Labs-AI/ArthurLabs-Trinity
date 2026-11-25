@@ -125,6 +125,7 @@ describe("Settings → AI & Voice", () => {
     const client = { ...createPreviewClient({ distillation: NOTHING }), capabilities: { voiceCapture: false, speechOutput: false } };
     renderApp(client, "settings");
     const section = (await screen.findByRole("heading", { name: "AI & Voice" })).closest("section")!;
+    await waitFor(() => expect(section.textContent).toContain("OpenAI key •••••••• configured"));
     const text = section.textContent ?? "";
     expect(text).toContain("OpenAI key •••••••• configured");
     expect(text).toContain("gpt-4.1-mini");
@@ -186,12 +187,63 @@ describe("Settings → AI & Voice", () => {
     expect((await client.listCaptures()).length).toBe(1);
   });
 
+  it("adds, replaces and removes the Drex key from Settings", async () => {
+    const client = createPreviewClient({ distillation: NOTHING });
+    const set = vi.spyOn(client, "setCredential");
+    const remove = vi.spyOn(client, "deleteCredential");
+    const testProvider = vi.spyOn(client, "testProvider");
+    renderApp(client, "settings");
+
+    const drex = within(await screen.findByRole("group", { name: "Drex" }));
+    expect(drex.getByText("No Drex key")).toBeTruthy();
+    fireEvent.click(drex.getByRole("button", { name: "Add key" }));
+    fireEvent.change(drex.getByLabelText("Drex API key"), { target: { value: "drex-fixture-secret" } });
+    fireEvent.click(drex.getByRole("button", { name: "Save key" }));
+    await drex.findByText(/Drex key.*configured/);
+    expect(set).toHaveBeenCalledWith("drex", "drex-fixture-secret");
+
+    fireEvent.click(drex.getByRole("button", { name: "Change key" }));
+    const input = drex.getByLabelText<HTMLInputElement>("Drex API key");
+    expect(input.value).toBe("");
+    fireEvent.change(input, { target: { value: "drex-replacement" } });
+    fireEvent.click(drex.getByRole("button", { name: "Replace key" }));
+    await drex.findByRole("button", { name: "Change key" });
+    expect(set).toHaveBeenLastCalledWith("drex", "drex-replacement");
+
+    fireEvent.click(drex.getByRole("button", { name: "Remove key" }));
+    const confirmation = drex.getByRole("group", { name: "Remove the Drex key" });
+    expect(confirmation.textContent).toContain("Cognitive Graph analysis");
+    expect(await client.hasCredential("drex")).toBe(true);
+    fireEvent.click(within(confirmation).getByRole("button", { name: "Remove key" }));
+    await drex.findByText("No Drex key");
+    expect(remove).toHaveBeenCalledWith("drex");
+    expect(await client.hasCredential("openai")).toBe(true);
+    expect(testProvider).not.toHaveBeenCalled();
+  });
+
+  it("requires Contributor consent before switching text generation to OpenCode Go", async () => {
+    const client = createPreviewClient({ distillation: NOTHING });
+    renderApp(client, "settings");
+    const provider = within(await screen.findByRole("group", { name: "OpenCode Go" }));
+    fireEvent.click(provider.getByRole("button", { name: "Add key" }));
+    fireEvent.change(provider.getByLabelText("OpenCode Go API key"), { target: { value: "go-fixture-secret" } });
+    const save = provider.getByRole<HTMLButtonElement>("button", { name: "Save key" });
+    expect(save.disabled).toBe(true);
+    fireEvent.click(provider.getByRole("checkbox", { name: /Meta may use submitted text/ }));
+    fireEvent.click(save);
+    await provider.findByText(/OpenCode Go key.*configured/);
+    const { capabilities } = await client.getAiConfig();
+    expect(capabilities.find((entry) => entry.capability === "llm")?.provider).toBe("opencode");
+    expect(capabilities.find((entry) => entry.capability === "embeddings")?.provider).toBe("openai");
+  });
+
   it("shows the speech row on a phone and reflects a missing key as unavailable", async () => {
     phone.start();
     renderMobile(createPreviewClient({ distillation: NOTHING, ai: { credentials: [] } }));
     fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
     const section = (await screen.findByRole("heading", { name: "AI & Voice" })).closest("section")!;
     expect(section.textContent).toContain("Voice Capture");
+    expect(within(section).getByRole("group", { name: "Drex" })).toBeTruthy();
     expect(section.textContent).toContain("Typed Capture still works. Voice Capture is unavailable.");
     expect(within(section).getByRole("button", { name: "Test Voice Capture" }).hasAttribute("disabled")).toBe(true);
   });

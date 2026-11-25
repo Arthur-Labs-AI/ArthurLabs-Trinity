@@ -16,51 +16,61 @@
 //! Privacy: event bodies never enter logs. All fallible entry points return
 //! typed errors; panics are never used for validation.
 
+mod anchor;
+mod choke;
 pub mod codec;
 pub mod reducer;
 
-mod admission;
-mod admission_session;
 #[cfg(all(
     any(windows, target_os = "android"),
     any(test, all(target_os = "android", feature = "android-identity-tests"))
 ))]
 pub(crate) mod cross_device_qualification;
-mod expiry;
-mod snapshot;
+pub(super) mod g3;
+pub(super) mod import_view;
 mod sql_effects;
+mod status;
 mod storage;
 mod stream;
+pub use status::{JournalState, PairingState, RecoveryReason, SyncStatus};
+// Dormant until the migration activates the journal at startup (P6).
+#[allow(unused_imports)]
+pub(in crate::storage) use choke::{JournalFailure, JournalSlot, JournaledError, WriteScope};
+pub(in crate::storage) use storage::Limits;
+#[cfg(test)]
+pub(crate) mod sync_fixtures;
 #[cfg(all(
     any(windows, target_os = "android"),
     any(test, all(target_os = "android", feature = "android-identity-tests"))
 ))]
 pub(crate) mod tls_qualification;
 mod writers;
-pub(in crate::storage) use admission::AdmissionError as PhysicalAdmissionError;
-pub(in crate::storage) use admission::Operation as StorageOperation;
-pub(in crate::storage) use admission_session::PhysicalAdmission;
-mod capacity;
-pub(super) mod g3;
-pub(super) mod import_view;
-#[cfg(test)]
-pub(crate) mod sync_fixtures;
 
 #[cfg(test)]
-mod admission_tests;
+mod anchor_policy_tests;
+#[cfg(test)]
+mod choke_tests;
+#[cfg(test)]
+mod peer_sync_tests;
+#[cfg(test)]
+mod privacy_tests;
+#[cfg(test)]
+mod recovery_tests;
+#[cfg(test)]
+mod routed_writes_tests;
+#[cfg(test)]
+mod routing_guard_tests;
+
+#[cfg(test)]
+mod observer_triggers_tests;
+#[cfg(test)]
+mod quota_totals_tests;
+
+#[cfg(test)]
+mod scale_bench;
 
 #[cfg(test)]
 mod fault_io;
-#[cfg(test)]
-pub(in crate::storage) mod owned_vfs;
-#[cfg(test)]
-mod physical_tests;
-
-#[cfg(test)]
-mod expiry_tests;
-
-#[cfg(test)]
-mod snapshot_tests;
 
 #[cfg(test)]
 mod writer_tests;
@@ -73,3 +83,12 @@ mod storage_fault_tests;
 
 #[cfg(test)]
 mod tests;
+
+/// Names of the generated quota triggers (7 counted tables x insert/update/delete).
+#[cfg(test)]
+pub(super) fn quota_trigger_names() -> std::collections::BTreeSet<String> {
+    quota_totals_tests::TABLES
+        .iter()
+        .flat_map(|t| ["ai", "au", "ad"].map(|s| format!("sync_quota_{t}_{s}")))
+        .collect()
+}

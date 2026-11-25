@@ -84,10 +84,7 @@ impl Backend {
         .await?;
         // The reasoning-model path (Stage B) trusts an answer only from the model it asked for; there is no fallback to another one.
         if matches!(self.sampling, Sampling::Reasoning(_))
-            && !completion
-                .model
-                .as_deref()
-                .is_some_and(|answered| chat::model_matches(answered, &self.model))
+            && !completion.model_is_expected()
         {
             return Err(RelationError::InvalidOutput(
                 "the answer did not come from the requested model".into(),

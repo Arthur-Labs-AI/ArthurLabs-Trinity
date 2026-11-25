@@ -7,6 +7,7 @@ import { CAPABILITY_FALLBACK, CAPABILITY_LABEL } from "./ai-copy";
 import { TestResult } from "./AiVoiceSettings";
 import { KeyForm } from "./KeyForm";
 import "./ai.css";
+import { useT, translate } from "../../i18n";
 
 type Step = "welcome" | "connect" | "speech" | "test" | "done";
 
@@ -16,6 +17,7 @@ type Step = "welcome" | "connect" | "speech" | "test" | "done";
  * is never switched on here, whatever was connected.
  */
 export function SetupFlow() {
+  const t = useT();
   const client = useArthurClient();
   const ai = useAiConfig();
   const [step, setStep] = useState<Step>("welcome");
@@ -25,7 +27,7 @@ export function SetupFlow() {
   const btn = mobile ? "m-pbtn" : "btn";
   const voice = client.capabilities.voiceCapture;
   const config = ai.config;
-  const provider = config?.providers[0];
+  const provider = config?.providers.find((provider) => provider.id === "openai");
   const connected = provider?.hasCredential ?? false;
   const steps: Step[] = voice ? ["welcome", "connect", "speech", "test", "done"] : ["welcome", "connect", "test", "done"];
   const next = () => setStep(steps[Math.min(steps.indexOf(step) + 1, steps.length - 1)] ?? "done");
@@ -35,7 +37,7 @@ export function SetupFlow() {
     try {
       await ai.completeSetup();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Setup could not be saved.");
+      setError(failure instanceof Error ? failure.message : translate("Setup could not be saved."));
     }
   };
 
@@ -44,23 +46,23 @@ export function SetupFlow() {
       <div className="setup-card">
         <div className="setup-brand">
           <Mark size={28} />
-          <b>Arthur</b>
+          <b>{t("Arthur Studio")}</b>
         </div>
         <p className="setup-step" aria-hidden="true">
-          {steps.indexOf(step) + 1} of {steps.length}
+          {steps.indexOf(step) + 1} {t("of")} {steps.length}
         </p>
 
         {step === "welcome" && (
           <>
-            <h1 id="setup-h">Welcome to Arthur</h1>
-            <p className="setup-lead">Your knowledge stays locally on this device.</p>
-            <p>Arthur can connect to an AI provider to organize what you capture, understand your voice and answer questions from your own ideas. None of that is required to start: you can capture by typing right away.</p>
+            <h1 id="setup-h">{t("Welcome to Arthur")}</h1>
+            <p className="setup-lead">{t("Your knowledge stays locally on this device.")}</p>
+            <p>{t("Arthur can connect to an AI provider to organize what you capture, understand your voice and answer questions from your own ideas. None of that is required to start: you can capture by typing right away.")}</p>
             <div className="ai-actions">
               <button type="button" className={`${btn} primary`} onClick={next}>
-                Connect AI
+                {t("Connect AI")}
               </button>
               <button type="button" className={`${btn} ghost`} onClick={() => void finish()}>
-                Set up later
+                {t("Set up later")}
               </button>
             </div>
           </>
@@ -68,28 +70,28 @@ export function SetupFlow() {
 
         {step === "connect" && provider && (
           <>
-            <h1 id="setup-h">Connect AI</h1>
+            <h1 id="setup-h">{t("Connect AI")}</h1>
             {connected ? (
               <p className="setup-ok" role="status">
-                {provider.name} key •••••••• configured
+                {provider.name} {t("key •••••••• configured")}
               </p>
             ) : (
               <>
                 <p>
-                  One {provider.name} key is enough: it serves organizing, Ask Arthur{voice ? ", voice" : ""} and Semantic Recall if you ever turn it on. It is kept in this device’s secure storage and never shown again.
+                  {t("One")} {provider.name} {t("key is enough: it serves organizing, Ask Arthur")}{voice ? translate(", voice") : ""} {t("and Semantic Recall if you ever turn it on. It is kept in this device’s secure storage and never shown again.")}
                 </p>
-                <KeyForm provider={provider.id} providerName={provider.name} variant={variant} submitLabel="Save and continue" onSaved={next} />
+                <KeyForm provider={provider.id} providerName={provider.name} variant={variant} submitLabel={translate("Save and continue")} onSaved={next} />
               </>
             )}
             <div className="ai-actions">
               {connected && (
                 <button type="button" className={`${btn} primary`} onClick={next}>
-                  Continue
+                  {t("Continue")}
                 </button>
               )}
               {!connected && (
                 <button type="button" className={`${btn} ghost`} onClick={next}>
-                  Skip for now
+                  {t("Skip for now")}
                 </button>
               )}
             </div>
@@ -98,16 +100,16 @@ export function SetupFlow() {
 
         {step === "speech" && (
           <>
-            <h1 id="setup-h">Configure speech</h1>
+            <h1 id="setup-h">{t("Configure speech")}</h1>
             <CapabilityLine capability="stt" />
-            <p>Voice Capture records, sends the audio for transcription, and keeps only the text. The recording is deleted afterwards.</p>
+            <p>{t("Voice Capture records, sends the audio for transcription, and keeps only the text. The recording is deleted afterwards.")}</p>
             <div className="ai-actions">
               <button type="button" className={`${btn} primary`} onClick={next}>
-                Continue
+                {t("Continue")}
               </button>
               {!connected && (
                 <button type="button" className={`${btn} ghost`} onClick={() => setStep("connect")}>
-                  Back to Connect AI
+                  {t("Back to Connect AI")}
                 </button>
               )}
             </div>
@@ -116,11 +118,11 @@ export function SetupFlow() {
 
         {step === "test" && (
           <>
-            <h1 id="setup-h">Test</h1>
+            <h1 id="setup-h">{t("Test")}</h1>
             <SetupTests voice={voice} variant={variant} />
             <div className="ai-actions">
               <button type="button" className={`${btn} primary`} onClick={next}>
-                Continue
+                {t("Continue")}
               </button>
             </div>
           </>
@@ -128,9 +130,9 @@ export function SetupFlow() {
 
         {step === "done" && (
           <>
-            <h1 id="setup-h">Done</h1>
+            <h1 id="setup-h">{t("Done")}</h1>
             <ul className="setup-summary">
-              <li>Typed Capture is ready.</li>
+              <li>{t("Typed Capture is ready.")}</li>
               <li>
                 <CapabilityLine capability="llm" inline />
               </li>
@@ -139,9 +141,9 @@ export function SetupFlow() {
                   <CapabilityLine capability="stt" inline />
                 </li>
               )}
-              <li>Semantic Recall is off. Turn it on in Settings whenever you want; Recall works by words without it.</li>
+              <li>{t("Semantic Recall is off. Turn it on in Settings whenever you want; Recall works by words without it.")}</li>
             </ul>
-            <p className="ai-fine">You can change any of this later in Settings → AI & Voice.</p>
+            <p className="ai-fine">{t("You can change any of this later in Settings → AI & Voice.")}</p>
             {error && (
               <p role="alert" className={mobile ? "m-note-block err" : "alert"}>
                 {error}
@@ -149,7 +151,7 @@ export function SetupFlow() {
             )}
             <div className="ai-actions">
               <button type="button" className={`${btn} primary`} onClick={() => void finish()}>
-                Open Arthur
+                {t("Open Arthur")}
               </button>
             </div>
           </>
@@ -165,12 +167,13 @@ function CapabilityLine({ capability, inline = false }: { capability: AiCapabili
   const row = ai.config?.capabilities.find((c) => c.capability === capability);
   if (!row) return null;
   const ready = row.status === "ready";
-  const text = ready ? `${CAPABILITY_LABEL[capability]} is ready (${row.models[0]}).` : `${CAPABILITY_LABEL[capability]} needs a key. ${CAPABILITY_FALLBACK[capability]}`;
+  const text = ready ? translate("{p0} is ready ({p1}).", { p0: CAPABILITY_LABEL[capability], p1: row.models[0] ?? "" }) : translate("{p0} needs a key. {p1}", { p0: CAPABILITY_LABEL[capability], p1: CAPABILITY_FALLBACK[capability] });
   return inline ? <>{text}</> : <p className={ready ? "setup-ok" : "setup-off"}>{text}</p>;
 }
 
 /** Runs the free provider checks for what is connected. Nothing is sent that costs tokens or audio. */
 function SetupTests({ voice, variant }: { voice: boolean; variant: "desktop" | "mobile" }) {
+  const t = useT();
   const ai = useAiConfig();
   const [results, setResults] = useState<Partial<Record<AiCapability, ProviderTestResult | "running" | "failed">>>({});
   const targets: AiCapability[] = voice ? ["llm", "stt"] : ["llm"];
@@ -193,14 +196,14 @@ function SetupTests({ voice, variant }: { voice: boolean; variant: "desktop" | "
   }, []);
 
   if (readyTargets.length === 0) {
-    return <p>There’s nothing to test yet because no key is connected. You can add one later in Settings → AI & Voice.</p>;
+    return <p>{t("There’s nothing to test yet because no key is connected. You can add one later in Settings → AI & Voice.")}</p>;
   }
   return (
     <ul className="setup-tests">
       {readyTargets.map((capability) => (
         <li key={capability}>
           <b>{CAPABILITY_LABEL[capability]}</b>
-          {results[capability] === "running" || results[capability] === undefined ? <p role="status">Checking…</p> : <TestResult result={results[capability]} variant={variant} />}
+          {results[capability] === "running" || results[capability] === undefined ? <p role="status">{t("Checking…")}</p> : <TestResult result={results[capability]} variant={variant} />}
         </li>
       ))}
     </ul>

@@ -153,3 +153,12 @@
     grid-template-columns: minmax(0, 1fr) 340px;
   }
 }
+
+.conn .connection-verification,
+.conn .graph-analysis-consent {
+  margin-inline: var(--pad);
+}
+.m-conn .connection-verification,
+.m-conn .graph-analysis-consent {
+  margin-inline: 16px;
+}

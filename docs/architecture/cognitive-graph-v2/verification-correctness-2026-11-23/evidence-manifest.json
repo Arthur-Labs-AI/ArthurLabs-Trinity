@@ -1,0 +1,41 @@
+{
+  "source_commit": "199680b763c75cba0800e5db1066df88d46f2e19",
+  "implementation_commits": [
+    "0ecf90e",
+    "199680b"
+  ],
+  "app_identifier": "dev.kaloyan.arthur.remediation-review-final",
+  "binary_sha256": "5c03e63f5f90cacb6d65853a70d9eac4b4bb6ab8d978d7ee9cd01ed718fc6ec1",
+  "native_policy": "cg2.evidence.11.muse-diagnostic.1",
+  "completed_at": "2026-11-24T00:28:34.445183+02:00",
+  "new_inference_requests": 0,
+  "text_normalization": "Trailing whitespace trimmed from Accessibility evidence; some snapshots are native AX diffs.",
+  "artifacts": {
+    "GROUNDED-AUDIT.md": "8e9fc61b3961dfe67efbad332d522430e909b6e4fecadffd813ce2d99b512ee2",
+    "REPORT.md": "416244f8a924b57786e67e69ce3f875f6b3d418c1be66818ed36f8cb4d221556",
+    "baseline-test-comparison.json": "9e33024c255d4330768a6b78502360e40da4f83544018d3906ee4d8211460ded",
+    "frontend-final-tests.txt": "ff902995993e26e42eb0ed81aa2501abec969b038f103150da17d1123a687838",
+    "frontend-gui-tests.txt": "ceb5c55403b481ef13855529244e8736b961ce5e93c5e840f289cac662ece8cf",
+    "grounded-before-after.json": "0b38ca86107a85bc67ff2f61c6f32bf8ac2c8e30151922c7e80299726b875402",
+    "grounded-source-audit.json": "e5b3159b75ddeefefaadd92035b034619aa9fac7e7632a6093c5fae270402467",
+    "gui-ambiguous.png": "dc4b010b69ba9e5aa17026a47e6e4eabd4e628b68b2a091f6fecdead3ca5450e",
+    "gui-deferred-citation.ax.txt": "9e34ca3b495499fb554e3d49cff2001c83c08bc1ad27e46ea04a5f35afbd33d3",
+    "gui-deferred-citation.png": "0a1c687d9b458a5a6402263f7ff4d8ba07fcfddbfc4c4873a6117310a6d3ba0f",
+    "gui-deferred-truncated.ax.txt": "ee1f17988bf4c8ee21e53ad6726668e4257afef79fea6c05ba8fbeb12c5266e0",
+    "gui-deferred-truncated.png": "09811e14feadf3c6613a0fcdd5b0c222512632ba2af95513dd749efac4b74b02",
+    "gui-disputed.ax.txt": "7d7037a3391d4b2a211f912054d2f4452dcc3116a492942382a613f72c353c9e",
+    "gui-disputed.png": "63ce52769c617a1dd1483a0e5e947c34e617b068e09082855c524cfc6001edab",
+    "gui-final-full.ax.txt": "db6acb485c50068bd810b12c04286e56dde4944d1129ea0fb493eb1db4117e67",
+    "gui-historical-review-full.ax.txt": "9e9680b5faf1c5662fcbf1420ef996eaa0b8bd12768b4ae3243bc201fbb132ba",
+    "gui-historical-review.png": "e75a74809828d716b6129b65fc3c4d406248ad503c7042a4e69685de99d6c755",
+    "gui-map-restarted.png": "bfcb602410b5731abe806aa1526c26694e9d05b31405637020d2b7eade60757b",
+    "gui-native-supported.ax.txt": "492ff08aff07a336c355b0ddcbe16659a6dee3186ebb70bb863854788065c1b6",
+    "gui-native-supported.png": "dbdad35acf5cf28aaaf9ac8bc5ccc079d900a25f914074c5ee9b317616984a6a",
+    "gui-zero-verified.png": "0e30ff8825bb25be7f384232c2248f3a806a6cc284ad27859bef43b18dc01635",
+    "native-final-tests.txt": "01f15bdb31080a32c8be1f029ae4bc0c8b9684a66220bac1c30deb2f9bda5e20",
+    "negative-controls.json": "3b6ab00eea59856c01df12e75f030f22ceba33a9b7844344d18a6f2e7abdc829",
+    "offline-replay-76.json": "cf9da3527cc0c6cc86d95ff4a34287378921bcd9a113c534d2fae83390bb8bdf",
+    "sqlite-provider-preservation.json": "736fad2e8ea1f5cda1ff152de06c962be675eb826ee7f5469ac58134416bf86c",
+    "validation-tests.json": "cb6a36e2aae2b1d39a98d0800df9f05ecd5e9c5593682e2cb0ce21a4cdc28acb"
+  }
+}

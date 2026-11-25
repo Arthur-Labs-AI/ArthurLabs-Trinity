@@ -30,7 +30,7 @@ fn first_acquisition_and_reuse_share_the_same_store() {
     assert!(Arc::ptr_eq(&first, &second));
     assert!(std::ptr::eq(first.store(), second.store()));
     assert_eq!(second.list().unwrap(), vec![capture]);
-    assert_eq!(schema_version(&first), 9);
+    assert_eq!(schema_version(&first), 17);
     assert_eq!(first.query_i64_for_test("PRAGMA foreign_keys"), 1);
     assert_eq!(first.query_i64_for_test("PRAGMA synchronous"), 2);
 }
@@ -215,7 +215,7 @@ fn a_failed_store_open_preserves_the_file_and_releases_both_reservation_and_lock
     // This file belongs only to the temporary fixture; no production recovery deletes a DB.
     fs::remove_file(&db).unwrap();
     let reopened = NativeRuntime::acquire(dir.path()).unwrap();
-    assert_eq!(schema_version(&reopened), 9);
+    assert_eq!(schema_version(&reopened), 17);
 }
 
 #[test]
@@ -272,7 +272,7 @@ fn symlinked_database_files_cannot_alias_an_independent_root() {
 fn existing_v9_captures_provenance_and_revision_history_are_unchanged() {
     let dir = tempfile::tempdir().unwrap();
     let db = dir.path().join("arthur.db");
-    let fixture = CaptureStore::open(&db).unwrap();
+    let fixture = CaptureStore::open_v9(&db).unwrap();
     let source = "Идея за Arthur 🦀";
     let capture = fixture.create(text(source)).unwrap();
     let object = fixture
@@ -305,13 +305,25 @@ fn existing_v9_captures_provenance_and_revision_history_are_unchanged() {
     assert_eq!(runtime.list().unwrap(), vec![capture]);
     assert_eq!(runtime.list_knowledge_objects().unwrap(), objects);
     assert_eq!(runtime.object_lineage(&object.id).unwrap(), lineage);
-    assert_eq!(schema_version(&runtime), 9);
-    drop(runtime);
-    assert_eq!(
+    // Acquisition upgrades a v9 database to the journal schema; every row it held is unchanged
+    // and a second acquisition finds the same data.
+    assert_eq!(schema_version(&runtime), 17);
+    assert_ne!(
         fs::read(&db).unwrap(),
         before,
-        "acquisition must not rewrite a v9 database"
+        "the upgrade writes the journal schema"
     );
+    drop(runtime);
+    // The upgrade kept a consistent v9 copy (the only way back for an older build).
+    let backup = dir.path().join("arthur.db.v9.bak");
+    assert!(backup.exists());
+    // Opening it at v9 succeeds only if it is not newer, and it still holds the capture.
+    let copy = CaptureStore::open_v9(&backup).unwrap();
+    assert_eq!(copy.list().unwrap().len(), 1);
+    drop(copy);
+    let again = NativeRuntime::acquire(dir.path()).unwrap();
+    assert_eq!(again.list_knowledge_objects().unwrap(), objects);
+    assert_eq!(again.object_lineage(&object.id).unwrap(), lineage);
 }
 
 #[test]
@@ -328,6 +340,8 @@ fn acquisition_creates_only_storage_not_provider_or_background_service_state() {
     let mut expected = vec![
         std::ffi::OsString::from(OWNER_FILE),
         std::ffi::OsString::from("arthur.db"),
+        // The journal's external tip anchor (storage, not provider or service state).
+        std::ffi::OsString::from("journal.anchor"),
     ];
     expected.sort();
     assert_eq!(names, expected);

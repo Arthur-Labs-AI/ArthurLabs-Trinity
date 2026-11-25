@@ -1,13 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { isCapabilityReady, type AiCapability, type AiConfig, type AiProviderId, type ProviderTestResult } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
+import { translate } from "../../i18n";
 
 export interface AiConfigState {
   /** `loading` until the first read resolves. `error` means the configuration could not be read at all. */
   status: "loading" | "ready" | "error";
   config: AiConfig | null;
   /** Stores the credential. The secret is not kept anywhere in the UI after this resolves. Rejects with a displayable message. */
-  setCredential: (provider: AiProviderId, secret: string) => Promise<void>;
+  setCredential: (provider: AiProviderId, secret: string, contributorConsent?: boolean) => Promise<void>;
   deleteCredential: (provider: AiProviderId) => Promise<void>;
   testProvider: (capability: AiCapability) => Promise<ProviderTestResult>;
   completeSetup: () => Promise<void>;
@@ -19,7 +20,7 @@ export interface AiConfigState {
 
 const AiConfigContext = createContext<AiConfigState | null>(null);
 
-const messageOf = (failure: unknown): string => (failure instanceof Error ? failure.message : "Something went wrong.");
+const messageOf = (failure: unknown): string => (failure instanceof Error ? failure.message : translate("Something went wrong."));
 
 /**
  * What the native layer says is configured. It holds no secret: the credential is passed straight to `setCredential` and
@@ -62,7 +63,7 @@ export function AiConfigProvider({ children }: { children: ReactNode }) {
     () => ({
       status,
       config,
-      setCredential: (provider, secret) => apply(() => client.setCredential(provider, secret)),
+      setCredential: (provider, secret, consent) => apply(() => consent === undefined ? client.setCredential(provider, secret) : client.setCredential(provider, secret, consent)),
       deleteCredential: (provider) => apply(() => client.deleteCredential(provider)),
       testProvider: (capability) => client.testProvider(capability),
       completeSetup: () => apply(() => client.completeSetup()),

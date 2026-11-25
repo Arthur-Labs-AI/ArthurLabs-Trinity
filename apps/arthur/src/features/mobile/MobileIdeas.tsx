@@ -9,6 +9,7 @@ import { useKnowledge } from "../knowledge/knowledge-context";
 import { useLineageSummaries } from "../lineage/lineage-summaries";
 import { SettingsButton } from "./MobileApp";
 import { useMobileNav } from "./mobile-nav";
+import { useT, translate } from "../../i18n";
 
 /** A row's margin needs the source of its capture, looked up here so the row never waits on the whole captures list. */
 function IdeaMargin({ object, age }: { object: KnowledgeObject; age: string }) {
@@ -20,6 +21,7 @@ function IdeaMargin({ object, age }: { object: KnowledgeObject; age: string }) {
 }
 
 export function MobileIdeas() {
+  const t = useT();
   const { objects, status, error } = useKnowledge();
   const { ensure } = useCaptures();
   const { byObject } = useLineageSummaries();
@@ -44,20 +46,20 @@ export function MobileIdeas() {
     <div className="m-ideas" data-screen="ideas">
       <header className="m-head">
         <div className="m-head-text">
-          <h1>Ideas</h1>
+          <h1>{t("Ideas")}</h1>
           <p className="m-sub">
-            {objects.length} {objects.length === 1 ? "thought" : "thoughts"}, newest first
+            {objects.length} {objects.length === 1 ? translate("thought") : translate("thoughts")}{t(", newest first")}
           </p>
         </div>
         <SettingsButton />
       </header>
       <label className="m-search">
         <Icon name="search" />
-        <input type="search" placeholder="Search ideas" aria-label="Search ideas" value={query} onChange={(event) => setQuery(event.target.value)} enterKeyHint="search" />
+        <input type="search" placeholder={t("Search ideas")} aria-label={t("Search ideas")} value={query} onChange={(event) => setQuery(event.target.value)} enterKeyHint="search" />
       </label>
-      <div className="m-hseg" role="group" aria-label="Filter by kind">
+      <div className="m-hseg" role="group" aria-label={t("Filter by kind")}>
         <button type="button" aria-pressed={kind === "all"} onClick={() => setKind("all")}>
-          All<i>{objects.length}</i>
+          {t("All")}<i>{objects.length}</i>
         </button>
         {KNOWLEDGE_OBJECT_KINDS.map((option) => {
           const count = objects.filter((object) => object.kind === option).length;
@@ -71,10 +73,10 @@ export function MobileIdeas() {
       </div>
       <div className="m-scroll m-list-scroll">
         {status === "loading" && (
-          <div className="m-state" role="status" aria-label="Loading ideas">
+          <div className="m-state" role="status" aria-label={t("Loading ideas")}>
             <div className="skel" style={{ height: 18, width: "55%" }} />
             <div className="skel" style={{ height: 12, width: "90%" }} />
-            <p>Loading ideas…</p>
+            <p>{t("Loading ideas…")}</p>
           </div>
         )}
         {status === "error" && error && (
@@ -84,20 +86,20 @@ export function MobileIdeas() {
         )}
         {status === "ready" && objects.length === 0 && (
           <div className="m-state">
-            <h2>No ideas yet</h2>
-            <p>Capture a thought and Arthur organizes it into ideas, tasks, decisions and questions, each pointing back at your exact words.</p>
+            <h2>{t("No ideas yet")}</h2>
+            <p>{t("Capture a thought and Arthur organizes it into ideas, tasks, decisions and questions, each pointing back at your exact words.")}</p>
             <button type="button" className="m-pbtn primary" onClick={capture}>
-              Capture a thought
+              {t("Capture a thought")}
             </button>
           </div>
         )}
         {status === "ready" && objects.length > 0 && visible.length === 0 && (
           <div className="m-state">
-            <h2>Nothing matches</h2>
-            <p>No idea matches that search and filter.</p>
+            <h2>{t("Nothing matches")}</h2>
+            <p>{t("No idea matches that search and filter.")}</p>
           </div>
         )}
-        <ul aria-label="Ideas">
+        <ul aria-label={t("Ideas")}>
           {visible.map((object) => {
             const day = dayLabel(updatedAt(object));
             const heading = day !== lastDay ? day : null;

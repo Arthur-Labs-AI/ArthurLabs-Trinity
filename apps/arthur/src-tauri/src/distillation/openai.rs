@@ -66,10 +66,7 @@ impl OpenAiDistiller {
         )
         .await?;
         // the answer is trusted only if it came from the model that was asked for; there is no fallback to another one
-        if !completion
-            .model
-            .as_deref()
-            .is_some_and(|answered| chat::model_matches(answered, &self.model))
+        if !completion.model_is_expected()
         {
             return Err(DistillError::InvalidOutput(
                 "the answer did not come from the requested model".into(),

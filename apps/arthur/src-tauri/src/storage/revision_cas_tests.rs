@@ -15,7 +15,7 @@ use super::relation_store::NewRelation;
 const TEXT: &str = "Arthur is a mobile app. Arthur needs voice recognition.";
 
 fn setup() -> (CaptureStore, Capture, KnowledgeObject, KnowledgeObject) {
-    let store = CaptureStore::open_in_memory().unwrap();
+    let store = CaptureStore::open_v9_in_memory().unwrap();
     let capture = store
         .create(CreateCaptureInput {
             source: "text".into(),

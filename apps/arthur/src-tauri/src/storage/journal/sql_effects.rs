@@ -57,14 +57,8 @@ pub(super) fn image(entity: EntityKind, raw: &str) -> Result<RowImage> {
         return Err(E::SpoolLimit);
     }
     let UniqueObject(fields) = serde_json::from_str(raw).map_err(|_| E::InvalidEffect)?;
-    if fields.len() != entity.all_fields().len() {
-        return Err(E::InvalidEffect);
-    }
     let mut result = RowImage::new();
     for (name, value) in fields {
-        if !entity.all_fields().contains(&name.as_str()) {
-            return Err(E::InvalidEffect);
-        }
         let value = if value.is_null() {
             FieldValue::Null
         } else if entity.int_fields().contains(&name.as_str()) {
@@ -112,16 +106,23 @@ pub(super) fn text<'a>(row: &'a RowImage, f: &str) -> Result<&'a str> {
     }
 }
 
-fn projection(entity: EntityKind) -> String {
-    format!(
+pub(super) fn has_project_extension(c: &Connection, entity: EntityKind) -> bool {
+    entity == EntityKind::Projects && c.query_row("PRAGMA user_version", [], |row| row.get::<_, i64>(0))
+        .is_ok_and(|version| version >= 13)
+}
+
+pub(super) fn projection(entity: EntityKind, prefix: &str, extension: bool) -> String {
+    let base = format!(
         "json_object({})",
-        entity
-            .all_fields()
-            .iter()
-            .map(|c| format!("'{c}',{c}"))
-            .collect::<Vec<_>>()
-            .join(",")
-    )
+        entity.all_fields().iter().map(|field| format!("'{field}',{prefix}{field}"))
+            .collect::<Vec<_>>().join(",")
+    );
+    if extension {
+        let field = codec::PROJECT_EMBEDDING_FIELD;
+        format!("json_patch({base},json_object('{field}',{prefix}{field}))")
+    } else {
+        base
+    }
 }
 
 pub(super) fn reread(
@@ -130,7 +131,7 @@ pub(super) fn reread(
     key: &[String],
 ) -> Result<Option<RowImage>> {
     codec::validate_key(entity, key).map_err(|_| E::InvalidEffect)?;
-    let expr = projection(entity);
+    let expr = projection(entity, "", has_project_extension(c, entity));
     let predicate = entity
         .key_fields()
         .iter()

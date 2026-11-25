@@ -3,6 +3,7 @@ import type { Capture, MicrophonePermissionState, VoiceCaptureErrorCode } from "
 import { VoiceCaptureError } from "../../client/arthur-client";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useProjects } from "../projects/projects-context";
+import { translate } from "../../i18n";
 
 export type VoiceState = "idle" | "starting" | "recording" | "transcribing";
 
@@ -281,8 +282,8 @@ export function useCapturesState(): CapturesState {
     const discard = () => {
       if (voiceRef.current !== "recording") return;
       changeVoiceState("idle");
-      setError("Recording stopped because Arthur left the foreground. Nothing was saved.");
-      setVoiceFailure({ code: "recording_interrupted", message: "Recording stopped because Arthur left the foreground. Nothing was saved." });
+      setError(translate("Recording stopped because Arthur left the foreground. Nothing was saved."));
+      setVoiceFailure({ code: "recording_interrupted", message: translate("Recording stopped because Arthur left the foreground. Nothing was saved.") });
       void client.cancelVoiceCapture().catch(() => undefined);
     };
     const onVisibilityChange = () => {

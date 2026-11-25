@@ -1,0 +1,651 @@
+{
+  "cycle2": {
+    "request_id": "8b32a5eb-8331-4632-a3a1-1da656e36c57",
+    "created_at": "2026-11-25T14:04:53.676981Z",
+    "accounting": {
+      "input_tokens": 2748,
+      "output_tokens": 580
+    },
+    "reconstructed_wire_input": {
+      "focus": {
+        "title": "Quiet hours for release notifications",
+        "segments": [
+          {
+            "segment": 0,
+            "text": "For the beta, send release notifications in the workspace’s local business hours."
+          },
+          {
+            "segment": 1,
+            "text": "An urgent incident page follows the on-call schedule, which is a separate notification policy."
+          },
+          {
+            "segment": 2,
+            "text": "Release notifications never include source text or secrets; they carry only the run identifier, stage name and failure category."
+          }
+        ]
+      },
+      "partners": [
+        {
+          "partner": "P1",
+          "title": "User-facing service notice",
+          "segments": [
+            {
+              "segment": 0,
+              "text": "When the status page is delayed, place a plain notice in the app that shows the last confirmed update."
+            },
+            {
+              "segment": 1,
+              "text": "The notice needs a timestamp and wording that distinguishes an outage from an unknown state."
+            }
+          ],
+          "look_first": [
+            [
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "partner": "P2",
+          "title": "Read-only reviewer role",
+          "segments": [
+            {
+              "segment": 0,
+              "text": "A reviewer agent can comment on a proposed patch and request a check."
+            },
+            {
+              "segment": 1,
+              "text": "Only the owner agent writes to the working branch after the required checks, so review and execution leave different entries in the run ledger."
+            }
+          ],
+          "look_first": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "partner": "P3",
+          "title": "Redacted traces for team support",
+          "segments": [
+            {
+              "segment": 0,
+              "text": "Support staff need run identifiers, stage names, usage totals, and failure categories."
+            },
+            {
+              "segment": 1,
+              "text": "They do not need source text or secrets in trace events."
+            },
+            {
+              "segment": 2,
+              "text": "If an example is needed, the workspace owner prepares a separate redacted capture."
+            }
+          ],
+          "look_first": [
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "drex_votes_not_shown_to_reasoner": {
+      "User-facing service notice": [
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        }
+      ],
+      "Read-only reviewer role": [
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        }
+      ],
+      "Redacted traces for team support": [
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        }
+      ]
+    },
+    "stored_validated_outcome": {
+      "proposals": [],
+      "rejections": [],
+      "unrelated": [
+        "2777dbd1-6f9b-4523-b8ab-38d960c485c2",
+        "89449648-e2cd-49f9-96c8-c1ea9e6a0a42",
+        "8fb4362a-bb2e-4dd2-a0be-ea99a2f18cf6"
+      ],
+      "unresolved": []
+    },
+    "partners": [
+      "User-facing service notice",
+      "Read-only reviewer role",
+      "Redacted traces for team support"
+    ]
+  },
+  "cycle4": {
+    "request_id": "16607a8e-e39d-4dcf-9f01-7ca208dd55a0",
+    "created_at": "2026-11-25T14:05:51.698562Z",
+    "accounting": {
+      "input_tokens": 2918,
+      "output_tokens": 1157
+    },
+    "reconstructed_wire_input": {
+      "focus": {
+        "title": "Нов маршрут за преглед",
+        "segments": [
+          {
+            "segment": 0,
+            "text": "Чернова за обсъждане, която още не е одобрена."
+          },
+          {
+            "segment": 1,
+            "text": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел."
+          },
+          {
+            "segment": 2,
+            "text": "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+          },
+          {
+            "segment": 3,
+            "text": "Докато черновата не бъде приета, августовският маршрут остава в сила."
+          }
+        ]
+      },
+      "partners": [
+        {
+          "partner": "P1",
+          "title": "Граница на съгласието при облачна заявка",
+          "segments": [
+            {
+              "segment": 0,
+              "text": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове."
+            },
+            {
+              "segment": 1,
+              "text": "Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача."
+            }
+          ],
+          "look_first": [
+            [
+              0,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "partner": "P2",
+          "title": "Отказ при незавършено предаване",
+          "segments": [
+            {
+              "segment": 0,
+              "text": "Ако работникът загуби връзка преди запис на контролната точка, новият работник чака възстановяването на журнала."
+            },
+            {
+              "segment": 1,
+              "text": "Не приемаме последното съобщение в чата за доказателство, че стъпката е приключила."
+            }
+          ],
+          "look_first": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "partner": "P3",
+          "title": "Локален модел за кратки обобщения",
+          "segments": [
+            {
+              "segment": 0,
+              "text": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет."
+            },
+            {
+              "segment": 1,
+              "text": "При няколко дълги файла показваме, че контекстът е ограничен, и запазваме черновата за по-късна обработка."
+            }
+          ],
+          "look_first": [
+            [
+              2,
+              1
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "partner": "P4",
+          "title": "Old default review path",
+          "segments": [
+            {
+              "segment": 0,
+              "text": "The August design sent every code review through the larger cloud model."
+            },
+            {
+              "segment": 1,
+              "text": "That gave us a uniform baseline, but it made small formatting changes cost as much to initiate as changes to the release logic."
+            }
+          ],
+          "look_first": [
+            [
+              1,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    "drex_votes_not_shown_to_reasoner": {
+      "Граница на съгласието при облачна заявка": [
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        }
+      ],
+      "Отказ при незавършено предаване": [
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        }
+      ],
+      "Локален модел за кратки обобщения": [
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        }
+      ],
+      "Old default review path": [
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "supersedes",
+            "direction": "a_to_b"
+          }
+        }
+      ]
+    },
+    "stored_validated_outcome": {
+      "proposals": [
+        {
+          "action": "opposed_action",
+          "competing_kind": "contradicts",
+          "competing_why": "Both oppose the old route but focus explicitly retires it rather than merely coexisting incompatibly.",
+          "conditions": "compatible",
+          "kind": "supersedes",
+          "scope": "same",
+          "source": {
+            "object": "d5033c55-686d-4775-af3f-ee665419b480",
+            "revision": "12e86f62-2616-4d00-b254-659a42949345"
+          },
+          "source_segments": [
+            1
+          ],
+          "source_spans": [
+            {
+              "end_utf8": 280,
+              "field": "body",
+              "quote": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел.",
+              "start_utf8": 84
+            }
+          ],
+          "subject": "same_referent",
+          "symmetric": false,
+          "target": {
+            "object": "508cf5cd-cbbf-4c1f-99b6-58aac807221c",
+            "revision": "30004453-b13f-46c9-9b6c-40ac7cbc8f86"
+          },
+          "target_segments": [
+            0
+          ],
+          "target_spans": [
+            {
+              "end_utf8": 72,
+              "field": "body",
+              "quote": "The August design sent every code review through the larger cloud model.",
+              "start_utf8": 0
+            }
+          ],
+          "uncertainty": "low"
+        }
+      ],
+      "rejections": [],
+      "unrelated": [
+        "0cab43ed-181b-4e12-bdd6-35e90c250639",
+        "2908887f-a682-48ff-addd-d47be58efa78",
+        "49ef42ec-8bb7-4739-ae96-debb39edff5c"
+      ],
+      "unresolved": []
+    },
+    "partners": [
+      "Граница на съгласието при облачна заявка",
+      "Отказ при незавършено предаване",
+      "Локален модел за кратки обобщения",
+      "Old default review path"
+    ]
+  },
+  "cold_supersedes": {
+    "request_id": "54633464-082a-45af-8f97-039691fffbd2",
+    "created_at": "2026-11-25T13:59:18.796961Z",
+    "accounting": {
+      "input_tokens": 2812,
+      "output_tokens": 920
+    },
+    "reconstructed_wire_input": {
+      "focus": {
+        "title": "Old default review path",
+        "segments": [
+          {
+            "segment": 0,
+            "text": "The August design sent every code review through the larger cloud model."
+          },
+          {
+            "segment": 1,
+            "text": "That gave us a uniform baseline, but it made small formatting changes cost as much to initiate as changes to the release logic."
+          }
+        ]
+      },
+      "partners": [
+        {
+          "partner": "P1",
+          "title": "Offline demo baseline",
+          "segments": [
+            {
+              "segment": 0,
+              "text": "The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access."
+            },
+            {
+              "segment": 1,
+              "text": "This baseline applies to the default demo profile on the company laptop."
+            }
+          ],
+          "look_first": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "partner": "P2",
+          "title": "Нов маршрут за преглед",
+          "segments": [
+            {
+              "segment": 0,
+              "text": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел."
+            },
+            {
+              "segment": 1,
+              "text": "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+            }
+          ],
+          "look_first": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "partner": "P3",
+          "title": "Резултат от повторяемите проверки",
+          "segments": [
+            {
+              "segment": 0,
+              "text": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора."
+            },
+            {
+              "segment": 1,
+              "text": "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+            }
+          ],
+          "look_first": [
+            [
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "partner": "P4",
+          "title": "Proof requirement for changing build rules",
+          "segments": [
+            {
+              "segment": 0,
+              "text": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+            },
+            {
+              "segment": 1,
+              "text": "The proposal may stay in draft while the checks are unavailable."
+            }
+          ],
+          "look_first": [
+            [
+              0,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    "drex_votes_not_shown_to_reasoner": {
+      "Offline demo baseline": [
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        }
+      ],
+      "Нов маршрут за преглед": [
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "supersedes",
+            "direction": "b_to_a"
+          }
+        },
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "supersedes",
+            "direction": "b_to_a"
+          }
+        }
+      ],
+      "Резултат от повторяемите проверки": [
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        }
+      ],
+      "Proof requirement for changing build rules": [
+        {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        }
+      ]
+    },
+    "stored_validated_outcome": {
+      "proposals": [
+        {
+          "action": "opposed_action",
+          "competing_kind": "contradicts",
+          "competing_why": "Incompatibility exists but explicit cancellation language makes supersedes more specific than mere contradiction.",
+          "conditions": "compatible",
+          "kind": "supersedes",
+          "scope": "same",
+          "source": {
+            "object": "d5033c55-686d-4775-af3f-ee665419b480",
+            "revision": "4671fdc6-bd68-4796-b3b2-bfd62a98fda2"
+          },
+          "source_segments": [
+            0,
+            1
+          ],
+          "source_spans": [
+            {
+              "end_utf8": 196,
+              "field": "body",
+              "quote": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел.",
+              "start_utf8": 0
+            },
+            {
+              "end_utf8": 411,
+              "field": "body",
+              "quote": "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение.",
+              "start_utf8": 197
+            }
+          ],
+          "subject": "same_referent",
+          "symmetric": false,
+          "target": {
+            "object": "508cf5cd-cbbf-4c1f-99b6-58aac807221c",
+            "revision": "30004453-b13f-46c9-9b6c-40ac7cbc8f86"
+          },
+          "target_segments": [
+            0
+          ],
+          "target_spans": [
+            {
+              "end_utf8": 72,
+              "field": "body",
+              "quote": "The August design sent every code review through the larger cloud model.",
+              "start_utf8": 0
+            }
+          ],
+          "uncertainty": "low"
+        }
+      ],
+      "rejections": [],
+      "unrelated": [
+        "aa02db5d-a64a-4d75-b846-c4ccd5c04ac4",
+        "e6679a4e-0aa3-4777-b37e-83218f8015d9",
+        "f5b26153-ef0e-4c6f-8fc3-7303d3e01f8e"
+      ],
+      "unresolved": []
+    },
+    "partners": [
+      "Offline demo baseline",
+      "Нов маршрут за преглед",
+      "Резултат от повторяемите проверки",
+      "Proof requirement for changing build rules"
+    ]
+  }
+}

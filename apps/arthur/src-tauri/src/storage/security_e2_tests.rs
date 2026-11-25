@@ -46,7 +46,6 @@ impl Fixture {
     fn with_peer(origin: Uuid, peer: Key) -> Self {
         let dir = tempfile::tempdir().unwrap();
         let owner = NativeRuntime::acquire(&dir.path().canonicalize().unwrap()).unwrap();
-        enrollment_store::install(owner.store());
         let identity = OwnedDeviceIdentity::initialize(owner.store()).unwrap();
         let admin = Key(WindowsIdentity::slot(identity.slot_for_test()));
         drop(identity);
@@ -371,7 +370,6 @@ fn e2_13_invalidated_mismatched_and_missing_os_key_refuse_after_reopen() {
 fn e2_18_os_creation_before_sql_publication_leaves_creating_state() {
     let dir = tempfile::tempdir().unwrap();
     let owner = NativeRuntime::acquire(&dir.path().canonicalize().unwrap()).unwrap();
-    enrollment_store::install(owner.store());
     owner.store().execute_sql_for_test("CREATE TRIGGER fail_publish BEFORE UPDATE ON e_identity BEGIN SELECT RAISE(ABORT,'synthetic publication failure'); END;");
     assert!(OwnedDeviceIdentity::initialize(owner.store()).is_err());
     let slot = enrollment_store::with_test_connection(owner.store(), |c| {
@@ -394,7 +392,6 @@ fn e2_18_os_creation_before_sql_publication_leaves_creating_state() {
 fn e2_18_owned_identity_creates_network_without_owner_lock_reentry() {
     let dir = tempfile::tempdir().unwrap();
     let owner = NativeRuntime::acquire(&dir.path().canonicalize().unwrap()).unwrap();
-    enrollment_store::install(owner.store());
     let identity = OwnedDeviceIdentity::initialize(owner.store()).unwrap();
     let r = NetworkRegistry::candidate(owner.store()).unwrap();
     assert_eq!(
@@ -454,7 +451,6 @@ impl Integration {
     fn new() -> Self {
         let dir = tempfile::tempdir().unwrap();
         let source = NativeRuntime::acquire(&dir.path().canonicalize().unwrap()).unwrap();
-        enrollment_store::install(source.store());
         let identity = OwnedDeviceIdentity::initialize(source.store()).unwrap();
         let remote = Key(WindowsIdentity::slot(identity.slot_for_test()));
         drop(identity);
@@ -483,7 +479,7 @@ impl Integration {
             &[(f.other.public().peer_id(), root.epoch)],
         )
         .unwrap();
-        f::install_g3(f.owner.store());
+        f::install_import(f.owner.store());
         sync_store::grant_test_origins(
             f.owner.store(),
             f.other.public().peer_id(),
@@ -1217,7 +1213,7 @@ fn e2_21_24_signed_metadata_cannot_construct_release_trust_or_activate_schema() 
         SignedImportStore::production(f.owner.store()),
         Err(Error::ActivationPending)
     ));
-    assert_eq!(enrollment_store::schema_version(f.owner.store()), 9);
+    assert_eq!(enrollment_store::schema_version(f.owner.store()), 17);
     assert!(crate::sync::security::enrollment::live_pairing().is_err());
     assert!(crate::sync::security::transport::ClosedLan
         .dial("192.168.1.2:7431")

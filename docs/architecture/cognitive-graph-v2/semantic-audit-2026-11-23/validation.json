@@ -1,0 +1,29 @@
+{
+  "native_ranker_tests": {
+    "passed": 2,
+    "failed": 0
+  },
+  "reproduction_byte_identical": [
+    "measurements.json",
+    "reference.json",
+    "idea-pairs.csv",
+    "p4-review.md",
+    "extraction-review.md",
+    "retrieval-cases.json",
+    "replay-summary.json",
+    "execution-records.json"
+  ],
+  "source_spans_checked": 267,
+  "relation_evidence_spans_checked": 105,
+  "vectors_checked": 151,
+  "vector_energy_min": 0.9999999912175992,
+  "vector_energy_max": 1.0000000077382512,
+  "s1_confidence_mean": 0.9440688101351509,
+  "selected_decisions": 796,
+  "p4_cases": 31,
+  "idea_pair_rows": 780,
+  "snapshot_byte_identical_at_start_and_reproduction": true,
+  "generation_ledger_unchanged": true,
+  "paid_requests_during_audit": 0,
+  "production_source_changes": 0
+}

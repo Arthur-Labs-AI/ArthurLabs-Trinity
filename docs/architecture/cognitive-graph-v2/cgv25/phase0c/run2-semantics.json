@@ -1,0 +1,1558 @@
+{
+  "label": "comparison against single-assistant source review (provisional, not human gold)",
+  "relations": 78,
+  "first_relation_created_at": "2026-11-24T22:01:24.282986Z",
+  "summary": {
+    "negative_control:correct_negative": 6,
+    "negative_control:false_positive": 2,
+    "owner_review:exact_kind_direction": 9,
+    "owner_review:relation_other_kind_or_direction": 3,
+    "source_supported:exact_kind_direction": 12,
+    "source_supported:relation_other_kind_or_direction": 2
+  },
+  "missed_by_selective_routing": [],
+  "grounded_reference_cases": [
+    "R02",
+    "R13",
+    "R21",
+    "R22"
+  ],
+  "cases": [
+    {
+      "id": "R01",
+      "status": "source_supported",
+      "expected": "duplicates Run ledger ownership -> Един отговорник за изпълнението",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Run ledger ownership",
+          "target": "Един отговорник за изпълнението",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:02:11.967883Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "a_to_b",
+          "source": "Един отговорник за изпълнението",
+          "target": "Run ledger ownership",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:02:19.153897Z"
+        }
+      ],
+      "claim_pairs_nominated": 4,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 4,
+      "grounded": false
+    },
+    {
+      "id": "R02",
+      "status": "source_supported",
+      "expected": "duplicates Cloud escalation consent -> Граница на съгласието при облачна заявка",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "duplicates",
+          "direction": "symmetric",
+          "source": "Cloud escalation consent",
+          "target": "Граница на съгласието при облачна заявка",
+          "status": "suggested",
+          "reason": "grounded",
+          "created_at": "2026-11-24T22:07:20.008123Z"
+        },
+        {
+          "kind": "duplicates",
+          "direction": "symmetric",
+          "source": "Cloud escalation consent",
+          "target": "Граница на съгласието при облачна заявка",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:07:18.648966Z"
+        },
+        {
+          "kind": "depends_on",
+          "direction": "b_to_a",
+          "source": "Cloud escalation consent",
+          "target": "Граница на съгласието при облачна заявка",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:12:21.145387Z"
+        },
+        {
+          "kind": "duplicates",
+          "direction": "symmetric",
+          "source": "Граница на съгласието при облачна заявка",
+          "target": "Cloud escalation consent",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:16.357215Z"
+        },
+        {
+          "kind": "depends_on",
+          "direction": "a_to_b",
+          "source": "Cloud escalation consent",
+          "target": "Граница на съгласието при облачна заявка",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:07:21.395609Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Cloud escalation consent",
+          "target": "Граница на съгласието при облачна заявка",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:12:12.22432Z"
+        }
+      ],
+      "claim_pairs_nominated": 9,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 9,
+      "grounded": true
+    },
+    {
+      "id": "R03",
+      "status": "source_supported",
+      "expected": "supports Laptop pilot observations -> Локален модел за кратки обобщения",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Laptop pilot observations",
+          "target": "Локален модел за кратки обобщения",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:07:58.198665Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Локален модел за кратки обобщения",
+          "target": "Laptop pilot observations",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:13:00.44616Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Локален модел за кратки обобщения",
+          "target": "Laptop pilot observations",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:13:00.967471Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Laptop pilot observations",
+          "target": "Локален модел за кратки обобщения",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:08:00.224131Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Локален модел за кратки обобщения",
+          "target": "Laptop pilot observations",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:58.895137Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Laptop pilot observations",
+          "target": "Локален модел за кратки обобщения",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:08:02.980992Z"
+        }
+      ],
+      "claim_pairs_nominated": 9,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 9,
+      "grounded": false
+    },
+    {
+      "id": "R04",
+      "status": "source_supported",
+      "expected": "supports Laptop pilot observations -> Локален модел за кратки обобщения",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Laptop pilot observations",
+          "target": "Локален модел за кратки обобщения",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:07:58.198665Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Локален модел за кратки обобщения",
+          "target": "Laptop pilot observations",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:13:00.44616Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Локален модел за кратки обобщения",
+          "target": "Laptop pilot observations",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:13:00.967471Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Laptop pilot observations",
+          "target": "Локален модел за кратки обобщения",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:08:00.224131Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Локален модел за кратки обобщения",
+          "target": "Laptop pilot observations",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:58.895137Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Laptop pilot observations",
+          "target": "Локален модел за кратки обобщения",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:08:02.980992Z"
+        }
+      ],
+      "claim_pairs_nominated": 9,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 9,
+      "grounded": false
+    },
+    {
+      "id": "R05",
+      "status": "source_supported",
+      "expected": "supports Isolation test with a moved source -> Source boundaries for agent tools",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "depends_on",
+          "direction": "b_to_a",
+          "source": "Source boundaries for agent tools",
+          "target": "Isolation test with a moved source",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:05:52.619532Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Isolation test with a moved source",
+          "target": "Source boundaries for agent tools",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:05:50.026503Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 1,
+      "claim_pairs_escalated": 5,
+      "grounded": false
+    },
+    {
+      "id": "R06",
+      "status": "source_supported",
+      "expected": "supports Isolation test with a moved source -> Source boundaries for agent tools",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "depends_on",
+          "direction": "b_to_a",
+          "source": "Source boundaries for agent tools",
+          "target": "Isolation test with a moved source",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:05:52.619532Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Isolation test with a moved source",
+          "target": "Source boundaries for agent tools",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:05:50.026503Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 1,
+      "claim_pairs_escalated": 5,
+      "grounded": false
+    },
+    {
+      "id": "R07",
+      "status": "source_supported",
+      "expected": "supports Isolation test with a moved source -> Смяна на достъпа по време на работа",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Смяна на достъпа по време на работа",
+          "target": "Isolation test with a moved source",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:05:45.137222Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Isolation test with a moved source",
+          "target": "Смяна на достъпа по време на работа",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:08:57.817119Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 6,
+      "grounded": false
+    },
+    {
+      "id": "R08",
+      "status": "source_supported",
+      "expected": "supports Резултат от повторяемите проверки -> Proof requirement for changing build rules",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:30.259696Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:32.211595Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:34.974042Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:06:18.165522Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 6,
+      "grounded": false
+    },
+    {
+      "id": "R09",
+      "status": "source_supported",
+      "expected": "supports Резултат от повторяемите проверки -> Proof requirement for changing build rules",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:30.259696Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:32.211595Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:34.974042Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:06:18.165522Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 6,
+      "grounded": false
+    },
+    {
+      "id": "R10",
+      "status": "source_supported",
+      "expected": "supports Резултат от повторяемите проверки -> Proof requirement for changing build rules",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:30.259696Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:32.211595Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:34.974042Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:06:18.165522Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 6,
+      "grounded": false
+    },
+    {
+      "id": "R11",
+      "status": "source_supported",
+      "expected": "derived_from Choosing the first verification template -> Резултат от повторяемите проверки",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:05:42.592227Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:43.396441Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:56.106797Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:51.792516Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:06:10.886228Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:51.250627Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 6,
+      "grounded": false
+    },
+    {
+      "id": "R12",
+      "status": "source_supported",
+      "expected": "extends Резултат от повторяемите проверки -> Choosing the first verification template",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:05:42.592227Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:43.396441Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:56.106797Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:51.792516Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:06:10.886228Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:51.250627Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 6,
+      "grounded": false
+    },
+    {
+      "id": "R13",
+      "status": "source_supported",
+      "expected": "supports Тест на възстановяването след прекъсване -> Restart during provider response",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:10:33.603604Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:10:34.950106Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Restart during provider response",
+          "target": "Тест на възстановяването след прекъсване",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:07:18.050277Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:10:31.613026Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:07:11.962728Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "grounded",
+          "created_at": "2026-11-24T22:07:13.838752Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:10:44.112185Z"
+        }
+      ],
+      "claim_pairs_nominated": 9,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 9,
+      "grounded": true
+    },
+    {
+      "id": "R14",
+      "status": "source_supported",
+      "expected": "supersedes Нов маршрут за преглед -> Old default review path",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "supersedes",
+          "direction": "a_to_b",
+          "source": "Нов маршрут за преглед",
+          "target": "Old default review path",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:10:51.883125Z"
+        },
+        {
+          "kind": "supersedes",
+          "direction": "a_to_b",
+          "source": "Нов маршрут за преглед",
+          "target": "Old default review path",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:03.983546Z"
+        },
+        {
+          "kind": "supersedes",
+          "direction": "a_to_b",
+          "source": "Нов маршрут за преглед",
+          "target": "Old default review path",
+          "status": "deferred",
+          "reason": "truncated",
+          "created_at": "2026-11-24T22:10:57.353369Z"
+        },
+        {
+          "kind": "supersedes",
+          "direction": "a_to_b",
+          "source": "Нов маршрут за преглед",
+          "target": "Old default review path",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:10:39.162367Z"
+        },
+        {
+          "kind": "supersedes",
+          "direction": "b_to_a",
+          "source": "Нов маршрут за преглед",
+          "target": "Old default review path",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:06:28.734251Z"
+        },
+        {
+          "kind": "supersedes",
+          "direction": "b_to_a",
+          "source": "Нов маршрут за преглед",
+          "target": "Old default review path",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:06:28.758738Z"
+        }
+      ],
+      "claim_pairs_nominated": 9,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 9,
+      "grounded": false
+    },
+    {
+      "id": "R15",
+      "status": "owner_review",
+      "expected": "duplicates Run ledger ownership -> Един отговорник за изпълнението",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Run ledger ownership",
+          "target": "Един отговорник за изпълнението",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:02:11.967883Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "a_to_b",
+          "source": "Един отговорник за изпълнението",
+          "target": "Run ledger ownership",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:02:19.153897Z"
+        }
+      ],
+      "claim_pairs_nominated": 4,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 4,
+      "grounded": false
+    },
+    {
+      "id": "R16",
+      "status": "owner_review",
+      "expected": "contradicts Offline demo baseline -> Студен старт на демонстрацията",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "contradicts",
+          "direction": "symmetric",
+          "source": "Студен старт на демонстрацията",
+          "target": "Offline demo baseline",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:09:52.075703Z"
+        },
+        {
+          "kind": "contradicts",
+          "direction": "symmetric",
+          "source": "Offline demo baseline",
+          "target": "Студен старт на демонстрацията",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:05:17.431807Z"
+        },
+        {
+          "kind": "depends_on",
+          "direction": "a_to_b",
+          "source": "Offline demo baseline",
+          "target": "Студен старт на демонстрацията",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:05:21.998607Z"
+        },
+        {
+          "kind": "depends_on",
+          "direction": "b_to_a",
+          "source": "Студен старт на демонстрацията",
+          "target": "Offline demo baseline",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:05:16.601509Z"
+        }
+      ],
+      "claim_pairs_nominated": 8,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 8,
+      "grounded": false
+    },
+    {
+      "id": "R17",
+      "status": "owner_review",
+      "expected": "depends_on Handing a run to another worker -> Отказ при незавършено предаване",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "depends_on",
+          "direction": "a_to_b",
+          "source": "Handing a run to another worker",
+          "target": "Отказ при незавършено предаване",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:03:20.448955Z"
+        },
+        {
+          "kind": "depends_on",
+          "direction": "a_to_b",
+          "source": "Handing a run to another worker",
+          "target": "Отказ при незавършено предаване",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:03:32.358325Z"
+        },
+        {
+          "kind": "depends_on",
+          "direction": "a_to_b",
+          "source": "Handing a run to another worker",
+          "target": "Отказ при незавършено предаване",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:03:32.045281Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 6,
+      "grounded": false
+    },
+    {
+      "id": "R18",
+      "status": "owner_review",
+      "expected": "extends Memory entries with provenance -> Памет без валиден източник",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "kind": "duplicates",
+          "direction": "symmetric",
+          "source": "Memory entries with provenance",
+          "target": "Памет без валиден източник",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:11:24.636105Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Памет без валиден източник",
+          "target": "Memory entries with provenance",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:11:43.811633Z"
+        },
+        {
+          "kind": "depends_on",
+          "direction": "a_to_b",
+          "source": "Памет без валиден източник",
+          "target": "Memory entries with provenance",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:08:29.406941Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Памет без валиден източник",
+          "target": "Memory entries with provenance",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:17.616703Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Памет без валиден източник",
+          "target": "Memory entries with provenance",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:31.902181Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 6,
+      "grounded": false
+    },
+    {
+      "id": "R19",
+      "status": "owner_review",
+      "expected": "extends Source boundaries for agent tools -> Смяна на достъпа по време на работа",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "depends_on",
+          "direction": "a_to_b",
+          "source": "Source boundaries for agent tools",
+          "target": "Смяна на достъпа по време на работа",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:01.363628Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Source boundaries for agent tools",
+          "target": "Смяна на достъпа по време на работа",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:09:08.714391Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "a_to_b",
+          "source": "Смяна на достъпа по време на работа",
+          "target": "Source boundaries for agent tools",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:09:02.511857Z"
+        }
+      ],
+      "claim_pairs_nominated": 4,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 4,
+      "grounded": false
+    },
+    {
+      "id": "R20",
+      "status": "owner_review",
+      "expected": "depends_on Нов маршрут за преглед -> Граница на съгласието при облачна заявка",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "depends_on",
+          "direction": "b_to_a",
+          "source": "Нов маршрут за преглед",
+          "target": "Граница на съгласието при облачна заявка",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:02:43.007323Z"
+        },
+        {
+          "kind": "depends_on",
+          "direction": "b_to_a",
+          "source": "Нов маршрут за преглед",
+          "target": "Граница на съгласието при облачна заявка",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:02:44.02433Z"
+        },
+        {
+          "kind": "depends_on",
+          "direction": "b_to_a",
+          "source": "Нов маршрут за преглед",
+          "target": "Граница на съгласието при облачна заявка",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:03:01.17253Z"
+        },
+        {
+          "kind": "depends_on",
+          "direction": "a_to_b",
+          "source": "Нов маршрут за преглед",
+          "target": "Граница на съгласието при облачна заявка",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:11:02.547866Z"
+        }
+      ],
+      "claim_pairs_nominated": 9,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 9,
+      "grounded": false
+    },
+    {
+      "id": "R21",
+      "status": "owner_review",
+      "expected": "supports Тест на възстановяването след прекъсване -> Restart during provider response",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:10:33.603604Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:10:34.950106Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Restart during provider response",
+          "target": "Тест на възстановяването след прекъсване",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:07:18.050277Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:10:31.613026Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:07:11.962728Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "grounded",
+          "created_at": "2026-11-24T22:07:13.838752Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:10:44.112185Z"
+        }
+      ],
+      "claim_pairs_nominated": 9,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 9,
+      "grounded": true
+    },
+    {
+      "id": "R22",
+      "status": "owner_review",
+      "expected": "supports Тест на възстановяването след прекъсване -> Restart during provider response",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:10:33.603604Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:10:34.950106Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Restart during provider response",
+          "target": "Тест на възстановяването след прекъсване",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:07:18.050277Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:10:31.613026Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:07:11.962728Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "grounded",
+          "created_at": "2026-11-24T22:07:13.838752Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Тест на възстановяването след прекъсване",
+          "target": "Restart during provider response",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:10:44.112185Z"
+        }
+      ],
+      "claim_pairs_nominated": 9,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 9,
+      "grounded": true
+    },
+    {
+      "id": "R23",
+      "status": "owner_review",
+      "expected": "supports Резултат от повторяемите проверки -> Choosing the first verification template",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:05:42.592227Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:43.396441Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:56.106797Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:51.792516Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:06:10.886228Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:51.250627Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 6,
+      "grounded": false
+    },
+    {
+      "id": "R24",
+      "status": "owner_review",
+      "expected": "supports Резултат от повторяемите проверки -> Choosing the first verification template",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:05:42.592227Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:43.396441Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:56.106797Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:51.792516Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:06:10.886228Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:51.250627Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 6,
+      "grounded": false
+    },
+    {
+      "id": "R25",
+      "status": "owner_review",
+      "expected": "extends Choosing the first verification template -> Резултат от повторяемите проверки",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:05:42.592227Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:43.396441Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:56.106797Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:51.792516Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:06:10.886228Z"
+        },
+        {
+          "kind": "extends",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Choosing the first verification template",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:11:51.250627Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 6,
+      "grounded": false
+    },
+    {
+      "id": "R26",
+      "status": "owner_review",
+      "expected": "supports Резултат от повторяемите проверки -> Proof requirement for changing build rules",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:30.259696Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:32.211595Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "b_to_a",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:12:34.974042Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:06:18.165522Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 6,
+      "grounded": false
+    },
+    {
+      "id": "R27",
+      "status": "negative_control",
+      "expected": "no_relation Среща на екипа във вторник -> Поддръжка на растенията в офиса",
+      "outcome": "correct_negative",
+      "found": [],
+      "claim_pairs_nominated": 9,
+      "claim_pairs_closed_by_gate": 7,
+      "claim_pairs_escalated": 2,
+      "grounded": false
+    },
+    {
+      "id": "R28",
+      "status": "negative_control",
+      "expected": "no_relation Localized onboarding reminders -> Quiet hours for release notifications",
+      "outcome": "correct_negative",
+      "found": [],
+      "claim_pairs_nominated": 2,
+      "claim_pairs_closed_by_gate": 2,
+      "claim_pairs_escalated": 0,
+      "grounded": false
+    },
+    {
+      "id": "R29",
+      "status": "negative_control",
+      "expected": "no_relation Redacted traces for team support -> Локално пазене на учебни примери",
+      "outcome": "correct_negative",
+      "found": [],
+      "claim_pairs_nominated": 0,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 0,
+      "grounded": false
+    },
+    {
+      "id": "R30",
+      "status": "negative_control",
+      "expected": "no_relation Graph edges as navigation -> Proof requirement for changing build rules",
+      "outcome": "correct_negative",
+      "found": [],
+      "claim_pairs_nominated": 0,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 0,
+      "grounded": false
+    },
+    {
+      "id": "R31",
+      "status": "negative_control",
+      "expected": "no_relation Isolation test with a moved source -> Source boundaries for agent tools",
+      "outcome": "false_positive",
+      "found": [
+        {
+          "kind": "depends_on",
+          "direction": "b_to_a",
+          "source": "Source boundaries for agent tools",
+          "target": "Isolation test with a moved source",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:05:52.619532Z"
+        },
+        {
+          "kind": "supports",
+          "direction": "a_to_b",
+          "source": "Isolation test with a moved source",
+          "target": "Source boundaries for agent tools",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:05:50.026503Z"
+        }
+      ],
+      "claim_pairs_nominated": 6,
+      "claim_pairs_closed_by_gate": 1,
+      "claim_pairs_escalated": 5,
+      "grounded": false
+    },
+    {
+      "id": "R32",
+      "status": "negative_control",
+      "expected": "no_relation Кога да пазим стара връзка -> Памет без валиден източник",
+      "outcome": "correct_negative",
+      "found": [],
+      "claim_pairs_nominated": 4,
+      "claim_pairs_closed_by_gate": 2,
+      "claim_pairs_escalated": 2,
+      "grounded": false
+    },
+    {
+      "id": "R33",
+      "status": "negative_control",
+      "expected": "no_relation Нов маршрут за преглед -> Граница на съгласието при облачна заявка",
+      "outcome": "false_positive",
+      "found": [
+        {
+          "kind": "depends_on",
+          "direction": "b_to_a",
+          "source": "Нов маршрут за преглед",
+          "target": "Граница на съгласието при облачна заявка",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:02:43.007323Z"
+        },
+        {
+          "kind": "depends_on",
+          "direction": "b_to_a",
+          "source": "Нов маршрут за преглед",
+          "target": "Граница на съгласието при облачна заявка",
+          "status": "suggested",
+          "reason": "ambiguous_primary",
+          "created_at": "2026-11-24T22:02:44.02433Z"
+        },
+        {
+          "kind": "depends_on",
+          "direction": "b_to_a",
+          "source": "Нов маршрут за преглед",
+          "target": "Граница на съгласието при облачна заявка",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:03:01.17253Z"
+        },
+        {
+          "kind": "depends_on",
+          "direction": "a_to_b",
+          "source": "Нов маршрут за преглед",
+          "target": "Граница на съгласието при облачна заявка",
+          "status": "suggested",
+          "reason": "semantic_interpretation_mismatch",
+          "created_at": "2026-11-24T22:11:02.547866Z"
+        }
+      ],
+      "claim_pairs_nominated": 9,
+      "claim_pairs_closed_by_gate": 0,
+      "claim_pairs_escalated": 9,
+      "grounded": false
+    },
+    {
+      "id": "R34",
+      "status": "negative_control",
+      "expected": "no_relation Proof requirement for changing build rules -> Queue starvation in the night build",
+      "outcome": "correct_negative",
+      "found": [],
+      "claim_pairs_nominated": 8,
+      "claim_pairs_closed_by_gate": 8,
+      "claim_pairs_escalated": 0,
+      "grounded": false
+    }
+  ]
+}

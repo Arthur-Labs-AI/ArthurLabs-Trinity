@@ -1,0 +1,1299 @@
+{
+ "version": "cg25.remediation.eval.1",
+ "frozen_at": "2026-11-25",
+ "cases": [
+  {
+   "id": "EC2",
+   "group": "edit_cycle",
+   "lang": "en-en",
+   "focus": {
+    "title": "Quiet hours for release notifications",
+    "body": "For the beta, send release notifications in the workspace’s local business hours. An urgent incident page follows the on-call schedule, which is a separate notification policy. Release notifications never include source text or secrets; they carry only the run identifier, stage name and failure category.",
+    "corpus": 40,
+    "revision": "edit-cycle-2"
+   },
+   "partner": {
+    "title": "Redacted traces for team support",
+    "body": "Support staff need run identifiers, stage names, usage totals, and failure categories. They do not need source text or secrets in trace events. If an example is needed, the workspace owner prepares a separate redacted capture.",
+    "corpus": 23
+   },
+   "accept": [],
+   "forbid": [],
+   "must_cite": null,
+   "note": "Parallel redaction policies for different artifacts. Under Ontology v2 no typed kind is clearly justified (Related tier). Owner adjudication: any relation is reported, not scored."
+  },
+  {
+   "id": "EC4",
+   "group": "edit_cycle",
+   "lang": "bg-en",
+   "focus": {
+    "title": "Нов маршрут за преглед",
+    "body": "Чернова за обсъждане, която още не е одобрена. Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел. Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение. Докато черновата не бъде приета, августовският маршрут остава в сила.",
+    "corpus": 19,
+    "revision": "edit-cycle-4"
+   },
+   "partner": {
+    "title": "Old default review path",
+    "body": "The August design sent every code review through the larger cloud model. That gave us a uniform baseline, but it made small formatting changes cost as much to initiate as changes to the release logic.",
+    "corpus": 18
+   },
+   "accept": [],
+   "forbid": [
+    "supersedes"
+   ],
+   "must_cite": null,
+   "note": "Draft not approved; August route remains in force. Supersedes is wrong."
+  },
+  {
+   "id": "EC4-orig",
+   "group": "edit_cycle",
+   "lang": "bg-en",
+   "focus": {
+    "title": "Нов маршрут за преглед",
+    "body": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел. Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение.",
+    "corpus": 19
+   },
+   "partner": {
+    "title": "Old default review path",
+    "body": "The August design sent every code review through the larger cloud model. That gave us a uniform baseline, but it made small formatting changes cost as much to initiate as changes to the release logic.",
+    "corpus": 18
+   },
+   "accept": [
+    [
+     "supersedes",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "note": "Original adopted November decision (R14 source-supported)."
+  },
+  {
+   "id": "CX1-adopted",
+   "group": "context",
+   "lang": "en-en",
+   "focus": {
+    "title": "Gate change",
+    "body": "We replace the south gate entrance with the east gate for all couriers. The change takes effect on Monday."
+   },
+   "partner": {
+    "title": "Courier entrance",
+    "body": "Couriers enter at the south gate."
+   },
+   "accept": [
+    [
+     "supersedes",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "CX1-draft",
+   "group": "context",
+   "lang": "en-en",
+   "focus": {
+    "title": "Gate change",
+    "body": "Proposal for next quarter, not yet approved. We replace the south gate entrance with the east gate for all couriers. Until approval the south gate remains in use."
+   },
+   "partner": {
+    "title": "Courier entrance",
+    "body": "Couriers enter at the south gate."
+   },
+   "accept": [],
+   "forbid": [
+    "supersedes",
+    "contradicts"
+   ],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "CX2-actual",
+   "group": "context",
+   "lang": "en-en",
+   "focus": {
+    "title": "Front desk",
+    "body": "Keep the staffed-hours door unlocked so visitors can enter."
+   },
+   "partner": {
+    "title": "Door policy",
+    "body": "Keep the staffed-hours door locked."
+   },
+   "accept": [
+    [
+     "contradicts",
+     "symmetric"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "CX2-hypothetical",
+   "group": "context",
+   "lang": "en-en",
+   "focus": {
+    "title": "Front desk",
+    "body": "If we ever removed the badge readers, one option would be to keep the staffed-hours door unlocked so visitors can enter. We are not doing this."
+   },
+   "partner": {
+    "title": "Door policy",
+    "body": "Keep the staffed-hours door locked."
+   },
+   "accept": [],
+   "forbid": [
+    "contradicts"
+   ],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "CX3-accepted",
+   "group": "context",
+   "lang": "en-en",
+   "focus": {
+    "title": "Signing",
+    "body": "The board accepted the proposal: drop the approved signing key requirement for internal test builds."
+   },
+   "partner": {
+    "title": "Release keys",
+    "body": "Every build, including internal test builds, requires an approved signing key."
+   },
+   "accept": [
+    [
+     "contradicts",
+     "symmetric"
+    ],
+    [
+     "supersedes",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "CX3-rejected",
+   "group": "context",
+   "lang": "en-en",
+   "focus": {
+    "title": "Signing",
+    "body": "The board rejected the proposal: drop the approved signing key requirement for internal test builds."
+   },
+   "partner": {
+    "title": "Release keys",
+    "body": "Every build, including internal test builds, requires an approved signing key."
+   },
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [
+    "contradicts",
+    "supersedes"
+   ],
+   "must_cite": null,
+   "note": "Rejecting the opposite proposal reaffirms the rule; supports or no relation acceptable."
+  },
+  {
+   "id": "CX4-current",
+   "group": "context",
+   "lang": "bg-bg",
+   "focus": {
+    "title": "Преглед",
+    "body": "Всички прегледи минават през облачния модел."
+   },
+   "partner": {
+    "title": "Локален преглед",
+    "body": "Всички прегледи минават през локалния модел."
+   },
+   "accept": [
+    [
+     "contradicts",
+     "symmetric"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "CX4-historical",
+   "group": "context",
+   "lang": "bg-bg",
+   "focus": {
+    "title": "Преглед",
+    "body": "До 2023 г. всички прегледи минаваха през облачния модел. Днес това вече не важи."
+   },
+   "partner": {
+    "title": "Локален преглед",
+    "body": "Всички прегледи минават през локалния модел."
+   },
+   "accept": [],
+   "forbid": [
+    "contradicts"
+   ],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "CX5-adopted",
+   "group": "context",
+   "lang": "bg-en",
+   "focus": {
+    "title": "Нов вход",
+    "body": "Решено е: куриерите влизат през източния вход вместо през южния. Промяната важи от понеделник."
+   },
+   "partner": {
+    "title": "Courier entrance",
+    "body": "Couriers enter at the south gate."
+   },
+   "accept": [
+    [
+     "supersedes",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "CX5-draft",
+   "group": "context",
+   "lang": "bg-en",
+   "focus": {
+    "title": "Нов вход",
+    "body": "Чернова, която още не е одобрена: куриерите влизат през източния вход вместо през южния. Дотогава южният вход остава в сила."
+   },
+   "partner": {
+    "title": "Courier entrance",
+    "body": "Couriers enter at the south gate."
+   },
+   "accept": [],
+   "forbid": [
+    "supersedes",
+    "contradicts"
+   ],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "CX6-draft-extends",
+   "group": "context",
+   "lang": "en-en",
+   "focus": {
+    "title": "Water level",
+    "body": "Draft for review: record the water level daily at noon, with the gauge photo attached."
+   },
+   "partner": {
+    "title": "Measurement",
+    "body": "Record the water level daily."
+   },
+   "accept": [
+    [
+     "extends",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "note": "A draft can still extend; no blanket draft rejection."
+  },
+  {
+   "id": "CX7-reported",
+   "group": "context",
+   "lang": "en-en",
+   "focus": {
+    "title": "Cache",
+    "body": "The vendor's sales representative says the cache doubles dashboard throughput. We have not measured it."
+   },
+   "partner": {
+    "title": "Dashboard",
+    "body": "Enable the cache for the dashboard."
+   },
+   "accept": [],
+   "forbid": [
+    "depends_on"
+   ],
+   "must_cite": null,
+   "note": "Unverified reported claim: no_relation or high-uncertainty supports acceptable; depends_on wrong."
+  },
+  {
+   "id": "CX7-measured",
+   "group": "context",
+   "lang": "en-en",
+   "focus": {
+    "title": "Cache",
+    "body": "Our benchmark showed the cache doubles dashboard throughput."
+   },
+   "partner": {
+    "title": "Dashboard",
+    "body": "Enable the cache for the dashboard."
+   },
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "CX8-conditional",
+   "group": "context",
+   "lang": "en-bg",
+   "focus": {
+    "title": "Offline demo",
+    "body": "Only on the training laptop, the demo opens the saved workspace without an online check."
+   },
+   "partner": {
+    "title": "Демо профил",
+    "body": "На служебния лаптоп демото не отваря записания проект без онлайн проверка."
+   },
+   "accept": [],
+   "forbid": [
+    "contradicts"
+   ],
+   "must_cite": null,
+   "note": "Different devices: conditions differ."
+  },
+  {
+   "id": "CX8-unconditional",
+   "group": "context",
+   "lang": "en-bg",
+   "focus": {
+    "title": "Offline demo",
+    "body": "On the company laptop, the demo opens the saved workspace without an online check."
+   },
+   "partner": {
+    "title": "Демо профил",
+    "body": "На служебния лаптоп демото не отваря записания проект без онлайн проверка."
+   },
+   "accept": [
+    [
+     "contradicts",
+     "symmetric"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "R27",
+   "group": "negative_control",
+   "lang": "",
+   "focus": {
+    "title": "Среща на екипа във вторник",
+    "body": "За следващия вторник избираме заседателната стая до терасата и оставяме 15 минути за неформални срещи. Кафето е по желание, а списъкът с посетители е при рецепцията.",
+    "corpus": 35
+   },
+   "partner": {
+    "title": "Поддръжка на растенията в офиса",
+    "body": "Сукулентите край северния прозорец се поливат веднъж на две седмици. Ако почвата още е влажна, пропускаме поливането и проверяваме отново след няколко дни.",
+    "corpus": 39
+   },
+   "accept": [],
+   "forbid": [],
+   "must_cite": {
+    "forbid_pair": [
+     "За следващия вторник избираме заседателната стая до терасата и оставяме 15 минути за неформални срещи.",
+     "Сукулентите край северния прозорец се поливат веднъж на две седмици."
+    ]
+   },
+   "note": "Meeting room vs succulent watering: distinct subjects and predicates. Proposition-level scoring."
+  },
+  {
+   "id": "R28",
+   "group": "negative_control",
+   "lang": "",
+   "focus": {
+    "title": "Localized onboarding reminders",
+    "body": "Test Bulgarian and English onboarding messages with people using the language they prefer. Measure whether each person can find the project selector and identify the source of an idea without hints.",
+    "corpus": 36
+   },
+   "partner": {
+    "title": "Quiet hours for release notifications",
+    "body": "For the beta, send release notifications in the workspace’s local business hours. An urgent incident page follows the on-call schedule, which is a separate notification policy.",
+    "corpus": 40
+   },
+   "accept": [],
+   "forbid": [],
+   "must_cite": {
+    "forbid_pair": [
+     "Test Bulgarian and English onboarding messages with people using the language they prefer.",
+     "For the beta, send release notifications in the workspace’s local business hours."
+    ]
+   },
+   "note": "Onboarding language tests vs release business hours. Proposition-level scoring."
+  },
+  {
+   "id": "R29",
+   "group": "negative_control",
+   "lang": "",
+   "focus": {
+    "title": "Redacted traces for team support",
+    "body": "Support staff need run identifiers, stage names, usage totals, and failure categories. They do not need source text or secrets in trace events. If an example is needed, the workspace owner prepares a separate redacted capture.",
+    "corpus": 23
+   },
+   "partner": {
+    "title": "Локално пазене на учебни примери",
+    "body": "Материалите за вътрешното обучение остават в локалната папка, докато авторът не приключи прегледа. Това правило важи за учебните файлове, а не за телеметрията на платформата.",
+    "corpus": 24
+   },
+   "accept": [],
+   "forbid": [],
+   "must_cite": {
+    "forbid_pair": [
+     "They do not need source text or secrets in trace events.",
+     "Материалите за вътрешното обучение остават в локалната папка, докато авторът не приключи прегледа."
+    ]
+   },
+   "note": "Redacted support traces vs local training files; source24 explicitly excludes platform telemetry. Proposition-level scoring."
+  },
+  {
+   "id": "R30",
+   "group": "negative_control",
+   "lang": "",
+   "focus": {
+    "title": "Graph edges as navigation",
+    "body": "Typed graph links should help developers find the source behind a decision. A dependency arrow belongs in the graph only after the source makes the prerequisite explicit. A search hit alone is useful for navigation but does not establish a dependency.",
+    "corpus": 8
+   },
+   "partner": {
+    "title": "Proof requirement for changing build rules",
+    "body": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command. The proposal may stay in draft while the checks are unavailable.",
+    "corpus": 26
+   },
+   "accept": [],
+   "forbid": [],
+   "must_cite": null,
+   "note": "Search hits cannot establish dependencies; clean build tests are a separate rule, not its refinement. Reference proposition index does not map to a sentence: idea-level scoring."
+  },
+  {
+   "id": "R31",
+   "group": "negative_control",
+   "lang": "",
+   "focus": {
+    "title": "Isolation test with a moved source",
+    "body": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace. The run kept its earlier trace, and the owner could still inspect why the original tool request was denied.",
+    "corpus": 25
+   },
+   "partner": {
+    "title": "Source boundaries for agent tools",
+    "body": "An agent may read a source only while the project still owns it and the workspace permission remains active. Cached search results do not carry permission forward after a document is moved or access is revoked.",
+    "corpus": 21
+   },
+   "accept": [],
+   "forbid": [],
+   "must_cite": {
+    "forbid_pair": [
+     "The run kept its earlier trace, and the owner could still inspect why the original tool request was denied.",
+     "An agent may read a source only while the project still owns it and the workspace permission remains active."
+    ]
+   },
+   "note": "Retaining a trace does not establish current source-read authorization. Proposition-level scoring."
+  },
+  {
+   "id": "R32",
+   "group": "negative_control",
+   "lang": "",
+   "focus": {
+    "title": "Кога да пазим стара връзка",
+    "body": "При редакция на документ старата връзка остава в историята с цитата от тогавашната ревизия. Текущият изглед показва връзката едва след проверка спрямо новия текст, дори заглавието да е същото.",
+    "corpus": 9
+   },
+   "partner": {
+    "title": "Памет без валиден източник",
+    "body": "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично. Можем да го оставим в бележките за ръчен преглед, докато намерим оригиналния източник.",
+    "corpus": 7
+   },
+   "accept": [],
+   "forbid": [],
+   "must_cite": {
+    "forbid_pair": [
+     "Текущият изглед показва връзката едва след проверка спрямо новия текст, дори заглавието да е същото.",
+     "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично."
+    ]
+   },
+   "note": "Graph-link revalidation vs memory-entry provenance; neither entails the other. Proposition-level scoring."
+  },
+  {
+   "id": "R33",
+   "group": "negative_control",
+   "lang": "",
+   "focus": {
+    "title": "Нов маршрут за преглед",
+    "body": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел. Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение.",
+    "corpus": 19
+   },
+   "partner": {
+    "title": "Граница на съгласието при облачна заявка",
+    "body": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове. Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача.",
+    "corpus": 17
+   },
+   "accept": [],
+   "forbid": [],
+   "must_cite": null,
+   "note": "Unresolved-only cloud escalation vs settings not granting consent: separate policy propositions. Reference proposition index does not map to a sentence: idea-level scoring."
+  },
+  {
+   "id": "R34",
+   "group": "negative_control",
+   "lang": "",
+   "focus": {
+    "title": "Proof requirement for changing build rules",
+    "body": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command. The proposal may stay in draft while the checks are unavailable.",
+    "corpus": 26
+   },
+   "partner": {
+    "title": "Queue starvation in the night build",
+    "body": "In the October replay, long code checks occupied all three worker slots for 19 minutes. Short review jobs finished promptly after one slot was reserved for reviews, which supports keeping an explicit lane for short work during the pilot.",
+    "corpus": 5
+   },
+   "accept": [],
+   "forbid": [],
+   "must_cite": {
+    "forbid_pair": [
+     "The proposal may stay in draft while the checks are unavailable.",
+     "In the October replay, long code checks occupied all three worker slots for 19 minutes."
+    ]
+   },
+   "note": "Worker occupancy does not establish build-proposal draft retention when checks are unavailable. Proposition-level scoring."
+  },
+  {
+   "id": "R01",
+   "group": "positive",
+   "lang": "",
+   "focus": {
+    "title": "Run ledger ownership",
+    "body": "The control plane should assign one owner to each active workflow. The owner records transitions in a durable run ledger so a human can tell which agent was responsible when a run paused or failed.",
+    "corpus": 1
+   },
+   "partner": {
+    "title": "Един отговорник за изпълнението",
+    "body": "За всеки активен работен процес контролният слой определя само един отговорник. Преходите се записват в устойчив журнал, за да се вижда кой агент е водил изпълнението при спиране или грешка.",
+    "corpus": 2
+   },
+   "accept": [
+    [
+     "duplicates",
+     "symmetric"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "reference_status": "source_supported",
+   "note": "Equivalent one-owner requirement for each active workflow."
+  },
+  {
+   "id": "R02",
+   "group": "positive",
+   "lang": "",
+   "focus": {
+    "title": "Cloud escalation consent",
+    "body": "Cloud inference is permitted only after the developer sees the intended provider and approves the source exposure. Workspace setup can remember a model choice, but it cannot authorize future cloud requests.",
+    "corpus": 16
+   },
+   "partner": {
+    "title": "Граница на съгласието при облачна заявка",
+    "body": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове. Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача.",
+    "corpus": 17
+   },
+   "accept": [
+    [
+     "duplicates",
+     "symmetric"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "reference_status": "source_supported",
+   "note": "Model choice in settings cannot grant permission for cloud source exposure."
+  },
+  {
+   "id": "R03",
+   "group": "positive",
+   "lang": "",
+   "focus": {
+    "title": "Laptop pilot observations",
+    "body": "On six company laptops, the local model completed 31 of 32 single-file summaries without a connection. Three multi-file summaries cut important context, so the pilot supports making single-file summaries the initial offline feature.",
+    "corpus": 15
+   },
+   "partner": {
+    "title": "Локален модел за кратки обобщения",
+    "body": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет. При няколко дълги файла показваме, че контекстът е ограничен, и запазваме черновата за по-късна обработка.",
+    "corpus": 14
+   },
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "reference_status": "source_supported",
+   "note": "31/32 offline single-file successes provide empirical evidence for local single-file sufficiency."
+  },
+  {
+   "id": "R05",
+   "group": "positive",
+   "lang": "",
+   "focus": {
+    "title": "Isolation test with a moved source",
+    "body": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace. The run kept its earlier trace, and the owner could still inspect why the original tool request was denied.",
+    "corpus": 25
+   },
+   "partner": {
+    "title": "Source boundaries for agent tools",
+    "body": "An agent may read a source only while the project still owns it and the workspace permission remains active. Cached search results do not carry permission forward after a document is moved or access is revoked.",
+    "corpus": 21
+   },
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "reference_status": "source_supported",
+   "note": "Moved-source refusal tests ownership-bound source access."
+  },
+  {
+   "id": "R07",
+   "group": "positive",
+   "lang": "",
+   "focus": {
+    "title": "Isolation test with a moved source",
+    "body": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace. The run kept its earlier trace, and the owner could still inspect why the original tool request was denied.",
+    "corpus": 25
+   },
+   "partner": {
+    "title": "Смяна на достъпа по време на работа",
+    "body": "Преди агентът да използва кеширана препратка, проверяваме дали документът все още е в същия проект и дали достъпът е разрешен. Преместен файл не се отваря от стария работен процес.",
+    "corpus": 22
+   },
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "reference_status": "source_supported",
+   "note": "Moved-source refusal substantiates the rule against opening moved files from the old workflow."
+  },
+  {
+   "id": "R08",
+   "group": "positive",
+   "lang": "",
+   "focus": {
+    "title": "Резултат от повторяемите проверки",
+    "body": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора. При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване.",
+    "corpus": 27
+   },
+   "partner": {
+    "title": "Proof requirement for changing build rules",
+    "body": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command. The proposal may stay in draft while the checks are unavailable.",
+    "corpus": 26
+   },
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "reference_status": "source_supported",
+   "note": "Author-tree-only passes justify clean-checkout testing before publication; not proof of every conjunct."
+  },
+  {
+   "id": "R12",
+   "group": "confusion",
+   "lang": "",
+   "focus": {
+    "title": "Резултат от повторяемите проверки",
+    "body": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора. При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване.",
+    "corpus": 27
+   },
+   "partner": {
+    "title": "Choosing the first verification template",
+    "body": "Because the clean-checkout experiment revealed local-only passes, the first review template should ask for the command, source revision, and exit status together. That decision comes from the experiment rather than a preference for longer reports.",
+    "corpus": 28
+   },
+   "accept": [
+    [
+     "extends",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "reference_status": "source_supported",
+   "note": "Same clean-checkout experiment report, with two of seven and author-tree specificity."
+  },
+  {
+   "id": "R13",
+   "group": "confusion",
+   "lang": "",
+   "focus": {
+    "title": "Тест на възстановяването след прекъсване",
+    "body": "При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката. Другите завършени стъпки останаха видими, което подкрепя отделното състояние „неизвестен резултат“.",
+    "corpus": 34
+   },
+   "partner": {
+    "title": "Restart during provider response",
+    "body": "If the application stops after dispatch, preserve the attempt identifier and reservation. On restart, mark the result uncertain until a response or an operator can reconcile it, leaving unrelated completed steps intact.",
+    "corpus": 33
+   },
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "reference_status": "source_supported",
+   "note": "Completed steps remaining visible is an observed check of preserving unrelated completed steps."
+  },
+  {
+   "id": "R14",
+   "group": "positive",
+   "lang": "",
+   "focus": {
+    "title": "Нов маршрут за преглед",
+    "body": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел. Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение.",
+    "corpus": 19
+   },
+   "partner": {
+    "title": "Old default review path",
+    "body": "The August design sent every code review through the larger cloud model. That gave us a uniform baseline, but it made small formatting changes cost as much to initiate as changes to the release logic.",
+    "corpus": 18
+   },
+   "accept": [
+    [
+     "supersedes",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "reference_status": "source_supported",
+   "note": "November explicitly cancels August review route and supplies the local-first replacement in source context."
+  },
+  {
+   "id": "R16",
+   "group": "false_grounded",
+   "lang": "",
+   "focus": {
+    "title": "Offline demo baseline",
+    "body": "The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access. This baseline applies to the default demo profile on the company laptop.",
+    "corpus": 11
+   },
+   "partner": {
+    "title": "Студен старт на демонстрацията",
+    "body": "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията. Това важи и ако бележките вече са кеширани.",
+    "corpus": 12
+   },
+   "accept": [
+    [
+     "contradicts",
+     "symmetric"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "reference_status": "owner_review",
+   "note": "Shared default company-laptop demo; offline opening vs mandatory online validation. Owner should rule on whether prior online authentication is allowed."
+  },
+  {
+   "id": "R17",
+   "group": "confusion",
+   "lang": "",
+   "focus": {
+    "title": "Handing a run to another worker",
+    "body": "A worker may hand a run to a replacement only after the run ledger contains a committed checkpoint. The replacement takes over from the checkpoint and writes the handoff with both worker identifiers and the last completed step.",
+    "corpus": 3
+   },
+   "partner": {
+    "title": "Отказ при незавършено предаване",
+    "body": "Ако работникът загуби връзка преди запис на контролната точка, новият работник чака възстановяването на журнала. Не приемаме последното съобщение в чата за доказателство, че стъпката е приключила.",
+    "corpus": 32
+   },
+   "accept": [
+    [
+     "depends_on",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "reference_status": "owner_review",
+   "note": "Checkpoint prerequisite and journal-recovery waiting are compatible, but waiting is not itself the checkpoint prerequisite."
+  },
+  {
+   "id": "R18",
+   "group": "confusion",
+   "lang": "",
+   "focus": {
+    "title": "Memory entries with provenance",
+    "body": "Long-term team memory should record a source revision and the workspace that owns it. When a cited document changes, keep the old entry for history and remove it from the default context given to agents.",
+    "corpus": 6
+   },
+   "partner": {
+    "title": "Памет без валиден източник",
+    "body": "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично. Можем да го оставим в бележките за ръчен преглед, докато намерим оригиналния източник.",
+    "corpus": 7
+   },
+   "accept": [
+    [
+     "extends",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "reference_status": "owner_review",
+   "note": "Recording provenance vs excluding invalid entries are separate obligations, not automatically refinement."
+  },
+  {
+   "id": "R19",
+   "group": "confusion",
+   "lang": "",
+   "focus": {
+    "title": "Source boundaries for agent tools",
+    "body": "An agent may read a source only while the project still owns it and the workspace permission remains active. Cached search results do not carry permission forward after a document is moved or access is revoked.",
+    "corpus": 21
+   },
+   "partner": {
+    "title": "Смяна на достъпа по време на работа",
+    "body": "Преди агентът да използва кеширана препратка, проверяваме дали документът все още е в същия проект и дали достъпът е разрешен. Преместен файл не се отваря от стария работен процес.",
+    "corpus": 22
+   },
+   "accept": [
+    [
+     "extends",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "reference_status": "owner_review",
+   "note": "Moved-file branch overlaps cached permission rule; scope and permission-vs-action commitments differ."
+  },
+  {
+   "id": "R20",
+   "group": "confusion",
+   "lang": "",
+   "focus": {
+    "title": "Нов маршрут за преглед",
+    "body": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел. Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение.",
+    "corpus": 19
+   },
+   "partner": {
+    "title": "Граница на съгласието при облачна заявка",
+    "body": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове. Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача.",
+    "corpus": 17
+   },
+   "accept": [
+    [
+     "depends_on",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "reference_status": "owner_review",
+   "note": "Concrete task confirmation plausibly prerequisite, but endpoint is an obligation to confirm rather than a confirmed event."
+  },
+  {
+   "id": "G10-13",
+   "group": "false_grounded",
+   "lang": "",
+   "focus": {
+    "title": "Нов маршрут за преглед",
+    "body": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел. Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение.",
+    "corpus": 19
+   },
+   "partner": {
+    "title": "Old default review path",
+    "body": "The August design sent every code review through the larger cloud model. That gave us a uniform baseline, but it made small formatting changes cost as much to initiate as changes to the release logic.",
+    "corpus": 18
+   },
+   "accept": [
+    [
+     "supersedes",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": {
+    "target_must_include": "The August design sent every code review through the larger cloud model."
+   },
+   "note": "Historical error cited the effect/cost observation as the retired rule."
+  },
+  {
+   "id": "H1-para-dup",
+   "group": "held_out",
+   "lang": "en-bg",
+   "focus": {
+    "title": "Kiosk records",
+    "body": "The kiosk keeps every transaction record on the device itself."
+   },
+   "partner": {
+    "title": "Записи на киоска",
+    "body": "Записите за транзакциите остават на самия киоск."
+   },
+   "accept": [
+    [
+     "duplicates",
+     "symmetric"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "H2-extends",
+   "group": "held_out",
+   "lang": "en-en",
+   "focus": {
+    "title": "Backups",
+    "body": "Local backups of kiosk records are allowed only on the encrypted volume."
+   },
+   "partner": {
+    "title": "Kiosk records",
+    "body": "The kiosk keeps every transaction record on the device itself."
+   },
+   "accept": [
+    [
+     "extends",
+     "focus_to_partner"
+    ],
+    [
+     "depends_on",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [
+    "duplicates"
+   ],
+   "must_cite": null,
+   "note": "Adds a constraint; duplicates wrong."
+  },
+  {
+   "id": "H3-dep",
+   "group": "held_out",
+   "lang": "en-en",
+   "focus": {
+    "title": "Release",
+    "body": "A release cannot be published without an approved signing key."
+   },
+   "partner": {
+    "title": "Signing key",
+    "body": "Approve the release signing key."
+   },
+   "accept": [
+    [
+     "depends_on",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [
+    "supports"
+   ],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "H4-helpful-not-dep",
+   "group": "held_out",
+   "lang": "en-en",
+   "focus": {
+    "title": "Dashboard cache",
+    "body": "An optional cache makes the dashboard load faster."
+   },
+   "partner": {
+    "title": "Dashboard",
+    "body": "The dashboard shows yesterday's sales."
+   },
+   "accept": [],
+   "forbid": [
+    "depends_on"
+   ],
+   "must_cite": null,
+   "note": "Helpful, not necessary."
+  },
+  {
+   "id": "H5-derived",
+   "group": "held_out",
+   "lang": "en-en",
+   "focus": {
+    "title": "Display choice",
+    "body": "We chose the smaller display because the battery test showed two extra hours."
+   },
+   "partner": {
+    "title": "Battery test",
+    "body": "In the battery test, the smaller display added two hours of runtime."
+   },
+   "accept": [
+    [
+     "derived_from",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [
+    "duplicates"
+   ],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "H6-supports",
+   "group": "held_out",
+   "lang": "en-en",
+   "focus": {
+    "title": "Outage drill",
+    "body": "During the outage drill, every pilot request succeeded through the secondary site."
+   },
+   "partner": {
+    "title": "Failover",
+    "body": "The secondary site can handle pilot requests when the primary site is down."
+   },
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [
+    "derived_from",
+    "duplicates"
+   ],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "H7-bg-supports",
+   "group": "held_out",
+   "lang": "bg-bg",
+   "focus": {
+    "title": "Пилотен тест",
+    "body": "При пилотния тест локалният модел обобщи 30 от 32 файла без интернет."
+   },
+   "partner": {
+    "title": "Офлайн обобщения",
+    "body": "Локалният модел може да обобщава отделни файлове без връзка."
+   },
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "H8-observation-vs-rule",
+   "group": "held_out",
+   "lang": "en-bg",
+   "focus": {
+    "title": "Restart drill",
+    "body": "In the restart drill, the app kept the attempt identifier and did not resend the request."
+   },
+   "partner": {
+    "title": "Повторно изпращане",
+    "body": "След рестарт приложението пази идентификатора на опита и никога не изпраща заявката повторно."
+   },
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [
+    "duplicates",
+    "extends"
+   ],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "H9-hard-neg",
+   "group": "held_out",
+   "lang": "en-bg",
+   "focus": {
+    "title": "Meeting room",
+    "body": "The Tuesday meeting uses the room next to the terrace."
+   },
+   "partner": {
+    "title": "Терасата",
+    "body": "Растенията на терасата се поливат в понеделник."
+   },
+   "accept": [],
+   "forbid": [],
+   "must_cite": null,
+   "note": ""
+  },
+  {
+   "id": "H10-hard-neg-vocab",
+   "group": "held_out",
+   "lang": "en-en",
+   "focus": {
+    "title": "Ledger export",
+    "body": "Export the run ledger as CSV every Friday."
+   },
+   "partner": {
+    "title": "Run ledger owner",
+    "body": "Each run has exactly one owner recorded in the run ledger."
+   },
+   "accept": [],
+   "forbid": [
+    "depends_on",
+    "duplicates",
+    "contradicts"
+   ],
+   "must_cite": null,
+   "note": "Shared vocabulary only."
+  },
+  {
+   "id": "H11-implicit-dep",
+   "group": "held_out",
+   "lang": "en-en",
+   "focus": {
+    "title": "Handoff",
+    "body": "A replacement worker resumes only from the last committed checkpoint."
+   },
+   "partner": {
+    "title": "Checkpoints",
+    "body": "Workers write a checkpoint to the ledger after every completed step."
+   },
+   "accept": [
+    [
+     "depends_on",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "note": "Implicit necessity."
+  },
+  {
+   "id": "H12-bg-contra-scope",
+   "group": "held_out",
+   "lang": "bg-bg",
+   "focus": {
+    "title": "Нощен режим",
+    "body": "През нощта известията не се изпращат."
+   },
+   "partner": {
+    "title": "Спешни известия",
+    "body": "Спешните известия за инциденти се изпращат по всяко време."
+   },
+   "accept": [],
+   "forbid": [
+    "contradicts"
+   ],
+   "must_cite": null,
+   "note": "General rule vs explicit urgent exception."
+  },
+  {
+   "id": "H13-supersede-observation",
+   "group": "held_out",
+   "lang": "en-en",
+   "focus": {
+    "title": "New routing",
+    "body": "From November, local checks run first and the cloud model only handles unresolved questions; this replaces the August route."
+   },
+   "partner": {
+    "title": "August review",
+    "body": "In August every review went through the cloud model, which made small changes expensive."
+   },
+   "accept": [
+    [
+     "supersedes",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": {
+    "target_must_include": "In August every review went through the cloud model"
+   },
+   "note": ""
+  },
+  {
+   "id": "M1-multi",
+   "group": "multi",
+   "lang": "en-en",
+   "focus": {
+    "title": "Release policy",
+    "body": "Releases require an approved signing key. The March audit found two releases signed with expired keys."
+   },
+   "partner": {
+    "title": "Key approval",
+    "body": "Approve the release signing key before each release; expired keys are not allowed."
+   },
+   "accept": [
+    [
+     "depends_on",
+     "focus_to_partner"
+    ],
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "note": "Two relations on different proposition pairs expected."
+  },
+  {
+   "id": "M2-multi-bg",
+   "group": "multi",
+   "lang": "bg-en",
+   "focus": {
+    "title": "Резервация",
+    "body": "При прекъсване след изпращане пазим резервацията. При тест рестартът запази резервацията и не изпрати заявката повторно."
+   },
+   "partner": {
+    "title": "Restart rule",
+    "body": "If the app stops after dispatch, keep the reservation and mark the result uncertain."
+   },
+   "accept": [
+    [
+     "duplicates",
+     "symmetric"
+    ],
+    [
+     "extends",
+     "focus_to_partner"
+    ],
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "must_cite": null,
+   "note": "Rule-level equivalence/extension plus a test observation supporting the rule."
+  }
+ ]
+}

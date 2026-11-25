@@ -14,6 +14,9 @@ pub const DEFAULT_MODEL: &str = "gpt-4.1-mini";
 /// GPT-6 Luna (official API id `gpt-6-luna`; developers.openai.com/api/docs/models/gpt-6-luna). Arthur's model for Thought Distillation
 /// (effort `none`), grounded revision synthesis (effort `low`) and the Automatic Connections Stage B verifier (effort `none`).
 pub const LUNA_MODEL: &str = "gpt-6-luna";
+pub const MUSE_MODEL: &str = "muse-spark-1.3-contributor";
+pub const MUSE_PRICE_OUT: f64 = 0.20 / 1e6;
+pub const OPENCODE_CHAT: &str = "https://opencode.ai/inference/go/openai/v1/chat/completions";
 /// Listed price, dollars per token (developers.openai.com, 2026-10): $0.10 per million input, $0.50 per million output. Reasoning tokens
 /// are part of `completion_tokens` and are billed as output, so they are counted in the output total. Cached-input discounts are ignored,
 /// so an estimate is an upper bound.
@@ -100,6 +103,13 @@ pub struct Completion {
     pub reasoning_tokens: Option<u64>,
     /// Why generation stopped (`stop`, `length`, ...), when reported.
     pub finish_reason: Option<String>,
+    pub requested_model: String,
+}
+
+impl Completion {
+    pub fn model_is_expected(&self) -> bool {
+        self.model.as_deref().is_some_and(|model| model_matches(model, &self.requested_model))
+    }
 }
 
 /// Test-only record of the last request's transport facts (never the text), for the live smoke tests.
@@ -150,13 +160,20 @@ pub async fn complete_json_detailed(
     credentials: &dyn CredentialSource,
     request: ChatRequest<'_>,
 ) -> Result<Completion, ChatFailure> {
-    let key = credentials.api_key().ok_or(ChatFailure::NotConfigured)?;
-    let body = request_body(&request);
-
-    let response = client
-        .post(request.endpoint)
-        .bearer_auth(key.expose())
-        .json(&body)
+    let (key, opencode) = credentials.chat_key().ok_or(ChatFailure::NotConfigured)?;
+    let mut body = request_body(&request);
+    let model = if opencode { MUSE_MODEL } else { request.model };
+    let endpoint = if opencode { OPENCODE_CHAT } else { request.endpoint };
+    let mut outgoing = client.post(endpoint).bearer_auth(key.expose());
+    if opencode {
+        body["model"] = json!(MUSE_MODEL);
+        body.as_object_mut().expect("chat request is an object").remove("temperature");
+        body["reasoning_effort"] = json!("minimal");
+        body["max_completion_tokens"] = json!(request.max_output_tokens.unwrap_or(4096));
+        outgoing = outgoing.header("User-Agent", "ArthurStudio/0.1")
+            .header("x-opencode-session", uuid::Uuid::new_v4().to_string());
+    }
+    let response = outgoing.json(&body)
         .send()
         .await
         .map_err(|_| ChatFailure::Network)?;
@@ -218,7 +235,7 @@ pub async fn complete_json_detailed(
             .and_then(Value::as_u64);
     });
     let text = answer_text(&envelope)?;
-    Ok(Completion {
+    let result = Completion {
         finish_reason: envelope
             .pointer("/choices/0/finish_reason")
             .and_then(Value::as_str)
@@ -237,7 +254,12 @@ pub async fn complete_json_detailed(
         reasoning_tokens: envelope
             .pointer("/usage/completion_tokens_details/reasoning_tokens")
             .and_then(Value::as_u64),
-    })
+        requested_model: model.to_owned(),
+    };
+    if opencode && !result.model_is_expected() {
+        return Err(unreadable("a response from an unexpected model"));
+    }
+    Ok(result)
 }
 
 fn unreadable(reason: &str) -> ChatFailure {

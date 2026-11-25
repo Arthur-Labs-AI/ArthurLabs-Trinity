@@ -1,0 +1,145 @@
+[
+  {
+    "case": "G01",
+    "relation_id": "18854bc3a0b61544a0f338f0ec9993ed845e5c3f69ca6af2b943bd93d06e2cf4",
+    "independent_source_review": "disputed",
+    "old_native_reason": "grounded",
+    "new_native_reason": "grounded",
+    "new_policy": "cg2.evidence.11.muse-diagnostic.1",
+    "stored_historical_record_changed": false,
+    "requires_owner_adjudication": true,
+    "note": null
+  },
+  {
+    "case": "G02",
+    "relation_id": "7cc6f0b110264690bc8aa02d59ece90c555414386df2649accb16ad98f6c1ab7",
+    "independent_source_review": "disputed",
+    "old_native_reason": "grounded",
+    "new_native_reason": "grounded",
+    "new_policy": "cg2.evidence.11.muse-diagnostic.1",
+    "stored_historical_record_changed": false,
+    "requires_owner_adjudication": true,
+    "note": null
+  },
+  {
+    "case": "G03",
+    "relation_id": "b4c9e0ea5ba1d543e186fc792a26ab1db2dd282cc42a60152de6e22cb6d0f4a3",
+    "independent_source_review": "defensible",
+    "old_native_reason": "grounded",
+    "new_native_reason": "grounded",
+    "new_policy": "cg2.evidence.11.muse-diagnostic.1",
+    "stored_historical_record_changed": false,
+    "requires_owner_adjudication": false,
+    "note": null
+  },
+  {
+    "case": "G04",
+    "relation_id": "2d3b2ca317395401b6b716b23232126ae2656c38e0f4b00ae8b3e4c6629d6728",
+    "independent_source_review": "defensible",
+    "old_native_reason": "grounded",
+    "new_native_reason": "grounded",
+    "new_policy": "cg2.evidence.11.muse-diagnostic.1",
+    "stored_historical_record_changed": false,
+    "requires_owner_adjudication": false,
+    "note": null
+  },
+  {
+    "case": "G05",
+    "relation_id": "2df2b6972220c6db52e15c6c2f7bc44cf4341d8e6b9b97f74bde70592b7945cf",
+    "independent_source_review": "defensible",
+    "old_native_reason": "grounded",
+    "new_native_reason": "grounded",
+    "new_policy": "cg2.evidence.11.muse-diagnostic.1",
+    "stored_historical_record_changed": false,
+    "requires_owner_adjudication": false,
+    "note": null
+  },
+  {
+    "case": "G06",
+    "relation_id": "7356c8ee3dbe3c3ce557b263328caf6279e127ab984c42b87cd78e71a6c1c57e",
+    "independent_source_review": "defensible",
+    "old_native_reason": "grounded",
+    "new_native_reason": "grounded",
+    "new_policy": "cg2.evidence.11.muse-diagnostic.1",
+    "stored_historical_record_changed": false,
+    "requires_owner_adjudication": false,
+    "note": null
+  },
+  {
+    "case": "G07",
+    "relation_id": "492888265367e0401308170fbf2e68f93ef4882acd1091b53793310add2df970",
+    "independent_source_review": "incorrect",
+    "old_native_reason": "grounded",
+    "new_native_reason": "ambiguous_primary",
+    "new_policy": "cg2.evidence.11.muse-diagnostic.1",
+    "stored_historical_record_changed": false,
+    "requires_owner_adjudication": false,
+    "note": null
+  },
+  {
+    "case": "G08",
+    "relation_id": "7d9813975e649389044f0da265ef25193a5733c8b30fff30bd7460d3ece86f92",
+    "independent_source_review": "incorrect",
+    "old_native_reason": "grounded",
+    "new_native_reason": "ambiguous_primary",
+    "new_policy": "cg2.evidence.11.muse-diagnostic.1",
+    "stored_historical_record_changed": false,
+    "requires_owner_adjudication": false,
+    "note": null
+  },
+  {
+    "case": "G09",
+    "relation_id": "5829d38792a8b293f8e08a77f63dcf7df7b73a8ec47db18c1cdefafe1bb30117",
+    "independent_source_review": "incorrect",
+    "old_native_reason": "grounded",
+    "new_native_reason": "ambiguous_primary",
+    "new_policy": "cg2.evidence.11.muse-diagnostic.1",
+    "stored_historical_record_changed": false,
+    "requires_owner_adjudication": false,
+    "note": null
+  },
+  {
+    "case": "G10",
+    "relation_id": "981955dbd614e4d8bcce06038d5bcc76c9d831c8f343b39659031679fa8d7348",
+    "independent_source_review": "incorrect",
+    "old_native_reason": "grounded",
+    "new_native_reason": "ambiguous_primary",
+    "new_policy": "cg2.evidence.11.muse-diagnostic.1",
+    "stored_historical_record_changed": false,
+    "requires_owner_adjudication": false,
+    "note": null
+  },
+  {
+    "case": "G11",
+    "relation_id": "e7be5356cfbcaa9b4d5b43dfac6900462f1e87d707908a2a3734359aa574549e",
+    "independent_source_review": "defensible",
+    "old_native_reason": "grounded",
+    "new_native_reason": "grounded",
+    "new_policy": "cg2.evidence.11.muse-diagnostic.1",
+    "stored_historical_record_changed": false,
+    "requires_owner_adjudication": false,
+    "note": null
+  },
+  {
+    "case": "G12",
+    "relation_id": "7f50d3ba79ce13156660182088ed69b101f23bb1af1d4d974138ccd26425b37b",
+    "independent_source_review": "defensible",
+    "old_native_reason": "grounded",
+    "new_native_reason": "ambiguous_primary",
+    "new_policy": "cg2.evidence.11.muse-diagnostic.1",
+    "stored_historical_record_changed": false,
+    "requires_owner_adjudication": false,
+    "note": "New endpoint proof needed for the valid route supersession; source-backed offline regression passes with it."
+  },
+  {
+    "case": "G13",
+    "relation_id": "a88ca3dd1333577172cf4d9f34cdd290ca2bd950e7a5ee3561d6f7313bf0a0a9",
+    "independent_source_review": "incorrect",
+    "old_native_reason": "grounded",
+    "new_native_reason": "ambiguous_primary",
+    "new_policy": "cg2.evidence.11.muse-diagnostic.1",
+    "stored_historical_record_changed": false,
+    "requires_owner_adjudication": false,
+    "note": null
+  }
+]

@@ -1,0 +1,999 @@
+{
+  "levels": [
+    {
+      "agreement_with_first_batch3": null,
+      "batch_size": 3,
+      "complete_requests": 8,
+      "decisions": 24,
+      "decisions_per_s": 5.323105822996429,
+      "drex_429_retries": 0,
+      "failed": 0,
+      "invalid_answers": 0,
+      "latency_max_s": 1.7553440409999999,
+      "latency_p50_s": 1.4863206660000001,
+      "malformed": 0,
+      "missing": 0,
+      "pairs": 24,
+      "requests": 8,
+      "round": 0,
+      "wall_s": 4.508646042
+    },
+    {
+      "agreement_with_first_batch3": {
+        "compared": 24,
+        "same_label": 22
+      },
+      "batch_size": 3,
+      "complete_requests": 8,
+      "decisions": 24,
+      "decisions_per_s": 5.283420420337372,
+      "drex_429_retries": 0,
+      "failed": 0,
+      "invalid_answers": 0,
+      "latency_max_s": 1.860141,
+      "latency_p50_s": 1.545687042,
+      "malformed": 0,
+      "missing": 0,
+      "pairs": 24,
+      "requests": 8,
+      "round": 1,
+      "wall_s": 4.542511875
+    },
+    {
+      "agreement_with_first_batch3": {
+        "compared": 24,
+        "same_label": 22
+      },
+      "batch_size": 6,
+      "complete_requests": 4,
+      "decisions": 24,
+      "decisions_per_s": 9.672734611548268,
+      "drex_429_retries": 0,
+      "failed": 0,
+      "invalid_answers": 0,
+      "latency_max_s": 2.250416875,
+      "latency_p50_s": 1.26322525,
+      "malformed": 0,
+      "missing": 0,
+      "pairs": 24,
+      "requests": 4,
+      "round": 2,
+      "wall_s": 2.481201125
+    },
+    {
+      "agreement_with_first_batch3": {
+        "compared": 8,
+        "same_label": 7
+      },
+      "batch_size": 8,
+      "complete_requests": 1,
+      "decisions": 8,
+      "decisions_per_s": 6.919700909456204,
+      "drex_429_retries": 0,
+      "failed": 2,
+      "invalid_answers": 0,
+      "latency_max_s": 1.1347235,
+      "latency_p50_s": 0.021172333,
+      "malformed": 0,
+      "missing": 16,
+      "pairs": 24,
+      "requests": 3,
+      "round": 3,
+      "wall_s": 1.156119333
+    }
+  ],
+  "max_input_bytes": 65536,
+  "meter": {
+    "reported_microusd": 0,
+    "unresolved_microusd": 0
+  },
+  "per_pair": {
+    "061c99666ccc02c19b7c80e0a22dda37c43271e49297b6d503e28637dc534966": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Локален модел за кратки обобщения",
+        "b": "Old default review path",
+        "bucket": "cross",
+        "lang": "bg-en"
+      }
+    },
+    "0d1189e98d5052410ded4c805c02a9d1854cb92932c4aacc723d61792fbce04a": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "Supports/BToA",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "Supports/BToA",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": "Supports/BToA",
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Смяна на достъпа по време на работа",
+        "b": "Isolation test with a moved source",
+        "bucket": "positive",
+        "lang": "en-en"
+      }
+    },
+    "11e07b07a2e60541b0bdf545f54a7e9834a0ae297ea690e395b56ffe2c1ab318": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Offline queue with idempotent replay",
+        "b": "Време за възстановяване на контекста",
+        "bucket": "cross",
+        "lang": "en-bg"
+      }
+    },
+    "1846fa42ce103a77414d9fa898c745606be444a9981df1d3e461a1a75a53ddf2": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": "no_relation",
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Кога да пазим стара връзка",
+        "b": "Смяна на достъпа по време на работа",
+        "bucket": "cross",
+        "lang": "bg-en"
+      }
+    },
+    "3b67fa2ae7ad11f431612260ca7f6abf8525666931b48aa01489189f30dc6b8b": {
+      "labels": [
+        {
+          "label": "Supports/BToA",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "Supports/BToA",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "Supports/BToA",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Source boundaries for agent tools",
+        "b": "Isolation test with a moved source",
+        "bucket": "positive",
+        "lang": "en-en"
+      }
+    },
+    "3dd15436e63d618ed8c379ecd03058663cdb491f5cdfab2e4bb36a910cde0e31": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Proof requirement for changing build rules",
+        "b": "Queue starvation in the night build",
+        "bucket": "negative_control",
+        "lang": "en-en"
+      }
+    },
+    "43177340f6e5a926f062d812d8660740ddabef6b08696080102649a307e83432": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Quiet hours for release notifications",
+        "b": "Localized onboarding reminders",
+        "bucket": "negative_control",
+        "lang": "en-en"
+      }
+    },
+    "46b8825274dd32e955c67ec361bb40cd875895a3eb31ba127761955890af9090": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Offline queue with idempotent replay",
+        "b": "Памет без валиден източник",
+        "bucket": "cross",
+        "lang": "en-bg"
+      }
+    },
+    "4d1475d0c7d6ae6f9ee35e116178f37278d4a47f4ba071415718e807a5474059": {
+      "labels": [
+        {
+          "label": "Duplicates/Symmetric",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "Duplicates/Symmetric",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "Duplicates/Symmetric",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": "Duplicates/Symmetric",
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Run ledger ownership",
+        "b": "Един отговорник за изпълнението",
+        "bucket": "positive",
+        "lang": "en-bg"
+      }
+    },
+    "4e520dc2819051a9bfa937c94228fc9a26df0a0e2a16c2b5d65247b08ade48a3": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Избор на етикет за настройките",
+        "b": "Време за възстановяване на контекста",
+        "bucket": "bg_bg",
+        "lang": "bg-bg"
+      }
+    },
+    "4f43fe019aa0c362634c1f1c10d06ad6c63140f3fd6f1fef6b1a3d238179dacc": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Proof requirement for changing build rules",
+        "b": "Read-only reviewer role",
+        "bucket": "en_en",
+        "lang": "en-en"
+      }
+    },
+    "4ff5cbff724e2aa3df54cb4e423f896bee3b2317b5d75ed805af0a1be5ad761d": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Поддръжка на растенията в офиса",
+        "b": "Време за възстановяване на контекста",
+        "bucket": "bg_bg",
+        "lang": "bg-bg"
+      }
+    },
+    "530a44ca3ce29af3f411d0d5aefeae312037ca29383831f749fc9466ce9d1a8a": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Source boundaries for agent tools",
+        "b": "Memory entries with provenance",
+        "bucket": "en_en",
+        "lang": "en-en"
+      }
+    },
+    "8864bde9dd1b5351114d54ae4a4bbb241267842c84c083edb11ed31b914b97ac": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Резерв при прекъсната заявка",
+        "b": "Памет без валиден източник",
+        "bucket": "bg_bg",
+        "lang": "bg-bg"
+      }
+    },
+    "9dcb4b88db02ce8c069c18f6d247ab4f4923ba0108ca8a62e757e85c84ade4b0": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Read-only reviewer role",
+        "b": "Студен старт на демонстрацията",
+        "bucket": "cross",
+        "lang": "en-bg"
+      }
+    },
+    "a363847c74e4004625394a8888877c5fa161db1426bb56e92ee8931523bbd61d": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Кога да пазим стара връзка",
+        "b": "Памет без валиден източник",
+        "bucket": "negative_control",
+        "lang": "bg-bg"
+      }
+    },
+    "ba17cc63f5ed14551d66a679e0da16d0fd8e17479c910da64e5b6f4a2c92ce16": {
+      "labels": [
+        {
+          "label": "Supports/AToB",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "Supports/AToB",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "Supports/AToB",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": "Supports/AToB",
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Резултат от повторяемите проверки",
+        "b": "Proof requirement for changing build rules",
+        "bucket": "positive",
+        "lang": "bg-en"
+      }
+    },
+    "ba496ce58fed513b6164a4326dd51add1e1f9304b5039d73ac39124345f15729": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": "no_relation",
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Поддръжка на растенията в офиса",
+        "b": "Среща на екипа във вторник",
+        "bucket": "negative_control",
+        "lang": "bg-bg"
+      }
+    },
+    "c3792c46f027a589a18d13d82edf2caea601205c8e4d089b2b1cfa4591fc3b8f": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": "no_relation",
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Proof requirement for changing build rules",
+        "b": "Choosing the first verification template",
+        "bucket": "en_en",
+        "lang": "en-en"
+      }
+    },
+    "c51813c9b474a18e60674800531f9733c688afa25cadb0a19bb2763c28a27379": {
+      "labels": [
+        {
+          "label": "Duplicates/Symmetric",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "Contradicts/Symmetric",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "Supports/AToB",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Резултат от повторяемите проверки",
+        "b": "Choosing the first verification template",
+        "bucket": "positive",
+        "lang": "bg-en"
+      }
+    },
+    "d6fe9bcbd7004faa00ff85d246b984cc25d338d34e07bcd5ba74d52c9b0ac161": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": "no_relation",
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Restart during provider response",
+        "b": "Offline queue with idempotent replay",
+        "bucket": "en_en",
+        "lang": "en-en"
+      }
+    },
+    "dbed0e88994d3e49a2553f0c6975351c1eb36af1caca9d274256672a2916e4e1": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Handing a run to another worker",
+        "b": "Отказ при незавършено предаване",
+        "bucket": "positive",
+        "lang": "en-bg"
+      }
+    },
+    "ef8710c7e9af83b59a1dc93082fd4c59744ded987bf1b05e85e9c5462df6269e": {
+      "labels": [
+        {
+          "label": "no_relation",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "no_relation",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": null,
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Laptop pilot observations",
+        "b": "Локален модел за кратки обобщения",
+        "bucket": "positive",
+        "lang": "en-bg"
+      }
+    },
+    "f37f45516c5c3d98914ba56ba5beb2cdfc0fad3b19edc4b89bff2b79e3266541": {
+      "labels": [
+        {
+          "label": "Supersedes/AToB",
+          "round": 0,
+          "size": 3
+        },
+        {
+          "label": "Supersedes/AToB",
+          "round": 1,
+          "size": 3
+        },
+        {
+          "label": "Supersedes/AToB",
+          "round": 2,
+          "size": 6
+        },
+        {
+          "label": "Supersedes/AToB",
+          "round": 3,
+          "size": 8
+        }
+      ],
+      "meta": {
+        "a": "Нов маршрут за преглед",
+        "b": "Old default review path",
+        "bucket": "positive",
+        "lang": "bg-en"
+      }
+    }
+  },
+  "run_id": "daa78a89-821d-4975-bfae-0773d44c869b",
+  "samples": [
+    {
+      "index": 0,
+      "latency_s": 0.981186459,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 0,
+      "size": 3
+    },
+    {
+      "index": 1,
+      "latency_s": 1.4863206660000001,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 0,
+      "size": 3
+    },
+    {
+      "index": 2,
+      "latency_s": 1.6750017499999998,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 0,
+      "size": 3
+    },
+    {
+      "index": 3,
+      "latency_s": 1.344083541,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 0,
+      "size": 3
+    },
+    {
+      "index": 4,
+      "latency_s": 1.41219175,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 0,
+      "size": 3
+    },
+    {
+      "index": 5,
+      "latency_s": 1.7553440409999999,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 0,
+      "size": 3
+    },
+    {
+      "index": 6,
+      "latency_s": 1.66050875,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 0,
+      "size": 3
+    },
+    {
+      "index": 7,
+      "latency_s": 1.602739291,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 0,
+      "size": 3
+    },
+    {
+      "index": 0,
+      "latency_s": 0.932020584,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 1,
+      "size": 3
+    },
+    {
+      "index": 1,
+      "latency_s": 1.3228083339999999,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 1,
+      "size": 3
+    },
+    {
+      "index": 2,
+      "latency_s": 1.860141,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 1,
+      "size": 3
+    },
+    {
+      "index": 3,
+      "latency_s": 1.470570833,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 1,
+      "size": 3
+    },
+    {
+      "index": 4,
+      "latency_s": 1.589352042,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 1,
+      "size": 3
+    },
+    {
+      "index": 5,
+      "latency_s": 1.545687042,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 1,
+      "size": 3
+    },
+    {
+      "index": 6,
+      "latency_s": 1.771264875,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 1,
+      "size": 3
+    },
+    {
+      "index": 7,
+      "latency_s": 1.622691708,
+      "outcome": "ok:3/3",
+      "pairs": 3,
+      "round": 1,
+      "size": 3
+    },
+    {
+      "index": 0,
+      "latency_s": 1.217755875,
+      "outcome": "ok:6/6",
+      "pairs": 6,
+      "round": 2,
+      "size": 6
+    },
+    {
+      "index": 1,
+      "latency_s": 1.8015088339999998,
+      "outcome": "ok:6/6",
+      "pairs": 6,
+      "round": 2,
+      "size": 6
+    },
+    {
+      "index": 2,
+      "latency_s": 2.250416875,
+      "outcome": "ok:6/6",
+      "pairs": 6,
+      "round": 2,
+      "size": 6
+    },
+    {
+      "index": 3,
+      "latency_s": 1.26322525,
+      "outcome": "ok:6/6",
+      "pairs": 6,
+      "round": 2,
+      "size": 6
+    },
+    {
+      "index": 0,
+      "latency_s": 0.021172333,
+      "outcome": "Budget (request over byte cap)",
+      "pairs": 8,
+      "round": 3,
+      "size": 8
+    },
+    {
+      "index": 1,
+      "latency_s": 0.020140792,
+      "outcome": "Budget (request over byte cap)",
+      "pairs": 8,
+      "round": 3,
+      "size": 8
+    },
+    {
+      "index": 2,
+      "latency_s": 1.1347235,
+      "outcome": "ok:8/8",
+      "pairs": 8,
+      "round": 3,
+      "size": 8
+    }
+  ]
+}

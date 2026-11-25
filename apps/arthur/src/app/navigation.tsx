@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 
-export type Screen = "home" | "ideas" | "connections" | "evolution" | "review" | "ask" | "settings";
+export type Screen = "home" | "ideas" | "connections" | "evolution" | "review" | "ask" | "settings" | "studio";
 
 export interface Navigation {
   screen: Screen;

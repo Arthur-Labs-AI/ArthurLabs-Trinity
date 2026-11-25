@@ -17,7 +17,7 @@
 
 #![allow(dead_code)] // Phase 2 is storage only: nothing outside the tests calls these yet (Phase 3 wires the pipeline)
 
-use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
+use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
 use time::format_description::well_known::Rfc3339;
 use time::OffsetDateTime;
@@ -885,23 +885,16 @@ pub fn reopen_pending_claim_in(connection: &Connection, id: &str) -> Res<Pending
     set_open_or_deferred(connection, id, "open", None)
 }
 
-/// Reporting preserves v9's tolerant handling of malformed persisted due dates.
-/// Execution fails closed; neither mode itself grants execution authority.
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum DueSelection {
-    Reporting,
-    Execution,
-}
-
-fn claim_is_due(claim: &PendingClaim, now: OffsetDateTime, mode: DueSelection) -> Res<bool> {
+fn claim_is_due(claim: &PendingClaim, now: OffsetDateTime) -> bool {
     if !matches!(claim.state.as_str(), "open" | "deferred") || claim.project_archived {
-        return Ok(false);
+        return false;
     }
-    match claim.due_at.as_deref().map(parse_time).transpose() {
-        Ok(due) => Ok(due.is_some_and(|due| due <= now)),
-        Err(_) if mode == DueSelection::Reporting => Ok(false),
-        Err(error) => Err(error),
-    }
+    // A malformed persisted due date is treated as not due (v9 behavior).
+    claim
+        .due_at
+        .as_deref()
+        .map(parse_time)
+        .is_some_and(|due| due.is_ok_and(|due| due <= now))
 }
 
 /// Borrow the caller's connection; selection never writes or owns a transaction.
@@ -911,7 +904,6 @@ pub(super) fn due_pending_claims_in(
     connection: &Connection,
     now: &str,
     limit: usize,
-    mode: DueSelection,
 ) -> Res<Vec<PendingClaim>> {
     let now = parse_time(now)?;
     let mut selected = Vec::new();
@@ -922,7 +914,7 @@ pub(super) fn due_pending_claims_in(
     let mut rows = statement.query([])?;
     while let Some(row) = rows.next()? {
         let claim = pending_from_row(row)?;
-        if claim_is_due(&claim, now, mode)? {
+        if claim_is_due(&claim, now) {
             selected.push(claim);
             if selected.len() == limit {
                 break;
@@ -932,31 +924,15 @@ pub(super) fn due_pending_claims_in(
     Ok(selected)
 }
 
-/// Re-read eligibility from the owning transaction, never from preview IDs.
-pub(super) fn due_pending_claim_in(
-    connection: &Connection,
-    id: &str,
-    now: &str,
-) -> Res<Option<PendingClaim>> {
-    let now = parse_time(now)?;
-    match pending_in(connection, id)? {
-        Some(claim) if claim_is_due(&claim, now, DueSelection::Execution)? => Ok(Some(claim)),
-        _ => Ok(None),
-    }
-}
-
 impl CaptureStore {
     /// Runs `work` in ONE write transaction (IMMEDIATE) and commits only if it returns `Ok`; any error rolls everything back. This is the
     /// composition point for the future pipeline: distillation run + decisions + revisions + evidence + pending state in one commit.
-    pub fn in_identity_transaction<T>(&self, work: impl FnOnce(&Connection) -> Res<T>) -> Res<T> {
-        let mut connection = self
-            .connection
-            .lock()
-            .map_err(|_| IdentityStoreError::Store(StoreError::Poisoned))?;
-        let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let value = work(&transaction)?;
-        transaction.commit()?;
-        Ok(value)
+    pub fn in_identity_transaction<T>(
+        &self,
+        mut work: impl FnMut(&Connection) -> Res<T>,
+    ) -> Res<T> {
+        self.journaled_write(|w| w.domain(&mut work))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     pub fn record_identity_decision(
@@ -1019,22 +995,36 @@ impl CaptureStore {
             .connection
             .lock()
             .map_err(|_| IdentityStoreError::Store(StoreError::Poisoned))?;
-        due_pending_claims_in(&connection, now, limit, DueSelection::Reporting)
+        due_pending_claims_in(&connection, now, limit)
     }
 
     pub fn defer_pending_claim(&self, id: &str, due_at: Option<&str>) -> Res<PendingClaim> {
+        // A claim state change needs a registered review context: with the journal on, the
+        // writer adapter supplies it.
+        if let Some(result) = self.journaled_defer_claim(id, due_at) {
+            return result;
+        }
         self.in_identity_transaction(|tx| defer_pending_claim_in(tx, id, due_at))
     }
 
     pub fn reopen_pending_claim(&self, id: &str) -> Res<PendingClaim> {
+        if let Some(result) = self.journaled_reopen_claim(id) {
+            return result;
+        }
         self.in_identity_transaction(|tx| reopen_pending_claim_in(tx, id))
     }
 
     pub fn accept_pending_claim(&self, input: &AcceptPendingInput) -> Res<PendingResolution> {
+        if let Some(result) = self.journaled_accept_claim(input) {
+            return result;
+        }
         self.in_identity_transaction(|tx| accept_pending_claim_in(tx, input))
     }
 
     pub fn separate_pending_claim(&self, pending_id: &str, method: &str) -> Res<PendingResolution> {
+        if let Some(result) = self.journaled_separate_claim(pending_id, method) {
+            return result;
+        }
         self.in_identity_transaction(|tx| separate_pending_claim_in(tx, pending_id, method))
     }
 }

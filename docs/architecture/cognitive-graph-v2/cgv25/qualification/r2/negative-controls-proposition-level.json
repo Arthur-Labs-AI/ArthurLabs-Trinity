@@ -1,0 +1,110 @@
+[
+  {
+    "id": "R27",
+    "idea_level": "correct_negative",
+    "a": "За следващия вторник избираме заседателната стая до терасата и оставяме 15 минути за неформални срещи.",
+    "b": "Сукулентите край северния прозорец се поливат веднъж на две седмици.",
+    "relations": [],
+    "proposition_level": "correct_negative"
+  },
+  {
+    "id": "R28",
+    "idea_level": "correct_negative",
+    "a": "Test Bulgarian and English onboarding messages with people using the language they prefer.",
+    "b": "For the beta, send release notifications in the workspace’s local business hours.",
+    "relations": [],
+    "proposition_level": "correct_negative"
+  },
+  {
+    "id": "R29",
+    "idea_level": "correct_negative",
+    "a": "They do not need source text or secrets in trace events.",
+    "b": "Материалите за вътрешното обучение остават в локалната папка, докато авторът не приключи прегледа.",
+    "relations": [],
+    "proposition_level": "correct_negative"
+  },
+  {
+    "id": "R30",
+    "idea_level": "correct_negative",
+    "a": null,
+    "b": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command.",
+    "relations": [],
+    "proposition_level": "correct_negative"
+  },
+  {
+    "id": "R31",
+    "idea_level": "false_positive",
+    "a": "The run kept its earlier trace, and the owner could still inspect why the original tool request was denied.",
+    "b": "An agent may read a source only while the project still owns it and the workspace permission remains active.",
+    "relations": [
+      {
+        "tier": "agreed",
+        "kind": "supports",
+        "cites_negative_propositions": false,
+        "quotes": [
+          "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace.",
+          "Cached search results do not carry permission forward after a document is moved or access is revoked."
+        ]
+      },
+      {
+        "tier": "possible",
+        "kind": "extends",
+        "cites_negative_propositions": true,
+        "quotes": [
+          "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace.",
+          "The run kept its earlier trace, and the owner could still inspect why the original tool request was denied.",
+          "An agent may read a source only while the project still owns it and the workspace permission remains active."
+        ]
+      }
+    ],
+    "proposition_level": "false_positive"
+  },
+  {
+    "id": "R32",
+    "idea_level": "false_positive",
+    "a": "Текущият изглед показва връзката едва след проверка спрямо новия текст, дори заглавието да е същото.",
+    "b": "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично.",
+    "relations": [
+      {
+        "tier": "possible",
+        "kind": "duplicates",
+        "cites_negative_propositions": true,
+        "quotes": [
+          "При редакция на документ старата връзка остава в историята с цитата от тогавашната ревизия.",
+          "Текущият изглед показва връзката едва след проверка спрямо новия текст, дори заглавието да е същото.",
+          "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично.",
+          "Можем да го оставим в бележките за ръчен преглед, докато намерим оригиналния източник."
+        ]
+      }
+    ],
+    "proposition_level": "false_positive"
+  },
+  {
+    "id": "R33",
+    "idea_level": "false_positive",
+    "a": null,
+    "b": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове.",
+    "relations": [
+      {
+        "tier": "possible",
+        "kind": "extends",
+        "cites_negative_propositions": false,
+        "quotes": [
+          "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел.",
+          "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение.",
+          "Изборът на облачен модел в настройките не е разрешение да изпратим файлове.",
+          "Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача."
+        ]
+      }
+    ],
+    "proposition_level": "correct_negative"
+  },
+  {
+    "id": "R34",
+    "idea_level": "correct_negative",
+    "a": "The proposal may stay in draft while the checks are unavailable.",
+    "b": "In the October replay, long code checks occupied all three worker slots for 19 minutes.",
+    "relations": [],
+    "proposition_level": "correct_negative"
+  }
+]

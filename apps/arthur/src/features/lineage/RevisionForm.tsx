@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { KNOWLEDGE_OBJECT_KINDS, isKnowledgeObjectKind, type KnowledgeObjectKind, type RevisionChanges } from "@arthur/contracts";
 import { KIND_LABELS } from "../../components/icons";
+import { useT, translate } from "../../i18n";
 
 export interface RevisionContent {
   kind: KnowledgeObjectKind;
@@ -30,6 +31,7 @@ export function RevisionForm({
   onSubmit: (changes: RevisionChanges, full: RevisionContent) => Promise<boolean>;
   onCancel?: () => void;
 }) {
+  const t = useT();
   const [kind, setKind] = useState<KnowledgeObjectKind>(base.kind);
   const [title, setTitle] = useState(base.title);
   const [body, setBody] = useState(base.body);
@@ -44,7 +46,7 @@ export function RevisionForm({
       ...(body !== base.body ? { body } : {}),
     };
     if (!allowUnchanged && Object.keys(changes).length === 0) {
-      setProblem("Nothing changed.");
+      setProblem(translate("Nothing changed."));
       return;
     }
     setProblem(null);
@@ -54,7 +56,7 @@ export function RevisionForm({
   return (
     <form className="form" aria-label={label} onSubmit={handleSubmit}>
       <label className="field">
-        Kind
+        {t("Kind")}
         <select
           value={kind}
           onChange={(event) => {
@@ -69,11 +71,11 @@ export function RevisionForm({
         </select>
       </label>
       <label className="field">
-        Title
+        {t("Title")}
         <input className="title-input" value={title} onChange={(event) => setTitle(event.target.value)} />
       </label>
       <label className="field">
-        Body
+        {t("Body")}
         <textarea rows={5} value={body} onChange={(event) => setBody(event.target.value)} />
       </label>
       {problem && (
@@ -83,11 +85,11 @@ export function RevisionForm({
       )}
       <div className="row-actions">
         <button type="submit" className="btn primary" disabled={busy}>
-          {busy ? "Saving…" : submitLabel}
+          {busy ? translate("Saving…") : submitLabel}
         </button>
         {onCancel && (
           <button type="button" className="btn ghost" onClick={onCancel} disabled={busy}>
-            Cancel
+            {t("Cancel")}
           </button>
         )}
       </div>

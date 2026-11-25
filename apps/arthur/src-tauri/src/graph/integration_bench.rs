@@ -1592,6 +1592,7 @@ fn corpus_v2() -> Vec<Scenario> {
 
 #[derive(Debug, Default, Clone)]
 struct Metrics {
+    by_kind: std::collections::BTreeMap<String, KindTotals>,
     objects: usize,
     admitted: usize,
     correct: usize,
@@ -1642,6 +1643,14 @@ struct Metrics {
     surviving_pairs: usize,
     ambiguous_pairs: usize,
     ambiguous_dropped: usize,
+}
+
+#[derive(Debug, Default, Clone, serde::Serialize)]
+struct KindTotals {
+    admitted: usize,
+    exact_admitted: usize,
+    expected: usize,
+    found: usize,
 }
 
 #[derive(Debug, Default, Clone)]
@@ -2396,6 +2405,9 @@ fn run_scenario(bench: &Bench, scenario: &Scenario, metrics: &mut Metrics, verbo
             } else {
                 metrics.review.push(describe.clone());
             }
+            let kind = metrics.by_kind.entry(relation.kind.clone()).or_default();
+            kind.admitted += 1;
+            kind.exact_admitted += usize::from(hit);
             if hit {
                 metrics.correct += 1;
                 if directional_pair.is_some() {
@@ -2471,7 +2483,10 @@ fn run_scenario(bench: &Bench, scenario: &Scenario, metrics: &mut Metrics, verbo
                     persisted: relations.iter().any(|r| holds(r, fact, &title_of)),
                 });
             }
+            let kind = metrics.by_kind.entry(fact.0.into()).or_default();
+            kind.expected += 1;
             if relations.iter().any(|r| holds(r, fact, &title_of)) {
+                kind.found += 1;
                 metrics.found += 1;
             } else {
                 if !relations.iter().any(|r| pair_matches(r, fact, &title_of)) {
@@ -2610,6 +2625,54 @@ fn report(label: &str, metrics: &Metrics) {
     }
 }
 
+/// The historical corpus counts admission and required-edge recall over different
+/// sets. Keep their denominators explicit and exclude unobserved kinds from macro F1.
+fn report_kind_totals(metrics: &Metrics) {
+    let mut f1s = Vec::new();
+    let mut kinds = serde_json::Map::new();
+    for (name, totals) in &metrics.by_kind {
+        let precision =
+            (totals.admitted > 0).then(|| ratio(totals.exact_admitted, totals.admitted));
+        let recall = (totals.expected > 0).then(|| ratio(totals.found, totals.expected));
+        let label_count = metrics
+            .confusion
+            .iter()
+            .filter(|((expected, _), _)| expected == name)
+            .map(|(_, count)| count)
+            .sum::<usize>();
+        let type_accuracy = (label_count > 0).then(|| {
+            ratio(
+                metrics
+                    .confusion
+                    .get(&(name.clone(), name.clone()))
+                    .copied()
+                    .unwrap_or(0),
+                label_count,
+            )
+        });
+        if let (Some(p), Some(r)) = (precision, recall) {
+            f1s.push(f1(p, r));
+        } else if totals.expected > 0 || totals.admitted > totals.exact_admitted {
+            f1s.push(0.0);
+        }
+        kinds.insert(
+            name.clone(),
+            serde_json::json!({
+                "counts": totals, "precision": precision, "recall": recall,
+                "conditional_type_accuracy": type_accuracy,
+            }),
+        );
+    }
+    println!(
+        "V1_KIND_TOTALS {}",
+        serde_json::json!({
+            "kinds": kinds,
+            "macro_f1": (!f1s.is_empty()).then(|| f1s.iter().sum::<f64>() / f1s.len() as f64),
+            "macro_kind_count": f1s.len(),
+        })
+    );
+}
+
 fn run_corpus(bench: &Bench, verbose: bool) -> Metrics {
     run_corpus_set(bench, verbose, "all")
 }
@@ -2684,6 +2747,8 @@ fn integration_benchmark() {
     let bench = Bench::new(double.clone(), double.clone(), Some(double), false);
     let metrics = run_corpus(&bench, std::env::var("ARTHUR_BENCH_VERBOSE").is_ok());
     report("scripted double, semantic Recall OFF (pipeline policy, discovery, safety; NOT model quality)", &metrics);
+
+    report_kind_totals(&metrics);
 
     // Hard gates.
     assert_eq!(metrics.leaked, 0, "project leakage");
@@ -3115,6 +3180,7 @@ fn ab_summary(
             ""
         }
     );
+    report_kind_totals(metrics);
     println!("AB strict_precision={precision:.3} semantic_admissibility_precision={semantic:.3} recall={recall:.3} f1={:.3}", f1(precision, recall));
     println!("AB type_accuracy={:.3} direction_accuracy={:.3} (directional labelled admitted {}, wrong {})", ratio(metrics.correct + metrics.wrong_direction, labelled), ratio(metrics.directional_correct, metrics.directional_admitted_labelled), metrics.directional_admitted_labelled, metrics.wrong_direction);
     println!(

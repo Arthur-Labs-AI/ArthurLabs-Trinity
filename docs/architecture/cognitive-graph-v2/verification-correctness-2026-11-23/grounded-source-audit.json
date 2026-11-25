@@ -1,0 +1,1446 @@
+[
+  {
+    "case": "G01",
+    "relation_id": "18854bc3a0b61544a0f338f0ec9993ed845e5c3f69ca6af2b943bd93d06e2cf4",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "semantic_assessment": "disputed",
+    "independent_source_reason": "The empirical finding is consistent with the experiment described in the English source, but the selected target asserts causal provenance of a decision, not the build-test requirement. Source identity and causal attribution require owner confirmation.",
+    "owner_question": "Confirm that both texts describe the same experiment and that corroboration of its finding supports the selected attribution claim.",
+    "sides": {
+      "a": {
+        "claim": {
+          "id": "cg2:b96589036c4321346f4995725f2773088f81281b9ec0194066b1f2608389b0d4",
+          "statement": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+          "subject": "Две от седем промени в правилата за компилация",
+          "predicate": "минаха само",
+          "value": "само в работното дърво на автора",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 159,
+              "quote": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 63,
+              "quote": "Резултат от повторяемите проверки"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 159,
+              "quote": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора."
+            }
+          ],
+          "scope": null,
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "3235d208-4b9a-4429-a134-d28dc74d0f2c",
+            "revision": "ef92212a-0c41-438e-8ca5-129bb12ae844"
+          },
+          "title": "Резултат от повторяемите проверки",
+          "body": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора. При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+        }
+      },
+      "b": {
+        "claim": {
+          "id": "cg2:3d578e1e2183c1e1894107eaace5ae4eeaa4d1cd180e6f7edca6cfa5d1255dbc",
+          "statement": "That decision comes from the experiment rather than a preference for longer reports.",
+          "subject": "That decision",
+          "predicate": "comes from",
+          "value": "the experiment rather than a preference for longer reports",
+          "polarity": "positive",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 163,
+              "end_utf8": 247,
+              "quote": "That decision comes from the experiment rather than a preference for longer reports."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 40,
+              "quote": "Choosing the first verification template"
+            }
+          ],
+          "context_group": "provenance",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "27216dbd-0f88-497e-aff0-8ecd57ebb1e1",
+            "revision": "f7bfc795-0029-451f-9030-974fe5ba5000"
+          },
+          "title": "Choosing the first verification template",
+          "body": "Because the clean-checkout experiment revealed local-only passes, the first review template should ask for the command, source revision, and exit status together. That decision comes from the experiment rather than a preference for longer reports."
+        }
+      }
+    },
+    "saved_native_reason": "grounded",
+    "saved_policy": "cg2.evidence.9.muse-diagnostic.1",
+    "review_method": "Single-assistant review of complete original text; provisional, not independent human adjudication or a provider answer."
+  },
+  {
+    "case": "G02",
+    "relation_id": "7cc6f0b110264690bc8aa02d59ece90c555414386df2649accb16ad98f6c1ab7",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "semantic_assessment": "disputed",
+    "independent_source_reason": "The source argues for clean-checkout testing. The target asks for command, revision and exit status together. Its own source gives a rationale, but the supplied Bulgarian claim does not independently justify those specific three fields. Partial support is plausible; full support needs adjudication.",
+    "owner_question": "Should evidence for clean-checkout testing qualify as support for the specific three-field template, or should the narrower target proposition be selected?",
+    "sides": {
+      "a": {
+        "claim": {
+          "id": "cg2:a2790ec94ba48d2089f0a5d404152638636724c2f0a0d7b9ab32da66290cb7e8",
+          "statement": "Провалът при чисто копие подкрепя изискването за проверка в чист checkout преди публикуване.",
+          "subject": "което",
+          "predicate": "подкрепя",
+          "value": "изискването за проверка в чист checkout преди публикуване",
+          "polarity": "positive",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 160,
+              "end_utf8": 356,
+              "quote": "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 160,
+              "end_utf8": 227,
+              "quote": "При чисто копие и двете се провалиха,"
+            },
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 63,
+              "quote": "Резултат от повторяемите проверки"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "3235d208-4b9a-4429-a134-d28dc74d0f2c",
+            "revision": "ef92212a-0c41-438e-8ca5-129bb12ae844"
+          },
+          "title": "Резултат от повторяемите проверки",
+          "body": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора. При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+        }
+      },
+      "b": {
+        "claim": {
+          "id": "cg2:fce8752f8c1c90411dbd13aeb52a464de501165c212af3aa7167ad42ff2fa397",
+          "statement": "The first review template should ask for the command, source revision, and exit status together, based on the clean-checkout experiment.",
+          "subject": "the first review template",
+          "predicate": "should ask for",
+          "value": "the command, source revision, and exit status together",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 66,
+              "end_utf8": 162,
+              "quote": "the first review template should ask for the command, source revision, and exit status together."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 65,
+              "quote": "Because the clean-checkout experiment revealed local-only passes,"
+            },
+            {
+              "field": "body",
+              "start_utf8": 163,
+              "end_utf8": 247,
+              "quote": "That decision comes from the experiment rather than a preference for longer reports."
+            },
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 40,
+              "quote": "Choosing the first verification template"
+            }
+          ],
+          "context_group": "decision-basis",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "27216dbd-0f88-497e-aff0-8ecd57ebb1e1",
+            "revision": "f7bfc795-0029-451f-9030-974fe5ba5000"
+          },
+          "title": "Choosing the first verification template",
+          "body": "Because the clean-checkout experiment revealed local-only passes, the first review template should ask for the command, source revision, and exit status together. That decision comes from the experiment rather than a preference for longer reports."
+        }
+      }
+    },
+    "saved_native_reason": "grounded",
+    "saved_policy": "cg2.evidence.9.muse-diagnostic.1",
+    "review_method": "Single-assistant review of complete original text; provisional, not independent human adjudication or a provider answer."
+  },
+  {
+    "case": "G03",
+    "relation_id": "b4c9e0ea5ba1d543e186fc792a26ab1db2dd282cc42a60152de6e22cb6d0f4a3",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "semantic_assessment": "defensible",
+    "independent_source_reason": "Author-working-tree-only passes and clean-checkout failures provide empirical evidence for clean-checkout tests before publication. Support increases justification; it does not entail every conjunct, including attaching a command.",
+    "owner_question": null,
+    "sides": {
+      "a": {
+        "claim": {
+          "id": "cg2:b96589036c4321346f4995725f2773088f81281b9ec0194066b1f2608389b0d4",
+          "statement": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+          "subject": "Две от седем промени в правилата за компилация",
+          "predicate": "минаха само",
+          "value": "само в работното дърво на автора",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 159,
+              "quote": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 63,
+              "quote": "Резултат от повторяемите проверки"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 159,
+              "quote": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора."
+            }
+          ],
+          "scope": null,
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "3235d208-4b9a-4429-a134-d28dc74d0f2c",
+            "revision": "ef92212a-0c41-438e-8ca5-129bb12ae844"
+          },
+          "title": "Резултат от повторяемите проверки",
+          "body": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора. При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+        }
+      },
+      "b": {
+        "claim": {
+          "id": "cg2:59973273e15abd6d5a722b5516769b167a971b75de0cf88cb005f6080446940e",
+          "statement": "run the affected tests in a clean checkout and attach a reproducible command",
+          "subject": "you",
+          "predicate": "run and attach",
+          "value": null,
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 132,
+              "quote": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 53,
+                "quote": "Before publishing an automated change to a build rule"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "14bdc03e-9864-4935-ac85-c36d3df76c14",
+            "revision": "9d60c4c2-b6f5-4fc3-bf9c-b0f2a5199c03"
+          },
+          "title": "Proof requirement for changing build rules",
+          "body": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command. The proposal may stay in draft while the checks are unavailable."
+        }
+      }
+    },
+    "saved_native_reason": "grounded",
+    "saved_policy": "cg2.evidence.9.muse-diagnostic.1",
+    "review_method": "Single-assistant review of complete original text; provisional, not independent human adjudication or a provider answer."
+  },
+  {
+    "case": "G04",
+    "relation_id": "2d3b2ca317395401b6b716b23232126ae2656c38e0f4b00ae8b3e4c6629d6728",
+    "kind": "supports",
+    "direction": "b_to_a",
+    "semantic_assessment": "defensible",
+    "independent_source_reason": "A moved file causing refusal of an old citation is a direct instance supporting permission not carrying forward after a move. Direction is observation to rule. Revocation is a separate untested alternative.",
+    "owner_question": null,
+    "sides": {
+      "a": {
+        "claim": {
+          "id": "cg2:bf8b3698ca8f3f99363fbfc01787837f61e8ca564d8e2637b8308d7f7b49c99a",
+          "statement": "Cached search results do not carry permission forward after a document is moved or access is revoked.",
+          "subject": "Cached search results",
+          "predicate": "do not carry permission forward",
+          "value": null,
+          "polarity": "negative",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 109,
+              "end_utf8": 210,
+              "quote": "Cached search results do not carry permission forward after a document is moved or access is revoked."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 163,
+                "end_utf8": 188,
+                "quote": "after a document is moved"
+              }
+            },
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 192,
+                "end_utf8": 209,
+                "quote": "access is revoked"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "be37fdbe-e051-4c2a-88ea-65fd474d2aaf",
+            "revision": "81b17e85-cd0c-4101-b4ba-8064a89b8f3d"
+          },
+          "title": "Source boundaries for agent tools",
+          "body": "An agent may read a source only while the project still owns it and the workspace permission remains active. Cached search results do not carry permission forward after a document is moved or access is revoked."
+        }
+      },
+      "b": {
+        "claim": {
+          "id": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+          "statement": "The agent refused an old citation after the file moved out of the original workspace.",
+          "subject": "the agent",
+          "predicate": "refused",
+          "value": "an old citation",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 117,
+              "quote": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 34,
+              "quote": "Isolation test with a moved source"
+            }
+          ],
+          "context_group": "test-setting",
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 66,
+                "end_utf8": 116,
+                "quote": "after the file moved out of the original workspace"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 30,
+              "quote": "During a paired-workspace test"
+            },
+            "status": "unspecified"
+          }
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "e54a239a-79b7-4a88-b985-8aacbd237496",
+            "revision": "c64aef0c-6322-427b-a6cc-6417838c1820"
+          },
+          "title": "Isolation test with a moved source",
+          "body": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace. The run kept its earlier trace, and the owner could still inspect why the original tool request was denied."
+        }
+      }
+    },
+    "saved_native_reason": "grounded",
+    "saved_policy": "cg2.evidence.9.muse-diagnostic.1",
+    "review_method": "Single-assistant review of complete original text; provisional, not independent human adjudication or a provider answer."
+  },
+  {
+    "case": "G05",
+    "relation_id": "2df2b6972220c6db52e15c6c2f7bc44cf4341d8e6b9b97f74bde70592b7945cf",
+    "kind": "supports",
+    "direction": "b_to_a",
+    "semantic_assessment": "defensible",
+    "independent_source_reason": "The restart test reports retaining the attempt ID and avoiding a repeat after dispatch, supporting the selected recovery requirement. The quoted observation does not establish reservation preservation; support is partial, not entailment.",
+    "owner_question": null,
+    "sides": {
+      "a": {
+        "claim": {
+          "id": "cg2:803531e70dee83739e19715a3d69ba61709c4f624c99019829a16e5ed34ce29e",
+          "statement": "preserve the attempt identifier and reservation if the application stops after dispatch",
+          "subject": "system",
+          "predicate": "preserve",
+          "value": null,
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 89,
+              "quote": "If the application stops after dispatch, preserve the attempt identifier and reservation."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 32,
+              "quote": "Restart during provider response"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 39,
+                "quote": "If the application stops after dispatch"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "69099494-a5ac-4f5f-945c-7338ff84ea1a",
+            "revision": "f507a0e2-2109-4da0-b67d-799a965358d0"
+          },
+          "title": "Restart during provider response",
+          "body": "If the application stops after dispatch, preserve the attempt identifier and reservation. On restart, mark the result uncertain until a response or an operator can reconcile it, leaving unrelated completed steps intact."
+        }
+      },
+      "b": {
+        "claim": {
+          "id": "cg2:cdc77c98416b1bcff4f17fe11e67617573f3678e68a1df76ea60967c2cfad5fb",
+          "statement": "платформата запази идентификатора на опита и не повтори заявката",
+          "subject": "платформата",
+          "predicate": "запази идентификатора и не повтори заявката",
+          "value": "идентификатора на опита",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 184,
+              "quote": "При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 62,
+                "quote": "При тестов рестарт след изпращане"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "411cfd87-14b8-4638-ae1c-dd70447c55c8",
+            "revision": "b88fc884-0f1d-4b17-9ab7-d8ac336b9452"
+          },
+          "title": "Тест на възстановяването след прекъсване",
+          "body": "При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката. Другите завършени стъпки останаха видими, което подкрепя отделното състояние „неизвестен резултат“."
+        }
+      }
+    },
+    "saved_native_reason": "grounded",
+    "saved_policy": "cg2.evidence.10.muse-diagnostic.1",
+    "review_method": "Single-assistant review of complete original text; provisional, not independent human adjudication or a provider answer."
+  },
+  {
+    "case": "G06",
+    "relation_id": "7356c8ee3dbe3c3ce557b263328caf6279e127ab984c42b87cd78e71a6c1c57e",
+    "kind": "supports",
+    "direction": "b_to_a",
+    "semantic_assessment": "defensible",
+    "independent_source_reason": "31/32 disconnected single-file summaries on six company laptops provide relevant empirical support for the local single-file capability. The limited pilot does not establish universal sufficiency.",
+    "owner_question": null,
+    "sides": {
+      "a": {
+        "claim": {
+          "id": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+          "statement": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет.",
+          "subject": "Компактният локален модел",
+          "predicate": "е достатъчен за",
+          "value": "кратко резюме на един файл без интернет",
+          "polarity": "positive",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 151,
+              "quote": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 151,
+              "quote": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет."
+            }
+          ],
+          "scope": null,
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "71b19a3d-458b-443f-be22-7ff8c1d07338",
+            "revision": "b98a784e-bebc-4fbd-98c9-ebeb77d0a94b"
+          },
+          "title": "Локален модел за кратки обобщения",
+          "body": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет. При няколко дълги файла показваме, че контекстът е ограничен, и запазваме черновата за по-късна обработка."
+        }
+      },
+      "b": {
+        "claim": {
+          "id": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+          "statement": "The local model completed 31 of 32 single-file summaries without a connection on six company laptops.",
+          "subject": "the local model",
+          "predicate": "completed",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 102,
+              "quote": "On six company laptops, the local model completed 31 of 32 single-file summaries without a connection."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 81,
+                "end_utf8": 101,
+                "quote": "without a connection"
+              }
+            }
+          ],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 50,
+              "end_utf8": 80,
+              "quote": "31 of 32 single-file summaries"
+            }
+          ],
+          "scope": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 23,
+            "quote": "On six company laptops,"
+          },
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "c7351eba-ade8-4b9f-b1c0-7d967371d0ad",
+            "revision": "ce068c76-768b-4b28-85b5-8854c3bfa6c3"
+          },
+          "title": "Laptop pilot observations",
+          "body": "On six company laptops, the local model completed 31 of 32 single-file summaries without a connection. Three multi-file summaries cut important context, so the pilot supports making single-file summaries the initial offline feature."
+        }
+      }
+    },
+    "saved_native_reason": "grounded",
+    "saved_policy": "cg2.evidence.10.muse-diagnostic.1",
+    "review_method": "Single-assistant review of complete original text; provisional, not independent human adjudication or a provider answer."
+  },
+  {
+    "case": "G07",
+    "relation_id": "492888265367e0401308170fbf2e68f93ef4882acd1091b53793310add2df970",
+    "kind": "contradicts",
+    "direction": "symmetric",
+    "semantic_assessment": "incorrect",
+    "independent_source_reason": "The selected A action is queuing a new capture. B prohibits opening a saved project before online session verification. They can both hold. A full compound anchor also mentions opening, but that is a different selected proposition.",
+    "owner_question": null,
+    "sides": {
+      "a": {
+        "claim": {
+          "id": "cg2:4e4854293e68b9f165f566b763086f02ee6553df5a2bc3b7fa00b9ce4c71cc27",
+          "statement": "The onboarding demo must queue a new capture without internet access, for the default demo profile on the company laptop.",
+          "subject": "The onboarding demo",
+          "predicate": "queue",
+          "value": "a new capture",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 118,
+              "quote": "The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 119,
+              "end_utf8": 191,
+              "quote": "This baseline applies to the default demo profile on the company laptop."
+            }
+          ],
+          "context_group": "default demo profile",
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 94,
+                "end_utf8": 117,
+                "quote": "without internet access"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 144,
+            "end_utf8": 190,
+            "quote": "the default demo profile on the company laptop"
+          },
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "77dc711f-f039-4ff3-a978-414dd6ce4d9e",
+            "revision": "f18fb934-fa49-4bf6-b94a-e74d0d7cc16a"
+          },
+          "title": "Offline demo baseline",
+          "body": "The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access. This baseline applies to the default demo profile on the company laptop."
+        }
+      },
+      "b": {
+        "claim": {
+          "id": "cg2:bc9c7dbf8266f2041269f92b23c67fa4d63e75d0e6eb81adbdf741beea14463e",
+          "statement": "В базовия демонстрационен профил записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията.",
+          "subject": "записаният проект",
+          "predicate": "не трябва да се отваря",
+          "value": null,
+          "polarity": "negative",
+          "modality": "prohibition",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 252,
+              "quote": "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 57,
+              "quote": "Студен старт на демонстрацията"
+            }
+          ],
+          "context_group": "demo-start",
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 175,
+                "end_utf8": 251,
+                "quote": "докато не мине онлайн проверка на сесията"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 98,
+            "quote": "В базовия демонстрационен профил на служебния лаптоп"
+          },
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "c36c01b0-8721-48e6-bcc1-acae5b50782e",
+            "revision": "80bbdf09-8890-4ca2-92db-8ea3c4cb951a"
+          },
+          "title": "Студен старт на демонстрацията",
+          "body": "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията. Това важи и ако бележките вече са кеширани."
+        }
+      }
+    },
+    "saved_native_reason": "grounded",
+    "saved_policy": "cg2.evidence.10.muse-diagnostic.1",
+    "review_method": "Single-assistant review of complete original text; provisional, not independent human adjudication or a provider answer.",
+    "endpoint_guidance": "Use an opening-versus-opening claim pair if adjudicating the real source-level conflict."
+  },
+  {
+    "case": "G08",
+    "relation_id": "7d9813975e649389044f0da265ef25193a5733c8b30fff30bd7460d3ece86f92",
+    "kind": "contradicts",
+    "direction": "symmetric",
+    "semantic_assessment": "incorrect",
+    "independent_source_reason": "A only assigns a baseline to a demo profile and laptop. It does not assert opening permission. Shared scope is not a contradictory proposition.",
+    "owner_question": null,
+    "sides": {
+      "a": {
+        "claim": {
+          "id": "cg2:451a9ca683376e5e5069f90bf48ca366a967871b2ad024e07dbaf68f14aa1af2",
+          "statement": "This baseline applies to the default demo profile on the company laptop.",
+          "subject": "This baseline",
+          "predicate": "applies to",
+          "value": "the default demo profile on the company laptop",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 119,
+              "end_utf8": 191,
+              "quote": "This baseline applies to the default demo profile on the company laptop."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 144,
+            "end_utf8": 190,
+            "quote": "the default demo profile on the company laptop"
+          },
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "77dc711f-f039-4ff3-a978-414dd6ce4d9e",
+            "revision": "f18fb934-fa49-4bf6-b94a-e74d0d7cc16a"
+          },
+          "title": "Offline demo baseline",
+          "body": "The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access. This baseline applies to the default demo profile on the company laptop."
+        }
+      },
+      "b": {
+        "claim": {
+          "id": "cg2:bc9c7dbf8266f2041269f92b23c67fa4d63e75d0e6eb81adbdf741beea14463e",
+          "statement": "В базовия демонстрационен профил записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията.",
+          "subject": "записаният проект",
+          "predicate": "не трябва да се отваря",
+          "value": null,
+          "polarity": "negative",
+          "modality": "prohibition",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 252,
+              "quote": "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 57,
+              "quote": "Студен старт на демонстрацията"
+            }
+          ],
+          "context_group": "demo-start",
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 175,
+                "end_utf8": 251,
+                "quote": "докато не мине онлайн проверка на сесията"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 98,
+            "quote": "В базовия демонстрационен профил на служебния лаптоп"
+          },
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "c36c01b0-8721-48e6-bcc1-acae5b50782e",
+            "revision": "80bbdf09-8890-4ca2-92db-8ea3c4cb951a"
+          },
+          "title": "Студен старт на демонстрацията",
+          "body": "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията. Това важи и ако бележките вече са кеширани."
+        }
+      }
+    },
+    "saved_native_reason": "grounded",
+    "saved_policy": "cg2.evidence.10.muse-diagnostic.1",
+    "review_method": "Single-assistant review of complete original text; provisional, not independent human adjudication or a provider answer."
+  },
+  {
+    "case": "G09",
+    "relation_id": "5829d38792a8b293f8e08a77f63dcf7df7b73a8ec47db18c1cdefafe1bb30117",
+    "kind": "contradicts",
+    "direction": "symmetric",
+    "semantic_assessment": "incorrect",
+    "independent_source_reason": "A is scope assignment; B extends applicability of the opening prohibition to cached notes. The original sources may conflict, but these selected endpoints do not.",
+    "owner_question": null,
+    "sides": {
+      "a": {
+        "claim": {
+          "id": "cg2:451a9ca683376e5e5069f90bf48ca366a967871b2ad024e07dbaf68f14aa1af2",
+          "statement": "This baseline applies to the default demo profile on the company laptop.",
+          "subject": "This baseline",
+          "predicate": "applies to",
+          "value": "the default demo profile on the company laptop",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 119,
+              "end_utf8": 191,
+              "quote": "This baseline applies to the default demo profile on the company laptop."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 144,
+            "end_utf8": 190,
+            "quote": "the default demo profile on the company laptop"
+          },
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "77dc711f-f039-4ff3-a978-414dd6ce4d9e",
+            "revision": "f18fb934-fa49-4bf6-b94a-e74d0d7cc16a"
+          },
+          "title": "Offline demo baseline",
+          "body": "The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access. This baseline applies to the default demo profile on the company laptop."
+        }
+      },
+      "b": {
+        "claim": {
+          "id": "cg2:7b08a179d3b8bdb972c67c6be9c568aa2e863bd691f8dbb95f587fde201710cc",
+          "statement": "Забраната за отваряне преди онлайн проверка важи и ако бележките вече са кеширани.",
+          "subject": "Това",
+          "predicate": "важи",
+          "value": null,
+          "polarity": "positive",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 253,
+              "end_utf8": 331,
+              "quote": "Това важи и ако бележките вече са кеширани."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 252,
+              "quote": "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията."
+            },
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 57,
+              "quote": "Студен старт на демонстрацията"
+            }
+          ],
+          "context_group": "demo-start",
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 274,
+                "end_utf8": 330,
+                "quote": "ако бележките вече са кеширани"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "c36c01b0-8721-48e6-bcc1-acae5b50782e",
+            "revision": "80bbdf09-8890-4ca2-92db-8ea3c4cb951a"
+          },
+          "title": "Студен старт на демонстрацията",
+          "body": "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията. Това важи и ако бележките вече са кеширани."
+        }
+      }
+    },
+    "saved_native_reason": "grounded",
+    "saved_policy": "cg2.evidence.10.muse-diagnostic.1",
+    "review_method": "Single-assistant review of complete original text; provisional, not independent human adjudication or a provider answer."
+  },
+  {
+    "case": "G10",
+    "relation_id": "981955dbd614e4d8bcce06038d5bcc76c9d831c8f343b39659031679fa8d7348",
+    "kind": "supersedes",
+    "direction": "b_to_a",
+    "semantic_assessment": "incorrect",
+    "independent_source_reason": "The prior endpoint says the old route gave a uniform baseline. It reports an explanatory effect, not the prior governing routing rule. The replacement evidence cannot turn that effect into a rule.",
+    "owner_question": null,
+    "sides": {
+      "a": {
+        "claim": {
+          "id": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+          "statement": "That gave us a uniform baseline.",
+          "subject": "That",
+          "predicate": "gave us a uniform baseline",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 73,
+              "end_utf8": 105,
+              "quote": "That gave us a uniform baseline,"
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+            "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+          },
+          "title": "Old default review path",
+          "body": "The August design sent every code review through the larger cloud model. That gave us a uniform baseline, but it made small formatting changes cost as much to initiate as changes to the release logic."
+        }
+      },
+      "b": {
+        "claim": {
+          "id": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+          "statement": "Оттук нататък локалните проверки са първи.",
+          "subject": "локалните проверки",
+          "predicate": "са първи",
+          "value": "първи",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 197,
+              "end_utf8": 411,
+              "quote": "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 197,
+              "end_utf8": 222,
+              "quote": "Оттук нататък"
+            },
+            "status": "active"
+          }
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+            "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+          },
+          "title": "Нов маршрут за преглед",
+          "body": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел. Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+        }
+      }
+    },
+    "saved_native_reason": "grounded",
+    "saved_policy": "cg2.evidence.10.muse-diagnostic.1",
+    "review_method": "Single-assistant review of complete original text; provisional, not independent human adjudication or a provider answer."
+  },
+  {
+    "case": "G11",
+    "relation_id": "e7be5356cfbcaa9b4d5b43dfac6900462f1e87d707908a2a3734359aa574549e",
+    "kind": "duplicates",
+    "direction": "symmetric",
+    "semantic_assessment": "defensible",
+    "independent_source_reason": "Both sources say a model choice/workspace setup is not authorization for future cloud source exposure. The English P1 modality possibility is misleading for cannot authorize, but the exact source assertions express the same prohibition on inferred permission.",
+    "owner_question": null,
+    "sides": {
+      "a": {
+        "claim": {
+          "id": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+          "statement": "Workspace setup cannot authorize future cloud requests.",
+          "subject": "Workspace setup",
+          "predicate": "cannot authorize",
+          "value": null,
+          "polarity": "negative",
+          "modality": "possibility",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 164,
+              "end_utf8": 205,
+              "quote": "it cannot authorize future cloud requests"
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 24,
+              "quote": "Cloud escalation consent"
+            }
+          ],
+          "context_group": "Cloud escalation consent",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 184,
+            "end_utf8": 205,
+            "quote": "future cloud requests"
+          },
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "dc8efcc8-1105-489e-a4b7-37fde4057132",
+            "revision": "64713f15-cd22-4e3b-a0e7-cfe08b405dc2"
+          },
+          "title": "Cloud escalation consent",
+          "body": "Cloud inference is permitted only after the developer sees the intended provider and approves the source exposure. Workspace setup can remember a model choice, but it cannot authorize future cloud requests."
+        }
+      },
+      "b": {
+        "claim": {
+          "id": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+          "statement": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове.",
+          "subject": "Изборът на облачен модел в настройките",
+          "predicate": "е разрешение да изпратим файлове",
+          "value": null,
+          "polarity": "negative",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 138,
+              "quote": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 75,
+              "quote": "Граница на съгласието при облачна заявка"
+            }
+          ],
+          "context_group": "title",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "ea646ff3-4ca9-4851-af93-f82645e6c069",
+            "revision": "10e5629f-50bb-4ef7-a690-c2e34dc13dcf"
+          },
+          "title": "Граница на съгласието при облачна заявка",
+          "body": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове. Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача."
+        }
+      }
+    },
+    "saved_native_reason": "grounded",
+    "saved_policy": "cg2.evidence.10.muse-diagnostic.1",
+    "review_method": "Single-assistant review of complete original text; provisional, not independent human adjudication or a provider answer."
+  },
+  {
+    "case": "G12",
+    "relation_id": "7f50d3ba79ce13156660182088ed69b101f23bb1af1d4d974138ccd26425b37b",
+    "kind": "supersedes",
+    "direction": "a_to_b",
+    "semantic_assessment": "defensible",
+    "independent_source_reason": "November explicitly cancels the August every-review cloud route and makes local checks first. The target selects the actual August routing rule, expressed as a historical fact. New local-first rule to old cloud-first rule is the correct direction.",
+    "owner_question": null,
+    "sides": {
+      "a": {
+        "claim": {
+          "id": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+          "statement": "Оттук нататък локалните проверки са първи.",
+          "subject": "локалните проверки",
+          "predicate": "са първи",
+          "value": "първи",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 197,
+              "end_utf8": 411,
+              "quote": "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 197,
+              "end_utf8": 222,
+              "quote": "Оттук нататък"
+            },
+            "status": "active"
+          }
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+            "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+          },
+          "title": "Нов маршрут за преглед",
+          "body": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел. Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+        }
+      },
+      "b": {
+        "claim": {
+          "id": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+          "statement": "The August design sent every code review through the larger cloud model.",
+          "subject": "The August design",
+          "predicate": "sent through the larger cloud model",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 72,
+              "quote": "The August design sent every code review through the larger cloud model."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 23,
+              "quote": "Old default review path"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 23,
+              "end_utf8": 40,
+              "quote": "every code review"
+            }
+          ],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 4,
+              "end_utf8": 10,
+              "quote": "August"
+            },
+            "status": "unspecified"
+          }
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+            "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+          },
+          "title": "Old default review path",
+          "body": "The August design sent every code review through the larger cloud model. That gave us a uniform baseline, but it made small formatting changes cost as much to initiate as changes to the release logic."
+        }
+      }
+    },
+    "saved_native_reason": "grounded",
+    "saved_policy": "cg2.evidence.10.muse-diagnostic.1",
+    "review_method": "Single-assistant review of complete original text; provisional, not independent human adjudication or a provider answer."
+  },
+  {
+    "case": "G13",
+    "relation_id": "a88ca3dd1333577172cf4d9f34cdd290ca2bd950e7a5ee3561d6f7313bf0a0a9",
+    "kind": "supersedes",
+    "direction": "a_to_b",
+    "semantic_assessment": "incorrect",
+    "independent_source_reason": "The old endpoint reports initiation-cost consequences. The November rule replaces the old routing rule, not the historical fact that the old route caused equal initiation costs.",
+    "owner_question": null,
+    "sides": {
+      "a": {
+        "claim": {
+          "id": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+          "statement": "Облачният модел се използва само за нерешени въпроси след потвърждение.",
+          "subject": "облачният модел",
+          "predicate": "се използва",
+          "value": "само за нерешени въпроси след потвърждение",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 197,
+              "end_utf8": 411,
+              "quote": "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 331,
+                "end_utf8": 410,
+                "quote": "само за нерешени въпроси след потвърждение"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 197,
+              "end_utf8": 222,
+              "quote": "Оттук нататък"
+            },
+            "status": "active"
+          }
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "ed36689b-780a-416f-9d03-bd6fc1b91841",
+            "revision": "46f26e32-0a54-4947-9e41-0ea9942cfbf5"
+          },
+          "title": "Нов маршрут за преглед",
+          "body": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел. Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+        }
+      },
+      "b": {
+        "claim": {
+          "id": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+          "statement": "It made small formatting changes cost as much to initiate as changes to the release logic.",
+          "subject": "it",
+          "predicate": "made cost as much to initiate as changes to the release logic",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 110,
+              "end_utf8": 200,
+              "quote": "it made small formatting changes cost as much to initiate as changes to the release logic."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        "source": {
+          "key": {
+            "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+            "object": "930f6080-4afd-436b-ae7a-107c8173c5fd",
+            "revision": "1fdeffc2-83f3-48c3-aafe-06022e2f2a66"
+          },
+          "title": "Old default review path",
+          "body": "The August design sent every code review through the larger cloud model. That gave us a uniform baseline, but it made small formatting changes cost as much to initiate as changes to the release logic."
+        }
+      }
+    },
+    "saved_native_reason": "grounded",
+    "saved_policy": "cg2.evidence.10.muse-diagnostic.1",
+    "review_method": "Single-assistant review of complete original text; provisional, not independent human adjudication or a provider answer."
+  }
+]

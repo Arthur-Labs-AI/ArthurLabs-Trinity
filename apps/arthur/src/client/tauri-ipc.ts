@@ -1,3 +1,4 @@
+import type { NexusRequest, NexusStudioState } from "./arthur-client";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
@@ -14,6 +15,11 @@ import {
   isKnowledgeObject,
   isMicrophonePermissionState,
   isOrganizationStatus,
+  isGraphEmbeddingOption,
+  isProjectEmbedding,
+  type GraphEmbeddingOption,
+  type GraphEmbeddingSelection,
+  type ProjectEmbedding,
   isProject,
   isProjectErrorPayload,
   isProjectGraph,
@@ -32,6 +38,15 @@ import {
   describeProjectNameProblem,
   isRelationErrorPayload,
   isRuntimeInfo,
+  isSyncErrorPayload,
+  isPairingErrorPayload,
+  isPairingView,
+  isJoinView,
+  isPairedDevicesView,
+  isConnectionTest,
+  isAddressSaved,
+  isSyncRun,
+  isSyncStatus,
   isVoiceCaptureErrorPayload,
   describeReviewInputProblem,
   isApprovalInfo,
@@ -82,8 +97,15 @@ import {
   type ProjectScope,
   type RelationFilter,
   type RuntimeInfo,
+  type SyncStatus,
+  type PairingView,
+  type JoinView,
+  type PairedDevicesView,
+  type ConnectionTest,
+  type AddressSaved,
+  type SyncRun,
 } from "@arthur/contracts";
-import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, VoiceCaptureError } from "./arthur-client";
+import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, SyncError, PairingError, VoiceCaptureError } from "./arthur-client";
 
 /**
  * The single module allowed to import `@tauri-apps/*`.
@@ -100,6 +122,84 @@ export async function fetchRuntimeInfo(call: Invoke = invoke): Promise<RuntimeIn
   const payload = await call("get_runtime_info");
   if (!isRuntimeInfo(payload)) {
     throw new Error("Native layer returned an invalid runtime info payload");
+  }
+  return payload;
+}
+
+/** The native layer rejects a sync setting with `{ code, message }`; anything else is passed through. */
+async function syncCall(command: string, args: Record<string, unknown> | undefined, call: Invoke): Promise<unknown> {
+  try {
+    return await invokeWith(call, command, args);
+  } catch (failure) {
+    if (isSyncErrorPayload(failure)) throw new SyncError(failure.code, failure.message);
+    throw failure;
+  }
+}
+
+/** The native layer rejects an add-a-device action with `{ code, message }`; anything else is passed through. */
+async function pairingCall(command: string, args: Record<string, unknown> | undefined, call: Invoke): Promise<unknown> {
+  try {
+    return await invokeWith(call, command, args);
+  } catch (failure) {
+    if (isPairingErrorPayload(failure)) throw new PairingError(failure.code, failure.message);
+    throw failure;
+  }
+}
+async function pairingView(command: string, args: Record<string, unknown> | undefined, call: Invoke): Promise<PairingView> {
+  const payload = await pairingCall(command, args, call);
+  if (!isPairingView(payload)) throw new Error("Native layer returned an invalid pairing payload");
+  return payload;
+}
+export const startPairingOverIpc = (call: Invoke = invoke): Promise<PairingView> => pairingView("start_pairing", undefined, call);
+export const fetchPairingStatus = (call: Invoke = invoke): Promise<PairingView> => pairingView("get_pairing_status", undefined, call);
+export const decidePairingOverIpc = (approve: boolean, call: Invoke = invoke): Promise<PairingView> => pairingView("decide_pairing", { approve: approve === true }, call);
+export const cancelPairingOverIpc = (call: Invoke = invoke): Promise<PairingView> => pairingView("cancel_pairing", undefined, call);
+
+async function joinView(command: string, args: Record<string, unknown> | undefined, call: Invoke): Promise<JoinView> {
+  const payload = await pairingCall(command, args, call);
+  if (!isJoinView(payload)) throw new Error("Native layer returned an invalid join payload");
+  return payload;
+}
+export const joinPairingOverIpc = (code: string, name: string, call: Invoke = invoke): Promise<JoinView> => joinView("join_pairing", { code, name }, call);
+export const fetchJoinStatus = (call: Invoke = invoke): Promise<JoinView> => joinView("get_join_status", undefined, call);
+export const cancelJoinOverIpc = (call: Invoke = invoke): Promise<JoinView> => joinView("cancel_join", undefined, call);
+
+export async function listPairedDevicesOverIpc(call: Invoke = invoke): Promise<PairedDevicesView> {
+  const payload = await invokeWith(call, "list_paired_devices", undefined);
+  if (!isPairedDevicesView(payload)) throw new Error("Native layer returned an invalid paired devices payload");
+  return payload;
+}
+export async function setPeerAddressOverIpc(fingerprint: string, address: string, call: Invoke = invoke): Promise<AddressSaved> {
+  const payload = await invokeWith(call, "set_peer_address", { fingerprint, address });
+  if (!isAddressSaved(payload)) throw new Error("Native layer returned an invalid address payload");
+  return payload;
+}
+async function syncRun(command: string, args: Record<string, unknown> | undefined, call: Invoke): Promise<SyncRun> {
+  const payload = await invokeWith(call, command, args);
+  if (!isSyncRun(payload)) throw new Error("Native layer returned an invalid sync payload");
+  return payload;
+}
+export const startSyncOverIpc = (fingerprint: string, call: Invoke = invoke): Promise<SyncRun> => syncRun("start_sync", { fingerprint }, call);
+export const fetchSyncRun = (call: Invoke = invoke): Promise<SyncRun> => syncRun("get_sync_run", undefined, call);
+export const clearSyncRunOverIpc = (call: Invoke = invoke): Promise<SyncRun> => syncRun("clear_sync_run", undefined, call);
+export async function testConnectionOverIpc(fingerprint: string, call: Invoke = invoke): Promise<ConnectionTest> {
+  const payload = await invokeWith(call, "test_connection", { fingerprint });
+  if (!isConnectionTest(payload)) throw new Error("Native layer returned an invalid connection test payload");
+  return payload;
+}
+
+/** Saves the sync switch; the answer is the new status. Starts no network activity. */
+export async function setSyncEnabledOverIpc(enabled: boolean, call: Invoke = invoke): Promise<SyncStatus> {
+  const payload = await syncCall("set_sync_enabled", { enabled: enabled === true }, call);
+  if (!isSyncStatus(payload)) throw new Error("Native layer returned an invalid sync status payload");
+  return payload;
+}
+
+/** Read-only: asks whether the change log is on; starts no network activity. */
+export async function fetchSyncStatus(call: Invoke = invoke): Promise<SyncStatus> {
+  const payload = await call("get_sync_status");
+  if (!isSyncStatus(payload)) {
+    throw new Error("Native layer returned an invalid sync status payload");
   }
   return payload;
 }
@@ -457,7 +557,7 @@ async function projectCall(command: string, args: Record<string, unknown> | unde
   try {
     return await call(command, args);
   } catch (failure) {
-    if (isProjectErrorPayload(failure)) throw new ProjectError(failure.code, failure.message);
+    if (isProjectErrorPayload(failure)) throw new ProjectError(failure.code, failure.message, failure);
     throw failure;
   }
 }
@@ -483,8 +583,33 @@ export async function getProjectOverIpc(projectId: string, call: Invoke = invoke
   return readProject(await projectCall("get_project", { projectId: requireId(projectId, "project id") }, call));
 }
 
-export async function createProjectOverIpc(name: string, call: Invoke = invoke): Promise<Project> {
-  return readProject(await projectCall("create_project", { name: validName(name) }, call));
+export async function createProjectOverIpc(name: string, call: Invoke = invoke, selection?: GraphEmbeddingSelection): Promise<Project> {
+  const args = { name: validName(name), ...(selection === undefined ? {} : { embeddingSelection: selection }) };
+  return readProject(await projectCall("create_project", args, call));
+}
+
+function readEmbedding(value: unknown): ProjectEmbedding {
+  if (!isProjectEmbedding(value)) throw new Error("Native layer returned invalid Graph embedding settings");
+  return value;
+}
+
+export async function listGraphEmbeddingOptionsOverIpc(call: Invoke = invoke): Promise<GraphEmbeddingOption[]> {
+  const value = await projectCall("list_graph_embedding_options", undefined, call);
+  if (!Array.isArray(value) || !value.every(isGraphEmbeddingOption)) throw new Error("Native layer returned invalid Graph model options");
+  return value;
+}
+
+export async function getGraphEmbeddingOverIpc(projectId: string, call: Invoke = invoke): Promise<ProjectEmbedding | null> {
+  const value = await projectCall("get_graph_embedding", { projectId: requireId(projectId, "project id") }, call);
+  return value === null ? null : readEmbedding(value);
+}
+
+export async function initializeInboxGraphOverIpc(selection: GraphEmbeddingSelection, call: Invoke = invoke): Promise<ProjectEmbedding> {
+  return readEmbedding(await projectCall("initialize_inbox_graph", { selection }, call));
+}
+
+export async function setGraphEmbeddingConsentOverIpc(projectId: string, enabled: boolean, call: Invoke = invoke): Promise<ProjectEmbedding> {
+  return readEmbedding(await projectCall("set_graph_embedding_consent", { projectId: requireId(projectId, "project id"), enabled }, call));
 }
 
 export async function renameProjectOverIpc(projectId: string, name: string, call: Invoke = invoke): Promise<Project> {
@@ -523,6 +648,25 @@ export async function getProjectGraphOverIpc(projectId: string, call: Invoke = i
   const payload = await projectCall("get_project_graph", { projectId: requireId(projectId, "project id") }, call);
   if (!isProjectGraph(payload)) throw new Error("Native layer returned an invalid project graph");
   return payload;
+}
+
+export async function exportProjectMasterOverIpc(projectId: string, call: Invoke = invoke): Promise<string> {
+  let path: unknown;
+  try {
+    path = await call("export_project_master", { projectId: requireId(projectId, "project id") });
+  } catch (failure) {
+    throw typeof failure === "string" ? new Error(failure) : failure;
+  }
+  if (typeof path !== "string" || !path.trim()) throw new Error("Native layer returned an invalid export path");
+  return path;
+}
+
+export async function nexusStudioOverIpc(projectId: string, request: NexusRequest, call: Invoke = invoke): Promise<NexusStudioState> {
+  try {
+    return await call("nexus_studio", { projectId: requireId(projectId, "project id"), request }) as NexusStudioState;
+  } catch (failure) {
+    throw typeof failure === "string" ? new Error(failure) : failure;
+  }
 }
 
 /** Ask Arthur. The scope is explicit and passed through untouched: this layer never substitutes the active project. */
@@ -576,6 +720,7 @@ export async function getGraphIntegrationDiagnosticsOverIpc(call: Invoke = invok
 export const purgeSemanticIndexOverIpc = (call: Invoke = invoke) => semanticOverIpc("purge_semantic_index", {}, call);
 
 const AI_MESSAGES: Record<string, string> = {
+  contributorConsentRequired: "Confirm the Muse Contributor training disclosure before saving the key.",
   invalidCredentialFormat: "That doesn’t look like a valid key. Paste it exactly as the provider gave it.",
   unknownProvider: "That provider isn’t supported.",
   unknownCapability: "That capability isn’t supported.",
@@ -600,7 +745,7 @@ async function aiConfigCall(command: string, args: Record<string, unknown>, call
 }
 
 export const getAiConfigOverIpc = (call: Invoke = invoke) => aiConfigCall("get_ai_config", {}, call);
-export const setCredentialOverIpc = (provider: AiProviderId, secret: string, call: Invoke = invoke) => aiConfigCall("set_provider_credential", { provider, secret }, call);
+export const setCredentialOverIpc = (provider: AiProviderId, secret: string, call: Invoke = invoke, contributorConsent?: boolean) => aiConfigCall("set_provider_credential", contributorConsent === undefined ? { provider, secret } : { provider, secret, contributorConsent }, call);
 export const deleteCredentialOverIpc = (provider: AiProviderId, call: Invoke = invoke) => aiConfigCall("delete_provider_credential", { provider }, call);
 export const completeSetupOverIpc = (call: Invoke = invoke) => aiConfigCall("complete_setup", {}, call);
 

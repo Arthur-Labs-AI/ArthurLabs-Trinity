@@ -26,7 +26,7 @@ use super::{
 };
 use crate::async_util::BoxFuture;
 use crate::providers::chat::{
-    complete_json_detailed, model_matches, ChatFailure, ChatRequest, Sampling, DEFAULT_ENDPOINT,
+    complete_json_detailed, ChatFailure, ChatRequest, Sampling, DEFAULT_ENDPOINT,
     LUNA_MODEL, LUNA_PRICE_IN, LUNA_PRICE_OUT,
 };
 use crate::providers::credentials::CredentialSource;
@@ -198,6 +198,9 @@ pub fn parse_draft(text: &str, model: String) -> Result<SynthesisDraft, Synthesi
 
 impl RevisionSynthesizer for OpenAiRevisionSynthesizer {
     fn identity(&self) -> ModelIdentity {
+        if self.credential.uses_opencode() {
+            return ModelIdentity { provider: "opencode", family: "muse-spark", model: crate::providers::chat::MUSE_MODEL.into() };
+        }
         ModelIdentity {
             provider: "openai",
             family: FAMILY,
@@ -264,10 +267,10 @@ impl RevisionSynthesizer for OpenAiRevisionSynthesizer {
                             usage.completion_tokens += completion.completion_tokens.unwrap_or(0);
                             usage.reasoning_tokens += completion.reasoning_tokens.unwrap_or(0);
                             // reasoning tokens are inside completion_tokens and billed as output
-                            usage.estimated_cost_usd = usage.prompt_tokens as f64 * LUNA_PRICE_IN
-                                + usage.completion_tokens as f64 * LUNA_PRICE_OUT;
+                            usage.estimated_cost_usd += completion.prompt_tokens.unwrap_or(0) as f64 * LUNA_PRICE_IN
+                                + completion.completion_tokens.unwrap_or(0) as f64 * if completion.requested_model == crate::providers::chat::MUSE_MODEL { crate::providers::chat::MUSE_PRICE_OUT } else { LUNA_PRICE_OUT };
                         }
-                        let Some(model) = completion.model.filter(|m| model_matches(m, MODEL))
+                        let Some(model) = completion.model.clone().filter(|_| completion.model_is_expected())
                         else {
                             self.fail("model_mismatch");
                             return Err(SynthesisFailure::ModelMismatch);

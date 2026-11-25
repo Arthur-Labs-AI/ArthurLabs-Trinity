@@ -1,9 +1,11 @@
 import { useMemo, type KeyboardEvent, type MouseEvent } from "react";
-import type { CognitiveRelation, CognitiveRelationKind, KnowledgeObjectKind } from "@arthur/contracts";
+import type { KnowledgeObjectKind } from "@arthur/contracts";
+import type { ConnectionKind, ConnectionRelation } from "./connection-relations";
 import { RelationMarkers } from "../../components/RelationArt";
 import { layoutGraph, type GraphNode, type GraphScale } from "./graph-layout";
 import { RELATION_GEOMETRY, RELATION_LABELS } from "./relation-style";
 import "./graph.css";
+import { translate } from "../../i18n";
 
 export type Selection = { type: "node"; id: string } | { type: "edge"; id: string } | null;
 
@@ -73,19 +75,19 @@ export function GraphCanvas({
   enabledKinds,
   isShown,
   scale = "full",
-  label = "Knowledge map",
+  label = translate("Knowledge map"),
 }: {
   objects: readonly GraphNode[];
   /** Nodes that belong to ANOTHER project, by id, with that project's name. They are drawn as marked, and are not ideas of this map. */
   externals?: ReadonlyMap<string, string>;
-  relations: readonly CognitiveRelation[];
+  relations: readonly ConnectionRelation[];
   selection?: Selection;
   /** Omit for a non-interactive preview. */
   onSelect?: (selection: Selection) => void;
   /** Hidden kinds are not drawn but never move the nodes. Omit to draw all. */
-  enabledKinds?: ReadonlySet<CognitiveRelationKind>;
+  enabledKinds?: ReadonlySet<ConnectionKind>;
   /** Further hides edges (e.g. by origin). Like `enabledKinds`, it never moves a node: the layout always sees every relation. */
-  isShown?: (relation: CognitiveRelation) => boolean;
+  isShown?: (relation: ConnectionRelation) => boolean;
   scale?: GraphScale;
   label?: string;
 }) {
@@ -142,23 +144,28 @@ export function GraphCanvas({
         const colour = `var(--rel-${relation.kind})`;
         const prefix = mini ? "mm" : "m";
         const marker = geometry.arrow ? `url(#${prefix}-${relation.kind})` : undefined;
-        const name = `Edge: ${titles.get(relation.sourceObjectId) ?? "?"} ${RELATION_LABELS[relation.kind]} ${titles.get(relation.targetObjectId) ?? "?"}`;
+        const tier = relation.related ? "related" : relation.cg25?.tier;
+        // Weaker evidence is drawn weaker: Related faint, Possible dashed, high uncertainty fainter still.
+        const suggested = relation.cg2?.status === "suggested" || tier === "possible";
+        const faint = tier === "related" || relation.cg25?.uncertainty === "high";
+        const name = translate("Edge: {p0} {p1} {p2}", { p0: titles.get(relation.sourceObjectId) ?? "?", p1: RELATION_LABELS[relation.kind], p2: titles.get(relation.targetObjectId) ?? "?" });
         const select = () => onSelect?.({ type: "edge", id: relation.id });
         return (
-          <g key={relation.id} className={`edge${dim ? " dim" : ""}${selected ? " selected" : ""}`} data-kind={relation.kind}>
+          <g key={relation.id} className={`edge${dim ? " dim" : ""}${selected ? " selected" : ""}`} data-kind={relation.kind} data-verification={relation.cg2?.status} data-tier={tier}>
             {selected && <path d={edge.path} fill="none" stroke={colour} strokeWidth={10} opacity={0.18} strokeLinecap="round" />}
             <path
               d={edge.path}
               fill="none"
               stroke={colour}
-              strokeWidth={geometry.width * (selected ? 1.25 : 1)}
-              strokeDasharray={geometry.dash || undefined}
+              strokeWidth={geometry.width * (selected ? 1.25 : 1) * (tier === "confirmed" ? 1.5 : 1)}
+              strokeDasharray={suggested ? "4 5" : geometry.dash || undefined}
+              opacity={faint ? 0.35 : suggested ? 0.65 : undefined}
               strokeLinecap={geometry.round ? "round" : "butt"}
               markerEnd={marker}
               markerStart={geometry.arrow === "bars" ? marker : undefined}
             />
             {geometry.double && <path d={edge.path} fill="none" stroke="var(--ground)" strokeWidth={1.7} />}
-            {!mini && onSelect && <path className="edge-hit" d={edge.path} role="button" tabIndex={0} aria-label={name} aria-pressed={selected} onClick={(event) => { event.stopPropagation(); select(); }} onKeyDown={activate(select)} />}
+            {!mini && onSelect && <path className="edge-hit" d={edge.path} role="button" tabIndex={0} aria-label={tier ? `${name} · ${translate(tier === "related" ? "Related" : tier === "possible" ? "Possible" : tier === "agreed" ? "Agreed" : "Confirmed")}` : suggested ? `${name} · ${translate("Suggested")}` : name} aria-pressed={selected} onClick={(event) => { event.stopPropagation(); select(); }} onKeyDown={activate(select)} />}
           </g>
         );
       })}
@@ -177,7 +184,7 @@ export function GraphCanvas({
             key={object.id}
             className={`node${selected ? " selected" : ""}${dim ? " dim" : ""}${project !== undefined ? " external" : ""}`}
             transform={`translate(${node.x},${node.y})`}
-            {...(interactive ? { role: "button", tabIndex: 0, "aria-label": project !== undefined ? `Node: ${object.title}, in ${project}` : `Node: ${object.title}`, "aria-pressed": selected, onClick: (event: MouseEvent) => { event.stopPropagation(); select(); }, onKeyDown: activate(select) } : {})}
+            {...(interactive ? { role: "button", tabIndex: 0, "aria-label": project !== undefined ? translate("Node: {title}, in {project}", { title: object.title, project: project }) : translate("Node: {title}", { title: object.title }), "aria-pressed": selected, onClick: (event: MouseEvent) => { event.stopPropagation(); select(); }, onKeyDown: activate(select) } : {})}
           >
             {selected && <circle r={node.r + 11} fill="var(--accent)" opacity={0.13} />}
             <g className="shape" data-kind={object.kind}>

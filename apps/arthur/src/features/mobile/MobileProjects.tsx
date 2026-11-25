@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from "react";
-import { INBOX_PROJECT_ID, type Project } from "@arthur/contracts";
+import { INBOX_PROJECT_ID, type GraphEmbeddingSelection, type Project } from "@arthur/contracts";
 import { Icon } from "../../components/icons";
 import { useProjects } from "../projects/projects-context";
+import { GraphEmbeddingFields, GraphEmbeddingSetup } from "../projects/GraphEmbeddingSetup";
+import { ManualMoveConflicts } from "../projects/MoveToProject";
 import { MobileSheet } from "./MobileSheet";
 import { useMobileNav } from "./mobile-nav";
+import { useT, translate } from "../../i18n";
 
 /**
  * The active project, in the top chrome next to Settings: "A.R.T.H.U.R ▾". It takes no slot in the bottom bar, and it is
@@ -14,7 +17,7 @@ export function ProjectChip() {
   const { openProjectSheet } = useMobileNav();
   if (!active) return null;
   return (
-    <button type="button" className="m-pchip" aria-haspopup="dialog" aria-label={`Project: ${active.name}. Change project`} onClick={openProjectSheet}>
+    <button type="button" className="m-pchip" aria-haspopup="dialog" aria-label={translate("Project: {name}. Change project", { name: active.name })} onClick={openProjectSheet}>
       <span className={active.isInbox ? "m-pchip-name inbox" : "m-pchip-name"}>{active.name}</span>
       <span className="m-pchip-caret" aria-hidden="true">
         <Icon name="chev" small />
@@ -27,23 +30,35 @@ type Draft = { kind: "new" } | { kind: "rename"; project: Project } | null;
 
 /** Choose a project, create one, and (secondarily) rename, archive or restore. A sheet, so every target is touch-sized. */
 export function ProjectSheet() {
+  const t = useT();
   const { projects, archived, active, error, clearError, switchTo, create, rename, archive, restore, openArchived } = useProjects();
   const { closeProjectSheet, openAsk } = useMobileNav();
   const [managing, setManaging] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(null);
   const [name, setName] = useState("");
+  const [selection, setSelection] = useState<GraphEmbeddingSelection | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [graphSetup, setGraphSetup] = useState(false);
 
   const startDraft = (next: Draft, initial: string) => {
     clearError();
     setDraft(next);
+    setSelection(null);
+    setGraphSetup(false);
     setName(initial);
   };
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!draft) return;
+    if (!draft || saving) return;
     if (draft.kind === "new") {
-      if ((await create(name)) !== null) closeProjectSheet();
+      if (!selection) return;
+      setSaving(true);
+      try {
+        if ((await create(name, { embedding: selection })) !== null) closeProjectSheet();
+      } finally {
+        setSaving(false);
+      }
     } else if (await rename(draft.project.id, name)) {
       setDraft(null);
       setManaging(null);
@@ -51,11 +66,11 @@ export function ProjectSheet() {
   }
 
   return (
-    <MobileSheet label="Projects" onClose={closeProjectSheet}>
+    <MobileSheet label={translate("Projects")} onClose={closeProjectSheet}>
       <div className="m-sbody">
-        <h2>Projects</h2>
-        <p className="m-sheet-note">Home, Ideas and Connections show one project at a time. New captures go into it.</p>
-        <ul className="m-plist" aria-label="Switch project">
+        <h2>{t("Projects")}</h2>
+        <p className="m-sheet-note">{t("Home, Ideas and Connections show one project at a time. New captures go into it.")}</p>
+        <ul className="m-plist" aria-label={t("Switch project")}>
           {projects.map((project) => (
             <li key={project.id} className={project.id === INBOX_PROJECT_ID ? "m-prow-wrap inbox" : "m-prow-wrap"}>
               <div className="m-prow-line">
@@ -69,40 +84,40 @@ export function ProjectSheet() {
                 >
                   <span className="m-prow-name">{project.name}</span>
                   <span className="m-prow-count">
-                    {project.objectCount} {project.objectCount === 1 ? "idea" : "ideas"}
+                    {project.objectCount} {project.objectCount === 1 ? translate("idea") : translate("ideas")}
                   </span>
                   {project.id === active?.id && <Icon name="check" small />}
                 </button>
                 {!project.isInbox && (
-                  <button type="button" className="m-tlink" aria-expanded={managing === project.id} aria-label={`Manage ${project.name}`} onClick={() => { setManaging(managing === project.id ? null : project.id); setDraft(null); clearError(); }}>
-                    Manage
+                  <button type="button" className="m-tlink" aria-expanded={managing === project.id} aria-label={translate("Manage {name}", { name: project.name })} onClick={() => { setManaging(managing === project.id ? null : project.id); setDraft(null); clearError(); }}>
+                    {t("Manage")}
                   </button>
                 )}
               </div>
               {managing === project.id && (
                 <div className="m-pmanage">
                   {draft?.kind === "rename" && draft.project.id === project.id ? (
-                    <form onSubmit={submit} aria-label="Rename project">
+                    <form onSubmit={submit} aria-label={t("Rename project")}>
                       <label className="m-field">
-                        <span>New name</span>
+                        <span>{t("New name")}</span>
                         <input value={name} maxLength={80} autoFocus onChange={(event) => setName(event.target.value)} autoComplete="off" />
                       </label>
                       <div className="m-sbar" style={{ padding: "12px 0 0", borderTop: 0 }}>
                         <button type="submit" className="m-pbtn sm" disabled={name.trim() === ""}>
-                          Rename
+                          {t("Rename")}
                         </button>
                         <button type="button" className="m-pbtn sm ghost" onClick={() => setDraft(null)}>
-                          Cancel
+                          {t("Cancel")}
                         </button>
                       </div>
                     </form>
                   ) : (
                     <div className="m-sbar" style={{ padding: 0, borderTop: 0 }}>
                       <button type="button" className="m-pbtn sm" onClick={() => startDraft({ kind: "rename", project }, project.name)}>
-                        Rename
+                        {t("Rename")}
                       </button>
                       <button type="button" className="m-pbtn sm ghost" onClick={async () => { if (await archive(project.id)) setManaging(null); }}>
-                        Archive
+                        {t("Archive")}
                       </button>
                     </div>
                   )}
@@ -112,34 +127,43 @@ export function ProjectSheet() {
           ))}
         </ul>
 
-        {draft?.kind === "new" ? (
-          <form onSubmit={submit} aria-label="New project">
+        {graphSetup && active && (
+          <GraphEmbeddingSetup key={active.id} project={active} onClose={() => setGraphSetup(false)} />
+        )}
+        {!graphSetup && (draft?.kind === "new" ? (
+          <form onSubmit={submit} aria-label={t("New project")}>
             <label className="m-field">
-              <span>Project name</span>
+              <span>{t("Project name")}</span>
               <input value={name} maxLength={80} autoFocus onChange={(event) => setName(event.target.value)} autoComplete="off" />
             </label>
+            <GraphEmbeddingFields onChange={setSelection} disabled={saving} />
             <div className="m-sbar" style={{ padding: "12px 0 0", borderTop: 0 }}>
-              <button type="submit" className="m-pbtn" disabled={name.trim() === ""}>
-                Create
+              <button type="submit" className="m-pbtn" disabled={name.trim() === "" || !selection || saving}>
+                {t("Create")}
               </button>
               <button type="button" className="m-pbtn ghost" onClick={() => setDraft(null)}>
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
           </form>
         ) : (
-          <button type="button" className="m-pbtn m-pnew" onClick={() => { setManaging(null); startDraft({ kind: "new" }, ""); }}>
-            <Icon name="plus" small />
-            New project
-          </button>
-        )}
+          <div className="m-sbar">
+            <button type="button" className="m-pbtn m-pnew" onClick={() => { setManaging(null); startDraft({ kind: "new" }, ""); }}>
+              <Icon name="plus" small />
+              {t("New project")}
+            </button>
+            {active && <button type="button" className="m-pbtn sm ghost" onClick={() => { clearError(); setManaging(null); setDraft(null); setGraphSetup(true); }}>
+              {t("Graph setup")}
+            </button>}
+          </div>
+        ))}
 
         {archived.length > 0 && (
           <>
             <h3 className="m-sec-t">
-              Archived<span className="m-n">{archived.length}</span>
+              {t("Archived")}<span className="m-n">{archived.length}</span>
             </h3>
-            <ul className="m-plist" aria-label="Archived projects">
+            <ul className="m-plist" aria-label={t("Archived projects")}>
               {archived.map((project) => (
                 <li key={project.id} className="m-prow-line">
                   <span className="m-prow archived">
@@ -148,7 +172,7 @@ export function ProjectSheet() {
                   <button
                     type="button"
                     className="m-tlink"
-                    aria-label={`Open ${project.name} read-only`}
+                    aria-label={translate("Open {name} read-only", { name: project.name })}
                     onClick={() => {
                       if (openArchived(project.id)) {
                         closeProjectSheet();
@@ -156,10 +180,10 @@ export function ProjectSheet() {
                       }
                     }}
                   >
-                    Open read-only
+                    {t("Open read-only")}
                   </button>
-                  <button type="button" className="m-tlink" aria-label={`Restore ${project.name}`} onClick={() => void restore(project.id)}>
-                    Restore
+                  <button type="button" className="m-tlink" aria-label={translate("Restore {name}", { name: project.name })} onClick={() => void restore(project.id)}>
+                    {t("Restore")}
                   </button>
                 </li>
               ))}
@@ -178,14 +202,15 @@ export function ProjectSheet() {
 
 /** Where an idea lives, and a touch-sized way to move it. Moving changes the project and nothing about the idea. */
 export function MoveSheet({ subject, currentProjectId, onMove, onClose }: { subject: string; currentProjectId: string; onMove: (projectId: string) => Promise<boolean>; onClose: () => void }) {
+  const t = useT();
   const { projects, error } = useProjects();
   const [busy, setBusy] = useState(false);
   return (
-    <MobileSheet label="Move to project" onClose={onClose}>
+    <MobileSheet label={translate("Move to project")} onClose={onClose}>
       <div className="m-sbody">
-        <h2>Move to project</h2>
-        <p className="m-sheet-note">“{subject}” keeps its words, its source and its history. Only its project changes.</p>
-        <ul className="m-plist" aria-label="Projects">
+        <h2>{t("Move to project")}</h2>
+        <p className="m-sheet-note">“{subject}{t("” keeps its words, its source and its history. Only its project changes.")}</p>
+        <ul className="m-plist" aria-label={t("Projects")}>
           {projects
             .filter((project) => project.id !== currentProjectId)
             .map((project) => (
@@ -203,7 +228,7 @@ export function MoveSheet({ subject, currentProjectId, onMove, onClose }: { subj
                 >
                   <span className="m-prow-name">{project.name}</span>
                   <span className="m-prow-count">
-                    {project.objectCount} {project.objectCount === 1 ? "idea" : "ideas"}
+                    {project.objectCount} {project.objectCount === 1 ? translate("idea") : translate("ideas")}
                   </span>
                 </button>
               </li>
@@ -214,6 +239,7 @@ export function MoveSheet({ subject, currentProjectId, onMove, onClose }: { subj
             {error}
           </p>
         )}
+        <ManualMoveConflicts />
       </div>
     </MobileSheet>
   );

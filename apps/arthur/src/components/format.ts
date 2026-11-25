@@ -1,4 +1,5 @@
-/** Time wording. Pure and clock-injectable so it can be tested without a real "now". */
+
+import { translate } from "../i18n";/** Time wording. Pure and clock-injectable so it can be tested without a real "now". */
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -11,12 +12,12 @@ export function relativeAge(iso: string, now: Date = new Date()): string {
   const then = new Date(iso);
   if (Number.isNaN(then.getTime())) return "";
   const diff = now.getTime() - then.getTime();
-  if (diff < MINUTE) return "just now";
-  if (diff < HOUR) return `${Math.floor(diff / MINUTE)} min ago`;
-  if (diff < DAY && startOfDay(then) === startOfDay(now)) return `${Math.floor(diff / HOUR)} h ago`;
+  if (diff < MINUTE) return translate("just now");
+  if (diff < HOUR) return translate("{p0} min ago", { p0: Math.floor(diff / MINUTE) });
+  if (diff < DAY && startOfDay(then) === startOfDay(now)) return translate("{p0} h ago", { p0: Math.floor(diff / HOUR) });
   const days = Math.round((startOfDay(now) - startOfDay(then)) / DAY);
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days} d ago`;
+  if (days === 1) return translate("Yesterday");
+  if (days < 7) return translate("{days} d ago", { days: days });
   return then.toLocaleDateString(undefined, { day: "numeric", month: "short" });
 }
 
@@ -25,8 +26,8 @@ export function dayLabel(iso: string, now: Date = new Date()): string {
   const then = new Date(iso);
   if (Number.isNaN(then.getTime())) return "";
   const days = Math.round((startOfDay(now) - startOfDay(then)) / DAY);
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
+  if (days === 0) return translate("Today");
+  if (days === 1) return translate("Yesterday");
   return then.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
 }
 

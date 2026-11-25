@@ -1,4 +1,4 @@
-import { INBOX_PROJECT_ID } from "@arthur/contracts";
+import { INBOX_PROJECT_ID, utf8ClaimSpanToStringRange } from "@arthur/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { ProjectError, RelationError } from "./arthur-client";
 import { createArthurClient } from "./index";
@@ -265,5 +265,27 @@ describe("projects over IPC", () => {
     expect(call).toHaveBeenCalledExactlyOnceWith("get_project_graph", { projectId: "p1" });
     await expect(make({ ...graph, externalObjects: [{ id: "o1", kind: "weird", title: "x", projectId: "p2", projectName: "O" }] }).client.getProjectGraph("p1")).rejects.toThrow("invalid project graph");
     await expect(make({ ...graph, relations: [{}] }).client.getProjectGraph("p1")).rejects.toThrow("invalid project graph");
+  });
+});
+
+
+describe("Graph v2 project contracts", () => {
+  it("converts UTF-8 byte anchors explicitly without splitting Cyrillic or a surrogate pair", () => {
+    const text = "Я🙂x";
+    expect(utf8ClaimSpanToStringRange(text, 2, 6)).toEqual([1, 3]);
+    expect(text.slice(...utf8ClaimSpanToStringRange(text, 2, 6)!)).toBe("🙂");
+    expect(utf8ClaimSpanToStringRange(text, 1, 6)).toBeNull();
+    expect(utf8ClaimSpanToStringRange(text, 2, 4)).toBeNull();
+  });
+
+  it("preserves structured manual relation conflict details from native", async () => {
+    const conflict = {
+      code: "manual_edge_move_conflict",
+      message: "Review the listed manual relations.",
+      relations: [{ relationId: "r1", kind: "extends", otherObjectId: "idea2", otherTitle: "Second idea", otherProjectId: "p1" }],
+    };
+    const invoke: Invoke = async () => { throw conflict; };
+    await expect(createArthurClient({ isTauri: true, tauriPlatform: "android" }, invoke).moveKnowledgeObject("idea1", "p2"))
+      .rejects.toMatchObject({ name: "ProjectError", code: conflict.code, details: conflict });
   });
 });

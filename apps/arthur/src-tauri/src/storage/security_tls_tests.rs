@@ -1,4 +1,4 @@
-//! E3A: REAL WINDOWS CNG / REAL ANDROID Keystore + SYNTHETIC PAKE CONTEXT ONLY.
+//! E3A: REAL WINDOWS CNG / REAL ANDROID Keystore + SYNTHETIC PAIRING CONTEXT ONLY.
 //! Disposable owners, no sockets, no production credentials or identity.
 #![cfg(any(windows, target_os = "android"))]
 use crate::{
@@ -65,13 +65,6 @@ impl Fixture {
                 preserve: false,
                 public,
             });
-        }
-        {
-            let c = owner.store().connection.lock().map_err(|_| E::Storage)?;
-            c.execute_batch(include_str!("enrollment_candidate.sql"))
-                .map_err(|_| E::Storage)?;
-            c.execute_batch(include_str!("enrollment_e2.sql"))
-                .map_err(|_| E::Storage)?;
         }
         let identity = OwnedDeviceIdentity::initialize(owner.store())?;
         let public = identity.public_identity()?;
@@ -237,8 +230,8 @@ pub(crate) fn context(a: &Fixture, b: &Fixture) -> Context {
         joiner_nonce: [2; 32],
         suite: composition::SUITE.into(),
         tls_server: composition::Endpoint::Sponsor,
-        pake_server: composition::Endpoint::Sponsor,
-        pake_client: composition::Endpoint::Joiner,
+        proof_server: composition::Endpoint::Sponsor,
+        proof_client: composition::Endpoint::Joiner,
     }
 }
 pub(crate) fn native_signatures() -> Result<()> {
@@ -412,8 +405,11 @@ pub(crate) fn mutual_tls() -> Result<()> {
         )
         .is_err(),
     )?;
+    // The device's own TLS key is real now (the pairing endpoint uses it); a key for a public key
+    // the store does not hold is still refused.
+    require(OwnedTlsKey::production(a.owner(), a.public.clone(), CertificateRole::Server).is_ok())?;
     require(
-        OwnedTlsKey::production(a.owner(), a.public.clone(), CertificateRole::Server).is_err(),
+        OwnedTlsKey::production(a.owner(), b.public.clone(), CertificateRole::Server).is_err(),
     )?;
     let h = PeerHello {
         network: Uuid::new_v4(),
@@ -448,10 +444,10 @@ pub(crate) fn mutual_tls() -> Result<()> {
         .map_err(|_| E::Storage)?
         .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
         .map_err(|_| E::Storage)?;
-    require(version == 9)
+    require(version == 17)
 }
 pub(crate) fn composition_checks() -> Result<()> {
-    use composition::lab::{Attempt, SyntheticPakeConfirmation};
+    use composition::lab::{Attempt, SyntheticPossessionProof};
     let a = Fixture::new()?;
     let b = Fixture::new()?;
     let c = Fixture::new()?;
@@ -465,7 +461,7 @@ pub(crate) fn composition_checks() -> Result<()> {
     )?;
     let expected = context(&a, &b);
     let digest = expected.digest(channel.exporter())?;
-    let confirmation = SyntheticPakeConfirmation::fixture(digest, digest);
+    let confirmation = SyntheticPossessionProof::fixture(digest, digest);
     let mut attempt = Attempt::new(expected.clone());
     require(
         attempt
@@ -487,7 +483,7 @@ pub(crate) fn composition_checks() -> Result<()> {
             .finish(
                 &expected,
                 &channel,
-                &SyntheticPakeConfirmation::fixture(digest, [0; 32]),
+                &SyntheticPossessionProof::fixture(digest, [0; 32]),
             )
             .is_err(),
     )?;
@@ -514,7 +510,7 @@ pub(crate) fn composition_checks() -> Result<()> {
                 .is_err(),
         )?;
     }
-    require(composition::audited_pake_adapter() == Err(E::N1AuditPending))?;
+    require(composition::reviewed_pairing_adapter() == Err(E::N1AuditPending))?;
     Ok(())
 }
 #[cfg(windows)]
@@ -544,7 +540,7 @@ fn e3a_05_composition_replay_downgrade_uks_and_channel_binding() {
 }
 
 pub(crate) fn reverse_tls_roles() -> Result<()> {
-    use composition::lab::{Attempt, SyntheticPakeConfirmation};
+    use composition::lab::{Attempt, SyntheticPossessionProof};
     let sponsor = Fixture::new()?;
     let joiner = Fixture::new()?;
     let channel = tls_lab::pair(
@@ -557,7 +553,7 @@ pub(crate) fn reverse_tls_roles() -> Result<()> {
     Attempt::new(expected.clone()).finish(
         &expected,
         &channel,
-        &SyntheticPakeConfirmation::fixture(digest, digest),
+        &SyntheticPossessionProof::fixture(digest, digest),
     )?;
     Ok(())
 }

@@ -1,4 +1,4 @@
-//! E-series acceptance: OS crypto is real; PAKE proofs below are metadata fixtures.
+//! E-series acceptance: OS crypto is real; pairing proofs below are metadata fixtures.
 //! E10/E13/E20 are BLOCKED, never credited using these fixtures.
 use super::{enrollment::*, identity::*, signed::*, transport::*, *};
 use crate::sync::{trust::TestTrust, *};
@@ -47,7 +47,6 @@ fn owner() -> (tempfile::TempDir, Arc<NativeRuntime>) {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().canonicalize().unwrap();
     let owner = NativeRuntime::acquire(&root).unwrap();
-    enrollment_store::install(owner.store());
     (dir, owner)
 }
 #[cfg(windows)]
@@ -77,7 +76,7 @@ fn e09_expired_proof_and_approval_commit_expired_state() {
     let ticket = r.reserve(&mut ch, 11).unwrap();
     let proof = CandidateProof::fixture(ticket, transcript(&root, &ch, &joiner));
     assert_eq!(
-        r.record_proof(&mut ch, proof, 130),
+        r.record_proof(&mut ch, proof, 310),
         Err(SecurityError::Expired)
     );
     assert_eq!(
@@ -95,7 +94,7 @@ fn e09_expired_proof_and_approval_commit_expired_state() {
             ch.id,
             &joiner.public_identity().unwrap(),
             hash,
-            320,
+            510,
             &admin.0
         ),
         Err(SecurityError::Expired)
@@ -227,21 +226,24 @@ fn e04_e05_signed_registry_replay_fork_wrong_network_and_forged_revoke() {
     assert_eq!(root.network, r.root().unwrap().network);
 }
 #[test]
-fn e07_rejection_sampling_preserves_zeroes_and_rejects_the_biased_tail() {
-    let mut draws = [u32::MAX, 42].into_iter();
-    let code = SecretCode::with_random(|b| {
-        b.copy_from_slice(&draws.next().unwrap().to_le_bytes());
+fn e07_pairing_secret_is_128_random_bits_never_zero_and_retries_a_zero_draw() {
+    let mut draws = 0;
+    let secret = PairingSecret::with_random(|b| {
+        draws += 1;
+        // The first draw is all zero and must be discarded, not accepted.
+        if draws > 1 {
+            b.fill(7);
+        }
         Ok(())
     })
     .unwrap();
-    assert_eq!(code.inspect(), b"000042");
-    assert!(SecretCode::with_random(|b| {
-        b.copy_from_slice(&u32::MAX.to_le_bytes());
-        Ok(())
-    })
-    .is_err());
-    let code = SecretCode::generate().unwrap();
-    assert!(code.inspect().iter().all(u8::is_ascii_digit));
+    assert_eq!(draws, 2);
+    assert_eq!(secret.inspect(), &[7u8; 16]);
+    assert!(PairingSecret::with_random(|_| Ok(())).is_err());
+    assert!(PairingSecret::from_bytes([0; 16]).is_err());
+    let a = PairingSecret::generate().unwrap();
+    let b = PairingSecret::generate().unwrap();
+    assert_ne!(a.inspect(), b.inspect());
 }
 #[cfg(windows)]
 #[test]
@@ -287,7 +289,7 @@ fn e09_expiry_backward_clock_and_cancel_erase_code_without_clearing_abuse() {
     let boot = r.startup().unwrap();
     let mut ch = r.issue_fixture(boot, 10).unwrap();
     assert!(matches!(
-        r.reserve(&mut ch, 130),
+        r.reserve(&mut ch, 310),
         Err(SecurityError::Expired)
     ));
     r.cancel(&mut ch).unwrap();
@@ -346,7 +348,9 @@ fn e11_e12_metadata_approval_exact_key_transcript_and_same_key_receipt_resume() 
         .sign_domain_separated(Domain::EnrollmentReceipt, &receipt)
         .unwrap();
     r.receipt(ch.id, &p, &grant, 14, channel, &sig).unwrap();
-    assert!(r.receipt(ch.id, &p, &grant, 5000, channel, &sig).is_err());
+    // A grant no longer expires an hour after it was signed (a paired device stays trusted until it is
+    // revoked), so the same receipt is still accepted at a much later time on the app's clock.
+    assert!(r.receipt(ch.id, &p, &grant, 5000, channel, &sig).is_ok());
     assert_eq!(
         o.store()
             .query_i64_for_test("SELECT count(*) FROM e_updates"),
@@ -408,16 +412,14 @@ fn e19_e22_registry_uses_runtime_owner_and_production_remains_closed() {
     let a = NativeRuntime::acquire(&root).unwrap();
     let b = NativeRuntime::acquire(&root).unwrap();
     assert!(Arc::ptr_eq(&a, &b));
-    assert!(matches!(
-        NetworkRegistry::candidate(a.store()),
-        Err(SecurityError::ActivationPending)
-    ));
-    assert!(matches!(
-        CandidateSyncStore::production(a.store()),
-        Err(Error::ActivationPending)
-    ));
-    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 9);
-    assert_eq!(enrollment_store::schema_version(a.store()), 9);
+    // From schema v11 the registry tables exist in every database; only the live pairing and the
+    // LAN transport stay closed.
+    assert!(NetworkRegistry::candidate(a.store()).is_ok());
+    // From schema v12 the import ledger exists in every database, so the real sync store opens;
+    // trust (`ClosedTrust`) and the LAN transport are what stay closed until a session builds them.
+    assert!(CandidateSyncStore::production(a.store()).is_ok());
+    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 20);
+    assert_eq!(enrollment_store::schema_version(a.store()), 12);
 }
 #[test]
 fn e09_memory_deadline_cannot_extend_the_durable_challenge() {
@@ -596,7 +598,7 @@ fn e02_public_registry_has_no_private_key_or_code_material_and_survives_reopen()
         r.root().unwrap().admin.device_id(),
         a.public_identity().unwrap().device_id()
     );
-    let schema = include_str!("../../storage/enrollment_candidate.sql");
+    let schema = include_str!("../../storage/m05_v11.sql");
     for forbidden in ["private_key", "password", "code_hash", "secret", "pake"] {
         assert!(!schema.contains(forbidden));
     }
@@ -699,7 +701,7 @@ fn e06_durable_revocation_and_real_import_share_one_owner_commit_order() {
         let local = admin.public_identity().unwrap().peer_id();
         let peer = remote.public_identity().unwrap().peer_id();
         install_candidate(target.store(), network, local, &[(peer, epoch)]).unwrap();
-        f::install_g3(target.store());
+        f::install_import(target.store());
         crate::storage::sync_store::grant_test_origins(target.store(), peer, &origins);
         target
             .store()

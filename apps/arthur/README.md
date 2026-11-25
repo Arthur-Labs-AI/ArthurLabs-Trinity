@@ -118,6 +118,34 @@ adb install -r src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-u
 `build.rs` links the native library with 16 KB page alignment, which newer
 Android devices and Google Play require.
 
+## Apple builds
+
+Both App Store platforms use the Arthur Studio record with bundle ID
+`dev.kaloyan.arthur`. Run these commands from `apps/arthur` on a Mac with
+Xcode, XcodeGen, and CocoaPods installed.
+
+```bash
+rustup target add aarch64-apple-ios aarch64-apple-darwin x86_64-apple-darwin
+rustup component add llvm-tools
+
+mkdir -p src-tauri/gen/apple/assets
+APPLE_DEVELOPMENT_TEAM=<team-id> npm run tauri -- ios build --archive-only
+npm run tauri -- build --target universal-apple-darwin --bundles app \
+  --config src-tauri/app-store.macos.json --no-sign
+```
+
+Distribute the iOS archive through Xcode Organizer using App Store Connect.
+For macOS, embed the matching Mac App Store Connect provisioning profile,
+sign the bundle with the team's app distribution certificate and sandbox
+entitlements, then use `productbuild` with a Mac Installer Distribution
+certificate to make the uploadable package. See the
+[Tauri App Store distribution guide](https://v2.tauri.app/distribute/app-store/).
+
+The App Store macOS configuration omits the external Nexus CLI integration.
+Apple builds currently support text capture. Native voice capture and
+playback use the Android bridge, and peer pairing and sync are available
+on Windows and Android.
+
 ## Local capture storage
 
 Captures are stored by the native layer in SQLite (`arthur.db` in the app data

@@ -27,7 +27,8 @@ getrandom = "=0.3.4"
 zeroize = "=1.9.0"
 rustls = { version = "=0.23.46", default-features = false, features = ["ring", "std"] }
 ring = "=0.17.14"
-tokio = { version = "1", features = ["time", "sync"] }
+tokio = { version = "1", features = ["time", "sync", "net", "io-util", "rt"] }
+tokio-rustls = { version = "=0.26.6", default-features = false }
 reqwest = { version = "0.12", default-features = false, features = ["multipart", "json", "rustls-tls-webpki-roots"] }
 unicode-normalization = "0.1"
 
@@ -39,18 +40,17 @@ windows-sys = { version = "=0.61.2", features = ["Win32_NetworkManagement_IpHelp
 [target.'cfg(target_os = "android")'.dependencies]
 libc = "0.2"
 jni = "=0.21.1"
-# Qualification only; optional dependency is absent from default Android builds.
-opaque-ke = { version = "=4.0.1", default-features = false, features = ["ristretto255", "argon2"], optional = true }
-rand = { version = "=0.8.6", optional = true }
-argon2 = { version = "=0.5.3", features = ["zeroize"], optional = true }
 
 [features]
+cg2-ui-fixture = []
+mac-app-store = []
 # Explicit debug instrumentation harness; rejected in release builds.
-android-identity-tests = ["dep:opaque-ke", "dep:rand", "dep:argon2", "tokio/net", "tokio/io-util", "tokio/rt"]
+android-identity-tests = ["tokio/net", "tokio/io-util", "tokio/rt"]
 
 [dev-dependencies]
 tokio = { version = "1", features = ["net", "io-util", "rt"] }
 tempfile = "3.27.0"
-opaque-ke = { version = "=4.0.1", default-features = false, features = ["ristretto255", "argon2"] }
-rand = "=0.8.6"
-argon2 = { version = "=0.5.3", features = ["zeroize"] }
+
+[[example]]
+name = "cognitive_graph_bench"
+test = true

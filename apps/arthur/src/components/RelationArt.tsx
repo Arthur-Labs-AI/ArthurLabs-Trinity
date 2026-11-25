@@ -1,13 +1,13 @@
-import { RELATION_KINDS, type CognitiveRelationKind } from "@arthur/contracts";
+import { CONNECTION_KINDS, type ConnectionKind } from "../features/graph/connection-relations";
 import { RELATION_GEOMETRY } from "../features/graph/relation-style";
 
-const colour = (kind: CognitiveRelationKind): string => `var(--rel-${kind})`;
+const colour = (kind: ConnectionKind): string => `var(--rel-${kind})`;
 
 /** Arrowheads and end-bars for every relation kind. Render once inside any <svg> that draws edges. */
 export function RelationMarkers({ prefix = "m" }: { prefix?: string }) {
   return (
     <defs>
-      {RELATION_KINDS.map((kind) => {
+      {CONNECTION_KINDS.map((kind) => {
         const arrow = RELATION_GEOMETRY[kind].arrow;
         const c = colour(kind);
         const common = { id: `${prefix}-${kind}`, viewBox: "0 0 12 12", refY: 6, markerHeight: 12, markerUnits: "userSpaceOnUse" as const };
@@ -54,7 +54,7 @@ export function RelationMarkers({ prefix = "m" }: { prefix?: string }) {
 }
 
 /** A small line drawn with exactly the geometry the graph uses. Decorative: the kind is always named in text beside it. */
-export function RelationSwatch({ kind, width = 34 }: { kind: CognitiveRelationKind; width?: number }) {
+export function RelationSwatch({ kind, width = 34 }: { kind: ConnectionKind; width?: number }) {
   const g = RELATION_GEOMETRY[kind];
   const c = colour(kind);
   const e = width - 2;

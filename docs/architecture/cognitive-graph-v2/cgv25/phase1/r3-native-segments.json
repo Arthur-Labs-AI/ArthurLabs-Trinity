@@ -1,0 +1,998 @@
+[
+  {
+    "object": "7ab6a48a-d01d-4b82-b67e-b076a49960f2",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 66,
+        "modality": "requirement",
+        "polarity": "positive",
+        "start": 0,
+        "text": "The control plane should assign one owner to each active workflow."
+      },
+      {
+        "conditions": [
+          [
+            "if",
+            "when a run paused or failed"
+          ]
+        ],
+        "end": 197,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 67,
+        "text": "The owner records transitions in a durable run ledger so a human can tell which agent was responsible when a run paused or failed."
+      }
+    ],
+    "title": "Run ledger ownership"
+  },
+  {
+    "object": "f58df15d-37e1-4dec-ab82-d19f770feb21",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 147,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "За всеки активен работен процес контролният слой определя само един отговорник."
+      },
+      {
+        "conditions": [],
+        "end": 348,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 148,
+        "text": "Преходите се записват в устойчив журнал, за да се вижда кой агент е водил изпълнението при спиране или грешка."
+      }
+    ],
+    "title": "Един отговорник за изпълнението"
+  },
+  {
+    "object": "f79f2ebf-bf5d-43fc-addb-92a15c65b788",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 99,
+        "modality": "possibility",
+        "polarity": "positive",
+        "start": 0,
+        "text": "A worker may hand a run to a replacement only after the run ledger contains a committed checkpoint."
+      },
+      {
+        "conditions": [],
+        "end": 227,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 100,
+        "text": "The replacement takes over from the checkpoint and writes the handoff with both worker identifiers and the last completed step."
+      }
+    ],
+    "title": "Handing a run to another worker"
+  },
+  {
+    "object": "63269372-82d3-496d-9f7d-a214a8953ee8",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 158,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Първият пилот допуска до три едновременно активни агента в едно работно пространство."
+      },
+      {
+        "conditions": [],
+        "end": 347,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 159,
+        "text": "Проверките в изолирана среда могат да чакат на опашка, без да блокират писането на код на разработчика."
+      }
+    ],
+    "title": "Граница за паралелните работници"
+  },
+  {
+    "object": "ebfef6c3-26e2-412d-b5e9-d22e430465e3",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 87,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "In the October replay, long code checks occupied all three worker slots for 19 minutes."
+      },
+      {
+        "conditions": [],
+        "end": 237,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 88,
+        "text": "Short review jobs finished promptly after one slot was reserved for reviews, which supports keeping an explicit lane for short work during the pilot."
+      }
+    ],
+    "title": "Queue starvation in the night build"
+  },
+  {
+    "object": "8c8d2db1-3fe2-4e8a-b4d2-613163363702",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 85,
+        "modality": "requirement",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Long-term team memory should record a source revision and the workspace that owns it."
+      },
+      {
+        "conditions": [
+          [
+            "if",
+            "When a cited document changes"
+          ]
+        ],
+        "end": 203,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 86,
+        "text": "When a cited document changes, keep the old entry for history and remove it from the default context given to agents."
+      }
+    ],
+    "title": "Memory entries with provenance"
+  },
+  {
+    "object": "319dc8da-6ec5-465c-bedc-19286624d489",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 221,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 0,
+        "text": "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично."
+      },
+      {
+        "conditions": [],
+        "end": 380,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 222,
+        "text": "Можем да го оставим в бележките за ръчен преглед, докато намерим оригиналния източник."
+      }
+    ],
+    "title": "Памет без валиден източник"
+  },
+  {
+    "object": "dc36ae6e-82b3-4b07-8c0d-6ae57ef00c11",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 75,
+        "modality": "requirement",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Typed graph links should help developers find the source behind a decision."
+      },
+      {
+        "conditions": [],
+        "end": 170,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 76,
+        "text": "A dependency arrow belongs in the graph only after the source makes the prerequisite explicit."
+      },
+      {
+        "conditions": [],
+        "end": 251,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 171,
+        "text": "A search hit alone is useful for navigation but does not establish a dependency."
+      }
+    ],
+    "title": "Graph edges as navigation"
+  },
+  {
+    "object": "e3bab442-8cee-4978-ae95-f2279562cb34",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 168,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "При редакция на документ старата връзка остава в историята с цитата от тогавашната ревизия."
+      },
+      {
+        "conditions": [],
+        "end": 353,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 169,
+        "text": "Текущият изглед показва връзката едва след проверка спрямо новия текст, дори заглавието да е същото."
+      }
+    ],
+    "title": "Кога да пазим стара връзка"
+  },
+  {
+    "object": "4ba1c195-31d9-41b8-aab7-49a98da9f88b",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [
+          [
+            "if",
+            "когато точните думи са различни"
+          ]
+        ],
+        "end": 176,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Индексът съхранява резюмета на решения, за да намираме темите и когато точните думи са различни."
+      },
+      {
+        "conditions": [],
+        "end": 373,
+        "modality": "possibility",
+        "polarity": "negative",
+        "start": 177,
+        "text": "При конфликт отваряме оригиналния документ; резюмето служи за търсене и не може да замени доказателството."
+      }
+    ],
+    "title": "Локален индекс на техническите решения"
+  },
+  {
+    "object": "bc5336f4-943e-4256-b920-d4ac0a290009",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 118,
+        "modality": "requirement",
+        "polarity": "negative",
+        "start": 0,
+        "text": "The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access."
+      },
+      {
+        "conditions": [],
+        "end": 191,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 119,
+        "text": "This baseline applies to the default demo profile on the company laptop."
+      }
+    ],
+    "title": "Offline demo baseline"
+  },
+  {
+    "object": "1068945a-2efa-4acf-bf9e-2f3c7d726a91",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 252,
+        "modality": "prohibition",
+        "polarity": "negative",
+        "start": 0,
+        "text": "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията."
+      },
+      {
+        "conditions": [
+          [
+            "if",
+            "ако бележките вече са кеширани"
+          ]
+        ],
+        "end": 331,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 253,
+        "text": "Това важи и ако бележките вече са кеширани."
+      }
+    ],
+    "title": "Студен старт на демонстрацията"
+  },
+  {
+    "object": "4057b092-eacb-4735-9ffc-6660ffae4b11",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 74,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Every offline capture gets an identifier before it enters the local queue."
+      },
+      {
+        "conditions": [
+          [
+            "if",
+            "When the connection returns"
+          ]
+        ],
+        "end": 203,
+        "modality": "requirement",
+        "polarity": "negative",
+        "start": 75,
+        "text": "When the connection returns, replay must reuse that identifier so interrupted sync cannot create two copies of the same capture."
+      }
+    ],
+    "title": "Offline queue with idempotent replay"
+  },
+  {
+    "object": "43fee0e9-3a8b-4639-be49-39db243f25b7",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 151,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 0,
+        "text": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет."
+      },
+      {
+        "conditions": [],
+        "end": 346,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 152,
+        "text": "При няколко дълги файла показваме, че контекстът е ограничен, и запазваме черновата за по-късна обработка."
+      }
+    ],
+    "title": "Локален модел за кратки обобщения"
+  },
+  {
+    "object": "6b009c35-758d-4b6b-bdfc-b09db624a967",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 102,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 0,
+        "text": "On six company laptops, the local model completed 31 of 32 single-file summaries without a connection."
+      },
+      {
+        "conditions": [],
+        "end": 232,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 103,
+        "text": "Three multi-file summaries cut important context, so the pilot supports making single-file summaries the initial offline feature."
+      }
+    ],
+    "title": "Laptop pilot observations"
+  },
+  {
+    "object": "76380989-bc07-42f8-907e-b899d23204b8",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 114,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Cloud inference is permitted only after the developer sees the intended provider and approves the source exposure."
+      },
+      {
+        "conditions": [],
+        "end": 206,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 115,
+        "text": "Workspace setup can remember a model choice, but it cannot authorize future cloud requests."
+      }
+    ],
+    "title": "Cloud escalation consent"
+  },
+  {
+    "object": "682ec4f5-828b-4b3a-86d6-7f9beb07691c",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 138,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 0,
+        "text": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове."
+      },
+      {
+        "conditions": [],
+        "end": 346,
+        "modality": "requirement",
+        "polarity": "positive",
+        "start": 139,
+        "text": "Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача."
+      }
+    ],
+    "title": "Граница на съгласието при облачна заявка"
+  },
+  {
+    "object": "0c614470-69b5-4a0c-86ac-cea811110ac9",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 72,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "The August design sent every code review through the larger cloud model."
+      },
+      {
+        "conditions": [],
+        "end": 200,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 73,
+        "text": "That gave us a uniform baseline, but it made small formatting changes cost as much to initiate as changes to the release logic."
+      }
+    ],
+    "title": "Old default review path"
+  },
+  {
+    "object": "f3aa10be-e87c-46ae-8eb8-846e49110ea4",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 196,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел."
+      },
+      {
+        "conditions": [],
+        "end": 411,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 197,
+        "text": "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+      }
+    ],
+    "title": "Нов маршрут за преглед"
+  },
+  {
+    "object": "7b490167-5836-49b4-9fe7-0cc43b093734",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 142,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "При прекъсване след изпращане държим резерва до изясняване на потреблението."
+      },
+      {
+        "conditions": [
+          [
+            "if",
+            "Ако доставчикът върне надеждни данни"
+          ]
+        ],
+        "end": 378,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 143,
+        "text": "Ако доставчикът върне надеждни данни, освобождаваме само неизползваната част и пазим отделно сумата по конфигурираната тарифа."
+      }
+    ],
+    "title": "Резерв при прекъсната заявка"
+  },
+  {
+    "object": "f278f05c-e0b1-455e-8e04-d6f4dfa9cde7",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 108,
+        "modality": "possibility",
+        "polarity": "positive",
+        "start": 0,
+        "text": "An agent may read a source only while the project still owns it and the workspace permission remains active."
+      },
+      {
+        "conditions": [],
+        "end": 210,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 109,
+        "text": "Cached search results do not carry permission forward after a document is moved or access is revoked."
+      }
+    ],
+    "title": "Source boundaries for agent tools"
+  },
+  {
+    "object": "f190d138-5cb9-44cc-9440-2a60543768fd",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 231,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Преди агентът да използва кеширана препратка, проверяваме дали документът все още е в същия проект и дали достъпът е разрешен."
+      },
+      {
+        "conditions": [],
+        "end": 329,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 232,
+        "text": "Преместен файл не се отваря от стария работен процес."
+      }
+    ],
+    "title": "Смяна на достъпа по време на работа"
+  },
+  {
+    "object": "44a1f153-eaf6-4de1-8da6-456a51bc12ec",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 86,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Support staff need run identifiers, stage names, usage totals, and failure categories."
+      },
+      {
+        "conditions": [],
+        "end": 143,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 87,
+        "text": "They do not need source text or secrets in trace events."
+      },
+      {
+        "conditions": [
+          [
+            "if",
+            "If an example is needed"
+          ]
+        ],
+        "end": 226,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 144,
+        "text": "If an example is needed, the workspace owner prepares a separate redacted capture."
+      }
+    ],
+    "title": "Redacted traces for team support"
+  },
+  {
+    "object": "75445723-5572-4ecd-9674-b37ee2dbf4df",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 182,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 0,
+        "text": "Материалите за вътрешното обучение остават в локалната папка, докато авторът не приключи прегледа."
+      },
+      {
+        "conditions": [],
+        "end": 320,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 183,
+        "text": "Това правило важи за учебните файлове, а не за телеметрията на платформата."
+      }
+    ],
+    "title": "Локално пазене на учебни примери"
+  },
+  {
+    "object": "01a4393b-cb56-406c-8f38-07b1bbc2b10a",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 117,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace."
+      },
+      {
+        "conditions": [],
+        "end": 225,
+        "modality": "possibility",
+        "polarity": "positive",
+        "start": 118,
+        "text": "The run kept its earlier trace, and the owner could still inspect why the original tool request was denied."
+      }
+    ],
+    "title": "Isolation test with a moved source"
+  },
+  {
+    "object": "dff678df-6c57-49e1-8fb4-bdfa1ec5c7a7",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 132,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+      },
+      {
+        "conditions": [],
+        "end": 197,
+        "modality": "possibility",
+        "polarity": "positive",
+        "start": 133,
+        "text": "The proposal may stay in draft while the checks are unavailable."
+      }
+    ],
+    "title": "Proof requirement for changing build rules"
+  },
+  {
+    "object": "b687fbb0-85b2-403a-97b6-2774fea72114",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 159,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора."
+      },
+      {
+        "conditions": [],
+        "end": 356,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 160,
+        "text": "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+      }
+    ],
+    "title": "Резултат от повторяемите проверки"
+  },
+  {
+    "object": "6a415de7-af1d-436a-95af-f8ca30ac242c",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 162,
+        "modality": "requirement",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Because the clean-checkout experiment revealed local-only passes, the first review template should ask for the command, source revision, and exit status together."
+      },
+      {
+        "conditions": [],
+        "end": 247,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 163,
+        "text": "That decision comes from the experiment rather than a preference for longer reports."
+      }
+    ],
+    "title": "Choosing the first verification template"
+  },
+  {
+    "object": "14f8e293-43be-4a02-b998-9b175ebddcdc",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 185,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Шаблонът за предаване на задача съдържа целта, нерешените въпроси и една команда за възпроизвеждане."
+      },
+      {
+        "conditions": [],
+        "end": 354,
+        "modality": "possibility",
+        "polarity": "negative",
+        "start": 186,
+        "text": "Не е нужен пълен чат, стига следващият разработчик да може да започне от правилната ревизия."
+      }
+    ],
+    "title": "Време за възстановяване на контекста"
+  },
+  {
+    "object": "9a2117a6-f347-45b1-a088-1bba7bc1664f",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 68,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Offer a shortcut to open the current review checklist in the editor."
+      },
+      {
+        "conditions": [
+          [
+            "if",
+            "when they prefer"
+          ]
+        ],
+        "end": 186,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 69,
+        "text": "The shortcut changes navigation only, and a developer can keep using the checklist through the menu when they prefer."
+      }
+    ],
+    "title": "Editor shortcuts for recurring reviews"
+  },
+  {
+    "object": "0c9e5f8c-190c-4047-9f7b-f5dd32a62957",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 69,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "A reviewer agent can comment on a proposed patch and request a check."
+      },
+      {
+        "conditions": [],
+        "end": 213,
+        "modality": "requirement",
+        "polarity": "positive",
+        "start": 70,
+        "text": "Only the owner agent writes to the working branch after the required checks, so review and execution leave different entries in the run ledger."
+      }
+    ],
+    "title": "Read-only reviewer role"
+  },
+  {
+    "object": "9adba29e-11f0-46d6-9ae0-e9d70c97d6b1",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [
+          [
+            "if",
+            "Ако работникът загуби връзка преди запис на контролната точка"
+          ]
+        ],
+        "end": 208,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Ако работникът загуби връзка преди запис на контролната точка, новият работник чака възстановяването на журнала."
+      },
+      {
+        "conditions": [],
+        "end": 362,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 209,
+        "text": "Не приемаме последното съобщение в чата за доказателство, че стъпката е приключила."
+      }
+    ],
+    "title": "Отказ при незавършено предаване"
+  },
+  {
+    "object": "c095ff05-20cd-44e6-bfe6-740b558558d7",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [
+          [
+            "if",
+            "If the application stops after dispatch"
+          ]
+        ],
+        "end": 89,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "If the application stops after dispatch, preserve the attempt identifier and reservation."
+      },
+      {
+        "conditions": [],
+        "end": 219,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 90,
+        "text": "On restart, mark the result uncertain until a response or an operator can reconcile it, leaving unrelated completed steps intact."
+      }
+    ],
+    "title": "Restart during provider response"
+  },
+  {
+    "object": "727f7e2b-632a-4ba1-b12b-94f0682e3eca",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 184,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 0,
+        "text": "При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката."
+      },
+      {
+        "conditions": [],
+        "end": 373,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 185,
+        "text": "Другите завършени стъпки останаха видими, което подкрепя отделното състояние „неизвестен резултат“."
+      }
+    ],
+    "title": "Тест на възстановяването след прекъсване"
+  },
+  {
+    "object": "01ba943a-b8fd-4250-af74-fcf517550ce3",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 187,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "За следващия вторник избираме заседателната стая до терасата и оставяме 15 минути за неформални срещи."
+      },
+      {
+        "conditions": [],
+        "end": 300,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 188,
+        "text": "Кафето е по желание, а списъкът с посетители е при рецепцията."
+      }
+    ],
+    "title": "Среща на екипа във вторник"
+  },
+  {
+    "object": "41cc14c6-ad8c-4b40-835c-714cbaaeb109",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 90,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Test Bulgarian and English onboarding messages with people using the language they prefer."
+      },
+      {
+        "conditions": [],
+        "end": 198,
+        "modality": "assertion",
+        "polarity": "negative",
+        "start": 91,
+        "text": "Measure whether each person can find the project selector and identify the source of an idea without hints."
+      }
+    ],
+    "title": "Localized onboarding reminders"
+  },
+  {
+    "object": "1892dffc-44d7-4a6c-a51c-3f3d221e1317",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 213,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "В първите интервюта четирима души потърсиха разходите под настройките на проекта, а двама под глобалните настройки."
+      },
+      {
+        "conditions": [],
+        "end": 355,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 214,
+        "text": "Затова в прототипа оставяме кратка препратка до сумата за конкретния проект."
+      }
+    ],
+    "title": "Избор на етикет за настройките"
+  },
+  {
+    "object": "f61132ee-2283-4f0a-a625-84b05e4a8fee",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [
+          [
+            "if",
+            "When the status page is delayed"
+          ]
+        ],
+        "end": 102,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "When the status page is delayed, place a plain notice in the app that shows the last confirmed update."
+      },
+      {
+        "conditions": [],
+        "end": 195,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 103,
+        "text": "The notice needs a timestamp and wording that distinguishes an outage from an unknown state."
+      }
+    ],
+    "title": "User-facing service notice"
+  },
+  {
+    "object": "d76248c6-3224-49cc-8c7c-c3d386007302",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 126,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "Сукулентите край северния прозорец се поливат веднъж на две седмици."
+      },
+      {
+        "conditions": [
+          [
+            "if",
+            "Ако почвата още е влажна"
+          ]
+        ],
+        "end": 285,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 127,
+        "text": "Ако почвата още е влажна, пропускаме поливането и проверяваме отново след няколко дни."
+      }
+    ],
+    "title": "Поддръжка на растенията в офиса"
+  },
+  {
+    "object": "afd48f9d-76c7-4ca2-a1bc-68d9f6ac9c2c",
+    "project": "83d0c4a3-3d8f-40c3-9200-fd70bd905369",
+    "segments": [
+      {
+        "conditions": [],
+        "end": 83,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 0,
+        "text": "For the beta, send release notifications in the workspace’s local business hours."
+      },
+      {
+        "conditions": [],
+        "end": 178,
+        "modality": "assertion",
+        "polarity": "positive",
+        "start": 84,
+        "text": "An urgent incident page follows the on-call schedule, which is a separate notification policy."
+      }
+    ],
+    "title": "Quiet hours for release notifications"
+  }
+]

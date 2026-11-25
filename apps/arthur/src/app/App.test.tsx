@@ -17,7 +17,7 @@ describe("App shell", () => {
     expect(within(nav()).getAllByRole("button").map((b) => b.textContent?.replace(/\d+$/, ""))).toEqual(["Home", "Ideas", "Connections", "Evolution", "Review", "Ask ArthurCtrl K"]);
     expect(within(screen.getByRole("navigation", { name: "Secondary" })).getByRole("button", { name: "Settings" })).toBeTruthy();
     expect(within(nav()).getByRole("button", { name: "Home" }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getByText("Arthur", { selector: "b" })).toBeTruthy();
+    expect(screen.getByText("Arthur Studio", { selector: "b" })).toBeTruthy();
     expect(await screen.findByLabelText("Thought")).toBeTruthy();
   });
 

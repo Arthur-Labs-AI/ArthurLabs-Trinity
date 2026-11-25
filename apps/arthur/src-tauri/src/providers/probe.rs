@@ -6,6 +6,7 @@
 use std::time::Duration;
 
 use serde::Serialize;
+use serde_json::Value;
 
 use super::credentials::ApiKey;
 use super::http;
@@ -45,6 +46,52 @@ pub async fn probe_models(api_base: &str, key: &ApiKey, models: &[&str]) -> Prob
     ProbeOutcome::Connected
 }
 
+/// Go authenticates and exposes the subscription meters at /usage. Its model
+/// catalog is a list, so a per-model lookup can return 404 for a valid model.
+pub async fn probe_opencode_go(api_base: &str, key: &ApiKey, model: &str) -> ProbeOutcome {
+    let Ok(client) = http::client(TIMEOUT) else {
+        return ProbeOutcome::Unreachable;
+    };
+    let base = api_base.trim_end_matches('/');
+    let usage = match get_metadata(&client, &format!("{base}/usage"), key).await {
+        Ok(usage) => usage,
+        Err(outcome) => return outcome,
+    };
+    for window in ["rolling", "weekly", "monthly"] {
+        match usage["usage"][window]["status"].as_str() {
+            Some("ok") => {}
+            Some("rate-limited") => return ProbeOutcome::Unavailable,
+            _ => return ProbeOutcome::Unreachable,
+        }
+    }
+    let catalog = match get_metadata(&client, &format!("{base}/models"), key).await {
+        Ok(catalog) => catalog,
+        Err(outcome) => return outcome,
+    };
+    match catalog["data"].as_array() {
+        Some(models) if models.iter().any(|entry| entry["id"].as_str() == Some(model)) => ProbeOutcome::Connected,
+        Some(_) => ProbeOutcome::Unavailable,
+        None => ProbeOutcome::Unreachable,
+    }
+}
+
+async fn get_metadata(client: &reqwest::Client, url: &str, key: &ApiKey) -> Result<Value, ProbeOutcome> {
+    let mut response = client.get(url).bearer_auth(key.expose()).header("User-Agent", "ArthurStudio/0.1")
+        .send().await.map_err(|_| ProbeOutcome::Unreachable)?;
+    let outcome = classify(response.status().as_u16());
+    if outcome != ProbeOutcome::Connected {
+        return Err(outcome);
+    }
+    let mut bytes = Vec::new();
+    while let Some(chunk) = response.chunk().await.map_err(|_| ProbeOutcome::Unreachable)? {
+        if bytes.len().saturating_add(chunk.len()) > 1024 * 1024 {
+            return Err(ProbeOutcome::Unreachable);
+        }
+        bytes.extend_from_slice(&chunk);
+    }
+    serde_json::from_slice(&bytes).map_err(|_| ProbeOutcome::Unreachable)
+}
+
 fn classify(status: u16) -> ProbeOutcome {
     match status {
         200..=299 => ProbeOutcome::Connected,
@@ -62,11 +109,15 @@ mod tests {
 
     /// A one-shot local HTTP server answering each connection with the next status. Returns the base URL and the request lines seen.
     fn serve(statuses: Vec<u16>) -> (String, std::sync::mpsc::Receiver<String>) {
+        serve_metadata(statuses.into_iter().map(|status| (status, "{}")).collect())
+    }
+
+    fn serve_metadata(replies: Vec<(u16, &'static str)>) -> (String, std::sync::mpsc::Receiver<String>) {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let base = format!("http://{}", listener.local_addr().unwrap());
         let (tx, rx) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
-            for status in statuses {
+            for (status, body) in replies {
                 let Ok((mut stream, _)) = listener.accept() else {
                     return;
                 };
@@ -75,7 +126,7 @@ mod tests {
                 let _ = tx.send(String::from_utf8_lossy(&buffer[..read]).to_string());
                 let _ = write!(
                     stream,
-                    "HTTP/1.1 {status} X\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}"
+                    "HTTP/1.1 {status} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()
                 );
             }
         });
@@ -88,6 +139,21 @@ mod tests {
 
     fn key() -> ApiKey {
         ApiKey::parse("sk-test-probe").unwrap()
+    }
+
+    #[test]
+    fn open_code_uses_usage_and_catalog_without_sending_inference() {
+        let model = "muse-spark-1.3-contributor";
+        let usage = r#"{"usage":{"rolling":{"status":"ok"},"weekly":{"status":"ok"},"monthly":{"status":"ok"}}}"#;
+        let (base, seen) = serve_metadata(vec![(200, usage), (200, r#"{"data":[{"id":"muse-spark-1.3-contributor"}]}"#)]);
+        assert_eq!(run(probe_opencode_go(&base, &key(), model)), ProbeOutcome::Connected);
+        assert!(seen.recv().unwrap().starts_with("GET /usage "));
+        assert!(seen.recv().unwrap().starts_with("GET /models "));
+
+        let (base, _) = serve_metadata(vec![(200, usage), (200, r#"{"data":[]}"#)]);
+        assert_eq!(run(probe_opencode_go(&base, &key(), model)), ProbeOutcome::Unavailable);
+        let (base, _) = serve_metadata(vec![(200, r#"{"usage":{"rolling":{"status":"rate-limited"}}}"#)]);
+        assert_eq!(run(probe_opencode_go(&base, &key(), model)), ProbeOutcome::Unavailable);
     }
 
     #[test]

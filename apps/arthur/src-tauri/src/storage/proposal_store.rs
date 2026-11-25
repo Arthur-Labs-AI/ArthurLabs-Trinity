@@ -918,6 +918,9 @@ impl CaptureStore {
         &self,
         request: &ReviewRequest,
     ) -> Result<ReviewResult, ReviewError> {
+        if let Some(result) = self.journaled_review_proposal(request) {
+            return result;
+        }
         let mut connection = self
             .connection
             .lock()
@@ -936,6 +939,9 @@ impl CaptureStore {
         pending_id: &str,
         action: ClaimAction,
     ) -> Result<ClaimResolution, ReviewError> {
+        if let Some(result) = self.journaled_resolve_claim(pending_id, action.clone()) {
+            return result;
+        }
         let mut connection = self
             .connection
             .lock()

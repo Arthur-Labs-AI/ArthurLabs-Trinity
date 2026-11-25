@@ -1,0 +1,173 @@
+{
+  "at": "2026-11-23T21:15:39.799486+00:00",
+  "new_unique_pairs": 493,
+  "new_observation_records": 493,
+  "new_effective": {
+    "{\"detail\": {\"outcome\": \"no_relation\"}, \"state\": \"classified\"}": 445,
+    "{\"detail\": {\"direction\": \"b_to_a\", \"kind\": \"supports\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 6,
+    "null": 3,
+    "{\"detail\": {\"direction\": \"a_to_b\", \"kind\": \"extends\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 7,
+    "{\"detail\": {\"direction\": \"a_to_b\", \"kind\": \"supports\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 2,
+    "{\"detail\": {\"direction\": \"b_to_a\", \"kind\": \"extends\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 7,
+    "{\"detail\": {\"direction\": \"symmetric\", \"kind\": \"contradicts\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 5,
+    "{\"detail\": {\"direction\": \"a_to_b\", \"kind\": \"depends_on\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 2,
+    "{\"detail\": {\"direction\": \"b_to_a\", \"kind\": \"supersedes\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 3,
+    "{\"detail\": {\"direction\": \"b_to_a\", \"kind\": \"depends_on\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 2,
+    "{\"detail\": {\"direction\": \"symmetric\", \"kind\": \"duplicates\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 6,
+    "{\"detail\": {\"direction\": \"a_to_b\", \"kind\": \"supersedes\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 5
+  },
+  "new_failures": {
+    "None": 490,
+    "invalid_citation": 3
+  },
+  "additional_proposals": 45,
+  "additional_proposal_states": {
+    "suggested:grounded": 9,
+    "suggested:ambiguous_primary": 17,
+    "suggested:semantic_interpretation_mismatch": 15,
+    "deferred:invalid_citation": 3,
+    "deferred:truncated": 1
+  },
+  "all_proposal_states": {
+    "suggested:semantic_interpretation_mismatch": 24,
+    "suggested:ambiguous_primary": 34,
+    "suggested:grounded": 13,
+    "deferred:invalid_citation": 4,
+    "deferred:truncated": 1
+  },
+  "new_idea_pairs": [
+    [
+      "Тест на възстановяването след прекъсване",
+      "Restart during provider response"
+    ],
+    [
+      "Резерв при прекъсната заявка",
+      "Restart during provider response"
+    ],
+    [
+      "Локален индекс на техническите решения",
+      "Laptop pilot observations"
+    ],
+    [
+      "Memory entries with provenance",
+      "Кога да пазим стара връзка"
+    ],
+    [
+      "Локален модел за кратки обобщения",
+      "Laptop pilot observations"
+    ],
+    [
+      "Смяна на достъпа по време на работа",
+      "Source boundaries for agent tools"
+    ],
+    [
+      "Смяна на достъпа по време на работа",
+      "Isolation test with a moved source"
+    ],
+    [
+      "Old default review path",
+      "Нов маршрут за преглед"
+    ],
+    [
+      "Cloud escalation consent",
+      "Граница на съгласието при облачна заявка"
+    ]
+  ],
+  "connected_ideas": 27,
+  "isolated_ideas": [
+    "Граница за паралелните работници",
+    "Offline queue with idempotent replay",
+    "Redacted traces for team support",
+    "Локално пазене на учебни примери",
+    "Време за възстановяване на контекста",
+    "Editor shortcuts for recurring reviews",
+    "Read-only reviewer role",
+    "Среща на екипа във вторник",
+    "Localized onboarding reminders",
+    "Избор на етикет за настройките",
+    "User-facing service notice",
+    "Поддръжка на растенията в офиса",
+    "Quiet hours for release notifications"
+  ],
+  "usage": {
+    "one": {
+      "states": {
+        "finished": 211
+      },
+      "input_tokens": 1018855,
+      "output_tokens": 219379,
+      "charged_microusd": 30677
+    },
+    "two": {
+      "states": {
+        "finished": 493
+      },
+      "input_tokens": 856021,
+      "output_tokens": 208057,
+      "charged_microusd": 127439
+    }
+  },
+  "audit": {
+    "cg2.semantic.scr.muse.1:dispatch": 493,
+    "cg2.semantic.scr.muse.1:response": 493,
+    "cg2.verification.scr.muse-diagnostic.2:dispatch": 78,
+    "cg2.verification.scr.muse-diagnostic.2:response": 78,
+    "cg2.verification.scr.muse-diagnostic.2:evidence_review": 41,
+    "cg2.verification.scr.muse-diagnostic.2:validation_failure": 3
+  },
+  "new_verification_states": {
+    "finished": 45
+  },
+  "preserved": {
+    "knowledge_objects": {
+      "before": 162,
+      "unchanged": 162
+    },
+    "cg2_claim_projections": {
+      "before": 162,
+      "unchanged": 162
+    },
+    "cg2_embeddings": {
+      "before": 363,
+      "unchanged": 363
+    },
+    "cg2_semantic_runs": {
+      "before": 99,
+      "unchanged": 99
+    },
+    "cg2_semantic_observations": {
+      "before": 1864,
+      "unchanged": 1864
+    },
+    "cg2_semantic_requests": {
+      "before": 2590,
+      "unchanged": 2590
+    },
+    "cg2_verification_attempts": {
+      "before": 60,
+      "unchanged": 60
+    },
+    "cg2_claim_relations": {
+      "before": 58,
+      "unchanged": 58
+    },
+    "cg2_relation_history": {
+      "before": 60,
+      "unchanged": 60
+    }
+  },
+  "exact_citations": 238,
+  "invalid_citations": 0,
+  "stale_bindings": 0,
+  "duplicate_relation_claim_pairs": 0,
+  "jobs": [
+    {
+      "state": "partial",
+      "n": 40
+    },
+    {
+      "state": "stale",
+      "n": 81
+    }
+  ]
+}

@@ -4,7 +4,7 @@ use super::capture_store::CaptureStore;
 use super::capture_store::CreateCaptureInput;
 use super::evidence_store::*;
 use super::identity_store::IdentityStoreError;
-use super::identity_store_tests::{count, current, fx, span_of, sql, Fx, A_TEXT, B_TEXT};
+use super::identity_store_tests::{count, current, fx_v9 as fx, span_of, sql, Fx, A_TEXT, B_TEXT};
 use super::knowledge_store::NewKnowledgeObject;
 use super::lineage_store::{CasOrigin, Changes, ExpectedRevision, Revision, RevisionContent};
 

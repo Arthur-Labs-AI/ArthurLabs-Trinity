@@ -14,6 +14,10 @@ import type {
   OrganizationState,
   Project,
   ProjectErrorCode,
+  ProjectErrorPayload,
+  GraphEmbeddingOption,
+  GraphEmbeddingSelection,
+  ProjectEmbedding,
   ProjectGraph,
   ProjectScope,
   RecallErrorCode,
@@ -36,6 +40,15 @@ import type {
   RevisionChanges,
   RevisionDiff,
   RuntimeInfo,
+  SyncErrorCode,
+  PairingErrorCode,
+  PairingView,
+  JoinView,
+  PairedDevicesView,
+  ConnectionTest,
+  AddressSaved,
+  SyncRun,
+  SyncStatus,
   ThoughtRevision,
   VoiceCaptureErrorCode,
   ApprovalInfo,
@@ -57,6 +70,64 @@ import type {
  * - `mobile`: Tauri shell on Android (later iOS).
  * - `preview`: plain browser or tests, no native layer.
  */
+export const NEXUS_SENTRY_AGENTS = [
+  { id: "opencode", name: "OpenCode" },
+  { id: "deepseek", name: "DeepSeek" },
+  { id: "glm", name: "GLM" },
+  { id: "chatgpt", name: "ChatGPT" },
+] as const;
+
+export interface NexusConfig {
+  nodePath: string;
+  cliPath: string;
+  projectsRoot: string;
+  workspace: string;
+  promptPath: string;
+}
+
+export interface NexusAction {
+  id: string;
+  revision: string;
+  label: string;
+  choices: { id: string; label: string }[];
+}
+
+export interface NexusSnapshot {
+  status: string;
+  statusReason?: string;
+  revision: string;
+  verification?: { state: string; required: boolean };
+  review?: { state: string; required: boolean };
+  sentryQa?: { status: string; runId?: string; findings?: number; repairAttempts?: number; agentIds?: string[]; agentProgress?: { active: number; completed: number }; reportPath?: string; error?: string };
+  operatorActions?: NexusAction[];
+  reply?: { text?: string };
+  summary?: string;
+  turn?: { reason?: string; error?: { message?: string } };
+}
+
+export interface NexusStudioState {
+  defaults: NexusConfig;
+  latestExport: string | null;
+  run: {
+    id: string;
+    mode: string;
+    config: NexusConfig;
+    submittedAt: string;
+    workspaceId: string;
+    taskId: string | null;
+    sessionId: string | null;
+    snapshot: NexusSnapshot | null;
+    error: string | null;
+    rejected: boolean;
+    workspaceMissing?: boolean;
+  } | null;
+}
+
+export type NexusRequest =
+  | { kind: "load" | "retry" | "refresh" | "cancel" }
+  | { kind: "submit"; config: NexusConfig }
+  | { kind: "respond"; actionId: string; revision: string; choiceId: string };
+
 export type ArthurClientKind = "desktop" | "mobile" | "preview";
 
 /** What this client can do, so the UI can adapt without knowing which platform it is on. */
@@ -126,11 +197,33 @@ export class EvolutionError extends Error {
   }
 }
 
+/** A sync setting could not be changed. `code` says why; `message` is safe to show. */
+export class SyncError extends Error {
+  readonly code: SyncErrorCode;
+
+  constructor(code: SyncErrorCode, message: string) {
+    super(message);
+    this.name = "SyncError";
+    this.code = code;
+  }
+}
+
+/** Adding a device could not be done. `code` says why; `message` is safe to show. */
+export class PairingError extends Error {
+  readonly code: PairingErrorCode;
+
+  constructor(code: PairingErrorCode, message: string) {
+    super(message);
+    this.name = "PairingError";
+    this.code = code;
+  }
+}
+
 /** A project operation failed. `code` says why; `message` is safe to show. */
 export class ProjectError extends Error {
   readonly code: ProjectErrorCode;
 
-  constructor(code: ProjectErrorCode, message: string) {
+  constructor(code: ProjectErrorCode, message: string, readonly details?: ProjectErrorPayload) {
     super(message);
     this.name = "ProjectError";
     this.code = code;
@@ -181,6 +274,41 @@ export interface ArthurClient {
   readonly kind: ArthurClientKind;
   readonly capabilities: ArthurClientCapabilities;
   getRuntimeInfo(): Promise<RuntimeInfo>;
+  /** Whether the local change log is on and whether pairing is available. Read-only. */
+  getSyncStatus(): Promise<SyncStatus>;
+  /**
+   * Saves the sync switch (off by default). Turning it on needs the local change record to be running (`journal_unavailable`
+   * otherwise); turning it off always works. It stores a choice only: it starts no network activity and pairs nothing.
+   */
+  setSyncEnabled(enabled: boolean): Promise<SyncStatus>;
+  /**
+   * Starts a five-minute invitation to add another device (needs the sync switch on) and returns the code to enter on it.
+   * Opens a listener only until the invitation ends.
+   */
+  startPairing(): Promise<PairingView>;
+  /** The current invitation, for the screen to poll. Read-only. */
+  getPairingStatus(): Promise<PairingView>;
+  /** The person's answer for the device that is asking to join. */
+  decidePairing(approve: boolean): Promise<PairingView>;
+  /** Ends a live invitation, or clears the result of one that ended. */
+  cancelPairing(): Promise<PairingView>;
+  /** Asks to join the group of the device that showed `code`. Returns at once; poll `getJoinStatus`. Needs sync on. */
+  joinPairing(code: string, name: string): Promise<JoinView>;
+  getJoinStatus(): Promise<JoinView>;
+  /** Stops a join in progress, or clears the result of one that ended. */
+  cancelJoin(): Promise<JoinView>;
+  /** The devices this one is paired with (this device first) and whether it is listening for them. Read-only. */
+  listPairedDevices(): Promise<PairedDevicesView>;
+  /** Connects to one paired device and checks that it answers as that device. Moves no user data. */
+  testConnection(fingerprint: string): Promise<ConnectionTest>;
+  /** Saves the network address a person typed for a paired device (only a private one, and only for a paired device). */
+  setPeerAddress(fingerprint: string, address: string): Promise<AddressSaved>;
+  /** Starts one manual sync with a paired device (both apps open, same network, sync on). Returns at once; poll `getSyncRun`. */
+  startSync(fingerprint: string): Promise<SyncRun>;
+  /** The sync in progress, or the result of the last one. Read-only. */
+  getSyncRun(): Promise<SyncRun>;
+  /** Clears the result of a finished sync. */
+  clearSyncRun(): Promise<SyncRun>;
   /** Persists a capture before resolving; the store assigns its id and timestamp. */
   createCapture(input: CreateCaptureInput): Promise<Capture>;
   /**
@@ -348,7 +476,11 @@ export interface ArthurClient {
   /** Open projects, the Inbox first. `includeArchived` adds archived ones. Counts come from one query. */
   listProjects(options?: { includeArchived?: boolean }): Promise<Project[]>;
   getProject(projectId: string): Promise<Project>;
-  createProject(name: string): Promise<Project>;
+  createProject(name: string, selection?: GraphEmbeddingSelection): Promise<Project>;
+  listGraphEmbeddingOptions(): Promise<GraphEmbeddingOption[]>;
+  getGraphEmbedding(projectId: string): Promise<ProjectEmbedding | null>;
+  initializeInboxGraph(selection: GraphEmbeddingSelection): Promise<ProjectEmbedding>;
+  setGraphEmbeddingConsent(projectId: string, enabled: boolean): Promise<ProjectEmbedding>;
   renameProject(projectId: string, name: string): Promise<Project>;
   /** Archives a project (idempotent). Its data stays; it accepts nothing new. If it was active, the Inbox becomes active. */
   archiveProject(projectId: string): Promise<Project>;
@@ -369,6 +501,8 @@ export interface ArthurClient {
   setActiveProject(projectId: string): Promise<Project>;
   /** One project's graph: its objects, every relation touching them, and the far ends of cross-project relations. */
   getProjectGraph(projectId: string): Promise<ProjectGraph>;
+  exportProjectMaster?(projectId: string): Promise<string>;
+  nexusStudio?(projectId: string, request: NexusRequest): Promise<NexusStudioState>;
 
   // --- Cognitive Recall (Ask Arthur) -----------------------------------------------------------------------------------
   // A focused query -> result. Nothing is kept between questions.
@@ -418,7 +552,7 @@ export interface ArthurClient {
    */
   getAiConfig(): Promise<AiConfig>;
   /** Write-only. The secret is moved into secure storage and never returned; the resolved configuration contains no key. */
-  setCredential(provider: AiProviderId, secret: string): Promise<AiConfig>;
+  setCredential(provider: AiProviderId, secret: string, contributorConsent?: boolean): Promise<AiConfig>;
   hasCredential(provider: AiProviderId): Promise<boolean>;
   /** Removes the provider's credential. Every capability bound to it becomes unavailable; local knowledge is untouched. */
   deleteCredential(provider: AiProviderId): Promise<AiConfig>;
