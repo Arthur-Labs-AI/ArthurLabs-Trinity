@@ -1,0 +1,211 @@
+{
+  "pairs": 37,
+  "requests": 7,
+  "results": [
+    {
+      "input_tokens": 9775,
+      "labels": [
+        {
+          "key": "EC4-orig|V2|single|rep0|EC4-orig#F->EC4-orig#P",
+          "label": "Supersedes/AToB"
+        },
+        {
+          "key": "CX1-adopted|V2|single|rep0|CX1-adopted#F->CX1-adopted#P",
+          "label": "Supersedes/AToB"
+        },
+        {
+          "key": "CX2-actual|V2|single|rep0|CX2-actual#F->CX2-actual#P",
+          "label": "Contradicts/Symmetric"
+        },
+        {
+          "key": "CX3-accepted|V2|single|rep0|CX3-accepted#F->CX3-accepted#P",
+          "label": "Supersedes/AToB"
+        },
+        {
+          "key": "CX4-current|V2|single|rep0|CX4-current#F->CX4-current#P",
+          "label": "Contradicts/Symmetric"
+        },
+        {
+          "key": "CX4-historical|V2|single|rep0|CX4-historical#P->CX4-historical#F",
+          "label": "Contradicts/Symmetric"
+        }
+      ],
+      "latency_s": 1.258197375,
+      "pairs": 6,
+      "request": 0
+    },
+    {
+      "input_tokens": 9914,
+      "labels": [
+        {
+          "key": "CX5-draft|V2|single|rep0|CX5-draft#F->CX5-draft#P",
+          "label": "Duplicates/Symmetric"
+        },
+        {
+          "key": "CX6-draft-extends|V2|single|rep0|CX6-draft-extends#F->CX6-draft-extends#P",
+          "label": "Extends/AToB"
+        },
+        {
+          "key": "CX7-measured|V2|single|rep0|CX7-measured#F->CX7-measured#P",
+          "label": "Supports/AToB"
+        },
+        {
+          "key": "CX8-unconditional|V2|single|rep0|CX8-unconditional#F->CX8-unconditional#P",
+          "label": "Contradicts/Symmetric"
+        },
+        {
+          "key": "R31|V2|single|rep0|R31#F->R31#P",
+          "label": "Supports/AToB"
+        },
+        {
+          "key": "R33|V2|single|rep0|R33#F->R33#P",
+          "label": "no_relation"
+        }
+      ],
+      "latency_s": 1.928028958,
+      "pairs": 6,
+      "request": 1
+    },
+    {
+      "input_tokens": 10348,
+      "labels": [
+        {
+          "key": "R01|V2|single|rep0|R01#F->R01#P",
+          "label": "Duplicates/Symmetric"
+        },
+        {
+          "key": "R02|V2|single|rep0|R02#F->R02#P",
+          "label": "Duplicates/Symmetric"
+        },
+        {
+          "key": "R05|V2|single|rep0|R05#F->R05#P",
+          "label": "Supports/AToB"
+        },
+        {
+          "key": "R07|V2|single|rep0|R07#F->R07#P",
+          "label": "Supports/AToB"
+        },
+        {
+          "key": "R03|V2|single|rep0|R03#F->R03#P",
+          "label": "Supports/AToB"
+        },
+        {
+          "key": "R08|V2|single|rep0|R08#F->R08#P",
+          "label": "Supports/AToB"
+        }
+      ],
+      "latency_s": 2.168223083,
+      "pairs": 6,
+      "request": 2
+    },
+    {
+      "input_tokens": 10563,
+      "labels": [
+        {
+          "key": "R12|V2|single|rep0|R12#P->R12#F",
+          "label": "DerivedFrom/AToB"
+        },
+        {
+          "key": "R13|V2|single|rep0|R13#F->R13#P",
+          "label": "Supports/AToB"
+        },
+        {
+          "key": "R14|V2|single|rep0|R14#F->R14#P",
+          "label": "Supersedes/AToB"
+        },
+        {
+          "key": "R19|V2|single|rep0|R19#F->R19#P",
+          "label": "Duplicates/Symmetric"
+        },
+        {
+          "key": "R20|V2|single|rep0|R20#P->R20#F",
+          "label": "no_relation"
+        },
+        {
+          "key": "G10-13|V2|single|rep0|G10-13#F->G10-13#P",
+          "label": "Supersedes/AToB"
+        }
+      ],
+      "latency_s": 1.591184833,
+      "pairs": 6,
+      "request": 3
+    },
+    {
+      "input_tokens": 9810,
+      "labels": [
+        {
+          "key": "H1-para-dup|V2|single|rep0|H1-para-dup#F->H1-para-dup#P",
+          "label": "Duplicates/Symmetric"
+        },
+        {
+          "key": "H3-dep|V2|single|rep0|H3-dep#F->H3-dep#P",
+          "label": "DependsOn/AToB"
+        },
+        {
+          "key": "H6-supports|V2|single|rep0|H6-supports#F->H6-supports#P",
+          "label": "Supports/AToB"
+        },
+        {
+          "key": "H5-derived|V2|single|rep0|H5-derived#F->H5-derived#P",
+          "label": "DerivedFrom/AToB"
+        },
+        {
+          "key": "H7-bg-supports|V2|single|rep0|H7-bg-supports#F->H7-bg-supports#P",
+          "label": "Supports/AToB"
+        },
+        {
+          "key": "H8-observation-vs-rule|V2|single|rep0|H8-observation-vs-rule#F->H8-observation-vs-rule#P",
+          "label": "Supports/AToB"
+        }
+      ],
+      "latency_s": 1.331520416,
+      "pairs": 6,
+      "request": 4
+    },
+    {
+      "input_tokens": 9902,
+      "labels": [
+        {
+          "key": "H11-implicit-dep|V2|single|rep0|H11-implicit-dep#F->H11-implicit-dep#P",
+          "label": "DependsOn/AToB"
+        },
+        {
+          "key": "H12-bg-contra-scope|V2|single|rep0|H12-bg-contra-scope#F->H12-bg-contra-scope#P",
+          "label": "no_relation"
+        },
+        {
+          "key": "H13-supersede-observation|V2|single|rep0|H13-supersede-observation#F->H13-supersede-observation#P",
+          "label": "Supersedes/AToB"
+        },
+        {
+          "key": "M2-multi-bg|V2|single|rep0|M2-multi-bg#P->M2-multi-bg#F",
+          "label": "Duplicates/Symmetric"
+        },
+        {
+          "key": "M2-multi-bg|V2|single|rep0|M2-multi-bg#F->M2-multi-bg#P",
+          "label": "Supports/AToB"
+        },
+        {
+          "key": "M1-multi|V2|single|rep0|M1-multi#F->M1-multi#P",
+          "label": "Duplicates/Symmetric"
+        }
+      ],
+      "latency_s": 1.8431418339999999,
+      "pairs": 6,
+      "request": 5
+    },
+    {
+      "input_tokens": 1649,
+      "labels": [
+        {
+          "key": "M1-multi|V2|single|rep0|M1-multi#F->M1-multi#P",
+          "label": "no_relation"
+        }
+      ],
+      "latency_s": 1.20048675,
+      "pairs": 1,
+      "request": 6
+    }
+  ],
+  "wall_s": 4.063856125
+}

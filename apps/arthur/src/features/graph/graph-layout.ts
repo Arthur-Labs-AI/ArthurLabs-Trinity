@@ -1,4 +1,5 @@
-import type { CognitiveRelation, KnowledgeObject } from "@arthur/contracts";
+import type { KnowledgeObject } from "@arthur/contracts";
+import type { ConnectionRelation } from "./connection-relations";
 import { RELATION_GEOMETRY } from "./relation-style";
 
 /**
@@ -72,7 +73,7 @@ export function nodeRadius(degree: number, scale: GraphScale): number {
   return s.base + Math.min(degree, s.maxDegree) * s.perDegree;
 }
 
-export function layoutGraph(objects: readonly GraphNode[], relations: readonly CognitiveRelation[], scale: GraphScale = "full"): GraphLayout {
+export function layoutGraph(objects: readonly GraphNode[], relations: readonly ConnectionRelation[], scale: GraphScale = "full"): GraphLayout {
   const s = SCALES[scale];
   const known = new Set(objects.map((object) => object.id));
   // Never lay out (or draw) an edge whose object is missing, and never twice the same pair of ends for the same kind.
@@ -159,7 +160,7 @@ export function layoutGraph(objects: readonly GraphNode[], relations: readonly C
   }
 
   // Several edges can join the same two objects (different kinds, or opposite directions): fan them out.
-  const groups = new Map<string, CognitiveRelation[]>();
+  const groups = new Map<string, ConnectionRelation[]>();
   for (const relation of usable) {
     const key = [relation.sourceObjectId, relation.targetObjectId].sort().join("|");
     groups.set(key, [...(groups.get(key) ?? []), relation]);

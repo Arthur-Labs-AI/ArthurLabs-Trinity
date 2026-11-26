@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import type { SyncStatus } from "@arthur/contracts";
 import { createArthurClient, selectClientKind } from "./index";
-import { DistillationError, VoiceCaptureError } from "./arthur-client";
+import { DistillationError, PairingError, SyncError, VoiceCaptureError } from "./arthur-client";
 import { createPreviewClient } from "./preview-client";
 import type { Invoke } from "./tauri-ipc";
 
@@ -53,6 +54,82 @@ describe("createArthurClient", () => {
   it("propagates native errors", async () => {
     const client = createArthurClient({ isTauri: true }, vi.fn<Invoke>().mockRejectedValue(new Error("ipc down")));
     await expect(client.getRuntimeInfo()).rejects.toThrow("ipc down");
+  });
+});
+
+describe("sync status", () => {
+  const active = { enabled: false, journal: "active", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null } satisfies SyncStatus;
+  const recovery = { enabled: false, journal: "recovery", recoveryReason: "start_failed", recoveredAt: "2026-11-09T09:00:00Z", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null } satisfies SyncStatus;
+
+  it.each([
+    ["desktop", { isTauri: true, tauriPlatform: "linux" }],
+    ["mobile", { isTauri: true, tauriPlatform: "android" }],
+  ] as const)("reads the sync status over IPC for the %s client, with no arguments", async (_kind, env) => {
+    for (const payload of [active, recovery]) {
+      const call = vi.fn<Invoke>().mockResolvedValue(payload);
+      await expect(createArthurClient(env, call).getSyncStatus()).resolves.toEqual(payload);
+      expect(call).toHaveBeenCalledExactlyOnceWith("get_sync_status");
+    }
+  });
+
+  it("rejects a malformed or inconsistent native payload", async () => {
+    const env = { isTauri: true, tauriPlatform: "linux" };
+    const bad = [
+      null, "active", {}, { ...active, enabled: undefined }, { ...active, enabled: "yes" }, { ...active, journal: "broken" }, { ...active, pairing: "ready" }, { ...active, pairedDevices: -1 }, { ...active, pairedDevices: 1.5 },
+      { ...active, lastSyncAt: "" }, { ...active, lastSyncAt: undefined },
+      // a reason without recovery, recovery without a reason, an unknown reason, a recovery time without recovery
+      { ...active, recoveryReason: "start_failed" }, { ...recovery, recoveryReason: undefined }, { ...recovery, recoveryReason: "disk on fire" }, { ...active, recoveredAt: "2026-11-09T09:00:00Z" },
+    ];
+    for (const payload of bad) {
+      const client = createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(payload));
+      await expect(client.getSyncStatus()).rejects.toThrow("invalid sync status");
+    }
+  });
+
+  it.each([
+    ["desktop", { isTauri: true, tauriPlatform: "linux" }],
+    ["mobile", { isTauri: true, tauriPlatform: "android" }],
+  ] as const)("saves the sync switch over IPC for the %s client and returns the new status", async (_kind, env) => {
+    for (const enabled of [true, false]) {
+      const payload = { ...active, enabled };
+      const call = vi.fn<Invoke>().mockResolvedValue(payload);
+      await expect(createArthurClient(env, call).setSyncEnabled(enabled)).resolves.toEqual(payload);
+      expect(call).toHaveBeenCalledExactlyOnceWith("set_sync_enabled", { enabled });
+    }
+  });
+
+  it("sends a strict boolean and turns a native rejection into a SyncError with its code", async () => {
+    const env = { isTauri: true, tauriPlatform: "linux" };
+    const call = vi.fn<Invoke>().mockRejectedValue({ code: "journal_unavailable", message: "Arthur is not keeping its change record." });
+    const client = createArthurClient(env, call);
+    await expect(client.setSyncEnabled(true)).rejects.toMatchObject({ name: "SyncError", code: "journal_unavailable", message: "Arthur is not keeping its change record." });
+    await expect(client.setSyncEnabled(true)).rejects.toBeInstanceOf(SyncError);
+    // anything that is not a known error shape passes through untouched
+    const other = createArthurClient(env, vi.fn<Invoke>().mockRejectedValue(new Error("ipc down")));
+    await expect(other.setSyncEnabled(true)).rejects.toThrow("ipc down");
+    const unknown = createArthurClient(env, vi.fn<Invoke>().mockRejectedValue({ code: "nope", message: "x" }));
+    await expect(unknown.setSyncEnabled(false)).rejects.not.toBeInstanceOf(SyncError);
+  });
+
+  it("rejects a malformed answer to a change instead of passing it to the UI", async () => {
+    const client = createArthurClient({ isTauri: true, tauriPlatform: "linux" }, vi.fn<Invoke>().mockResolvedValue({ journal: "active" }));
+    await expect(client.setSyncEnabled(true)).rejects.toThrow("invalid sync status");
+  });
+
+  it("lets the preview client switch on only when its change record is running, and always off", async () => {
+    const off = createPreviewClient({});
+    await expect(off.setSyncEnabled(true)).rejects.toMatchObject({ code: "journal_unavailable" });
+    const running = createPreviewClient({ syncStatus: active });
+    await expect(running.setSyncEnabled(true)).resolves.toMatchObject({ enabled: true });
+    await expect(running.getSyncStatus()).resolves.toMatchObject({ enabled: true });
+    await expect(running.setSyncEnabled(false)).resolves.toMatchObject({ enabled: false });
+  });
+
+  it("reports the preview client's change log as off and starts a sync only through the manual calls", async () => {
+    const client = createArthurClient({ isTauri: false });
+    await expect(client.getSyncStatus()).resolves.toEqual({ enabled: false, journal: "off", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null });
+    // Sync starts only from a click: the status, the switch and the manual Sync now calls are all there is.
+    expect(Object.keys(client).filter((name) => /sync/i.test(name)).sort()).toEqual(["clearSyncRun", "getSyncRun", "getSyncStatus", "setSyncEnabled", "startSync"]);
   });
 });
 
@@ -380,5 +457,140 @@ describe("preview client distillation", () => {
     await client.distillCapture(first.id);
     await client.distillCapture(second.id);
     expect((await client.listKnowledgeObjects()).map((o) => o.provenance.captureId)).toEqual([second.id, first.id]);
+  });
+});
+
+describe("add a device", () => {
+  const env = { isTauri: true, tauriPlatform: "linux" };
+  const waiting = { state: "waiting", code: "ARTHUR1:00", secondsLeft: 300 };
+  const asking = { state: "approval", code: "ARTHUR1:00", secondsLeft: 100, pending: { name: "Phone", fingerprint: "AB12" } };
+
+  it("calls the four commands with exactly their arguments", async () => {
+    const call = vi.fn<Invoke>().mockResolvedValue(waiting);
+    const client = createArthurClient(env, call);
+    await expect(client.startPairing()).resolves.toEqual(waiting);
+    expect(call).toHaveBeenLastCalledWith("start_pairing");
+    await client.getPairingStatus();
+    expect(call).toHaveBeenLastCalledWith("get_pairing_status");
+    await client.cancelPairing();
+    expect(call).toHaveBeenLastCalledWith("cancel_pairing");
+    call.mockResolvedValue({ state: "paired" });
+    await client.decidePairing(true);
+    expect(call).toHaveBeenLastCalledWith("decide_pairing", { approve: true });
+    await client.decidePairing(false);
+    expect(call).toHaveBeenLastCalledWith("decide_pairing", { approve: false });
+  });
+
+  it("accepts the approval state and rejects payloads that contradict their state", async () => {
+    await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(asking)).getPairingStatus()).resolves.toEqual(asking);
+    for (const bad of [
+      { state: "waiting" },
+      { state: "idle", code: "ARTHUR1:00" },
+      { state: "approval", code: "ARTHUR1:00", secondsLeft: 1 },
+      { state: "approval", code: "ARTHUR1:00", secondsLeft: 1, pending: { name: "x", fingerprint: "" } },
+      { state: "paired", pending: { name: "x", fingerprint: "AB12" } },
+      { state: "nonsense" },
+      null,
+    ]) {
+      await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).getPairingStatus()).rejects.toThrow("invalid pairing payload");
+    }
+  });
+
+  it("turns a native rejection into a PairingError and passes anything else through", async () => {
+    const rejected = createArthurClient(env, vi.fn<Invoke>().mockRejectedValue({ code: "sync_off", message: "Turn it on." }));
+    await expect(rejected.startPairing()).rejects.toMatchObject({ name: "PairingError", code: "sync_off", message: "Turn it on." });
+    await expect(rejected.startPairing()).rejects.toBeInstanceOf(PairingError);
+    const other = createArthurClient(env, vi.fn<Invoke>().mockRejectedValue(new Error("ipc down")));
+    await expect(other.decidePairing(true)).rejects.toThrow("ipc down");
+  });
+});
+
+describe("join another device", () => {
+  const env = { isTauri: true, tauriPlatform: "android" };
+
+  it("calls the three commands with exactly their arguments", async () => {
+    const call = vi.fn<Invoke>().mockResolvedValue({ state: "connecting" });
+    const client = createArthurClient(env, call);
+    await expect(client.joinPairing("ARTHUR1:00", "My phone")).resolves.toEqual({ state: "connecting" });
+    expect(call).toHaveBeenLastCalledWith("join_pairing", { code: "ARTHUR1:00", name: "My phone" });
+    await client.getJoinStatus();
+    expect(call).toHaveBeenLastCalledWith("get_join_status");
+    await client.cancelJoin();
+    expect(call).toHaveBeenLastCalledWith("cancel_join");
+  });
+
+  it("accepts a failure only with its reason and rejects payloads that contradict their state", async () => {
+    const failed = { state: "failed", reason: "unreachable" };
+    await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(failed)).getJoinStatus()).resolves.toEqual(failed);
+    for (const bad of [{ state: "failed" }, { state: "failed", reason: "x" }, { state: "paired", reason: "other" }, { state: "waiting" }, null]) {
+      await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).getJoinStatus()).rejects.toThrow("invalid join payload");
+    }
+  });
+
+  it("turns a native rejection into a PairingError", async () => {
+    const rejected = createArthurClient(env, vi.fn<Invoke>().mockRejectedValue({ code: "invalid_code", message: "That code is not valid." }));
+    await expect(rejected.joinPairing("x", "y")).rejects.toMatchObject({ name: "PairingError", code: "invalid_code" });
+  });
+});
+
+describe("paired devices", () => {
+  const env = { isTauri: true, tauriPlatform: "linux" };
+  const list = { listening: "on", receivedUsed: 12, receivedLimit: 2000, devices: [{ fingerprint: "ab12 cd34 ef56 7890", thisDevice: true }, { fingerprint: "1111 2222 3333 4444", name: "Pixel phone", thisDevice: false, address: "192.168.1.7" }] };
+
+  it("calls the two commands with exactly their arguments", async () => {
+    const call = vi.fn<Invoke>().mockResolvedValue(list);
+    const client = createArthurClient(env, call);
+    await expect(client.listPairedDevices()).resolves.toEqual(list);
+    expect(call).toHaveBeenLastCalledWith("list_paired_devices");
+    call.mockResolvedValue({ result: "ok", millis: 12 });
+    await expect(client.testConnection("1111 2222 3333 4444")).resolves.toEqual({ result: "ok", millis: 12 });
+    expect(call).toHaveBeenLastCalledWith("test_connection", { fingerprint: "1111 2222 3333 4444" });
+  });
+
+  it("sends a typed address and understands the answer", async () => {
+    const call = vi.fn<Invoke>().mockResolvedValue({ saved: true });
+    const client = createArthurClient(env, call);
+    await expect(client.setPeerAddress("1111 2222 3333 4444", "192.168.1.20")).resolves.toEqual({ saved: true });
+    expect(call).toHaveBeenLastCalledWith("set_peer_address", { fingerprint: "1111 2222 3333 4444", address: "192.168.1.20" });
+    call.mockResolvedValue({ saved: false, reason: "invalid_address" });
+    await expect(client.setPeerAddress("x", "8.8.8.8")).resolves.toEqual({ saved: false, reason: "invalid_address" });
+    for (const bad of [null, {}, { saved: "yes" }, { saved: true, reason: "other" }, { saved: false }, { saved: false, reason: "x" }]) {
+      await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).setPeerAddress("x", "y")).rejects.toThrow("invalid address payload");
+    }
+  });
+
+  it("rejects payloads that do not fit the contract", async () => {
+    for (const bad of [null, {}, { listening: "maybe", devices: [] }, { listening: "on", devices: [{ fingerprint: "", thisDevice: true }] }, { listening: "on", devices: [{ fingerprint: "ab12", thisDevice: "yes" }] }, { listening: "on" }, { listening: "on", devices: [], receivedLimit: 2000 }, { listening: "on", devices: [], receivedUsed: -1, receivedLimit: 2000 }, { listening: "on", devices: [], receivedUsed: 1.5, receivedLimit: 2000 }]) {
+      await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).listPairedDevices()).rejects.toThrow("invalid paired devices payload");
+    }
+    for (const bad of [null, { result: "ok" }, { result: "ok", millis: -1 }, { result: "ok", millis: 1, reason: "other" }, { result: "failed" }, { result: "failed", reason: "x" }, { result: "failed", reason: "other", millis: 1 }, { result: "maybe" }]) {
+      await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).testConnection("x")).rejects.toThrow("invalid connection test payload");
+    }
+    await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue({ result: "failed", reason: "unreachable" })).testConnection("x")).resolves.toEqual({ result: "failed", reason: "unreachable" });
+  });
+});
+
+describe("sync now", () => {
+  const env = { isTauri: true, tauriPlatform: "linux" };
+
+  it("calls the three commands with exactly their arguments", async () => {
+    const call = vi.fn<Invoke>().mockResolvedValue({ state: "running" });
+    const client = createArthurClient(env, call);
+    await expect(client.startSync("1111 2222 3333 4444")).resolves.toEqual({ state: "running" });
+    expect(call).toHaveBeenLastCalledWith("start_sync", { fingerprint: "1111 2222 3333 4444" });
+    await client.getSyncRun();
+    expect(call).toHaveBeenLastCalledWith("get_sync_run");
+    await client.clearSyncRun();
+    expect(call).toHaveBeenLastCalledWith("clear_sync_run");
+  });
+
+  it("accepts a result only with the fields its state allows", async () => {
+    const done = { state: "done", received: 2, sent: 1, needsAttention: false };
+    const failed = { state: "failed", reason: "unreachable" };
+    await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(done)).getSyncRun()).resolves.toEqual(done);
+    await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(failed)).getSyncRun()).resolves.toEqual(failed);
+    for (const bad of [null, {}, { state: "running", received: 1 }, { state: "idle", reason: "other" }, { state: "done" }, { state: "done", received: -1, sent: 0, needsAttention: false }, { state: "done", received: 1, sent: 0 }, { state: "failed" }, { state: "failed", reason: "x" }, { state: "failed", reason: "other", received: 1 }]) {
+      await expect(createArthurClient(env, vi.fn<Invoke>().mockResolvedValue(bad)).getSyncRun()).rejects.toThrow("invalid sync payload");
+    }
   });
 });

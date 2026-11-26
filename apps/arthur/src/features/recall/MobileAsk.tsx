@@ -14,6 +14,7 @@ import { RecallDebug } from "./RecallDebug";
 import { type EvidenceIndex, type Marker } from "./evidence-model";
 import { useEvidenceNav, type EvidenceTarget } from "./use-evidence-nav";
 import "./recall.css";
+import { useT, translate } from "../../i18n";
 
 /** Home's way in: a line that reads like the question box, so Ask is one tap from the first screen and the tab bar stays at five. */
 export function AskEntry() {
@@ -22,14 +23,14 @@ export function AskEntry() {
   return (
     <button type="button" className="m-askrow" onClick={openAsk}>
       <Icon name="ask" />
-      <span className="m-askrow-text">{active ? `Ask about ${active.name}…` : "Ask Arthur…"}</span>
+      <span className="m-askrow-text">{active ? translate("Ask about {name}…", { name: active.name }) : translate("Ask Arthur…")}</span>
     </button>
   );
 }
 
 function EvidenceSheet({ entry, index, onClose, onOpen }: { entry: CognitiveEvidence; index: EvidenceIndex; onClose: () => void; onOpen: (target: EvidenceTarget, entry: CognitiveEvidence) => void }) {
   return (
-    <MobileSheet label={`Evidence ${entry.handle}: ${entry.title}`} onClose={onClose}>
+    <MobileSheet label={translate("Evidence {handle}: {title}", { handle: entry.handle, title: entry.title })} onClose={onClose}>
       <div className="m-sbody m-ev">
         <div className="ev-head">
           <span className="ev-handle">{entry.handle}</span>
@@ -56,7 +57,7 @@ function EvidenceRows({ entries, heading, onPick, activeHandle }: { entries: rea
       <ol>
         {entries.map((entry) => (
           <li key={entry.handle}>
-            <button type="button" className="m-evrow" data-status={entry.status} data-active={activeHandle === entry.handle || undefined} aria-label={`${entry.handle}, ${entry.title}. Show details`} onClick={(event) => onPick(entry, event.currentTarget)}>
+            <button type="button" className="m-evrow" data-status={entry.status} data-active={activeHandle === entry.handle || undefined} aria-label={translate("{handle}, {title}. Show details", { handle: entry.handle, title: entry.title })} onClick={(event) => onPick(entry, event.currentTarget)}>
               <span className="ev-head">
                 <span className="ev-handle">{entry.handle}</span>
                 <KindLine entry={entry} />
@@ -72,6 +73,7 @@ function EvidenceRows({ entries, heading, onPick, activeHandle }: { entries: rea
 }
 
 function AskBar({ onSend }: { onSend: () => void }) {
+  const t = useT();
   const { draft, setDraft, canAsk, state, focusTick } = useAsk();
   const ref = useRef<HTMLTextAreaElement>(null);
   const length = [...draft.trim()].length;
@@ -90,7 +92,7 @@ function AskBar({ onSend }: { onSend: () => void }) {
       }}
     >
       <label className="visually-hidden" htmlFor="m-ask-input">
-        Your question
+        {t("Your question")}
       </label>
       <textarea
         id="m-ask-input"
@@ -98,7 +100,7 @@ function AskBar({ onSend }: { onSend: () => void }) {
         rows={1}
         value={draft}
         enterKeyHint="send"
-        placeholder="Ask a question…"
+        placeholder={t("Ask a question…")}
         onChange={(event) => setDraft(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -110,12 +112,12 @@ function AskBar({ onSend }: { onSend: () => void }) {
           }
         }}
       />
-      <button type="submit" className="m-askbar-send" aria-label="Ask" disabled={!canAsk || state.status === "loading"}>
+      <button type="submit" className="m-askbar-send" aria-label={t("Ask")} disabled={!canAsk || state.status === "loading"}>
         <Icon name="arrow" />
       </button>
       {length > MAX_QUERY_CHARS && (
         <p className="m-askbar-over" role="alert">
-          {length}/{MAX_QUERY_CHARS}: shorten the question to ask it.
+          {length}/{MAX_QUERY_CHARS}{t(": shorten the question to ask it.")}
         </p>
       )}
     </form>
@@ -127,6 +129,7 @@ function AskBar({ onSend }: { onSend: () => void }) {
  * bottom, within thumb reach and above the keyboard. Evidence opens in a sheet and jumps on to the existing idea page.
  */
 export function MobileAsk() {
+  const t = useT();
   const { state, reset, ask, setDraft, project, readOnly } = useAsk();
   const { active, closeArchived } = useProjects();
   const scroller = useRef<HTMLDivElement>(null);
@@ -185,22 +188,22 @@ export function MobileAsk() {
   }, [setActiveHandle, setSheet]);
 
   return (
-    <div className="m-page m-ask" role="region" aria-label="Ask Arthur">
+    <div className="m-page m-ask" role="region" aria-label={t("Ask Arthur")}>
       <div className="m-page-top">
-        <button type="button" className="m-iconbtn" aria-label="Back" onClick={closePage}>
+        <button type="button" className="m-iconbtn" aria-label={t("Back")} onClick={closePage}>
           <Icon name="back" />
         </button>
       </div>
       <div ref={scroller} className="m-scroll m-ask-scroll" aria-live="polite" aria-busy={state.status === "loading"}>
         <header className="m-head">
           <div className="m-head-text">
-            <h1>Ask Arthur</h1>
-            {project ? <ProjectLine name={project.name} archived={project.archivedAt !== null} /> : <p className="m-sub">Loading projects…</p>}
+            <h1>{t("Ask Arthur")}</h1>
+            {project ? <ProjectLine name={project.name} archived={project.archivedAt !== null} /> : <p className="m-sub">{t("Loading projects…")}</p>}
             {readOnly && (
               <p className="m-sub">
-                Read-only. Nothing here can be changed.{" "}
+                {t("Read-only. Nothing here can be changed.")}{" "}
                 <button type="button" className="m-tlink" onClick={closeArchived}>
-                  Back to {active?.name ?? "your project"}
+                  {t("Back to")} {active?.name ?? translate("your project")}
                 </button>
               </p>
             )}
@@ -210,18 +213,18 @@ export function MobileAsk() {
         <div className="m-ask-body">
           {asked && (
             <p className="m-ask-q">
-              <span className="visually-hidden">Your question: </span>
+              <span className="visually-hidden">{t("Your question:")} </span>
               {asked}
             </p>
           )}
-          {state.status === "idle" && <p className="ask-empty">Ask about what you’ve captured in <b>{project?.name ?? "this project"}</b>. Arthur answers only from your own notes and shows where each part came from.</p>}
+          {state.status === "idle" && <p className="ask-empty">{t("Ask about what you’ve captured in")} <b>{project?.name ?? translate("this project")}</b>{t(". Arthur answers only from your own notes and shows where each part came from.")}</p>}
           {state.status === "loading" && <Asking project={state.project.name} onCancel={reset} />}
           {state.status === "error" && <AskFailure message={state.message} onRetry={() => ask(state.query)} />}
           {answer && index && (
             <>
               {answer.scope.archived && (
                 <p className="ask-note">
-                  <Icon name="warn" small /> {answer.scope.projectName} is archived. This answer reads it as it was.
+                  <Icon name="warn" small /> {answer.scope.projectName} {t("is archived. This answer reads it as it was.")}
                 </p>
               )}
               <div className="ask-grid" data-outcome={answer.outcome}>

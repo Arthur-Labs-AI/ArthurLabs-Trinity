@@ -1,0 +1,62 @@
+{
+  "completed_at": "2026-11-24T00:22:42.203594+02:00",
+  "profile_hashes_unchanged": {
+    "dev.kaloyan.arthur.arthurlabs": {
+      "arthur.db": true,
+      "graph-diagnostic-spend.sqlite": true,
+      "graph-generation-6e434e5e-8c40-4d3b-90f3-7661ee12f677.jsonl": true
+    },
+    "dev.kaloyan.arthur.remediation-review-final": {
+      "arthur.db": true,
+      "graph-diagnostic-spend.sqlite": true,
+      "graph-generation-6e434e5e-8c40-4d3b-90f3-7661ee12f677.jsonl": true
+    }
+  },
+  "counts": {
+    "knowledge_objects": 40,
+    "cg2_claim_projections": 40,
+    "cg2_embeddings": 151,
+    "cg2_claim_relations": 76,
+    "claims": 111,
+    "observation_records": 1289,
+    "relation_status": {
+      "deferred": 5,
+      "suggested": 71
+    },
+    "historical_grounded": 13,
+    "ledger_reported_and_unresolved_microusd": [
+      896465,
+      201957
+    ],
+    "outstanding_microusd": 0
+  },
+  "new_paid_requests": 0,
+  "new_provider_cost": 0,
+  "graph_restarted_and_inspected": true,
+  "new_grounded_replay_not_persisted": true,
+  "profile_hashes_before": {
+    "dev.kaloyan.arthur.arthurlabs": {
+      "arthur.db": "322072d3a31ac2baa70d91739b937dacf407bb0037a87612c9ad68a58fa11482",
+      "graph-diagnostic-spend.sqlite": "6523a12a0d0b89626397ceb9ab9a12be96986dde3410a0a6cd0aba15af78e5cc",
+      "graph-generation-6e434e5e-8c40-4d3b-90f3-7661ee12f677.jsonl": "a0895ee0fbfc2376db211790a65143e1cbcc355785c9880e7a4124ee3a62bb0a"
+    },
+    "dev.kaloyan.arthur.remediation-review-final": {
+      "arthur.db": "6f289d23a3e77a0146a5601266db3b7f60e76ec829b398ab892b28932710bd5d",
+      "graph-diagnostic-spend.sqlite": "2c9c878e834b3f432feba1ee0ba3ad5f6fc2510c4fcabd8ad86b1b107805a681",
+      "graph-generation-6e434e5e-8c40-4d3b-90f3-7661ee12f677.jsonl": "03ca03b1ce2dba1013e307d2844961405db198e16c39af0deeb015fda2cd6805"
+    }
+  },
+  "profile_hashes_after": {
+    "dev.kaloyan.arthur.arthurlabs": {
+      "arthur.db": "322072d3a31ac2baa70d91739b937dacf407bb0037a87612c9ad68a58fa11482",
+      "graph-diagnostic-spend.sqlite": "6523a12a0d0b89626397ceb9ab9a12be96986dde3410a0a6cd0aba15af78e5cc",
+      "graph-generation-6e434e5e-8c40-4d3b-90f3-7661ee12f677.jsonl": "a0895ee0fbfc2376db211790a65143e1cbcc355785c9880e7a4124ee3a62bb0a"
+    },
+    "dev.kaloyan.arthur.remediation-review-final": {
+      "arthur.db": "6f289d23a3e77a0146a5601266db3b7f60e76ec829b398ab892b28932710bd5d",
+      "graph-diagnostic-spend.sqlite": "2c9c878e834b3f432feba1ee0ba3ad5f6fc2510c4fcabd8ad86b1b107805a681",
+      "graph-generation-6e434e5e-8c40-4d3b-90f3-7661ee12f677.jsonl": "03ca03b1ce2dba1013e307d2844961405db198e16c39af0deeb015fda2cd6805"
+    }
+  },
+  "idle_recheck_at": "2026-11-24T00:28:34.445183+02:00"
+}

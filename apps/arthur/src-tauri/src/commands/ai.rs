@@ -23,7 +23,11 @@ pub fn set_provider_credential(
     ai: Ai<'_>,
     provider: String,
     secret: String,
+    contributor_consent: Option<bool>,
 ) -> Result<AiConfig, AiError> {
+    if provider == "opencode" && contributor_consent != Some(true) {
+        return Err(AiError::ContributorConsentRequired);
+    }
     ai.set_credential(&provider, &secret)
 }
 

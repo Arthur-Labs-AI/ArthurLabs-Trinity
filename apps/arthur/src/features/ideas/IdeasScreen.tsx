@@ -20,8 +20,10 @@ import { captionFor } from "../lineage/revision-captions";
 import { originLabel, useApprovals } from "../review/use-approvals";
 import { ORIGIN_LABELS as RELATION_ORIGIN_LABELS, relationVerbFrom } from "../graph/relation-style";
 import "./ideas.css";
+import { useT, translate } from "../../i18n";
 
 function IdeaInspector({ object }: { object: KnowledgeObject }) {
+  const t = useT();
   const { captureOf, ensure } = useCaptures();
   const { refresh } = useKnowledge();
   const { byObject } = useLineageSummaries();
@@ -52,13 +54,13 @@ function IdeaInspector({ object }: { object: KnowledgeObject }) {
   const revisionById = new Map((lineage?.revisions ?? []).map((revision) => [revision.id, revision]));
 
   return (
-    <aside className="inspector" aria-label="Idea details">
+    <aside className="inspector" aria-label={t("Idea details")}>
       <div className="insp-head">
         <div className="meta" style={{ ["--c" as string]: `var(--kind-${object.kind})` }}>
           <KindGlyph kind={object.kind} />
           <span className="kindname">{KIND_LABELS[object.kind]}</span>
           <span aria-hidden="true">·</span>
-          <span>Edited {relativeAge(summary?.updatedAt ?? object.createdAt)}</span>
+          <span>{t("Edited")} {relativeAge(summary?.updatedAt ?? object.createdAt)}</span>
         </div>
         <h2>{object.title}</h2>
       </div>
@@ -67,9 +69,9 @@ function IdeaInspector({ object }: { object: KnowledgeObject }) {
         <div className="sec" style={{ marginTop: 16, borderTop: 0 }}>
           <RevisionForm
             key={object.id}
-            label="Revise this idea"
+            label={translate("Revise this idea")}
             base={object}
-            submitLabel="Save revision"
+            submitLabel={translate("Save revision")}
             busy={busy}
             onCancel={() => setRevising(false)}
             onSubmit={async (changes) => {
@@ -90,7 +92,7 @@ function IdeaInspector({ object }: { object: KnowledgeObject }) {
           <div className="insp-actions">
             <button type="button" className="btn" onClick={() => setRevising(true)}>
               <Icon name="edit" small />
-              Revise
+              {t("Revise")}
             </button>
           </div>
           {notice && (
@@ -103,7 +105,7 @@ function IdeaInspector({ object }: { object: KnowledgeObject }) {
 
       <section className="sec" aria-labelledby="project-heading">
         <div className="sec-h">
-          <h3 id="project-heading">Project</h3>
+          <h3 id="project-heading">{t("Project")}</h3>
         </div>
         <MoveToProject
           currentProjectId={object.projectId}
@@ -118,13 +120,13 @@ function IdeaInspector({ object }: { object: KnowledgeObject }) {
 
       <section className="sec" aria-labelledby="source-heading">
         <div className="sec-h">
-          <h3 id="source-heading">Source</h3>
+          <h3 id="source-heading">{t("Source")}</h3>
         </div>
         {capture && (
           <p className="cap-meta">
             <SourceIcon source={capture.source} />
             <span>
-              {SOURCE_LABELS[capture.source]} capture · {formatMoment(capture.createdAt)}
+              {SOURCE_LABELS[capture.source]} {t("capture ·")} {formatMoment(capture.createdAt)}
             </span>
           </p>
         )}
@@ -133,18 +135,18 @@ function IdeaInspector({ object }: { object: KnowledgeObject }) {
 
       <section className="sec" aria-labelledby="connections-heading">
         <div className="sec-h">
-          <h3 id="connections-heading">Connections</h3>
+          <h3 id="connections-heading">{t("Connections")}</h3>
           <span className="n">{edges.length}</span>
           <button type="button" className="link" onClick={() => go("connections", object.id)}>
-            Open in Connections <Icon name="arrow" />
+            {t("Open in Connections")} <Icon name="arrow" />
           </button>
         </div>
         {edges.length === 0 ? (
-          <p className="note">No connections yet.</p>
+          <p className="note">{t("No connections yet.")}</p>
         ) : (
           <>
             <div className="ego-frame">
-              <GraphCanvas objects={neighbourhood.objects} externals={externals} relations={neighbourhood.relations} scale="mini" label={`Connections around ${object.title}`} />
+              <GraphCanvas objects={neighbourhood.objects} externals={externals} relations={neighbourhood.relations} scale="mini" label={translate("Connections around {title}", { title: object.title })} />
             </div>
             <ul>
               {edges.map((relation) => {
@@ -154,7 +156,7 @@ function IdeaInspector({ object }: { object: KnowledgeObject }) {
                 if (!other) return null;
                 return (
                   <li key={relation.id}>
-                    <button type="button" className="rel" onClick={() => (far ? void switchTo(far.projectId) : focus(other.id))} title={far ? `In ${far.projectName}. Opens that project.` : undefined} aria-label={`${other.title}, ${relationVerbFrom(relation, object.id)}`}>
+                    <button type="button" className="rel" onClick={() => (far ? void switchTo(far.projectId) : focus(other.id))} title={far ? translate("In {projectName}. Opens that project.", { projectName: far.projectName }) : undefined} aria-label={`${other.title}, ${relationVerbFrom(relation, object.id)}`}>
                       <RelationSwatch kind={relation.kind} />
                       <span className="rt">
                         {other.title}
@@ -175,14 +177,14 @@ function IdeaInspector({ object }: { object: KnowledgeObject }) {
 
       <section className="sec" aria-labelledby="revisions-heading">
         <div className="sec-h">
-          <h3 id="revisions-heading">Revisions</h3>
+          <h3 id="revisions-heading">{t("Revisions")}</h3>
           <span className="n">{summary?.revisionCount ?? ""}</span>
           <button type="button" className="link" onClick={() => go("evolution", object.id)}>
-            Open in Evolution <Icon name="arrow" />
+            {t("Open in Evolution")} <Icon name="arrow" />
           </button>
         </div>
         {lineage && (
-          <ul className="spine" aria-label="Revisions">
+          <ul className="spine" aria-label={t("Revisions")}>
             {revisions.map((revision) => {
               const current = revision.id === lineage.currentRevisionId;
               return (
@@ -191,7 +193,7 @@ function IdeaInspector({ object }: { object: KnowledgeObject }) {
                     <i aria-hidden="true" />
                     <b>{labels.get(revision.id)}</b>
                     <span>
-                      {current ? "Current · " : ""}
+                      {current ? translate("Current · ") : ""}
                       {captionFor(revision, revisionById, (id) => labels.get(id) ?? "R?")}
                     </span>
                     <em title={originLabel(revision, approvals.get(revision.id))}>{relativeAge(revision.createdAt)}</em>
@@ -207,6 +209,7 @@ function IdeaInspector({ object }: { object: KnowledgeObject }) {
 }
 
 export function IdeasScreen() {
+  const t = useT();
   const { objects, status, error } = useKnowledge();
   const { ensure } = useCaptures();
   const { byObject } = useLineageSummaries();
@@ -248,21 +251,21 @@ export function IdeasScreen() {
       <div className="lcol">
         <div className="page-head">
           <div>
-            <h1>Ideas</h1>
-            <p>What Arthur organized from your captures</p>
+            <h1>{t("Ideas")}</h1>
+            <p>{t("What Arthur organized from your captures")}</p>
           </div>
         </div>
         <div className="toolbar">
           <label className="input" style={{ flex: 1, maxWidth: 380 }}>
             <Icon name="search" small />
-            <input ref={search} placeholder="Search ideas" aria-label="Search ideas" value={query} onChange={(event) => setQuery(event.target.value)} />
+            <input ref={search} placeholder={t("Search ideas")} aria-label={t("Search ideas")} value={query} onChange={(event) => setQuery(event.target.value)} />
             <kbd>/</kbd>
           </label>
         </div>
         <div className="tabs">
-          <div className="seg" role="group" aria-label="Filter by kind">
+          <div className="seg" role="group" aria-label={t("Filter by kind")}>
             <button type="button" aria-pressed={kind === "all"} onClick={() => setKind("all")}>
-              All<i>{objects.length}</i>
+              {t("All")}<i>{objects.length}</i>
             </button>
             {KNOWLEDGE_OBJECT_KINDS.map((option) => {
               const count = objects.filter((object) => object.kind === option).length;
@@ -278,11 +281,11 @@ export function IdeasScreen() {
 
         <div className="scroll">
           {status === "loading" && (
-            <div className="state" role="status" aria-label="Loading ideas">
+            <div className="state" role="status" aria-label={t("Loading ideas")}>
               <div className="skel" style={{ height: 18, width: "55%" }} />
               <div className="skel" style={{ height: 12, width: "90%" }} />
               <div className="skel" style={{ height: 12, width: "75%" }} />
-              <p>Loading ideas…</p>
+              <p>{t("Loading ideas…")}</p>
             </div>
           )}
           {status === "error" && error && (
@@ -292,20 +295,20 @@ export function IdeasScreen() {
           )}
           {status === "ready" && objects.length === 0 && (
             <div className="state">
-              <h2>No ideas yet</h2>
-              <p>Capture a thought and Arthur organizes it into ideas, tasks, decisions and questions, each pointing back at your exact words.</p>
+              <h2>{t("No ideas yet")}</h2>
+              <p>{t("Capture a thought and Arthur organizes it into ideas, tasks, decisions and questions, each pointing back at your exact words.")}</p>
               <button type="button" className="btn primary" onClick={openCapture}>
-                Capture a thought
+                {t("Capture a thought")}
               </button>
             </div>
           )}
           {status === "ready" && objects.length > 0 && visible.length === 0 && (
             <div className="state">
-              <h2>Nothing matches</h2>
-              <p>No idea matches that search and filter.</p>
+              <h2>{t("Nothing matches")}</h2>
+              <p>{t("No idea matches that search and filter.")}</p>
             </div>
           )}
-          <ul className="list" aria-label="Ideas">
+          <ul className="list" aria-label={t("Ideas")}>
             {visible.map((object) => {
               const day = dayLabel(updatedAt(object));
               const heading = day !== lastDay ? day : null;
@@ -336,10 +339,10 @@ export function IdeasScreen() {
       {selected ? (
         <IdeaInspector key={selected.id} object={selected} />
       ) : (
-        <aside className="inspector" aria-label="Idea details">
+        <aside className="inspector" aria-label={t("Idea details")}>
           <div className="state">
-            <h2>Select an idea</h2>
-            <p>Its words, where it came from, what it connects to and how it changed appear here.</p>
+            <h2>{t("Select an idea")}</h2>
+            <p>{t("Its words, where it came from, what it connects to and how it changed appear here.")}</p>
           </div>
         </aside>
       )}

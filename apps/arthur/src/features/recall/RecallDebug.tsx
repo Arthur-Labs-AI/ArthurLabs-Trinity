@@ -1,4 +1,5 @@
 import type { CognitiveAnswer } from "@arthur/contracts";
+import { useT } from "../../i18n";
 
 /**
  * Developer-only details: timings, counts and per-entry scores. Normal users never see any of it. It is switched on from the
@@ -14,11 +15,12 @@ export function recallDebugEnabled(): boolean {
 }
 
 export function RecallDebug({ answer, totalMs }: { answer: CognitiveAnswer; totalMs: number }) {
+  const t = useT();
   if (!recallDebugEnabled()) return null;
   const d = answer.diagnostics;
   return (
     <details className="ask-debug">
-      <summary>Developer details</summary>
+      <summary>{t("Developer details")}</summary>
       <pre>
         {JSON.stringify(
           {

@@ -1,0 +1,53 @@
+{
+  "currency": "USD",
+  "max_total_microusd": 1000000,
+  "embedding": {
+    "model": "text-embedding-3-small",
+    "rate": 20000,
+    "max_microusd": 50000
+  },
+  "extraction": {
+    "provider": "openai",
+    "model": "gpt-4.1-mini",
+    "revision": "gpt-4.1-mini-2025-04-14",
+    "mode": "cloud",
+    "capability_version": "cg2.extraction.unique-quotes.1",
+    "reasoning": false,
+    "structured": true,
+    "max_batch": 1,
+    "max_input_bytes": 24576,
+    "max_output_tokens": 2048,
+    "input_microusd_per_million": 400000,
+    "output_microusd_per_million": 1600000
+  },
+  "s2": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "revision": "gpt-5.4-mini-2026-03-17",
+    "mode": "cloud",
+    "capability_version": "cg2.openai.semantic-smoke.1",
+    "reasoning": true,
+    "structured": true,
+    "max_batch": 3,
+    "max_input_bytes": 24576,
+    "max_output_tokens": 4096,
+    "input_microusd_per_million": 750000,
+    "output_microusd_per_million": 4500000
+  },
+  "verification": {
+    "provider": "openai",
+    "model": "gpt-4.1",
+    "revision": "gpt-4.1-2025-04-14",
+    "mode": "cloud",
+    "capability_version": "cg2.verifier.unique-quotes.1",
+    "reasoning": false,
+    "structured": true,
+    "max_batch": 1,
+    "max_input_bytes": 24576,
+    "max_output_tokens": 4096,
+    "input_microusd_per_million": 2000000,
+    "output_microusd_per_million": 8000000
+  },
+  "max_semantic_microusd": 600000,
+  "max_probe_microusd": 100000
+}

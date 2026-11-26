@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { ApprovalInfo, RevisionOrigin, ThoughtRevision } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { ORIGIN_LABELS } from "../lineage/revision-captions";
+import { translate } from "../../i18n";
 
 /**
  * Which revisions of one idea a person approved from a suggestion. Re-read whenever the current revision changes, so a revision approved
@@ -38,13 +39,13 @@ export function useApprovals(objectId: string | null, currentRevisionId: string 
  * evidence), so the approval record is what says a person approved it and whether the words are theirs.
  */
 export function originLabel(revision: Pick<ThoughtRevision, "origin">, approval: ApprovalInfo | undefined): string {
-  if (approval) return approval.userEdited ? "Suggested by Arthur · your wording, approved by you" : "Suggested by Arthur · approved by you";
+  if (approval) return approval.userEdited ? translate("Suggested by Arthur · your wording, approved by you") : translate("Suggested by Arthur · approved by you");
   return ORIGIN_LABELS[revision.origin as RevisionOrigin];
 }
 
 /** The short form for a rail row or a tag. */
 export function originTag(revision: Pick<ThoughtRevision, "origin">, approval: ApprovalInfo | undefined): string {
-  if (approval) return approval.userEdited ? "approved · edited by you" : "approved by you";
+  if (approval) return approval.userEdited ? translate("approved · edited by you") : translate("approved by you");
   return ORIGIN_LABELS[revision.origin as RevisionOrigin];
 }
 
@@ -55,9 +56,9 @@ export function originTag(revision: Pick<ThoughtRevision, "origin">, approval: A
 export function provenanceNote(revision: Pick<ThoughtRevision, "origin">, approval: ApprovalInfo | undefined): string | null {
   if (approval) {
     return approval.userEdited
-      ? "You wrote these words when you approved Arthur’s suggestion. The new capture is what prompted them, and Arthur’s own draft is kept with the suggestion."
-      : "Arthur drafted these words and you approved them as written. The new capture is what prompted them, and the earlier text stays in this history.";
+      ? translate("You wrote these words when you approved Arthur’s suggestion. The new capture is what prompted them, and Arthur’s own draft is kept with the suggestion.")
+      : translate("Arthur drafted these words and you approved them as written. The new capture is what prompted them, and the earlier text stays in this history.");
   }
-  if (revision.origin === "system") return "Arthur wrote this text on its own, before suggestions needed your approval.";
+  if (revision.origin === "system") return translate("Arthur wrote this text on its own, before suggestions needed your approval.");
   return null;
 }

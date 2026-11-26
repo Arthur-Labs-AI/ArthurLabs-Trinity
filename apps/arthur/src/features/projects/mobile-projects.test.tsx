@@ -92,7 +92,17 @@ describe.each([360, 390, 412])("Mobile project switcher at %ipx", (width) => {
     const sheet = await openSheet();
     fireEvent.click(within(sheet).getByRole("button", { name: "New project" }));
     fireEvent.change(within(sheet).getByLabelText("Project name"), { target: { value: "School" } });
-    fireEvent.click(within(sheet).getByRole("button", { name: "Create" }));
+    const createButton = within(sheet).getByRole<HTMLButtonElement>("button", { name: "Create" });
+    expect(createButton.disabled).toBe(true);
+    const models = await within(sheet).findByLabelText("Embedding model");
+    fireEvent.change(models, { target: { value: "qwen3-0.6b" } });
+    expect(within(sheet).getByText("This installation has no supported runtime for this model.")).toBeTruthy();
+    expect(createButton.disabled).toBe(true);
+    fireEvent.change(models, { target: { value: "openai-small" } });
+    fireEvent.click(within(sheet).getByLabelText("I understand this project’s embedding model cannot be changed"));
+    expect(createButton.disabled).toBe(true);
+    fireEvent.click(within(sheet).getByLabelText("Allow cloud embeddings for this project on this device"));
+    fireEvent.click(createButton);
 
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Projects" })).toBeNull());
     expect((await chip("Project: School. Change project")).textContent).toContain("School");

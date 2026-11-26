@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { GraphDiagnostics } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import "./diagnostics.css";
+import { useT, translate } from "../../i18n";
 
 const n = (totals: Record<string, number>, key: string): number => totals[key] ?? 0;
 
@@ -11,6 +12,7 @@ const n = (totals: Record<string, number>, key: string): number => totals[key] ?
  * idea text, no prompt, no answer and no key: the native layer never produces any.
  */
 export function GraphDiagnosticsPanel({ variant, refreshKey }: { variant: "desktop" | "mobile"; refreshKey: unknown }) {
+  const t = useT();
   const client = useArthurClient();
   const [data, setData] = useState<GraphDiagnostics | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -30,13 +32,13 @@ export function GraphDiagnosticsPanel({ variant, refreshKey }: { variant: "deskt
     if (open) load();
   }, [open, load, refreshKey]);
 
-  const t = data?.totals ?? {};
+  const totals = data?.totals ?? {};
   return (
     <details className="gd" data-variant={variant} onToggle={(event) => setOpen((event.currentTarget as HTMLDetailsElement).open)}>
-      <summary>What Automatic Connections has done</summary>
+      <summary>{t("What Automatic Connections has done")}</summary>
       {error && (
         <p role="alert" className={variant === "mobile" ? "m-note-block err" : "alert"}>
-          Could not read the diagnostics: {error}
+          {t("Could not read the diagnostics:")} {error}
         </p>
       )}
       {data && (
@@ -46,50 +48,50 @@ export function GraphDiagnosticsPanel({ variant, refreshKey }: { variant: "deskt
             <span>{data.diagnosis.explanation}</span>
           </p>
           <dl className="gd-counts">
-            <dt>Worker</dt>
-            <dd>{data.workerActive ? "running" : "not started"}</dd>
-            <dt>Switch</dt>
-            <dd>{data.enabled ? "on" : "off"}</dd>
-            <dt>Ideas announced / received</dt>
+            <dt>{t("Worker")}</dt>
+            <dd>{data.workerActive ? "running" : translate("not started")}</dd>
+            <dt>{t("Switch")}</dt>
+            <dd>{data.enabled ? translate("on") : translate("off")}</dd>
+            <dt>{t("Ideas announced / received")}</dt>
             <dd>
-              {n(t, "eventsEmitted")} / {n(t, "eventsReceived")}
-              {n(t, "eventsDroppedDisabled") > 0 ? ` (${n(t, "eventsDroppedDisabled")} dropped while off)` : ""}
+              {n(totals, "eventsEmitted")} / {n(totals, "eventsReceived")}
+              {n(totals, "eventsDroppedDisabled") > 0 ? translate(" ({p0} dropped while off)", { p0: n(totals, "eventsDroppedDisabled") }) : ""}
             </dd>
-            <dt>Ideas compared · candidate pairs</dt>
+            <dt>{t("Ideas compared · candidate pairs")}</dt>
             <dd>
-              {n(t, "objectsConsidered")} · {n(t, "candidatePairs")}
+              {n(totals, "objectsConsidered")} · {n(totals, "candidatePairs")}
             </dd>
-            <dt>Proposal step (calls ok / failed)</dt>
+            <dt>{t("Proposal step (calls ok / failed)")}</dt>
             <dd>
-              {n(t, "stageAAttempted")} ({n(t, "stageASucceeded")} / {n(t, "stageAFailed")})
+              {n(totals, "stageAAttempted")} ({n(totals, "stageASucceeded")} / {n(totals, "stageAFailed")})
             </dd>
-            <dt>Checking step (calls ok / failed)</dt>
+            <dt>{t("Checking step (calls ok / failed)")}</dt>
             <dd>
-              {n(t, "stageBAttempted")} ({n(t, "stageBSucceeded")} / {n(t, "stageBFailed")})
+              {n(totals, "stageBAttempted")} ({n(totals, "stageBSucceeded")} / {n(totals, "stageBFailed")})
             </dd>
-            <dt>Invalid answers</dt>
-            <dd>{n(t, "contractErrors")}</dd>
-            <dt>Proposed · rejected · saved</dt>
+            <dt>{t("Invalid answers")}</dt>
+            <dd>{n(totals, "contractErrors")}</dd>
+            <dt>{t("Proposed · rejected · saved")}</dt>
             <dd>
-              {n(t, "proposed")} · {n(t, "rejected")} · {n(t, "relationsPersisted")}
+              {n(totals, "proposed")} · {n(totals, "rejected")} · {n(totals, "relationsPersisted")}
             </dd>
-            <dt>Save failures</dt>
-            <dd>{n(t, "persistFailed")}</dd>
-            <dt>Screen updates sent</dt>
-            <dd>{n(t, "uiUpdatesDelivered")}</dd>
+            <dt>{t("Save failures")}</dt>
+            <dd>{n(totals, "persistFailed")}</dd>
+            <dt>{t("Screen updates sent")}</dt>
+            <dd>{n(totals, "uiUpdatesDelivered")}</dd>
           </dl>
           {data.recentRuns.length > 0 && (
-            <ul className="gd-runs" aria-label="Recent runs">
+            <ul className="gd-runs" aria-label={t("Recent runs")}>
               {data.recentRuns.slice(0, 8).map((run, index) => (
                 <li key={`${run.object}-${run.at}-${index}`}>
                   <code>{run.object}</code> {run.reason} · <b>{run.outcome}</b>
-                  {run.detail ? ` (${run.detail})` : ""} · {run.candidates} compared, {run.proposed} proposed, {run.rejected} rejected, {run.added} saved
+                  {run.detail ? ` (${run.detail})` : ""} · {run.candidates} {t("compared,")} {run.proposed} {t("proposed,")} {run.rejected} {t("rejected,")} {run.added} {t("saved")}
                 </li>
               ))}
             </ul>
           )}
           <button type="button" className={variant === "mobile" ? "m-pbtn sm" : "btn"} onClick={load}>
-            Refresh
+            {t("Refresh")}
           </button>
         </>
       )}

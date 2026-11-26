@@ -14,9 +14,9 @@ use time::format_description::well_known::Rfc3339;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
+use super::migrations::INBOX_PROJECT_ID;
 #[cfg(test)]
 use super::migrations::SCHEMA_VERSION;
-use super::migrations::{migrate, INBOX_PROJECT_ID};
 use super::ownership::DataRootOwnership;
 
 /// Mirrors `MAX_CAPTURE_CONTENT_CHARS` in `packages/contracts/capture.ts`.
@@ -88,12 +88,33 @@ impl From<rusqlite::Error> for StoreError {
 
 pub struct CaptureStore {
     pub(super) connection: Mutex<Connection>,
+    pub(super) journal: super::journal::JournalSlot,
     transport:
         std::sync::OnceLock<std::sync::Weak<dyn crate::sync_api::revocation::RevocationNotifier>>,
     // Fields drop in declaration order: close the connection before releasing its root lock.
     _ownership: Option<DataRootOwnership>,
-    #[cfg(test)]
-    _io_vfs: Option<std::sync::Arc<super::journal::owned_vfs::OwnedVfs>>,
+}
+
+/// The consistent copy kept next to the database when it moves from v9 to the journal schema.
+/// An older build cannot open a v10 file, so this copy is the only way back; it is kept until
+/// the user or a later release removes it.
+pub(super) const V9_BACKUP: &str = "arthur.db.v9.bak";
+
+/// Before an existing v9 database is upgraded, write a consistent copy (`VACUUM INTO`). A
+/// failure refuses the upgrade: the database stays v9 and untouched.
+fn backup_v9_before_the_journal_schema(
+    connection: &Connection,
+    path: &std::path::Path,
+) -> Result<(), StoreError> {
+    let version: i64 = connection.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    if version != 9 || path.exists() {
+        return Ok(());
+    }
+    let target = path
+        .to_str()
+        .ok_or_else(|| StoreError::Invalid("the backup path is not valid text".into()))?;
+    connection.execute("VACUUM INTO ?1", [target])?;
+    Ok(())
 }
 
 impl CaptureStore {
@@ -125,43 +146,16 @@ impl CaptureStore {
         let connection = Connection::open(ownership.data_root().join("arthur.db"))?;
         Self::from_connection(connection, Some(ownership))
     }
-    #[cfg(test)]
-    pub(super) fn open_observed(
-        ownership: DataRootOwnership,
-        vfs: std::sync::Arc<super::journal::owned_vfs::OwnedVfs>,
-        reopen: bool,
-    ) -> Result<Self, StoreError> {
-        let c = Connection::open_with_flags_and_vfs(
-            ownership.data_root().join("arthur.db"),
-            rusqlite::OpenFlags::SQLITE_OPEN_READ_WRITE | rusqlite::OpenFlags::SQLITE_OPEN_CREATE,
-            vfs.name(),
-        )?;
-        let mut store = Self {
-            connection: Mutex::new(c),
-            transport: Default::default(),
-            _ownership: Some(ownership),
-            _io_vfs: Some(vfs),
-        };
-        let c = store
-            .connection
-            .get_mut()
-            .map_err(|_| StoreError::Poisoned)?;
-        c.pragma_update(None, "foreign_keys", true)?;
-        c.pragma_update(None, "synchronous", "FULL")?;
-        if reopen {
-            if c.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))? != 10 {
-                return Err(StoreError::Invalid("expected synthetic v10".into()));
-            }
-        } else {
-            migrate(c)?;
-        }
-        Ok(store)
-    }
-
     /// Test-only raw opener, including deliberate multi-connection CAS/fault-injection fixtures.
     #[cfg(test)]
     pub fn open(path: &Path) -> Result<Self, StoreError> {
         Self::from_connection(Connection::open(path)?, None)
+    }
+
+    /// Test-only: open an on-disk database at v9 without the journal.
+    #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
+    pub fn open_v9(path: &std::path::Path) -> Result<Self, StoreError> {
+        Self::open_connection(Connection::open(path)?, None, 9)
     }
 
     #[cfg(test)]
@@ -176,17 +170,16 @@ impl CaptureStore {
     ) -> Result<Self, StoreError> {
         let connection = Connection::open(ownership.data_root().join("arthur.db"))?;
         let version: i64 = connection.query_row("PRAGMA user_version", [], |r| r.get(0))?;
-        if version != 10 {
+        if !(10..=super::migrations::STEPS.len() as i64).contains(&version) {
             return Err(StoreError::Invalid("expected synthetic v10".into()));
         }
         connection.pragma_update(None, "synchronous", "FULL")?;
         connection.pragma_update(None, "foreign_keys", "ON")?;
         Ok(Self {
             connection: Mutex::new(connection),
+            journal: Default::default(),
             transport: Default::default(),
             _ownership: Some(ownership),
-            #[cfg(test)]
-            _io_vfs: None,
         })
     }
 
@@ -194,6 +187,16 @@ impl CaptureStore {
     #[cfg(test)]
     pub fn execute_sql_for_test(&self, sql: &str) {
         self.connection.lock().unwrap().execute_batch(sql).unwrap();
+    }
+
+    /// Test helper: the single text a query returns.
+    #[cfg(test)]
+    pub fn query_text_for_test(&self, sql: &str) -> String {
+        self.connection
+            .lock()
+            .unwrap()
+            .query_row(sql, [], |row| row.get(0))
+            .unwrap()
     }
 
     /// Test helper: the single integer a query returns.
@@ -210,15 +213,41 @@ impl CaptureStore {
         connection: Connection,
         ownership: Option<DataRootOwnership>,
     ) -> Result<Self, StoreError> {
+        Self::open_connection(connection, ownership, super::migrations::STEPS.len())
+    }
+
+    /// Test-only: a v9 store with no journal, the starting point of the sync fixtures that
+    /// seed legacy rows directly and then install the journal schema themselves.
+    #[cfg(test)]
+    pub fn open_v9_in_memory() -> Result<Self, StoreError> {
+        Self::open_connection(Connection::open_in_memory()?, None, 9)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn open_owned_v9(ownership: DataRootOwnership) -> Result<Self, StoreError> {
+        let connection = Connection::open(ownership.data_root().join("arthur.db"))?;
+        Self::open_connection(connection, Some(ownership), 9)
+    }
+
+    /// Migrate to `steps` and, when that includes the journal schema, activate the journal:
+    /// from v10 on every write to the observed tables must run inside a journal context.
+    fn open_connection(
+        connection: Connection,
+        ownership: Option<DataRootOwnership>,
+        steps: usize,
+    ) -> Result<Self, StoreError> {
         // Construct the owner BEFORE any fallible setup, so failures also close SQLite before
         // releasing the OS lock. The same field drop order applies to a successfully opened store.
         let mut store = Self {
             connection: Mutex::new(connection),
+            journal: Default::default(),
             transport: Default::default(),
             _ownership: ownership,
-            #[cfg(test)]
-            _io_vfs: None,
         };
+        let backup = store
+            ._ownership
+            .as_ref()
+            .map(|owner| owner.data_root().join(V9_BACKUP));
         let connection = store
             .connection
             .get_mut()
@@ -227,14 +256,33 @@ impl CaptureStore {
         connection.pragma_update(None, "synchronous", "FULL")?;
         // SQLite ignores foreign keys unless asked, per connection.
         connection.pragma_update(None, "foreign_keys", "ON")?;
-        migrate(connection)?;
+        if let (Some(path), true) = (&backup, steps >= super::migrations::STEPS.len()) {
+            backup_v9_before_the_journal_schema(connection, path)?;
+        }
+        super::migrations::migrate_with(connection, &super::migrations::STEPS[..steps])?;
+        if steps >= super::migrations::STEPS.len() {
+            // Sync must never block capture: if the journal cannot start (for example a
+            // legacy row it cannot represent), run in recovery mode instead of failing to open.
+            if store.recovery_recorded() {
+                store.resume_recovery();
+            } else {
+                let anchor = store
+                    .owned_data_root()
+                    .map(|root| root.join("journal.anchor"));
+                if let Err(failure) =
+                    store.activate_journal(super::journal::Limits::production(), anchor)
+                {
+                    store.enter_recovery(&format!("activation: {failure:?}"));
+                }
+            }
+        }
         Ok(store)
     }
 
     pub fn create(&self, input: CreateCaptureInput) -> Result<Capture, StoreError> {
         let capture = prepare_capture(input)?;
-        let connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        insert_capture_in(&connection, capture)
+        self.journaled_write(|w| w.domain(|c| insert_capture_in(c, capture.clone())))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     pub fn get_capture(&self, id: &str) -> Result<Option<Capture>, StoreError> {
@@ -553,7 +601,7 @@ mod tests {
                 )
                 .unwrap();
         }
-        let store = CaptureStore::open(&path).unwrap();
+        let store = CaptureStore::open_v9(&path).unwrap();
         assert!(matches!(store.list(), Err(StoreError::Corrupt(_))));
     }
 

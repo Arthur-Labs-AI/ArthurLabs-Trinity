@@ -1,0 +1,70 @@
+{
+  "REPORT.md": {
+    "sha256": "4684e5dc60e1b9fd0eb6729990fa4d29125fefecb20a549105432aaeece0d95d",
+    "bytes": 15495
+  },
+  "gui-final-01.ax.txt": {
+    "sha256": "e8380b4279519ffe8329302aa31aede5b2124dfbee2e5ec1e14417868f79c183",
+    "bytes": 110
+  },
+  "gui-final-02.ax.txt": {
+    "sha256": "ea860993f8896f60c36129d1f77ad607db2b85386d55bf3c7511ff6c176ad1db",
+    "bytes": 601
+  },
+  "gui-final-03.ax.txt": {
+    "sha256": "a6db1e29378f70efd9e808d98d408080f6a1ed106e09cb3112d474c2ed1cc3d3",
+    "bytes": 7787
+  },
+  "gui-final-04.ax.txt": {
+    "sha256": "3357d107a911f3955eac78b8bd4a67331db144c7cb47752f9d409e0189ea1897",
+    "bytes": 3494
+  },
+  "gui-final-05.ax.txt": {
+    "sha256": "795cd35a891bf777eed10b86753df75c1209e4fd522df20a648b6f264169e6f5",
+    "bytes": 5594
+  },
+  "gui-final-06-verified.ax.txt": {
+    "sha256": "dc2eaf2da715fbcf2059f06d88f00c82cc66126cfe204f86a0a2afaa1c02faee",
+    "bytes": 1737
+  },
+  "gui-final-07-all.ax.txt": {
+    "sha256": "795cd35a891bf777eed10b86753df75c1209e4fd522df20a648b6f264169e6f5",
+    "bytes": 5594
+  },
+  "gui-final-08-selected.ax.txt": {
+    "sha256": "ae352474de7a33352087ba8c7b172f0ffa36a8e16555412263ec2a3e8ff7c986",
+    "bytes": 7605
+  },
+  "gui-final-09-checks.ax.txt": {
+    "sha256": "45d646aedf96d7e55e915e239e46fd9ec4a95990311041b3795c6fe699ec51e0",
+    "bytes": 8014
+  },
+  "gui-verification.json": {
+    "sha256": "38a196442d1d22dfbbe2d30c9b6b5372ee0e5d408e28dd69781f3eea8b31f804",
+    "bytes": 1034
+  },
+  "live-files-before-gui.json": {
+    "sha256": "6a4ed9cd4084ea5aa79b411924e60c866257089a4d653a75ebb35fe49e24109f",
+    "bytes": 218
+  },
+  "live-regression-plan.json": {
+    "sha256": "819651ed983d2c02aecc8546ecb2004453aa412ce421940d8693b49a975b8cc8",
+    "bytes": 4074
+  },
+  "new-pair-identities.json": {
+    "sha256": "ad40643c2f64436de58c56effe64ef9745996f6b04094910df1e986463852d9f",
+    "bytes": 14366
+  },
+  "reference-admission-evidence.json": {
+    "sha256": "f40d19bbbb5f87d39e442e2534783296e61f7bb079cfbe0095f5570366cf75d4",
+    "bytes": 125284
+  },
+  "retrieval-before-after.json": {
+    "sha256": "1d7f8045df4c1eb034632bcc75cd17a9ce4d49513242ff3b7b62b2a60ffcd68c",
+    "bytes": 1056
+  },
+  "validation.json": {
+    "sha256": "a0792e82320e50856478f95d6b5e79eb96c1e06548b419751e1a920b9a7d9ac6",
+    "bytes": 1381
+  }
+}

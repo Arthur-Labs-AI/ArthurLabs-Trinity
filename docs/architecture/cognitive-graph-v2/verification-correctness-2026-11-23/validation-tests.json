@@ -1,0 +1,15 @@
+{
+  "native-final-tests.txt": [
+    "test result: ok. 177 passed; 0 failed; 19 ignored; 0 measured; 1350 filtered out; finished in 31.68s"
+  ],
+  "frontend-final-tests.txt": [
+    " Test Files  50 passed (50)",
+    "      Tests  660 passed (660)",
+    "   Duration  14.29s (tests 53%, environment 26%, transform 12%, import 5%, setup 4%)"
+  ],
+  "frontend-gui-tests.txt": [
+    " Test Files  1 passed (1)",
+    "      Tests  30 passed (30)",
+    "   Duration  3.83s (tests 66%, transform 16%, environment 13%, import 3%, setup 2%)"
+  ]
+}

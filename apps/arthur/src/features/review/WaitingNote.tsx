@@ -8,6 +8,7 @@ import { reasonLines } from "./review-copy";
 import { useReview } from "./review-context";
 import { useCapturesById } from "./use-captures-by-id";
 import type { Notice, Variant } from "./ProposalDetail";
+import { useT, translate } from "../../i18n";
 
 /**
  * A note that is waiting for a decision and has NO suggested text (Arthur couldn't tell which idea it belongs to, the check refused
@@ -15,6 +16,7 @@ import type { Notice, Variant } from "./ProposalDetail";
  * or opens one of the ideas it might belong to and edits that idea themselves.
  */
 export function WaitingNote({ entry, variant, onNotice, onOpenIdea }: { entry: UnresolvedClaim; variant: Variant; onNotice: (notice: Notice) => void; onOpenIdea?: (objectId: string) => void }) {
+  const t = useT();
   const { resolveClaim } = useReview();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,38 +30,38 @@ export function WaitingNote({ entry, variant, onNotice, onOpenIdea }: { entry: U
     setError(null);
     try {
       const outcome = await resolveClaim({ pendingId: entry.claim.pendingId, action });
-      onNotice({ kind: "ok", text: outcome.applied ? done : "That was already decided." });
+      onNotice({ kind: "ok", text: outcome.applied ? done : translate("That was already decided.") });
     } catch (failure) {
-      setError(failure instanceof EvolutionError ? failure.message : failure instanceof Error ? failure.message : "That could not be saved.");
+      setError(failure instanceof EvolutionError ? failure.message : failure instanceof Error ? failure.message : translate("That could not be saved."));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <article className="rv-detail" data-variant={variant} aria-label={`Waiting note: ${entry.claim.title}`}>
+    <article className="rv-detail" data-variant={variant} aria-label={translate("Waiting note: {title}", { title: entry.claim.title })}>
       <header className="rv-head">
         <KindGlyph kind={entry.claim.kind} />
         <div>
           <h2 className="serif">{entry.claim.title}</h2>
           <p className="rv-sub">
-            Waiting for your decision · {entry.claim.state === "deferred" ? "Later · " : ""}
+            {t("Waiting for your decision ·")} {entry.claim.state === "deferred" ? translate("Later · ") : ""}
             <time dateTime={entry.createdAt}>{relativeAge(entry.createdAt)}</time>
           </p>
         </div>
       </header>
 
       <p className="rv-note" role="note">
-        Arthur has no suggested text for this note. Your words are saved exactly as you said them.
+        {t("Arthur has no suggested text for this note. Your words are saved exactly as you said them.")}
       </p>
 
       <section className="rv-sec" aria-labelledby={`rv-note-${entry.claim.pendingId}`}>
-        <h3 id={`rv-note-${entry.claim.pendingId}`}>Your note</h3>
-        {capturesReady ? <SourceQuote capture={captures.get(entry.claim.captureId)} provenance={{ captureId: entry.claim.captureId, sourceStart: entry.claim.sourceStart, sourceEnd: entry.claim.sourceEnd }} /> : <p role="status">Loading your words…</p>}
+        <h3 id={`rv-note-${entry.claim.pendingId}`}>{t("Your note")}</h3>
+        {capturesReady ? <SourceQuote capture={captures.get(entry.claim.captureId)} provenance={{ captureId: entry.claim.captureId, sourceStart: entry.claim.sourceStart, sourceEnd: entry.claim.sourceEnd }} /> : <p role="status">{t("Loading your words…")}</p>}
       </section>
 
       <section className="rv-sec" aria-labelledby={`rv-why-${entry.claim.pendingId}`}>
-        <h3 id={`rv-why-${entry.claim.pendingId}`}>Why you’re asked</h3>
+        <h3 id={`rv-why-${entry.claim.pendingId}`}>{t("Why you’re asked")}</h3>
         <ul className="rv-reasons">
           {lines.map((line) => (
             <li key={line}>{line}</li>
@@ -69,20 +71,20 @@ export function WaitingNote({ entry, variant, onNotice, onOpenIdea }: { entry: U
 
       {entry.candidates.length > 0 && (
         <section className="rv-sec" aria-labelledby={`rv-cand-${entry.claim.pendingId}`}>
-          <h3 id={`rv-cand-${entry.claim.pendingId}`}>Ideas it might belong to</h3>
+          <h3 id={`rv-cand-${entry.claim.pendingId}`}>{t("Ideas it might belong to")}</h3>
           <ul className="rv-candidates">
             {entry.candidates.map((candidate) => (
               <li key={candidate.objectId}>
                 <span className="serif">{candidate.title}</span>
                 {onOpenIdea && (
                   <button type="button" className="link" onClick={() => onOpenIdea(candidate.objectId)}>
-                    Open
+                    {t("Open")}
                   </button>
                 )}
               </li>
             ))}
           </ul>
-          <p className="rv-fine">To add this note to one of them, open the idea and edit it yourself, then keep the note as its own idea or leave it here.</p>
+          <p className="rv-fine">{t("To add this note to one of them, open the idea and edit it yourself, then keep the note as its own idea or leave it here.")}</p>
         </section>
       )}
 
@@ -92,17 +94,17 @@ export function WaitingNote({ entry, variant, onNotice, onOpenIdea }: { entry: U
         </p>
       )}
 
-      <div className="rv-actions" role="group" aria-label="Decide">
-        <button type="button" className={b.primary} disabled={busy || entry.projectArchived} onClick={() => void decide("keep_separate", "Kept as its own idea.")}>
-          Keep as separate idea
+      <div className="rv-actions" role="group" aria-label={t("Decide")}>
+        <button type="button" className={b.primary} disabled={busy || entry.projectArchived} onClick={() => void decide("keep_separate", translate("Kept as its own idea."))}>
+          {t("Keep as separate idea")}
         </button>
         {entry.claim.state === "deferred" ? (
-          <button type="button" className={b.ghost} disabled={busy} onClick={() => void decide("reopen", "Back in your review list.")}>
-            Review now
+          <button type="button" className={b.ghost} disabled={busy} onClick={() => void decide("reopen", translate("Back in your review list."))}>
+            {t("Review now")}
           </button>
         ) : (
-          <button type="button" className={b.ghost} disabled={busy} onClick={() => void decide("defer", "Moved to Later.")}>
-            Decide later
+          <button type="button" className={b.ghost} disabled={busy} onClick={() => void decide("defer", translate("Moved to Later."))}>
+            {t("Decide later")}
           </button>
         )}
       </div>

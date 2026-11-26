@@ -78,6 +78,22 @@ impl<'a> OwnedDeviceIdentity<'a> {
             expected,
         })
     }
+    /// The identity of this device, created the first time a person starts adding or joining a
+    /// device. An identity that exists in any state is reopened, never replaced: one left half made
+    /// by a crash stays closed (`reopen` refuses it).
+    pub fn open_or_create(owner: &'a CaptureStore) -> Result<Self> {
+        let exists: bool = owner
+            .connection
+            .lock()
+            .map_err(|_| E::Storage)?
+            .query_row("SELECT EXISTS(SELECT 1 FROM e_identity)", [], |r| r.get(0))
+            .map_err(|_| E::Storage)?;
+        if exists {
+            Self::reopen(owner)
+        } else {
+            Self::initialize(owner)
+        }
+    }
     pub fn reopen(owner: &'a CaptureStore) -> Result<Self> {
         let (slot, bytes, state): (String, Option<Vec<u8>>, String) = {
             let c = owner.connection.lock().map_err(|_| E::Storage)?;

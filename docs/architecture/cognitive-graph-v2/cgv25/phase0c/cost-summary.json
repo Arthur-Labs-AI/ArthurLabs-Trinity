@@ -1,0 +1,25 @@
+{
+ "run1": {
+  "reported_usd": 0.258088,
+  "unresolved_usd": 2.2e-05,
+  "held_unsettled_usd": 0.0,
+  "go_allowance": 0.119221
+ },
+ "run2+edits+cancel+crash": {
+  "reported_usd": 0.449187,
+  "unresolved_usd": 0.058821,
+  "held_unsettled_usd": 0.12,
+  "go_allowance": 0.226039
+ },
+ "run3": {
+  "reported_usd": 0.268782,
+  "unresolved_usd": 0.0,
+  "held_unsettled_usd": 0.0,
+  "go_allowance": 0.130423
+ },
+ "ramps": {
+  "reported_usd": 0.1757227,
+  "go_allowance": 0.049968,
+  "drex_input_tokens": 3134390
+ }
+}

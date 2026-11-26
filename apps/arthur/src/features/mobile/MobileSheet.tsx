@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useBackLayer } from "./back-stack";
+import { translate } from "../../i18n";
 
 /**
  * A bottom sheet. `modal` sheets dim what is behind and trap the user's attention (Revise, Filter, picker);
@@ -32,7 +33,7 @@ export function MobileSheet({ label, onClose, modal = true, aboveTabs = false, c
           }
         }}
       >
-        <button type="button" className="m-grab" aria-label={`Close ${label}`} onClick={onClose} />
+        <button type="button" className="m-grab" aria-label={translate("Close {label}", { label: label })} onClick={onClose} />
         {children}
       </div>
     </>

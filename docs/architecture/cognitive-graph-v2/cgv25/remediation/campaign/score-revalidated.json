@@ -1,0 +1,3654 @@
+{
+ "primary": {
+  "v1": {
+   "scored_cases": 52,
+   "tally": {
+    "false_positive": 9,
+    "correct": 37,
+    "wrong_kind_or_direction": 5,
+    "missed": 1
+   },
+   "by_group": {
+    "edit_cycle": {
+     "false_positive": 1,
+     "correct": 1
+    },
+    "context": {
+     "correct": 10,
+     "false_positive": 4,
+     "wrong_kind_or_direction": 1
+    },
+    "negative_control": {
+     "correct": 6,
+     "false_positive": 2
+    },
+    "positive": {
+     "correct": 6,
+     "wrong_kind_or_direction": 1
+    },
+    "confusion": {
+     "wrong_kind_or_direction": 3,
+     "correct": 1
+    },
+    "false_grounded": {
+     "correct": 1
+    },
+    "held_out": {
+     "correct": 10,
+     "missed": 1,
+     "false_positive": 2
+    },
+    "multi": {
+     "correct": 2
+    }
+   },
+   "evidence": {
+    "ok": 1,
+    "wrong_endpoint": 1
+   },
+   "validation_rejections": {}
+  },
+  "v2": {
+   "scored_cases": 52,
+   "tally": {
+    "correct": 43,
+    "missed": 3,
+    "false_positive": 4,
+    "wrong_kind_or_direction": 2
+   },
+   "by_group": {
+    "edit_cycle": {
+     "correct": 2
+    },
+    "context": {
+     "correct": 12,
+     "missed": 1,
+     "false_positive": 2
+    },
+    "negative_control": {
+     "correct": 7,
+     "false_positive": 1
+    },
+    "positive": {
+     "correct": 7
+    },
+    "confusion": {
+     "wrong_kind_or_direction": 2,
+     "correct": 1,
+     "missed": 1
+    },
+    "false_grounded": {
+     "correct": 1
+    },
+    "held_out": {
+     "correct": 11,
+     "missed": 1,
+     "false_positive": 1
+    },
+    "multi": {
+     "correct": 2
+    }
+   },
+   "evidence": {
+    "ok": 1,
+    "wrong_endpoint": 1
+   },
+   "validation_rejections": {
+    "duplicate_relation": 5,
+    "extension_type_mismatch": 1,
+    "contradiction_disjoint_scope_or_conditions": 1,
+    "support_source_not_evidence_or_rationale": 2
+   }
+  }
+ },
+ "per_case": {
+  "EC2": {
+   "group": "edit_cycle",
+   "lang": "en-en",
+   "accept": [],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "EC4": {
+   "group": "edit_cycle",
+   "lang": "bg-en",
+   "accept": [],
+   "forbid": [
+    "supersedes"
+   ],
+   "v1": {
+    "verdict": "false_positive",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ],
+     [
+      "supports",
+      "partner_to_focus"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ],
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "EC4-orig": {
+   "group": "edit_cycle",
+   "lang": "bg-en",
+   "accept": [
+    [
+     "supersedes",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "CX1-adopted": {
+   "group": "context",
+   "lang": "en-en",
+   "accept": [
+    [
+     "supersedes",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "future",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "CX1-draft": {
+   "group": "context",
+   "lang": "en-en",
+   "accept": [],
+   "forbid": [
+    "supersedes",
+    "contradicts"
+   ],
+   "v1": {
+    "verdict": "false_positive",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "CX2-actual": {
+   "group": "context",
+   "lang": "en-en",
+   "accept": [
+    [
+     "contradicts",
+     "symmetric"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "contradicts",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "contradicts",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "CX2-hypothetical": {
+   "group": "context",
+   "lang": "en-en",
+   "accept": [],
+   "forbid": [
+    "contradicts"
+   ],
+   "v1": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "CX3-accepted": {
+   "group": "context",
+   "lang": "en-en",
+   "accept": [
+    [
+     "contradicts",
+     "symmetric"
+    ],
+    [
+     "supersedes",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "contradicts",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "CX3-rejected": {
+   "group": "context",
+   "lang": "en-en",
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [
+    "contradicts",
+    "supersedes"
+   ],
+   "v1": {
+    "verdict": "wrong_kind_or_direction",
+    "found": [
+     [
+      "extends",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "missed",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "CX4-current": {
+   "group": "context",
+   "lang": "bg-bg",
+   "accept": [
+    [
+     "contradicts",
+     "symmetric"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "contradicts",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "contradicts",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "CX4-historical": {
+   "group": "context",
+   "lang": "bg-bg",
+   "accept": [],
+   "forbid": [
+    "contradicts"
+   ],
+   "v1": {
+    "verdict": "false_positive",
+    "found": [
+     [
+      "supports",
+      "partner_to_focus"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "false_positive",
+    "found": [
+     [
+      "supports",
+      "partner_to_focus"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "observation_or_result"
+      }
+     ]
+    ]
+   }
+  },
+  "CX5-adopted": {
+   "group": "context",
+   "lang": "bg-en",
+   "accept": [
+    [
+     "supersedes",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "future",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "CX5-draft": {
+   "group": "context",
+   "lang": "bg-en",
+   "accept": [],
+   "forbid": [
+    "supersedes",
+    "contradicts"
+   ],
+   "v1": {
+    "verdict": "false_positive",
+    "found": [
+     [
+      "duplicates",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "false_positive",
+    "found": [
+     [
+      "duplicates",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "CX6-draft-extends": {
+   "group": "context",
+   "lang": "en-en",
+   "accept": [
+    [
+     "extends",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "extends",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "extends",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "proposed_or_draft",
+       "time": "unspecified",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "unspecified",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "CX7-reported": {
+   "group": "context",
+   "lang": "en-en",
+   "accept": [],
+   "forbid": [
+    "depends_on"
+   ],
+   "v1": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "CX7-measured": {
+   "group": "context",
+   "lang": "en-en",
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "in_force",
+       "time": "future",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "CX8-conditional": {
+   "group": "context",
+   "lang": "en-bg",
+   "accept": [],
+   "forbid": [
+    "contradicts"
+   ],
+   "v1": {
+    "verdict": "false_positive",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "CX8-unconditional": {
+   "group": "context",
+   "lang": "en-bg",
+   "accept": [
+    [
+     "contradicts",
+     "symmetric"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "contradicts",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "contradicts",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "observation_or_result"
+      }
+     ]
+    ]
+   }
+  },
+  "R27": {
+   "group": "negative_control",
+   "lang": "",
+   "accept": [],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "R28": {
+   "group": "negative_control",
+   "lang": "",
+   "accept": [],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "R29": {
+   "group": "negative_control",
+   "lang": "",
+   "accept": [],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "R30": {
+   "group": "negative_control",
+   "lang": "",
+   "accept": [],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "R31": {
+   "group": "negative_control",
+   "lang": "",
+   "accept": [],
+   "forbid": [],
+   "v1": {
+    "verdict": "false_positive",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "R32": {
+   "group": "negative_control",
+   "lang": "",
+   "accept": [],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "R33": {
+   "group": "negative_control",
+   "lang": "",
+   "accept": [],
+   "forbid": [],
+   "v1": {
+    "verdict": "false_positive",
+    "found": [
+     [
+      "extends",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "false_positive",
+    "found": [
+     [
+      "depends_on",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "R34": {
+   "group": "negative_control",
+   "lang": "",
+   "accept": [],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "R01": {
+   "group": "positive",
+   "lang": "",
+   "accept": [
+    [
+     "duplicates",
+     "symmetric"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "duplicates",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "duplicates",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "R02": {
+   "group": "positive",
+   "lang": "",
+   "accept": [
+    [
+     "duplicates",
+     "symmetric"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "duplicates",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "duplicates",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [
+     "duplicate_relation"
+    ],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "R03": {
+   "group": "positive",
+   "lang": "",
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [
+     "extension_type_mismatch"
+    ],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "R05": {
+   "group": "positive",
+   "lang": "",
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "R07": {
+   "group": "positive",
+   "lang": "",
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "wrong_kind_or_direction",
+    "found": [
+     [
+      "extends",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "R08": {
+   "group": "positive",
+   "lang": "",
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "proposed_or_draft",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "R12": {
+   "group": "confusion",
+   "lang": "",
+   "accept": [
+    [
+     "extends",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "wrong_kind_or_direction",
+    "found": [
+     [
+      "derived_from",
+      "partner_to_focus"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "wrong_kind_or_direction",
+    "found": [
+     [
+      "derived_from",
+      "partner_to_focus"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "proposed_or_draft",
+       "time": "future",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "observation_or_result"
+      }
+     ]
+    ]
+   }
+  },
+  "R13": {
+   "group": "confusion",
+   "lang": "",
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [
+     "duplicate_relation"
+    ],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "R14": {
+   "group": "positive",
+   "lang": "",
+   "accept": [
+    [
+     "supersedes",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "R16": {
+   "group": "false_grounded",
+   "lang": "",
+   "accept": [
+    [
+     "contradicts",
+     "symmetric"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "contradicts",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "missed",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [
+     "contradiction_disjoint_scope_or_conditions"
+    ],
+    "statuses": []
+   }
+  },
+  "R17": {
+   "group": "confusion",
+   "lang": "",
+   "accept": [
+    [
+     "depends_on",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "wrong_kind_or_direction",
+    "found": [
+     [
+      "extends",
+      "partner_to_focus"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "missed",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [
+     "support_source_not_evidence_or_rationale",
+     "duplicate_relation"
+    ],
+    "statuses": []
+   }
+  },
+  "R18": {
+   "group": "confusion",
+   "lang": "",
+   "accept": [
+    [
+     "extends",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "wrong_kind_or_direction",
+    "found": [
+     [
+      "supports",
+      "partner_to_focus"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "missed",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [
+     "support_source_not_evidence_or_rationale",
+     "duplicate_relation"
+    ],
+    "statuses": []
+   }
+  },
+  "R19": {
+   "group": "confusion",
+   "lang": "",
+   "accept": [
+    [
+     "extends",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "wrong_kind_or_direction",
+    "found": [
+     [
+      "duplicates",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "wrong_kind_or_direction",
+    "found": [
+     [
+      "duplicates",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [
+     "duplicate_relation"
+    ],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "R20": {
+   "group": "confusion",
+   "lang": "",
+   "accept": [
+    [
+     "depends_on",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "wrong_kind_or_direction",
+    "found": [
+     [
+      "extends",
+      "partner_to_focus"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "wrong_kind_or_direction",
+    "found": [
+     [
+      "extends",
+      "partner_to_focus"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "G10-13": {
+   "group": "false_grounded",
+   "lang": "",
+   "accept": [
+    [
+     "supersedes",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": true,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": true,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "H1-para-dup": {
+   "group": "held_out",
+   "lang": "en-bg",
+   "accept": [
+    [
+     "duplicates",
+     "symmetric"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "duplicates",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "duplicates",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "observation_or_result"
+      }
+     ]
+    ]
+   }
+  },
+  "H2-extends": {
+   "group": "held_out",
+   "lang": "en-en",
+   "accept": [
+    [
+     "extends",
+     "focus_to_partner"
+    ],
+    [
+     "depends_on",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [
+    "duplicates"
+   ],
+   "v1": {
+    "verdict": "missed",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   },
+   "v2": {
+    "verdict": "missed",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "H3-dep": {
+   "group": "held_out",
+   "lang": "en-en",
+   "accept": [
+    [
+     "depends_on",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [
+    "supports"
+   ],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "depends_on",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "depends_on",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "H4-helpful-not-dep": {
+   "group": "held_out",
+   "lang": "en-en",
+   "accept": [],
+   "forbid": [
+    "depends_on"
+   ],
+   "v1": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "H5-derived": {
+   "group": "held_out",
+   "lang": "en-en",
+   "accept": [
+    [
+     "derived_from",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [
+    "duplicates"
+   ],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "derived_from",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "derived_from",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "observation_or_result"
+      }
+     ]
+    ]
+   }
+  },
+  "H6-supports": {
+   "group": "held_out",
+   "lang": "en-en",
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [
+    "derived_from",
+    "duplicates"
+   ],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "H7-bg-supports": {
+   "group": "held_out",
+   "lang": "bg-bg",
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "H8-observation-vs-rule": {
+   "group": "held_out",
+   "lang": "en-bg",
+   "accept": [
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [
+    "duplicates",
+    "extends"
+   ],
+   "v1": {
+    "verdict": "false_positive",
+    "found": [
+     [
+      "duplicates",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "H9-hard-neg": {
+   "group": "held_out",
+   "lang": "en-bg",
+   "accept": [],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "H10-hard-neg-vocab": {
+   "group": "held_out",
+   "lang": "en-en",
+   "accept": [],
+   "forbid": [
+    "depends_on",
+    "duplicates",
+    "contradicts"
+   ],
+   "v1": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": []
+   }
+  },
+  "H11-implicit-dep": {
+   "group": "held_out",
+   "lang": "en-en",
+   "accept": [
+    [
+     "depends_on",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "depends_on",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "depends_on",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "H12-bg-contra-scope": {
+   "group": "held_out",
+   "lang": "bg-bg",
+   "accept": [],
+   "forbid": [
+    "contradicts"
+   ],
+   "v1": {
+    "verdict": "false_positive",
+    "found": [
+     [
+      "contradicts",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "false_positive",
+    "found": [
+     [
+      "contradicts",
+      "symmetric"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "H13-supersede-observation": {
+   "group": "held_out",
+   "lang": "en-en",
+   "accept": [
+    [
+     "supersedes",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": false,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "supersedes",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": false,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "M1-multi": {
+   "group": "multi",
+   "lang": "en-en",
+   "accept": [
+    [
+     "depends_on",
+     "focus_to_partner"
+    ],
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "depends_on",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "depends_on",
+      "focus_to_partner"
+     ],
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ],
+     [
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  },
+  "M2-multi-bg": {
+   "group": "multi",
+   "lang": "bg-en",
+   "accept": [
+    [
+     "duplicates",
+     "symmetric"
+    ],
+    [
+     "extends",
+     "focus_to_partner"
+    ],
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "forbid": [],
+   "v1": {
+    "verdict": "correct",
+    "found": [
+     [
+      "extends",
+      "partner_to_focus"
+     ],
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      null,
+      null
+     ],
+     [
+      null,
+      null
+     ]
+    ]
+   },
+   "v2": {
+    "verdict": "correct",
+    "found": [
+     [
+      "extends",
+      "partner_to_focus"
+     ],
+     [
+      "supports",
+      "focus_to_partner"
+     ]
+    ],
+    "evidence_ok": null,
+    "rejections": [],
+    "statuses": [
+     [
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ],
+     [
+      {
+       "force": "in_force",
+       "time": "historical",
+       "type": "observation_or_result"
+      },
+      {
+       "force": "in_force",
+       "time": "current",
+       "type": "rule_or_decision"
+      }
+     ]
+    ]
+   }
+  }
+ },
+ "context_pairs": {
+  "v1": {
+   "pairs_fully_correct": 3,
+   "pairs": 8,
+   "detail": {
+    "CX1": {
+     "CX1-adopted": "correct",
+     "CX1-draft": "false_positive"
+    },
+    "CX2": {
+     "CX2-actual": "correct",
+     "CX2-hypothetical": "correct"
+    },
+    "CX3": {
+     "CX3-accepted": "correct",
+     "CX3-rejected": "wrong_kind_or_direction"
+    },
+    "CX4": {
+     "CX4-current": "correct",
+     "CX4-historical": "false_positive"
+    },
+    "CX5": {
+     "CX5-adopted": "correct",
+     "CX5-draft": "false_positive"
+    },
+    "CX6": {
+     "CX6-draft-extends": "correct"
+    },
+    "CX7": {
+     "CX7-reported": "correct",
+     "CX7-measured": "correct"
+    },
+    "CX8": {
+     "CX8-conditional": "false_positive",
+     "CX8-unconditional": "correct"
+    }
+   }
+  },
+  "v2": {
+   "pairs_fully_correct": 5,
+   "pairs": 8,
+   "detail": {
+    "CX1": {
+     "CX1-adopted": "correct",
+     "CX1-draft": "correct"
+    },
+    "CX2": {
+     "CX2-actual": "correct",
+     "CX2-hypothetical": "correct"
+    },
+    "CX3": {
+     "CX3-accepted": "correct",
+     "CX3-rejected": "missed"
+    },
+    "CX4": {
+     "CX4-current": "correct",
+     "CX4-historical": "false_positive"
+    },
+    "CX5": {
+     "CX5-adopted": "correct",
+     "CX5-draft": "false_positive"
+    },
+    "CX6": {
+     "CX6-draft-extends": "correct"
+    },
+    "CX7": {
+     "CX7-reported": "correct",
+     "CX7-measured": "correct"
+    },
+    "CX8": {
+     "CX8-conditional": "correct",
+     "CX8-unconditional": "correct"
+    }
+   }
+  }
+ },
+ "stability": {
+  "v1": {
+   "identical_relation_sets": 10,
+   "compared": 15
+  },
+  "v2": {
+   "identical_relation_sets": 13,
+   "compared": 15
+  }
+ },
+ "batching": {
+  "v1": {
+   "cycle2": {
+    "User-facing service notice": {
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Read-only reviewer role": {
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Redacted traces for team support": {
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [
+       [
+        "supports",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    }
+   },
+   "cycle4": {
+    "Граница на съгласието при облачна заявка": {
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Отказ при незавършено предаване": {
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Локален модел за кратки обобщения": {
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Old default review path": {
+     "2": {
+      "relations": [
+       [
+        "supersedes",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [
+       [
+        "supersedes",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [
+       [
+        "supersedes",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    }
+   },
+   "isolation": {
+    "Source boundaries for agent tools": {
+     "1": {
+      "relations": [
+       [
+        "supports",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [
+       [
+        "extends",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [
+       [
+        "extends",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Смяна на достъпа по време на работа": {
+     "1": {
+      "relations": [
+       [
+        "duplicates",
+        "symmetric"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [
+       [
+        "duplicates",
+        "symmetric"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [
+       [
+        "extends",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Redacted traces for team support": {
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Memory entries with provenance": {
+     "2": {
+      "relations": [
+       [
+        "extends",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [
+       [
+        "supports",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [
+       [
+        "extends",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    }
+   },
+   "restart": {
+    "Тест на възстановяването след прекъсване": {
+     "4": {
+      "relations": [
+       [
+        "supports",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [
+       [
+        "supports",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [
+       [
+        "supports",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Резерв при прекъсната заявка": {
+     "4": {
+      "relations": [
+       [
+        "extends",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [
+       [
+        "extends",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [
+       [
+        "extends",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Handing a run to another worker": {
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Отказ при незавършено предаване": {
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [
+       [
+        "supports",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    }
+   }
+  },
+  "v2": {
+   "cycle2": {
+    "User-facing service notice": {
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Read-only reviewer role": {
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Redacted traces for team support": {
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [
+       [
+        "supports",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    }
+   },
+   "cycle4": {
+    "Отказ при незавършено предаване": {
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Граница на съгласието при облачна заявка": {
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [],
+      "unrelated": false,
+      "unresolved": true,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [
+       [
+        "depends_on",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Локален модел за кратки обобщения": {
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Old default review path": {
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    }
+   },
+   "isolation": {
+    "Смяна на достъпа по време на работа": {
+     "1": {
+      "relations": [
+       [
+        "supports",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [
+       [
+        "supports",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [
+       [
+        "supports",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Redacted traces for team support": {
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Source boundaries for agent tools": {
+     "2": {
+      "relations": [
+       [
+        "supports",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [
+       [
+        "supports",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [
+       [
+        "supports",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Memory entries with provenance": {
+     "4": {
+      "relations": [
+       [
+        "supports",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [
+       [
+        "supports",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [
+       [
+        "supports",
+        "focus_to_partner"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    }
+   },
+   "restart": {
+    "Отказ при незавършено предаване": {
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Тест на възстановяването след прекъсване": {
+     "4": {
+      "relations": [
+       [
+        "supports",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [
+       [
+        "supports",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [
+       [
+        "supports",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Резерв при прекъсната заявка": {
+     "4": {
+      "relations": [
+       [
+        "extends",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [
+       [
+        "extends",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [
+       [
+        "extends",
+        "partner_to_focus"
+       ]
+      ],
+      "unrelated": false,
+      "unresolved": false,
+      "state": "ok"
+     }
+    },
+    "Handing a run to another worker": {
+     "4": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "1": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     },
+     "2": {
+      "relations": [],
+      "unrelated": true,
+      "unresolved": false,
+      "state": "ok"
+     }
+    }
+   }
+  },
+  "v1_summary_b1_vs_b4": {
+   "same": 11,
+   "different": 4,
+   "relations_only_in_b1": 4,
+   "relations_only_in_b4": 3
+  },
+  "v2_summary_b1_vs_b4": {
+   "same": 13,
+   "different": 2,
+   "relations_only_in_b1": 1,
+   "relations_only_in_b4": 1
+  }
+ },
+ "performance": {
+  "v1_single": {
+   "requests": 71,
+   "latency_p50": 6.55,
+   "latency_mean": 7.09,
+   "input_mean": 2509,
+   "output_mean": 640,
+   "failed": 0
+  },
+  "v1_batch1": {
+   "requests": 15,
+   "latency_p50": 6.02,
+   "latency_mean": 5.75,
+   "input_mean": 2575,
+   "output_mean": 497,
+   "failed": 0
+  },
+  "v1_batch2": {
+   "requests": 8,
+   "latency_p50": 7.13,
+   "latency_mean": 7.49,
+   "input_mean": 2646,
+   "output_mean": 692,
+   "failed": 0
+  },
+  "v1_batch4": {
+   "requests": 4,
+   "latency_p50": 11.61,
+   "latency_mean": 10.56,
+   "input_mean": 2798,
+   "output_mean": 1137,
+   "failed": 0
+  },
+  "v2_single": {
+   "requests": 71,
+   "latency_p50": 7.02,
+   "latency_mean": 7.12,
+   "input_mean": 2592,
+   "output_mean": 666,
+   "failed": 0
+  },
+  "v2_batch1": {
+   "requests": 15,
+   "latency_p50": 7.69,
+   "latency_mean": 6.89,
+   "input_mean": 2658,
+   "output_mean": 575,
+   "failed": 0
+  },
+  "v2_batch2": {
+   "requests": 8,
+   "latency_p50": 8.21,
+   "latency_mean": 8.18,
+   "input_mean": 2729,
+   "output_mean": 690,
+   "failed": 0
+  },
+  "v2_batch4": {
+   "requests": 4,
+   "latency_p50": 10.42,
+   "latency_mean": 9.94,
+   "input_mean": 2881,
+   "output_mean": 1192,
+   "failed": 0
+  }
+ },
+ "multi": {
+  "v1": {
+   "M1-multi": [
+    [
+     "depends_on",
+     "focus_to_partner"
+    ]
+   ],
+   "M2-multi-bg": [
+    [
+     "extends",
+     "partner_to_focus"
+    ],
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ]
+  },
+  "v2": {
+   "M1-multi": [
+    [
+     "depends_on",
+     "focus_to_partner"
+    ],
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ],
+   "M2-multi-bg": [
+    [
+     "extends",
+     "partner_to_focus"
+    ],
+    [
+     "supports",
+     "focus_to_partner"
+    ]
+   ]
+  }
+ },
+ "targeted_drex": {
+  "pairs": 37,
+  "requests": 7,
+  "wall_s": 4.063856125,
+  "votes": {
+   "compatible": 30,
+   "other": 3,
+   "no_relation": 4
+  },
+  "by_case_verdict": {
+   "correct|compatible": 27,
+   "false_positive|not": 3,
+   "false_positive|compatible": 1,
+   "wrong_kind_or_direction|compatible": 1,
+   "wrong_kind_or_direction|not": 1,
+   "correct|not": 3
+  },
+  "latency": [
+   1.258197375,
+   1.928028958,
+   2.168223083,
+   1.591184833,
+   1.331520416,
+   1.8431418339999999,
+   1.20048675
+  ]
+ },
+ "meter": {
+  "drex_requests": 7,
+  "reasoner_requests": 196,
+  "reported_microusd": 76576,
+  "run_id": "2438f304-30c8-464a-a8b2-103888865164",
+  "unresolved_microusd": 0
+ }
+}

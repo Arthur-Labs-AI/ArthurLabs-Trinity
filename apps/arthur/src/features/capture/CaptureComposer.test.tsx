@@ -45,7 +45,7 @@ describe("Home composer: text capture", () => {
 
     expect(await screen.findByText("benchmark EMG latency")).toBeTruthy();
     expect(createCapture).toHaveBeenCalledExactlyOnceWith({ source: "text", content: "  benchmark EMG latency  ", projectId: INBOX_PROJECT_ID });
-    expect(thought().value).toBe("");
+    await waitFor(() => expect(thought().value).toBe(""));
   });
 
   it("captures with Ctrl+Enter from the keyboard", async () => {

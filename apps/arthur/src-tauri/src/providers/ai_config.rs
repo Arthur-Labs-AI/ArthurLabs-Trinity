@@ -135,6 +135,19 @@ impl AiConfigStore {
         self.write(completed, &current)
     }
 
+    pub fn select_opencode(&self) -> io::Result<()> {
+        let _guard = self
+            .lock
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut current = self.read();
+        current.bindings.insert(
+            Capability::Llm.as_str().into(),
+            ProviderId::OpenCode.as_str().into(),
+        );
+        self.write(current.setup_completed, &current)
+    }
+
     fn write(&self, completed: bool, current: &AiConfigFile) -> io::Result<()> {
         if let Some(parent) = self.path.parent() {
             fs::create_dir_all(parent)?;

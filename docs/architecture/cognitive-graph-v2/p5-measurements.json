@@ -1,0 +1,68 @@
+{
+  "cached_pairs": 1,
+  "checkpoints": 4,
+  "full_recompute_classifier_requests": 10,
+  "incremental_classifier_requests": 8,
+  "live_quality": "NOT_RUN",
+  "missed_new_edges": 0,
+  "mode": "scripted",
+  "provider_spend_usd": 0,
+  "retained_via_revalidation": 1,
+  "scripted_estimated_semantic_microusd": 11,
+  "stale_current_edges": 0,
+  "strict_graph_matches": 4,
+  "superseded_historical_edges": 1,
+  "schema": "cg2.p5.measurements.1",
+  "base_commit": "8fcd7207ffdabe707dc797b4ae25fcf65c8100b7",
+  "checkpoint_graphs": [
+    [
+      "contradicts"
+    ],
+    [
+      "contradicts"
+    ],
+    [],
+    [
+      "extends"
+    ]
+  ],
+  "snapshot_relation_counts": {
+    "true_positive": 3,
+    "false_positive": 0,
+    "false_negative": 0
+  },
+  "actual_billing": "NOT_RUN",
+  "held_out": "NOT_RUN",
+  "classifier_request_scope": "S1 and S2 fixture calls, excluding embedding and verification",
+  "implementation_commit": "95010ab9b7fc793523f7becdf69b1ee2eb3291ba",
+  "validation": {
+    "native": {
+      "passed": 1057,
+      "failed": 0,
+      "ignored": 26
+    },
+    "focused_p5": {
+      "passed": 12,
+      "failed": 0,
+      "ignored": 0
+    },
+    "standalone": {
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0
+    },
+    "studio": {
+      "passed": 648,
+      "failed": 0,
+      "build": "PASS"
+    },
+    "architecture": {
+      "passed": 88,
+      "failed": 0
+    },
+    "memory": {
+      "passed": 82,
+      "failed": 0
+    }
+  }
+}

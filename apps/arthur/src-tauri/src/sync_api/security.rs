@@ -14,7 +14,7 @@ pub(crate) use crate::native_security::n7a_tests;
 #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
 pub(crate) use crate::native_security::native_io_lab;
 #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
-pub(crate) use crate::native_security::pake_qualification;
+pub(crate) use crate::native_security::possession;
 #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
 pub(crate) use crate::native_security::tls_lab;
 #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]

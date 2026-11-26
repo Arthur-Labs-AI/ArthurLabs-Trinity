@@ -130,7 +130,7 @@ fn scalar(c: &Connection, sql: &str) -> i64 {
 
 fn v9() -> Connection {
     // Actual native setup, including the application's FULL/FK connection policy.
-    let store = CaptureStore::open_in_memory().unwrap();
+    let store = CaptureStore::open_v9_in_memory().unwrap();
     let c = store.connection.into_inner().unwrap();
     assert_eq!(scalar(&c, "PRAGMA user_version"), 9);
     assert_eq!(scalar(&c, "PRAGMA foreign_keys"), 1);
@@ -138,10 +138,9 @@ fn v9() -> Connection {
     c
 }
 
+/// Production steps 1 to 10: 1 to 9 are v9, step 10 is the journal schema under test.
 fn candidate_steps() -> Vec<migrations::Step> {
-    let mut steps = migrations::STEPS.to_vec();
-    steps.push((10, CANDIDATE));
-    steps
+    migrations::STEPS[..10].to_vec()
 }
 
 fn install(c: &mut Connection) {
@@ -261,15 +260,18 @@ fn fingerprint(c: &Connection) -> Vec<(String, Vec<Vec<Value>>)> {
     catalog()
         .iter()
         .map(|(table, keys, _)| {
-            // Preserve every stored domain column, including device-local seq.
+            // Preserve every pre-P1 domain column, including device-local seq.
             // Catalog projection equality is checked independently below.
             let cols: Vec<String> = c
                 .prepare(&format!("PRAGMA table_info({table})"))
                 .unwrap()
-                .query_map([], |r| r.get(1))
+                .query_map([], |r| r.get::<_, String>(1))
                 .unwrap()
-                .collect::<rusqlite::Result<_>>()
-                .unwrap();
+                .collect::<rusqlite::Result<Vec<_>>>()
+                .unwrap()
+                .into_iter()
+                .filter(|column| column != "graph_embedding")
+                .collect();
             let mut s = c
                 .prepare(&format!(
                     "SELECT {} FROM {table} ORDER BY {}",
@@ -328,8 +330,9 @@ fn assert_exact_candidate_catalog(c: &Connection) {
             "sync_commit_fences",
             "sync_effects",
             "sync_entity_heads",
-            "sync_snapshots",
-            "sync_snapshot_rows",
+            "sync_quota",
+            "sync_records",
+            "sync_removed",
         ])
     );
     assert_eq!(
@@ -338,6 +341,8 @@ fn assert_exact_candidate_catalog(c: &Connection) {
             "sync_one_active_origin",
             "sync_effects_by_event",
             "sync_heads_by_event",
+            "sync_records_by_event",
+            "sync_removed_by_event",
         ])
     );
     let expected_observers: BTreeSet<String> = ENTITIES
@@ -360,20 +365,25 @@ fn assert_exact_candidate_catalog(c: &Connection) {
         "sync_origin_identity_fixed",
         "sync_origin_seal_final",
         "sync_origins_no_delete",
-        "sync_snapshot_rows_no_update",
-        "sync_snapshot_rows_insert_pending",
-        "sync_snapshot_rows_delete_aborted",
-        "sync_snapshots_no_delete",
-        "sync_snapshot_transition",
+        "sync_records_no_update",
+        "sync_records_no_delete",
+        "sync_removed_no_update",
+        "sync_removed_no_delete",
     ]);
     let actual = names(c, "trigger", "sync_*");
+    let quota: BTreeSet<String> = super::journal::quota_trigger_names();
+    assert_eq!(quota.len(), 15);
     assert_eq!(
         actual
             .difference(&expected_observers)
             .cloned()
+            .collect::<BTreeSet<_>>()
+            .difference(&quota)
+            .cloned()
             .collect::<BTreeSet<_>>(),
         guards
     );
+    assert!(quota.is_subset(&actual));
     // Compare against the frozen independent typed catalog, not SQL comments alone.
     let expected: Vec<_> = ENTITIES
         .iter()
@@ -492,19 +502,19 @@ pub(super) fn populated(c: &Connection) {
 }
 
 #[test]
-fn production_v9_is_dormant_and_ordinary_native_saves_still_work() {
-    assert_eq!(migrations::SCHEMA_VERSION, 9);
+fn steps_one_to_nine_carry_no_sync_schema_and_step_ten_is_the_journal_schema() {
+    assert_eq!(migrations::SCHEMA_VERSION, 20);
     assert_eq!(
         migrations::STEPS.iter().map(|s| s.0).collect::<Vec<_>>(),
-        (1..=9).collect::<Vec<_>>()
+        (1..=migrations::SCHEMA_VERSION).collect::<Vec<_>>()
     );
-    assert!(migrations::STEPS
+    assert!(migrations::STEPS[..9]
         .iter()
-        .all(|(_, sql)| !sql.contains("sync_observe_")));
-    assert!(migrations::STEPS
-        .iter()
-        .all(|(_, sql)| *sql != CANDIDATE && !sql.contains("CREATE TABLE sync_")));
-    let store = CaptureStore::open_in_memory().unwrap();
+        .all(|(_, sql)| !sql.contains("sync_observe_") && !sql.contains("CREATE TABLE sync_")));
+    assert_eq!(migrations::STEPS[9], (10, CANDIDATE));
+    assert_eq!(migrations::STEPS[10], (11, migrations::SCHEMA_V11));
+    assert_eq!(migrations::STEPS[11], (12, migrations::SCHEMA_V12));
+    let store = CaptureStore::open_v9_in_memory().unwrap();
     let saved = store
         .create(CreateCaptureInput {
             source: "text".into(),
@@ -538,7 +548,7 @@ fn fresh_native_candidate_has_exact_closed_catalog_and_bundled_sqlite_features()
             &c,
             "SELECT count(*) FROM pragma_table_list WHERE name LIKE 'sync_%' AND strict=1"
         ),
-        9
+        10
     );
     assert_eq!(scalar(&c, "SELECT count(*) FROM sqlite_schema WHERE type='trigger' AND name LIKE 'sync_observe_%'"), 36);
     assert_eq!(
@@ -546,7 +556,9 @@ fn fresh_native_candidate_has_exact_closed_catalog_and_bundled_sqlite_features()
             &c,
             "SELECT count(*) FROM sqlite_schema WHERE type='trigger' AND name LIKE 'sync_%'"
         ),
-        52
+        // 36 observers + 11 guards + 15 generated quota triggers (5 tables x 3 events)
+        // + 4 immutability guards on the derived-history tables.
+        66
     );
     for (kind, name, sql) in old {
         assert!(
@@ -643,12 +655,19 @@ fn populated_upgrade_preserves_every_domain_value_and_historical_trigger() {
     let after = schema(&c);
     assert!(old_schema.iter().all(|row| after.contains(row)));
     for table in names(&c, "table", "sync_*") {
+        // sync_quota is one zeroed bookkeeping row, not history.
+        let expected = i64::from(table == "sync_quota");
         assert_eq!(
             scalar(&c, &format!("SELECT count(*) FROM {table}")),
-            0,
+            expected,
             "DDL fabricated {table} history"
         );
     }
+    assert_eq!(
+        scalar(&c, "SELECT payload+metadata FROM sync_quota"),
+        0,
+        "quota totals must start at zero"
+    );
     c.execute_batch(
         "INSERT INTO recall_revision_fts(recall_revision_fts,rank) VALUES('integrity-check',1)",
     )
@@ -690,10 +709,14 @@ fn candidate_ddl_and_version_bump_are_one_transaction_and_forward_only() {
             .contains("already exists"));
         tx.rollback().unwrap();
     }
-    assert!(migrations::migrate(&mut c)
+    // The production migrator is a no-op on a v10 database and refuses one from a newer build.
+    migrations::migrate_with(&mut c, &candidate_steps()).unwrap();
+    c.pragma_update(None, "user_version", 11).unwrap();
+    assert!(migrations::migrate_with(&mut c, &candidate_steps())
         .unwrap_err()
         .to_string()
         .contains("newer"));
+    c.pragma_update(None, "user_version", 10).unwrap();
     assert_eq!(schema(&c), complete);
     assert_eq!(fingerprint(&c), rows);
     assert_eq!(scalar(&c, "PRAGMA user_version"), 10);
@@ -712,11 +735,11 @@ fn actual_migrator_fault_boundaries_roll_back_all_ddl_and_retry_cleanly() {
         (None, "no such function: task09_late_ddl_fault"),
         (
             Some(AfterDdl),
-            "injected AfterDdl: user_version=9, candidate_tables=9",
+            "injected AfterDdl: user_version=9, candidate_tables=10",
         ),
         (
             Some(AfterVersionBump),
-            "injected AfterVersionBump: user_version=10, candidate_tables=9",
+            "injected AfterVersionBump: user_version=10, candidate_tables=10",
         ),
     ] {
         let mut c = v9();
@@ -726,7 +749,8 @@ fn actual_migrator_fault_boundaries_roll_back_all_ddl_and_retry_cleanly() {
         let error = if let Some(point) = fault {
             migrations::migrate_with_fault_for_test(&mut c, &candidate_steps(), 10, point)
         } else {
-            let mut steps = migrations::STEPS.to_vec();
+            let mut steps = candidate_steps();
+            steps.pop();
             steps.push((10, late_ddl));
             migrations::migrate_with(&mut c, &steps)
         }
@@ -755,7 +779,10 @@ fn actual_migrator_fault_boundaries_roll_back_all_ddl_and_retry_cleanly() {
 fn late_name_collision_rolls_back_all_earlier_candidate_objects_and_preserves_v9() {
     let mut c = v9();
     populated(&c);
-    c.execute_batch("CREATE TABLE sync_snapshot_rows(precious TEXT); INSERT INTO sync_snapshot_rows VALUES('keep me')").unwrap();
+    c.execute_batch(
+        "CREATE TABLE sync_removed(precious TEXT); INSERT INTO sync_removed VALUES('keep me')",
+    )
+    .unwrap();
     let before = schema(&c);
     let data = fingerprint(&c);
     assert!(migrations::migrate_with(&mut c, &candidate_steps()).is_err());
@@ -763,7 +790,7 @@ fn late_name_collision_rolls_back_all_earlier_candidate_objects_and_preserves_v9
     assert_eq!(fingerprint(&c), data);
     assert_eq!(scalar(&c, "PRAGMA user_version"), 9);
     assert_eq!(
-        c.query_row("SELECT precious FROM sync_snapshot_rows", [], |r| r
+        c.query_row("SELECT precious FROM sync_removed", [], |r| r
             .get::<_, String>(0))
             .unwrap(),
         "keep me"
@@ -771,7 +798,7 @@ fn late_name_collision_rolls_back_all_earlier_candidate_objects_and_preserves_v9
     assert!(c.is_autocommit());
     healthy(&c);
     // Preserve the unexpected original object while removing only its name collision.
-    c.execute_batch("ALTER TABLE sync_snapshot_rows RENAME TO task09_preserved_collision")
+    c.execute_batch("ALTER TABLE sync_removed RENAME TO task09_preserved_collision")
         .unwrap();
     install(&mut c);
     assert_eq!(fingerprint(&c), data);
@@ -1099,111 +1126,6 @@ fn sql_effect_and_spool_limits_abort_the_entire_observed_statement() {
     }
 }
 
-#[test]
-fn snapshot_rows_and_all_transition_guards_preserve_materialized_image() {
-    let c = initialized();
-    for n in [300, 301, 302] {
-        c.execute("INSERT INTO sync_snapshots(snapshot_id,state,profile,requested_at) VALUES(?1,'pending','knowledge-v1-full',?2)",params![id(n),NOW]).unwrap();
-    }
-    let row_sql=format!("INSERT INTO sync_snapshot_rows VALUES('{}',0,'captures','[\"synthetic\"]',x'7b7d',zeroblob(32))",id(300));
-    c.execute_batch("BEGIN IMMEDIATE").unwrap();
-    c.execute_batch(&row_sql).unwrap();
-    c.execute_batch("ROLLBACK").unwrap();
-    assert_eq!(scalar(&c, "SELECT count(*) FROM sync_snapshot_rows"), 0);
-    c.execute_batch(&row_sql).unwrap();
-    rejects(
-        &c,
-        "UPDATE sync_snapshot_rows SET row_bytes=row_bytes",
-        "rows are immutable",
-    );
-    rejects(&c, "DELETE FROM sync_snapshot_rows", "snapshot is retained");
-    rejects(
-        &c,
-        "DELETE FROM sync_snapshots",
-        "retirement needs reviewed",
-    );
-    for set in [
-        "state='ready',manifest_bytes=x'01',manifest_hash=zeroblob(32)",
-        "state='pending'",
-        "snapshot_id='renamed',state='aborted'",
-        "profile='other',state='aborted'",
-        "requested_at='other',state='aborted'",
-    ] {
-        rejects(
-            &c,
-            &format!(
-                "UPDATE sync_snapshots SET {set} WHERE snapshot_id='{}'",
-                id(300)
-            ),
-            "invalid snapshot transition",
-        );
-    }
-    c.execute("UPDATE sync_snapshots SET state='materialized',boundary_bytes=x'01',row_count=1,total_bytes=2 WHERE snapshot_id=?1",[id(300)]).unwrap();
-    rejects(
-        &c,
-        &format!(
-            "INSERT INTO sync_snapshot_rows VALUES('{}',1,'captures','[]',x'01',zeroblob(32))",
-            id(300)
-        ),
-        "already materialized",
-    );
-    for set in ["boundary_bytes=x'02'", "row_count=2", "total_bytes=3"] {
-        rejects(
-            &c,
-            &format!(
-                "UPDATE sync_snapshots SET state='aborted',{set} WHERE snapshot_id='{}'",
-                id(300)
-            ),
-            "invalid snapshot transition",
-        );
-    }
-    c.execute("UPDATE sync_snapshots SET state='ready',manifest_bytes=x'01',manifest_hash=zeroblob(32) WHERE snapshot_id=?1",[id(300)]).unwrap();
-    rejects(&c,&format!("UPDATE sync_snapshots SET state='aborted',manifest_bytes=NULL,manifest_hash=NULL WHERE snapshot_id='{}'",id(300)),"invalid snapshot transition");
-    c.execute(
-        "UPDATE sync_snapshots SET state='aborted' WHERE snapshot_id=?1",
-        [id(301)],
-    )
-    .unwrap();
-    rejects(
-        &c,
-        &format!(
-            "UPDATE sync_snapshots SET state='aborted' WHERE snapshot_id='{}'",
-            id(301)
-        ),
-        "invalid snapshot transition",
-    );
-    c.execute(
-        "UPDATE sync_snapshots SET state='materialized',boundary_bytes=x'01' WHERE snapshot_id=?1",
-        [id(302)],
-    )
-    .unwrap();
-    c.execute(
-        "UPDATE sync_snapshots SET state='aborted' WHERE snapshot_id=?1",
-        [id(302)],
-    )
-    .unwrap();
-    // Abort permits only transient row cleanup, never retained ready images.
-    let abort = id(303);
-    c.execute("INSERT INTO sync_snapshots(snapshot_id,state,profile,requested_at) VALUES(?1,'pending','knowledge-v1-full',?2)",params![abort,NOW]).unwrap();
-    c.execute(
-        "INSERT INTO sync_snapshot_rows VALUES(?1,0,'captures','[]',x'01',zeroblob(32))",
-        [&abort],
-    )
-    .unwrap();
-    c.execute(
-        "UPDATE sync_snapshots SET state='aborted' WHERE snapshot_id=?1",
-        [&abort],
-    )
-    .unwrap();
-    c.execute(
-        "DELETE FROM sync_snapshot_rows WHERE snapshot_id=?1",
-        [&abort],
-    )
-    .unwrap();
-    assert_eq!(scalar(&c, "SELECT count(*) FROM sync_snapshot_rows"), 1);
-    healthy(&c);
-}
-
 pub(super) fn projection_fixture(candidate: &'static str) -> (Connection, Connection) {
     let real = v9();
     let mut c = Connection::open_in_memory().unwrap();
@@ -1480,7 +1402,7 @@ fn artifact_retains_reviewed_ddl_without_a_second_executable_source() {
 fn synthetic_disk_upgrade_reopens_and_v9_binary_refuses_without_touching_bytes() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("synthetic.db");
-    let store = CaptureStore::open(&path).unwrap();
+    let store = CaptureStore::open_v9(&path).unwrap();
     let mut c = store.connection.into_inner().unwrap();
     populated(&c);
     let before = fingerprint(&c);
@@ -1503,17 +1425,28 @@ fn synthetic_disk_upgrade_reopens_and_v9_binary_refuses_without_touching_bytes()
     assert_exact_candidate_catalog(&reopened);
     healthy(&reopened);
     drop(reopened);
-    // Quiescent file bytes, not a power-loss or packaged-historical-binary proof.
+    // Quiescent file bytes, not a power-loss or packaged-historical-binary proof. A file one
+    // version ahead of this build is refused without a byte changing.
+    {
+        let ahead = Connection::open(&path).unwrap();
+        ahead
+            .pragma_update(None, "user_version", migrations::SCHEMA_VERSION + 1)
+            .unwrap();
+    }
     let bytes = std::fs::read(&path).unwrap();
     let error = match CaptureStore::open(&path) {
         Err(error) => error,
-        Ok(_) => panic!("production v9 accepted a future schema"),
+        Ok(_) => panic!("production accepted a future schema"),
     };
     assert!(
         matches!(error, super::capture_store::StoreError::Corrupt(ref message)
-        if message == "schema version 10 is newer than the supported version 9")
+        if *message == format!("schema version {} is newer than the supported version {}", migrations::SCHEMA_VERSION + 1, migrations::SCHEMA_VERSION))
     );
     assert_eq!(std::fs::read(&path).unwrap(), bytes);
+    {
+        let back = Connection::open(&path).unwrap();
+        back.pragma_update(None, "user_version", 10).unwrap();
+    }
     let refused = Connection::open(&path).unwrap();
     refused.pragma_update(None, "foreign_keys", "ON").unwrap();
     assert_eq!(schema(&refused), installed_schema);
@@ -1523,7 +1456,7 @@ fn synthetic_disk_upgrade_reopens_and_v9_binary_refuses_without_touching_bytes()
 }
 
 #[test]
-fn bundle_size_version_hash_and_snapshot_json_constraints_are_native_backstops() {
+fn bundle_size_version_and_hash_constraints_are_native_backstops() {
     for (bytes, hash, version, count) in [
         ("zeroblob(0)", "zeroblob(32)", 1, 1),
         ("zeroblob(4194305)", "zeroblob(32)", 1, 1),
@@ -1545,24 +1478,6 @@ fn bundle_size_version_hash_and_snapshot_json_constraints_are_native_backstops()
         healthy(&c);
     }
     let c = initialized();
-    c.execute("INSERT INTO sync_snapshots(snapshot_id,state,profile,requested_at) VALUES(?1,'pending','knowledge-v1-full',?2)",params![id(300),NOW]).unwrap();
-    for (ordinal, key, bytes, hash) in [
-        (-1, "[]", "x'01'", "zeroblob(32)"),
-        (20000, "[]", "x'01'", "zeroblob(32)"),
-        (0, "{}", "x'01'", "zeroblob(32)"),
-        (0, "not json", "x'01'", "zeroblob(32)"),
-        (0, "[]", "zeroblob(262145)", "zeroblob(32)"),
-        (0, "[]", "x'01'", "zeroblob(31)"),
-    ] {
-        rejects(&c,&format!("INSERT INTO sync_snapshot_rows VALUES('{}',{ordinal},'captures','{key}',{bytes},{hash})",id(300)),"CHECK");
-    }
-    for set in ["row_count=20001", "total_bytes=33554433"] {
-        rejects(
-            &c,
-            &format!("UPDATE sync_snapshots SET state='materialized',boundary_bytes=x'01',{set}"),
-            "CHECK",
-        );
-    }
     healthy(&c);
 }
 
@@ -1605,4 +1520,90 @@ fn seal_and_new_incarnation_keep_old_tip_and_cannot_reactivate_it() {
     );
     rejects(&c,&format!("INSERT INTO sync_origins(origin_id,incarnation,status,opened_at) VALUES('{}','{}','active','{NOW}')",id(1),id(4)),"UNIQUE");
     healthy(&c);
+}
+
+#[test]
+fn steps_eleven_through_seventeen_add_the_pairing_import_and_graph_tables_and_keep_every_row() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("v10.db");
+    let store = CaptureStore::open_v9(&path).unwrap();
+    let mut c = store.connection.into_inner().unwrap();
+    populated(&c);
+    install(&mut c);
+    assert_eq!(scalar(&c, "PRAGMA user_version"), 10);
+    let before = fingerprint(&c);
+    let counts_before = counts(&c);
+    let tables_before = names(&c, "table", "*");
+    drop(c);
+    // The production opener takes the v10 file to the current schema and starts the journal.
+    let store = CaptureStore::open(&path).unwrap();
+    let c = store.connection.lock().unwrap();
+    assert_eq!(
+        scalar(&c, "PRAGMA user_version"),
+        migrations::SCHEMA_VERSION
+    );
+    assert_eq!(
+        scalar(
+            &c,
+            "SELECT count(*) FROM projects WHERE graph_embedding IS NOT NULL"
+        ),
+        0
+    );
+    assert_eq!(fingerprint(&c), before);
+    assert_eq!(counts(&c), counts_before);
+    let added: BTreeSet<String> = names(&c, "table", "*")
+        .difference(&tables_before)
+        .cloned()
+        .collect();
+    // Step 11 adds the pairing tables; step 12 adds every table its SQL creates.
+    let mut expected: BTreeSet<String> = [
+        "e2_enrollment_clock",
+        "e2_network_pin",
+        "e2_origin_seals",
+        "e2_originals",
+        "e2_quarantine",
+        "e_abuse",
+        "e_enrollments",
+        "e_identity",
+        "e_members",
+        "e_origins",
+        "e_registry",
+        "e_updates",
+    ]
+    .iter()
+    .map(|s| s.to_string())
+    .collect();
+    for line in migrations::SCHEMA_V12
+        .lines()
+        .chain(migrations::SCHEMA_V13.lines())
+        .chain(migrations::SCHEMA_V14.lines())
+        .chain(migrations::SCHEMA_V15.lines())
+        .chain(migrations::SCHEMA_V16.lines())
+        .chain(migrations::SCHEMA_V17.lines())
+        .chain(migrations::SCHEMA_V18.lines())
+        .chain(migrations::SCHEMA_V19.lines())
+        .chain(migrations::SCHEMA_V20.lines())
+    {
+        if let Some(rest) = line.strip_prefix("CREATE TABLE ") {
+            expected.insert(rest.split('(').next().unwrap().trim().to_string());
+        }
+    }
+    // + 5 CGv2.5 core tables (schema 20); schema 19 creates none.
+    assert_eq!(expected.len(), 12 + 21 + 22 + 5);
+    assert_eq!(added, expected);
+    // Fresh tables are empty (no identity, no network, no invitation, nothing received) except the
+    // one fixed G3 policy row.
+    for table in &added {
+        let want = i64::from(table == "import_g3_policy");
+        assert_eq!(
+            scalar(&c, &format!("SELECT count(*) FROM {table}")),
+            want,
+            "{table}"
+        );
+    }
+    drop(c);
+    assert_eq!(
+        store.sync_status().journal,
+        crate::storage::journal::JournalState::Active
+    );
 }

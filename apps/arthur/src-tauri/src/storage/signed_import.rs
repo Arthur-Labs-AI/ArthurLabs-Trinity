@@ -18,7 +18,6 @@ type StoredSeal = (String, Vec<u8>, i64, Vec<u8>, Vec<u8>);
 
 pub(crate) struct SignedImportStore<'a> {
     db: CandidateSyncStore<'a>,
-    history: bool,
 }
 
 macro_rules! delegate_store {
@@ -30,63 +29,8 @@ macro_rules! delegate_store {
     };
 }
 impl SyncStore for SignedImportStore<'_> {
-    fn signed_snapshot_capture(
-        &self,
-        s: &VerifiedSession,
-        id: Uuid,
-        c: &dyn SyncClock,
-        x: &Cancellation,
-    ) -> Result<SignedSnapshotExport> {
-        self.require_history(s)?;
-        super::signed_bootstrap::capture(&self.db, s, id, c, x)
-    }
-    fn signed_snapshot_offer(
-        &self,
-        s: &VerifiedSession,
-        o: &SignedSnapshotOffer,
-        c: &dyn SyncClock,
-        x: &Cancellation,
-    ) -> Result<()> {
-        self.require_history(s)?;
-        super::signed_bootstrap::offer(&self.db, s, o, c, x)
-    }
-    fn signed_snapshot_chunk(
-        &self,
-        s: &VerifiedSession,
-        ch: &SnapshotChunk,
-        evidence: bool,
-        c: &dyn SyncClock,
-        x: &Cancellation,
-    ) -> Result<()> {
-        self.require_history(s)?;
-        super::signed_bootstrap::chunk(&self.db, s, ch, evidence, c, x)
-    }
-    fn signed_snapshot_publish(
-        &self,
-        s: &VerifiedSession,
-        o: &SignedSnapshotOffer,
-        c: &dyn SyncClock,
-        x: &Cancellation,
-    ) -> Result<SignedSnapshotReceipt> {
-        self.require_history(s)?;
-        super::signed_bootstrap::publish(&self.db, s, o, c, x)
-    }
-    fn signed_snapshot_receipt(
-        &self,
-        s: &VerifiedSession,
-        r: &SignedSnapshotReceipt,
-        c: &dyn SyncClock,
-        x: &Cancellation,
-    ) -> Result<()> {
-        self.require_history(s)?;
-        super::signed_bootstrap::receipt(&self.db, s, r, c, x)
-    }
     fn profile(&self) -> SyncProfile {
-        if self.history {
-            SyncProfile::SignedHistory
-        } else {
-            SyncProfile::SignedOriginalCandidate
-        }
+        SyncProfile::SignedOriginalCandidate
     }
     delegate_store! {
         authorize(s: &VerifiedSession, c: &dyn SyncClock, x: &Cancellation) -> Result<()>;
@@ -255,48 +199,53 @@ impl SyncStore for SignedImportStore<'_> {
     // Unsigned snapshots cannot carry signed provenance in this profile.
     fn snapshot_capture(
         &self,
-        _: &VerifiedSession,
-        _: Uuid,
-        _: &dyn SyncClock,
-        _: &Cancellation,
+        s: &VerifiedSession,
+        id: Uuid,
+        c: &dyn SyncClock,
+        x: &Cancellation,
     ) -> Result<SnapshotExport> {
-        Err(Error::Protocol)
+        self.require_baseline(s)?;
+        self.db.snapshot_capture(s, id, c, x)
     }
     fn snapshot_offer(
         &self,
-        _: &VerifiedSession,
-        _: &SnapshotOffer,
-        _: &dyn SyncClock,
-        _: &Cancellation,
+        s: &VerifiedSession,
+        o: &SnapshotOffer,
+        c: &dyn SyncClock,
+        x: &Cancellation,
     ) -> Result<()> {
-        Err(Error::Protocol)
+        self.require_baseline(s)?;
+        self.db.snapshot_offer(s, o, c, x)
     }
     fn snapshot_chunk(
         &self,
-        _: &VerifiedSession,
-        _: &SnapshotChunk,
-        _: &dyn SyncClock,
-        _: &Cancellation,
+        s: &VerifiedSession,
+        ch: &SnapshotChunk,
+        c: &dyn SyncClock,
+        x: &Cancellation,
     ) -> Result<()> {
-        Err(Error::Protocol)
+        self.require_baseline(s)?;
+        self.db.snapshot_chunk(s, ch, c, x)
     }
     fn snapshot_publish(
         &self,
-        _: &VerifiedSession,
-        _: &SnapshotOffer,
-        _: &dyn SyncClock,
-        _: &Cancellation,
+        s: &VerifiedSession,
+        o: &SnapshotOffer,
+        c: &dyn SyncClock,
+        x: &Cancellation,
     ) -> Result<SnapshotReceipt> {
-        Err(Error::Protocol)
+        self.require_baseline(s)?;
+        publish_baseline(&self.db, s, o, c, x)
     }
     fn snapshot_receipt(
         &self,
-        _: &VerifiedSession,
-        _: &SnapshotReceipt,
-        _: &dyn SyncClock,
-        _: &Cancellation,
+        s: &VerifiedSession,
+        r: &SnapshotReceipt,
+        c: &dyn SyncClock,
+        x: &Cancellation,
     ) -> Result<()> {
-        Err(Error::Protocol)
+        self.require_baseline(s)?;
+        self.db.snapshot_receipt(s, r, c, x)
     }
 }
 // Retained does not mean applied. An exact quarantine identity stops discovery
@@ -339,14 +288,6 @@ fn trust<T>(r: crate::sync_api::security::Result<T>) -> Result<T> {
     r.map_err(|_| Error::Trust)
 }
 impl<'a> SignedImportStore<'a> {
-    #[cfg(test)]
-    pub(crate) fn admitted_for_test(db: CandidateSyncStore<'a>) -> Self {
-        Self { db, history: false }
-    }
-    #[cfg(test)]
-    pub(crate) fn admitted_history_for_test(db: CandidateSyncStore<'a>) -> Self {
-        Self { db, history: true }
-    }
     pub fn production(_: &'a CaptureStore) -> Result<Self> {
         Err(Error::ActivationPending)
     }
@@ -361,21 +302,6 @@ impl<'a> SignedImportStore<'a> {
     pub fn synthetic(owner: &'a CaptureStore) -> Self {
         Self {
             db: CandidateSyncStore::synthetic(owner),
-            history: false,
-        }
-    }
-    #[cfg(any(
-        test,
-        all(
-            target_os = "android",
-            feature = "android-identity-tests",
-            debug_assertions
-        )
-    ))]
-    pub(crate) fn synthetic_history(owner: &'a CaptureStore) -> Self {
-        Self {
-            db: CandidateSyncStore::synthetic(owner),
-            history: true,
         }
     }
     fn require_registry(&self, session: &VerifiedSession) -> Result<()> {
@@ -385,12 +311,8 @@ impl<'a> SignedImportStore<'a> {
             Ok(())
         }
     }
-    fn require_history(&self, session: &VerifiedSession) -> Result<()> {
-        self.require_registry(session)?;
-        if !self.history {
-            return Err(Error::Protocol);
-        }
-        Ok(())
+    fn require_baseline(&self, session: &VerifiedSession) -> Result<()> {
+        self.require_registry(session)
     }
     #[cfg(any(
         test,
@@ -471,6 +393,75 @@ pub(super) fn local_sign(c: &Connection, local: Uuid, bytes: &[u8]) -> Result<Ve
         Err(Error::Trust)
     }
 }
+pub(super) fn baseline_bytes(
+    network: Uuid,
+    origin: Uuid,
+    incarnation: Uuid,
+    author: &PublicIdentity,
+    seq: i64,
+    hash: &[u8],
+) -> Result<Vec<u8>> {
+    trust(canonical(&(
+        "trusted-baseline-e3",
+        network,
+        origin,
+        incarnation,
+        author,
+        seq,
+        hash,
+    )))
+}
+fn baseline_installed(c: &Connection) -> Result<bool> {
+    c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name='e2_baselines')",
+        [],
+        |r| r.get(0),
+    )
+    .map_err(sql)
+}
+/// (incarnation, seq, hash) of a verified local baseline, if the origin has one.
+fn baseline(
+    c: &Connection,
+    network: Uuid,
+    local: Uuid,
+    origin: Uuid,
+    author: &PublicIdentity,
+) -> Result<Option<(Uuid, i64, [u8; 32])>> {
+    if !baseline_installed(c)? {
+        return Ok(None);
+    }
+    let row: Option<StoredSeal> = c
+        .query_row(
+            "SELECT incarnation,author,seq,hash,signature FROM e2_baselines WHERE origin=?1",
+            [origin.to_string()],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?)),
+        )
+        .optional()
+        .map_err(sql)?;
+    let Some((incarnation, key, seq, hash, signature)) = row else {
+        return Ok(None);
+    };
+    let incarnation = Uuid::parse_str(&incarnation).map_err(|_| Error::Integrity)?;
+    if key != author.sec1() || !(1..=MAX_SIGNED_EVENTS as i64).contains(&seq) || hash.len() != 32 {
+        return Err(Error::Integrity);
+    }
+    let bytes = baseline_bytes(network, origin, incarnation, author, seq, &hash)?;
+    #[cfg(any(windows, target_os = "android"))]
+    {
+        let (_, public) = trust(super::device_identity_store::bound_key(c, local))?;
+        trust(verify(&public, Domain::OriginalEvent, &bytes, &signature))?;
+    }
+    #[cfg(not(any(windows, target_os = "android")))]
+    {
+        let _ = (local, bytes, signature);
+        return Err(Error::Trust);
+    }
+    Ok(Some((
+        incarnation,
+        seq,
+        hash.try_into().map_err(|_| Error::Integrity)?,
+    )))
+}
 #[derive(Clone, Copy)]
 struct Prefix {
     incarnation: Uuid,
@@ -510,7 +501,7 @@ fn prefix(
         return Ok(None);
     };
     let incarnation = Uuid::parse_str(&incarnation).map_err(|_| Error::Integrity)?;
-    if key != author.sec1() || !(1..=MAX_EVENTS as i64).contains(&seq) || hash.len() != 32 {
+    if key != author.sec1() || !(1..=MAX_SIGNED_EVENTS as i64).contains(&seq) || hash.len() != 32 {
         return Err(Error::Integrity);
     }
     let bytes = seal_bytes(network, origin, incarnation, author, seq, &hash)?;
@@ -524,6 +515,13 @@ fn prefix(
         let _ = (local, bytes, signature);
         return Err(Error::Trust);
     }
+    let base = baseline(c, network, local, origin, author)?;
+    if let Some((base_incarnation, base_seq, _)) = &base {
+        if *base_incarnation != incarnation || *base_seq > seq {
+            return Err(Error::Integrity);
+        }
+    }
+    let base_seq = base.as_ref().map_or(0, |b| b.1);
     let mut q = c
         .prepare(&format!(
             "SELECT event,seq,hash,envelope FROM {} WHERE origin=?1 ORDER BY seq LIMIT 257",
@@ -541,11 +539,11 @@ fn prefix(
         })
         .map_err(sql)?;
     let mut count = 0;
-    let mut previous = [0; 32];
+    let mut previous = base.as_ref().map_or([0; 32], |b| b.2);
     for row in rows {
         let (id, position, saved_hash, original) = row.map_err(sql)?;
         count += 1;
-        if count > MAX_EVENTS || position != count as i64 {
+        if count > MAX_SIGNED_EVENTS || position != base_seq + count as i64 {
             return Err(Error::Integrity);
         }
         let id = Uuid::parse_str(&id).map_err(|_| Error::Integrity)?;
@@ -564,7 +562,7 @@ fn prefix(
         }
         previous = saved_hash.try_into().map_err(|_| Error::Integrity)?;
     }
-    if count as i64 != seq || previous.as_slice() != hash {
+    if base_seq + count as i64 != seq || previous.as_slice() != hash {
         return Err(Error::Integrity);
     }
     Ok(Some(Prefix {
@@ -745,7 +743,7 @@ impl<'a> Admission<'a> {
             }
             if id.seq <= prefix.seq {
                 let known: bool = c.query_row(&format!("SELECT EXISTS(SELECT 1 FROM {} WHERE event=?1 AND origin=?2 AND seq=?3 AND hash=?4)", accepted_tables(c)?.1), params![id.event.to_string(),id.origin.to_string(),id.seq,id.hash.as_slice()], |r| r.get(0)).map_err(sql)?;
-                if !known {
+                if !known && !covered_by_baseline(c, id)? {
                     return unsupported(c, signed, event);
                 }
                 return sync_store::retain_signed_core_in(c, session, value, clock, cancel);
@@ -768,7 +766,7 @@ impl<'a> Admission<'a> {
             || member.expires <= now
             || member.capabilities != 3
             || id.seq != sequence
-            || id.seq > MAX_EVENTS as i64
+            || id.seq > MAX_SIGNED_EVENTS as i64
             || reused
             || value.core().previous_event_hash != codec::hash_hex(&previous)
         {
@@ -800,7 +798,7 @@ impl<'a> Admission<'a> {
                     |r| r.get(0),
                 )
                 .map_err(sql)?;
-            if count >= MAX_EVENTS as i64 && !exists {
+            if count >= MAX_SIGNED_EVENTS as i64 && !exists {
                 return Err(Error::StorageLimited);
             }
             c.execute(
@@ -830,38 +828,18 @@ impl<'a> Admission<'a> {
             )?;
             let signature = local_sign(c, session.binding().local, &bytes)?;
             let tables = accepted_tables(c)?;
-            let conflict = if tables.0 == "r9_origin_seals" {
-                "origin,incarnation"
-            } else {
-                "origin"
-            };
-            c.execute(&format!("INSERT INTO {} VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT({conflict}) DO UPDATE SET seq=excluded.seq,hash=excluded.hash,signature=excluded.signature", tables.0), params![id.origin.to_string(),id.incarnation.to_string(),member.key.sec1(),id.seq,id.hash.as_slice(),signature]).map_err(sql)?;
-            if tables.1 == "r9_originals" {
-                c.execute(
-                    "INSERT INTO r9_originals VALUES(?1,?2,?3,?4,?5,?6)",
-                    params![
-                        id.event.to_string(),
-                        id.origin.to_string(),
-                        id.incarnation.to_string(),
-                        id.seq,
-                        id.hash.as_slice(),
-                        trust(signed.bytes())?
-                    ],
-                )
-                .map_err(sql)?;
-            } else {
-                c.execute(
-                    "INSERT INTO e2_originals VALUES(?1,?2,?3,?4,?5)",
-                    params![
-                        id.event.to_string(),
-                        id.origin.to_string(),
-                        id.seq,
-                        id.hash.as_slice(),
-                        trust(signed.bytes())?
-                    ],
-                )
-                .map_err(sql)?;
-            }
+            c.execute(&format!("INSERT INTO {} VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(origin) DO UPDATE SET seq=excluded.seq,hash=excluded.hash,signature=excluded.signature", tables.0), params![id.origin.to_string(),id.incarnation.to_string(),member.key.sec1(),id.seq,id.hash.as_slice(),signature]).map_err(sql)?;
+            c.execute(
+                "INSERT INTO e2_originals VALUES(?1,?2,?3,?4,?5)",
+                params![
+                    id.event.to_string(),
+                    id.origin.to_string(),
+                    id.seq,
+                    id.hash.as_slice(),
+                    trust(signed.bytes())?
+                ],
+            )
+            .map_err(sql)?;
             if profile {
                 c.execute(
                     "DELETE FROM e2_pending_signatures WHERE event=?1",
@@ -949,7 +927,7 @@ impl<'a> Admission<'a> {
                         r.get(0)
                     })
                     .map_err(sql)?;
-                if count >= MAX_EVENTS as i64 {
+                if count >= MAX_SIGNED_EVENTS as i64 {
                     return Err(Error::StorageLimited);
                 }
                 #[cfg(any(windows, target_os = "android"))]
@@ -968,6 +946,8 @@ impl<'a> Admission<'a> {
                     ))?
                 };
                 #[cfg(not(any(windows, target_os = "android")))]
+                // Signing exists only on Windows and Android; every other build fails closed by design.
+                #[allow(clippy::diverging_sub_expression)]
                 let signed: SignedOriginal = return Err(Error::Trust);
                 let bytes = trust(signed.bytes())?;
                 c.execute(
@@ -1027,7 +1007,7 @@ fn cached_prefix(
     if let Some(value) = cache.get(&origin) {
         return Ok(*value);
     }
-    if cache.len() >= MAX_EVENTS {
+    if cache.len() >= MAX_SIGNED_EVENTS {
         return Err(Error::Limit);
     }
     let value = prefix(c, network, local, origin, author)?;
@@ -1035,176 +1015,142 @@ fn cached_prefix(
     Ok(value)
 }
 
-pub(super) fn accepted_tables(c: &Connection) -> Result<(&'static str, &'static str)> {
-    let exists: bool = c
-        .query_row(
-            "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name='r9_signed_profile')",
-            [],
-            |r| r.get(0),
-        )
-        .map_err(sql)?;
-    if exists {
-        let version: Option<i64> = c
+/// An event at or below a trusted baseline is already in the ledger with the
+/// exact identity the snapshot carried; a signed replay of it is harmless.
+fn covered_by_baseline(c: &Connection, id: &Identity) -> Result<bool> {
+    if !baseline_installed(c)? {
+        return Ok(false);
+    }
+    c.query_row(
+        "SELECT EXISTS(SELECT 1 FROM e2_baselines b JOIN import_events e ON e.origin=b.origin AND e.incarnation=b.incarnation WHERE b.origin=?1 AND ?2<=b.seq AND e.event=?3 AND e.seq=?2 AND e.hash=?4 AND e.chain_ok=1 AND e.outcome IN('applied','conflict'))",
+        params![id.origin.to_string(), id.seq, id.event.to_string(), id.hash.as_slice()],
+        |r| r.get(0),
+    )
+    .map_err(sql)
+}
+/// Publishes a TLS-authenticated snapshot with the existing unsigned bootstrap
+/// transaction, then seals each source origin's high-water mark locally. Domain
+/// rows, ledger, progress, baselines and seals commit or roll back together.
+pub(super) fn publish_baseline(
+    store: &CandidateSyncStore<'_>,
+    s: &VerifiedSession,
+    o: &SnapshotOffer,
+    clock: &dyn SyncClock,
+    x: &Cancellation,
+) -> Result<SnapshotReceipt> {
+    store.write(s, clock, x, |c| {
+        if s.registry_binding().is_none() || !baseline_installed(c)? {
+            return Err(Error::Trust);
+        }
+        let verified = super::bootstrap_store::verify(c, s, o)?;
+        let high_water: Vec<(String, String, String, String)> = verified
+            .image()
+            .high_water
+            .iter()
+            .map(|h| {
+                (
+                    h.origin.clone(),
+                    h.incarnation.clone(),
+                    h.seq.clone(),
+                    h.hash.clone(),
+                )
+            })
+            .collect();
+        let receipt =
+            super::bootstrap_store::publish_verified(c, s, o, clock, x, verified, |c, e| {
+                sync_store::retain_in(c, s, e, clock, x)
+            })?;
+        if receipt.outcome == Outcome::CleanlyApplied {
+            seal_baselines(c, s, &high_water)?;
+        }
+        Ok(receipt)
+    })
+}
+fn seal_baselines(
+    c: &Connection,
+    s: &VerifiedSession,
+    high_water: &[(String, String, String, String)],
+) -> Result<()> {
+    let admission = Admission::new(c, s)?;
+    for (origin, incarnation, seq, hash) in high_water {
+        let origin = Uuid::parse_str(origin).map_err(|_| Error::Integrity)?;
+        let incarnation = Uuid::parse_str(incarnation).map_err(|_| Error::Integrity)?;
+        let seq: i64 = seq.parse().map_err(|_| Error::Integrity)?;
+        let hash = crate::sync_api::bootstrap::unhex(hash)?;
+        if hash.len() != 32 || !(1..=MAX_SIGNED_EVENTS as i64).contains(&seq) {
+            return Err(Error::Limit);
+        }
+        let owner = admission
+            .registry
+            .origins
+            .get(&origin.to_string())
+            .ok_or(Error::Trust)?;
+        let author = &admission
+            .registry
+            .members
+            .get(owner)
+            .ok_or(Error::Trust)?
+            .key;
+        // The snapshot's boundary must be exactly the ledger entry it published.
+        let published: bool = c
             .query_row(
-                "SELECT version FROM r9_signed_profile WHERE singleton=1",
-                [],
+                "SELECT EXISTS(SELECT 1 FROM import_events WHERE origin=?1 AND incarnation=?2 AND seq=?3 AND hash=?4 AND chain_ok=1 AND outcome IN('applied','conflict'))",
+                params![origin.to_string(), incarnation.to_string(), seq, hash.as_slice()],
                 |r| r.get(0),
+            )
+            .map_err(sql)?;
+        if !published {
+            return Err(Error::Integrity);
+        }
+        let existing: Option<(i64, String)> = c
+            .query_row(
+                "SELECT seq,incarnation FROM e2_origin_seals WHERE origin=?1",
+                [origin.to_string()],
+                |r| Ok((r.get(0)?, r.get(1)?)),
             )
             .optional()
             .map_err(sql)?;
-        if version == Some(1) {
-            return Ok(("r9_origin_seals", "r9_originals"));
+        if let Some((existing, held)) = existing {
+            // A device that already holds a signed prefix keeps it; the snapshot
+            // may not move it backwards, leave a gap after it, or silently
+            // substitute a different incarnation of the same origin.
+            if held != incarnation.to_string() || existing < seq {
+                return Err(Error::Integrity);
+            }
+            continue;
         }
-    }
-    Ok(("e2_origin_seals", "e2_originals"))
-}
-#[cfg(any(
-    test,
-    all(
-        target_os = "android",
-        feature = "android-identity-tests",
-        debug_assertions
-    )
-))]
-pub(super) fn upgrade_history_in(c: &Connection, local: Uuid) -> Result<()> {
-    let registry = trust(registry_verification::verified(c))?;
-    let mut q = c
-        .prepare("SELECT origin FROM e2_origin_seals ORDER BY origin LIMIT 257")
+        let network = admission.registry.root.network;
+        let local = s.binding().local;
+        let sealed = seal_bytes(network, origin, incarnation, author, seq, &hash)?;
+        let based = baseline_bytes(network, origin, incarnation, author, seq, &hash)?;
+        c.execute(
+            "INSERT INTO e2_origin_seals VALUES(?1,?2,?3,?4,?5,?6)",
+            params![
+                origin.to_string(),
+                incarnation.to_string(),
+                author.sec1(),
+                seq,
+                hash.as_slice(),
+                local_sign(c, local, &sealed)?
+            ],
+        )
         .map_err(sql)?;
-    let ids = q
-        .query_map([], |r| r.get::<_, String>(0))
-        .map_err(sql)?
-        .collect::<rusqlite::Result<Vec<_>>>()
+        c.execute(
+            "INSERT INTO e2_baselines VALUES(?1,?2,?3,?4,?5,?6)",
+            params![
+                origin.to_string(),
+                incarnation.to_string(),
+                author.sec1(),
+                seq,
+                hash.as_slice(),
+                local_sign(c, local, &based)?
+            ],
+        )
         .map_err(sql)?;
-    if ids.len() > MAX_EVENTS {
-        return Err(Error::Limit);
     }
-    for id in ids {
-        let author = &registry
-            .members
-            .get(registry.origins.get(&id).ok_or(Error::Trust)?)
-            .ok_or(Error::Trust)?
-            .key;
-        prefix(
-            c,
-            registry.root.network,
-            local,
-            Uuid::parse_str(&id).map_err(|_| Error::Integrity)?,
-            author,
-        )?
-        .ok_or(Error::Integrity)?;
-    }
-    c.execute(
-        "INSERT INTO r9_origin_seals SELECT * FROM e2_origin_seals",
-        [],
-    )
-    .map_err(sql)?;
-    c.execute("INSERT INTO r9_originals SELECT e.event,e.origin,s.incarnation,e.seq,e.hash,e.envelope FROM e2_originals e JOIN e2_origin_seals s ON s.origin=e.origin", []).map_err(sql)?;
-    c.execute("INSERT INTO r9_signed_profile VALUES(1,1)", [])
-        .map_err(sql)?;
-    check_history_compatibility(c, local)?;
     Ok(())
 }
 
-#[cfg(any(
-    test,
-    all(
-        target_os = "android",
-        feature = "android-identity-tests",
-        debug_assertions
-    )
-))]
-pub(super) fn check_history_compatibility(c: &Connection, local: Uuid) -> Result<()> {
-    if accepted_tables(c)?.0 != "r9_origin_seals" {
-        return Err(Error::Integrity);
-    }
-    let registry = trust(registry_verification::verified(c))?;
-    #[cfg(any(windows, target_os = "android"))]
-    {
-        let (_, public) = trust(super::device_identity_store::bound_key(c, local))?;
-        if registry.local_key != public
-            || registry
-                .members
-                .get(&local.to_string())
-                .ok_or(Error::Trust)?
-                .key
-                != public
-        {
-            return Err(Error::Trust);
-        }
-    }
-    #[cfg(not(any(windows, target_os = "android")))]
-    return Err(Error::Trust);
-    let mut q = c
-        .prepare("SELECT DISTINCT origin FROM r9_origin_seals ORDER BY origin LIMIT 257")
-        .map_err(sql)?;
-    let origins = q
-        .query_map([], |r| r.get::<_, String>(0))
-        .map_err(sql)?
-        .collect::<rusqlite::Result<Vec<_>>>()
-        .map_err(sql)?;
-    if origins.len() > MAX_EVENTS {
-        return Err(Error::Limit);
-    }
-    for origin in origins {
-        let author = &registry
-            .members
-            .get(registry.origins.get(&origin).ok_or(Error::Trust)?)
-            .ok_or(Error::Trust)?
-            .key;
-        prefix(
-            c,
-            registry.root.network,
-            local,
-            Uuid::parse_str(&origin).map_err(|_| Error::Integrity)?,
-            author,
-        )?
-        .ok_or(Error::Integrity)?;
-    }
-    let mismatch:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM e2_originals e JOIN e2_origin_seals s ON s.origin=e.origin LEFT JOIN r9_originals n ON n.event=e.event WHERE n.event IS NULL OR n.origin IS NOT e.origin OR n.incarnation IS NOT s.incarnation OR n.seq IS NOT e.seq OR n.hash IS NOT e.hash OR n.envelope IS NOT e.envelope)",[],|r|r.get(0)).map_err(sql)?;
-    if mismatch {
-        return Err(Error::Integrity);
-    }
-    let mut q=c.prepare("SELECT origin,incarnation,author,seq,hash,signature FROM e2_origin_seals ORDER BY origin LIMIT 257").map_err(sql)?;
-    let mut rows = q.query([]).map_err(sql)?;
-    let mut count = 0;
-    while let Some(row) = rows.next().map_err(sql)? {
-        count += 1;
-        if count > MAX_EVENTS {
-            return Err(Error::Limit);
-        }
-        let origin: String = row.get(0).map_err(sql)?;
-        let inc: String = row.get(1).map_err(sql)?;
-        let author: Vec<u8> = row.get(2).map_err(sql)?;
-        let seq: i64 = row.get(3).map_err(sql)?;
-        let hash: Vec<u8> = row.get(4).map_err(sql)?;
-        let signature: Vec<u8> = row.get(5).map_err(sql)?;
-        let registered = &registry
-            .members
-            .get(registry.origins.get(&origin).ok_or(Error::Trust)?)
-            .ok_or(Error::Trust)?
-            .key;
-        if registered.sec1() != author {
-            return Err(Error::Trust);
-        }
-        let preimage = seal_bytes(
-            registry.root.network,
-            Uuid::parse_str(&origin).map_err(|_| Error::Integrity)?,
-            Uuid::parse_str(&inc).map_err(|_| Error::Integrity)?,
-            registered,
-            seq,
-            &hash,
-        )?;
-        trust(verify(
-            &registry.local_key,
-            Domain::OriginalEvent,
-            &preimage,
-            &signature,
-        ))?;
-        let exact:bool=c.query_row("SELECT EXISTS(SELECT 1 FROM r9_originals WHERE origin=?1 AND incarnation=?2 AND seq=?3 AND hash=?4)",params![origin,inc,seq,hash],|r|r.get(0)).map_err(sql)?;
-        if !exact {
-            return Err(Error::Integrity);
-        }
-    }
-    Ok(())
+pub(super) fn accepted_tables(_: &Connection) -> Result<(&'static str, &'static str)> {
+    Ok(("e2_origin_seals", "e2_originals"))
 }

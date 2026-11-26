@@ -1,7 +1,9 @@
 import type { DiffSegment } from "@arthur/contracts";
+import { useT } from "../../i18n";
 
 /** Words that differ between two texts: removed words are struck through, added words are underlined. Colour never carries it alone. */
 export function DiffText({ segments }: { segments: readonly DiffSegment[] }) {
+  const t = useT();
   return (
     <span className="rv-diff">
       {segments.map((segment, index) =>
@@ -9,12 +11,12 @@ export function DiffText({ segments }: { segments: readonly DiffSegment[] }) {
           <span key={index}>{segment.text}</span>
         ) : segment.op === "insert" ? (
           <ins key={index} className="rv-ins">
-            <span className="rv-sr">added: </span>
+            <span className="rv-sr">{t("added:")} </span>
             {segment.text}
           </ins>
         ) : (
           <del key={index} className="rv-del">
-            <span className="rv-sr">removed: </span>
+            <span className="rv-sr">{t("removed:")} </span>
             {segment.text}
           </del>
         ),

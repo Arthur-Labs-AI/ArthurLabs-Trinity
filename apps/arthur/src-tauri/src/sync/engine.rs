@@ -8,6 +8,55 @@ use crate::sync_api::{codec, SyncStore};
 use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
+// Optional. P1 and earlier peers do not advertise this capability. Keep
+// their original wire profile for legacy-only events and snapshots.
+const GRAPH_PROJECT_IDENTITY: u32 = 1 << 6;
+
+pub(super) fn has_graph_project(event: &codec::JournalEvent) -> bool {
+    let field = codec::PROJECT_EMBEDDING_FIELD;
+    event.operations.iter().any(|op| match op {
+        codec::Operation::RecordCreate(row) => row.after.contains_key(field),
+        codec::Operation::FacetUpdate(row) => {
+            row.after.contains_key(field) || row.before.contains_key(field)
+        }
+        _ => false,
+    })
+}
+
+pub(super) fn guard_graph_snapshot(bytes: &[u8]) -> Result<()> {
+    let snapshot = decode(bytes)?;
+    for row in snapshot.rows {
+        if row.entity == "projects" && row.image.get(codec::PROJECT_EMBEDDING_FIELD).is_some() {
+            return Err(Error::Protocol);
+        }
+    }
+    for core in snapshot.cores {
+        let bytes = unhex(&core.bytes)?;
+        let event = codec::decode_core_strict(&bytes).map_err(|_| Error::Integrity)?;
+        if has_graph_project(&event) {
+            return Err(Error::Protocol);
+        }
+    }
+    // Conflict rows and collision alternatives retain opaque hex-encoded
+    // JSON. Block the optional field there as well, without rewriting bytes.
+    let marker = b"\"graph_embedding\"";
+    for alternative in snapshot.conflicts {
+        if let Some(encoded) = alternative
+            .get("row")
+            .or_else(|| alternative.get("bytes"))
+            .and_then(serde_json::Value::as_str)
+        {
+            if unhex(encoded)?
+                .windows(marker.len())
+                .any(|part| part == marker)
+            {
+                return Err(Error::Protocol);
+            }
+        }
+    }
+    Ok(())
+}
+
 struct Assembly {
     id: Identity,
     total: usize,
@@ -22,6 +71,7 @@ pub(crate) struct SyncEngine<'a, S: SyncStore + ?Sized, T: AuthenticatedTranspor
     cancel: &'a Cancellation,
     session: VerifiedSession,
     negotiated: bool,
+    graph_peer: bool,
     profile: SyncProfile,
     signed_metadata: BTreeMap<Uuid, SignedMetadata>,
     advertised_after: Option<PageKey>,
@@ -34,7 +84,6 @@ pub(crate) struct SyncEngine<'a, S: SyncStore + ?Sized, T: AuthenticatedTranspor
     // One already bounded/captured manifest and its next existing message.
     // Never assemble a second full chunk vector or enqueue the entire image.
     bootstrap: Option<(SnapshotExport, usize)>,
-    bootstrap_evidence: Option<SnapshotExport>,
     snapshot_pending: Option<Uuid>,
     snapshot_done: Option<Uuid>,
     // Session-only receipt/request accounting. Canonical bytes, dependencies,
@@ -66,6 +115,7 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
             cancel,
             session,
             negotiated: false,
+            graph_peer: false,
             profile,
             signed_metadata: BTreeMap::new(),
             advertised_after: None,
@@ -76,7 +126,6 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
             status: summary.status,
             blocked: None,
             bootstrap: None,
-            bootstrap_evidence: None,
             snapshot_pending: None,
             snapshot_done: None,
             deferred: BTreeSet::new(),
@@ -89,33 +138,22 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
         engine.send(Payload::Hello {
             version: profile.version(),
             required: profile.features(),
-            supported: profile.features(),
+            supported: profile.features() | GRAPH_PROJECT_IDENTITY,
             profile: profile.name().into(),
         })?;
         Ok(engine)
     }
     /// Cache a consistent source boundary now; disclose only after negotiation.
     pub fn bootstrap(&mut self, id: Uuid) -> Result<()> {
-        if self.profile == SyncProfile::SignedOriginalCandidate {
-            return Err(Error::Protocol);
-        }
         if let Some(e) = self.blocked {
             return Err(e);
         }
         if self.bootstrap.is_some() || self.snapshot_pending.is_some() {
             return Err(Error::Limit);
         }
-        let captured = if self.profile == SyncProfile::SignedHistory {
-            self.store
-                .signed_snapshot_capture(&self.session, id, self.clock, self.cancel)
-                .map(|s| {
-                    self.bootstrap_evidence = Some(s.evidence);
-                    s.image
-                })
-        } else {
-            self.store
-                .snapshot_capture(&self.session, id, self.clock, self.cancel)
-        };
+        let captured = self
+            .store
+            .snapshot_capture(&self.session, id, self.clock, self.cancel);
         let snapshot = match captured {
             Ok(snapshot) => snapshot,
             Err(e) => {
@@ -125,7 +163,6 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
                         | Error::StorageLimited
                         | Error::Storage
                         | Error::CommitUncertain
-                        | Error::CommittedCleanupFailed
                 ) {
                     self.status = SyncStatus::StorageLimited;
                     self.needs_attention = true;
@@ -143,31 +180,12 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
         let Some((snapshot, next)) = self.bootstrap.as_ref() else {
             return Ok(());
         };
-        let evidence_chunks = self
-            .bootstrap_evidence
-            .as_ref()
-            .map_or(0, |e| e.offer.chunks);
-        let done = *next == snapshot.offer.chunks + evidence_chunks + 1;
+        if *next == 0 && !self.graph_peer {
+            guard_graph_snapshot(&snapshot.bytes)?;
+        }
+        let done = *next == snapshot.offer.chunks + 1;
         let id = snapshot.offer.id;
-        let payload = if let Some(evidence) = self.bootstrap_evidence.as_ref() {
-            let offer = SignedSnapshotOffer {
-                image: snapshot.offer.clone(),
-                evidence: evidence.offer.clone(),
-            };
-            if *next == 0 {
-                Payload::SignedSnapshotOffer(offer)
-            } else if done {
-                Payload::SignedSnapshotPublish(offer)
-            } else if *next <= snapshot.offer.chunks {
-                Payload::SignedSnapshotImage(snapshot.chunk(*next - 1).ok_or(Error::Integrity)?)
-            } else {
-                Payload::SignedSnapshotEvidence(
-                    evidence
-                        .chunk(*next - snapshot.offer.chunks - 1)
-                        .ok_or(Error::Integrity)?,
-                )
-            }
-        } else if *next == 0 {
+        let payload = if *next == 0 {
             Payload::SnapshotOffer(snapshot.offer.clone())
         } else if done {
             Payload::SnapshotPublish(snapshot.offer.clone())
@@ -177,7 +195,6 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
         self.send(payload)?;
         if done {
             self.bootstrap = None;
-            self.bootstrap_evidence = None;
             self.snapshot_pending = Some(id);
             self.retry()?;
             self.advertise()?;
@@ -269,6 +286,12 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
                 None,
             )
         };
+        if !self.graph_peer {
+            let event = codec::decode_core_strict(&e.bytes).map_err(|_| Error::Integrity)?;
+            if has_graph_project(&event) {
+                return Err(Error::Protocol);
+            }
+        }
         self.store
             .offered(&self.session, id, self.clock, self.cancel)?;
         self.in_flight.insert(id.event);
@@ -343,7 +366,6 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
             self.assemblies.clear();
             self.signed_metadata.clear();
             self.bootstrap = None;
-            self.bootstrap_evidence = None;
             self.snapshot_pending = None;
             self.status = SyncStatus::Syncing;
             self.needs_attention = true;
@@ -382,8 +404,7 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
                 Error::SnapshotTooLarge
                 | Error::StorageLimited
                 | Error::Storage
-                | Error::CommitUncertain
-                | Error::CommittedCleanupFailed => self.status = SyncStatus::StorageLimited,
+                | Error::CommitUncertain => self.status = SyncStatus::StorageLimited,
                 Error::Disconnected | Error::Cancelled => {
                     self.status = SyncStatus::Syncing;
                 }
@@ -394,7 +415,6 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
             self.assemblies.clear();
             self.signed_metadata.clear();
             self.bootstrap = None;
-            self.bootstrap_evidence = None;
             self.snapshot_pending = None;
         }
         result
@@ -433,12 +453,13 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
         {
             if self.negotiated
                 || version != self.profile.version()
-                || required & !self.profile.features() != 0
+                || required & !(self.profile.features() | GRAPH_PROJECT_IDENTITY) != 0
                 || self.profile.features() & !supported != 0
                 || profile != self.profile.name()
             {
                 return Err(Error::Protocol);
             }
+            self.graph_peer = supported & GRAPH_PROJECT_IDENTITY != 0;
             self.negotiated = true;
             if self.bootstrap.is_some() {
                 self.send_bootstrap()?;
@@ -451,82 +472,7 @@ impl<'a, S: SyncStore + ?Sized, T: AuthenticatedTransport, C: SyncClock> SyncEng
         if !self.negotiated {
             return Err(Error::Protocol);
         }
-        if self.profile.signed()
-            && matches!(
-                &message.payload,
-                Payload::SnapshotOffer(_)
-                    | Payload::SnapshotChunk(_)
-                    | Payload::SnapshotPublish(_)
-                    | Payload::SnapshotReceipt(_)
-            )
-        {
-            return Err(Error::Protocol);
-        }
-        let signed_evidence = matches!(&message.payload, Payload::SignedSnapshotEvidence(_));
         match message.payload {
-            Payload::SignedSnapshotOffer(o) => {
-                if self.profile != SyncProfile::SignedHistory {
-                    return Err(Error::Protocol);
-                }
-                self.store
-                    .signed_snapshot_offer(&self.session, &o, self.clock, self.cancel)?;
-                self.status = SyncStatus::Syncing;
-            }
-            Payload::SignedSnapshotImage(ch) | Payload::SignedSnapshotEvidence(ch) => {
-                if self.profile != SyncProfile::SignedHistory {
-                    return Err(Error::Protocol);
-                }
-                // The bound descriptors determine which separately staged stream this is.
-                let evidence = signed_evidence;
-                self.store.signed_snapshot_chunk(
-                    &self.session,
-                    &ch,
-                    evidence,
-                    self.clock,
-                    self.cancel,
-                )?;
-                self.status = SyncStatus::Syncing;
-            }
-            Payload::SignedSnapshotPublish(o) => {
-                if self.profile != SyncProfile::SignedHistory {
-                    return Err(Error::Protocol);
-                }
-                let r = self.store.signed_snapshot_publish(
-                    &self.session,
-                    &o,
-                    self.clock,
-                    self.cancel,
-                )?;
-                self.status = r.outcome.into();
-                self.needs_attention = self
-                    .store
-                    .summary(&self.session, self.clock, self.cancel)?
-                    .needs_attention
-                    || r.outcome != Outcome::CleanlyApplied;
-                self.send(Payload::SignedSnapshotReceipt(r))?;
-            }
-            Payload::SignedSnapshotReceipt(r) => {
-                if self.profile != SyncProfile::SignedHistory {
-                    return Err(Error::Protocol);
-                }
-                if self.snapshot_pending != Some(r.offer.image.id)
-                    && self.snapshot_done != Some(r.offer.image.id)
-                {
-                    return Err(Error::Integrity);
-                }
-                self.store
-                    .signed_snapshot_receipt(&self.session, &r, self.clock, self.cancel)?;
-                if self.snapshot_pending == Some(r.offer.image.id) {
-                    self.snapshot_pending = None;
-                    self.snapshot_done = Some(r.offer.image.id);
-                }
-                self.status = r.outcome.into();
-                self.needs_attention = self
-                    .store
-                    .summary(&self.session, self.clock, self.cancel)?
-                    .needs_attention
-                    || r.outcome != Outcome::CleanlyApplied;
-            }
             Payload::SignedMetadata(metadata) => {
                 if !self.profile.signed() {
                     return Err(Error::Protocol);

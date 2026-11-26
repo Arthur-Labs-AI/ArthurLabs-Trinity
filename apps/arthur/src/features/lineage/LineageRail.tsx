@@ -4,6 +4,7 @@ import { formatMoment } from "../../components/format";
 import { REVISION_HEIGHT, REVISION_WIDTH, layoutLineage } from "./lineage-layout";
 import { ORIGIN_TAGS, captionFor } from "./revision-captions";
 import "./lineage.css";
+import { useT, translate } from "../../i18n";
 
 function activate(action: () => void) {
   return (event: KeyboardEvent<SVGElement>) => {
@@ -36,13 +37,14 @@ export function LineageRail({
   tags?: ReadonlyMap<string, string>;
   onSelect: (revisionId: string) => void;
 }) {
+  const t = useT();
   const layout = useMemo(() => layoutLineage(revisions), [revisions]);
   const byId = useMemo(() => new Map(revisions.map((revision) => [revision.id, revision])), [revisions]);
   const labelOf = (id: string): string => layout.nodes.get(id)?.label ?? "R?";
 
   return (
     <div className="rail-scroll">
-      <svg className="lineage" width={layout.width} height={layout.height} viewBox={`0 0 ${layout.width} ${layout.height}`} role="group" aria-label="Revision history">
+      <svg className="lineage" width={layout.width} height={layout.height} viewBox={`0 0 ${layout.width} ${layout.height}`} role="group" aria-label={t("Revision history")}>
         <defs>
           <marker id="lineage-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse">
             <path d="M1 1.5 8.5 5 1 8.5z" fill="var(--ink-3)" />
@@ -69,7 +71,7 @@ export function LineageRail({
               transform={`translate(${node.x},${node.y})`}
               role="button"
               tabIndex={0}
-              aria-label={`Revision ${node.label}${current ? " (current)" : ""}`}
+              aria-label={current ? translate("Revision {label} (current)", { label: node.label }) : translate("Revision {label}", { label: node.label })}
               aria-pressed={selected || isPicked}
               onClick={select}
               onKeyDown={activate(select)}

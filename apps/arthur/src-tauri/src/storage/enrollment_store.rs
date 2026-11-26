@@ -61,12 +61,48 @@ fn verify_grant(
 // Same-boot monotone observation, in the reservation/proof/approval transaction.
 // Live issuance has no release producer; a future producer must use a monotonic
 // boot clock, never SystemTime. Any observed regression durably expires the code.
+/// The other devices in this group: enabled members minus this one (zero before any pairing).
+pub(crate) fn paired_devices(owner: &CaptureStore) -> u32 {
+    let Ok(c) = owner.connection.lock() else {
+        return 0;
+    };
+    c.query_row("SELECT count(*) FROM e_members WHERE enabled=1", [], |r| {
+        r.get::<_, i64>(0)
+    })
+    .map(|n| n.saturating_sub(1).max(0) as u32)
+    .unwrap_or(0)
+}
+/// A device in this device's verified group (itself included).
+#[cfg(any(windows, target_os = "android"))]
+pub(crate) struct GroupMember {
+    pub key: PublicIdentity,
+    /// This device itself.
+    pub local: bool,
+}
+/// The enabled devices of the verified group, read from the signed registry (never from a
+/// projection alone). Empty when this device belongs to no group.
+#[cfg(any(windows, target_os = "android"))]
+pub(crate) fn group_members(owner: &CaptureStore) -> Result<Vec<GroupMember>> {
+    let c = owner.connection.lock().map_err(|_| E::Storage)?;
+    let registry = super::registry_verification::verified(&c)?;
+    Ok(registry
+        .members
+        .values()
+        .filter(|m| m.enabled)
+        .map(|m| GroupMember {
+            local: m.key == registry.local_key,
+            key: m.key.clone(),
+        })
+        .collect())
+}
+/// How long an invitation lives: five minutes, counted on the issuer's monotonic clock.
+pub(crate) const ENROLLMENT_LIFETIME: u64 = 300;
 fn observe(c: &Connection, id: Uuid, now: u64) -> Result<bool> {
     let (started, seen): (i64, i64) = c.query_row(
         "SELECT e.started,t.seen FROM e_enrollments e JOIN e2_enrollment_clock t ON t.enrollment=e.id WHERE e.id=?1",
         [id.to_string()], |r| Ok((r.get(0)?,r.get(1)?)),
     ).map_err(|_| E::State)?;
-    if now < started as u64 || now < seen as u64 || now - started as u64 >= 120 {
+    if now < started as u64 || now < seen as u64 || now - started as u64 >= ENROLLMENT_LIFETIME {
         c.execute("UPDATE e_enrollments SET state='expired',ticket=NULL WHERE id=?1 AND state IN('issued','reserved','approval')",[id.to_string()]).map_err(sql)?;
         return Ok(false);
     }
@@ -189,6 +225,38 @@ impl<'a> NetworkRegistry<'a> {
             admin,
         )
     }
+    /// The admin registers its own journal origin (idempotent: nothing is added when it is already
+    /// registered to this device). Signed like every other registry update.
+    pub fn register_admin_origin(
+        &self,
+        admin: &dyn DeviceIdentityStore,
+        origin: Uuid,
+    ) -> Result<()> {
+        let device = admin.public_identity()?;
+        if self.origins_of(&device)?.contains(&origin) {
+            return Ok(());
+        }
+        let update = self.next(
+            Action::Origins {
+                device,
+                origins: vec![origin],
+            },
+            admin,
+        )?;
+        self.apply(&update).map(|_| ())
+    }
+    /// The journal origins the signed registry says `device` writes under.
+    pub fn origins_of(&self, device: &PublicIdentity) -> Result<Vec<Uuid>> {
+        let c = self.owner.connection.lock().map_err(|_| E::Storage)?;
+        let registry = super::registry_verification::verified(&c)?;
+        let id = device.peer_id().to_string();
+        registry
+            .origins
+            .iter()
+            .filter(|(_, owner)| **owner == id)
+            .map(|(origin, _)| Uuid::parse_str(origin).map_err(|_| E::Trust))
+            .collect()
+    }
     pub fn binding(
         &self,
         local: Uuid,
@@ -204,6 +272,19 @@ impl<'a> NetworkRegistry<'a> {
         let c = self.owner.connection.lock().map_err(|_| E::Storage)?;
         authorize_binding(&c, &binding, now)?;
         Ok(binding)
+    }
+    /// Every signed update from genesis, oldest first: what a newly approved device verifies and stores.
+    pub fn history(&self) -> Result<Vec<SignedUpdate>> {
+        let c = self.owner.connection.lock().map_err(|_| E::Storage)?;
+        let mut q = c
+            .prepare("SELECT bytes FROM e_updates ORDER BY epoch")
+            .map_err(sql)?;
+        let rows = q.query_map([], |r| r.get::<_, Vec<u8>>(0)).map_err(sql)?;
+        let mut out = Vec::new();
+        for bytes in rows {
+            out.push(SignedUpdate::decode(&bytes.map_err(sql)?)?);
+        }
+        Ok(out)
     }
     pub fn original_author(&self, origin: Uuid) -> Result<PublicIdentity> {
         let c = self.owner.connection.lock().map_err(|_| E::Storage)?;
@@ -221,7 +302,12 @@ impl<'a> NetworkRegistry<'a> {
     }
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
     pub fn issue_fixture(&self, boot: Uuid, now: u64) -> Result<Challenge> {
-        let code = SecretCode::generate()?;
+        self.issue(boot, now)
+    }
+    /// A new invitation: a fresh secret and enrollment id, at most eight per boot and five failed
+    /// attempts device-wide.
+    pub fn issue(&self, boot: Uuid, now: u64) -> Result<Challenge> {
+        let code = PairingSecret::generate()?;
         let id = Uuid::new_v4();
         let n = i64::try_from(now).map_err(|_| E::Invalid)?;
         self.write(|c| {
@@ -320,8 +406,7 @@ impl<'a> NetworkRegistry<'a> {
             Err(E::Expired)
         }
     }
-    // Test/debug qualification seam ONLY. It consumes actual opaque-ke evidence,
-    // uses the SAME reservation/approval ledger and never creates a live producer.
+    // Test/debug qualification seam: the lab pending object, delegating to `record_confirmed`.
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
     pub fn record_qualification(
         &self,
@@ -330,8 +415,21 @@ impl<'a> NetworkRegistry<'a> {
         pending: crate::sync_api::security::composition::lab::QualifiedPending,
         now: u64,
     ) -> Result<[u8; 32]> {
+        let (context, hash) = pending.into_lab_parts();
+        self.record_confirmed(ch, ticket, context, hash, now)
+    }
+    /// Records that the joiner proved possession of the invitation secret inside this exact
+    /// session (`digest` is the confirmed exchange's approval digest) and moves the enrollment to
+    /// human approval. It uses the SAME reservation/approval ledger as everything else.
+    pub fn record_confirmed(
+        &self,
+        ch: &mut Challenge,
+        ticket: Attempt,
+        context: crate::sync_api::security::composition::Context,
+        hash: [u8; 32],
+        now: u64,
+    ) -> Result<[u8; 32]> {
         let result = (|| {
-            let (context, hash) = pending.into_lab_parts();
             if context.enrollment != ch.id
                 || context.reservation != ticket.nonce
                 || ticket.enrollment != ch.id
@@ -388,14 +486,29 @@ impl<'a> NetworkRegistry<'a> {
         now: u64,
         admin: &dyn DeviceIdentityStore,
     ) -> Result<Vec<u8>> {
+        self.approve_with_origins(id, expected, transcript, now, admin, vec![])
+    }
+    /// As `approve`, and the grant also registers the journal `origins` the new device writes under.
+    pub fn approve_with_origins(
+        &self,
+        id: Uuid,
+        expected: &PublicIdentity,
+        transcript: [u8; 32],
+        now: u64,
+        admin: &dyn DeviceIdentityStore,
+        origins: Vec<Uuid>,
+    ) -> Result<Vec<u8>> {
         let update = self.next(
             Action::Grant {
                 device: expected.clone(),
                 role: Role::Member,
                 capabilities: 3,
                 enrollment: id,
-                expires: now.checked_add(3600).ok_or(E::Limit)?,
-                origins: vec![],
+                // A paired device stays paired until it is revoked. (The grant used to expire an hour
+                // after it was signed, counted on the app's own clock, which restarts with the app: a
+                // device would have stopped being trusted after about an hour of the app running.)
+                expires: i64::MAX as u64,
+                origins,
             },
             admin,
         )?;
@@ -576,6 +689,25 @@ fn apply(c: &Connection, u: &SignedUpdate) -> Result<()> {
                 .map_err(|_| E::Trust)?;
             }
         }
+        Action::Origins { device, origins } => {
+            let enabled: bool = c
+                .query_row(
+                    "SELECT EXISTS(SELECT 1 FROM e_members WHERE device=?1 AND key=?2 AND enabled=1)",
+                    params![device.peer_id().to_string(), device.sec1()],
+                    |r| r.get(0),
+                )
+                .map_err(sql)?;
+            if !enabled {
+                return Err(E::Trust);
+            }
+            for origin in origins {
+                c.execute(
+                    "INSERT INTO e_origins VALUES(?1,?2)",
+                    params![origin.to_string(), device.peer_id().to_string()],
+                )
+                .map_err(|_| E::Trust)?;
+            }
+        }
         Action::Revoke { device } => {
             if device == &admin {
                 return Err(E::Trust);
@@ -600,22 +732,46 @@ fn apply(c: &Connection, u: &SignedUpdate) -> Result<()> {
     super::registry_verification::verified(c)?;
     Ok(())
 }
+/// The joiner's side of a successful pairing: verify the signed history the issuer sent against what
+/// the invitation said (network and admin), then pin that genesis with the local OS key and store
+/// every update. The history must contain the grant for THIS enrollment and THIS device. No
+/// private key crosses.
+pub(crate) fn accept_enrollment(
+    owner: &CaptureStore,
+    local: Uuid,
+    network: Uuid,
+    admin: [u8; 32],
+    enrollment: Uuid,
+    history: &[SignedUpdate],
+) -> Result<()> {
+    let genesis = history.first().ok_or(E::Trust)?;
+    match &genesis.body.action {
+        Action::Genesis { admin: a }
+            if a.device_id() == admin && genesis.body.network == network => {}
+        _ => return Err(E::Trust),
+    }
+    let granted = history.iter().any(|u| {
+        u.body.network == network
+            && matches!(&u.body.action, Action::Grant { device, enrollment: e, .. }
+                if *e == enrollment && device.peer_id() == local)
+    });
+    if !granted {
+        return Err(E::Trust);
+    }
+    accept_history(owner, local, history)
+}
 /// Explicit public signed-history fixture acceptance, never enrollment or TLS
 /// trust conversion. The local OS key pins the chosen genesis; the existing
 /// verifier checks every update and its projections. No private key crosses.
-#[cfg(any(
-    test,
-    all(
-        target_os = "android",
-        feature = "android-identity-tests",
-        debug_assertions
-    )
-))]
+#[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
 pub(crate) fn accept_qualification_history(
     owner: &CaptureStore,
     local: Uuid,
     history: &[SignedUpdate],
 ) -> Result<()> {
+    accept_history(owner, local, history)
+}
+fn accept_history(owner: &CaptureStore, local: Uuid, history: &[SignedUpdate]) -> Result<()> {
     if history.is_empty() || history.len() > 4096 {
         return Err(E::Limit);
     }
@@ -708,21 +864,6 @@ pub(crate) fn with_test_connection<T>(
 #[cfg(test)]
 pub(crate) fn schema_version(owner: &CaptureStore) -> i64 {
     owner.query_i64_for_test("PRAGMA user_version")
-}
-#[cfg(test)]
-pub(crate) fn install(owner: &CaptureStore) {
-    owner
-        .connection
-        .lock()
-        .unwrap()
-        .execute_batch(include_str!("enrollment_candidate.sql"))
-        .unwrap();
-    owner
-        .connection
-        .lock()
-        .unwrap()
-        .execute_batch(include_str!("enrollment_e2.sql"))
-        .unwrap();
 }
 #[cfg(test)]
 pub(crate) fn import_with_barrier(

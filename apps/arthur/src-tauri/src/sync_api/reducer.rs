@@ -63,6 +63,8 @@ pub enum ReducerError {
     InvalidReviewContext(String),
     TerminalClosureViolation(String),
     JournalUnsupportedEffectSet(String),
+    /// A creation-reference or baseline lookup failed (for example a database error).
+    LookupFailed,
 }
 
 impl fmt::Display for ReducerError {
@@ -113,6 +115,7 @@ impl fmt::Display for ReducerError {
             Self::JournalUnsupportedEffectSet(why) => {
                 write!(f, "JOURNAL_UNSUPPORTED_EFFECT_SET: {why}")
             }
+            Self::LookupFailed => write!(f, "record provenance lookup failed"),
         }
     }
 }
@@ -178,6 +181,27 @@ impl FinalStateResolver for MapResolver {
 pub type KnownRefs = BTreeMap<(EntityKind, Vec<String>), EventRef>;
 /// Explicitly acknowledged legacy-baseline records (null event refs).
 pub type Baselines = BTreeSet<(EntityKind, Vec<String>)>;
+
+/// Read-only creation-reference lookup. The reducer asks about the few records an
+/// event references; it never needs the whole set, so a store may answer from a
+/// database instead of keeping every reference in memory. A lookup can fail.
+pub trait KnownLookup {
+    fn known(&self, id: &(EntityKind, Vec<String>)) -> Result<Option<EventRef>, ReducerError>;
+}
+/// Read-only legacy-baseline membership lookup (same reasoning as `KnownLookup`).
+pub trait BaselineLookup {
+    fn is_baseline(&self, id: &(EntityKind, Vec<String>)) -> Result<bool, ReducerError>;
+}
+impl KnownLookup for KnownRefs {
+    fn known(&self, id: &(EntityKind, Vec<String>)) -> Result<Option<EventRef>, ReducerError> {
+        Ok(self.get(id).cloned())
+    }
+}
+impl BaselineLookup for Baselines {
+    fn is_baseline(&self, id: &(EntityKind, Vec<String>)) -> Result<bool, ReducerError> {
+        Ok(self.contains(id))
+    }
+}
 
 /// Closed per-facet identity. Maps onto the `facet` column of the dormant
 /// `sync_entity_heads` table (`record | membership | head | lifecycle`),
@@ -389,8 +413,8 @@ struct KeyGroup<'a> {
 pub fn reduce_effects(
     effects: &[ObservedEffect],
     resolver: &dyn FinalStateResolver,
-    known: &KnownRefs,
-    baselines: &Baselines,
+    known: &dyn KnownLookup,
+    baselines: &dyn BaselineLookup,
     reviews: &ReviewMap,
     priors: &FacetPriors,
 ) -> Result<Vec<Operation>, ReducerError> {
@@ -556,8 +580,8 @@ pub fn reduce_effects(
 pub fn dependencies_for(
     operations: &[Operation],
     creations: &BTreeSet<(EntityKind, Vec<String>)>,
-    known: &KnownRefs,
-    baselines: &Baselines,
+    known: &dyn KnownLookup,
+    baselines: &dyn BaselineLookup,
 ) -> Result<Vec<Dependency>, ReducerError> {
     let ctx = ClosureCtx {
         creations,
@@ -643,8 +667,8 @@ fn reduce_create(group: &KeyGroup<'_>, final_image: &RowImage) -> Result<Operati
 
 fn reduce_delete(
     group: &KeyGroup<'_>,
-    known: &KnownRefs,
-    baselines: &Baselines,
+    known: &dyn KnownLookup,
+    baselines: &dyn BaselineLookup,
 ) -> Result<Operation, ReducerError> {
     if group.entity != EntityKind::Relations {
         return Err(ReducerError::UnsupportedDeletion {
@@ -677,8 +701,8 @@ fn reduce_delete(
     // or neither is a typed failure, never a silent legacy grant and never
     // a manufactured reference.
     let id = (group.entity, group.key.clone());
-    let observed_create = match (known.get(&id), baselines.contains(&id)) {
-        (Some(creation), false) => ObservedCreate::Event(creation.clone()),
+    let observed_create = match (known.known(&id)?, baselines.is_baseline(&id)?) {
+        (Some(creation), false) => ObservedCreate::Event(creation),
         (None, true) => {
             let digest = facet_state_hash(EntityKind::Relations, "record", &group.key, &before)?;
             ObservedCreate::LegacyHash(hash_hex(&digest))
@@ -1014,8 +1038,8 @@ enum RefKind {
 
 struct ClosureCtx<'a> {
     creations: &'a BTreeSet<(EntityKind, Vec<String>)>,
-    known: &'a KnownRefs,
-    baselines: &'a Baselines,
+    known: &'a dyn KnownLookup,
+    baselines: &'a dyn BaselineLookup,
 }
 
 impl ClosureCtx<'_> {
@@ -1024,10 +1048,10 @@ impl ClosureCtx<'_> {
         if self.creations.contains(&id) {
             return Ok(RefKind::SameEvent);
         }
-        if let Some(r) = self.known.get(&id) {
-            return Ok(RefKind::Known(r.clone()));
+        if let Some(r) = self.known.known(&id)? {
+            return Ok(RefKind::Known(r));
         }
-        if self.baselines.contains(&id) {
+        if self.baselines.is_baseline(&id)? {
             return Ok(RefKind::Baseline);
         }
         Err(ReducerError::IncompleteDependencyClosure {

@@ -1,0 +1,20 @@
+The following is a diff from the previous accessibility tree for Window: "Arthur Studio — Remediation Review" with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 126-128, 138, 160-166
+~							116 toggle button Deferred: Граница на съгласието при облачна заявка duplicates Cloud escalation consent, Value: on
+~							117 toggle button Deferred: Offline demo baseline contradicts Студен старт на демонстрацията, Value: off
+~					123 heading Граница на съгласието при облачна заявка duplicatesCloud escalation consent, Value: 2
+~						124 text Граница на съгласието при облачна заявка duplicates Cloud escalation consent
++						180 button Idea Граница на съгласието при облачна заявка
++						181 text duplicates
++						182 button Idea Cloud escalation consent
++						183 text The verifier response reached its output limit. No evidence support was accepted.
+~							147 text 10e5629f-50bb-4ef7-a690-c2e34dc13dcf
+~							149 text 64713f15-cd22-4e3b-a0e7-cfe08b405dc2
+~								155 text 76 %
++						184 text Преди изпълнението човекът трябва да потвърди за конкретната задача.
++						185 text Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача.
++						186 text Граница на съгласието при облачна заявка
++						187 text Workspace setup can remember a model choice.
++						188 text Workspace setup can remember a model choice, but it cannot authorize future cloud requests.
++						189 text Cloud escalation consent
+The focused UI element is 2 HTML content Description: Arthur Studio, URL: tauri://localhost

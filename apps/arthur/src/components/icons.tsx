@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { CaptureSourceKind, KnowledgeObjectKind } from "@arthur/contracts";
+import { lazyMessages, msg } from "../i18n";
 
 /**
  * Generic UI icons: 1.5px stroke on a 24 grid, Lucide-compatible. Arthur's own vocabulary (idea kinds, relation
@@ -31,6 +32,7 @@ const PATHS = {
       <circle cx="9" cy="17" r="2" />
     </>
   ),
+  refresh: <path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" />,
   mic: (
     <>
       <rect x="9" y="3" width="6" height="11" rx="3" />
@@ -123,7 +125,7 @@ export function SourceIcon({ source }: { source: CaptureSourceKind }) {
   return <Icon name={source === "voice" ? "mic" : source === "emg" ? "emg" : "text"} small />;
 }
 
-export const SOURCE_LABELS: Record<CaptureSourceKind, string> = { text: "Typed", voice: "Voice", emg: "Wristband" };
+export const SOURCE_LABELS: Record<CaptureSourceKind, string> = lazyMessages({ text: msg("Typed"), voice: msg("Voice"), emg: msg("Wristband") });
 
 const KIND_SHAPES: Record<KnowledgeObjectKind, ReactNode> = {
   idea: <circle cx="8" cy="8" r="4.6" />,
@@ -133,8 +135,8 @@ const KIND_SHAPES: Record<KnowledgeObjectKind, ReactNode> = {
   note: <path d="M4.2 3.4h7.6a.8.8 0 0 1 .8.8v7.6a.8.8 0 0 1-.8.8H4.2a.8.8 0 0 1-.8-.8V4.2a.8.8 0 0 1 .8-.8zM5.6 6.6h4.8M5.6 9.4h3" />,
 };
 
-export const KIND_LABELS: Record<KnowledgeObjectKind, string> = { idea: "Idea", task: "Task", decision: "Decision", question: "Question", note: "Note" };
-export const KIND_PLURALS: Record<KnowledgeObjectKind, string> = { idea: "Ideas", task: "Tasks", decision: "Decisions", question: "Questions", note: "Notes" };
+export const KIND_LABELS: Record<KnowledgeObjectKind, string> = lazyMessages({ idea: msg("Idea"), task: msg("Task"), decision: msg("Decision"), question: msg("Question"), note: msg("Note") });
+export const KIND_PLURALS: Record<KnowledgeObjectKind, string> = lazyMessages({ idea: msg("Ideas"), task: msg("Tasks"), decision: msg("Decisions"), question: msg("Questions"), note: msg("Notes") });
 
 /** Kind is told by shape; colour (--kind-*) only reinforces it. */
 export function KindGlyph({ kind }: { kind: KnowledgeObjectKind }) {

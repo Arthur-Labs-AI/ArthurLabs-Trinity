@@ -1,0 +1,35 @@
+{
+  "project": "6e434e5e-8c40-4d3b-90f3-7661ee12f677",
+  "baseline_commit": "05d991c",
+  "audit_head": "08c588f",
+  "source_matches_checked_in_corpus": true,
+  "sqlite_quick_check": "ok",
+  "foreign_key_violations": 0,
+  "inputs": [
+    {
+      "path": "/Users/kaloyannikolov/.codex/visualizations/2026/11/22/01a203ba-2fd5-7863-8d48-d7b0cbeadc87/arthur-muse-live.zip",
+      "sha256": "99b2c1c72ed79527363cd89fed6534e7fabbc499c813a0bfa2828a80c7a62c5f",
+      "bytes": 8770918
+    },
+    {
+      "path": "/Users/kaloyannikolov/.codex/visualizations/2026/11/22/01a203ba-2fd5-7863-8d48-d7b0cbeadc87/arthur-muse-live/stage-metrics.json",
+      "sha256": "4ef88313c0070ddfff8a71a8fbd7dc7415ded35a9f69803fe2d1cf332b05fb08",
+      "bytes": 86940
+    },
+    {
+      "path": "/Users/kaloyannikolov/.codex/visualizations/2026/11/22/01a203ba-2fd5-7863-8d48-d7b0cbeadc87/arthur-muse-live/posthoc-cases.json",
+      "sha256": "edc76e13a3768e08d7c54b365775ceff6e3df6d7aca8955669ed3d65eae7919b",
+      "bytes": 16442
+    },
+    {
+      "path": "/Users/kaloyannikolov/Library/Application Support/dev.kaloyan.arthur.arthurlabs/graph-generation-6e434e5e-8c40-4d3b-90f3-7661ee12f677.jsonl",
+      "sha256": "a0895ee0fbfc2376db211790a65143e1cbcc355785c9880e7a4124ee3a62bb0a",
+      "bytes": 937051
+    },
+    {
+      "path": "/tmp/arthur-semantic-audit/snapshot.sqlite",
+      "sha256": "ad3daf04840a6446ab259a9d6d937bd413608af843221ae0899dca33b340f5b0",
+      "bytes": 45252608
+    }
+  ]
+}

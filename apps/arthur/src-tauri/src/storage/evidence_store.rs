@@ -22,7 +22,7 @@
 
 #![allow(dead_code)] // Phase 2 is storage only: nothing outside the tests calls these yet (Phase 3 wires the pipeline)
 
-use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
+use rusqlite::{params, Connection, OptionalExtension};
 
 use super::capture_store::{now_rfc3339, CaptureStore, StoreError};
 use super::identity_store::IdentityStoreError;
@@ -392,14 +392,10 @@ impl CaptureStore {
         revision_id: &str,
         evidence: &[NewEvidence],
     ) -> Res<Vec<EvidenceItem>> {
-        let mut connection = self
-            .connection
-            .lock()
-            .map_err(|_| IdentityStoreError::Store(StoreError::Poisoned))?;
-        let transaction = connection.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let attached = attach_revision_evidence_in(&transaction, revision_id, evidence)?;
-        transaction.commit()?;
-        Ok(attached)
+        self.journaled_write(|w| {
+            w.domain(|c| attach_revision_evidence_in(c, revision_id, evidence))
+        })
+        .map_err(super::journal::JournaledError::flatten)
     }
 
     /// The direct evidence rows of one revision (nothing inherited).

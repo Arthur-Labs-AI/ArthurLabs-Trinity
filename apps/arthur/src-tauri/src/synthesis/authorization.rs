@@ -87,6 +87,13 @@ impl ProviderAuthorization {
             && record.granted
     }
 
+    pub fn disclosure_version(&self) -> &'static str {
+        self.disclosure_version
+    }
+    pub fn provider(&self) -> &'static str {
+        self.provider
+    }
+
     pub fn granted(&self) -> bool {
         self.granted.load(Ordering::SeqCst)
     }

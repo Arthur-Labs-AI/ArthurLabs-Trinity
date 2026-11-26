@@ -1,0 +1,1645 @@
+{
+  "categories": {
+    "drex_no_relation_on_cited_pair": 24,
+    "drex_other_kind_on_cited_pair": 6,
+    "agrees_on_cited_pair": 16,
+    "(granularity: multi-segment citation)": 24
+  },
+  "relations": [
+    {
+      "tier": "possible",
+      "kind": "extends",
+      "source": "Отказ при незавършено предаване",
+      "target": "Restart during provider response",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "supports",
+      "source": "Отказ при незавършено предаване",
+      "target": "Един отговорник за изпълнението",
+      "category": "drex_other_kind_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          0,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "depends_on",
+          "a_to_b"
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "supports",
+      "source": "Restart during provider response",
+      "target": "Един отговорник за изпълнението",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          0,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "agreed",
+      "kind": "duplicates",
+      "source": "Граница на съгласието при облачна заявка",
+      "target": "Cloud escalation consent",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "duplicates",
+          "symmetric"
+        ],
+        [
+          "duplicates",
+          "symmetric"
+        ]
+      ],
+      "votes_elsewhere": []
+    },
+    {
+      "tier": "stale",
+      "kind": "extends",
+      "source": "Нов маршрут за преглед",
+      "target": "Граница на съгласието при облачна заявка",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": []
+    },
+    {
+      "tier": "agreed",
+      "kind": "supports",
+      "source": "Laptop pilot observations",
+      "target": "Локален модел за кратки обобщения",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "supports",
+          "a_to_b"
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "supports",
+      "source": "Отказ при незавършено предаване",
+      "target": "Handing a run to another worker",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "stale",
+      "kind": "extends",
+      "source": "Handing a run to another worker",
+      "target": "Run ledger ownership",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "supports",
+      "source": "Отказ при незавършено предаване",
+      "target": "Тест на възстановяването след прекъсване",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "duplicates",
+      "source": "Restart during provider response",
+      "target": "Тест на възстановяването след прекъсване",
+      "category": "drex_other_kind_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "supports",
+          "b_to_a"
+        ],
+        [
+          "supports",
+          "b_to_a"
+        ],
+        [
+          "supports",
+          "b_to_a"
+        ]
+      ],
+      "votes_elsewhere": []
+    },
+    {
+      "tier": "stale",
+      "kind": "extends",
+      "source": "Резерв при прекъсната заявка",
+      "target": "Restart during provider response",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": []
+    },
+    {
+      "tier": "possible",
+      "kind": "extends",
+      "source": "Кога да пазим стара връзка",
+      "target": "Memory entries with provenance",
+      "category": "drex_other_kind_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "duplicates",
+          "symmetric"
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": []
+    },
+    {
+      "tier": "possible",
+      "kind": "duplicates",
+      "source": "Кога да пазим стара връзка",
+      "target": "Памет без валиден източник",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": []
+    },
+    {
+      "tier": "stale",
+      "kind": "supersedes",
+      "source": "Нов маршрут за преглед",
+      "target": "Old default review path",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "supersedes",
+          "a_to_b"
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "supersedes",
+          "a_to_b"
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "supports",
+      "source": "Offline queue with idempotent replay",
+      "target": "Restart during provider response",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "supports",
+      "source": "Isolation test with a moved source",
+      "target": "Restart during provider response",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "agreed",
+      "kind": "supports",
+      "source": "Isolation test with a moved source",
+      "target": "Смяна на достъпа по време на работа",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "supports",
+          "a_to_b"
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "supports",
+          "a_to_b"
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "stale",
+      "kind": "duplicates",
+      "source": "Смяна на достъпа по време на работа",
+      "target": "Source boundaries for agent tools",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "duplicates",
+          "symmetric"
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": []
+    },
+    {
+      "tier": "possible",
+      "kind": "extends",
+      "source": "Студен старт на демонстрацията",
+      "target": "Смяна на достъпа по време на работа",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "extends",
+      "source": "Памет без валиден източник",
+      "target": "Смяна на достъпа по време на работа",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "supports",
+      "source": "Локален индекс на техническите решения",
+      "target": "Смяна на достъпа по време на работа",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          1,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "contradicts",
+      "source": "Студен старт на демонстрацията",
+      "target": "Offline demo baseline",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "contradicts",
+          "symmetric"
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": []
+    },
+    {
+      "tier": "stale",
+      "kind": "duplicates",
+      "source": "Един отговорник за изпълнението",
+      "target": "Run ledger ownership",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "duplicates",
+          "symmetric"
+        ],
+        [
+          "duplicates",
+          "symmetric"
+        ]
+      ],
+      "votes_elsewhere": []
+    },
+    {
+      "tier": "stale",
+      "kind": "supports",
+      "source": "Read-only reviewer role",
+      "target": "Run ledger ownership",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "stale",
+      "kind": "supports",
+      "source": "Isolation test with a moved source",
+      "target": "Run ledger ownership",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "duplicates",
+      "source": "Памет без валиден източник",
+      "target": "Локален индекс на техническите решения",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "extends",
+      "source": "Памет без валиден източник",
+      "target": "Memory entries with provenance",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": []
+    },
+    {
+      "tier": "possible",
+      "kind": "extends",
+      "source": "Choosing the first verification template",
+      "target": "Read-only reviewer role",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "supports",
+      "source": "Isolation test with a moved source",
+      "target": "Redacted traces for team support",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          1,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "supports",
+      "source": "Isolation test with a moved source",
+      "target": "Memory entries with provenance",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "stale",
+      "kind": "supports",
+      "source": "Source boundaries for agent tools",
+      "target": "Memory entries with provenance",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "derived_from",
+      "source": "Choosing the first verification template",
+      "target": "Резултат от повторяемите проверки",
+      "category": "drex_other_kind_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "supports",
+          "b_to_a"
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": []
+    },
+    {
+      "tier": "stale",
+      "kind": "extends",
+      "source": "Choosing the first verification template",
+      "target": "Proof requirement for changing build rules",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "stale",
+      "kind": "supports",
+      "source": "Isolation test with a moved source",
+      "target": "Source boundaries for agent tools",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          0,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "supports",
+          "a_to_b"
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "supports",
+          "a_to_b"
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "stale",
+      "kind": "extends",
+      "source": "Isolation test with a moved source",
+      "target": "Source boundaries for agent tools",
+      "category": "drex_other_kind_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "supports",
+          "a_to_b"
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "supports",
+          "a_to_b"
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "supports",
+      "source": "Isolation test with a moved source",
+      "target": "Graph edges as navigation",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          1,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "stale",
+      "kind": "supports",
+      "source": "Резултат от повторяемите проверки",
+      "target": "Proof requirement for changing build rules",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          1,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "supports",
+          "a_to_b"
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "contradicts",
+      "source": "User-facing service notice",
+      "target": "Cloud escalation consent",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          2,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "contradicts",
+          "symmetric"
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "contradicts",
+          "symmetric"
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "supports",
+      "source": "Резултат от повторяемите проверки",
+      "target": "Нов маршрут за преглед",
+      "category": "drex_no_relation_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          1,
+          2
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "possible",
+      "kind": "supersedes",
+      "source": "Нов маршрут за преглед",
+      "target": "Old default review path",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          1,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "supersedes",
+          "a_to_b"
+        ]
+      ],
+      "votes_elsewhere": []
+    },
+    {
+      "tier": "possible",
+      "kind": "extends",
+      "source": "Restart during provider response",
+      "target": "Резерв при прекъсната заявка",
+      "category": "drex_other_kind_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "duplicates",
+          "symmetric"
+        ],
+        [
+          "duplicates",
+          "symmetric"
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "agreed",
+      "kind": "supports",
+      "source": "Тест на възстановяването след прекъсване",
+      "target": "Резерв при прекъсната заявка",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "supports",
+          "a_to_b"
+        ],
+        [
+          "supports",
+          "a_to_b"
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "supports",
+          "a_to_b"
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "agreed",
+      "kind": "supports",
+      "source": "Isolation test with a moved source",
+      "target": "Run ledger ownership",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "supports",
+          "a_to_b"
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "agreed",
+      "kind": "duplicates",
+      "source": "Един отговорник за изпълнението",
+      "target": "Run ledger ownership",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "duplicates",
+          "symmetric"
+        ],
+        [
+          "duplicates",
+          "symmetric"
+        ]
+      ],
+      "votes_elsewhere": []
+    },
+    {
+      "tier": "agreed",
+      "kind": "duplicates",
+      "source": "Смяна на достъпа по време на работа",
+      "target": "Source boundaries for agent tools",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": true,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "duplicates",
+          "symmetric"
+        ],
+        [
+          "duplicates",
+          "symmetric"
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    },
+    {
+      "tier": "agreed",
+      "kind": "supports",
+      "source": "Isolation test with a moved source",
+      "target": "Source boundaries for agent tools",
+      "category": "agrees_on_cited_pair",
+      "multi_segment": false,
+      "cited_pairs": [
+        [
+          0,
+          0
+        ]
+      ],
+      "votes_on_cited": [
+        [
+          "supports",
+          "a_to_b"
+        ]
+      ],
+      "votes_elsewhere": [
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "supports",
+          "a_to_b"
+        ],
+        [
+          "no_relation",
+          null
+        ],
+        [
+          "no_relation",
+          null
+        ]
+      ]
+    }
+  ]
+}

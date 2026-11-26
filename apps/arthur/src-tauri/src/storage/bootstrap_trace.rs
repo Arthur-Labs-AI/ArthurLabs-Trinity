@@ -1,4 +1,5 @@
-//! Bounded numeric capture diagnostics. Never retain row/core/key contents.
+//! Bootstrap capture time budget (5 s watchdog) with bounded numeric phase
+//! timings. Never retain row/core/key contents.
 use crate::sync_api::{Error, Result};
 use std::time::{Duration, Instant};
 
@@ -72,13 +73,10 @@ impl Drop for Capture {
         self.report.elapsed_ms = self.start.elapsed().as_millis();
         #[cfg(test)]
         {
-            if self.report.failure.is_some()
-                || std::thread::panicking()
-                || std::env::var_os("ARTHUR_R9_CAPTURE_DIAGNOSTICS").is_some()
-            {
+            if self.report.failure.is_some() || std::thread::panicking() {
                 // Format in memory once: field-by-field unbuffered stderr
                 // writes must not dominate the measured capture on Windows.
-                let line = format!("R9 capture {:?}", self.report);
+                let line = format!("bootstrap capture {:?}", self.report);
                 eprintln!("{line}");
             }
             LAST.with(|r| *r.borrow_mut() = Some(self.report.clone()));

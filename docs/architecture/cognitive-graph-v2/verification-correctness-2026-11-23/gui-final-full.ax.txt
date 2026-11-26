@@ -1,0 +1,173 @@
+0 AXWindow | Arthur Studio — Remediation Review |
+5 AXGroup | Sidebar |
+6 AXStaticText |  | Arthur Studio
+7 AXPopUpButton | Project: CGv2 Playground — Muse Live (40 ideas) |
+8 AXButton | Capture ⌘ N |
+9 AXGroup | Primary |
+10 AXButton | Home |
+11 AXButton | Ideas 40 |
+12 AXButton | Connections |
+13 AXButton | Evolution |
+14 AXButton | Review |
+15 AXButton | Ask Arthur ⌘ K |
+16 AXButton | Arthur Studio |
+18 AXGroup | Secondary |
+19 AXButton | Refresh |
+20 AXButton | Settings |
+21 AXStaticText |  | Ready
+22 AXStaticText |  | Knowledge stored locally
+24 AXGroup | Connections |
+25 AXHeading | Connections | 1
+26 AXStaticText |  | Connections
+28 AXStaticText |  | 40 ideas, 71 links
+29 AXGroup | View |
+30 AXCheckBox | Map | 0
+31 AXCheckBox | List | 1
+32 AXButton | Connect All |
+33 AXButton | Refresh |
+37 AXStaticText |  | Graph analysis ended with incomplete sources.
+39 AXStaticText |  | Graph language model: OpenCode Go / Muse Spark 1.3 Contributor.
+41 AXStaticText |  | This project has no total monetary ceiling. Usage and unknown requests are still recorded.
+43 AXStaticText |  | 40 sources finished with incomplete analysis.
+45 AXStaticText |  | No work can be retried for these source revisions.
+47 AXStaticText |  | Reported usage at configured rates so far: USD 0.896465.
+49 AXStaticText |  | Held for requests without confirmed usage: USD 0.201957.
+50 AXGroup | Verification status |
+51 AXCheckBox | All | 1
+52 AXCheckBox | Verified | 0
+53 AXCheckBox | Suggested | 0
+54 AXGroup | Show links by origin |
+55 AXCheckBox | All links | 1
+56 AXCheckBox | Yours | 0
+57 AXCheckBox | Arthur's | 0
+58 AXGroup | Connections |
+60 AXCheckBox | Memory entries with provenance extends Кога да пазим стара връзка  Suggested | 0
+62 AXCheckBox | Нов маршрут за преглед supersedes Old default review path  Suggested | 0
+64 AXCheckBox | Резултат от повторяемите проверки supports Proof requirement for changing build rules  Suggested | 0
+66 AXCheckBox | Isolation test with a moved source extends Смяна на достъпа по време на работа  Suggested | 0
+68 AXCheckBox | Резултат от повторяемите проверки extends Choosing the first verification template  Suggested | 0
+70 AXCheckBox | Студен старт на демонстрацията depends on Offline demo baseline  Suggested | 0
+72 AXCheckBox | Резултат от повторяемите проверки supports Choosing the first verification template  Suggested | 0
+74 AXCheckBox | Restart during provider response extends Тест на възстановяването след прекъсване  Suggested | 0
+76 AXCheckBox | Laptop pilot observations supports Локален индекс на техническите решения  Suggested | 0
+78 AXCheckBox | Cloud escalation consent extends Граница на съгласието при облачна заявка  Suggested | 0
+80 AXCheckBox | Резултат от повторяемите проверки supports Choosing the first verification template  Suggested | 0
+82 AXCheckBox | Choosing the first verification template supports Proof requirement for changing build rules  Suggested | 0
+84 AXCheckBox | Нов маршрут за преглед supersedes Old default review path  Suggested | 0
+86 AXCheckBox | Isolation test with a moved source supports Source boundaries for agent tools  Suggested | 0
+88 AXCheckBox | Тест на възстановяването след прекъсване supports Restart during provider response  Suggested | 0
+90 AXCheckBox | Локален модел за кратки обобщения supports Laptop pilot observations  Suggested | 0
+92 AXCheckBox | Offline demo baseline contradicts Студен старт на демонстрацията  Suggested | 0
+94 AXCheckBox | Смяна на достъпа по време на работа depends on Source boundaries for agent tools  Suggested | 0
+96 AXCheckBox | Source boundaries for agent tools depends on Смяна на достъпа по време на работа  Suggested | 0
+98 AXCheckBox | Тест на възстановяването след прекъсване supports Restart during provider response  Suggested | 0
+100 AXCheckBox | Laptop pilot observations extends Локален модел за кратки обобщения  Suggested | 0
+102 AXCheckBox | Proof requirement for changing build rules extends Graph edges as navigation  Suggested | 0
+104 AXCheckBox | Offline demo baseline contradicts Студен старт на демонстрацията  Suggested | 0
+106 AXCheckBox | Run ledger ownership extends Един отговорник за изпълнението  Suggested | 0
+108 AXCheckBox | Резултат от повторяемите проверки supports Proof requirement for changing build rules  Suggested | 0
+110 AXCheckBox | Offline demo baseline contradicts Студен старт на демонстрацията  Suggested | 0
+112 AXCheckBox | Резултат от повторяемите проверки supports Proof requirement for changing build rules  Suggested | 0
+114 AXCheckBox | Laptop pilot observations supports Локален модел за кратки обобщения  Suggested | 0
+116 AXCheckBox | Кога да пазим стара връзка extends Memory entries with provenance  Suggested | 0
+118 AXCheckBox | Памет без валиден източник duplicates Кога да пазим стара връзка  Suggested | 0
+120 AXCheckBox | Резултат от повторяемите проверки extends Choosing the first verification template  Suggested | 0
+122 AXCheckBox | Laptop pilot observations supports Локален модел за кратки обобщения  Suggested | 0
+124 AXCheckBox | Кога да пазим стара връзка extends Memory entries with provenance  Suggested | 0
+126 AXCheckBox | Резултат от повторяемите проверки supports Choosing the first verification template  Suggested | 0
+128 AXCheckBox | Offline demo baseline contradicts Студен старт на демонстрацията  Suggested | 0
+130 AXCheckBox | Queue starvation in the night build supports Proof requirement for changing build rules  Suggested | 0
+132 AXCheckBox | Нов маршрут за преглед supersedes Old default review path  Suggested | 0
+134 AXCheckBox | Тест на възстановяването след прекъсване supports Restart during provider response  Suggested | 0
+136 AXCheckBox | Нов маршрут за преглед supersedes Old default review path  Suggested | 0
+138 AXCheckBox | Handing a run to another worker depends on Отказ при незавършено предаване  Suggested | 0
+140 AXCheckBox | Isolation test with a moved source supports Memory entries with provenance  Suggested | 0
+142 AXCheckBox | Restart during provider response extends Резерв при прекъсната заявка  Suggested | 0
+144 AXCheckBox | Граница на съгласието при облачна заявка extends Нов маршрут за преглед  Suggested | 0
+146 AXCheckBox | Choosing the first verification template supports Proof requirement for changing build rules  Suggested | 0
+148 AXCheckBox | Нов маршрут за преглед supersedes Old default review path  Suggested | 0
+150 AXCheckBox | Смяна на достъпа по време на работа depends on Source boundaries for agent tools  Suggested | 0
+152 AXCheckBox | Isolation test with a moved source supports Source boundaries for agent tools  Suggested | 0
+154 AXCheckBox | Cloud escalation consent duplicates Граница на съгласието при облачна заявка  Suggested | 0
+156 AXCheckBox | Memory entries with provenance extends Кога да пазим стара връзка  Suggested | 0
+158 AXCheckBox | Резултат от повторяемите проверки supports Proof requirement for changing build rules  Suggested | 0
+160 AXCheckBox | Isolation test with a moved source supports Source boundaries for agent tools  Suggested | 0
+162 AXCheckBox | Нов маршрут за преглед supersedes Old default review path  Suggested | 0
+164 AXCheckBox | Isolation test with a moved source supports Run ledger ownership  Suggested | 0
+166 AXCheckBox | Нов маршрут за преглед depends on Граница на съгласието при облачна заявка  Suggested | 0
+168 AXCheckBox | Резултат от повторяемите проверки supports Proof requirement for changing build rules  Suggested | 0
+170 AXCheckBox | Choosing the first verification template supports Резултат от повторяемите проверки  Suggested | 0
+172 AXCheckBox | Isolation test with a moved source supports Run ledger ownership  Suggested | 0
+174 AXCheckBox | Isolation test with a moved source supports Memory entries with provenance  Suggested | 0
+176 AXCheckBox | Isolation test with a moved source supports Смяна на достъпа по време на работа  Suggested | 0
+178 AXCheckBox | Граница на съгласието при облачна заявка extends Нов маршрут за преглед  Suggested | 0
+180 AXCheckBox | Нов маршрут за преглед supersedes Old default review path  Suggested | 0
+182 AXCheckBox | Кога да пазим стара връзка extends Memory entries with provenance  Suggested | 0
+184 AXCheckBox | Нов маршрут за преглед supersedes Old default review path  Suggested | 0
+186 AXCheckBox | Един отговорник за изпълнението extends Run ledger ownership  Suggested | 0
+188 AXCheckBox | Кога да пазим стара връзка extends Memory entries with provenance  Suggested | 0
+190 AXCheckBox | Cloud escalation consent duplicates Граница на съгласието при облачна заявка  Suggested | 0
+192 AXCheckBox | Кога да пазим стара връзка extends Memory entries with provenance  Suggested | 0
+194 AXCheckBox | Source boundaries for agent tools extends Смяна на достъпа по време на работа  Suggested | 0
+196 AXCheckBox | Cloud escalation consent depends on Граница на съгласието при облачна заявка  Suggested | 0
+198 AXCheckBox | Граница на съгласието при облачна заявка duplicates Cloud escalation consent  Suggested | 0
+200 AXCheckBox | Isolation test with a moved source supports Source boundaries for agent tools  Suggested | 0
+202 AXDisclosureTriangle | Deferred proposals (5) | 1
+203 AXStaticText |  | Deferred proposals (5)
+205 AXStaticText |  | These proposals are not graph links. Open one to inspect why verification did not complete.
+206 AXGroup | Deferred proposals |
+208 AXCheckBox | Deferred: Граница на съгласието при облачна заявка duplicates Cloud escalation consent | 0
+210 AXCheckBox | Deferred: Offline demo baseline contradicts Студен старт на демонстрацията | 1
+212 AXCheckBox | Deferred: Choosing the first verification template derived from Резултат от повторяемите проверки | 0
+214 AXCheckBox | Deferred: Cloud escalation consent duplicates Граница на съгласието при облачна заявка | 0
+216 AXCheckBox | Deferred: Cloud escalation consent duplicates Граница на съгласието при облачна заявка | 0
+217 AXGroup | Connection details |
+218 AXStaticText |  | Deferred proposal
+219 AXStaticText |  | No direction
+220 AXHeading | Offline demo baselinecontradicts Студен старт на демонстрацията | 2
+221 AXStaticText |  | Offline demo baseline contradicts Студен старт на демонстрацията
+222 AXGroup | Ends |
+223 AXButton | Idea Offline demo baseline |
+224 AXStaticText |  | contradicts
+225 AXButton | Idea Студен старт на демонстрацията |
+226 AXGroup | WHAT THIS MEANS |
+227 AXHeading | WHAT THIS MEANS | 3
+228 AXStaticText |  | WHAT THIS MEANS
+230 AXStaticText |  | This relationship was proposed but has not passed verification.
+231 AXGroup | ORIGIN |
+232 AXHeading | ORIGIN | 3
+233 AXStaticText |  | ORIGIN
+235 AXStaticText |  | Deferred · Diagnostic
+237 AXStaticText |  | Verification did not complete. This proposal has no supported evidence decision.
+239 AXStaticText |  | The verifier selected an invalid source citation. No evidence support was accepted.
+241 AXDisclosureTriangle | Evidence review checks | 0
+242 AXStaticText |  | Evidence review checks
+245 AXStaticText |  | Evidence policy
+248 AXStaticText |  | cg2.evidence.10.muse-diagnostic.1
+250 AXStaticText |  | Direction
+252 AXStaticText |  | ↔
+254 AXStaticText |  | Source revision
+257 AXStaticText |  | f18fb934-fa49-4bf6-b94a-e74d0d7cc16a
+259 AXStaticText |  | Target revision
+262 AXStaticText |  | 80bbdf09-8890-4ca2-92db-8ea3c4cb951a
+264 AXStaticText |  | Classifier
+266 AXStaticText |  | opencode
+267 AXStaticText |  |  /
+268 AXStaticText |  | muse-spark-1.3-contributor
+270 AXStaticText |  | System One confidence
+272 AXStaticText |  | 33
+273 AXStaticText |  | %
+275 AXStaticText |  | Verifier
+277 AXStaticText |  | muse-spark-1.3-contributor
+278 AXHeading | Source evidence | 3
+279 AXStaticText |  | Source evidence
+281 AXStaticText |  | The onboarding demo must open a saved workspace without internet access, for the default demo profile on the company laptop.
+283 AXStaticText |  | The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access.
+285 AXStaticText |  | This baseline applies to the default demo profile on the company laptop.
+287 AXStaticText |  | Забраната за отваряне преди онлайн проверка важи и ако бележките вече са кеширани.
+289 AXStaticText |  | Това важи и ако бележките вече са кеширани.
+291 AXStaticText |  | В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията.
+293 AXStaticText |  | Студен старт на демонстрацията
+295 AXDisclosureTriangle | Revision history | 0
+296 AXStaticText |  | Revision history
+301 AXStaticText |  | Arthur Studio — Remediation Review

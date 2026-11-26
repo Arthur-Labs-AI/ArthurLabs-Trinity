@@ -133,17 +133,27 @@ pub fn build(
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let settings = Arc::new(EvolutionSettings::new(dir.join("settings.json")));
     let consent = Arc::new(JevConsent::new(dir.join("typesafe-consent.json")));
+    let muse = llm.uses_opencode();
+    let provider = if muse { "opencode" } else { "openai" };
     let synthesis_authorization = Arc::new(ProviderAuthorization::new(
-        dir.join("openai-synthesis.json"),
-        "openai",
+        dir.join(format!("{provider}-synthesis.json")),
+        provider,
         Purpose::Synthesis,
-        SYNTHESIS_DISCLOSURE_VERSION,
+        if muse {
+            "opencode-muse-synthesis-1"
+        } else {
+            SYNTHESIS_DISCLOSURE_VERSION
+        },
     ));
     let verification_authorization = Arc::new(ProviderAuthorization::new(
-        dir.join("openai-verification.json"),
-        "openai",
+        dir.join(format!("{provider}-verification.json")),
+        provider,
         Purpose::Verification,
-        VERIFICATION_DISCLOSURE_VERSION,
+        if muse {
+            "opencode-muse-verification-1"
+        } else {
+            VERIFICATION_DISCLOSURE_VERSION
+        },
     ));
 
     let transport = ReqwestTransport::production().map_err(|e| e.to_string())?;
@@ -236,6 +246,18 @@ impl EvolutionRuntime {
         let ready = blockers.is_empty();
         let enabled = self.settings.enabled();
         let openai = self.llm.api_key().is_some();
+        let muse = self.synthesis_authorization.provider() == "opencode";
+        let display = if muse { "OpenCode Go" } else { "OpenAI" };
+        let disclosure = |points: &[&str]| {
+            let mut lines: Vec<String> = points
+                .iter()
+                .map(|point| point.replace("OpenAI", display))
+                .collect();
+            if muse {
+                lines.push("Muse Spark 1.3 Contributor may use submitted text and model output to train Meta models.".into());
+            }
+            lines
+        };
         EvolutionStatus {
             enabled,
             mode: MODE,
@@ -253,21 +275,18 @@ impl EvolutionRuntime {
                     .collect(),
             },
             synthesis: ProviderStatus {
-                provider: "OpenAI",
+                provider: display,
                 consented: self.synthesis_authorization.granted(),
                 has_credential: openai,
-                disclosure_version: SYNTHESIS_DISCLOSURE_VERSION.into(),
-                disclosure: SYNTHESIS_DISCLOSURE.iter().map(|s| s.to_string()).collect(),
+                disclosure_version: self.synthesis_authorization.disclosure_version().into(),
+                disclosure: disclosure(&SYNTHESIS_DISCLOSURE),
             },
             verification: ProviderStatus {
-                provider: "OpenAI",
+                provider: display,
                 consented: self.verification_authorization.granted(),
                 has_credential: openai,
-                disclosure_version: VERIFICATION_DISCLOSURE_VERSION.into(),
-                disclosure: VERIFICATION_DISCLOSURE
-                    .iter()
-                    .map(|s| s.to_string())
-                    .collect(),
+                disclosure_version: self.verification_authorization.disclosure_version().into(),
+                disclosure: disclosure(&VERIFICATION_DISCLOSURE),
             },
             same_family_verification: true,
         }
@@ -302,8 +321,8 @@ impl EvolutionRuntime {
     ) -> Result<EvolutionStatus, RuntimeError> {
         let current = match kind {
             ConsentKind::Typesafe => jev::DISCLOSURE_VERSION,
-            ConsentKind::Synthesis => SYNTHESIS_DISCLOSURE_VERSION,
-            ConsentKind::Verification => VERIFICATION_DISCLOSURE_VERSION,
+            ConsentKind::Synthesis => self.synthesis_authorization.disclosure_version(),
+            ConsentKind::Verification => self.verification_authorization.disclosure_version(),
         };
         if granted && disclosure_version != Some(current) {
             return Err(RuntimeError::new(

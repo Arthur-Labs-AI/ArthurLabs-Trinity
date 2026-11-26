@@ -18,7 +18,7 @@
 
 use std::collections::HashSet;
 
-use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
+use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use time::format_description::well_known::Rfc3339;
 use time::OffsetDateTime;
@@ -202,11 +202,8 @@ impl CaptureStore {
     /// Edits an object: a new revision whose parent is the current one, which becomes current. The old revision is
     /// untouched. A change that changes nothing is rejected.
     pub fn update_object(&self, object_id: &str, changes: Changes) -> Result<Revision, StoreError> {
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let created = update_object_in(&transaction, object_id, changes)?;
-        transaction.commit()?;
-        Ok(created)
+        self.journaled_write(|w| w.domain(|c| update_object_in(c, object_id, changes.clone())))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     /// A revision continuing from ANY revision of the object, including an old one (a branch). It does not become
@@ -218,17 +215,18 @@ impl CaptureStore {
         changes: Changes,
         make_current: bool,
     ) -> Result<Revision, StoreError> {
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let created = create_revision_from_in(
-            &transaction,
-            object_id,
-            parent_revision_id,
-            changes,
-            make_current,
-        )?;
-        transaction.commit()?;
-        Ok(created)
+        self.journaled_write(|w| {
+            w.domain(|c| {
+                create_revision_from_in(
+                    c,
+                    object_id,
+                    parent_revision_id,
+                    changes.clone(),
+                    make_current,
+                )
+            })
+        })
+        .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Merges two or more revisions of one object into a NEW revision with all of them as parents. The caller supplies
@@ -240,17 +238,18 @@ impl CaptureStore {
         result: RevisionContent,
         make_current: bool,
     ) -> Result<Revision, StoreError> {
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let created = merge_revisions_in(
-            &transaction,
-            object_id,
-            parent_revision_ids,
-            result,
-            make_current,
-        )?;
-        transaction.commit()?;
-        Ok(created)
+        self.journaled_write(|w| {
+            w.domain(|c| {
+                merge_revisions_in(
+                    c,
+                    object_id,
+                    parent_revision_ids,
+                    result.clone(),
+                    make_current,
+                )
+            })
+        })
+        .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Evolves an object from a NEW capture the user chose: the new revision is interpreted from `span` of that capture
@@ -267,18 +266,19 @@ impl CaptureStore {
         changes: Changes,
         make_current: bool,
     ) -> Result<Revision, StoreError> {
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let created = revise_from_capture_in(
-            &transaction,
-            object_id,
-            parent_revision_id,
-            span,
-            changes,
-            make_current,
-        )?;
-        transaction.commit()?;
-        Ok(created)
+        self.journaled_write(|w| {
+            w.domain(|c| {
+                revise_from_capture_in(
+                    c,
+                    object_id,
+                    parent_revision_id,
+                    span.clone(),
+                    changes.clone(),
+                    make_current,
+                )
+            })
+        })
+        .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Compare-and-set revision (M04.7B Phase 1): creates a child of `expected.base_revision_id` and makes it current ONLY IF, inside
@@ -295,19 +295,10 @@ impl CaptureStore {
         content: RevisionContent,
         origin: CasOrigin,
     ) -> Result<Revision, ReviseConflict> {
-        let mut connection = self
-            .connection
-            .lock()
-            .map_err(|_| ReviseConflict::Store(StoreError::Poisoned))?;
-        // IMMEDIATE takes the write lock before the first read, so the check and the write cannot be separated by another connection.
-        let transaction = connection
-            .transaction_with_behavior(TransactionBehavior::Immediate)
-            .map_err(|e| ReviseConflict::Store(e.into()))?;
-        let created = revise_if_current_in(&transaction, expected, content, origin)?;
-        transaction
-            .commit()
-            .map_err(|e| ReviseConflict::Store(e.into()))?;
-        Ok(created)
+        self.journaled_write(|w| {
+            w.domain(|c| revise_if_current_in(c, expected, content.clone(), origin))
+        })
+        .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Undo / restore (M04.7B Phase 5): makes an EARLIER revision's text current again by adding a NEW immutable `merge` revision whose
@@ -320,23 +311,17 @@ impl CaptureStore {
         target_revision_id: &str,
         expected_current_revision_id: &str,
     ) -> Result<Revision, ReviseConflict> {
-        let mut connection = self
-            .connection
-            .lock()
-            .map_err(|_| ReviseConflict::Store(StoreError::Poisoned))?;
-        let transaction = connection
-            .transaction_with_behavior(TransactionBehavior::Immediate)
-            .map_err(|e| ReviseConflict::Store(e.into()))?;
-        let created = restore_revision_in(
-            &transaction,
-            object_id,
-            target_revision_id,
-            expected_current_revision_id,
-        )?;
-        transaction
-            .commit()
-            .map_err(|e| ReviseConflict::Store(e.into()))?;
-        Ok(created)
+        self.journaled_write(|w| {
+            w.domain(|c| {
+                restore_revision_in(
+                    c,
+                    object_id,
+                    target_revision_id,
+                    expected_current_revision_id,
+                )
+            })
+        })
+        .map_err(super::journal::JournaledError::flatten)
     }
 
     /// A deterministic diff between two revisions of the same object.
@@ -1010,7 +995,7 @@ mod tests {
 
     /// One capture, distilled into one object (and so one initial revision).
     fn setup() -> (CaptureStore, Capture, KnowledgeObject) {
-        let store = CaptureStore::open_in_memory().unwrap();
+        let store = CaptureStore::open_v9_in_memory().unwrap();
         let capture = store
             .create(CreateCaptureInput {
                 source: "text".into(),
@@ -2035,7 +2020,7 @@ mod tests {
 
     #[test]
     fn spans_count_code_points_so_bulgarian_text_and_emoji_resolve_exactly() {
-        let store = CaptureStore::open_in_memory().unwrap();
+        let store = CaptureStore::open_v9_in_memory().unwrap();
         let first = store
             .create(CreateCaptureInput {
                 source: "text".into(),

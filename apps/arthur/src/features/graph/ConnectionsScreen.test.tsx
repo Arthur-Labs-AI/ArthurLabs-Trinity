@@ -2,6 +2,7 @@ import { INBOX_PROJECT_ID } from "@arthur/contracts";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { KnowledgeObject } from "@arthur/contracts";
+import type { Cg25View, Processing, Relation } from "@arthur/contracts";
 import { RelationError, type ArthurClient } from "../../client/arthur-client";
 import { createPreviewClient, type PreviewClientOptions } from "../../client/preview-client";
 import { deferred, renderApp } from "../../test/render";
@@ -37,6 +38,245 @@ const open = async (client: ArthurClient) => {
 };
 
 describe("ConnectionsScreen", () => {
+  it("shows review-only suggestions without claiming inference is incomplete", async () => {
+    const { client } = await graph();
+    const availability = vi.spyOn(client, "graphAnalysisAvailable").mockReturnValue(true);
+    const processing = vi.spyOn(client, "getGraphProcessing").mockResolvedValue({
+      enrolled: true, running: false, phase: "paused", error: null,
+      embeddingProviderConfigured: true, credentialsMissing: false, drexConfigured: true, embeddingReady: true,
+      maxBatchMicrousd: 960_000, reservationStepMicrousd: 120_000, remainingMicrousd: 4_728_468,
+      progress: { events: 16, dirty_sources: 0, incomplete_sources: 2, review_only_sources: 2,
+        sources_without_complete_claims: 0, can_resume: false, jobs: {}, recent: [] },
+    });
+    const read = vi.spyOn(client, "getGraphPage").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
+    const start = vi.spyOn(client, "startGraphAnalysis");
+    try {
+      await open({ ...client, kind: "desktop", getGraphEmbedding: async () => ({
+        identity: { provider: "openai", model: "text-embedding-3-small", revision: null,
+          dimensions: 1536, distanceMetric: "cosine", inputTemplate: "cg2.embedding.1",
+          mode: "cloud", selectedAt: "2026-11-22T00:00:00Z" },
+        cloudConsent: true, availability: "available", initialization: "pendingIndex",
+      }) });
+      expect(await screen.findByText("Analysis finished with suggestions awaiting review.")).toBeTruthy();
+      expect(screen.getByText("2 sources have suggestions awaiting review.")).toBeTruthy();
+      expect(screen.queryByText(/sources finished with incomplete analysis/)).toBeNull();
+      const connectAll = screen.getByRole<HTMLButtonElement>("button", { name: "Connect All" });
+      fireEvent.click(connectAll);
+      await waitFor(() => expect(connectAll.disabled).toBe(false));
+      expect(screen.getByText("All current sources have been processed.")).toBeTruthy();
+      expect(screen.queryByText("No work can be retried for these source revisions.")).toBeNull();
+      expect(start).not.toHaveBeenCalled();
+    } finally {
+      availability.mockRestore(); processing.mockRestore(); read.mockRestore(); start.mockRestore();
+    }
+  });
+
+  it("starts the native project queue once after confirming its total spending limit", async () => {
+    const { client } = await graph();
+    const legacy = vi.fn(client.inferRelations);
+    const eligible: Awaited<ReturnType<ArthurClient["getGraphEmbedding"]>> = {
+      identity: { provider: "openai", model: "text-embedding-3-large", revision: null,
+        dimensions: 3072, distanceMetric: "cosine", inputTemplate: "cg2.embedding.1",
+        mode: "cloud", selectedAt: "2026-11-22T00:00:00Z" },
+      cloudConsent: true, availability: "available", initialization: "pendingIndex",
+    };
+    const ready: Processing = {
+      enrolled: false, running: false, phase: null, error: null,
+      embeddingProviderConfigured: true, credentialsMissing: false, drexConfigured: true, embeddingReady: true,
+      maxBatchMicrousd: 960_000, reservationStepMicrousd: 120_000, remainingMicrousd: 4_728_468, progress: null,
+    };
+    const availability = vi.spyOn(client, "graphAnalysisAvailable").mockReturnValue(true);
+    const processing = vi.spyOn(client, "getGraphProcessing").mockResolvedValue({ ...ready, embeddingReady: false });
+    let embedding = { ...eligible, cloudConsent: false };
+    const setGraphEmbeddingConsent = vi.fn(async () => {
+      embedding = eligible;
+      processing.mockResolvedValue(ready);
+      return embedding;
+    });
+    const read = vi.spyOn(client, "getGraphPage").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
+    const start = vi.spyOn(client, "startGraphAnalysis").mockImplementation(async () => {
+      processing.mockResolvedValue({ ...ready, enrolled: true, running: true, phase: "embedding",
+        progress: { events: 10, dirty_sources: 2, incomplete_sources: 0, sources_without_complete_claims: 0, can_resume: true, jobs: {}, recent: [] } });
+    });
+    try {
+      await open({ ...client, kind: "desktop", inferRelations: legacy, getGraphEmbedding: async () => embedding, setGraphEmbeddingConsent });
+      const find = await screen.findByRole<HTMLButtonElement>("button", { name: "Connect All" });
+      fireEvent.click(await screen.findByRole("button", { name: "Open Graph setup" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Allow cloud embeddings on this device" }));
+      await waitFor(() => expect(screen.queryByRole("region", { name: "Graph setup" })).toBeNull());
+      expect(setGraphEmbeddingConsent).toHaveBeenCalledWith(INBOX_PROJECT_ID, true);
+      expect(start).not.toHaveBeenCalled();
+      fireEvent.click(find);
+      const consent = await screen.findByRole("group", { name: "Graph analysis consent" });
+      expect(within(consent).getByText(/batches of up to USD 0\.96, with a total spending limit of USD 4\.728468/)).toBeTruthy();
+      fireEvent.click(within(consent).getByRole("button", { name: "Cancel" }));
+      await waitFor(() => expect(screen.getByRole<HTMLButtonElement>("button", { name: "Connect All" }).disabled).toBe(false));
+      expect(start).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByRole("button", { name: "Connect All" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Run graph analysis" }));
+      expect(await screen.findByText("Generating claim embeddings…")).toBeTruthy();
+      expect(screen.queryByRole("group", { name: "Graph analysis consent" })).toBeNull();
+      processing.mockResolvedValue({ ...ready, enrolled: true, phase: "paused",
+        progress: { events: 15, dirty_sources: 0, incomplete_sources: 4, sources_without_complete_claims: 3, can_resume: false, jobs: {}, recent: [] },
+        spend: { reportedAtConfiguredRatesMicrousd: 61980, unresolvedUsageMicrousd: 41784,
+          outstandingReservationsMicrousd: 120000, priorUnsettledEnvelopesMicrousd: 20000, providerInvoiceMicrousd: null } });
+      expect(await screen.findByText("Graph analysis ended with incomplete sources.")).toBeTruthy();
+      expect(screen.getByText("4 sources finished with incomplete analysis.")).toBeTruthy();
+      expect(screen.getByText("Claim extraction was incomplete for 3 of these sources.")).toBeTruthy();
+      expect(screen.queryByText("0 sources are queued.")).toBeNull();
+      expect(screen.getByText("Held for requests without confirmed usage: USD 0.041784.")).toBeTruthy();
+      expect(screen.getByText("Unsettled analysis reservations: USD 0.140000.")).toBeTruthy();
+      const connectAll = screen.getByRole<HTMLButtonElement>("button", { name: "Connect All" });
+      await waitFor(() => expect(connectAll.disabled).toBe(false));
+      fireEvent.click(connectAll);
+      await waitFor(() => expect(connectAll.disabled).toBe(false));
+      expect(screen.getByText("No work can be retried for these source revisions.")).toBeTruthy();
+      expect(screen.queryByRole("group", { name: "Graph analysis consent" })).toBeNull();
+      expect(start.mock.calls).toEqual([[INBOX_PROJECT_ID, true, 4_728_468, undefined]]);
+      expect(legacy).not.toHaveBeenCalled();
+      expect(within(screen.getByRole("navigation", { name: "Primary" }))
+        .queryByRole("button", { name: "Cognitive Graph" })).toBeNull();
+    } finally {
+      read.mockRestore();
+      start.mockRestore();
+      processing.mockRestore();
+      availability.mockRestore();
+    }
+  });
+
+  it("inspects Deferred proposals without adding them as graph links", async () => {
+    const { client, by } = await graph();
+    const a = by("Faster capture"); const b = by("Graph notes");
+    const options = await client.listGraphEmbeddingOptions();
+    const option = options.find((entry) => entry.provider === "openai")!;
+    const embedding = await client.initializeInboxGraph({ optionId: option.id, confirmed: true, cloudConsent: true });
+    const deferred: Relation = {
+      id: "deferred-proof", version: 1, source: "claim-a", target: "claim-b", sourceObjectId: a.id, targetObjectId: b.id,
+      createdAt: "2026-11-23T00:00:00Z", sourceStatement: a.body, targetStatement: b.body,
+      sourceRevision: "rev-a", targetRevision: "rev-b", direction: "a_to_b", kind: "supports",
+      status: "deferred", diagnostic: true, reason: "invalid_citation", evidence: [],
+      classification: null, systemOne: null, verifier: "muse-spark-1.3-contributor", updatedAt: "2026-11-23T00:00:00Z",
+    };
+    const availability = vi.spyOn(client, "graphAnalysisAvailable").mockReturnValue(true);
+    const read = vi.spyOn(client, "getGraphPage").mockResolvedValue({ nodes: [], relations: [deferred], nextNode: null, nextRelation: null });
+    const history = vi.spyOn(client, "getRelationHistory").mockResolvedValue([]);
+    try {
+      await open({ ...client, kind: "desktop", getGraphEmbedding: async () => embedding });
+      await waitFor(() => expect(read).toHaveBeenCalled());
+      expect(within(map()).queryByRole("button", { name: /supports/ })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "List" }));
+      fireEvent.click(await screen.findByText("Deferred proposals", { exact: false }));
+      fireEvent.click(screen.getByRole("button", { name: /Deferred:.*supports/ }));
+      expect(within(details()).getByText("Deferred", { exact: true })).toBeTruthy();
+      expect(within(details()).getByText("The verifier selected an invalid source citation. No evidence support was accepted.")).toBeTruthy();
+      expect(within(details()).queryByText("Native evidence supported")).toBeNull();
+    } finally { availability.mockRestore(); read.mockRestore(); history.mockRestore(); }
+  });
+
+  it.each([
+    { reason: "grounded", diagnostics: ["historical_policy_requires_proposition_review"], message: "Historical evidence supported this proposal. Current proposition checks require review; the historical assessment is preserved." },
+    { reason: "grounded", diagnostics: undefined, message: "The evidence review supported this proposal. It remains a diagnostic suggestion." },
+    { reason: "semantic_interpretation_mismatch", message: "The evidence review disagreed with this proposed relationship. Review the source evidence before using it." },
+    { reason: "ambiguous_primary", message: "The evidence review could not establish one clear relationship. Review the source evidence." },
+  ])("shows the native $reason review outcome and isolates Suggested links to Connections", async ({ reason, message, diagnostics }) => {
+    const { client, by } = await graph();
+    const a = by("Faster capture");
+    const b = by("Graph notes");
+    await client.createRelation({ kind: "related_to", sourceObjectId: a.id, targetObjectId: b.id });
+    const suggested: Relation = {
+      verificationDiagnostics: diagnostics,
+      id: "native-relation", version: 2, source: "claim-a", target: "claim-b",
+      sourceObjectId: a.id, targetObjectId: b.id, createdAt: "2026-11-22T00:00:00Z",
+      sourceStatement: a.body, targetStatement: b.body, direction: "a_to_b",
+      kind: "supports", status: "suggested", diagnostic: true, reason,
+      sourceRevision: "source-revision", targetRevision: "target-revision",
+      classification: null, systemOne: null, verifier: "gpt-6-luna", updatedAt: "2026-11-22T00:00:00Z",
+      evidence: [{ claim: "claim-a", role: "assertion", span: { field: "body", start_utf8: 0, end_utf8: 25, quote: a.body } }],
+    };
+    const options = await client.listGraphEmbeddingOptions();
+    const option = options.find((entry) => entry.provider === "openai")!;
+    const embedding = await client.initializeInboxGraph({ optionId: option.id, confirmed: true, cloudConsent: true });
+    const availability = vi.spyOn(client, "graphAnalysisAvailable").mockReturnValue(true);
+    const read = vi.spyOn(client, "getGraphPage").mockResolvedValue({ nodes: [], relations: [suggested], nextNode: null, nextRelation: null });
+    const history = vi.spyOn(client, "getRelationHistory").mockResolvedValue([]);
+    try {
+      await open({ ...client, kind: "desktop", getGraphEmbedding: async () => embedding });
+      fireEvent.click(await within(map()).findByRole("button", { name: /supports.*Suggested/ }));
+      expect(within(details()).getByText("Source evidence")).toBeTruthy();
+      expect(within(details()).getByText(message)).toBeTruthy();
+      expect(within(details()).getByText("source-revision")).toBeTruthy();
+      expect(history).toHaveBeenCalledWith(INBOX_PROJECT_ID, "native-relation", 2);
+      expect(map().querySelector("[data-verification=suggested] path[stroke-dasharray]")).toBeTruthy();
+
+      const filter = within(screen.getByRole("group", { name: "Verification status" }));
+      fireEvent.click(filter.getByRole("button", { name: "Verified" }));
+      expect(within(map()).queryByRole("button", { name: /supports/ })).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "List" }));
+      expect(screen.getByText("No connections match this filter.")).toBeTruthy();
+      expect(screen.queryByText("No connections yet. Use “Find connections”, or select an idea and add one yourself.")).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Map" }));
+      fireEvent.click(filter.getByRole("button", { name: "Suggested" }));
+      expect(within(map()).getByRole("button", { name: /supports.*Suggested/ })).toBeTruthy();
+      expect(within(map()).queryByRole("button", { name: /related to/ })).toBeNull();
+      fireEvent.click(filter.getByRole("button", { name: "All" }));
+      expect(within(map()).getByRole("button", { name: /related to/ })).toBeTruthy();
+      expect((await client.getProjectGraph(INBOX_PROJECT_ID)).relations.map(({ kind }) => kind)).toEqual(["related_to"]);
+    } finally {
+      history.mockRestore();
+      read.mockRestore();
+      availability.mockRestore();
+    }
+  });
+
+  it("renders CGv2.5 tiers, evidence, agreement and revisions, and Confirmed only by the user", async () => {
+    const { client, by } = await graph();
+    const a = by("Faster capture"); const b = by("Graph notes"); const c = by("Conflict handling");
+    const options = await client.listGraphEmbeddingOptions();
+    const option = options.find((entry) => entry.provider === "openai")!;
+    const embedding = await client.initializeInboxGraph({ optionId: option.id, confirmed: true, cloudConsent: true });
+    const view: Cg25View = {
+      version: "cg25.tiers.1",
+      kinds: ["duplicates", "extends", "depends_on", "contradicts", "derived_from", "supersedes", "supports"],
+      tiers: ["related", "possible", "agreed", "confirmed"],
+      related: [{ a: b.id, b: c.id, similarity: 0.61 }],
+      relations: [{
+        id: "rel-1", kind: "contradicts", direction: "symmetric", tier: "possible", version: 1,
+        source: { object: a.id, revision: "rev-a1", title: a.title, quotes: ["Capture should be faster"] },
+        target: { object: b.id, revision: "rev-b1", title: b.title, quotes: ["Notes on the graph"] },
+        agreement: { version: "cg25.tiers.1", drex_agrees: false, drex_disagrees: ["no_relation"], drex_silent: false,
+          verifier: null, high_impact: true, held_by: "drex_disagrees" },
+        competing: { kind: "no_relation", why: "different actions" }, uncertainty: "medium",
+      }],
+    };
+    const availability = vi.spyOn(client, "graphAnalysisAvailable").mockReturnValue(true);
+    const read = vi.spyOn(client, "getGraphPage").mockResolvedValue({ nodes: [], relations: [], nextNode: null, nextRelation: null });
+    const tiered = vi.spyOn(client, "getTieredGraph").mockResolvedValue(view);
+    const decide = vi.spyOn(client, "decideTieredRelation").mockResolvedValue("confirmed");
+    try {
+      await open({ ...client, kind: "desktop", getGraphEmbedding: async () => embedding });
+      const filter = within(await screen.findByRole("group", { name: "Relationship confidence" }));
+      expect(filter.getByRole("button", { name: /Possible 1/ })).toBeTruthy();
+      expect(filter.getByRole("button", { name: /Related 1/ })).toBeTruthy();
+      // Possible is dashed; Related is faint; both are named with their tier.
+      expect(map().querySelector("[data-tier=possible] path[stroke-dasharray]")).toBeTruthy();
+      expect(map().querySelector("[data-tier=related] path[opacity='0.35']")).toBeTruthy();
+      fireEvent.click(within(map()).getByRole("button", { name: /contradicts.*Possible/ }));
+      expect(within(details()).getByText("Capture should be faster")).toBeTruthy();
+      expect(within(details()).getByText("Notes on the graph")).toBeTruthy();
+      expect(within(details()).getByText("Drex System One labelled the cited propositions differently.")).toBeTruthy();
+      expect(within(details()).getByText("rev-a1")).toBeTruthy();
+      expect(within(details()).getByText(/↔/)).toBeTruthy();
+      fireEvent.click(within(details()).getByRole("button", { name: "Confirm relationship" }));
+      await waitFor(() => expect(decide).toHaveBeenCalledWith(INBOX_PROJECT_ID, "rel-1", true));
+      fireEvent.click(within(map()).getByRole("button", { name: /related to.*Related/ }));
+      expect(within(details()).getByText("Similarity 0.61", { exact: false })).toBeTruthy();
+      // The filter isolates one tier.
+      fireEvent.click(filter.getByRole("button", { name: /Agreed/ }));
+      expect(within(map()).queryByRole("button", { name: /contradicts/ })).toBeNull();
+    } finally { availability.mockRestore(); read.mockRestore(); tiered.mockRestore(); decide.mockRestore(); }
+  });
+
   it("guides the user when there is nothing to show yet", async () => {
     renderApp(createPreviewClient(), "connections");
     expect(await screen.findByText("Nothing to connect yet")).toBeTruthy();

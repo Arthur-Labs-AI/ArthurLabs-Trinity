@@ -3,9 +3,11 @@ import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import { ArthurProviders } from "./app/providers";
 import { applyStoredTheme } from "./app/theme";
+import { applyDocumentLanguage } from "./i18n";
 import "./app/styles/index.css";
 
 applyStoredTheme();
+applyDocumentLanguage();
 
 const container = document.getElementById("root");
 if (!container) {

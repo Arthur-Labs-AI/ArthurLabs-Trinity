@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Arthur",
+  "productName": "Arthur Studio",
   "version": "0.1.0",
   "identifier": "dev.kaloyan.arthur",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Arthur",
+        "title": "Arthur Studio",
         "width": 1280,
         "minWidth": 1000,
         "height": 800,

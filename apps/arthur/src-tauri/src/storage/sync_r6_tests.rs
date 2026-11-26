@@ -245,7 +245,7 @@ fn r6_tls_bootstrap_maximum_native_event_and_row_counts() {
 }
 
 #[test]
-fn r9_bootstrap_observer_scope_count_is_per_event_group_not_per_row() {
+fn bootstrap_observer_scope_count_is_per_event_group_not_per_row() {
     execute(async {
         let ka = Fixture::new().unwrap();
         let kb = Fixture::new().unwrap();
@@ -253,6 +253,7 @@ fn r9_bootstrap_observer_scope_count_is_per_event_group_not_per_row() {
         let b = history_device(kb.public.peer_id(), ka.public.peer_id());
         f::capture_batches(&a.store, 32, 32);
         let before = f::observer_scopes();
+        let functions_before = f::grant_functions();
         clean_status(history_exchange(&a, &b, &ka, &kb, 9040, true).await);
         assert_eq!(b.count("captures"), 32);
         assert_eq!(
@@ -260,6 +261,8 @@ fn r9_bootstrap_observer_scope_count_is_per_event_group_not_per_row() {
             1,
             "one guarded INSERT observer per event/entity, with individual exact-row grants"
         );
+        assert_eq!(f::grant_functions() - functions_before, 1,
+            "one callback registration per event/group; each row still consumes a distinct exact one-use grant");
     });
 }
 
@@ -367,100 +370,6 @@ fn r6_tls_missing_chunk_and_wrong_offer_never_publish_or_acknowledge() {
             assert_eq!(b.count("import_events"), 0);
             f::clean(&b.store);
         }
-    });
-}
-
-#[test]
-fn r6_tls_committed_budget_restore_failure_sends_no_ack_then_reopens_and_converges() {
-    execute(async {
-        let ka = Fixture::new().unwrap();
-        let kb = Fixture::new().unwrap();
-        let a = history_device(ka.public.peer_id(), kb.public.peer_id());
-        let b = history_device(kb.public.peer_id(), ka.public.peer_id());
-        f::history(&a.store);
-        let events = test_events(&a.store);
-        let allowed = origins(&a, &b);
-        let session = Uuid::from_u128(6020);
-        let clock = Clock::default();
-        let cancel = Cancellation::default();
-        {
-            let (wire, mut ta, tb) = connect(&a, &b, &ka, &kb, 6020).await;
-            let source = CandidateSyncStore::synthetic(&a.store);
-            let target = f::physically_admitted(&b.store);
-            let at = a.trust(session, &allowed);
-            let av = at.verify(&a.hello(session)).unwrap();
-            let bt = b.trust(session, &allowed);
-            let bv = bt.verify(&b.hello(session)).unwrap();
-            let mut eb = SyncEngine::start(&target, tb, &bt, &clock, &cancel).unwrap();
-            ta.send(message(
-                &a.hello(session),
-                Payload::Hello {
-                    version: 1,
-                    required: FEATURES,
-                    supported: FEATURES,
-                    profile: "m05-ledger-candidate".into(),
-                },
-            ))
-            .unwrap();
-            wire.transfer().await.unwrap();
-            eb.tick().unwrap();
-            source
-                .offered(&av, &events[0].identity, &clock, &cancel)
-                .unwrap();
-            for chunk in chunk_event(&events[0]) {
-                ta.send(message(&a.hello(session), Payload::Chunk(chunk)))
-                    .unwrap();
-            }
-            wire.transfer().await.unwrap();
-            eb.tick().unwrap();
-            wire.transfer().await.unwrap();
-            while let Some(m) = ta.receive().unwrap() {
-                if let Payload::Receipt(r) = m.payload {
-                    source.receipt(&av, &r, &clock, &cancel).unwrap();
-                }
-            }
-            assert_eq!(
-                a.store
-                    .query_i64_for_test("SELECT max(applied) FROM import_delivery"),
-                1
-            );
-            source
-                .offered(&av, &events[1].identity, &clock, &cancel)
-                .unwrap();
-            let guard = f::deny_post_commit_budget_restore(&b.store);
-            for chunk in chunk_event(&events[1]) {
-                ta.send(message(&a.hello(session), Payload::Chunk(chunk)))
-                    .unwrap();
-            }
-            wire.transfer().await.unwrap();
-            assert_eq!(eb.tick(), Err(Error::CommittedCleanupFailed));
-            assert_eq!(eb.status, SyncStatus::StorageLimited);
-            assert!(eb.needs_attention);
-            assert_eq!(guard.hits(), 1);
-            drop(guard);
-            assert_eq!(b.count("knowledge_objects"), 1);
-            assert_eq!(b.count("import_g3_commits"), 2);
-            wire.transfer().await.unwrap();
-            assert!(ta.receive().unwrap().is_none());
-            assert_eq!(
-                a.store
-                    .query_i64_for_test("SELECT max(applied) FROM import_delivery"),
-                1
-            );
-            assert_eq!(eb.tick(), Err(Error::CommittedCleanupFailed));
-            assert!(target.reprocess(&bv, &clock, &cancel).is_err());
-            f::clean(&b.store);
-        }
-        let a = a.reopen();
-        let b = b.reopen();
-        clean_status(history_exchange(&a, &b, &ka, &kb, 6021, false).await);
-        same_supported(&a, &b);
-        assert_eq!(b.count("thought_revisions"), 2);
-        assert_eq!(
-            a.store
-                .query_i64_for_test("SELECT max(applied) FROM import_delivery"),
-            5
-        );
     });
 }
 

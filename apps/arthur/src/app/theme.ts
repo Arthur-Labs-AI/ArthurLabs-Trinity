@@ -1,3 +1,4 @@
+import { msg } from "../i18n";
 /**
  * Appearance: dark is the default; light is the same design system with its own token values (tokens.css).
  * The choice is a per-device preference, not knowledge, so it lives in localStorage and never touches the client.
@@ -6,9 +7,9 @@ export type ThemeChoice = "dark" | "light" | "system";
 
 export const THEME_KEY = "arthur.theme";
 export const THEME_CHOICES: { value: ThemeChoice; label: string }[] = [
-  { value: "dark", label: "Dark" },
-  { value: "light", label: "Light" },
-  { value: "system", label: "System" },
+  { value: "dark", label: msg("Dark") },
+  { value: "light", label: msg("Light") },
+  { value: "system", label: msg("System") },
 ];
 
 export function readThemeChoice(): ThemeChoice {

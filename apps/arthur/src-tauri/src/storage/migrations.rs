@@ -768,10 +768,37 @@ BEGIN
 END;
 ";
 
+/// The journal schema (sync log, observers, quota, derived history). Every authoritative writer
+/// runs inside a journal context from this version on (see `journal::choke`).
+pub const SCHEMA_V10: &str = include_str!("m05_v10.sql");
+
+/// The device identity record, the network registry and the pairing ledger (tables only).
+pub const SCHEMA_V11: &str = include_str!("m05_v11.sql");
+
+/// The import ledger the sync engine uses (tables only, empty): received originals and their proofs,
+/// the G3 create-only policy, bootstrap evidence and the dormant head layer.
+pub const SCHEMA_V12: &str = include_str!("m05_v12.sql");
+
+pub const SCHEMA_V13: &str = include_str!("cg2_v13.sql");
+
+pub const SCHEMA_V14: &str = include_str!("cg2_v14.sql");
+
+pub const SCHEMA_V15: &str = include_str!("cg2_v15.sql");
+
+pub const SCHEMA_V16: &str = include_str!("cg2_v16.sql");
+
+pub const SCHEMA_V17: &str = include_str!("cg2_v17.sql");
+
+pub const SCHEMA_V18: &str = include_str!("cg2_v18.sql");
+
+pub const SCHEMA_V19: &str = include_str!("cg2_v19.sql");
+
+pub const SCHEMA_V20: &str = include_str!("cg2_v20.sql");
+
 pub type Step = (i64, &'static str);
 
 /// Ordered migration steps: `(version after the step, SQL)`.
-pub const STEPS: [Step; 9] = [
+pub const STEPS: [Step; 20] = [
     (1, SCHEMA_V1),
     (2, SCHEMA_V2),
     (3, SCHEMA_V3),
@@ -781,11 +808,22 @@ pub const STEPS: [Step; 9] = [
     (7, SCHEMA_V7),
     (8, SCHEMA_V8),
     (9, SCHEMA_V9),
+    (10, SCHEMA_V10),
+    (11, SCHEMA_V11),
+    (12, SCHEMA_V12),
+    (13, SCHEMA_V13),
+    (14, SCHEMA_V14),
+    (15, SCHEMA_V15),
+    (16, SCHEMA_V16),
+    (17, SCHEMA_V17),
+    (18, SCHEMA_V18),
+    (19, SCHEMA_V19),
+    (20, SCHEMA_V20),
 ];
 
 /// The version `STEPS` ends at; asserted against `STEPS` by a test.
 #[cfg(test)]
-pub const SCHEMA_VERSION: i64 = 9;
+pub const SCHEMA_VERSION: i64 = 20;
 
 pub fn migrate(connection: &mut Connection) -> Result<(), StoreError> {
     migrate_with(connection, &STEPS)
@@ -802,6 +840,14 @@ pub fn migrate_with(connection: &mut Connection, steps: &[Step]) -> Result<(), S
     for (version, sql) in steps.iter().filter(|(version, _)| *version > current) {
         let transaction = connection.transaction()?;
         transaction.execute_batch(sql)?;
+        if *version == 13 && transaction.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE type='table' AND name='sync_recovery')",
+            [], |row| row.get::<_, bool>(0)
+        )? && transaction.query_row("SELECT EXISTS(SELECT 1 FROM sync_recovery)", [], |row| row.get::<_, bool>(0))? {
+            transaction.execute_batch("DROP TRIGGER sync_observe_projects_insert;
+                DROP TRIGGER sync_observe_projects_update;
+                DROP TRIGGER sync_observe_projects_delete;")?;
+        }
         #[cfg(test)]
         migration_fault_for_test(&transaction, *version, MigrationFaultPoint::AfterDdl)?;
         transaction.pragma_update(None, "user_version", version)?;
@@ -1686,7 +1732,7 @@ mod tests {
     #[test]
     fn the_inbox_cannot_be_deleted_archived_or_renamed_and_a_project_that_owns_rows_cannot_be_deleted(
     ) {
-        let store = CaptureStore::open_in_memory().unwrap();
+        let store = CaptureStore::open_v9_in_memory().unwrap();
         let connection = store.connection.lock().unwrap();
         assert!(connection
             .execute("DELETE FROM projects WHERE id = ?1", [INBOX_PROJECT_ID])
@@ -2126,7 +2172,7 @@ mod tests {
         let path = dir.path().join("arthur.db");
         v6_database(&path);
         let before = v6_fingerprint(&Connection::open(&path).unwrap());
-        CaptureStore::open(&path).unwrap();
+        CaptureStore::open_v9(&path).unwrap();
 
         // Throw every retrieval object away and step the version back: the next open recreates them from authoritative data alone.
         {
@@ -2515,7 +2561,7 @@ mod tests {
     fn a_fresh_database_goes_straight_to_v9_with_every_v9_object_and_an_empty_proposals_table() {
         let store = CaptureStore::open_in_memory().unwrap();
         let connection = store.connection.lock().unwrap();
-        assert_eq!(user_version(&connection), 9);
+        assert_eq!(user_version(&connection), SCHEMA_VERSION);
         for (kind, name) in V9_OBJECTS {
             assert!(has_object(&connection, kind, name), "{kind} {name}");
         }
@@ -2543,7 +2589,7 @@ mod tests {
 
         let store = CaptureStore::open(&path).unwrap();
         let connection = Connection::open(&path).unwrap();
-        assert_eq!(user_version(&connection), 9);
+        assert_eq!(user_version(&connection), SCHEMA_VERSION);
         assert_eq!(v8_fingerprint(&connection), before, "captures, objects, revisions, relations, projects, identity decisions, pending claims and the search index are byte-identical");
         for (kind, name) in V9_OBJECTS {
             assert!(has_object(&connection, kind, name), "{kind} {name}");
@@ -2578,7 +2624,10 @@ mod tests {
         for _ in 0..3 {
             CaptureStore::open(&path).unwrap();
         }
-        assert_eq!(user_version(&Connection::open(&path).unwrap()), 9);
+        assert_eq!(
+            user_version(&Connection::open(&path).unwrap()),
+            SCHEMA_VERSION
+        );
     }
 
     #[test]
@@ -2637,7 +2686,7 @@ mod tests {
         drop(connection);
         CaptureStore::open(&path).unwrap();
         let connection = Connection::open(&path).unwrap();
-        assert_eq!(user_version(&connection), 9);
+        assert_eq!(user_version(&connection), SCHEMA_VERSION);
         assert_eq!(v8_fingerprint(&connection), before);
         assert!(V9_OBJECTS
             .iter()

@@ -10,7 +10,7 @@
  * Mirrors the native `AiConfig` (`src-tauri/src/providers/ai.rs`).
  */
 
-export const AI_PROVIDERS = ["openai"] as const;
+export const AI_PROVIDERS = ["openai", "drex", "opencode"] as const;
 export type AiProviderId = (typeof AI_PROVIDERS)[number];
 
 /** What Arthur needs a cloud provider for. `tts` (voice output) reuses the provider account's credential like the others. */
@@ -101,4 +101,11 @@ export function capabilityStatus(config: AiConfig | null, capability: AiCapabili
 /** True only when the configuration is known AND the capability has what it needs. Unknown is not "ready". */
 export function isCapabilityReady(config: AiConfig | null, capability: AiCapability): boolean {
   return capabilityStatus(config, capability)?.status === "ready";
+}
+
+/** The provider the first-run setup connects (it serves recognition, distillation and embeddings). */
+export const SETUP_PROVIDER: AiProviderId = "openai";
+
+export function setupProvider(config: AiConfig): AiProviderStatus | undefined {
+  return config.providers.find((provider) => provider.id === SETUP_PROVIDER);
 }
