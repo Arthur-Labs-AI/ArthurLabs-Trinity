@@ -1,5 +1,7 @@
 # Mobile voice MVP qualification
 
+[Follow-up System recognition qualification and handset setup](mobile-system-speech-qualification.md)
+
 The capture flow is Speak → native recorder → Stop and save → selected recognizer → persisted voice capture. Android uses `MediaRecorder` and iOS uses `AVAudioRecorder`. Both write app-private 16 kHz mono AAC/M4A, report real peak amplitude and elapsed time, and retain the 120-second limit qualified in the preceding native voice work. The Rust capture service binds mode, language and project at Start. It persists the transcript before optional organization and removes the temporary file unless the existing Cloud retry policy retains it. [Native recorder qualification](native-mobile-voice-qualification.md) · [Rust capture service](../../apps/arthur/src-tauri/src/audio/voice_capture.rs)
 
 - **System** uses on-device platform recognition for the app language. iOS submits the finalized file to Speech with on-device recognition required. Android uses the on-device recognizer on API 33+, checks for an installed offline language and accepts results only from the segmented recording-file session. [Swift Speech bridge](../../apps/arthur/src-tauri/gen/apple/Sources/arthur/SystemSpeech.swift) · [Android Speech bridge](../../apps/arthur/src-tauri/gen/android/app/src/main/java/dev/kaloyan/arthur/SystemSpeech.kt)
