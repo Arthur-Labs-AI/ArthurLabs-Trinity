@@ -26,6 +26,8 @@ private final class VoiceRecorder: NSObject, AVAudioRecorderDelegate {
     private var activated = false
     private var inputs = [String]()
     private var afterActivation: (() -> Void)?
+    private var activationWork: DispatchWorkItem?
+    private var activationTimeout: DispatchWorkItem?
     private var elapsed: UInt32 = 0
 
     private override init() {
@@ -88,21 +90,38 @@ private final class VoiceRecorder: NSObject, AVAudioRecorderDelegate {
                         reply(.permission, 0, 0, 0)
                         return
                     }
-                    let begin = {
-                        guard self.phase == .requestingPermission else {
-                            reply(.interrupted, 0, 0, 0)
-                            return
-                        }
-                        self.begin(url, reply: reply)
-                    }
-                    if UIApplication.shared.applicationState == .inactive {
-                        self.afterActivation = begin
-                    } else {
-                        begin()
-                    }
+                    self.waitForPermissionSheetToClose(url, reply: reply)
                 }
             }
         }
+    }
+
+    private func waitForPermissionSheetToClose(_ url: URL, reply: @escaping Completion) {
+        afterActivation = {
+            guard self.phase == .requestingPermission else {
+                reply(.interrupted, 0, 0, 0)
+                return
+            }
+            self.begin(url, reply: reply)
+        }
+        let timeout = DispatchWorkItem { [weak self] in
+            self?.reset(.interrupted, delete: true)
+        }
+        activationTimeout = timeout
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: timeout)
+        scheduleActivation()
+    }
+
+    private func scheduleActivation() {
+        guard afterActivation != nil, UIApplication.shared.applicationState == .active else { return }
+        activationWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard UIApplication.shared.applicationState == .active else { return }
+            self?.flushActivation()
+        }
+        activationWork = work
+        // UIKit can briefly reactivate the app before the system permission sheet has finished dismissing.
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(300), execute: work)
     }
 
     private func requestPermission(_ completion: @escaping (Bool) -> Void) {
@@ -217,14 +236,24 @@ private final class VoiceRecorder: NSObject, AVAudioRecorderDelegate {
     private func inputIDs() -> [String] { session.currentRoute.inputs.map(\.uid) }
 
     private func flushActivation() {
+        activationWork?.cancel()
+        activationWork = nil
+        activationTimeout?.cancel()
+        activationTimeout = nil
         let resume = afterActivation
         afterActivation = nil
         resume?()
     }
 
-    @objc private func didBecomeActive() { flushActivation() }
+    @objc private func didBecomeActive() { scheduleActivation() }
 
     @objc private func willResignActive() {
+        activationWork?.cancel()
+        activationWork = nil
+        interruptRecording()
+    }
+
+    private func interruptRecording() {
         if phase == .recording || phase == .ready { reset(.interrupted, delete: true) }
     }
 
@@ -237,7 +266,7 @@ private final class VoiceRecorder: NSObject, AVAudioRecorderDelegate {
     @objc private func interruption(_ notification: Notification) {
         let type = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
         guard type == AVAudioSession.InterruptionType.began.rawValue else { return }
-        DispatchQueue.main.async { self.willResignActive() }
+        DispatchQueue.main.async { self.interruptRecording() }
     }
 
     @objc private func routeChanged() {
