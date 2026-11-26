@@ -45,16 +45,16 @@ impl LocalModel {
     }
 
     pub fn status(&self) -> ModelStatus {
-        let state = if self.operation.try_lock().is_err() {
-            "downloading"
+        let (state, received_bytes) = if self.operation.try_lock().is_err() {
+            ("downloading", self.progress.load(Ordering::Relaxed))
         } else if self.installed() {
-            "ready"
+            ("ready", SIZE)
         } else {
-            "missing"
+            ("missing", 0)
         };
         ModelStatus {
             state,
-            received_bytes: self.progress.load(Ordering::Relaxed),
+            received_bytes,
             total_bytes: SIZE,
         }
     }
