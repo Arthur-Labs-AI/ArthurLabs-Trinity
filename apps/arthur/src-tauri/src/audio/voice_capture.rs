@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 use uuid::Uuid;
 
 use crate::storage::capture_store::{Capture, CaptureStore, CreateCaptureInput};
+use crate::stt::selection::RecognitionChoice;
 use crate::stt::{SttError, Transcriber};
 
 use super::error::VoiceError;
@@ -35,7 +36,13 @@ fn is_retryable(cause: &SttError) -> bool {
     match cause {
         SttError::Network => true,
         SttError::Provider(status) => matches!(*status, 408 | 425 | 429 | 500..=599),
-        SttError::NotConfigured | SttError::Auth(_) | SttError::Protocol => false,
+        SttError::NotConfigured
+        | SttError::Auth(_)
+        | SttError::Protocol
+        | SttError::System(_)
+        | SttError::LocalModelMissing
+        | SttError::OnDeviceFailed
+        | SttError::SelectionChanged => false,
     }
 }
 
@@ -46,6 +53,7 @@ struct Kept {
     token: u64,
     deadline: Instant,
     project_id: Option<String>,
+    choice: RecognitionChoice,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -68,6 +76,7 @@ enum State {
 struct Recording {
     path: PathBuf,
     project_id: Option<String>,
+    choice: RecognitionChoice,
 }
 
 struct Shared {
@@ -154,7 +163,11 @@ impl VoiceCaptureService {
         })
     }
 
-    pub async fn start(&self, project_id: Option<String>) -> Result<(), VoiceError> {
+    pub async fn start_with(
+        &self,
+        project_id: Option<String>,
+        choice: RecognitionChoice,
+    ) -> Result<(), VoiceError> {
         {
             let mut state = lock(&self.shared);
             match &*state {
@@ -176,9 +189,17 @@ impl VoiceCaptureService {
             .recordings_dir
             .join(format!("{FILE_PREFIX}{}.{FILE_EXTENSION}", Uuid::new_v4()));
         let mut guard = RecordingGuard::new(path.clone(), self.shared.clone());
+        self.transcriber
+            .prepare(choice)
+            .await
+            .map_err(VoiceError::from)?;
         match self.recorder.start(&path).await {
             Ok(()) => {
-                *lock(&self.shared) = State::Recording(Recording { path, project_id });
+                *lock(&self.shared) = State::Recording(Recording {
+                    path,
+                    project_id,
+                    choice,
+                });
                 guard.keep();
                 Ok(())
             }
@@ -212,7 +233,7 @@ impl VoiceCaptureService {
             return Err(error);
         }
         *lock(&self.shared) = State::Transcribing;
-        self.transcribe(guard, store, None, recording.project_id)
+        self.transcribe(guard, store, None, recording.project_id, recording.choice)
             .await
     }
 
@@ -236,7 +257,9 @@ impl VoiceCaptureService {
         };
         let guard = RecordingGuard::new(kept.path.clone(), self.shared.clone());
         let project_id = kept.project_id.clone();
-        self.transcribe(guard, store, Some(kept), project_id).await
+        let choice = kept.choice;
+        self.transcribe(guard, store, Some(kept), project_id, choice)
+            .await
     }
 
     /// Deletes a kept recording. A no-op when there is none.
@@ -254,19 +277,17 @@ impl VoiceCaptureService {
         store: &CaptureStore,
         retry_of: Option<Kept>,
         project_id: Option<String>,
+        choice: RecognitionChoice,
     ) -> Result<Capture, VoiceError> {
         let audio = read_audio(&guard.path)?;
-        let file_name = guard
-            .path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("recording.m4a")
-            .to_string();
-
-        let transcript = match self.transcriber.transcribe(&audio, &file_name).await {
+        let transcript = match self
+            .transcriber
+            .transcribe_recording(&audio, &guard.path, choice)
+            .await
+        {
             Ok(text) => text,
             Err(cause) if is_retryable(&cause) => {
-                return self.keep_for_retry(guard, cause, retry_of, project_id)
+                return self.keep_for_retry(guard, cause, retry_of, project_id, choice)
             }
             Err(cause) => return Err(VoiceError::from(cause)),
         };
@@ -292,6 +313,7 @@ impl VoiceCaptureService {
         cause: SttError,
         retry_of: Option<Kept>,
         project_id: Option<String>,
+        choice: RecognitionChoice,
     ) -> Result<Capture, VoiceError> {
         let (token, deadline, first) = match retry_of {
             Some(kept) => (kept.token, kept.deadline, false),
@@ -311,6 +333,7 @@ impl VoiceCaptureService {
             token,
             deadline,
             project_id,
+            choice,
         });
         guard.keep();
         if first {
@@ -420,6 +443,21 @@ mod tests {
     use crate::async_util::BoxFuture;
     use crate::stt::SttError;
     use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use crate::stt::selection::{SpeechLanguage, SpeechMode};
+
+    impl VoiceCaptureService {
+        async fn start(&self, project_id: Option<String>) -> Result<(), VoiceError> {
+            self.start_with(
+                project_id,
+                RecognitionChoice {
+                    mode: SpeechMode::Cloud,
+                    language: SpeechLanguage::En,
+                },
+            )
+            .await
+        }
+    }
 
     struct FakeRecorder {
         start_error: Mutex<Option<VoiceError>>,

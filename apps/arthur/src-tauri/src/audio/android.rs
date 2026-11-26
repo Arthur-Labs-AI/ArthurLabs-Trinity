@@ -116,3 +116,105 @@ pub fn init() -> TauriPlugin<Wry> {
         })
         .build()
 }
+
+#[derive(Deserialize)]
+struct SystemSpeechReply {
+    status: String,
+    #[serde(default)]
+    text: String,
+}
+
+#[derive(Serialize)]
+struct SystemSpeechArgs<'a> {
+    language: &'a str,
+    path: Option<&'a str>,
+}
+
+impl SystemSpeechReply {
+    fn availability(&self) -> crate::stt::SystemStatus {
+        use crate::stt::SystemStatus::*;
+        match self.status.as_str() {
+            "ready" => Ready,
+            "unsupported_language" => UnsupportedLanguage,
+            "language_not_installed" => LanguageNotInstalled,
+            "permission_denied" => PermissionDenied,
+            _ => Unavailable,
+        }
+    }
+}
+
+impl crate::stt::system::SystemRecognizer for AndroidRecorder {
+    fn availability(
+        &self,
+        language: crate::stt::selection::SpeechLanguage,
+    ) -> BoxFuture<'_, crate::stt::SystemStatus> {
+        Box::pin(async move {
+            self.handle
+                .run_mobile_plugin_async::<SystemSpeechReply>(
+                    "systemSpeech",
+                    SystemSpeechArgs {
+                        language: language.locale(),
+                        path: None,
+                    },
+                )
+                .await
+                .map_or(crate::stt::SystemStatus::Unavailable, |reply| {
+                    reply.availability()
+                })
+        })
+    }
+
+    fn recognize<'a>(
+        &'a self,
+        path: &'a Path,
+        audio: &'a [u8],
+        language: crate::stt::selection::SpeechLanguage,
+    ) -> BoxFuture<'a, Result<String, crate::stt::SttError>> {
+        Box::pin(async move {
+            use crate::stt::{pcm, SttError, SystemStatus};
+            use std::io::Write;
+
+            struct Scratch(std::path::PathBuf);
+            impl Drop for Scratch {
+                fn drop(&mut self) {
+                    let _ = std::fs::remove_file(&self.0);
+                }
+            }
+
+            let pcm_path = Scratch(path.with_extension("pcm"));
+            let output = pcm_path.0.clone();
+            let audio = audio.to_vec();
+            tauri::async_runtime::spawn_blocking(move || {
+                let samples = pcm::decode_m4a(audio)?;
+                let file =
+                    std::fs::File::create_new(output).map_err(|_| SttError::OnDeviceFailed)?;
+                let mut file = std::io::BufWriter::new(file);
+                for sample in samples {
+                    let sample = (sample.clamp(-1.0, 1.0) * i16::MAX as f32) as i16;
+                    file.write_all(&sample.to_le_bytes())
+                        .map_err(|_| SttError::OnDeviceFailed)?;
+                }
+                file.flush().map_err(|_| SttError::OnDeviceFailed)
+            })
+            .await
+            .map_err(|_| SttError::OnDeviceFailed)??;
+            let path = pcm_path.0.to_str().ok_or(SttError::OnDeviceFailed)?;
+            let reply = self
+                .handle
+                .run_mobile_plugin_async::<SystemSpeechReply>(
+                    "systemSpeech",
+                    SystemSpeechArgs {
+                        language: language.locale(),
+                        path: Some(path),
+                    },
+                )
+                .await
+                .map_err(|_| SttError::OnDeviceFailed)?;
+            match reply.availability() {
+                SystemStatus::Ready => Ok(reply.text),
+                _ if reply.status == "failed" => Err(SttError::OnDeviceFailed),
+                status => Err(SttError::System(status)),
+            }
+        })
+    }
+}

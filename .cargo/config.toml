@@ -1,0 +1,4 @@
+[env]
+CMAKE_PROJECT_INCLUDE = { value = "apps/arthur/src-tauri/native/whisper-mobile.cmake", relative = true }
+# Match the Xcode app's iOS deployment target when compiling whisper.cpp.
+CMAKE_OSX_DEPLOYMENT_TARGET = "15.0"

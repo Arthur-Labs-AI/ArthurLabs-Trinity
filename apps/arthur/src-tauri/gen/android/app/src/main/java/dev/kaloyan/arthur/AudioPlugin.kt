@@ -31,6 +31,12 @@ class StartRecordingArgs {
 }
 
 /** Native foreground recorder. All state and MediaRecorder callbacks run on the activity's main thread. */
+@InvokeArg
+class SystemSpeechArgs {
+    lateinit var language: String
+    var path: String? = null
+}
+
 @TauriPlugin(
     permissions = [Permission(strings = [Manifest.permission.RECORD_AUDIO], alias = "microphone")]
 )
@@ -40,6 +46,7 @@ class AudioPlugin(private val activity: Activity) : Plugin(activity) {
         RECORDING("recording"), READY("ready"), INTERRUPTED("interrupted"), FAILED("failed")
     }
 
+    private val systemSpeech = SystemSpeech(activity)
     private val main = Handler(Looper.getMainLooper())
     private var phase = Phase.IDLE
     private var recorder: MediaRecorder? = null
@@ -50,6 +57,21 @@ class AudioPlugin(private val activity: Activity) : Plugin(activity) {
     private var startedAt = 0L
     private var elapsed = 0L
     private val limit = Runnable { finalizeAtLimit() }
+
+    @Command
+    fun systemSpeech(invoke: Invoke) = activity.runOnUiThread {
+        try {
+            val args = invoke.parseArgs(SystemSpeechArgs::class.java)
+            systemSpeech.run(args.language, args.path?.let(::resolveInsideCache)) { status, text ->
+                invoke.resolve(JSObject().apply {
+                    put("status", status)
+                    if (text != null) put("text", text)
+                })
+            }
+        } catch (_: Exception) {
+            invoke.resolve(JSObject().apply { put("status", "failed") })
+        }
+    }
 
     @Command
     fun startRecording(invoke: Invoke) = activity.runOnUiThread {

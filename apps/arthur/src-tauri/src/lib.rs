@@ -64,6 +64,8 @@ use recall::settings::SemanticSettings;
 use recall::RecallService;
 use runtime::NativeRuntime;
 use stt::openai::OpenAiTranscriber;
+use stt::recognition::Recognition;
+use stt::system::SystemRecognizer;
 use tts::openai::OpenAiSynthesizer;
 use tts::player::AudioPlayer;
 use tts::service::SpeechService;
@@ -83,6 +85,23 @@ fn platform_recorder(_app: &AppHandle) -> Arc<dyn Recorder> {
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn platform_recorder(_app: &AppHandle) -> Arc<dyn Recorder> {
     Arc::new(audio::recorder::UnsupportedRecorder)
+}
+
+#[cfg(target_os = "android")]
+fn system_recognizer(app: &AppHandle) -> Arc<dyn SystemRecognizer> {
+    app.state::<Arc<audio::android::AndroidRecorder>>()
+        .inner()
+        .clone()
+}
+
+#[cfg(target_os = "ios")]
+fn system_recognizer(_: &AppHandle) -> Arc<dyn SystemRecognizer> {
+    Arc::new(stt::system::IosSystemSpeech)
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+fn system_recognizer(_: &AppHandle) -> Arc<dyn SystemRecognizer> {
+    Arc::new(stt::system::Unavailable)
 }
 
 /// The Android Keystore bridge, when this build has one and it registered.
@@ -176,7 +195,12 @@ pub fn run() {
             let stt = ai.credential_for(Capability::Stt);
             let embeddings = ai.credential_for(Capability::Embeddings);
             let tts_credential = ai.credential_for(Capability::Tts);
-            let transcriber = Arc::new(OpenAiTranscriber::new(stt)?);
+            let transcriber = Arc::new(Recognition::new(
+                &data_dir,
+                Arc::new(OpenAiTranscriber::new(stt)?),
+                system_recognizer(app.handle()),
+            ));
+            app.manage(transcriber.clone());
             // Automatic Thought Evolution (M04.7B Phase 5): REVIEW-FIRST. The pipeline is installed but stays OFF until a person turns it on,
             // and even then it only stores suggestions; applying one takes their explicit approval. With it OFF, distillation is unchanged.
             let evolution = evolution_runtime::build(
@@ -289,6 +313,11 @@ pub fn run() {
             commands::voice::get_microphone_permission,
             commands::voice::get_voice_status,
             commands::voice::open_app_settings,
+            commands::voice::get_voice_recognition,
+            commands::voice::set_voice_recognition_mode,
+            commands::voice::check_system_speech,
+            commands::voice::download_whisper_model,
+            commands::voice::delete_whisper_model,
             commands::distill::distill_capture,
             commands::evolution::get_evolution_status,
             commands::evolution::set_evolution_enabled,
