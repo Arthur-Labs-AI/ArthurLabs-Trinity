@@ -1,14 +1,17 @@
 use tauri::State;
 
 use crate::audio::error::VoiceError;
-use crate::audio::recorder::MicrophonePermission;
+use crate::audio::recorder::{MicrophonePermission, VoiceStatus};
 use crate::audio::voice_capture::VoiceCaptureService;
 use crate::runtime::RuntimeHandle;
 use crate::storage::capture_store::Capture;
 
 #[tauri::command]
-pub async fn start_voice_capture(voice: State<'_, VoiceCaptureService>) -> Result<(), VoiceError> {
-    voice.start().await
+pub async fn start_voice_capture(
+    voice: State<'_, VoiceCaptureService>,
+    project_id: Option<String>,
+) -> Result<(), VoiceError> {
+    voice.start(project_id).await
 }
 
 /// Stops recording, transcribes, and returns the persisted voice Capture.
@@ -16,15 +19,13 @@ pub async fn start_voice_capture(voice: State<'_, VoiceCaptureService>) -> Resul
 pub async fn finish_voice_capture(
     voice: State<'_, VoiceCaptureService>,
     store: State<'_, RuntimeHandle>,
-    project_id: Option<String>,
 ) -> Result<Capture, VoiceError> {
-    voice.stop_in(&store, project_id.as_deref()).await
+    voice.stop(&store).await
 }
 
 #[tauri::command]
 pub async fn cancel_voice_capture(voice: State<'_, VoiceCaptureService>) -> Result<(), VoiceError> {
-    voice.cancel().await;
-    Ok(())
+    voice.cancel().await
 }
 
 /// Transcribes the recording kept after a retryable failure, without recording again. Returns the persisted Capture.
@@ -32,9 +33,8 @@ pub async fn cancel_voice_capture(voice: State<'_, VoiceCaptureService>) -> Resu
 pub async fn retry_voice_transcription(
     voice: State<'_, VoiceCaptureService>,
     store: State<'_, RuntimeHandle>,
-    project_id: Option<String>,
 ) -> Result<Capture, VoiceError> {
-    voice.retry_in(&store, project_id.as_deref()).await
+    voice.retry(&store).await
 }
 
 /// Deletes the kept recording. Always succeeds; there may be nothing to delete.
@@ -56,4 +56,11 @@ pub async fn get_microphone_permission(
 #[tauri::command]
 pub async fn open_app_settings(voice: State<'_, VoiceCaptureService>) -> Result<(), VoiceError> {
     voice.open_app_settings().await
+}
+
+#[tauri::command]
+pub async fn get_voice_status(
+    voice: State<'_, VoiceCaptureService>,
+) -> Result<VoiceStatus, VoiceError> {
+    voice.status().await
 }

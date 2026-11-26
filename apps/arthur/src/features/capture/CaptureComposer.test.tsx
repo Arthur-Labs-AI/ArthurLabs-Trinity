@@ -189,8 +189,8 @@ describe("Home composer: voice capture", () => {
     fireEvent.click(stopButton());
     await screen.findByText("Preview voice capture.");
 
-    expect(start).toHaveBeenCalledExactlyOnceWith();
-    expect(finish).toHaveBeenCalledExactlyOnceWith(INBOX_PROJECT_ID); // the capture goes into the active project
+    expect(start).toHaveBeenCalledExactlyOnceWith(INBOX_PROJECT_ID);
+    expect(finish).toHaveBeenCalledExactlyOnceWith(); // the capture goes into the active project
   });
 
   it("discards an in-progress recording when the app goes away", async () => {

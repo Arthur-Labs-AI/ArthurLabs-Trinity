@@ -1,9 +1,9 @@
 # apps/arthur
 
 The single A.R.T.H.U.R. product application: Tauri v2 + React + TypeScript + Vite.
-One shared UI for desktop and Android; platform qualification is tracked separately.
+One shared UI for desktop, Android and iOS; platform qualification is tracked separately.
 
-**Status:** local text capture, Android voice capture, validated Thought Distillation,
+**Status:** local text capture, Android and iOS voice capture, validated Thought Distillation,
 projects, Cognitive Graph relations, immutable Thought Lineage, recall and
 review-first evolution, persisted in app-local SQLite. M05 sync is a dormant
 qualification candidate: production stays schema v9 with closed trust/LAN
@@ -23,7 +23,7 @@ src-tauri/            Rust native layer
   src/commands/       Tauri commands exposed to the UI
   src/platform/       OS detection
   src/storage/        SQLite capture store (the only code that touches SQLite)
-  src/audio/          voice capture service, recorder boundary, Android bridge
+  src/audio/          voice capture service and Android/iOS recorder bridges
   src/providers/      shared cloud plumbing: credential source, HTTP client, strict-JSON chat completion
   src/stt/            cloud speech-to-text client
   src/distillation/   Thought Distillation: prompt, evidence resolver, provider client, service
@@ -101,12 +101,13 @@ Commit `src-tauri/Cargo.lock` after the first native build.
 The Android project is generated into `src-tauri/gen/android` (committed;
 `gen/schemas` stays ignored). The application id is `dev.kaloyan.arthur`.
 
-One-time setup: JDK 17+, the Android SDK and NDK (tested with NDK 27.1), and
-the Rust Android targets:
+Install JDK 17 or later, SDK Platform 37.0 for the app, SDK Platform 36 for
+Tauri, Build-Tools 36.0.0, NDK 27.1.12297006 and the Rust Android targets.
 
 ```bash
 rustup target add aarch64-linux-android x86_64-linux-android
-export ANDROID_HOME=~/Android/Sdk NDK_HOME=$ANDROID_HOME/ndk/27.1.12297006
+export ANDROID_HOME=~/Android/Sdk  # Use your installed SDK path.
+export NDK_HOME="$ANDROID_HOME/ndk/27.1.12297006"
 ```
 
 ```bash
@@ -142,9 +143,8 @@ certificate to make the uploadable package. See the
 [Tauri App Store distribution guide](https://v2.tauri.app/distribute/app-store/).
 
 The App Store macOS configuration omits the external Nexus CLI integration.
-Apple builds currently support text capture. Native voice capture and
-playback use the Android bridge, and peer pairing and sync are available
-on Windows and Android.
+iOS voice capture uses AVFoundation. Native playback uses the Android bridge.
+Peer pairing and sync are available on Windows and Android.
 
 ## Local capture storage
 
@@ -154,50 +154,30 @@ The schema is versioned with `PRAGMA user_version` and created on first launch.
 This is app-local storage, not the future Home Node Cognitive Store. The UI never
 touches it: `CaptureComposer` -> `ArthurClient` -> Tauri command -> `src-tauri/src/storage`.
 
-## Voice capture (Android)
+## Mobile voice capture
 
-`CaptureComposer` -> `ArthurClient.startVoiceCapture / finishVoiceCapture` -> mobile client ->
-Tauri commands -> `audio::VoiceCaptureService` -> Kotlin `AudioPlugin` (microphone) and
-`stt::OpenAiTranscriber` (cloud) -> `CaptureStore` as a `source: "voice"` capture.
+The mobile UI uses `ArthurClient` and Tauri commands to talk to the Rust
+`VoiceCaptureService`. The Kotlin recorder uses `MediaRecorder` on Android.
+The Swift recorder uses `AVAudioRecorder` on iOS. Both write 16 kHz mono AAC/M4A to
+app-private cache and report elapsed time and normalized peak amplitude through
+`getVoiceStatus`.
 
-The UI only sees `ArthurClient` and its `capabilities.voiceCapture` flag. It never sees
-Tauri, the microphone, file paths, the provider or the credential. The desktop client
-reports the capability as unavailable.
+Speak requests the platform microphone permission when needed. Recording is
+foreground-only. Leaving the foreground interrupts an active recording and
+deletes its file. The native recorder ends capture at 120 seconds in normal
+operation and presents the finished clip for **Stop and save** or **Discard**.
 
-**Permission model.** `RECORD_AUDIO` is requested at runtime, the first time the user taps
-Start recording, and a denial is reported as `microphone_permission_denied`. There is no
-foreground service and no background recording: if the app leaves the foreground the
-recording is discarded and the user is told. Recordings are capped at 120 s.
+**Stop and save** finalizes the audio and sends it to OpenAI
+`gpt-4o-transcribe` as one batch with automatic language detection. The
+service saves a nonblank transcript as a voice capture in the project chosen
+at Start. Organization runs separately after that capture is saved.
 
-**Audio lifecycle (audio is transient; the transcript is the only thing kept).**
-
-1. Start: Rust picks a file in the app *cache* directory; Kotlin records AAC/m4a (16 kHz mono) to it.
-   The path never leaves the native layer.
-2. Stop: the file is finalized, read, and uploaded for transcription.
-3. The file is deleted on every exit path: success, any failure, an interrupted recording, and
-   cancel. A drop-guard enforces this. Files left by a crash are purged on the next launch.
-4. Only the trimmed transcript is stored, as an ordinary capture in the existing store.
-   An empty transcript is rejected and nothing is stored. A failed attempt is not retried
-   automatically; the user records again.
-
-**STT provider.** OpenAI `gpt-4o-transcribe` over `/v1/audio/transcriptions`, language on auto,
-matching the TypeScript `OpenAiSttProvider` (`src/voice/stt`). That provider cannot run inside
-the app (no Node), so `src-tauri/src/stt` follows its wire contract natively rather than
-routing through the frozen voice runtime.
-
-**Credential.** The key is read on every request from the app-private file
-`<app data dir>/credentials/openai_api_key` (on Android
-`/data/user/0/dev.kaloyan.arthur/credentials/openai_api_key`). It is never in the frontend
-bundle, the APK, the repository, logs or UI state. For Android testing, copy the key from
-Arthur's machine config into the app-private directory without printing it:
-
-```bash
-node -e "const {readMachineConfig}=require('./dist/src/config/machine_config');process.stdout.write(readMachineConfig().OPENAI_API_KEY)" \
-  | adb shell "run-as dev.kaloyan.arthur sh -c 'cat > credentials/openai_api_key && chmod 600 credentials/openai_api_key'"
-```
-
-A settings screen backed by the Android Keystore is the intended production path.
-Cloud backup is disabled (`allowBackup="false"`) so captures and the key never leave the device.
+Retryable transcription failures can keep audio in app-private cache for up to
+15 minutes. Retrying uses the original file and project. Discarding, starting
+over, expiration and launch cleanup remove leftover audio. Success and
+terminal failures remove it immediately. Configure the OpenAI key under AI
+settings. Android uses its existing Keystore-backed storage, and iOS uses its
+existing app-private credential store.
 
 ## Testing speech on an emulator
 

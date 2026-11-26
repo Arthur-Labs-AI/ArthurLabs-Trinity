@@ -1,3 +1,4 @@
+import { isVoiceBusy } from "../capture/use-captures";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { useNavigation } from "../../app/navigation";
 import { useCaptures } from "../capture/captures-context";
@@ -73,7 +74,7 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
       return;
     }
     setTypingState(false);
-    if (micKnownGranted && voiceState === "idle") {
+    if (micKnownGranted && !isVoiceBusy(voiceState)) {
       setMicHint(false);
       void startVoice();
     } else {

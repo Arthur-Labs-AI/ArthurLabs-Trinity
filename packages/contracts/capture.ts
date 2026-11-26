@@ -127,3 +127,25 @@ export type MicrophonePermissionState = (typeof MICROPHONE_PERMISSION_STATES)[nu
 export function isMicrophonePermissionState(value: unknown): value is MicrophonePermissionState {
   return typeof value === "string" && (MICROPHONE_PERMISSION_STATES as readonly string[]).includes(value);
 }
+
+export const VOICE_CAPTURE_PHASES = [
+  "idle", "requesting_permission", "starting", "recording", "ready", "finalizing",
+  "transcribing", "cancelling", "cancelled", "interrupted", "failed", "retryable", "saved",
+] as const;
+
+export type VoiceCapturePhase = (typeof VOICE_CAPTURE_PHASES)[number];
+
+/** A snapshot contains only native elapsed time and normalized peak amplitude. */
+export interface VoiceCaptureStatus {
+  phase: VoiceCapturePhase;
+  elapsedMs: number;
+  level: number;
+}
+
+export function isVoiceCaptureStatus(value: unknown): value is VoiceCaptureStatus {
+  if (typeof value !== "object" || value === null) return false;
+  const { phase, elapsedMs, level } = value as Record<string, unknown>;
+  return typeof phase === "string" && (VOICE_CAPTURE_PHASES as readonly string[]).includes(phase) &&
+    typeof elapsedMs === "number" && Number.isSafeInteger(elapsedMs) && elapsedMs >= 0 &&
+    typeof level === "number" && Number.isFinite(level) && level >= 0 && level <= 1;
+}

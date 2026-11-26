@@ -8,9 +8,11 @@
 
 /* Begin PBXBuildFile section */
 		03D777DF7C4CA99B87D8A09C /* MetalKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7E4707F5A3B7B9AC598B943C /* MetalKit.framework */; };
+		0C1C6D0A34F1C49D0E01ACF0 /* AVFoundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F091BA8E6B9DDB3261C11E38 /* AVFoundation.framework */; };
 		0DF2D5FE4BCD9BA3054044C6 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = FF0EE6B2D5886FDC26D48F5F /* UIKit.framework */; };
 		172E4D331F427773E8F1F21D /* main.mm in Sources */ = {isa = PBXBuildFile; fileRef = E377362067274EA51C89F870 /* main.mm */; };
 		1A1AEB7B3D3A67EB2197082C /* libapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = C4F7314C9E1F51BDC8AA6BDE /* libapp.a */; };
+		6D51AC28F84E74BAEAFAD295 /* VoiceRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25EFD1A138C01EE67A3BBF33 /* VoiceRecorder.swift */; };
 		7B2E41C84D7980ABF25F009C /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 59905C159396422F903D685E /* Metal.framework */; };
 		8281DE75CA55DAD23C1FB2A8 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 10BF9D6168F59643FE387ACB /* PrivacyInfo.xcprivacy */; };
 		83BE8E8D5BE2E3AF5698A267 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E4811FA65BE8ECD51EEDE484 /* QuartzCore.framework */; };
@@ -70,10 +72,12 @@
 		21A8B9338F1B5FE9ECE5E9FF /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
 		240CCA0A1EF62506F99A130B /* probe.rs */ = {isa = PBXFileReference; path = probe.rs; sourceTree = "<group>"; };
 		2510A1AC9E75F86D463133A6 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		25EFD1A138C01EE67A3BBF33 /* VoiceRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VoiceRecorder.swift; sourceTree = "<group>"; };
 		2656CA3A50D0DF90ACA7D0B3 /* prompt.rs */ = {isa = PBXFileReference; path = prompt.rs; sourceTree = "<group>"; };
 		265E592AB32FA45323885D3D /* link.rs */ = {isa = PBXFileReference; path = link.rs; sourceTree = "<group>"; };
 		2787B6C74DF1EFEA5FB4D7F3 /* route_candidate.rs */ = {isa = PBXFileReference; path = route_candidate.rs; sourceTree = "<group>"; };
 		27FF3A463B3FC642745661A7 /* identity.rs */ = {isa = PBXFileReference; path = identity.rs; sourceTree = "<group>"; };
+		2A556EC3DE235C6C43EED94F /* ios.rs */ = {isa = PBXFileReference; path = ios.rs; sourceTree = "<group>"; };
 		2BC2E1B7B8962C4BBE6572F6 /* connected_endpoint.rs */ = {isa = PBXFileReference; path = connected_endpoint.rs; sourceTree = "<group>"; };
 		2C916C00A190294ACB349F6C /* validate.rs */ = {isa = PBXFileReference; path = validate.rs; sourceTree = "<group>"; };
 		2DA095E9089E20D0176EB9CB /* peer_sync_tests.rs */ = {isa = PBXFileReference; path = peer_sync_tests.rs; sourceTree = "<group>"; };
@@ -301,6 +305,7 @@
 		EF8E34044DA5045FEFD4B116 /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
 		F0516537DE6998C24FDD24E7 /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
 		F08B6F7C8E9B2B6BFE3371B5 /* tls_qualification.rs */ = {isa = PBXFileReference; path = tls_qualification.rs; sourceTree = "<group>"; };
+		F091BA8E6B9DDB3261C11E38 /* AVFoundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		F21E8DF202B0D4B7CB8A060A /* reducer.rs */ = {isa = PBXFileReference; path = reducer.rs; sourceTree = "<group>"; };
 		F29ECCD93A75DB4AC4F35FE4 /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
 		F2CECE1CF8CDC3BD8E483E50 /* diagnostics.rs */ = {isa = PBXFileReference; path = diagnostics.rs; sourceTree = "<group>"; };
@@ -333,6 +338,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1A1AEB7B3D3A67EB2197082C /* libapp.a in Frameworks */,
+				0C1C6D0A34F1C49D0E01ACF0 /* AVFoundation.framework in Frameworks */,
 				CE50F0D31E77E58CFF9BDF6E /* CoreGraphics.framework in Frameworks */,
 				7B2E41C84D7980ABF25F009C /* Metal.framework in Frameworks */,
 				03D777DF7C4CA99B87D8A09C /* MetalKit.framework in Frameworks */,
@@ -349,6 +355,7 @@
 		0EF62BAA693AE7D4059EB3B1 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				F091BA8E6B9DDB3261C11E38 /* AVFoundation.framework */,
 				CE07BA83EAF269C1D8FA4AA6 /* CoreGraphics.framework */,
 				C4F7314C9E1F51BDC8AA6BDE /* libapp.a */,
 				59905C159396422F903D685E /* Metal.framework */,
@@ -464,6 +471,7 @@
 			isa = PBXGroup;
 			children = (
 				E377362067274EA51C89F870 /* main.mm */,
+				25EFD1A138C01EE67A3BBF33 /* VoiceRecorder.swift */,
 				1E1418663CCA92B24BACADB6 /* bindings */,
 			);
 			path = arthur;
@@ -525,6 +533,7 @@
 			children = (
 				68C3955E75233E23F0210AC7 /* android.rs */,
 				9DD0B21A59ADAA8D4985F046 /* error.rs */,
+				2A556EC3DE235C6C43EED94F /* ios.rs */,
 				B8811A131F94FD2668295A02 /* mod.rs */,
 				B3631A4041E49E295BAB0148 /* recorder.rs */,
 				F6F6015DE23FBFC1CA0427AC /* voice_capture.rs */,
@@ -1024,6 +1033,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6D51AC28F84E74BAEAFAD295 /* VoiceRecorder.swift in Sources */,
 				172E4D331F427773E8F1F21D /* main.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -75,7 +75,12 @@ fn platform_recorder(app: &AppHandle) -> Arc<dyn Recorder> {
         .clone()
 }
 
-#[cfg(not(target_os = "android"))]
+#[cfg(target_os = "ios")]
+fn platform_recorder(_app: &AppHandle) -> Arc<dyn Recorder> {
+    Arc::new(audio::ios::IosRecorder)
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn platform_recorder(_app: &AppHandle) -> Arc<dyn Recorder> {
     Arc::new(audio::recorder::UnsupportedRecorder)
 }
@@ -282,6 +287,7 @@ pub fn run() {
             commands::voice::retry_voice_transcription,
             commands::voice::discard_voice_recording,
             commands::voice::get_microphone_permission,
+            commands::voice::get_voice_status,
             commands::voice::open_app_settings,
             commands::distill::distill_capture,
             commands::evolution::get_evolution_status,

@@ -3,7 +3,7 @@ import type { MicrophonePermissionState } from "@arthur/contracts";
 import { describe, expect, it, vi } from "vitest";
 import { DistillationError, VoiceCaptureError, type ArthurClient } from "../../client/arthur-client";
 import { createPreviewClient } from "../../client/preview-client";
-import { NOTHING, TEXT, TWO_OBJECTS, renderMobile, seeded } from "../../test/render";
+import { NOTHING, TEXT, TWO_OBJECTS, deferred, renderMobile, seeded } from "../../test/render";
 import { usePhoneViewport } from "../../test/viewport";
 
 const phone = usePhoneViewport(390);
@@ -19,6 +19,58 @@ async function failToTranscribe() {
   fireEvent.click(await screen.findByRole("button", { name: /Stop and save/ }));
   return screen.findByRole("alert");
 }
+
+describe("native recording lifecycle", () => {
+  it("shows native time and offers save without uploading automatically at the limit", async () => {
+    const client = createPreviewClient({ voice: { transcript: () => "Native limit fixture" }, distillation: NOTHING });
+    const done = deferred<void>();
+    const finish = client.finishVoiceCapture;
+    const status = vi.spyOn(client, "getVoiceStatus")
+      .mockResolvedValue({ phase: "ready", elapsedMs: 120000, level: 0 })
+      .mockResolvedValueOnce({ phase: "recording", elapsedMs: 119000, level: 0.4 });
+    const finalized = vi.spyOn(client, "finishVoiceCapture").mockImplementation(async () => {
+      await done.promise;
+      return finish();
+    });
+    mobile({ ...client, kind: "mobile" });
+    fireEvent.click(await screen.findByRole("button", { name: "Speak" }));
+    expect(await screen.findByText("1:59")).toBeTruthy();
+    expect(await screen.findByText("Recording limit reached")).toBeTruthy();
+    expect(screen.queryByText("Listening")).toBeNull();
+    expect(finalized).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Stop and save" }));
+    expect(await screen.findByText("Finalizing recording…")).toBeTruthy();
+    expect(finalized).toHaveBeenCalledTimes(1);
+    expect(status).toHaveBeenCalled();
+    await act(async () => done.resolve(undefined));
+    expect(await screen.findByText(/Native limit fixture/)).toBeTruthy();
+  });
+
+  it("keeps Start unavailable until native cancellation completes", async () => {
+    const client = createPreviewClient({ distillation: NOTHING });
+    const done = deferred<void>();
+    const cancel = client.cancelVoiceCapture;
+    vi.spyOn(client, "cancelVoiceCapture").mockImplementation(async () => {
+      await done.promise;
+      await cancel();
+    });
+    const start = vi.spyOn(client, "startVoiceCapture");
+    mobile(client);
+    fireEvent.click(await screen.findByRole("button", { name: "Speak" }));
+    const discard = await screen.findByRole("button", { name: "Discard" });
+    await waitFor(() => expect((discard as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(discard);
+    expect(await screen.findByText("Discarding recording…")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Speak" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(tab("Capture"));
+    expect(start).toHaveBeenCalledTimes(1);
+    await act(async () => done.resolve(undefined));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Recording" })).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "Speak" }));
+    expect(await screen.findByText("Listening")).toBeTruthy();
+    expect(start).toHaveBeenCalledTimes(2);
+  });
+});
 
 describe("retrying a transcription without speaking again", () => {
   it("offers Retry transcription and Discard recording, says how long the recording is kept, and saves no capture yet", async () => {

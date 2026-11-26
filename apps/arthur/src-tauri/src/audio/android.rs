@@ -11,7 +11,7 @@ use tauri::{Manager, Wry};
 use crate::async_util::BoxFuture;
 
 use super::error::VoiceError;
-use super::recorder::{MicrophonePermission, Recorder};
+use super::recorder::{MicrophonePermission, Recorder, VoiceStatus};
 
 const PLUGIN_IDENTIFIER: &str = "dev.kaloyan.arthur";
 const PLUGIN_CLASS: &str = "AudioPlugin";
@@ -67,10 +67,8 @@ impl Recorder for AndroidRecorder {
         Box::pin(self.call("stopRecording", ()))
     }
 
-    fn cancel<'a>(&'a self) -> BoxFuture<'a, ()> {
-        Box::pin(async move {
-            let _ = self.call("cancelRecording", ()).await;
-        })
+    fn cancel<'a>(&'a self) -> BoxFuture<'a, Result<(), VoiceError>> {
+        Box::pin(self.call("cancelRecording", ()))
     }
 
     fn permission<'a>(&'a self) -> BoxFuture<'a, Result<MicrophonePermission, VoiceError>> {
@@ -81,6 +79,15 @@ impl Recorder for AndroidRecorder {
                 .await
                 .map_err(|error| map_plugin_error(&error))?;
             Ok(parse_permission(&payload.state))
+        })
+    }
+
+    fn status(&self) -> BoxFuture<'_, Result<VoiceStatus, VoiceError>> {
+        Box::pin(async {
+            self.handle
+                .run_mobile_plugin_async("getRecordingStatus", ())
+                .await
+                .map_err(|error| map_plugin_error(&error))
         })
     }
 

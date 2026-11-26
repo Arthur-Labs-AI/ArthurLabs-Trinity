@@ -52,6 +52,8 @@ import {
   isSyncRun,
   isSyncStatus,
   isVoiceCaptureErrorPayload,
+  isVoiceCaptureStatus,
+  type VoiceCaptureStatus,
   describeReviewInputProblem,
   isApprovalInfo,
   isClaimOutcome,
@@ -250,18 +252,29 @@ function toVoiceCaptureError(failure: unknown): unknown {
   return failure;
 }
 
-export async function startVoiceCaptureOverIpc(call: Invoke = invoke): Promise<void> {
+export async function startVoiceCaptureOverIpc(projectId: string | undefined, call: Invoke = invoke): Promise<void> {
   try {
-    await call("start_voice_capture");
+    await invokeWith(call, "start_voice_capture", scopeOnly({ projectId }));
   } catch (failure) {
     throw toVoiceCaptureError(failure);
   }
 }
 
-export async function finishVoiceCaptureOverIpc(projectId: string | undefined, call: Invoke = invoke): Promise<Capture> {
+export async function getVoiceStatusOverIpc(call: Invoke = invoke): Promise<VoiceCaptureStatus> {
   let payload: unknown;
   try {
-    payload = await invokeWith(call, "finish_voice_capture", scopeOnly({ projectId }));
+    payload = await call("get_voice_status");
+  } catch (failure) {
+    throw toVoiceCaptureError(failure);
+  }
+  if (!isVoiceCaptureStatus(payload)) throw new Error("Native layer returned an invalid voice status");
+  return payload;
+}
+
+export async function finishVoiceCaptureOverIpc(call: Invoke = invoke): Promise<Capture> {
+  let payload: unknown;
+  try {
+    payload = await call("finish_voice_capture");
   } catch (failure) {
     throw toVoiceCaptureError(failure);
   }
@@ -279,10 +292,10 @@ export async function cancelVoiceCaptureOverIpc(call: Invoke = invoke): Promise<
   }
 }
 
-export async function retryVoiceTranscriptionOverIpc(projectId: string | undefined, call: Invoke = invoke): Promise<Capture> {
+export async function retryVoiceTranscriptionOverIpc(call: Invoke = invoke): Promise<Capture> {
   let payload: unknown;
   try {
-    payload = await invokeWith(call, "retry_voice_transcription", scopeOnly({ projectId }));
+    payload = await call("retry_voice_transcription");
   } catch (failure) {
     throw toVoiceCaptureError(failure);
   }

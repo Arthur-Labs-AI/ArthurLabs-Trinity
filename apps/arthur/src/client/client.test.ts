@@ -227,6 +227,20 @@ describe("mobile client voice capture", () => {
     expect(createArthurClient({ isTauri: true, tauriPlatform: "linux" }).capabilities.voiceCapture).toBe(false);
   });
 
+  it("reports the same typed native voice telemetry on iOS and Android", async () => {
+    const snapshot = { phase: "recording", elapsedMs: 1325, level: 0.38 };
+    const call = vi.fn<Invoke>().mockResolvedValue(snapshot);
+    for (const platform of ["ios", "android"]) {
+      const client = createArthurClient({ isTauri: true, tauriPlatform: platform }, call);
+      expect(client.capabilities.voiceCapture).toBe(true);
+      expect(client.capabilities.speechOutput).toBe(platform === "android");
+      await expect(client.getVoiceStatus()).resolves.toEqual(snapshot);
+    }
+    expect(call.mock.calls).toEqual([["get_voice_status"], ["get_voice_status"]]);
+    call.mockResolvedValue({ ...snapshot, level: 1.5 });
+    await expect(createArthurClient(androidEnv, call).getVoiceStatus()).rejects.toThrow("invalid voice status");
+  });
+
   it("drives the native voice commands and resolves with the persisted voice capture", async () => {
     const call = vi.fn<Invoke>().mockResolvedValueOnce(undefined).mockResolvedValueOnce(voiceCapture);
     const client = createArthurClient(androidEnv, call);

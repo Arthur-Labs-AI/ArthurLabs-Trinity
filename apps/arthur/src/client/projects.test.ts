@@ -247,9 +247,10 @@ describe("projects over IPC", () => {
   it("voice captures carry the project of the moment, and getCaptures is one bounded request", async () => {
     const voice = { id: "c1", source: "voice", content: "said", createdAt: "2026-10-05T10:00:00Z", projectId: "p1" };
     const { call, client: c } = make(voice);
-    await c.finishVoiceCapture("p1");
-    await c.retryVoiceTranscription("p1");
-    expect(call.mock.calls).toEqual([["finish_voice_capture", { projectId: "p1" }], ["retry_voice_transcription", { projectId: "p1" }]]);
+    await c.startVoiceCapture("p1");
+    await c.finishVoiceCapture();
+    await c.retryVoiceTranscription();
+    expect(call.mock.calls).toEqual([["start_voice_capture", { projectId: "p1" }], ["finish_voice_capture"], ["retry_voice_transcription"]]);
     const lookup = make([voice]);
     expect(await lookup.client.getCaptures(["c1"])).toEqual([voice]);
     expect(lookup.call).toHaveBeenCalledExactlyOnceWith("get_captures", { captureIds: ["c1"] });

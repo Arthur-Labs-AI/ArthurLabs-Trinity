@@ -55,6 +55,7 @@ import type {
   SyncStatus,
   ThoughtRevision,
   VoiceCaptureErrorCode,
+  VoiceCaptureStatus,
   ApprovalInfo,
   ClaimOutcome,
   EvolutionConsentKind,
@@ -323,13 +324,14 @@ export interface ArthurClient {
   /** Persisted captures, newest first. With `scope.projectId`, only that project's; omitted, every project's. */
   listCaptures(scope?: ProjectScope): Promise<Capture[]>;
 
-  /** Starts recording the microphone. Rejects with a `VoiceCaptureError`. */
-  startVoiceCapture(): Promise<void>;
+  /** Starts recording the microphone in the chosen project. Rejects with a `VoiceCaptureError`. */
+  startVoiceCapture(projectId?: string): Promise<void>;
+  getVoiceStatus(): Promise<VoiceCaptureStatus>;
   /**
    * Stops recording, transcribes the speech, and resolves with the persisted
    * `source: "voice"` capture, in `projectId` (the Inbox when omitted). The audio itself is never kept.
    */
-  finishVoiceCapture(projectId?: string): Promise<Capture>;
+  finishVoiceCapture(): Promise<Capture>;
   /** Discards an in-progress recording without transcribing it. */
   cancelVoiceCapture(): Promise<void>;
   /**
@@ -338,7 +340,7 @@ export interface ArthurClient {
    * Rejects with `stt_retryable` again (the recording is still kept, until its original deadline), with another
    * `VoiceCaptureError` (final: the audio is deleted), or `no_retained_recording` if there is nothing to retry.
    */
-  retryVoiceTranscription(projectId?: string): Promise<Capture>;
+  retryVoiceTranscription(): Promise<Capture>;
   /** Deletes the recording kept for a retry. Never fails; there may be nothing to delete. */
   discardVoiceRecording(): Promise<void>;
   /** The microphone permission, read without asking. Never shows a system dialog. */

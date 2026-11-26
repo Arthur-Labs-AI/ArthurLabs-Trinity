@@ -36,6 +36,7 @@ import {
   listCapturesOverIpc,
   getKnowledgeSummariesOverIpc,
   getMicrophonePermissionOverIpc,
+  getVoiceStatusOverIpc,
   listKnowledgeObjectsOverIpc,
   listOrganizationStatesOverIpc,
   openAppSettingsOverIpc,
@@ -107,11 +108,10 @@ import {
  * Voice capture records the microphone natively, transcribes in the cloud, and stores
  * only the transcript. BLE and the sync outbox will diverge from the desktop client here.
  */
-export function createMobileClient(call?: Invoke): ArthurClient {
-  const nativeAudio = import.meta.env.TAURI_ENV_PLATFORM !== "ios";
+export function createMobileClient(call?: Invoke, platform = import.meta.env.TAURI_ENV_PLATFORM): ArthurClient {
   return {
     kind: "mobile",
-    capabilities: { voiceCapture: nativeAudio, speechOutput: nativeAudio },
+    capabilities: { voiceCapture: true, speechOutput: platform !== "ios" },
     getRuntimeInfo: () => fetchRuntimeInfo(call),
     getSyncStatus: () => fetchSyncStatus(call),
     setSyncEnabled: (enabled) => setSyncEnabledOverIpc(enabled, call),
@@ -131,10 +131,11 @@ export function createMobileClient(call?: Invoke): ArthurClient {
     createCapture: (input) => createCaptureOverIpc(input, call),
     getCaptures: (captureIds) => getCapturesOverIpc(captureIds, call),
     listCaptures: (scope) => listCapturesOverIpc(scope, call),
-    startVoiceCapture: () => startVoiceCaptureOverIpc(call),
-    finishVoiceCapture: (projectId) => finishVoiceCaptureOverIpc(projectId, call),
+    startVoiceCapture: (projectId) => startVoiceCaptureOverIpc(projectId, call),
+    getVoiceStatus: () => getVoiceStatusOverIpc(call),
+    finishVoiceCapture: () => finishVoiceCaptureOverIpc(call),
     cancelVoiceCapture: () => cancelVoiceCaptureOverIpc(call),
-    retryVoiceTranscription: (projectId) => retryVoiceTranscriptionOverIpc(projectId, call),
+    retryVoiceTranscription: () => retryVoiceTranscriptionOverIpc(call),
     discardVoiceRecording: () => discardVoiceRecordingOverIpc(call),
     getMicrophonePermission: () => getMicrophonePermissionOverIpc(call),
     openAppSettings: () => openAppSettingsOverIpc(call),

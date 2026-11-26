@@ -67,7 +67,7 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
   return (
     <div className="ai" data-variant={variant}>
       <p className="ai-lead">{t("Your knowledge stays on this device. Arthur uses an AI provider only for the requests below.")}</p>
-      {client.capabilities.voiceCapture && <p>{t("Speech is transcribed by a cloud speech service. The recording is deleted once it has been transcribed; only the text is kept.")}</p>}
+      {client.capabilities.voiceCapture && <p>{t("Speech is transcribed by a cloud speech service. Arthur saves the text. If transcription can be retried, the recording is kept on this device for up to 15 minutes.")}</p>}
       <p>{t("Organizing a capture, and finding connections, send the text of your captures and ideas to a cloud model.")}</p>
 
       {config.providers.map((provider) => {

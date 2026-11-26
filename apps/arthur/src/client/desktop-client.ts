@@ -127,6 +127,7 @@ export function createDesktopClient(call?: Invoke): ArthurClient {
     getCaptures: (captureIds) => getCapturesOverIpc(captureIds, call),
     listCaptures: (scope) => listCapturesOverIpc(scope, call),
     startVoiceCapture: voiceUnavailable,
+    getVoiceStatus: () => Promise.resolve({ phase: "idle", level: 0, elapsedMs: 0 }),
     finishVoiceCapture: voiceUnavailable,
     cancelVoiceCapture: () => Promise.resolve(),
     retryVoiceTranscription: voiceUnavailable,

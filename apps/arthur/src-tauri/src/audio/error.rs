@@ -59,7 +59,7 @@ impl VoiceError {
             VoiceError::NotRecording => "There is no recording in progress.".into(),
             VoiceError::RecordingFailed => "Recording failed. Nothing was saved.".into(),
             VoiceError::RecordingInterrupted => {
-                "Recording was interrupted because Arthur left the foreground. Nothing was saved.".into()
+                "Recording was interrupted. Nothing was saved.".into()
             }
             VoiceError::SttNotConfigured => "Speech-to-text is not configured on this device.".into(),
             VoiceError::SttFailed(cause) => stt_cause_message(cause),

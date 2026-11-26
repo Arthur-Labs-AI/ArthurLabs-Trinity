@@ -48,6 +48,7 @@ targets:
       path: arthur_iOS/Info.plist
       properties:
         LSRequiresIPhoneOS: true
+        NSMicrophoneUsageDescription: Arthur uses your microphone to record thoughts you choose to transcribe.
         CFBundleDisplayName: $(PRODUCT_NAME)
         UILaunchStoryboardName: LaunchScreen
         UIRequiredDeviceCapabilities: [arm64, metal]
@@ -81,6 +82,7 @@ targets:
     dependencies:
       - framework: libapp.a
         embed: false
+      - sdk: AVFoundation.framework
       - sdk: CoreGraphics.framework
       - sdk: Metal.framework
       - sdk: MetalKit.framework

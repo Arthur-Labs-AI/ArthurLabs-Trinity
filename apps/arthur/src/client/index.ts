@@ -33,7 +33,7 @@ export function createArthurClient(env: ClientEnvironment = readClientEnvironmen
     case "desktop":
       return createDesktopClient(call);
     case "mobile":
-      return createMobileClient(call);
+      return createMobileClient(call, env.tauriPlatform);
     case "preview":
       // Development only: `?recallDemo` scripts Ask Arthur so its states can be looked at. Dead code in a production bundle.
       // Development only: `?reviewDemo` holds one suggestion for review so the Review screen can be looked at in a plain browser.

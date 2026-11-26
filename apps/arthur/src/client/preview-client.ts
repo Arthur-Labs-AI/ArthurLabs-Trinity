@@ -327,6 +327,8 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
   /** Per object: its revisions (oldest first) and which one is current. The object in `runs` is a projection of it. */
   const lineages = new Map<string, { revisions: ThoughtRevision[]; current: string }>();
   let recording = false;
+  let recordingProjectId = INBOX_PROJECT_ID;
+  let startedAt = 0;
   /** A recording kept after a retryable transcription failure. Nothing about the audio itself is modelled. */
   let kept = false;
   const retryErrors = [...(voice.retryErrors ?? [])];
@@ -902,7 +904,7 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
     getCaptures: (captureIds) => Promise.resolve(captures.filter((capture) => captureIds.includes(capture.id))),
     listCaptures: (scope) => Promise.resolve(inProject(captures, scope)),
 
-    startVoiceCapture: () => {
+    startVoiceCapture: (projectId) => {
       if (recording) return Promise.reject(new VoiceCaptureError("already_recording", "A recording is already in progress."));
       kept = false; // starting over leaves the retry flow
       if (voice.startError) {
@@ -910,10 +912,17 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
         return Promise.reject(voice.startError);
       }
       permission.current = "granted";
+      recordingProjectId = projectId ?? INBOX_PROJECT_ID;
+      startedAt = Date.now();
       recording = true;
       return Promise.resolve();
     },
-    finishVoiceCapture: (projectId) => {
+    getVoiceStatus: () => Promise.resolve({
+      phase: recording ? "recording" : kept ? "retryable" : "idle",
+      elapsedMs: recording ? Math.max(0, Date.now() - startedAt) : 0,
+      level: 0,
+    }),
+    finishVoiceCapture: () => {
       if (!recording) return Promise.reject(new VoiceCaptureError("not_recording", "There is no recording in progress."));
       recording = false;
       if (voice.finishError) {
@@ -924,13 +933,13 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
       if (transcript.length === 0) {
         return Promise.reject(new VoiceCaptureError("empty_transcript", "No speech was recognised. Nothing was saved."));
       }
-      return projectResult(() => append({ source: "voice", content: transcript, ...(projectId !== undefined ? { projectId } : {}) }));
+      return projectResult(() => append({ source: "voice", content: transcript, projectId: recordingProjectId }));
     },
     cancelVoiceCapture: () => {
       recording = false;
       return Promise.resolve();
     },
-    retryVoiceTranscription: (projectId) => {
+    retryVoiceTranscription: () => {
       if (!kept) return Promise.reject(new VoiceCaptureError("no_retained_recording", "That recording is no longer kept. Record it again, or type it."));
       const failure = retryErrors.shift();
       if (failure) {
@@ -940,7 +949,7 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
       kept = false;
       const transcript = (voice.transcript?.() ?? "Preview voice capture.").trim();
       if (transcript.length === 0) return Promise.reject(new VoiceCaptureError("empty_transcript", "No speech was recognised. Nothing was saved."));
-      return projectResult(() => append({ source: "voice", content: transcript, ...(projectId !== undefined ? { projectId } : {}) }));
+      return projectResult(() => append({ source: "voice", content: transcript, projectId: recordingProjectId }));
     },
     discardVoiceRecording: () => {
       kept = false;

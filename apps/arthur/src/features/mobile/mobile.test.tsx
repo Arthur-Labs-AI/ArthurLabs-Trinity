@@ -147,7 +147,7 @@ describe("Home capture states", () => {
     expect(screen.getByRole("timer")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Stop and save/ }));
     expect(await screen.findByText("Transcribing…")).toBeTruthy();
-    expect(screen.getByText(/It isn’t kept/)).toBeTruthy();
+    expect(screen.getByText(/The audio is deleted after transcription unless a retry is available/)).toBeTruthy();
     await act(async () => transcript.resolve(undefined as never));
     expect(await screen.findByText(/waiting to organize|Arthur is organizing/)).toBeTruthy();
     await act(async () => organize.resolve(undefined as never));
