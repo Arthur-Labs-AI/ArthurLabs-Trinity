@@ -48,8 +48,8 @@ indexing (`unindexed_sources`, capped at 64). They are preferred, and while any 
 claims, are leased. The wait is bounded: a source that cannot be indexed ends its own three attempts and leaves the list.
 No algorithm, contract, limit, batch size or accounting rule changed.
 
-**Verification.** New native regressions: pipelined cloud run completes all 20 sources; cancel midway then resume completes
-with no repeated reasoner dispatch. Full native suite, CI settings: see the PR. Debug-fixture GUI, pipelined, 20 ideas:
+**Verification.** New native regressions: pipelined cloud run completes all 20 sources; cancel midway then resume never repeats a
+reasoner dispatch (completion after a cancel is not asserted: see the separate finding, GitHub issue #9). Full native suite, CI settings: see the PR. Debug-fixture GUI, pipelined, 20 ideas:
 "Graph analysis finished", 20/20 jobs completed, all 10 expected links (4 Agreed, 4 Possible, 2 Related), 59 reasoner requests
 with no repeats, Connect All afterwards reports "All current sources have been processed." with zero new requests, Confirm/Reject
 persisted across restart. Cancel stops dispatch immediately (request count unchanged after cancel).
