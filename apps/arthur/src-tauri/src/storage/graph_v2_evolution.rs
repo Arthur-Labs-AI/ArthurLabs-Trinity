@@ -28,6 +28,8 @@ use std::{
 };
 
 const MAX_ATTEMPTS: i64 = 3;
+/// Queued sources that need indexing and are preferred over discovery at each lease.
+const UNINDEXED_PRIORITY: usize = 64;
 const MAX_IMPACT: usize = 512;
 const MAX_CANDIDATES: usize = 128;
 const TRUNCATED_MUSE_SOURCES: &str = "SELECT p.object_id FROM cg2_claim_projections p
@@ -439,24 +441,35 @@ impl CaptureStore {
                 (j.project_generation<>?2 OR j.source_generation<>(SELECT s.generation FROM cg2_evolution_sources s WHERE s.project_id=j.project_id AND s.object_id=j.object_id))",
                 params![project,project_generation])?;
             loop {
+            // While queued sources still need indexing, only they (and sources still lacking claims) are
+            // leased. A source with a finished index never plans against a mostly unindexed project and
+            // spends its bounded attempts on gaps that close within moments; the wait is bounded because
+            // an unindexable source ends its own three attempts and leaves the list.
             let unindexed = if prioritize_extraction {
-                super::graph_v2_index::next_unindexed_source(c, project)
+                super::graph_v2_index::unindexed_sources(c, project, UNINDEXED_PRIORITY)
                     .map_err(|_| Error::Domain(Failure::Unavailable))?
-            } else { None };
+            } else { Vec::new() };
+            let blocking=unindexed.len() as i64;
+            let unindexed=encode(&unindexed)?;
             let row:Option<(String,i64,i64,String,Option<String>)>=c.query_row(
                 "SELECT s.object_id,s.generation,s.consumed,s.cause,s.previous
                  FROM cg2_evolution_sources s WHERE s.project_id=?1 AND s.generation>s.consumed
                  AND NOT EXISTS(SELECT 1 FROM cg2_evolution_jobs j WHERE j.project_id=s.project_id AND j.object_id=s.object_id
                  AND j.source_generation=s.generation AND j.project_generation=?2 AND j.due>?3)
                  AND NOT EXISTS(SELECT 1 FROM cg2_evolution_jobs r WHERE r.project_id=s.project_id AND r.object_id=s.object_id AND r.state='running')
+                 AND (?6=0 OR s.object_id IN (SELECT value FROM json_each(?5)) OR EXISTS(
+                    SELECT 1 FROM knowledge_objects o WHERE o.project_id=s.project_id AND o.id=s.object_id
+                    AND NOT EXISTS(SELECT 1 FROM cg2_claim_projections p WHERE p.project_id=o.project_id
+                        AND p.object_id=o.id AND p.revision_id=o.current_revision_id
+                        AND json_extract(p.payload,'$.status')='complete')))
                  ORDER BY CASE WHEN ?4 AND EXISTS(
                     SELECT 1 FROM knowledge_objects o WHERE o.project_id=s.project_id AND o.id=s.object_id
                     AND NOT EXISTS(SELECT 1 FROM cg2_claim_projections p WHERE p.project_id=o.project_id
                         AND p.object_id=o.id AND p.revision_id=o.current_revision_id
                         AND json_extract(p.payload,'$.status')='complete')) THEN 0 ELSE 1 END,
-                    CASE WHEN s.object_id=?5 THEN 0 ELSE 1 END,
+                    CASE WHEN s.object_id IN (SELECT value FROM json_each(?5)) THEN 0 ELSE 1 END,
                     s.consumed DESC,s.object_id LIMIT 1",
-                params![project,project_generation,now,prioritize_extraction,unindexed],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?))).optional()?;
+                params![project,project_generation,now,prioritize_extraction,unindexed,blocking],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?))).optional()?;
             let Some((object,generation,consumed,cause,previous))=row else {return Ok(None);};
             let previous:Option<Previous>=previous.map(|raw|decode(&raw)).transpose()?;
             let (source,invalid)=match source(c,project,&object) {

@@ -3322,7 +3322,32 @@ mod phase0b {
         }
     }
 
+    pub(super) fn rig_cloud<'a>(
+        track: &'a Track,
+        ideas: &[(&'static str, &'static str)],
+    ) -> Rig<'a> {
+        let lab = Lab::new();
+        let project = lab
+            .store
+            .create_graph_project("Evolution cloud", &identity(2), true)
+            .unwrap()
+            .id;
+        lab.store.enroll_evolution(&project).unwrap();
+        let titles = ideas
+            .iter()
+            .map(|(title, body)| (lab.object(&project, "idea", title, body), *title))
+            .collect();
+        Rig {
+            lab,
+            project,
+            titles,
+            track,
+        }
+    }
+
     struct Knobs<'a> {
+        /// Cloud embeddings with the application's per-object index budget (the real app path).
+        cloud: bool,
         fail_once: &'a [&'a str],
         late: Option<(&'static str, u64)>,
         extract_during: Option<&'a (dyn Fn(&str) + Send + Sync)>,
@@ -3337,6 +3362,7 @@ mod phase0b {
     impl Default for Knobs<'_> {
         fn default() -> Self {
             Self {
+                cloud: false,
                 fail_once: &[],
                 late: None,
                 extract_during: None,
@@ -3374,7 +3400,7 @@ mod phase0b {
             during: knobs.extract_during,
         };
         let embed = SlowEmbed {
-            identity: identity(0),
+            identity: identity(if knobs.cloud { 2 } else { 0 }),
             track: rig.track,
             delay: 10,
             late: knobs.late,
@@ -3397,7 +3423,13 @@ mod phase0b {
             embedding: Some(&embed),
             semantic: &policy,
             retrieval: &retrieval,
-            cloud_index: None,
+            cloud_index: knobs.cloud.then_some(IndexBudget {
+                max_objects: 1,
+                max_requests: 2,
+                max_input_tokens: 24_576,
+                max_cost_microusd: Some(10_000),
+                rate: Some(20_000),
+            }),
             stage: None,
         };
         let stop = AtomicBool::new(false);
@@ -3586,6 +3618,98 @@ mod phase0b {
                 "serial_s1_calls": serial_track.calls("s1"), "serial_s2_calls": serial_track.calls("s2")
             })
         );
+    }
+
+    /// Twenty sources, native segments, cloud embeddings and four concurrent jobs: every source must
+    /// complete. Preparation yields (claims published, index prepared) are deliberate hand-offs and
+    /// must not consume the retry budget that guards genuine partial or deferred outcomes.
+    #[test]
+    fn pipelined_native_cloud_run_completes_every_source() {
+        let ideas: Vec<(&'static str, &'static str)> = (0..20)
+            .map(|n| {
+                (
+                    &*Box::leak(format!("Source {n}").into_boxed_str()),
+                    &*Box::leak(
+                        format!("Distinct statement number {n} about topic {n}.").into_boxed_str(),
+                    ),
+                )
+            })
+            .collect();
+        let track = Track::default();
+        let rig = rig_cloud(&track, &ideas);
+        let reasoner = Arc::new(FixtureReasoner::default());
+        let out = execute(
+            &rig,
+            &reasoning(&reasoner),
+            Knobs {
+                cloud: true,
+                ..native()
+            },
+        )
+        .unwrap();
+        let stuck = rig.lab.store.query_i64_for_test(
+            "SELECT count(*) FROM cg2_evolution_jobs WHERE state IN ('partial','deferred','failed','pending','running')",
+        );
+        let progress = rig.lab.store.evolution_progress(&rig.project).unwrap();
+        assert_eq!(
+            (stuck, progress.dirty_sources, progress.incomplete_sources),
+            (0, 0, 0),
+            "{:?}\n{}",
+            out.report,
+            job_metrics(&rig.lab)
+        );
+    }
+
+    /// Cancelling a pipelined reasoner run with requests in flight and then resuming must finish
+    /// every source without sending any reasoner request twice.
+    #[test]
+    fn pipelined_reasoner_run_cancelled_midway_resumes_to_completion() {
+        let ideas: Vec<(&'static str, &'static str)> = (0..20)
+            .map(|n| {
+                (
+                    &*Box::leak(format!("Source {n}").into_boxed_str()),
+                    &*Box::leak(
+                        format!("Distinct statement number {n} about topic {n}.").into_boxed_str(),
+                    ),
+                )
+            })
+            .collect();
+        let track = Track::default();
+        let rig = rig_cloud(&track, &ideas);
+        let reasoner = Arc::new(FixtureReasoner::default());
+        let cancelled = execute(
+            &rig,
+            &reasoning(&reasoner),
+            Knobs {
+                cloud: true,
+                stop_after: Some(Duration::from_millis(900)),
+                ..native()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            cancelled.report.outcome, "cancelled",
+            "{:?}",
+            cancelled.report
+        );
+        rig.lab
+            .store
+            .resume_cancelled_evolution(&rig.project)
+            .unwrap();
+        let resumed = execute(
+            &rig,
+            &reasoning(&reasoner),
+            Knobs {
+                cloud: true,
+                ..native()
+            },
+        )
+        .unwrap();
+        no_repeated_reasoner_dispatch(&rig.lab, &reasoner);
+        let stuck = rig.lab.store.query_i64_for_test(
+            "SELECT count(*) FROM cg2_evolution_jobs WHERE state IN ('partial','deferred','failed','pending','running')",
+        );
+        assert_eq!(stuck, 0, "{:?}\n{}", resumed.report, job_metrics(&rig.lab));
     }
 
     #[test]

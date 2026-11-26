@@ -342,11 +342,18 @@ fn cancelled(stop: &AtomicBool) -> Result<()> {
     }
 }
 
-/// Uses the same freshness checks as retrieval; row presence alone is insufficient.
-pub(super) fn next_unindexed_source(
+/// Sources with queued work, complete claims and a missing or stale vector, in object order, at most
+/// `limit`. Uses the same freshness checks as retrieval; row presence alone is insufficient.
+///
+/// The queue prefers these over discovery so a source never plans against partners that have not been
+/// indexed yet. Returning every such source (not just the first) matters: when the first one is already
+/// leased and being indexed, naming only it gives the other leases no preference, and sources that are
+/// already indexed start discovery against a mostly unindexed project and exhaust their attempts.
+pub(super) fn unindexed_sources(
     connection: &Connection,
     project: &str,
-) -> Result<Option<String>> {
+    limit: usize,
+) -> Result<Vec<String>> {
     let scope = Scope::open(connection, project)?;
     let mut query = connection.prepare(
         "SELECT s.object_id FROM cg2_evolution_sources s
@@ -354,7 +361,11 @@ pub(super) fn next_unindexed_source(
         WHERE s.project_id=?1 AND s.generation>s.consumed ORDER BY s.object_id",
     )?;
     let objects = query.query_map([project], |row| row.get::<_, String>(0))?;
+    let mut missing = Vec::new();
     for object in objects {
+        if missing.len() >= limit {
+            break;
+        }
         let object = object?;
         let input = source(connection, project, &object)?;
         if !input.claims_complete {
@@ -372,11 +383,12 @@ pub(super) fn next_unindexed_source(
             )?
             .is_none()
             {
-                return Ok(Some(object));
+                missing.push(object);
+                break;
             }
         }
     }
-    Ok(None)
+    Ok(missing)
 }
 
 /// Whether a source has complete current claims and a current vector for every
