@@ -102,7 +102,7 @@ The Android project is generated into `src-tauri/gen/android` (committed;
 `gen/schemas` stays ignored). The application id is `dev.kaloyan.arthur`.
 
 Install JDK 17 or later, SDK Platform 37.0 for the app, SDK Platform 36 for
-Tauri, Build-Tools 36.0.0, NDK 27.1.12297006 and the Rust Android targets.
+Tauri, Build-Tools 36.0.0, NDK 27.1.12297006, CMake 3.21 or later and the Rust Android targets.
 
 ```bash
 rustup target add aarch64-linux-android x86_64-linux-android
@@ -111,13 +111,14 @@ export NDK_HOME="$ANDROID_HOME/ndk/27.1.12297006"
 ```
 
 ```bash
-npm run tauri android build -- --debug --target x86_64 --apk   # emulator
-npm run tauri android build -- --debug --target aarch64 --apk  # physical device
+scripts/android-build.sh --debug --target x86_64 --apk   # x86_64 emulator
+scripts/android-build.sh --debug --target aarch64 --apk  # ARM64 emulator or device
 adb install -r src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
 ```
 
 `build.rs` links the native library with 16 KB page alignment, which newer
-Android devices and Google Play require.
+Android devices and Google Play require. Use the build script from this directory
+to pass the NDK settings to the Rust and whisper.cpp builds.
 
 ## Apple builds
 
@@ -143,7 +144,8 @@ certificate to make the uploadable package. See the
 [Tauri App Store distribution guide](https://v2.tauri.app/distribute/app-store/).
 
 The App Store macOS configuration omits the external Nexus CLI integration.
-iOS voice capture uses AVFoundation. Native playback uses the Android bridge.
+iOS voice capture uses AVFoundation. Mobile builds also require CMake for whisper.cpp.
+Native playback uses the Android bridge.
 Peer pairing and sync are available on Windows and Android.
 
 ## Local capture storage
@@ -167,17 +169,25 @@ foreground-only. Leaving the foreground interrupts an active recording and
 deletes its file. The native recorder ends capture at 120 seconds in normal
 operation and presents the finished clip for **Stop and save** or **Discard**.
 
-**Stop and save** finalizes the audio and sends it to OpenAI
-`gpt-4o-transcribe` as one batch with automatic language detection. The
-service saves a nonblank transcript as a voice capture in the project chosen
-at Start. Organization runs separately after that capture is saved.
+**Stop and save** finalizes the audio and runs the mode selected in **AI & Voice**.
+The app uses one mode per recording. The shared Rust service saves a nonblank
+transcript as a voice capture in the project chosen at Start. Organization
+runs separately after the capture is saved.
 
-Retryable transcription failures can keep audio in app-private cache for up to
-15 minutes. Retrying uses the original file and project. Discarding, starting
-over, expiration and launch cleanup remove leftover audio. Success and
-terminal failures remove it immediately. Configure the OpenAI key under AI
-settings. Android uses its existing Keystore-backed storage, and iOS uses its
-existing app-private credential store.
+| Mode | How it works |
+| --- | --- |
+| **System** | On-device platform speech recognition. It requires support for the app language (English or Bulgarian). Android requires API 33+, an installed offline language pack and an engine that accepts recorded audio. iOS may ask for Speech Recognition permission in addition to microphone permission. |
+| **Local** | One multilingual Whisper Base q5_1 model (59.7 MB). Download it in AI & Voice and wait for verification before recording. The model runs on the device using the app language. |
+| **Cloud** | Sends the finalized clip to OpenAI `gpt-4o-transcribe` with automatic language detection. Configure the OpenAI key in AI & Voice. Apple and Android retain their existing credential storage. |
+
+System and Local require no API key. Cloud is used only when selected. For an
+offline demo, download the Local model before the venue and set the app
+language to match the speaker.
+
+Retryable Cloud transcription failures can retain audio in app-private cache
+for up to 15 minutes. Retrying uses the original mode, language, file and
+project. Starting over, discarding, expiry and launch cleanup remove leftover
+audio. Success and terminal transcription failures remove it immediately.
 
 ## Testing speech on an emulator
 
