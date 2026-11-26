@@ -1,0 +1,130 @@
+{
+  "approval_digest": "1a34244c7ed71a7aa23776b075132657a42ef8bd6fd0a95ca8f385f962596518",
+  "rows": [
+    {
+      "id": "train-warehouse-initial-p1",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "train-cache-initial-p1",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    },
+    {
+      "id": "train-package-initial-p1",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    },
+    {
+      "id": "train-cancel-initial-p1",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "train-kiosk-initial-p1",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "train-guards-initial-p1",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "competing_kinds",
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    },
+    {
+      "id": "train-docs-initial-p1",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "train-reported-initial-p1",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "competing_kinds",
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    },
+    {
+      "id": "train-failover-initial-p1",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "train-battery-initial-p1",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    }
+  ]
+}

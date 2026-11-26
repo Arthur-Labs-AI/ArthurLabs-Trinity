@@ -1,0 +1,531 @@
+
+> @arthur/app@0.1.0 test
+> vitest run --maxWorkers=3
+
+
+ RUN  v5.0.3 /Users/kaloyannikolov/Projects/A.R.T.H.U.R-cg2-p6b/apps/arthur
+
+ ❯ src/features/ideas/IdeasScreen.test.tsx (13 tests | 1 failed) 5931ms
+   ❯ IdeasScreen (13)
+     × says so when the original text cannot be found 5032ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/ideas/IdeasScreen.test.tsx > IdeasScreen > says so when the original text cannot be found
+TestingLibraryElementError: Unable to find role="alert"
+
+Ignored nodes: comments, script, style
+[36m<aside[39m
+  [33maria-label[39m=[32m"Idea details"[39m
+  [33mclass[39m=[32m"inspector"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"insp-head"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"meta"[39m
+      [33mstyle[39m=[32m"--c: var(--kind-idea);"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-label[39m=[32m"Idea"[39m
+        [33mclass[39m=[32m"kind"[39m
+        [33mrole[39m=[32m"img"[39m
+        [33mstyle[39m=[32m"color: var(--kind-idea);"[39m
+        [33mviewBox[39m=[32m"0 0 16 16"[39m
+      [36m>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"8"[39m
+          [33mcy[39m=[32m"8"[39m
+          [33mr[39m=[32m"4.6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"kindname"[39m
+      [36m>[39m
+        [0mIdea[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33maria-hidden[39m=[32m"true"[39m
+      [36m>[39m
+        [0m·[0m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0mEdited[0m
+        [0m [0m
+        [0mjust now[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<h2>[39m
+      [0mImprove capture screen[0m
+    [36m</h2>[39m
+  [36m</div>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"insp-body"[39m
+  [36m>[39m
+    [0mImprove the Arthur capture screen.[0m
+  [36m</p>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"insp-actions"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"btn"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"ic sm"[39m
+        [33mfocusable[39m=[32m"false"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M4 20h4L19 9l-4-4L4 16z"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+      [0mRevise[0m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"project-heading"[39m
+    [33mclass[39m=[32m"sec"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"sec-h"[39m
+    [36m>[39m
+      [36m<h3[39m
+        [33mid[39m=[32m"project-heading"[39m
+      [36m>[39m
+        [0mProject[0m
+      [36m</h3>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"move"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"move-line"[39m
+      [36m>[39m
+        [0mIn[0m
+        [0m [0m
+        [36m<b>[39m
+          [0mInbox[0m
+        [36m</b>[39m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</section>[39m
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"source-heading"[39m
+    [33mclass[39m=[32m"sec"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"sec-h"[39m
+    [36m>[39m
+      [36m<h3[39m
+        [33mid[39m=[32m"source-heading"[39m
+      [36m>[39m
+        [0mSource[0m
+      [36m</h3>[39m
+    [36m</div>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"cap-meta"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"ic sm"[39m
+        [33mfocusable[39m=[32m"false"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M4 7h16M4 12h16M4 17h10"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+      [36m<span>[39m
+        [0mTyped[0m
+        [0m [0m
+        [0mcapture ·[0m
+        [0m [0m
+        [0mSun, Nov 22, 03:12 PM[0m
+      [36m</span>[39m
+    [36m</p>[39m
+    [36m<blockquote[39m
+      [33maria-label[39m=[32m"Original capture text"[39m
+      [33mclass[39m=[32m"quote"[39m
+    [36m>[39m
+      [0mI want to [0m
+      [36m<mark>[39m
+        [0mimprove the Arthur capture screen[0m
+      [36m</mark>[39m
+      [0m. Tomorrow I also need to email Ignatov about the competition.[0m
+    [36m</blockquote>[39m
+  [36m</section>[39m
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"connections-heading"[39m
+    [33mclass[39m=[32m"sec"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"sec-h"[39m
+    [36m>[39m
+      [36m<h3[39m
+        [33mid[39m=[32m"connections-heading"[39m
+      [36m>[39m
+        [0mConnections[0m
+      [36m</h3>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"n"[39m
+      [36m>[39m
+        [0m0[0m
+      [36m</span>[39m
+      [36m<button[39m
+        [33mclass[39m=[32m"link"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mOpen in Connections[0m
+        [0m [0m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"ic"[39m
+          [33mfocusable[39m=[32m"false"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M5 12h14M13 6l6 6-6 6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"note"[39m
+    [36m>[39m
+      [0mNo connections yet.[0m
+    [36m</p>[39m
+  [36m</section>[39m
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"revisions-heading"[39m
+    [33mclass[39m=[32m"sec"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"sec-h"[39m
+    [36m>[39m
+      [36m<h3[39m
+        [33mid[39m=[32m"revisions-heading"[39m
+      [36m>[39m
+        [0mRevisions[0m
+      [36m</h3>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"n"[39m
+      [36m>[39m
+        [0m1[0m
+      [36m</span>[39m
+      [36m<button[39m
+        [33mclass[39m=[32m"link"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mOpen in Evolution[0m
+        [0m [0m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"ic"[39m
+          [33mfocusable[39m=[32m"false"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M5 12h14M13 6l6 6-6 6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+    [36m<ul[39m
+      [33maria-label[39m=[32m"Revisions"[39m
+      [33mclass[39m=[32m"spine"[39m
+    [36m>[39m
+      [36m<li>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"rv-row cur"[39m
+        [36m>[39m
+          [36m<i[39m
+            [33maria-hidden[39m=[32m"true"[39m
+          [36m/>[39m
+          [36m<b>[39m
+            [0mR1[0m
+          [36m</b>[39m
+          [36m<span>[39m
+            [0mCurrent · [0m
+            [0mFirst captured[0m
+          [36m</span>[39m
+          [36m<em[39m
+            [33mtitle[39m=[32m"First capture"[39m
+          [36m>[39m
+            [0mjust now[0m
+          [36m</em>[39m
+        [36m</div>[39m
+      [36m</li>[39m
+    [36m</ul>[39m
+  [36m</section>[39m
+[36m</aside>[39m
+
+Ignored nodes: comments, script, style
+[36m<aside[39m
+  [33maria-label[39m=[32m"Idea details"[39m
+  [33mclass[39m=[32m"inspector"[39m
+[36m>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"insp-head"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"meta"[39m
+      [33mstyle[39m=[32m"--c: var(--kind-idea);"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-label[39m=[32m"Idea"[39m
+        [33mclass[39m=[32m"kind"[39m
+        [33mrole[39m=[32m"img"[39m
+        [33mstyle[39m=[32m"color: var(--kind-idea);"[39m
+        [33mviewBox[39m=[32m"0 0 16 16"[39m
+      [36m>[39m
+        [36m<circle[39m
+          [33mcx[39m=[32m"8"[39m
+          [33mcy[39m=[32m"8"[39m
+          [33mr[39m=[32m"4.6"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"kindname"[39m
+      [36m>[39m
+        [0mIdea[0m
+      [36m</span>[39m
+      [36m<span[39m
+        [33maria-hidden[39m=[32m"true"[39m
+      [36m>[39m
+        [0m·[0m
+      [36m</span>[39m
+      [36m<span>[39m
+        [0mEdited[0m
+        [0m [0m
+        [0mjust now[0m
+      [36m</span>[39m
+    [36m</div>[39m
+    [36m<h2>[39m
+      [0mImprove capture screen[0m
+    [36m</h2>[39m
+  [36m</div>[39m
+  [36m<p[39m
+    [33mclass[39m=[32m"insp-body"[39m
+  [36m>[39m
+    [0mImprove the Arthur capture screen.[0m
+  [36m</p>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"insp-actions"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33mclass[39m=[32m"btn"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"ic sm"[39m
+        [33mfocusable[39m=[32m"false"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M4 20h4L19 9l-4-4L4 16z"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+      [0mRevise[0m
+    [36m</button>[39m
+  [36m</div>[39m
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"project-heading"[39m
+    [33mclass[39m=[32m"sec"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"sec-h"[39m
+    [36m>[39m
+      [36m<h3[39m
+        [33mid[39m=[32m"project-heading"[39m
+      [36m>[39m
+        [0mProject[0m
+      [36m</h3>[39m
+    [36m</div>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"move"[39m
+    [36m>[39m
+      [36m<p[39m
+        [33mclass[39m=[32m"move-line"[39m
+      [36m>[39m
+        [0mIn[0m
+        [0m [0m
+        [36m<b>[39m
+          [0mInbox[0m
+        [36m</b>[39m
+      [36m</p>[39m
+    [36m</div>[39m
+  [36m</section>[39m
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"source-heading"[39m
+    [33mclass[39m=[32m"sec"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"sec-h"[39m
+    [36m>[39m
+      [36m<h3[39m
+        [33mid[39m=[32m"source-heading"[39m
+      [36m>[39m
+        [0mSource[0m
+      [36m</h3>[39m
+    [36m</div>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"cap-meta"[39m
+    [36m>[39m
+      [36m<svg[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"ic sm"[39m
+        [33mfocusable[39m=[32m"false"[39m
+        [33mviewBox[39m=[32m"0 0 24 24"[39m
+      [36m>[39m
+        [36m<path[39m
+          [33md[39m=[32m"M4 7h16M4 12h16M4 17h10"[39m
+        [36m/>[39m
+      [36m</svg>[39m
+      [36m<span>[39m
+        [0mTyped[0m
+        [0m [0m
+        [0mcapture ·[0m
+        [0m [0m
+        [0mSun, Nov 22, 03:12 PM[0m
+      [36m</span>[39m
+    [36m</p>[39m
+    [36m<blockquote[39m
+      [33maria-label[39m=[32m"Original capture text"[39m
+      [33mclass[39m=[32m"quote"[39m
+    [36m>[39m
+      [0mI want to [0m
+      [36m<mark>[39m
+        [0mimprove the Arthur capture screen[0m
+      [36m</mark>[39m
+      [0m. Tomorrow I also need to email Ignatov about the competition.[0m
+    [36m</blockquote>[39m
+  [36m</section>[39m
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"connections-heading"[39m
+    [33mclass[39m=[32m"sec"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"sec-h"[39m
+    [36m>[39m
+      [36m<h3[39m
+        [33mid[39m=[32m"connections-heading"[39m
+      [36m>[39m
+        [0mConnections[0m
+      [36m</h3>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"n"[39m
+      [36m>[39m
+        [0m0[0m
+      [36m</span>[39m
+      [36m<button[39m
+        [33mclass[39m=[32m"link"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mOpen in Connections[0m
+        [0m [0m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"ic"[39m
+          [33mfocusable[39m=[32m"false"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M5 12h14M13 6l6 6-6 6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+    [36m<p[39m
+      [33mclass[39m=[32m"note"[39m
+    [36m>[39m
+      [0mNo connections yet.[0m
+    [36m</p>[39m
+  [36m</section>[39m
+  [36m<section[39m
+    [33maria-labelledby[39m=[32m"revisions-heading"[39m
+    [33mclass[39m=[32m"sec"[39m
+  [36m>[39m
+    [36m<div[39m
+      [33mclass[39m=[32m"sec-h"[39m
+    [36m>[39m
+      [36m<h3[39m
+        [33mid[39m=[32m"revisions-heading"[39m
+      [36m>[39m
+        [0mRevisions[0m
+      [36m</h3>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"n"[39m
+      [36m>[39m
+        [0m1[0m
+      [36m</span>[39m
+      [36m<button[39m
+        [33mclass[39m=[32m"link"[39m
+        [33mtype[39m=[32m"button"[39m
+      [36m>[39m
+        [0mOpen in Evolution[0m
+        [0m [0m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"ic"[39m
+          [33mfocusable[39m=[32m"false"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"M5 12h14M13 6l6 6-6 6"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</button>[39m
+    [36m</div>[39m
+    [36m<ul[39m
+      [33maria-label[39m=[32m"Revisions"[39m
+      [33mclass[39m=[32m"spine"[39m
+    [36m>[39m
+      [36m<li>[39m
+        [36m<div[39m
+          [33mclass[39m=[32m"rv-row cur"[39m
+        [36m>[39m
+          [36m<i[39m
+            [33maria-hidden[39m=[32m"true"[39m
+          [36m/>[39m
+          [36m<b>[39m
+            [0mR1[0m
+          [36m</b>[39m
+          [36m<span>[39m
+            [0mCurrent · [0m
+            [0mFirst captured[0m
+          [36m</span>[39m
+          [36m<em[39m
+            [33mtitle[39m=[32m"First capture"[39m
+          [36m>[39m
+            [0mjust now[0m
+          [36m</em>[39m
+        [36m</div>[39m
+      [36m</li>[39m
+    [36m</ul>[39m
+  [36m</section>[39m
+[36m</aside>[39m
+ ❯ waitForWrapper node_modules/@testing-library/dom/dist/wait-for.js:163:27
+ ❯ node_modules/@testing-library/dom/dist/query-helpers.js:86:33
+ ❯ src/features/ideas/IdeasScreen.test.tsx:116:39
+    114|     await waitFor(() => row("Email Ignatov"), { timeout: 5000 });
+    115|     // Slow CI machines need longer than the default one second to sho…
+    116|     expect((await within(inspector()).findByRole("alert", {}, { timeou…
+       |                                       ^
+    117|   });
+    118|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 48 passed (49)
+      Tests  1 failed | 650 passed (651)
+   Start at  15:11:58
+   Duration  26.34s (tests 60%, environment 26%, transform 5%, import 4%, setup 4%)
+
+Environment  jsdom was created 49 times · 18.14s total, 26% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

@@ -1,0 +1,181 @@
+{
+  "approval_digest": "2bd6cbd3480cb92dbbd82f7e14ba2a8ac45758431c3aff35daf5a898eb867c92",
+  "rows": [
+    {
+      "id": "dev-intake-initial-p2",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "dev-intake-initial-p1",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    },
+    {
+      "id": "dev-cold-room-s2-p2",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    },
+    {
+      "id": "dev-contrast-initial-p1",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "dev-versions-initial-p1",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "dev-cold-room-s1-p2",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    },
+    {
+      "id": "dev-intake-initial-p4",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    },
+    {
+      "id": "dev-cold-room-s2-p3",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    },
+    {
+      "id": "dev-cold-room-s1-p3",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    },
+    {
+      "id": "dev-cold-room-s2-p1",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "dev-threshold-initial-p1",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "dev-courier-initial-p1",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "explicit_prerequisite",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "dev-cold-room-s1-p1",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "dev-intake-initial-p5",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    }
+  ]
+}

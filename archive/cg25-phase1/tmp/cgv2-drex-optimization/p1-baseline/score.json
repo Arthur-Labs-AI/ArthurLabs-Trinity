@@ -1,0 +1,1127 @@
+{
+  "label_status": "codex_generated_development_reference",
+  "approval_digest": "f9807f228ec293314083a9ed4a08693e573fe969ebd564b62cb2e9c601c8d8aa",
+  "primary": {
+    "planned": 4,
+    "recorded": 4,
+    "scored": 4,
+    "missing_or_failed": [],
+    "kind_accuracy": {
+      "n": 2,
+      "d": 4,
+      "rate": 0.5
+    },
+    "kind_accuracy_over_planned": {
+      "n": 2,
+      "d": 4,
+      "rate": 0.5
+    },
+    "joint_accuracy": {
+      "n": 1,
+      "d": 4,
+      "rate": 0.25
+    },
+    "direction_given_correct_kind": {
+      "n": 1,
+      "d": 2,
+      "rate": 0.5
+    },
+    "kind_and_direction_on_directional_references": {
+      "n": 1,
+      "d": 4,
+      "rate": 0.25
+    },
+    "false_no_relation": {
+      "n": 0,
+      "d": 4,
+      "rate": 0.0
+    },
+    "confusion_matrix": {
+      "duplicates": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "extends": {
+        "duplicates": 0,
+        "extends": 1,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "depends_on": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 1,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "contradicts": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "derived_from": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 1,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "supersedes": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "supports": {
+        "duplicates": 1,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "no_relation": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      }
+    },
+    "per_kind": {
+      "duplicates": {
+        "precision": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        },
+        "recall": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        }
+      },
+      "extends": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "depends_on": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "contradicts": {
+        "precision": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "recall": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        }
+      },
+      "derived_from": {
+        "precision": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "recall": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        }
+      },
+      "supersedes": {
+        "precision": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "recall": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        }
+      },
+      "supports": {
+        "precision": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        },
+        "recall": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        }
+      },
+      "no_relation": {
+        "precision": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "recall": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        }
+      }
+    },
+    "confidence_vs_joint_correctness": [
+      {
+        "lower": 0,
+        "upper": 0.5,
+        "joint_accuracy": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "mean_confidence": 0.2613693120739107
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.7,
+        "joint_accuracy": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "mean_confidence": null
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "joint_accuracy": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        },
+        "mean_confidence": 0.7020505005468429
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "joint_accuracy": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "mean_confidence": null
+      },
+      {
+        "lower": 0.9,
+        "upper": 1,
+        "joint_accuracy": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "mean_confidence": null
+      }
+    ],
+    "confidence_brier_joint": 0.35756697292713746,
+    "errors_by_category": {
+      "direction": 1,
+      "kind_confusion": 2
+    },
+    "overconfident_error_ids_at_0_90": [],
+    "decisions": [
+      {
+        "id": "p1-bg-report-extension",
+        "language": "bg",
+        "challenge": "saved_p1",
+        "reference": "extends",
+        "reference_direction": "a_to_b",
+        "predicted": "extends",
+        "predicted_direction": "b_to_a",
+        "kind_correct": true,
+        "correct": false,
+        "error": "direction",
+        "confidence": 0.7020505005468429,
+        "margin": 0.6047803213060893,
+        "probabilities": {
+          "contradicts": 0.005997266817282564,
+          "depends_on_a_to_b": 0.006564851134466941,
+          "depends_on_b_to_a": 0.017750489176907337,
+          "derived_from_a_to_b": 0.01857145750396315,
+          "derived_from_b_to_a": 0.010087044309422664,
+          "duplicates": 0.11855228634455063,
+          "extends_a_to_b": 0.024359044487268028,
+          "extends_b_to_a": 0.7233326076506399,
+          "no_relation": 0.003815893907575179,
+          "supersedes_a_to_b": 0.011816501074034407,
+          "supersedes_b_to_a": 0.017750489176907337,
+          "supports_a_to_b": 0.008046101111569502,
+          "supports_b_to_a": 0.012086671242541784,
+          "uncertain": 0.02126929606287059
+        },
+        "input_tokens": 1209,
+        "output_tokens": 434,
+        "estimated_microusd": 37
+      },
+      {
+        "id": "p1-41",
+        "language": "bg",
+        "challenge": "saved_p1",
+        "reference": "supports",
+        "reference_direction": "a_to_b",
+        "predicted": "duplicates",
+        "predicted_direction": "symmetric",
+        "kind_correct": false,
+        "correct": false,
+        "error": "kind_confusion",
+        "confidence": 0.3047376380979984,
+        "margin": 0.14840047116726812,
+        "probabilities": {
+          "contradicts": 0.003520878976288732,
+          "depends_on_a_to_b": 0.01637816062710494,
+          "depends_on_b_to_a": 0.021973399527271835,
+          "derived_from_a_to_b": 0.05551738685189704,
+          "derived_from_b_to_a": 0.01918624907428864,
+          "duplicates": 0.3543992353767128,
+          "extends_a_to_b": 0.04428438113735758,
+          "extends_b_to_a": 0.20599876420944468,
+          "no_relation": 0.006057308078025684,
+          "supersedes_a_to_b": 0.009099151973050654,
+          "supersedes_b_to_a": 0.013064310003311597,
+          "supports_a_to_b": 0.17191809479861742,
+          "supports_b_to_a": 0.0322701261649658,
+          "uncertain": 0.046332553201662574
+        },
+        "input_tokens": 1187,
+        "output_tokens": 427,
+        "estimated_microusd": 36
+      },
+      {
+        "id": "p1-26",
+        "language": "bg",
+        "challenge": "saved_p1",
+        "reference": "derived_from",
+        "reference_direction": "b_to_a",
+        "predicted": "supports",
+        "predicted_direction": "a_to_b",
+        "kind_correct": false,
+        "correct": false,
+        "error": "kind_confusion",
+        "confidence": 0.3350843072234507,
+        "margin": 0.23454119708099957,
+        "probabilities": {
+          "contradicts": 0.004067540504017225,
+          "depends_on_a_to_b": 0.1480370881979189,
+          "depends_on_b_to_a": 0.05232981278671737,
+          "derived_from_a_to_b": 0.13523807746225022,
+          "derived_from_b_to_a": 0.019796188689733575,
+          "duplicates": 0.008576717003285377,
+          "extends_a_to_b": 0.12354567175152893,
+          "extends_b_to_a": 0.030417312581028942,
+          "no_relation": 0.012314212592139667,
+          "supersedes_a_to_b": 0.006841359758247005,
+          "supersedes_b_to_a": 0.01442552569942458,
+          "supports_a_to_b": 0.38257828527891846,
+          "supports_b_to_a": 0.03644715549943341,
+          "uncertain": 0.025385052195356337
+        },
+        "input_tokens": 1323,
+        "output_tokens": 431,
+        "estimated_microusd": 40
+      },
+      {
+        "id": "p1-17",
+        "language": "bg",
+        "challenge": "saved_p1",
+        "reference": "depends_on",
+        "reference_direction": "a_to_b",
+        "predicted": "depends_on",
+        "predicted_direction": "a_to_b",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.144285990900283,
+        "margin": 0.033982991507609556,
+        "probabilities": {
+          "contradicts": 0.0694002868073005,
+          "depends_on_a_to_b": 0.20540842012169136,
+          "depends_on_b_to_a": 0.09523820690810463,
+          "derived_from_a_to_b": 0.014259739500047146,
+          "derived_from_b_to_a": 0.018285542368892217,
+          "duplicates": 0.014919259293652657,
+          "extends_a_to_b": 0.033665872451864816,
+          "extends_b_to_a": 0.09964301987318004,
+          "no_relation": 0.13674038381171594,
+          "supersedes_a_to_b": 0.00907307566093785,
+          "supersedes_b_to_a": 0.023984029420032523,
+          "supports_a_to_b": 0.03855644836119803,
+          "supports_b_to_a": 0.0694002868073005,
+          "uncertain": 0.1714254286140818
+        },
+        "input_tokens": 1186,
+        "output_tokens": 427,
+        "estimated_microusd": 36
+      }
+    ]
+  },
+  "by_language": {
+    "bg": {
+      "planned": 4,
+      "recorded": 4,
+      "scored": 4,
+      "missing_or_failed": [],
+      "kind_accuracy": {
+        "n": 2,
+        "d": 4,
+        "rate": 0.5
+      },
+      "kind_accuracy_over_planned": {
+        "n": 2,
+        "d": 4,
+        "rate": 0.5
+      },
+      "joint_accuracy": {
+        "n": 1,
+        "d": 4,
+        "rate": 0.25
+      },
+      "direction_given_correct_kind": {
+        "n": 1,
+        "d": 2,
+        "rate": 0.5
+      },
+      "kind_and_direction_on_directional_references": {
+        "n": 1,
+        "d": 4,
+        "rate": 0.25
+      },
+      "false_no_relation": {
+        "n": 0,
+        "d": 4,
+        "rate": 0.0
+      },
+      "confusion_matrix": {
+        "duplicates": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "extends": {
+          "duplicates": 0,
+          "extends": 1,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "depends_on": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 1,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "contradicts": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "derived_from": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 1,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supersedes": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supports": {
+          "duplicates": 1,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "no_relation": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        }
+      },
+      "per_kind": {
+        "duplicates": {
+          "precision": {
+            "n": 0,
+            "d": 1,
+            "rate": 0.0
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "extends": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "depends_on": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "contradicts": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "derived_from": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 1,
+            "rate": 0.0
+          }
+        },
+        "supersedes": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "supports": {
+          "precision": {
+            "n": 0,
+            "d": 1,
+            "rate": 0.0
+          },
+          "recall": {
+            "n": 0,
+            "d": 1,
+            "rate": 0.0
+          }
+        },
+        "no_relation": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        }
+      },
+      "confidence_vs_joint_correctness": [
+        {
+          "lower": 0,
+          "upper": 0.5,
+          "joint_accuracy": {
+            "n": 1,
+            "d": 3,
+            "rate": 0.3333333333333333
+          },
+          "mean_confidence": 0.2613693120739107
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.7,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 1,
+            "rate": 0.0
+          },
+          "mean_confidence": 0.7020505005468429
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.9,
+          "upper": 1,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        }
+      ],
+      "confidence_brier_joint": 0.35756697292713746,
+      "errors_by_category": {
+        "direction": 1,
+        "kind_confusion": 2
+      },
+      "overconfident_error_ids_at_0_90": [],
+      "decisions": [
+        {
+          "id": "p1-bg-report-extension",
+          "language": "bg",
+          "challenge": "saved_p1",
+          "reference": "extends",
+          "reference_direction": "a_to_b",
+          "predicted": "extends",
+          "predicted_direction": "b_to_a",
+          "kind_correct": true,
+          "correct": false,
+          "error": "direction",
+          "confidence": 0.7020505005468429,
+          "margin": 0.6047803213060893,
+          "probabilities": {
+            "contradicts": 0.005997266817282564,
+            "depends_on_a_to_b": 0.006564851134466941,
+            "depends_on_b_to_a": 0.017750489176907337,
+            "derived_from_a_to_b": 0.01857145750396315,
+            "derived_from_b_to_a": 0.010087044309422664,
+            "duplicates": 0.11855228634455063,
+            "extends_a_to_b": 0.024359044487268028,
+            "extends_b_to_a": 0.7233326076506399,
+            "no_relation": 0.003815893907575179,
+            "supersedes_a_to_b": 0.011816501074034407,
+            "supersedes_b_to_a": 0.017750489176907337,
+            "supports_a_to_b": 0.008046101111569502,
+            "supports_b_to_a": 0.012086671242541784,
+            "uncertain": 0.02126929606287059
+          },
+          "input_tokens": 1209,
+          "output_tokens": 434,
+          "estimated_microusd": 37
+        },
+        {
+          "id": "p1-41",
+          "language": "bg",
+          "challenge": "saved_p1",
+          "reference": "supports",
+          "reference_direction": "a_to_b",
+          "predicted": "duplicates",
+          "predicted_direction": "symmetric",
+          "kind_correct": false,
+          "correct": false,
+          "error": "kind_confusion",
+          "confidence": 0.3047376380979984,
+          "margin": 0.14840047116726812,
+          "probabilities": {
+            "contradicts": 0.003520878976288732,
+            "depends_on_a_to_b": 0.01637816062710494,
+            "depends_on_b_to_a": 0.021973399527271835,
+            "derived_from_a_to_b": 0.05551738685189704,
+            "derived_from_b_to_a": 0.01918624907428864,
+            "duplicates": 0.3543992353767128,
+            "extends_a_to_b": 0.04428438113735758,
+            "extends_b_to_a": 0.20599876420944468,
+            "no_relation": 0.006057308078025684,
+            "supersedes_a_to_b": 0.009099151973050654,
+            "supersedes_b_to_a": 0.013064310003311597,
+            "supports_a_to_b": 0.17191809479861742,
+            "supports_b_to_a": 0.0322701261649658,
+            "uncertain": 0.046332553201662574
+          },
+          "input_tokens": 1187,
+          "output_tokens": 427,
+          "estimated_microusd": 36
+        },
+        {
+          "id": "p1-26",
+          "language": "bg",
+          "challenge": "saved_p1",
+          "reference": "derived_from",
+          "reference_direction": "b_to_a",
+          "predicted": "supports",
+          "predicted_direction": "a_to_b",
+          "kind_correct": false,
+          "correct": false,
+          "error": "kind_confusion",
+          "confidence": 0.3350843072234507,
+          "margin": 0.23454119708099957,
+          "probabilities": {
+            "contradicts": 0.004067540504017225,
+            "depends_on_a_to_b": 0.1480370881979189,
+            "depends_on_b_to_a": 0.05232981278671737,
+            "derived_from_a_to_b": 0.13523807746225022,
+            "derived_from_b_to_a": 0.019796188689733575,
+            "duplicates": 0.008576717003285377,
+            "extends_a_to_b": 0.12354567175152893,
+            "extends_b_to_a": 0.030417312581028942,
+            "no_relation": 0.012314212592139667,
+            "supersedes_a_to_b": 0.006841359758247005,
+            "supersedes_b_to_a": 0.01442552569942458,
+            "supports_a_to_b": 0.38257828527891846,
+            "supports_b_to_a": 0.03644715549943341,
+            "uncertain": 0.025385052195356337
+          },
+          "input_tokens": 1323,
+          "output_tokens": 431,
+          "estimated_microusd": 40
+        },
+        {
+          "id": "p1-17",
+          "language": "bg",
+          "challenge": "saved_p1",
+          "reference": "depends_on",
+          "reference_direction": "a_to_b",
+          "predicted": "depends_on",
+          "predicted_direction": "a_to_b",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.144285990900283,
+          "margin": 0.033982991507609556,
+          "probabilities": {
+            "contradicts": 0.0694002868073005,
+            "depends_on_a_to_b": 0.20540842012169136,
+            "depends_on_b_to_a": 0.09523820690810463,
+            "derived_from_a_to_b": 0.014259739500047146,
+            "derived_from_b_to_a": 0.018285542368892217,
+            "duplicates": 0.014919259293652657,
+            "extends_a_to_b": 0.033665872451864816,
+            "extends_b_to_a": 0.09964301987318004,
+            "no_relation": 0.13674038381171594,
+            "supersedes_a_to_b": 0.00907307566093785,
+            "supersedes_b_to_a": 0.023984029420032523,
+            "supports_a_to_b": 0.03855644836119803,
+            "supports_b_to_a": 0.0694002868073005,
+            "uncertain": 0.1714254286140818
+          },
+          "input_tokens": 1186,
+          "output_tokens": 427,
+          "estimated_microusd": 36
+        }
+      ]
+    },
+    "en": {
+      "planned": 0,
+      "recorded": 0,
+      "scored": 0,
+      "missing_or_failed": [],
+      "kind_accuracy": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "kind_accuracy_over_planned": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "joint_accuracy": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "direction_given_correct_kind": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "kind_and_direction_on_directional_references": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "false_no_relation": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "confusion_matrix": {
+        "duplicates": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "extends": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "depends_on": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "contradicts": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "derived_from": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supersedes": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supports": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "no_relation": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        }
+      },
+      "per_kind": {
+        "duplicates": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "extends": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "depends_on": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "contradicts": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "derived_from": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "supersedes": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "supports": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "no_relation": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        }
+      },
+      "confidence_vs_joint_correctness": [
+        {
+          "lower": 0,
+          "upper": 0.5,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.7,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.9,
+          "upper": 1,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        }
+      ],
+      "confidence_brier_joint": null,
+      "errors_by_category": {},
+      "overconfident_error_ids_at_0_90": [],
+      "decisions": []
+    }
+  },
+  "usage": {
+    "reservations": 4,
+    "settled_requests": 4,
+    "provider_reported_input_tokens": 4905,
+    "provider_reported_output_tokens": 1719,
+    "settled_configured_rate_microusd": 149,
+    "held_microusd": 0,
+    "invoice_microusd": null
+  }
+}

@@ -1,0 +1,13 @@
+Frozen development selection examples
+fresh-baseline dispatch 32 251680
+fresh-baseline {'n': 16, 'd': 32, 'rate': 0.5} {'reservations': 32, 'settled_requests': 32, 'provider_reported_input_tokens': 39798, 'provider_reported_output_tokens': 13942, 'settled_configured_rate_microusd': 1209, 'held_microusd': 0, 'invoice_microusd': None}
+fresh-selected dispatch 32 251680
+fresh-selected {'n': 29, 'd': 32, 'rate': 0.90625} {'reservations': 32, 'settled_requests': 32, 'provider_reported_input_tokens': 62550, 'provider_reported_output_tokens': 14175, 'settled_configured_rate_microusd': 1889, 'held_microusd': 0, 'invoice_microusd': None}
+swap-baseline dispatch 32 251680
+swap-baseline {'n': 13, 'd': 32, 'rate': 0.40625} {'reservations': 32, 'settled_requests': 32, 'provider_reported_input_tokens': 39759, 'provider_reported_output_tokens': 13910, 'settled_configured_rate_microusd': 1208, 'held_microusd': 0, 'invoice_microusd': None}
+swap-selected dispatch 32 251680
+swap-selected {'n': 30, 'd': 32, 'rate': 0.9375} {'reservations': 32, 'settled_requests': 32, 'provider_reported_input_tokens': 62511, 'provider_reported_output_tokens': 14112, 'settled_configured_rate_microusd': 1889, 'held_microusd': 0, 'invoice_microusd': None}
+p1-baseline dispatch 4 31460
+p1-baseline {'n': 1, 'd': 4, 'rate': 0.25} {'reservations': 4, 'settled_requests': 4, 'provider_reported_input_tokens': 4905, 'provider_reported_output_tokens': 1719, 'settled_configured_rate_microusd': 149, 'held_microusd': 0, 'invoice_microusd': None}
+p1-selected dispatch 4 31460
+p1-selected {'n': 3, 'd': 4, 'rate': 0.75} {'reservations': 4, 'settled_requests': 4, 'provider_reported_input_tokens': 7749, 'provider_reported_output_tokens': 1747, 'settled_configured_rate_microusd': 234, 'held_microusd': 0, 'invoice_microusd': None}

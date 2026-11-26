@@ -1,0 +1,1526 @@
+{
+  "label_status": "editorial_reference_requires_independent_adjudication",
+  "approval_digest": "1a34244c7ed71a7aa23776b075132657a42ef8bd6fd0a95ca8f385f962596518",
+  "primary": {
+    "planned": 10,
+    "recorded": 10,
+    "scored": 10,
+    "missing_or_failed": [],
+    "kind_accuracy": {
+      "n": 6,
+      "d": 10,
+      "rate": 0.6
+    },
+    "kind_accuracy_over_planned": {
+      "n": 6,
+      "d": 10,
+      "rate": 0.6
+    },
+    "joint_accuracy": {
+      "n": 6,
+      "d": 10,
+      "rate": 0.6
+    },
+    "direction_given_correct_kind": {
+      "n": 3,
+      "d": 3,
+      "rate": 1.0
+    },
+    "kind_and_direction_on_directional_references": {
+      "n": 3,
+      "d": 4,
+      "rate": 0.75
+    },
+    "false_no_relation": {
+      "n": 0,
+      "d": 6,
+      "rate": 0.0
+    },
+    "confusion_matrix": {
+      "duplicates": {
+        "duplicates": 1,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "extends": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "depends_on": {
+        "duplicates": 1,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "contradicts": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 1,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "derived_from": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 1,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "supersedes": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 1,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "supports": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 1,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "no_relation": {
+        "duplicates": 2,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 1,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 1,
+        "uncertain": 0
+      }
+    },
+    "per_kind": {
+      "duplicates": {
+        "precision": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "extends": {
+        "precision": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "recall": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        }
+      },
+      "depends_on": {
+        "precision": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "recall": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        }
+      },
+      "contradicts": {
+        "precision": {
+          "n": 1,
+          "d": 2,
+          "rate": 0.5
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "derived_from": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "supersedes": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "supports": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "no_relation": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        }
+      }
+    },
+    "confidence_vs_joint_correctness": [
+      {
+        "lower": 0,
+        "upper": 0.5,
+        "joint_accuracy": {
+          "n": 0,
+          "d": 4,
+          "rate": 0.0
+        },
+        "mean_confidence": 0.30679754136656
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.7,
+        "joint_accuracy": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "mean_confidence": null
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "joint_accuracy": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "mean_confidence": 0.7656091249198573
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "joint_accuracy": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "mean_confidence": null
+      },
+      {
+        "lower": 0.9,
+        "upper": 1,
+        "joint_accuracy": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "mean_confidence": 0.970044593114855
+      }
+    ],
+    "confidence_brier_joint": 0.04504341270845298,
+    "errors_by_category": {
+      "kind_confusion": 1,
+      "false_positive": 3
+    },
+    "overconfident_error_ids_at_0_90": [],
+    "decisions": [
+      {
+        "id": "train-warehouse-initial-p1",
+        "language": "bg",
+        "challenge": "native_seed",
+        "reference": "contradicts",
+        "reference_direction": "symmetric",
+        "predicted": "contradicts",
+        "predicted_direction": "symmetric",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.9932757634218684,
+        "margin": 0.9914328189382255,
+        "probabilities": {
+          "contradicts": 0.9937560660345921,
+          "depends_on_a_to_b": 0.0003324758577993846,
+          "depends_on_b_to_a": 0.00025348124135640145,
+          "derived_from_a_to_b": 0.00020681650277112033,
+          "derived_from_b_to_a": 0.00019767399890384136,
+          "duplicates": 0.0003894799372276751,
+          "extends_a_to_b": 0.00029694144406427196,
+          "extends_b_to_a": 0.00036394135177995716,
+          "no_relation": 0.00027126854442150513,
+          "supersedes_a_to_b": 0.0006121278489871783,
+          "supersedes_b_to_a": 0.0023232470963665147,
+          "supports_a_to_b": 0.00016874254666730194,
+          "supports_b_to_a": 0.00015767792372294555,
+          "uncertain": 0.0006700596713397535
+        },
+        "input_tokens": 1702,
+        "output_tokens": 457,
+        "estimated_microusd": 52
+      },
+      {
+        "id": "train-cache-initial-p1",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "no_relation",
+        "reference_direction": "-",
+        "predicted": "no_relation",
+        "predicted_direction": "-",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.7656091249198573,
+        "margin": 0.7327350818445251,
+        "probabilities": {
+          "contradicts": 0.01497192451578122,
+          "depends_on_a_to_b": 0.02101577274442711,
+          "depends_on_b_to_a": 0.04961624843819954,
+          "derived_from_a_to_b": 0.007772485538034597,
+          "derived_from_b_to_a": 0.008317897892244169,
+          "duplicates": 0.006341606985405197,
+          "extends_a_to_b": 0.014310077270828597,
+          "extends_b_to_a": 0.043322820636834784,
+          "no_relation": 0.7823513302827246,
+          "supersedes_a_to_b": 0.002453858500471302,
+          "supersedes_b_to_a": 0.005793324294745989,
+          "supports_a_to_b": 0.014637260235826009,
+          "supports_b_to_a": 0.016022536574225532,
+          "uncertain": 0.013072856090251323
+        },
+        "input_tokens": 1554,
+        "output_tokens": 432,
+        "estimated_microusd": 47
+      },
+      {
+        "id": "train-package-initial-p1",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "depends_on",
+        "reference_direction": "b_to_a",
+        "predicted": "duplicates",
+        "predicted_direction": "symmetric",
+        "kind_correct": false,
+        "correct": false,
+        "error": "kind_confusion",
+        "confidence": 0.3739861056062667,
+        "margin": 0.15229349363971728,
+        "probabilities": {
+          "contradicts": 0.007319959348293733,
+          "depends_on_a_to_b": 0.052319277489827135,
+          "depends_on_b_to_a": 0.26640789013753036,
+          "derived_from_a_to_b": 0.017676847798725914,
+          "derived_from_b_to_a": 0.014422620664594503,
+          "duplicates": 0.41870138377724764,
+          "extends_a_to_b": 0.04173335913767254,
+          "extends_b_to_a": 0.06559042217196086,
+          "no_relation": 0.025960223967865827,
+          "supersedes_a_to_b": 0.004352092467302188,
+          "supersedes_b_to_a": 0.010995883729569526,
+          "supports_a_to_b": 0.016148547550569072,
+          "supports_b_to_a": 0.026553774433530252,
+          "uncertain": 0.03181771732531043
+        },
+        "input_tokens": 1537,
+        "output_tokens": 432,
+        "estimated_microusd": 47
+      },
+      {
+        "id": "train-cancel-initial-p1",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "no_relation",
+        "reference_direction": "-",
+        "predicted": "contradicts",
+        "predicted_direction": "symmetric",
+        "kind_correct": false,
+        "correct": false,
+        "error": "false_positive",
+        "confidence": 0.22785765915073977,
+        "margin": 0.1108991025695828,
+        "probabilities": {
+          "contradicts": 0.2830106834971155,
+          "depends_on_a_to_b": 0.026358961322560125,
+          "depends_on_b_to_a": 0.014978975570416761,
+          "derived_from_a_to_b": 0.028853585137419816,
+          "derived_from_b_to_a": 0.010915212028234861,
+          "duplicates": 0.016396592844372816,
+          "extends_a_to_b": 0.019647005396513116,
+          "extends_b_to_a": 0.07980002984963273,
+          "no_relation": 0.1721115809275327,
+          "supersedes_a_to_b": 0.16450322704846337,
+          "supersedes_b_to_a": 0.10950980774565205,
+          "supports_a_to_b": 0.008321811212548673,
+          "supports_b_to_a": 0.04638469462139454,
+          "uncertain": 0.01920783279814293
+        },
+        "input_tokens": 1623,
+        "output_tokens": 430,
+        "estimated_microusd": 49
+      },
+      {
+        "id": "train-kiosk-initial-p1",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "duplicates",
+        "reference_direction": "symmetric",
+        "predicted": "duplicates",
+        "predicted_direction": "symmetric",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.9406050532833486,
+        "margin": 0.9330796674286834,
+        "probabilities": {
+          "contradicts": 0.0036322021395969266,
+          "depends_on_a_to_b": 0.0014376000163409874,
+          "depends_on_b_to_a": 0.0015736550808490397,
+          "derived_from_a_to_b": 0.0016464373645197652,
+          "derived_from_b_to_a": 0.001722585681108309,
+          "duplicates": 0.9448475494773951,
+          "extends_a_to_b": 0.011247672220133589,
+          "extends_b_to_a": 0.011767882048711755,
+          "no_relation": 0.0015736550808490397,
+          "supersedes_a_to_b": 0.0011997624447355755,
+          "supersedes_b_to_a": 0.0036322021395969266,
+          "supports_a_to_b": 0.004254955249468965,
+          "supports_b_to_a": 0.005215015731052513,
+          "uncertain": 0.006248825325641449
+        },
+        "input_tokens": 1559,
+        "output_tokens": 442,
+        "estimated_microusd": 47
+      },
+      {
+        "id": "train-guards-initial-p1",
+        "language": "bg",
+        "challenge": "native_seed",
+        "reference": "no_relation",
+        "reference_direction": "-",
+        "predicted": "duplicates",
+        "predicted_direction": "symmetric",
+        "kind_correct": false,
+        "correct": false,
+        "error": "false_positive",
+        "confidence": 0.30699146592082927,
+        "margin": 0.04521799127531323,
+        "probabilities": {
+          "contradicts": 0.31127408422259967,
+          "depends_on_a_to_b": 0.01610661312287005,
+          "depends_on_b_to_a": 0.012847710514490726,
+          "derived_from_a_to_b": 0.01147457129229645,
+          "derived_from_b_to_a": 0.015050494245234592,
+          "duplicates": 0.3564920754979129,
+          "extends_a_to_b": 0.022103149639423864,
+          "extends_b_to_a": 0.038895607338760296,
+          "no_relation": 0.1729333267015094,
+          "supersedes_a_to_b": 0.0023576901502889176,
+          "supersedes_b_to_a": 0.005956878472669372,
+          "supports_a_to_b": 0.01147457129229645,
+          "supports_b_to_a": 0.015394605832406092,
+          "uncertain": 0.007638621677241201
+        },
+        "input_tokens": 1691,
+        "output_tokens": 431,
+        "estimated_microusd": 51
+      },
+      {
+        "id": "train-docs-initial-p1",
+        "language": "bg",
+        "challenge": "native_seed",
+        "reference": "supersedes",
+        "reference_direction": "a_to_b",
+        "predicted": "supersedes",
+        "predicted_direction": "a_to_b",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.9981989964827205,
+        "margin": 0.9979089115620332,
+        "probabilities": {
+          "contradicts": 0.00041872802906436473,
+          "depends_on_a_to_b": 7.344418312601003e-05,
+          "depends_on_b_to_a": 6.709437508977622e-05,
+          "derived_from_a_to_b": 5.7274484720700516e-05,
+          "derived_from_b_to_a": 4.2690261083032946e-05,
+          "duplicates": 0.00010309199957700494,
+          "extends_a_to_b": 0.00010309199957700494,
+          "extends_b_to_a": 0.00012076745372298296,
+          "no_relation": 0.00011032619295614858,
+          "supersedes_a_to_b": 0.9983276395910976,
+          "supersedes_b_to_a": 0.0003494534060713702,
+          "supports_a_to_b": 5.1153083538366176e-05,
+          "supports_b_to_a": 4.889181421180449e-05,
+          "uncertain": 0.00012635312616383486
+        },
+        "input_tokens": 1618,
+        "output_tokens": 461,
+        "estimated_microusd": 49
+      },
+      {
+        "id": "train-reported-initial-p1",
+        "language": "bg",
+        "challenge": "native_seed",
+        "reference": "no_relation",
+        "reference_direction": "-",
+        "predicted": "duplicates",
+        "predicted_direction": "symmetric",
+        "kind_correct": false,
+        "correct": false,
+        "error": "false_positive",
+        "confidence": 0.3183549347884043,
+        "margin": 0.0317337526121661,
+        "probabilities": {
+          "contradicts": 0.03496724884588511,
+          "depends_on_a_to_b": 0.013227988582705606,
+          "depends_on_b_to_a": 0.009859654529722992,
+          "derived_from_a_to_b": 0.016212674529723838,
+          "derived_from_b_to_a": 0.02789221447073253,
+          "duplicates": 0.367043868017804,
+          "extends_a_to_b": 0.02789221447073253,
+          "extends_b_to_a": 0.02126516489898771,
+          "no_relation": 0.04798565258771324,
+          "supersedes_a_to_b": 0.004271705346266635,
+          "supersedes_b_to_a": 0.019426627889727186,
+          "supports_a_to_b": 0.04798565258771324,
+          "supports_b_to_a": 0.3353101154056379,
+          "uncertain": 0.026659217836647476
+        },
+        "input_tokens": 1568,
+        "output_tokens": 426,
+        "estimated_microusd": 48
+      },
+      {
+        "id": "train-failover-initial-p1",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "supports",
+        "reference_direction": "a_to_b",
+        "predicted": "supports",
+        "predicted_direction": "a_to_b",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.934676805505329,
+        "margin": 0.9182843596733885,
+        "probabilities": {
+          "contradicts": 0.0009301683855733818,
+          "depends_on_a_to_b": 0.001397277943048612,
+          "depends_on_b_to_a": 0.0014619033485648082,
+          "derived_from_a_to_b": 0.0013660448759975168,
+          "derived_from_b_to_a": 0.003611042438504249,
+          "duplicates": 0.004326885615731384,
+          "extends_a_to_b": 0.021058388295845505,
+          "extends_b_to_a": 0.005184637907739593,
+          "no_relation": 0.002196038167028427,
+          "supersedes_a_to_b": 0.0005786109316387653,
+          "supersedes_b_to_a": 0.0012479399008352868,
+          "supports_a_to_b": 0.939342747969234,
+          "supports_b_to_a": 0.014666939322451772,
+          "uncertain": 0.0026313748978067223
+        },
+        "input_tokens": 1668,
+        "output_tokens": 441,
+        "estimated_microusd": 51
+      },
+      {
+        "id": "train-battery-initial-p1",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "derived_from",
+        "reference_direction": "a_to_b",
+        "predicted": "derived_from",
+        "predicted_direction": "a_to_b",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.9834663468810095,
+        "margin": 0.9775189708533241,
+        "probabilities": {
+          "contradicts": 0.00031486574235444175,
+          "depends_on_a_to_b": 0.0026363536140358006,
+          "depends_on_b_to_a": 0.0003947334964283162,
+          "derived_from_a_to_b": 0.9846473221037946,
+          "derived_from_b_to_a": 0.0006946247061010292,
+          "duplicates": 0.0007603642669241887,
+          "extends_a_to_b": 0.0010673072477494587,
+          "extends_b_to_a": 0.0005797054901703323,
+          "no_relation": 0.00019586212376181047,
+          "supersedes_a_to_b": 0.00014932626074207555,
+          "supersedes_b_to_a": 0.0002812134181113249,
+          "supports_a_to_b": 0.0006203847308935824,
+          "supports_b_to_a": 0.00712835125047054,
+          "uncertain": 0.0005295855484624786
+        },
+        "input_tokens": 1587,
+        "output_tokens": 452,
+        "estimated_microusd": 48
+      }
+    ]
+  },
+  "by_language": {
+    "bg": {
+      "planned": 4,
+      "recorded": 4,
+      "scored": 4,
+      "missing_or_failed": [],
+      "kind_accuracy": {
+        "n": 2,
+        "d": 4,
+        "rate": 0.5
+      },
+      "kind_accuracy_over_planned": {
+        "n": 2,
+        "d": 4,
+        "rate": 0.5
+      },
+      "joint_accuracy": {
+        "n": 2,
+        "d": 4,
+        "rate": 0.5
+      },
+      "direction_given_correct_kind": {
+        "n": 1,
+        "d": 1,
+        "rate": 1.0
+      },
+      "kind_and_direction_on_directional_references": {
+        "n": 1,
+        "d": 1,
+        "rate": 1.0
+      },
+      "false_no_relation": {
+        "n": 0,
+        "d": 2,
+        "rate": 0.0
+      },
+      "confusion_matrix": {
+        "duplicates": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "extends": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "depends_on": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "contradicts": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 1,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "derived_from": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supersedes": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 1,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supports": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "no_relation": {
+          "duplicates": 2,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        }
+      },
+      "per_kind": {
+        "duplicates": {
+          "precision": {
+            "n": 0,
+            "d": 2,
+            "rate": 0.0
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "extends": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "depends_on": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "contradicts": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "derived_from": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "supersedes": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "supports": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "no_relation": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 2,
+            "rate": 0.0
+          }
+        }
+      },
+      "confidence_vs_joint_correctness": [
+        {
+          "lower": 0,
+          "upper": 0.5,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 2,
+            "rate": 0.0
+          },
+          "mean_confidence": 0.31267320035461676
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.7,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.9,
+          "upper": 1,
+          "joint_accuracy": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0
+          },
+          "mean_confidence": 0.9957373799522944
+        }
+      ],
+      "confidence_brier_joint": 0.04891052090589419,
+      "errors_by_category": {
+        "false_positive": 2
+      },
+      "overconfident_error_ids_at_0_90": [],
+      "decisions": [
+        {
+          "id": "train-warehouse-initial-p1",
+          "language": "bg",
+          "challenge": "native_seed",
+          "reference": "contradicts",
+          "reference_direction": "symmetric",
+          "predicted": "contradicts",
+          "predicted_direction": "symmetric",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.9932757634218684,
+          "margin": 0.9914328189382255,
+          "probabilities": {
+            "contradicts": 0.9937560660345921,
+            "depends_on_a_to_b": 0.0003324758577993846,
+            "depends_on_b_to_a": 0.00025348124135640145,
+            "derived_from_a_to_b": 0.00020681650277112033,
+            "derived_from_b_to_a": 0.00019767399890384136,
+            "duplicates": 0.0003894799372276751,
+            "extends_a_to_b": 0.00029694144406427196,
+            "extends_b_to_a": 0.00036394135177995716,
+            "no_relation": 0.00027126854442150513,
+            "supersedes_a_to_b": 0.0006121278489871783,
+            "supersedes_b_to_a": 0.0023232470963665147,
+            "supports_a_to_b": 0.00016874254666730194,
+            "supports_b_to_a": 0.00015767792372294555,
+            "uncertain": 0.0006700596713397535
+          },
+          "input_tokens": 1702,
+          "output_tokens": 457,
+          "estimated_microusd": 52
+        },
+        {
+          "id": "train-guards-initial-p1",
+          "language": "bg",
+          "challenge": "native_seed",
+          "reference": "no_relation",
+          "reference_direction": "-",
+          "predicted": "duplicates",
+          "predicted_direction": "symmetric",
+          "kind_correct": false,
+          "correct": false,
+          "error": "false_positive",
+          "confidence": 0.30699146592082927,
+          "margin": 0.04521799127531323,
+          "probabilities": {
+            "contradicts": 0.31127408422259967,
+            "depends_on_a_to_b": 0.01610661312287005,
+            "depends_on_b_to_a": 0.012847710514490726,
+            "derived_from_a_to_b": 0.01147457129229645,
+            "derived_from_b_to_a": 0.015050494245234592,
+            "duplicates": 0.3564920754979129,
+            "extends_a_to_b": 0.022103149639423864,
+            "extends_b_to_a": 0.038895607338760296,
+            "no_relation": 0.1729333267015094,
+            "supersedes_a_to_b": 0.0023576901502889176,
+            "supersedes_b_to_a": 0.005956878472669372,
+            "supports_a_to_b": 0.01147457129229645,
+            "supports_b_to_a": 0.015394605832406092,
+            "uncertain": 0.007638621677241201
+          },
+          "input_tokens": 1691,
+          "output_tokens": 431,
+          "estimated_microusd": 51
+        },
+        {
+          "id": "train-docs-initial-p1",
+          "language": "bg",
+          "challenge": "native_seed",
+          "reference": "supersedes",
+          "reference_direction": "a_to_b",
+          "predicted": "supersedes",
+          "predicted_direction": "a_to_b",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.9981989964827205,
+          "margin": 0.9979089115620332,
+          "probabilities": {
+            "contradicts": 0.00041872802906436473,
+            "depends_on_a_to_b": 7.344418312601003e-05,
+            "depends_on_b_to_a": 6.709437508977622e-05,
+            "derived_from_a_to_b": 5.7274484720700516e-05,
+            "derived_from_b_to_a": 4.2690261083032946e-05,
+            "duplicates": 0.00010309199957700494,
+            "extends_a_to_b": 0.00010309199957700494,
+            "extends_b_to_a": 0.00012076745372298296,
+            "no_relation": 0.00011032619295614858,
+            "supersedes_a_to_b": 0.9983276395910976,
+            "supersedes_b_to_a": 0.0003494534060713702,
+            "supports_a_to_b": 5.1153083538366176e-05,
+            "supports_b_to_a": 4.889181421180449e-05,
+            "uncertain": 0.00012635312616383486
+          },
+          "input_tokens": 1618,
+          "output_tokens": 461,
+          "estimated_microusd": 49
+        },
+        {
+          "id": "train-reported-initial-p1",
+          "language": "bg",
+          "challenge": "native_seed",
+          "reference": "no_relation",
+          "reference_direction": "-",
+          "predicted": "duplicates",
+          "predicted_direction": "symmetric",
+          "kind_correct": false,
+          "correct": false,
+          "error": "false_positive",
+          "confidence": 0.3183549347884043,
+          "margin": 0.0317337526121661,
+          "probabilities": {
+            "contradicts": 0.03496724884588511,
+            "depends_on_a_to_b": 0.013227988582705606,
+            "depends_on_b_to_a": 0.009859654529722992,
+            "derived_from_a_to_b": 0.016212674529723838,
+            "derived_from_b_to_a": 0.02789221447073253,
+            "duplicates": 0.367043868017804,
+            "extends_a_to_b": 0.02789221447073253,
+            "extends_b_to_a": 0.02126516489898771,
+            "no_relation": 0.04798565258771324,
+            "supersedes_a_to_b": 0.004271705346266635,
+            "supersedes_b_to_a": 0.019426627889727186,
+            "supports_a_to_b": 0.04798565258771324,
+            "supports_b_to_a": 0.3353101154056379,
+            "uncertain": 0.026659217836647476
+          },
+          "input_tokens": 1568,
+          "output_tokens": 426,
+          "estimated_microusd": 48
+        }
+      ]
+    },
+    "en": {
+      "planned": 6,
+      "recorded": 6,
+      "scored": 6,
+      "missing_or_failed": [],
+      "kind_accuracy": {
+        "n": 4,
+        "d": 6,
+        "rate": 0.6666666666666666
+      },
+      "kind_accuracy_over_planned": {
+        "n": 4,
+        "d": 6,
+        "rate": 0.6666666666666666
+      },
+      "joint_accuracy": {
+        "n": 4,
+        "d": 6,
+        "rate": 0.6666666666666666
+      },
+      "direction_given_correct_kind": {
+        "n": 2,
+        "d": 2,
+        "rate": 1.0
+      },
+      "kind_and_direction_on_directional_references": {
+        "n": 2,
+        "d": 3,
+        "rate": 0.6666666666666666
+      },
+      "false_no_relation": {
+        "n": 0,
+        "d": 4,
+        "rate": 0.0
+      },
+      "confusion_matrix": {
+        "duplicates": {
+          "duplicates": 1,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "extends": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "depends_on": {
+          "duplicates": 1,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "contradicts": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "derived_from": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 1,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supersedes": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supports": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 1,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "no_relation": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 1,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 1,
+          "uncertain": 0
+        }
+      },
+      "per_kind": {
+        "duplicates": {
+          "precision": {
+            "n": 1,
+            "d": 2,
+            "rate": 0.5
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "extends": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "depends_on": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 1,
+            "rate": 0.0
+          }
+        },
+        "contradicts": {
+          "precision": {
+            "n": 0,
+            "d": 1,
+            "rate": 0.0
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "derived_from": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "supersedes": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "supports": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "no_relation": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 2,
+            "rate": 0.5
+          }
+        }
+      },
+      "confidence_vs_joint_correctness": [
+        {
+          "lower": 0,
+          "upper": 0.5,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 2,
+            "rate": 0.0
+          },
+          "mean_confidence": 0.30092188237850326
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.7,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "joint_accuracy": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "mean_confidence": 0.7656091249198573
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.9,
+          "upper": 1,
+          "joint_accuracy": {
+            "n": 3,
+            "d": 3,
+            "rate": 1.0
+          },
+          "mean_confidence": 0.9529160685565624
+        }
+      ],
+      "confidence_brier_joint": 0.0424653405768255,
+      "errors_by_category": {
+        "kind_confusion": 1,
+        "false_positive": 1
+      },
+      "overconfident_error_ids_at_0_90": [],
+      "decisions": [
+        {
+          "id": "train-cache-initial-p1",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "no_relation",
+          "reference_direction": "-",
+          "predicted": "no_relation",
+          "predicted_direction": "-",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.7656091249198573,
+          "margin": 0.7327350818445251,
+          "probabilities": {
+            "contradicts": 0.01497192451578122,
+            "depends_on_a_to_b": 0.02101577274442711,
+            "depends_on_b_to_a": 0.04961624843819954,
+            "derived_from_a_to_b": 0.007772485538034597,
+            "derived_from_b_to_a": 0.008317897892244169,
+            "duplicates": 0.006341606985405197,
+            "extends_a_to_b": 0.014310077270828597,
+            "extends_b_to_a": 0.043322820636834784,
+            "no_relation": 0.7823513302827246,
+            "supersedes_a_to_b": 0.002453858500471302,
+            "supersedes_b_to_a": 0.005793324294745989,
+            "supports_a_to_b": 0.014637260235826009,
+            "supports_b_to_a": 0.016022536574225532,
+            "uncertain": 0.013072856090251323
+          },
+          "input_tokens": 1554,
+          "output_tokens": 432,
+          "estimated_microusd": 47
+        },
+        {
+          "id": "train-package-initial-p1",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "depends_on",
+          "reference_direction": "b_to_a",
+          "predicted": "duplicates",
+          "predicted_direction": "symmetric",
+          "kind_correct": false,
+          "correct": false,
+          "error": "kind_confusion",
+          "confidence": 0.3739861056062667,
+          "margin": 0.15229349363971728,
+          "probabilities": {
+            "contradicts": 0.007319959348293733,
+            "depends_on_a_to_b": 0.052319277489827135,
+            "depends_on_b_to_a": 0.26640789013753036,
+            "derived_from_a_to_b": 0.017676847798725914,
+            "derived_from_b_to_a": 0.014422620664594503,
+            "duplicates": 0.41870138377724764,
+            "extends_a_to_b": 0.04173335913767254,
+            "extends_b_to_a": 0.06559042217196086,
+            "no_relation": 0.025960223967865827,
+            "supersedes_a_to_b": 0.004352092467302188,
+            "supersedes_b_to_a": 0.010995883729569526,
+            "supports_a_to_b": 0.016148547550569072,
+            "supports_b_to_a": 0.026553774433530252,
+            "uncertain": 0.03181771732531043
+          },
+          "input_tokens": 1537,
+          "output_tokens": 432,
+          "estimated_microusd": 47
+        },
+        {
+          "id": "train-cancel-initial-p1",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "no_relation",
+          "reference_direction": "-",
+          "predicted": "contradicts",
+          "predicted_direction": "symmetric",
+          "kind_correct": false,
+          "correct": false,
+          "error": "false_positive",
+          "confidence": 0.22785765915073977,
+          "margin": 0.1108991025695828,
+          "probabilities": {
+            "contradicts": 0.2830106834971155,
+            "depends_on_a_to_b": 0.026358961322560125,
+            "depends_on_b_to_a": 0.014978975570416761,
+            "derived_from_a_to_b": 0.028853585137419816,
+            "derived_from_b_to_a": 0.010915212028234861,
+            "duplicates": 0.016396592844372816,
+            "extends_a_to_b": 0.019647005396513116,
+            "extends_b_to_a": 0.07980002984963273,
+            "no_relation": 0.1721115809275327,
+            "supersedes_a_to_b": 0.16450322704846337,
+            "supersedes_b_to_a": 0.10950980774565205,
+            "supports_a_to_b": 0.008321811212548673,
+            "supports_b_to_a": 0.04638469462139454,
+            "uncertain": 0.01920783279814293
+          },
+          "input_tokens": 1623,
+          "output_tokens": 430,
+          "estimated_microusd": 49
+        },
+        {
+          "id": "train-kiosk-initial-p1",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "duplicates",
+          "reference_direction": "symmetric",
+          "predicted": "duplicates",
+          "predicted_direction": "symmetric",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.9406050532833486,
+          "margin": 0.9330796674286834,
+          "probabilities": {
+            "contradicts": 0.0036322021395969266,
+            "depends_on_a_to_b": 0.0014376000163409874,
+            "depends_on_b_to_a": 0.0015736550808490397,
+            "derived_from_a_to_b": 0.0016464373645197652,
+            "derived_from_b_to_a": 0.001722585681108309,
+            "duplicates": 0.9448475494773951,
+            "extends_a_to_b": 0.011247672220133589,
+            "extends_b_to_a": 0.011767882048711755,
+            "no_relation": 0.0015736550808490397,
+            "supersedes_a_to_b": 0.0011997624447355755,
+            "supersedes_b_to_a": 0.0036322021395969266,
+            "supports_a_to_b": 0.004254955249468965,
+            "supports_b_to_a": 0.005215015731052513,
+            "uncertain": 0.006248825325641449
+          },
+          "input_tokens": 1559,
+          "output_tokens": 442,
+          "estimated_microusd": 47
+        },
+        {
+          "id": "train-failover-initial-p1",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "supports",
+          "reference_direction": "a_to_b",
+          "predicted": "supports",
+          "predicted_direction": "a_to_b",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.934676805505329,
+          "margin": 0.9182843596733885,
+          "probabilities": {
+            "contradicts": 0.0009301683855733818,
+            "depends_on_a_to_b": 0.001397277943048612,
+            "depends_on_b_to_a": 0.0014619033485648082,
+            "derived_from_a_to_b": 0.0013660448759975168,
+            "derived_from_b_to_a": 0.003611042438504249,
+            "duplicates": 0.004326885615731384,
+            "extends_a_to_b": 0.021058388295845505,
+            "extends_b_to_a": 0.005184637907739593,
+            "no_relation": 0.002196038167028427,
+            "supersedes_a_to_b": 0.0005786109316387653,
+            "supersedes_b_to_a": 0.0012479399008352868,
+            "supports_a_to_b": 0.939342747969234,
+            "supports_b_to_a": 0.014666939322451772,
+            "uncertain": 0.0026313748978067223
+          },
+          "input_tokens": 1668,
+          "output_tokens": 441,
+          "estimated_microusd": 51
+        },
+        {
+          "id": "train-battery-initial-p1",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "derived_from",
+          "reference_direction": "a_to_b",
+          "predicted": "derived_from",
+          "predicted_direction": "a_to_b",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.9834663468810095,
+          "margin": 0.9775189708533241,
+          "probabilities": {
+            "contradicts": 0.00031486574235444175,
+            "depends_on_a_to_b": 0.0026363536140358006,
+            "depends_on_b_to_a": 0.0003947334964283162,
+            "derived_from_a_to_b": 0.9846473221037946,
+            "derived_from_b_to_a": 0.0006946247061010292,
+            "duplicates": 0.0007603642669241887,
+            "extends_a_to_b": 0.0010673072477494587,
+            "extends_b_to_a": 0.0005797054901703323,
+            "no_relation": 0.00019586212376181047,
+            "supersedes_a_to_b": 0.00014932626074207555,
+            "supersedes_b_to_a": 0.0002812134181113249,
+            "supports_a_to_b": 0.0006203847308935824,
+            "supports_b_to_a": 0.00712835125047054,
+            "uncertain": 0.0005295855484624786
+          },
+          "input_tokens": 1587,
+          "output_tokens": 452,
+          "estimated_microusd": 48
+        }
+      ]
+    }
+  },
+  "usage": {
+    "reservations": 10,
+    "settled_requests": 10,
+    "provider_reported_input_tokens": 16107,
+    "provider_reported_output_tokens": 4404,
+    "settled_configured_rate_microusd": 489,
+    "held_microusd": 0,
+    "invoice_microusd": null
+  }
+}

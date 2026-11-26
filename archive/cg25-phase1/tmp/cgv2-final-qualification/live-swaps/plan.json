@@ -1,0 +1,59 @@
+{
+  "approval_digest": "99b56ca2e0328c291bf3f9505f3495b43ad05e2b7e288034c5795f0c14c79ec9",
+  "plan": {
+    "corpus_sha256": "901862999dff749d768a133f7a462682619cb5a11097337e3ceaf5f926dcc2e5",
+    "descriptor": {
+      "capability_version": "drex.systemone.examples.2",
+      "input_microusd_per_million": 30000,
+      "max_batch": 3,
+      "max_input_bytes": 24576,
+      "max_output_tokens": 32768,
+      "mode": "cloud",
+      "model": "drex-max-v1.1",
+      "output_microusd_per_million": 0,
+      "provider": "drex",
+      "reasoning": false,
+      "revision": "drex-max-v1.1",
+      "structured": true
+    },
+    "drex_operation": "845ee85417465f07f98eeb43153b0e14f66ba795bbd6068d2d7f147a65206966",
+    "endpoint": "https://console.nace.ai/v1/systemone",
+    "max_microusd": 62920,
+    "max_requests": 8,
+    "requests": [
+      [
+        "fresh-15-swap",
+        "fc574dbefa15108e53832229f42b8b674ec4ddb2c6eeb6e25f10b8f24cb0dc12"
+      ],
+      [
+        "fresh-28-swap",
+        "6ebd443ac60d3c59b814572df6e45b13fa2ae1c36dccd3275c7b407877dde9cc"
+      ],
+      [
+        "fresh-22-swap",
+        "399195af15076787eaf82d4d29976dd65824734a809ef87eca2a39db01a917b7"
+      ],
+      [
+        "fresh-19-swap",
+        "39aa25b94280743d273128b23f60a4b35f3da005df8f98003b864d443997e8d8"
+      ],
+      [
+        "fresh-29-swap",
+        "0349df17198ff6d402464639a384fb17309d2b7cbd7a600b4c7c875498afd6f7"
+      ],
+      [
+        "fresh-09-swap",
+        "3d9e3ddb9832cf62939fc7c2b0e98be66c833f069497a90f6b93595b8aee0862"
+      ],
+      [
+        "fresh-05-swap",
+        "816fc4087204023766a64f148bdb5093d9eba24463f0641637a5a920b365697a"
+      ],
+      [
+        "fresh-02-swap",
+        "9f37f00eb5d6edf0357b8e6007383759476483fdb10dcd5dc5ce4272b1bf0556"
+      ]
+    ],
+    "scope": "cg2.drex-development.1"
+  }
+}

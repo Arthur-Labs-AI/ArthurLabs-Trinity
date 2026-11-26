@@ -1,0 +1,55 @@
+{
+  "approval_digest": "4a66244f9367615c9d6eea4ae53a4abe0e8b7c104691fba3d5ef1421ae3faee5",
+  "rows": [
+    {
+      "id": "p1-bg-report-extension",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "p1-41",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "competing_kinds",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "p1-26",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "p1-17",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "explicit_prerequisite",
+          "high_consequence",
+          "low_confidence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    }
+  ]
+}

@@ -1,0 +1,1786 @@
+{
+  "label_status": "editorial_reference_requires_independent_adjudication",
+  "approval_digest": "2bd6cbd3480cb92dbbd82f7e14ba2a8ac45758431c3aff35daf5a898eb867c92",
+  "primary": {
+    "planned": 14,
+    "recorded": 14,
+    "scored": 14,
+    "missing_or_failed": [],
+    "kind_accuracy": {
+      "n": 13,
+      "d": 14,
+      "rate": 0.9285714285714286
+    },
+    "kind_accuracy_over_planned": {
+      "n": 13,
+      "d": 14,
+      "rate": 0.9285714285714286
+    },
+    "joint_accuracy": {
+      "n": 13,
+      "d": 14,
+      "rate": 0.9285714285714286
+    },
+    "direction_given_correct_kind": {
+      "n": 3,
+      "d": 3,
+      "rate": 1.0
+    },
+    "kind_and_direction_on_directional_references": {
+      "n": 3,
+      "d": 3,
+      "rate": 1.0
+    },
+    "false_no_relation": {
+      "n": 0,
+      "d": 5,
+      "rate": 0.0
+    },
+    "confusion_matrix": {
+      "duplicates": {
+        "duplicates": 1,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "extends": {
+        "duplicates": 0,
+        "extends": 1,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "depends_on": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 1,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "contradicts": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 1,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "derived_from": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "supersedes": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 1,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "supports": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "no_relation": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 1,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 8,
+        "uncertain": 0
+      }
+    },
+    "per_kind": {
+      "duplicates": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "extends": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "depends_on": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "contradicts": {
+        "precision": {
+          "n": 1,
+          "d": 2,
+          "rate": 0.5
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "derived_from": {
+        "precision": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "recall": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        }
+      },
+      "supersedes": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "supports": {
+        "precision": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "recall": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        }
+      },
+      "no_relation": {
+        "precision": {
+          "n": 8,
+          "d": 8,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 8,
+          "d": 9,
+          "rate": 0.8888888888888888
+        }
+      }
+    },
+    "confidence_vs_joint_correctness": [
+      {
+        "lower": 0,
+        "upper": 0.5,
+        "joint_accuracy": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "mean_confidence": 0.48981469516679516
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.7,
+        "joint_accuracy": {
+          "n": 3,
+          "d": 4,
+          "rate": 0.75
+        },
+        "mean_confidence": 0.583616688050679
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "joint_accuracy": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "mean_confidence": 0.750659887724766
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "joint_accuracy": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "mean_confidence": 0.808647530757533
+      },
+      {
+        "lower": 0.9,
+        "upper": 1,
+        "joint_accuracy": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "mean_confidence": 0.9850816166183266
+      }
+    ],
+    "confidence_brier_joint": 0.08487998812302165,
+    "errors_by_category": {
+      "false_positive": 1
+    },
+    "overconfident_error_ids_at_0_90": [],
+    "decisions": [
+      {
+        "id": "dev-intake-initial-p2",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "no_relation",
+        "reference_direction": "-",
+        "predicted": "no_relation",
+        "predicted_direction": "-",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.9570922053739435,
+        "margin": 0.9555297310693939,
+        "probabilities": {
+          "contradicts": 0.004422762016515881,
+          "depends_on_a_to_b": 0.004627316777839368,
+          "depends_on_b_to_a": 0.0029442326970723267,
+          "derived_from_a_to_b": 0.0022446976767649257,
+          "derived_from_b_to_a": 0.0026295585860878113,
+          "duplicates": 0.004132757011002738,
+          "extends_a_to_b": 0.0033719356094745016,
+          "extends_b_to_a": 0.004323898864452027,
+          "no_relation": 0.9601570478472332,
+          "supersedes_a_to_b": 0.0014282394132339048,
+          "supersedes_b_to_a": 0.0023485168619667143,
+          "supports_a_to_b": 0.0017905209885516178,
+          "supports_b_to_a": 0.0035278890688509004,
+          "uncertain": 0.0020506265809540672
+        },
+        "input_tokens": 1638,
+        "output_tokens": 444,
+        "estimated_microusd": 50
+      },
+      {
+        "id": "dev-intake-initial-p1",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "duplicates",
+        "reference_direction": "symmetric",
+        "predicted": "duplicates",
+        "predicted_direction": "symmetric",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.9926347919882268,
+        "margin": 0.9917488524565963,
+        "probabilities": {
+          "contradicts": 0.0003104890164043876,
+          "depends_on_a_to_b": 0.00028364486462148584,
+          "depends_on_b_to_a": 0.00027110609001501445,
+          "derived_from_a_to_b": 0.0003476448302985225,
+          "derived_from_b_to_a": 0.00047707396350437454,
+          "duplicates": 0.993160878274782,
+          "extends_a_to_b": 0.0005588698743846623,
+          "extends_b_to_a": 0.0010289462872744488,
+          "no_relation": 0.00040724965176295767,
+          "supersedes_a_to_b": 0.00040724965176295767,
+          "supersedes_b_to_a": 0.001412025818185728,
+          "supports_a_to_b": 0.00029676388231588595,
+          "supports_b_to_a": 0.0005716477369666231,
+          "uncertain": 0.0004664100577209139
+        },
+        "input_tokens": 1626,
+        "output_tokens": 452,
+        "estimated_microusd": 49
+      },
+      {
+        "id": "dev-cold-room-s2-p2",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "no_relation",
+        "reference_direction": "-",
+        "predicted": "no_relation",
+        "predicted_direction": "-",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.621612059266544,
+        "margin": 0.5558140105194236,
+        "probabilities": {
+          "contradicts": 0.064652112231461,
+          "depends_on_a_to_b": 0.0065914310377642215,
+          "depends_on_b_to_a": 0.005886953062282867,
+          "derived_from_a_to_b": 0.007721553678899828,
+          "derived_from_b_to_a": 0.008452324752138456,
+          "duplicates": 0.09282575879951009,
+          "extends_a_to_b": 0.05906244849764564,
+          "extends_b_to_a": 0.05395602194927628,
+          "no_relation": 0.6486397693189336,
+          "supersedes_a_to_b": 0.00255052803849083,
+          "supersedes_b_to_a": 0.00550094036136763,
+          "supports_a_to_b": 0.008263392006441049,
+          "supports_b_to_a": 0.014541345001804434,
+          "uncertain": 0.021355421263984063
+        },
+        "input_tokens": 1663,
+        "output_tokens": 427,
+        "estimated_microusd": 50
+      },
+      {
+        "id": "dev-contrast-initial-p1",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "no_relation",
+        "reference_direction": "-",
+        "predicted": "contradicts",
+        "predicted_direction": "symmetric",
+        "kind_correct": false,
+        "correct": false,
+        "error": "false_positive",
+        "confidence": 0.5454962611919674,
+        "margin": 0.39957104844997476,
+        "probabilities": {
+          "contradicts": 0.5779608139639697,
+          "depends_on_a_to_b": 0.004477752098791856,
+          "depends_on_b_to_a": 0.00501359648129478,
+          "derived_from_a_to_b": 0.004580130065498858,
+          "derived_from_b_to_a": 0.005873193750313401,
+          "duplicates": 0.038349168155399835,
+          "extends_a_to_b": 0.05506066841333243,
+          "extends_b_to_a": 0.03200465205331705,
+          "no_relation": 0.17838976551399494,
+          "supersedes_a_to_b": 0.020829263104261926,
+          "supersedes_b_to_a": 0.04197855101061365,
+          "supports_a_to_b": 0.0046848498429200545,
+          "supports_b_to_a": 0.0046848498429200545,
+          "uncertain": 0.026112745703371524
+        },
+        "input_tokens": 1547,
+        "output_tokens": 433,
+        "estimated_microusd": 47
+      },
+      {
+        "id": "dev-versions-initial-p1",
+        "language": "bg",
+        "challenge": "native_seed",
+        "reference": "no_relation",
+        "reference_direction": "-",
+        "predicted": "no_relation",
+        "predicted_direction": "-",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.48981469516679516,
+        "margin": 0.30335195419071603,
+        "probabilities": {
+          "contradicts": 0.18602708016713537,
+          "depends_on_a_to_b": 0.004265743315714865,
+          "depends_on_b_to_a": 0.004265743315714865,
+          "derived_from_a_to_b": 0.004363275141200563,
+          "derived_from_b_to_a": 0.006704275043130433,
+          "duplicates": 0.004463036087272756,
+          "extends_a_to_b": 0.004463036087272756,
+          "extends_b_to_a": 0.009625813010383049,
+          "no_relation": 0.5262565026548812,
+          "supersedes_a_to_b": 0.012625590921613557,
+          "supersedes_b_to_a": 0.22290454846416516,
+          "supports_a_to_b": 0.0036414116688844034,
+          "supports_b_to_a": 0.003986036878053168,
+          "uncertain": 0.006407907244577831
+        },
+        "input_tokens": 1675,
+        "output_tokens": 435,
+        "estimated_microusd": 51
+      },
+      {
+        "id": "dev-cold-room-s1-p2",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "no_relation",
+        "reference_direction": "-",
+        "predicted": "no_relation",
+        "predicted_direction": "-",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.621612059266544,
+        "margin": 0.5558140105194236,
+        "probabilities": {
+          "contradicts": 0.064652112231461,
+          "depends_on_a_to_b": 0.0065914310377642215,
+          "depends_on_b_to_a": 0.005886953062282867,
+          "derived_from_a_to_b": 0.007721553678899828,
+          "derived_from_b_to_a": 0.008452324752138456,
+          "duplicates": 0.09282575879951009,
+          "extends_a_to_b": 0.05906244849764564,
+          "extends_b_to_a": 0.05395602194927628,
+          "no_relation": 0.6486397693189336,
+          "supersedes_a_to_b": 0.00255052803849083,
+          "supersedes_b_to_a": 0.00550094036136763,
+          "supports_a_to_b": 0.008263392006441049,
+          "supports_b_to_a": 0.014541345001804434,
+          "uncertain": 0.021355421263984063
+        },
+        "input_tokens": 1663,
+        "output_tokens": 427,
+        "estimated_microusd": 50
+      },
+      {
+        "id": "dev-intake-initial-p4",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "no_relation",
+        "reference_direction": "-",
+        "predicted": "no_relation",
+        "predicted_direction": "-",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.9886400578646602,
+        "margin": 0.9875641452037781,
+        "probabilities": {
+          "contradicts": 0.0006824112595978192,
+          "depends_on_a_to_b": 0.0008950772009805476,
+          "depends_on_b_to_a": 0.0005958528576924836,
+          "derived_from_a_to_b": 0.0004646680385031509,
+          "derived_from_b_to_a": 0.0006671574761735179,
+          "duplicates": 0.0011477749960742709,
+          "extends_a_to_b": 0.0010970364250599844,
+          "extends_b_to_a": 0.0018873370991206767,
+          "no_relation": 0.9894514823028988,
+          "supersedes_a_to_b": 0.0003706500919132114,
+          "supersedes_b_to_a": 0.0007139730254084743,
+          "supports_a_to_b": 0.0005825338969449323,
+          "supports_b_to_a": 0.0009578862366053933,
+          "uncertain": 0.000486159093026685
+        },
+        "input_tokens": 1715,
+        "output_tokens": 447,
+        "estimated_microusd": 52
+      },
+      {
+        "id": "dev-cold-room-s2-p3",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "no_relation",
+        "reference_direction": "-",
+        "predicted": "no_relation",
+        "predicted_direction": "-",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.8105733436928447,
+        "margin": 0.7163642151629113,
+        "probabilities": {
+          "contradicts": 0.1077396039804446,
+          "depends_on_a_to_b": 0.004548581902721382,
+          "depends_on_b_to_a": 0.002894136030333402,
+          "derived_from_a_to_b": 0.0032404723558531173,
+          "derived_from_b_to_a": 0.003097223982393011,
+          "duplicates": 0.0036282530069406873,
+          "extends_a_to_b": 0.005092902299104019,
+          "extends_b_to_a": 0.008962135984576586,
+          "no_relation": 0.8241038191433558,
+          "supersedes_a_to_b": 0.022137352321752308,
+          "supersedes_b_to_a": 0.00397163075309056,
+          "supports_a_to_b": 0.002206504861870126,
+          "supports_b_to_a": 0.003168038267624835,
+          "uncertain": 0.005209345109939539
+        },
+        "input_tokens": 1679,
+        "output_tokens": 434,
+        "estimated_microusd": 51
+      },
+      {
+        "id": "dev-cold-room-s1-p3",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "no_relation",
+        "reference_direction": "-",
+        "predicted": "no_relation",
+        "predicted_direction": "-",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.8067217178222214,
+        "margin": 0.6976721938053112,
+        "probabilities": {
+          "contradicts": 0.12285511560103726,
+          "depends_on_a_to_b": 0.0035317541775835605,
+          "depends_on_b_to_a": 0.00257359685303356,
+          "derived_from_a_to_b": 0.0026324392013216302,
+          "derived_from_b_to_a": 0.0033756298460853474,
+          "duplicates": 0.0040448050374857865,
+          "extends_a_to_b": 0.008723778253106638,
+          "extends_b_to_a": 0.013104662166338168,
+          "no_relation": 0.8205273094063484,
+          "supersedes_a_to_b": 0.0024048447206689865,
+          "supersedes_b_to_a": 0.003954392255709382,
+          "supports_a_to_b": 0.002298535429117696,
+          "supports_b_to_a": 0.002692626844863883,
+          "uncertain": 0.007280510207299684
+        },
+        "input_tokens": 1663,
+        "output_tokens": 438,
+        "estimated_microusd": 50
+      },
+      {
+        "id": "dev-cold-room-s2-p1",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "supersedes",
+        "reference_direction": "b_to_a",
+        "predicted": "supersedes",
+        "predicted_direction": "b_to_a",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.9942546308353608,
+        "margin": 0.9931170142205871,
+        "probabilities": {
+          "contradicts": 0.0015480001265336162,
+          "depends_on_a_to_b": 0.0004887205953724154,
+          "depends_on_b_to_a": 0.0008407931787148846,
+          "derived_from_a_to_b": 0.00021173852757507867,
+          "derived_from_b_to_a": 0.0002023786194007814,
+          "duplicates": 0.00023177764964576957,
+          "extends_a_to_b": 0.00018910846613389288,
+          "extends_b_to_a": 0.00036427421859120134,
+          "no_relation": 0.00013171188603028981,
+          "supersedes_a_to_b": 0.0005472047419509729,
+          "supersedes_b_to_a": 0.9946650143471207,
+          "supports_a_to_b": 0.00019343210202917225,
+          "supports_b_to_a": 0.0001378037542269013,
+          "uncertain": 0.00024804178667424187
+        },
+        "input_tokens": 1682,
+        "output_tokens": 459,
+        "estimated_microusd": 51
+      },
+      {
+        "id": "dev-threshold-initial-p1",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "extends",
+        "reference_direction": "a_to_b",
+        "predicted": "extends",
+        "predicted_direction": "a_to_b",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.9940159757514632,
+        "margin": 0.9930920579802277,
+        "probabilities": {
+          "contradicts": 0.0005228985941050295,
+          "depends_on_a_to_b": 0.00025945626664450496,
+          "depends_on_b_to_a": 0.00034031276523936586,
+          "derived_from_a_to_b": 0.0002165315197511535,
+          "derived_from_b_to_a": 0.00014092299501934633,
+          "duplicates": 0.0012916100150207604,
+          "extends_a_to_b": 0.9944434060549301,
+          "extends_b_to_a": 0.0013513480747023372,
+          "no_relation": 0.00012029757501832396,
+          "supersedes_a_to_b": 0.00044636741969456104,
+          "supersedes_b_to_a": 0.00033270580938608396,
+          "supports_a_to_b": 0.00014744087093128871,
+          "supports_b_to_a": 0.00010269089904866259,
+          "uncertain": 0.0002840111405085157
+        },
+        "input_tokens": 1624,
+        "output_tokens": 458,
+        "estimated_microusd": 49
+      },
+      {
+        "id": "dev-courier-initial-p1",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "depends_on",
+        "reference_direction": "a_to_b",
+        "predicted": "depends_on",
+        "predicted_direction": "a_to_b",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.5457463724776606,
+        "margin": 0.4593912073219533,
+        "probabilities": {
+          "contradicts": 0.007882811946623413,
+          "depends_on_a_to_b": 0.5781930601578277,
+          "depends_on_b_to_a": 0.018194563424200068,
+          "derived_from_a_to_b": 0.013258417876897867,
+          "derived_from_b_to_a": 0.012389049686463299,
+          "duplicates": 0.029249371538529863,
+          "extends_a_to_b": 0.07224877074374264,
+          "extends_b_to_a": 0.05763045242682843,
+          "no_relation": 0.11880185283587434,
+          "supersedes_a_to_b": 0.0029153837401527465,
+          "supersedes_b_to_a": 0.008435961668605538,
+          "supports_a_to_b": 0.004379423271975423,
+          "supports_b_to_a": 0.007365927925173302,
+          "uncertain": 0.06905495275710545
+        },
+        "input_tokens": 1551,
+        "output_tokens": 435,
+        "estimated_microusd": 47
+      },
+      {
+        "id": "dev-cold-room-s1-p1",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "contradicts",
+        "reference_direction": "symmetric",
+        "predicted": "contradicts",
+        "predicted_direction": "symmetric",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.750659887724766,
+        "margin": 0.5613644620126796,
+        "probabilities": {
+          "contradicts": 0.7684698957444256,
+          "depends_on_a_to_b": 0.0023037687788856854,
+          "depends_on_b_to_a": 0.0021045896226200554,
+          "derived_from_a_to_b": 0.0013697085064132257,
+          "derived_from_b_to_a": 0.001433058811369606,
+          "duplicates": 0.0015336189439976134,
+          "extends_a_to_b": 0.001143103647766654,
+          "extends_b_to_a": 0.0016412365223689401,
+          "no_relation": 0.0020575461931481515,
+          "supersedes_a_to_b": 0.004241514763602189,
+          "supersedes_b_to_a": 0.20710543373174592,
+          "supports_a_to_b": 0.0010209306623503581,
+          "supports_b_to_a": 0.000932662997633963,
+          "uncertain": 0.004642931073672098
+        },
+        "input_tokens": 1666,
+        "output_tokens": 441,
+        "estimated_microusd": 50
+      },
+      {
+        "id": "dev-intake-initial-p5",
+        "language": "en",
+        "challenge": "native_seed",
+        "reference": "no_relation",
+        "reference_direction": "-",
+        "predicted": "no_relation",
+        "predicted_direction": "-",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.9838520378963055,
+        "margin": 0.9829487925257138,
+        "probabilities": {
+          "contradicts": 0.0008910547749215827,
+          "depends_on_a_to_b": 0.0014004295904505976,
+          "depends_on_b_to_a": 0.0008140158906373271,
+          "derived_from_a_to_b": 0.0007270153476099282,
+          "derived_from_b_to_a": 0.0009535816167286456,
+          "duplicates": 0.0019218132862937219,
+          "extends_a_to_b": 0.0010438290993844775,
+          "extends_b_to_a": 0.002010699058977384,
+          "no_relation": 0.9850054637608551,
+          "supersedes_a_to_b": 0.000529777938747566,
+          "supersedes_b_to_a": 0.0010438290993844775,
+          "supports_a_to_b": 0.0008910547749215827,
+          "supports_b_to_a": 0.0020566712351413412,
+          "uncertain": 0.0007107645259462497
+        },
+        "input_tokens": 1633,
+        "output_tokens": 446,
+        "estimated_microusd": 49
+      }
+    ]
+  },
+  "by_language": {
+    "bg": {
+      "planned": 1,
+      "recorded": 1,
+      "scored": 1,
+      "missing_or_failed": [],
+      "kind_accuracy": {
+        "n": 1,
+        "d": 1,
+        "rate": 1.0
+      },
+      "kind_accuracy_over_planned": {
+        "n": 1,
+        "d": 1,
+        "rate": 1.0
+      },
+      "joint_accuracy": {
+        "n": 1,
+        "d": 1,
+        "rate": 1.0
+      },
+      "direction_given_correct_kind": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "kind_and_direction_on_directional_references": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "false_no_relation": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "confusion_matrix": {
+        "duplicates": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "extends": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "depends_on": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "contradicts": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "derived_from": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supersedes": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supports": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "no_relation": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 1,
+          "uncertain": 0
+        }
+      },
+      "per_kind": {
+        "duplicates": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "extends": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "depends_on": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "contradicts": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "derived_from": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "supersedes": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "supports": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "no_relation": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        }
+      },
+      "confidence_vs_joint_correctness": [
+        {
+          "lower": 0,
+          "upper": 0.5,
+          "joint_accuracy": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "mean_confidence": 0.48981469516679516
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.7,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.9,
+          "upper": 1,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        }
+      ],
+      "confidence_brier_joint": 0.2602890452677501,
+      "errors_by_category": {},
+      "overconfident_error_ids_at_0_90": [],
+      "decisions": [
+        {
+          "id": "dev-versions-initial-p1",
+          "language": "bg",
+          "challenge": "native_seed",
+          "reference": "no_relation",
+          "reference_direction": "-",
+          "predicted": "no_relation",
+          "predicted_direction": "-",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.48981469516679516,
+          "margin": 0.30335195419071603,
+          "probabilities": {
+            "contradicts": 0.18602708016713537,
+            "depends_on_a_to_b": 0.004265743315714865,
+            "depends_on_b_to_a": 0.004265743315714865,
+            "derived_from_a_to_b": 0.004363275141200563,
+            "derived_from_b_to_a": 0.006704275043130433,
+            "duplicates": 0.004463036087272756,
+            "extends_a_to_b": 0.004463036087272756,
+            "extends_b_to_a": 0.009625813010383049,
+            "no_relation": 0.5262565026548812,
+            "supersedes_a_to_b": 0.012625590921613557,
+            "supersedes_b_to_a": 0.22290454846416516,
+            "supports_a_to_b": 0.0036414116688844034,
+            "supports_b_to_a": 0.003986036878053168,
+            "uncertain": 0.006407907244577831
+          },
+          "input_tokens": 1675,
+          "output_tokens": 435,
+          "estimated_microusd": 51
+        }
+      ]
+    },
+    "en": {
+      "planned": 13,
+      "recorded": 13,
+      "scored": 13,
+      "missing_or_failed": [],
+      "kind_accuracy": {
+        "n": 12,
+        "d": 13,
+        "rate": 0.9230769230769231
+      },
+      "kind_accuracy_over_planned": {
+        "n": 12,
+        "d": 13,
+        "rate": 0.9230769230769231
+      },
+      "joint_accuracy": {
+        "n": 12,
+        "d": 13,
+        "rate": 0.9230769230769231
+      },
+      "direction_given_correct_kind": {
+        "n": 3,
+        "d": 3,
+        "rate": 1.0
+      },
+      "kind_and_direction_on_directional_references": {
+        "n": 3,
+        "d": 3,
+        "rate": 1.0
+      },
+      "false_no_relation": {
+        "n": 0,
+        "d": 5,
+        "rate": 0.0
+      },
+      "confusion_matrix": {
+        "duplicates": {
+          "duplicates": 1,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "extends": {
+          "duplicates": 0,
+          "extends": 1,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "depends_on": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 1,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "contradicts": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 1,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "derived_from": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supersedes": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 1,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supports": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "no_relation": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 1,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 7,
+          "uncertain": 0
+        }
+      },
+      "per_kind": {
+        "duplicates": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "extends": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "depends_on": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "contradicts": {
+          "precision": {
+            "n": 1,
+            "d": 2,
+            "rate": 0.5
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "derived_from": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "supersedes": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "supports": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "no_relation": {
+          "precision": {
+            "n": 7,
+            "d": 7,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 7,
+            "d": 8,
+            "rate": 0.875
+          }
+        }
+      },
+      "confidence_vs_joint_correctness": [
+        {
+          "lower": 0,
+          "upper": 0.5,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.7,
+          "joint_accuracy": {
+            "n": 3,
+            "d": 4,
+            "rate": 0.75
+          },
+          "mean_confidence": 0.583616688050679
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "joint_accuracy": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "mean_confidence": 0.750659887724766
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "joint_accuracy": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0
+          },
+          "mean_confidence": 0.808647530757533
+        },
+        {
+          "lower": 0.9,
+          "upper": 1,
+          "joint_accuracy": {
+            "n": 6,
+            "d": 6,
+            "rate": 1.0
+          },
+          "mean_confidence": 0.9850816166183266
+        }
+      ],
+      "confidence_brier_joint": 0.07138698372727333,
+      "errors_by_category": {
+        "false_positive": 1
+      },
+      "overconfident_error_ids_at_0_90": [],
+      "decisions": [
+        {
+          "id": "dev-intake-initial-p2",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "no_relation",
+          "reference_direction": "-",
+          "predicted": "no_relation",
+          "predicted_direction": "-",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.9570922053739435,
+          "margin": 0.9555297310693939,
+          "probabilities": {
+            "contradicts": 0.004422762016515881,
+            "depends_on_a_to_b": 0.004627316777839368,
+            "depends_on_b_to_a": 0.0029442326970723267,
+            "derived_from_a_to_b": 0.0022446976767649257,
+            "derived_from_b_to_a": 0.0026295585860878113,
+            "duplicates": 0.004132757011002738,
+            "extends_a_to_b": 0.0033719356094745016,
+            "extends_b_to_a": 0.004323898864452027,
+            "no_relation": 0.9601570478472332,
+            "supersedes_a_to_b": 0.0014282394132339048,
+            "supersedes_b_to_a": 0.0023485168619667143,
+            "supports_a_to_b": 0.0017905209885516178,
+            "supports_b_to_a": 0.0035278890688509004,
+            "uncertain": 0.0020506265809540672
+          },
+          "input_tokens": 1638,
+          "output_tokens": 444,
+          "estimated_microusd": 50
+        },
+        {
+          "id": "dev-intake-initial-p1",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "duplicates",
+          "reference_direction": "symmetric",
+          "predicted": "duplicates",
+          "predicted_direction": "symmetric",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.9926347919882268,
+          "margin": 0.9917488524565963,
+          "probabilities": {
+            "contradicts": 0.0003104890164043876,
+            "depends_on_a_to_b": 0.00028364486462148584,
+            "depends_on_b_to_a": 0.00027110609001501445,
+            "derived_from_a_to_b": 0.0003476448302985225,
+            "derived_from_b_to_a": 0.00047707396350437454,
+            "duplicates": 0.993160878274782,
+            "extends_a_to_b": 0.0005588698743846623,
+            "extends_b_to_a": 0.0010289462872744488,
+            "no_relation": 0.00040724965176295767,
+            "supersedes_a_to_b": 0.00040724965176295767,
+            "supersedes_b_to_a": 0.001412025818185728,
+            "supports_a_to_b": 0.00029676388231588595,
+            "supports_b_to_a": 0.0005716477369666231,
+            "uncertain": 0.0004664100577209139
+          },
+          "input_tokens": 1626,
+          "output_tokens": 452,
+          "estimated_microusd": 49
+        },
+        {
+          "id": "dev-cold-room-s2-p2",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "no_relation",
+          "reference_direction": "-",
+          "predicted": "no_relation",
+          "predicted_direction": "-",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.621612059266544,
+          "margin": 0.5558140105194236,
+          "probabilities": {
+            "contradicts": 0.064652112231461,
+            "depends_on_a_to_b": 0.0065914310377642215,
+            "depends_on_b_to_a": 0.005886953062282867,
+            "derived_from_a_to_b": 0.007721553678899828,
+            "derived_from_b_to_a": 0.008452324752138456,
+            "duplicates": 0.09282575879951009,
+            "extends_a_to_b": 0.05906244849764564,
+            "extends_b_to_a": 0.05395602194927628,
+            "no_relation": 0.6486397693189336,
+            "supersedes_a_to_b": 0.00255052803849083,
+            "supersedes_b_to_a": 0.00550094036136763,
+            "supports_a_to_b": 0.008263392006441049,
+            "supports_b_to_a": 0.014541345001804434,
+            "uncertain": 0.021355421263984063
+          },
+          "input_tokens": 1663,
+          "output_tokens": 427,
+          "estimated_microusd": 50
+        },
+        {
+          "id": "dev-contrast-initial-p1",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "no_relation",
+          "reference_direction": "-",
+          "predicted": "contradicts",
+          "predicted_direction": "symmetric",
+          "kind_correct": false,
+          "correct": false,
+          "error": "false_positive",
+          "confidence": 0.5454962611919674,
+          "margin": 0.39957104844997476,
+          "probabilities": {
+            "contradicts": 0.5779608139639697,
+            "depends_on_a_to_b": 0.004477752098791856,
+            "depends_on_b_to_a": 0.00501359648129478,
+            "derived_from_a_to_b": 0.004580130065498858,
+            "derived_from_b_to_a": 0.005873193750313401,
+            "duplicates": 0.038349168155399835,
+            "extends_a_to_b": 0.05506066841333243,
+            "extends_b_to_a": 0.03200465205331705,
+            "no_relation": 0.17838976551399494,
+            "supersedes_a_to_b": 0.020829263104261926,
+            "supersedes_b_to_a": 0.04197855101061365,
+            "supports_a_to_b": 0.0046848498429200545,
+            "supports_b_to_a": 0.0046848498429200545,
+            "uncertain": 0.026112745703371524
+          },
+          "input_tokens": 1547,
+          "output_tokens": 433,
+          "estimated_microusd": 47
+        },
+        {
+          "id": "dev-cold-room-s1-p2",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "no_relation",
+          "reference_direction": "-",
+          "predicted": "no_relation",
+          "predicted_direction": "-",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.621612059266544,
+          "margin": 0.5558140105194236,
+          "probabilities": {
+            "contradicts": 0.064652112231461,
+            "depends_on_a_to_b": 0.0065914310377642215,
+            "depends_on_b_to_a": 0.005886953062282867,
+            "derived_from_a_to_b": 0.007721553678899828,
+            "derived_from_b_to_a": 0.008452324752138456,
+            "duplicates": 0.09282575879951009,
+            "extends_a_to_b": 0.05906244849764564,
+            "extends_b_to_a": 0.05395602194927628,
+            "no_relation": 0.6486397693189336,
+            "supersedes_a_to_b": 0.00255052803849083,
+            "supersedes_b_to_a": 0.00550094036136763,
+            "supports_a_to_b": 0.008263392006441049,
+            "supports_b_to_a": 0.014541345001804434,
+            "uncertain": 0.021355421263984063
+          },
+          "input_tokens": 1663,
+          "output_tokens": 427,
+          "estimated_microusd": 50
+        },
+        {
+          "id": "dev-intake-initial-p4",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "no_relation",
+          "reference_direction": "-",
+          "predicted": "no_relation",
+          "predicted_direction": "-",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.9886400578646602,
+          "margin": 0.9875641452037781,
+          "probabilities": {
+            "contradicts": 0.0006824112595978192,
+            "depends_on_a_to_b": 0.0008950772009805476,
+            "depends_on_b_to_a": 0.0005958528576924836,
+            "derived_from_a_to_b": 0.0004646680385031509,
+            "derived_from_b_to_a": 0.0006671574761735179,
+            "duplicates": 0.0011477749960742709,
+            "extends_a_to_b": 0.0010970364250599844,
+            "extends_b_to_a": 0.0018873370991206767,
+            "no_relation": 0.9894514823028988,
+            "supersedes_a_to_b": 0.0003706500919132114,
+            "supersedes_b_to_a": 0.0007139730254084743,
+            "supports_a_to_b": 0.0005825338969449323,
+            "supports_b_to_a": 0.0009578862366053933,
+            "uncertain": 0.000486159093026685
+          },
+          "input_tokens": 1715,
+          "output_tokens": 447,
+          "estimated_microusd": 52
+        },
+        {
+          "id": "dev-cold-room-s2-p3",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "no_relation",
+          "reference_direction": "-",
+          "predicted": "no_relation",
+          "predicted_direction": "-",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.8105733436928447,
+          "margin": 0.7163642151629113,
+          "probabilities": {
+            "contradicts": 0.1077396039804446,
+            "depends_on_a_to_b": 0.004548581902721382,
+            "depends_on_b_to_a": 0.002894136030333402,
+            "derived_from_a_to_b": 0.0032404723558531173,
+            "derived_from_b_to_a": 0.003097223982393011,
+            "duplicates": 0.0036282530069406873,
+            "extends_a_to_b": 0.005092902299104019,
+            "extends_b_to_a": 0.008962135984576586,
+            "no_relation": 0.8241038191433558,
+            "supersedes_a_to_b": 0.022137352321752308,
+            "supersedes_b_to_a": 0.00397163075309056,
+            "supports_a_to_b": 0.002206504861870126,
+            "supports_b_to_a": 0.003168038267624835,
+            "uncertain": 0.005209345109939539
+          },
+          "input_tokens": 1679,
+          "output_tokens": 434,
+          "estimated_microusd": 51
+        },
+        {
+          "id": "dev-cold-room-s1-p3",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "no_relation",
+          "reference_direction": "-",
+          "predicted": "no_relation",
+          "predicted_direction": "-",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.8067217178222214,
+          "margin": 0.6976721938053112,
+          "probabilities": {
+            "contradicts": 0.12285511560103726,
+            "depends_on_a_to_b": 0.0035317541775835605,
+            "depends_on_b_to_a": 0.00257359685303356,
+            "derived_from_a_to_b": 0.0026324392013216302,
+            "derived_from_b_to_a": 0.0033756298460853474,
+            "duplicates": 0.0040448050374857865,
+            "extends_a_to_b": 0.008723778253106638,
+            "extends_b_to_a": 0.013104662166338168,
+            "no_relation": 0.8205273094063484,
+            "supersedes_a_to_b": 0.0024048447206689865,
+            "supersedes_b_to_a": 0.003954392255709382,
+            "supports_a_to_b": 0.002298535429117696,
+            "supports_b_to_a": 0.002692626844863883,
+            "uncertain": 0.007280510207299684
+          },
+          "input_tokens": 1663,
+          "output_tokens": 438,
+          "estimated_microusd": 50
+        },
+        {
+          "id": "dev-cold-room-s2-p1",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "supersedes",
+          "reference_direction": "b_to_a",
+          "predicted": "supersedes",
+          "predicted_direction": "b_to_a",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.9942546308353608,
+          "margin": 0.9931170142205871,
+          "probabilities": {
+            "contradicts": 0.0015480001265336162,
+            "depends_on_a_to_b": 0.0004887205953724154,
+            "depends_on_b_to_a": 0.0008407931787148846,
+            "derived_from_a_to_b": 0.00021173852757507867,
+            "derived_from_b_to_a": 0.0002023786194007814,
+            "duplicates": 0.00023177764964576957,
+            "extends_a_to_b": 0.00018910846613389288,
+            "extends_b_to_a": 0.00036427421859120134,
+            "no_relation": 0.00013171188603028981,
+            "supersedes_a_to_b": 0.0005472047419509729,
+            "supersedes_b_to_a": 0.9946650143471207,
+            "supports_a_to_b": 0.00019343210202917225,
+            "supports_b_to_a": 0.0001378037542269013,
+            "uncertain": 0.00024804178667424187
+          },
+          "input_tokens": 1682,
+          "output_tokens": 459,
+          "estimated_microusd": 51
+        },
+        {
+          "id": "dev-threshold-initial-p1",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "extends",
+          "reference_direction": "a_to_b",
+          "predicted": "extends",
+          "predicted_direction": "a_to_b",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.9940159757514632,
+          "margin": 0.9930920579802277,
+          "probabilities": {
+            "contradicts": 0.0005228985941050295,
+            "depends_on_a_to_b": 0.00025945626664450496,
+            "depends_on_b_to_a": 0.00034031276523936586,
+            "derived_from_a_to_b": 0.0002165315197511535,
+            "derived_from_b_to_a": 0.00014092299501934633,
+            "duplicates": 0.0012916100150207604,
+            "extends_a_to_b": 0.9944434060549301,
+            "extends_b_to_a": 0.0013513480747023372,
+            "no_relation": 0.00012029757501832396,
+            "supersedes_a_to_b": 0.00044636741969456104,
+            "supersedes_b_to_a": 0.00033270580938608396,
+            "supports_a_to_b": 0.00014744087093128871,
+            "supports_b_to_a": 0.00010269089904866259,
+            "uncertain": 0.0002840111405085157
+          },
+          "input_tokens": 1624,
+          "output_tokens": 458,
+          "estimated_microusd": 49
+        },
+        {
+          "id": "dev-courier-initial-p1",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "depends_on",
+          "reference_direction": "a_to_b",
+          "predicted": "depends_on",
+          "predicted_direction": "a_to_b",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.5457463724776606,
+          "margin": 0.4593912073219533,
+          "probabilities": {
+            "contradicts": 0.007882811946623413,
+            "depends_on_a_to_b": 0.5781930601578277,
+            "depends_on_b_to_a": 0.018194563424200068,
+            "derived_from_a_to_b": 0.013258417876897867,
+            "derived_from_b_to_a": 0.012389049686463299,
+            "duplicates": 0.029249371538529863,
+            "extends_a_to_b": 0.07224877074374264,
+            "extends_b_to_a": 0.05763045242682843,
+            "no_relation": 0.11880185283587434,
+            "supersedes_a_to_b": 0.0029153837401527465,
+            "supersedes_b_to_a": 0.008435961668605538,
+            "supports_a_to_b": 0.004379423271975423,
+            "supports_b_to_a": 0.007365927925173302,
+            "uncertain": 0.06905495275710545
+          },
+          "input_tokens": 1551,
+          "output_tokens": 435,
+          "estimated_microusd": 47
+        },
+        {
+          "id": "dev-cold-room-s1-p1",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "contradicts",
+          "reference_direction": "symmetric",
+          "predicted": "contradicts",
+          "predicted_direction": "symmetric",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.750659887724766,
+          "margin": 0.5613644620126796,
+          "probabilities": {
+            "contradicts": 0.7684698957444256,
+            "depends_on_a_to_b": 0.0023037687788856854,
+            "depends_on_b_to_a": 0.0021045896226200554,
+            "derived_from_a_to_b": 0.0013697085064132257,
+            "derived_from_b_to_a": 0.001433058811369606,
+            "duplicates": 0.0015336189439976134,
+            "extends_a_to_b": 0.001143103647766654,
+            "extends_b_to_a": 0.0016412365223689401,
+            "no_relation": 0.0020575461931481515,
+            "supersedes_a_to_b": 0.004241514763602189,
+            "supersedes_b_to_a": 0.20710543373174592,
+            "supports_a_to_b": 0.0010209306623503581,
+            "supports_b_to_a": 0.000932662997633963,
+            "uncertain": 0.004642931073672098
+          },
+          "input_tokens": 1666,
+          "output_tokens": 441,
+          "estimated_microusd": 50
+        },
+        {
+          "id": "dev-intake-initial-p5",
+          "language": "en",
+          "challenge": "native_seed",
+          "reference": "no_relation",
+          "reference_direction": "-",
+          "predicted": "no_relation",
+          "predicted_direction": "-",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.9838520378963055,
+          "margin": 0.9829487925257138,
+          "probabilities": {
+            "contradicts": 0.0008910547749215827,
+            "depends_on_a_to_b": 0.0014004295904505976,
+            "depends_on_b_to_a": 0.0008140158906373271,
+            "derived_from_a_to_b": 0.0007270153476099282,
+            "derived_from_b_to_a": 0.0009535816167286456,
+            "duplicates": 0.0019218132862937219,
+            "extends_a_to_b": 0.0010438290993844775,
+            "extends_b_to_a": 0.002010699058977384,
+            "no_relation": 0.9850054637608551,
+            "supersedes_a_to_b": 0.000529777938747566,
+            "supersedes_b_to_a": 0.0010438290993844775,
+            "supports_a_to_b": 0.0008910547749215827,
+            "supports_b_to_a": 0.0020566712351413412,
+            "uncertain": 0.0007107645259462497
+          },
+          "input_tokens": 1633,
+          "output_tokens": 446,
+          "estimated_microusd": 49
+        }
+      ]
+    }
+  },
+  "usage": {
+    "reservations": 14,
+    "settled_requests": 14,
+    "provider_reported_input_tokens": 23025,
+    "provider_reported_output_tokens": 6176,
+    "settled_configured_rate_microusd": 696,
+    "held_microusd": 0,
+    "invoice_microusd": null
+  }
+}

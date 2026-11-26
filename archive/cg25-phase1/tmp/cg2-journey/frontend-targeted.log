@@ -1,0 +1,17 @@
+
+> @arthur/app@0.1.0 test
+> vitest run src/features/graph/ConnectionsScreen.test.tsx src/i18n/i18n.test.ts --maxWorkers=1
+
+
+ RUN  v5.0.3 /Users/kaloyannikolov/Projects/A.R.T.H.U.R-cg2-p6b/apps/arthur
+
+
+ Test Files  2 passed (2)
+      Tests  29 passed (29)
+   Start at  15:10:28
+   Duration  9.01s (transform 49%, tests 26%, environment 19%, import 4%, setup 2%)
+
+  Transform  transforming modules took 4.21s · 49% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+

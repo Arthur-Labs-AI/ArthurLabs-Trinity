@@ -1,0 +1,4 @@
+dev-roles dispatch 98 770770
+dev-roles {'n': 89, 'd': 98, 'rate': 0.9081632653061225} {'reservations': 98, 'settled_requests': 98, 'provider_reported_input_tokens': 170497, 'provider_reported_output_tokens': 43171, 'settled_configured_rate_microusd': 5164, 'held_microusd': 0, 'invoice_microusd': None}
+dev-examples dispatch 98 770770
+dev-examples {'n': 90, 'd': 98, 'rate': 0.9183673469387755} {'reservations': 98, 'settled_requests': 98, 'provider_reported_input_tokens': 190881, 'provider_reported_output_tokens': 43358, 'settled_configured_rate_microusd': 5775, 'held_microusd': 0, 'invoice_microusd': None}

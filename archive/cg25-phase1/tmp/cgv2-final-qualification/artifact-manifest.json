@@ -1,0 +1,38 @@
+{
+  "train": {
+    "train.tsv": "abc4197000bdb9bfd2e8df17cc279aa92eff7b8e56af4a9e463bac86dd02fad1",
+    "train-inputs.json": "e247e199716df984d24bb4a38864fe9f714f6f61be036e6fee6d9b339e8a25b0",
+    "live-train/plan.json": "022fa310c72971b6e78252b927e8c6a01d7a45c73006cbbb6bc82a2054c5129f",
+    "live-train/run/predictions.jsonl": "e0e78fc8932b95c85400579f02beed6792e313c0d2335b7786b45fb5c5e76061",
+    "live-train/run/spend.jsonl": "a00e89702b2aebc9761e468ea1dbcd6c8440e1388208557ca51780c8b0df50c4",
+    "live-train/score.json": "1bfd7f3a53e393aff04a690e1ee182b245db1e42dbdfd8b80aa7b9c9c7e42103",
+    "live-train/routing.json": "f0741f9b8a5072ba0456d87bc43e802037e0d14dfe9390b4af3eae91df6c4638"
+  },
+  "development": {
+    "development.tsv": "dfddefcb4036bebbadd0aef2b0c0df068309d45214f597a8a400ba41c38f3a62",
+    "development-inputs.json": "e02668217c9720bda6abcc74c3e23c5524da6838f39e94c5b10323c9da573e34",
+    "live-development/plan.json": "a42a13cff96262efdd04578ad4bdfe40f7fa5dd41f60e2ae9f1bfae1d2e6138d",
+    "live-development/run/predictions.jsonl": "2d3f9d1a88eac57e697ed62fb5487d679623a36a146c58e787566765f6f58536",
+    "live-development/run/spend.jsonl": "86693d895c7a6ed0c34626b9710097ac96ca721b340ab7c699a71361af3662dd",
+    "live-development/score.json": "1c48ad2f1bac6dc2a2594cea85fe304585fcb1ded72ac0f8f15c7e14cc9f3814",
+    "live-development/routing.json": "dad9a2223030d37e7e57e6a87b0f436927e10cb028c22c83224ec70f94f5bb53"
+  },
+  "structured": {
+    "structured.tsv": "c0bc00a612a8246f57894b3fcc9613f25185e05d4a103880033abee1b3ee9fa9",
+    "structured-inputs.json": "25641923cbbd258a4abb5aaadd345fcc82d0854ad170e67528f2e53f1fd24813",
+    "live-structured/plan.json": "1797c5115d20ae1ca47df40e6ae86dafa7467446c3c47681b8ce4d65932e9635",
+    "live-structured/run/predictions.jsonl": "08fc066ec295ecd42f9862b5bdbcd13bf80a5c5ef8125fa812fa11a33bc44e9f",
+    "live-structured/run/spend.jsonl": "14f5fe949c34bdd983cde2ed2bf7764ec5d47be54ba8c8ba8a884a6c064e79f4",
+    "live-structured/score.json": "6215f6e6fbf456ef71724dcb594707f39882c55c2dec925fd32efd6a400a233f",
+    "live-structured/routing.json": "d1c78ef27a0441b3270694a4d476a8913a81e3654c92734fc4a980723f242eed"
+  },
+  "swaps": {
+    "swaps.tsv": "901862999dff749d768a133f7a462682619cb5a11097337e3ceaf5f926dcc2e5",
+    "swaps-inputs.json": "a034c7530339028f8e26a6e8459dd56e20aa435f68ce41fbbd8532a7f3cb1ff4",
+    "live-swaps/plan.json": "861876edd852d7286d0cb91be77d025b0a3552c589da7bf775126088efec0427",
+    "live-swaps/run/predictions.jsonl": "f7454f024e359d89c8c07460087f780386230b122ffcc50deb301f4d60ce1bf7",
+    "live-swaps/run/spend.jsonl": "6bb4cc2f3d182f444070562c679da8d5fc3710b4057c34e82540da1cc08c57e9",
+    "live-swaps/score.json": "4c33c1efeab3551a75e639d4ac4104a4713ec9ec236b755974e627b8faa1cb1e",
+    "live-swaps/routing.json": "2cd7d534ae6741a52c6e0347fe0999478eec35d79d706d7630102620c933b533"
+  }
+}

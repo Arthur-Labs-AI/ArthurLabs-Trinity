@@ -1,0 +1,722 @@
+[
+  {
+    "id": "09b53838f6a48dcd2cd35b897c1829ebc791c4e6860bb4071b6c98b20e6fd3fc",
+    "run_id": "90e3fd69b2016a8f03594a28931c1ef0aa12e09eada17a6487251525c672f403",
+    "candidate_id": "ac7cf65f922d7f5c86e4cb82fb8d53f92be3adfc017dd9fabc623fefaf2ae908",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.3",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "4954b6e0d6c07b7718722367083fd951c87690223e6b5081623716b067de0b4b",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_microusd": 3277,
+      "cost_basis": "reserved_unknown_usage",
+      "failure": "invalid_schema"
+    }
+  },
+  {
+    "id": "249fb6dfd3301da11dbc93ab765de0fc36072b064f770e7995c3b56dcc61acc3",
+    "run_id": "90e3fd69b2016a8f03594a28931c1ef0aa12e09eada17a6487251525c672f403",
+    "candidate_id": "e8dcf07ee3d99ac33740c86974228dd88c1a472071c048ad5ed1c11927b4a647",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.3",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "ea71842dd03c577485fb193df00b96c8abee2983494dd7f52e6066cc20f6e099",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_microusd": 3277,
+      "cost_basis": "reserved_unknown_usage",
+      "failure": "invalid_schema"
+    }
+  },
+  {
+    "id": "3f9a328875ba7f6ee5bb005ad955f4d716b9c1f7a860335346537e5050ff90bb",
+    "run_id": "90e3fd69b2016a8f03594a28931c1ef0aa12e09eada17a6487251525c672f403",
+    "candidate_id": "ac7cf65f922d7f5c86e4cb82fb8d53f92be3adfc017dd9fabc623fefaf2ae908",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": 1,
+      "request_fingerprint": "e40636505ce5a78fd025f244c63dddc5026a8bc60da1df9395457eb23bca4355",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3276,
+      "output_tokens": 1468,
+      "cost_microusd": 622,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "4fd7e17a7f36d196eeec13fc4c5ca5ae4117fc049312d989ff9a18bb4d8f3e1c",
+    "run_id": "90e3fd69b2016a8f03594a28931c1ef0aa12e09eada17a6487251525c672f403",
+    "candidate_id": "e8dcf07ee3d99ac33740c86974228dd88c1a472071c048ad5ed1c11927b4a647",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": 1,
+      "request_fingerprint": "b38ea03eb12c433c2d19016dc9e70734a1045e9510ac8528540af9159611a70c",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3304,
+      "output_tokens": 1325,
+      "cost_microusd": 596,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "44bb058f61e3230ff46211e3d05426f52eade5d2b8705ca389a0f2bd247e5c2c",
+    "run_id": "a7fb3fd9f984f2d025b9e7d072413df8bf2c16214666a297f726da5849d08dfb",
+    "candidate_id": "3d838d021a0d034b7a64d9e5ac4518e637402f0a7e571cb8a5308f2638a79bf1",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "33f44231f9ee0787333f7562599d79b6ca36cb3e7ec83048ba8b4a77ac11b7ce",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3230,
+      "output_tokens": 1809,
+      "cost_microusd": 685,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "1cf6566ef7b4ea991fb2f9a649d9a966b19edd126891ca7f1979f892ab447d9d",
+    "run_id": "a7fb3fd9f984f2d025b9e7d072413df8bf2c16214666a297f726da5849d08dfb",
+    "candidate_id": "7e627b675f40e00480ff7b1f9efbf6f74abb24765dedacb5975a9b54a5b7b95c",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "02401106f308d16f67b5af68d6e2b80accb19ec03baeafac8a7f7955b5d5c6ab",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3034,
+      "output_tokens": 1405,
+      "cost_microusd": 585,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "2a188f06face4e72d3b00f4270d3ce3d514461d8c4a7ba326aaac4a3cd097b72",
+    "run_id": "a7fb3fd9f984f2d025b9e7d072413df8bf2c16214666a297f726da5849d08dfb",
+    "candidate_id": "daece4d5e28b2fe488a5543aba33b49ec13ab533d102e8856148fd5ec6b16432",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "ce1c616a81b89bdbcfb20074f4ff9ea7c352d30e219a745e133d53a55e67b5e5",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3011,
+      "output_tokens": 1008,
+      "cost_microusd": 503,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "c33f44fbc47f0f0a2c0cd166b6c8a289120ca5f1e7a6c2a1fff1398bd19620a7",
+    "run_id": "f48e499d9e6254f44782d9bff48c952e24cd560f7289d143d7e560f9a4bb30f1",
+    "candidate_id": "2416637f17266cbbf5b748f24b34d626fd2a99fd29a3831b1154abac57c10c6e",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "9e335001fdd149f101ae7f50c37b7e43bdfea4894a97e43a9111d1aaa4fafd3e",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3199,
+      "output_tokens": 2345,
+      "cost_microusd": 789,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "72595a1434209887f4a52e5eb8b4ed0a229e2a21a6ab3cbbc10004d0a226bb60",
+    "run_id": "f48e499d9e6254f44782d9bff48c952e24cd560f7289d143d7e560f9a4bb30f1",
+    "candidate_id": "25504434957c2be68f0f28349c6ef91f648251626e6dd1165f68f8ce60f5774a",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "c06eeae5cc4d0cad581defb3530495915712dcabf8f4b635eac5b9710d8b3573",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3221,
+      "output_tokens": 1798,
+      "cost_microusd": 682,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "6ba12f3083ba8ca6ab72ba06313b89d664e7dd6772ddb3811a109855d63c71a9",
+    "run_id": "f48e499d9e6254f44782d9bff48c952e24cd560f7289d143d7e560f9a4bb30f1",
+    "candidate_id": "3b6641d5ca72dd6d8bf25d53c13190e8a9fe05a37d2e7814ce018033e2353c98",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "e90d696265510f6e6e7840efcef4587b2e08610cadd9bdc17e2a5904e1299388",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3201,
+      "output_tokens": 1953,
+      "cost_microusd": 711,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "81bda0df6d1ba75e3bad924bb4e0024fae1fb1e5cd4c431868e9f7122859f375",
+    "run_id": "5b1abe28ded6193c254f913e6913dbd8d23cb0afe03c7a7e8762ac857da1200b",
+    "candidate_id": "148ba51c6075e8f0464e76d5b52d73534e905c8f420167fa72572602a0e1104b",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "324ede30d5344e3715edd35a2d55ff0c88a73d0f4f732eed5fa281a0e3fa2c58",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 1786,
+      "output_tokens": 432,
+      "cost_microusd": 265,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "ab5bd7766f73ba4eb75f6dc8f17861e27ba1657e2ef9df0e2e230d61428c850f",
+    "run_id": "5b1abe28ded6193c254f913e6913dbd8d23cb0afe03c7a7e8762ac857da1200b",
+    "candidate_id": "f7813f75353a26147213c852e38049f09769117bfdcc72568128fbd46f755b99",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "67f4ad1d22ee7fe96bb05bebbb7eabf83880f61dfd4d177741ddac35a06a80bc",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3121,
+      "output_tokens": 1529,
+      "cost_microusd": 618,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "d074961cd7174e5948f1e5fb310e6ed0319d1238a5cf6d0c78f0725a2c4d75eb",
+    "run_id": "f32bd85c24b5a9845e0b0fba6dfaaaf2e02d6210f8d5465d3f2996c1211bb02a",
+    "candidate_id": "2b034fcd540f60128a0ddc016e186ecbb3806d2152a5c988603bc01b1703c30e",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "21032526d6ee5c61fca005263486b287a4bb0676efe696a0c240e4caa46ff90b",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3329,
+      "output_tokens": 1914,
+      "cost_microusd": 716,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "8fc924b1cdd6857f349a72eb533ea953a3de458e724fc16715ba26a4c9594523",
+    "run_id": "f32bd85c24b5a9845e0b0fba6dfaaaf2e02d6210f8d5465d3f2996c1211bb02a",
+    "candidate_id": "40623d6c49edf5da6e2a77abb259bf4b77bbaa483a647fe3b48f7709581737ba",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "e530471af79f6bd067d2949f602d07718e291d4a4ab23ea95182978fc66f0cf8",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3156,
+      "output_tokens": 1866,
+      "cost_microusd": 689,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "2a61b9b938a25e9f5640b6eadf1af077b7cbec0388610e156a0d44bc8f2afdc8",
+    "run_id": "f32bd85c24b5a9845e0b0fba6dfaaaf2e02d6210f8d5465d3f2996c1211bb02a",
+    "candidate_id": "7092d609ccef712ecce95e7286eac5b82121ccbab263f1dcf9eea57d7e66409c",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "6e8f2ac2e007aa80d20f5e3963bcee55e6a48e45101dc9938a19b26abfd87eca",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3161,
+      "output_tokens": 1845,
+      "cost_microusd": 686,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "de8f3f461bed9e4f1adae649e04f5ead6d2eed44537435d37a7f451386bdd3d6",
+    "run_id": "f32bd85c24b5a9845e0b0fba6dfaaaf2e02d6210f8d5465d3f2996c1211bb02a",
+    "candidate_id": "8de509dadf738fd0f6f00f75286d2f291da91e105ad950a5e125f5ad37b58c30",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "19b3e65065ef1425a9a111d4aca207e404cddb207d7fb1600129323d0a3c5260",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3049,
+      "output_tokens": 2432,
+      "cost_microusd": 792,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "f9f7098aa266db33b852880ec27c75925b488724ae93188658ec8f77175151c2",
+    "run_id": "f32bd85c24b5a9845e0b0fba6dfaaaf2e02d6210f8d5465d3f2996c1211bb02a",
+    "candidate_id": "d62e7c5ed4169f70d8ffaefa210ef232d33381c18306ccf0bc2eb8de3c9f51a2",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "fa66a64b9a380df3b4dfbdbb4a639a78629ebd1f2da2a1ae35dc9bb84627cd86",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3250,
+      "output_tokens": 2017,
+      "cost_microusd": 729,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "5d175f8d6a8a024440516601afc81571e7026408149249396fa455b54c0a3a1b",
+    "run_id": "2c747ad4262161644d43c812772fd8dc5b225ed4f0157e3cf23e8ce0c5237d20",
+    "candidate_id": "57a4b94ebe2d1fb34828a27327bf51b201f9e57d7624870a120ad6b60bc5cb49",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "b8947256462048b585134666c8d9cb56a50eb1e62c44feb82ab9211a0ad463ce",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 3094,
+      "output_tokens": 993,
+      "cost_microusd": 508,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "b67b2324fb29bcb54fd9f002d2b64ff72f0d42c6a2b00a6e29cf8d1366bbbf64",
+    "run_id": "2c747ad4262161644d43c812772fd8dc5b225ed4f0157e3cf23e8ce0c5237d20",
+    "candidate_id": "c32916316b1d8563c859841948c2dc2dbb5dd16619cd289a849a03cdb1c3e9f5",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "6fe9ec4e0fdc09f3ff104fd58596384da46534f620806b366353f700b4a86514",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 2971,
+      "output_tokens": 1257,
+      "cost_microusd": 549,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  },
+  {
+    "id": "3dbaed62edbb2777b116a44efb30fc9fcc7210e36ee6c49c4c490136c4e61d6e",
+    "run_id": "2c747ad4262161644d43c812772fd8dc5b225ed4f0157e3cf23e8ce0c5237d20",
+    "candidate_id": "f2f68e855f6a32f5aefbd8c067cce42dc3ddce3eeb97cc7f51c13cf34b1b957c",
+    "provider": "opencode",
+    "state": "finished",
+    "reserved_cost": 3277,
+    "reserved_tokens": 28672,
+    "payload": {
+      "descriptor": {
+        "provider": "opencode",
+        "model": "muse-spark-1.3-contributor",
+        "revision": "muse-spark-1.3-contributor",
+        "mode": "cloud",
+        "capability_version": "cg2.verification.scr.muse-diagnostic.4",
+        "reasoning": false,
+        "structured": true,
+        "max_batch": 1,
+        "max_input_bytes": 24576,
+        "max_output_tokens": 4096,
+        "input_microusd_per_million": 100000,
+        "output_microusd_per_million": 200000
+      },
+      "permission_generation": 1,
+      "observed_edge_version": null,
+      "request_fingerprint": "500c3427e93cff26a87a74b8bbe1c2a18cd1baa464ab583ba327249f2b8987e7",
+      "retry_number": 0
+    },
+    "accounting": {
+      "input_tokens": 2952,
+      "output_tokens": 1948,
+      "cost_microusd": 685,
+      "cost_basis": "configured_rate_reported_tokens",
+      "failure": null
+    }
+  }
+]

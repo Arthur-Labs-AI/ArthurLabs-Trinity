@@ -1,0 +1,1017 @@
+[
+  {
+    "id": "R01",
+    "expected_kind": "duplicates",
+    "original_a": "1.1",
+    "original_b": "2.2",
+    "a_source": {
+      "title": "Run ledger ownership",
+      "body": "The control plane should assign one owner to each active workflow. The owner records transitions in a durable run ledger so a human can tell which agent was responsible when a run paused or failed."
+    },
+    "b_source": {
+      "title": "Един отговорник за изпълнението",
+      "body": "За всеки активен работен процес контролният слой определя само един отговорник. Преходите се записват в устойчив журнал, за да се вижда кой агент е водил изпълнението при спиране или грешка."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:5fe77f57a443ab8edfa765d5c41e6ed0fa893ca40ea86aa72159bc282305605c",
+        "b": "cg2:70a17b286865543833108ac8f98ef1a2c49c78bdf8aea718a97529e8e4481fb7",
+        "a_statement": "The control plane should assign one owner to each active workflow.",
+        "b_statement": "За всеки активен работен процес контролният слой определя само един отговорник.",
+        "selected_classified": true,
+        "s1": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "duplicates",
+            "direction": "symmetric"
+          }
+        },
+        "s2": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "b_to_a"
+          }
+        },
+        "effective": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "b_to_a"
+          }
+        },
+        "classification_failure": null,
+        "relation_id": "9f3f794eb4822650e2719e9342aa6d2dcedd35c1f43063da9df5a69b1f91c63b",
+        "status": "suggested",
+        "reason": "semantic_interpretation_mismatch",
+        "kind": "extends",
+        "direction": "b_to_a",
+        "native_a": "cg2:5fe77f57a443ab8edfa765d5c41e6ed0fa893ca40ea86aa72159bc282305605c",
+        "native_b": "cg2:70a17b286865543833108ac8f98ef1a2c49c78bdf8aea718a97529e8e4481fb7",
+        "selected": true,
+        "decision_completed": true
+      }
+    ]
+  },
+  {
+    "id": "R02",
+    "expected_kind": "duplicates",
+    "original_a": "16.3",
+    "original_b": "17.1",
+    "a_source": {
+      "title": "Cloud escalation consent",
+      "body": "Cloud inference is permitted only after the developer sees the intended provider and approves the source exposure. Workspace setup can remember a model choice, but it cannot authorize future cloud requests."
+    },
+    "b_source": {
+      "title": "Граница на съгласието при облачна заявка",
+      "body": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове. Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:55b97046c26961e858d14aa7d01fd583c70fcbcef91318795c41f1c6c676c4c7",
+        "b": "cg2:f177a0142e50c8fd33231362d079adc962e6ef7b8fca325277e41e9e6768988e",
+        "a_statement": "Workspace setup cannot authorize future cloud requests.",
+        "b_statement": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове.",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ]
+  },
+  {
+    "id": "R03",
+    "expected_kind": "supports",
+    "original_a": "15.1",
+    "original_b": "14.1",
+    "a_source": {
+      "title": "Laptop pilot observations",
+      "body": "On six company laptops, the local model completed 31 of 32 single-file summaries without a connection. Three multi-file summaries cut important context, so the pilot supports making single-file summaries the initial offline feature."
+    },
+    "b_source": {
+      "title": "Локален модел за кратки обобщения",
+      "body": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет. При няколко дълги файла показваме, че контекстът е ограничен, и запазваме черновата за по-късна обработка."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:d7c7a8fc2c7020f570b7a83e2622c362d8bc625c465fc9a0b2bf5d8618d09adf",
+        "b": "cg2:f6710ff1bae94c0c13e9b8c7a0ab3bb90d12e445299b180fbf1e46704d147fca",
+        "a_statement": "The local model completed 31 of 32 single-file summaries without a connection on six company laptops.",
+        "b_statement": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет.",
+        "selected_classified": true,
+        "s1": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "b_to_a"
+          }
+        },
+        "s2": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "b_to_a"
+          }
+        },
+        "effective": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "b_to_a"
+          }
+        },
+        "classification_failure": null,
+        "relation_id": "e25b33164d084a41510322d480872f09c230b3036e0432cb1cf43c1ceee9f1d2",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "supports",
+        "direction": "b_to_a",
+        "native_a": "cg2:f6710ff1bae94c0c13e9b8c7a0ab3bb90d12e445299b180fbf1e46704d147fca",
+        "native_b": "cg2:d7c7a8fc2c7020f570b7a83e2622c362d8bc625c465fc9a0b2bf5d8618d09adf",
+        "selected": true,
+        "decision_completed": true
+      }
+    ]
+  },
+  {
+    "id": "R04",
+    "expected_kind": "supports",
+    "original_a": "15.2",
+    "original_b": "14.2",
+    "a_source": {
+      "title": "Laptop pilot observations",
+      "body": "On six company laptops, the local model completed 31 of 32 single-file summaries without a connection. Three multi-file summaries cut important context, so the pilot supports making single-file summaries the initial offline feature."
+    },
+    "b_source": {
+      "title": "Локален модел за кратки обобщения",
+      "body": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет. При няколко дълги файла показваме, че контекстът е ограничен, и запазваме черновата за по-късна обработка."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:0aab6471ce1ca51ef7f707fd8454a6843d9f3374ce404b73c9a7dffaae5edbf2",
+        "b": "cg2:6e44fbb165f97dfbac382152ef462fea08151e757922cf1c21a38260a830a8cc",
+        "a_statement": "Three multi-file summaries cut important context.",
+        "b_statement": "При няколко дълги файла показваме, че контекстът е ограничен.",
+        "selected_classified": true,
+        "s1": {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        "s2": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "b_to_a"
+          }
+        },
+        "effective": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "b_to_a"
+          }
+        },
+        "classification_failure": null,
+        "relation_id": "2ba84992e35bbde7841a0ef9e5d6bee8467e63a74b30a90b8aa7544070c0e4a5",
+        "status": "suggested",
+        "reason": "semantic_interpretation_mismatch",
+        "kind": "extends",
+        "direction": "b_to_a",
+        "native_a": "cg2:6e44fbb165f97dfbac382152ef462fea08151e757922cf1c21a38260a830a8cc",
+        "native_b": "cg2:0aab6471ce1ca51ef7f707fd8454a6843d9f3374ce404b73c9a7dffaae5edbf2",
+        "selected": true,
+        "decision_completed": true
+      }
+    ]
+  },
+  {
+    "id": "R05",
+    "expected_kind": "supports",
+    "original_a": "25.1",
+    "original_b": "21.1",
+    "a_source": {
+      "title": "Isolation test with a moved source",
+      "body": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace. The run kept its earlier trace, and the owner could still inspect why the original tool request was denied."
+    },
+    "b_source": {
+      "title": "Source boundaries for agent tools",
+      "body": "An agent may read a source only while the project still owns it and the workspace permission remains active. Cached search results do not carry permission forward after a document is moved or access is revoked."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:ac77610a1bfa31c163f4fe4f3e1a139fead1e6ad9dc575cd904a0ff9122d95cf",
+        "b": "cg2:5aba246212ba2a9d6ee8e39bdd307d7eabfcf6f25d9319946b1277ab7db165d0",
+        "a_statement": "the agent refused an old citation after the file moved out of the original workspace",
+        "b_statement": "An agent may read a source only while the project still owns it and the workspace permission remains active.",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ]
+  },
+  {
+    "id": "R06",
+    "expected_kind": "supports",
+    "original_a": "25.1",
+    "original_b": "21.2",
+    "a_source": {
+      "title": "Isolation test with a moved source",
+      "body": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace. The run kept its earlier trace, and the owner could still inspect why the original tool request was denied."
+    },
+    "b_source": {
+      "title": "Source boundaries for agent tools",
+      "body": "An agent may read a source only while the project still owns it and the workspace permission remains active. Cached search results do not carry permission forward after a document is moved or access is revoked."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:ac77610a1bfa31c163f4fe4f3e1a139fead1e6ad9dc575cd904a0ff9122d95cf",
+        "b": "cg2:9a50e927f5f145531046c984d13160ebb31f2457eaddab4c614bcd188c7d9447",
+        "a_statement": "the agent refused an old citation after the file moved out of the original workspace",
+        "b_statement": "Cached search results do not carry permission forward after a document is moved or access is revoked.",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ]
+  },
+  {
+    "id": "R07",
+    "expected_kind": "supports",
+    "original_a": "25.1",
+    "original_b": "22.2",
+    "a_source": {
+      "title": "Isolation test with a moved source",
+      "body": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace. The run kept its earlier trace, and the owner could still inspect why the original tool request was denied."
+    },
+    "b_source": {
+      "title": "Смяна на достъпа по време на работа",
+      "body": "Преди агентът да използва кеширана препратка, проверяваме дали документът все още е в същия проект и дали достъпът е разрешен. Преместен файл не се отваря от стария работен процес."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:ac77610a1bfa31c163f4fe4f3e1a139fead1e6ad9dc575cd904a0ff9122d95cf",
+        "b": "cg2:5eaebf54fbd7cea327cd83d8a4121690d30a93ce3a20a61980899ab40535a8b7",
+        "a_statement": "the agent refused an old citation after the file moved out of the original workspace",
+        "b_statement": "Преместен файл не се отваря от стария работен процес.",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ]
+  },
+  {
+    "id": "R08",
+    "expected_kind": "supports",
+    "original_a": "27.1",
+    "original_b": "26.1",
+    "a_source": {
+      "title": "Резултат от повторяемите проверки",
+      "body": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора. При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+    },
+    "b_source": {
+      "title": "Proof requirement for changing build rules",
+      "body": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command. The proposal may stay in draft while the checks are unavailable."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:40cce70e0304dba89bf1b6104f84944e5f11c0b2887e22645edb7a401a9ce526",
+        "b": "cg2:dec7c0dd730d099dc460c46e30f4f267a77b81254a112248809c6d401c15a68a",
+        "a_statement": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+        "b_statement": "run the affected tests in a clean checkout",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      },
+      {
+        "a": "cg2:40cce70e0304dba89bf1b6104f84944e5f11c0b2887e22645edb7a401a9ce526",
+        "b": "cg2:578c3f6cc9e686a829dead7522b3701e71d920811e8016e67b5829b65ba00ed9",
+        "a_statement": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+        "b_statement": "attach a reproducible command",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ]
+  },
+  {
+    "id": "R09",
+    "expected_kind": "supports",
+    "original_a": "27.2",
+    "original_b": "26.1",
+    "a_source": {
+      "title": "Резултат от повторяемите проверки",
+      "body": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора. При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+    },
+    "b_source": {
+      "title": "Proof requirement for changing build rules",
+      "body": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command. The proposal may stay in draft while the checks are unavailable."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:8b4d7d5c226d2e08414a728100d49f0df2cb592e93125052fe14cdedbcca2673",
+        "b": "cg2:dec7c0dd730d099dc460c46e30f4f267a77b81254a112248809c6d401c15a68a",
+        "a_statement": "При чисто копие и двете се провалиха.",
+        "b_statement": "run the affected tests in a clean checkout",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      },
+      {
+        "a": "cg2:8b4d7d5c226d2e08414a728100d49f0df2cb592e93125052fe14cdedbcca2673",
+        "b": "cg2:578c3f6cc9e686a829dead7522b3701e71d920811e8016e67b5829b65ba00ed9",
+        "a_statement": "При чисто копие и двете се провалиха.",
+        "b_statement": "attach a reproducible command",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ]
+  },
+  {
+    "id": "R10",
+    "expected_kind": "supports",
+    "original_a": "27.3",
+    "original_b": "26.1",
+    "a_source": {
+      "title": "Резултат от повторяемите проверки",
+      "body": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора. При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+    },
+    "b_source": {
+      "title": "Proof requirement for changing build rules",
+      "body": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command. The proposal may stay in draft while the checks are unavailable."
+    },
+    "alignment_note": "Original source assertion; fresh compound splits are evaluated separately. R10 rationale is incompletely projected as a requirement.",
+    "pairs": [
+      {
+        "a": "cg2:b70a783bbf93d41ce9bb19b9de4a2182107b472be1eb4c3ca85d11f677f2469a",
+        "b": "cg2:dec7c0dd730d099dc460c46e30f4f267a77b81254a112248809c6d401c15a68a",
+        "a_statement": "Изисква се проверка в чист checkout преди публикуване.",
+        "b_statement": "run the affected tests in a clean checkout",
+        "selected_classified": true,
+        "s1": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "duplicates",
+            "direction": "symmetric"
+          }
+        },
+        "s2": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "b_to_a"
+          }
+        },
+        "effective": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "b_to_a"
+          }
+        },
+        "classification_failure": null,
+        "relation_id": "d3dcb5eb14f4a508363b8caa5e9f81ba39f239361d95252a257d4a878d26d166",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "extends",
+        "direction": "b_to_a",
+        "native_a": "cg2:b70a783bbf93d41ce9bb19b9de4a2182107b472be1eb4c3ca85d11f677f2469a",
+        "native_b": "cg2:dec7c0dd730d099dc460c46e30f4f267a77b81254a112248809c6d401c15a68a",
+        "selected": true,
+        "decision_completed": true
+      },
+      {
+        "a": "cg2:b70a783bbf93d41ce9bb19b9de4a2182107b472be1eb4c3ca85d11f677f2469a",
+        "b": "cg2:578c3f6cc9e686a829dead7522b3701e71d920811e8016e67b5829b65ba00ed9",
+        "a_statement": "Изисква се проверка в чист checkout преди публикуване.",
+        "b_statement": "attach a reproducible command",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ]
+  },
+  {
+    "id": "R11",
+    "expected_kind": "derived_from",
+    "original_a": "28.1",
+    "original_b": "27.1",
+    "a_source": {
+      "title": "Choosing the first verification template",
+      "body": "Because the clean-checkout experiment revealed local-only passes, the first review template should ask for the command, source revision, and exit status together. That decision comes from the experiment rather than a preference for longer reports."
+    },
+    "b_source": {
+      "title": "Резултат от повторяемите проверки",
+      "body": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора. При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:6d99f4c348b3b059127755e6d354c1c257bc1cb3359dbcd194d96dea85fbd459",
+        "b": "cg2:40cce70e0304dba89bf1b6104f84944e5f11c0b2887e22645edb7a401a9ce526",
+        "a_statement": "the first review template should ask for the command, source revision, and exit status together",
+        "b_statement": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ]
+  },
+  {
+    "id": "R12",
+    "expected_kind": "extends",
+    "original_a": "27.1",
+    "original_b": "28.2",
+    "a_source": {
+      "title": "Резултат от повторяемите проверки",
+      "body": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора. При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+    },
+    "b_source": {
+      "title": "Choosing the first verification template",
+      "body": "Because the clean-checkout experiment revealed local-only passes, the first review template should ask for the command, source revision, and exit status together. That decision comes from the experiment rather than a preference for longer reports."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:40cce70e0304dba89bf1b6104f84944e5f11c0b2887e22645edb7a401a9ce526",
+        "b": "cg2:1b5dc05b7468ae8f893a462fa5a388e79b5bb9a676bef690e9f9fadd00a31e99",
+        "a_statement": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+        "b_statement": "the clean-checkout experiment revealed local-only passes",
+        "selected_classified": true,
+        "s1": {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        "s2": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "a_to_b"
+          }
+        },
+        "effective": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "a_to_b"
+          }
+        },
+        "classification_failure": null,
+        "relation_id": "e39575530cbe5705c918e5e44ecc7377841936cafcc812e55b8fa5a5a94e0e6b",
+        "status": "suggested",
+        "reason": "grounded",
+        "kind": "extends",
+        "direction": "a_to_b",
+        "native_a": "cg2:40cce70e0304dba89bf1b6104f84944e5f11c0b2887e22645edb7a401a9ce526",
+        "native_b": "cg2:1b5dc05b7468ae8f893a462fa5a388e79b5bb9a676bef690e9f9fadd00a31e99",
+        "selected": true,
+        "decision_completed": true
+      }
+    ]
+  },
+  {
+    "id": "R13",
+    "expected_kind": "supports",
+    "original_a": "34.2",
+    "original_b": "33.3",
+    "a_source": {
+      "title": "Тест на възстановяването след прекъсване",
+      "body": "При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката. Другите завършени стъпки останаха видими, което подкрепя отделното състояние „неизвестен резултат“."
+    },
+    "b_source": {
+      "title": "Restart during provider response",
+      "body": "If the application stops after dispatch, preserve the attempt identifier and reservation. On restart, mark the result uncertain until a response or an operator can reconcile it, leaving unrelated completed steps intact."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:ceadd517847123a0ef9ed0f181991b85d1c92206851ea780fdc60c1d397e3ab7",
+        "b": "cg2:9127419bf96599d2713112be1166b9024704cdc101c3cc1527b22646d44fb99d",
+        "a_statement": "Другите завършени стъпки останаха видими",
+        "b_statement": "leaving unrelated completed steps intact on restart",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ]
+  },
+  {
+    "id": "R14",
+    "expected_kind": "supersedes",
+    "original_a": "19.1",
+    "original_b": "18.1",
+    "a_source": {
+      "title": "Нов маршрут за преглед",
+      "body": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел. Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+    },
+    "b_source": {
+      "title": "Old default review path",
+      "body": "The August design sent every code review through the larger cloud model. That gave us a uniform baseline, but it made small formatting changes cost as much to initiate as changes to the release logic."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:4a3b90aeac566b6a864a20b4aec8d3df0309142fda477c8689f106c68423f332",
+        "b": "cg2:0dd4d7a27e928b322baa339c888e45ec94bb0b28f933472b79973161a7b33566",
+        "a_statement": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел.",
+        "b_statement": "The August design sent every code review through the larger cloud model.",
+        "selected_classified": true,
+        "s1": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "supersedes",
+            "direction": "b_to_a"
+          }
+        },
+        "s2": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "supersedes",
+            "direction": "b_to_a"
+          }
+        },
+        "effective": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "supersedes",
+            "direction": "b_to_a"
+          }
+        },
+        "classification_failure": null,
+        "relation_id": "613795ea58a915d7e23a8b94b4ea10886a7871094e8dfa0777c47b2c0a4de004",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "supersedes",
+        "direction": "b_to_a",
+        "native_a": "cg2:0dd4d7a27e928b322baa339c888e45ec94bb0b28f933472b79973161a7b33566",
+        "native_b": "cg2:4a3b90aeac566b6a864a20b4aec8d3df0309142fda477c8689f106c68423f332",
+        "selected": true,
+        "decision_completed": true
+      }
+    ]
+  },
+  {
+    "id": "R27",
+    "expected_kind": "no_relation",
+    "original_a": "35.1",
+    "original_b": "39.1",
+    "a_source": {
+      "title": "Среща на екипа във вторник",
+      "body": "За следващия вторник избираме заседателната стая до терасата и оставяме 15 минути за неформални срещи. Кафето е по желание, а списъкът с посетители е при рецепцията."
+    },
+    "b_source": {
+      "title": "Поддръжка на растенията в офиса",
+      "body": "Сукулентите край северния прозорец се поливат веднъж на две седмици. Ако почвата още е влажна, пропускаме поливането и проверяваме отново след няколко дни."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:7884c209aca7471a60759033ff483a82c08f3c00d3cf99966cf217d4ce6a71a5",
+        "b": "cg2:e899bd61474aa3353e7252e724fa2b2b50d1a7e75eb530ad9fbcb30a13ad53ae",
+        "a_statement": "За следващия вторник избираме заседателната стая до терасата.",
+        "b_statement": "Сукулентите край северния прозорец се поливат веднъж на две седмици.",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ]
+  },
+  {
+    "id": "R28",
+    "expected_kind": "no_relation",
+    "original_a": "36.1",
+    "original_b": "40.1",
+    "a_source": {
+      "title": "Localized onboarding reminders",
+      "body": "Test Bulgarian and English onboarding messages with people using the language they prefer. Measure whether each person can find the project selector and identify the source of an idea without hints."
+    },
+    "b_source": {
+      "title": "Quiet hours for release notifications",
+      "body": "For the beta, send release notifications in the workspace’s local business hours. An urgent incident page follows the on-call schedule, which is a separate notification policy."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": []
+  },
+  {
+    "id": "R29",
+    "expected_kind": "no_relation",
+    "original_a": "23.2",
+    "original_b": "24.1",
+    "a_source": {
+      "title": "Redacted traces for team support",
+      "body": "Support staff need run identifiers, stage names, usage totals, and failure categories. They do not need source text or secrets in trace events. If an example is needed, the workspace owner prepares a separate redacted capture."
+    },
+    "b_source": {
+      "title": "Локално пазене на учебни примери",
+      "body": "Материалите за вътрешното обучение остават в локалната папка, докато авторът не приключи прегледа. Това правило важи за учебните файлове, а не за телеметрията на платформата."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:a83a7e366b51f528233eb2c5d676aefd8197dc850865de0335349de5a60c53d8",
+        "b": "cg2:20eaeee3ff7e89e93d36a5c53cedaedf8c5d03b8b9fde446985ed371f55c88e9",
+        "a_statement": "Support staff do not need source text or secrets in trace events.",
+        "b_statement": "Материалите за вътрешното обучение остават в локалната папка",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ]
+  },
+  {
+    "id": "R30",
+    "expected_kind": "no_relation",
+    "original_a": "8.4",
+    "original_b": "26.1",
+    "a_source": {
+      "title": "Graph edges as navigation",
+      "body": "Typed graph links should help developers find the source behind a decision. A dependency arrow belongs in the graph only after the source makes the prerequisite explicit. A search hit alone is useful for navigation but does not establish a dependency."
+    },
+    "b_source": {
+      "title": "Proof requirement for changing build rules",
+      "body": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command. The proposal may stay in draft while the checks are unavailable."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:b1a4d431e29936fa8a6e9a0abddf1c6b8e25eff9f5ea665b457954516fb01b74",
+        "b": "cg2:dec7c0dd730d099dc460c46e30f4f267a77b81254a112248809c6d401c15a68a",
+        "a_statement": "A search hit alone does not establish a dependency.",
+        "b_statement": "run the affected tests in a clean checkout",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      },
+      {
+        "a": "cg2:b1a4d431e29936fa8a6e9a0abddf1c6b8e25eff9f5ea665b457954516fb01b74",
+        "b": "cg2:578c3f6cc9e686a829dead7522b3701e71d920811e8016e67b5829b65ba00ed9",
+        "a_statement": "A search hit alone does not establish a dependency.",
+        "b_statement": "attach a reproducible command",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ]
+  },
+  {
+    "id": "R31",
+    "expected_kind": "no_relation",
+    "original_a": "25.2",
+    "original_b": "21.1",
+    "a_source": {
+      "title": "Isolation test with a moved source",
+      "body": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace. The run kept its earlier trace, and the owner could still inspect why the original tool request was denied."
+    },
+    "b_source": {
+      "title": "Source boundaries for agent tools",
+      "body": "An agent may read a source only while the project still owns it and the workspace permission remains active. Cached search results do not carry permission forward after a document is moved or access is revoked."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:8e9f09facc0e92a153d088e55ba197b76012800df0d716ae5f476a4f7f47b6f2",
+        "b": "cg2:5aba246212ba2a9d6ee8e39bdd307d7eabfcf6f25d9319946b1277ab7db165d0",
+        "a_statement": "the run kept its earlier trace",
+        "b_statement": "An agent may read a source only while the project still owns it and the workspace permission remains active.",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ]
+  },
+  {
+    "id": "R32",
+    "expected_kind": "no_relation",
+    "original_a": "9.2",
+    "original_b": "7.1",
+    "a_source": {
+      "title": "Кога да пазим стара връзка",
+      "body": "При редакция на документ старата връзка остава в историята с цитата от тогавашната ревизия. Текущият изглед показва връзката едва след проверка спрямо новия текст, дори заглавието да е същото."
+    },
+    "b_source": {
+      "title": "Памет без валиден източник",
+      "body": "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично. Можем да го оставим в бележките за ръчен преглед, докато намерим оригиналния източник."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:dbdade489b419ca4b10d9fd61de6b66c27913ead807189b923425aff6b74424e",
+        "b": "cg2:57550f28338bf3234d72eda930a8739338fdbe580c5942612c3e3e306d5719c0",
+        "a_statement": "Текущият изглед показва връзката едва след проверка спрямо новия текст, дори заглавието да е същото",
+        "b_statement": "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично.",
+        "selected_classified": true,
+        "s1": {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        "s2": {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        "effective": {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": "cg2:57550f28338bf3234d72eda930a8739338fdbe580c5942612c3e3e306d5719c0",
+        "native_b": "cg2:dbdade489b419ca4b10d9fd61de6b66c27913ead807189b923425aff6b74424e",
+        "selected": true,
+        "decision_completed": true
+      }
+    ]
+  },
+  {
+    "id": "R33",
+    "expected_kind": "no_relation",
+    "original_a": "19.3",
+    "original_b": "17.1",
+    "a_source": {
+      "title": "Нов маршрут за преглед",
+      "body": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел. Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+    },
+    "b_source": {
+      "title": "Граница на съгласието при облачна заявка",
+      "body": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове. Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:8bbcbce8d08982a472e3537895822eb1832684c9adcdbc2d965843e043cc1017",
+        "b": "cg2:f177a0142e50c8fd33231362d079adc962e6ef7b8fca325277e41e9e6768988e",
+        "a_statement": "облачният модел се използва само за нерешени въпроси след потвърждение.",
+        "b_statement": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове.",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ]
+  },
+  {
+    "id": "R34",
+    "expected_kind": "no_relation",
+    "original_a": "26.2",
+    "original_b": "5.1",
+    "a_source": {
+      "title": "Proof requirement for changing build rules",
+      "body": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command. The proposal may stay in draft while the checks are unavailable."
+    },
+    "b_source": {
+      "title": "Queue starvation in the night build",
+      "body": "In the October replay, long code checks occupied all three worker slots for 19 minutes. Short review jobs finished promptly after one slot was reserved for reviews, which supports keeping an explicit lane for short work during the pilot."
+    },
+    "alignment_note": "Original source assertion aligned to fresh extraction; compound endpoints can have multiple counterparts.",
+    "pairs": [
+      {
+        "a": "cg2:d72a2d95dd466bca7a72c79a3b06ab0de9d4903247e9f1a66cdd84d56e788940",
+        "b": "cg2:34b8eafb15b5cb74802cd470dc4ed8c522df3fd6d45e6a5566f9e851426ed990",
+        "a_statement": "The proposal may stay in draft",
+        "b_statement": "long code checks occupied all three worker slots for 19 minutes in the October replay",
+        "selected_classified": true,
+        "s1": {
+          "state": "classified",
+          "detail": {
+            "outcome": "no_relation"
+          }
+        },
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": "cg2:34b8eafb15b5cb74802cd470dc4ed8c522df3fd6d45e6a5566f9e851426ed990",
+        "native_b": "cg2:d72a2d95dd466bca7a72c79a3b06ab0de9d4903247e9f1a66cdd84d56e788940",
+        "selected": true,
+        "decision_completed": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,107 @@
+{
+  "approval_digest": "99b56ca2e0328c291bf3f9505f3495b43ad05e2b7e288034c5795f0c14c79ec9",
+  "rows": [
+    {
+      "id": "fresh-15-swap",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "fresh-28-swap",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "competing_kinds",
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    },
+    {
+      "id": "fresh-22-swap",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "fresh-19-swap",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    },
+    {
+      "id": "fresh-29-swap",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "fresh-09-swap",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "explicit_prerequisite",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "fresh-05-swap",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    },
+    {
+      "id": "fresh-02-swap",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "complex_conditions",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "conditional"
+      }
+    }
+  ]
+}

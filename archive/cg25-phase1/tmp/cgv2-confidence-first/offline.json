@@ -1,0 +1,7761 @@
+{
+  "development": {
+    "0.60": {
+      "old": {
+        "overall": {
+          "n": 98,
+          "accepted": 50.0,
+          "wrong": 1,
+          "positives": 38,
+          "negatives": 12.0,
+          "errors": [
+            {
+              "id": "add-41",
+              "reference": "supports",
+              "reference_direction": "a_to_b",
+              "predicted": "extends",
+              "predicted_direction": "a_to_b",
+              "confidence": 0.7110082894903338,
+              "margin": 0.5670901553067965
+            }
+          ]
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 21.0,
+            "wrong": 1,
+            "positives": 18,
+            "negatives": 3.0,
+            "errors": [
+              {
+                "id": "add-41",
+                "reference": "supports",
+                "reference_direction": "a_to_b",
+                "predicted": "extends",
+                "predicted_direction": "a_to_b",
+                "confidence": 0.7110082894903338,
+                "margin": 0.5670901553067965
+              }
+            ]
+          },
+          "en": {
+            "n": 50,
+            "accepted": 29.0,
+            "wrong": 0,
+            "positives": 20,
+            "negatives": 9.0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 12.0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 12.0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 1,
+            "positives": 8,
+            "negatives": 0,
+            "errors": [
+              {
+                "id": "add-41",
+                "reference": "supports",
+                "reference_direction": "a_to_b",
+                "predicted": "extends",
+                "predicted_direction": "a_to_b",
+                "confidence": 0.7110082894903338,
+                "margin": 0.5670901553067965
+              }
+            ]
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 98,
+          "accepted": 80,
+          "wrong": 2,
+          "positives": 62,
+          "negatives": 18,
+          "errors": [
+            {
+              "id": "add-41",
+              "reference": "supports",
+              "reference_direction": "a_to_b",
+              "predicted": "extends",
+              "predicted_direction": "a_to_b",
+              "confidence": 0.7110082894903338,
+              "margin": 0.5670901553067965
+            },
+            {
+              "id": "seed-47",
+              "reference": "no_relation",
+              "reference_direction": "-",
+              "predicted": "contradicts",
+              "predicted_direction": "symmetric",
+              "confidence": 0.6718554842312173,
+              "margin": 0.5957920076562918
+            }
+          ]
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 37,
+            "wrong": 2,
+            "positives": 31,
+            "negatives": 6,
+            "errors": [
+              {
+                "id": "add-41",
+                "reference": "supports",
+                "reference_direction": "a_to_b",
+                "predicted": "extends",
+                "predicted_direction": "a_to_b",
+                "confidence": 0.7110082894903338,
+                "margin": 0.5670901553067965
+              },
+              {
+                "id": "seed-47",
+                "reference": "no_relation",
+                "reference_direction": "-",
+                "predicted": "contradicts",
+                "predicted_direction": "symmetric",
+                "confidence": 0.6718554842312173,
+                "margin": 0.5957920076562918
+              }
+            ]
+          },
+          "en": {
+            "n": 50,
+            "accepted": 43,
+            "wrong": 0,
+            "positives": 31,
+            "negatives": 12,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 19,
+            "wrong": 1,
+            "positives": 1,
+            "negatives": 18,
+            "errors": [
+              {
+                "id": "seed-47",
+                "reference": "no_relation",
+                "reference_direction": "-",
+                "predicted": "contradicts",
+                "predicted_direction": "symmetric",
+                "confidence": 0.6718554842312173,
+                "margin": 0.5957920076562918
+              }
+            ]
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 1,
+            "positives": 8,
+            "negatives": 0,
+            "errors": [
+              {
+                "id": "add-41",
+                "reference": "supports",
+                "reference_direction": "a_to_b",
+                "predicted": "extends",
+                "predicted_direction": "a_to_b",
+                "confidence": 0.7110082894903338,
+                "margin": 0.5670901553067965
+              }
+            ]
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 98,
+          "accepted": 82,
+          "wrong": 3,
+          "positives": 63,
+          "negatives": 19,
+          "errors": [
+            {
+              "id": "add-41",
+              "reference": "supports",
+              "reference_direction": "a_to_b",
+              "predicted": "extends",
+              "predicted_direction": "a_to_b",
+              "confidence": 0.7110082894903338,
+              "margin": 0.5670901553067965
+            },
+            {
+              "id": "seed-47",
+              "reference": "no_relation",
+              "reference_direction": "-",
+              "predicted": "contradicts",
+              "predicted_direction": "symmetric",
+              "confidence": 0.6718554842312173,
+              "margin": 0.5957920076562918
+            },
+            {
+              "id": "add-55",
+              "reference": "no_relation",
+              "reference_direction": "-",
+              "predicted": "contradicts",
+              "predicted_direction": "symmetric",
+              "confidence": 0.5803170540471215,
+              "margin": 0.5008023651391488
+            }
+          ]
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 39,
+            "wrong": 3,
+            "positives": 32,
+            "negatives": 7,
+            "errors": [
+              {
+                "id": "add-41",
+                "reference": "supports",
+                "reference_direction": "a_to_b",
+                "predicted": "extends",
+                "predicted_direction": "a_to_b",
+                "confidence": 0.7110082894903338,
+                "margin": 0.5670901553067965
+              },
+              {
+                "id": "seed-47",
+                "reference": "no_relation",
+                "reference_direction": "-",
+                "predicted": "contradicts",
+                "predicted_direction": "symmetric",
+                "confidence": 0.6718554842312173,
+                "margin": 0.5957920076562918
+              },
+              {
+                "id": "add-55",
+                "reference": "no_relation",
+                "reference_direction": "-",
+                "predicted": "contradicts",
+                "predicted_direction": "symmetric",
+                "confidence": 0.5803170540471215,
+                "margin": 0.5008023651391488
+              }
+            ]
+          },
+          "en": {
+            "n": 50,
+            "accepted": 43,
+            "wrong": 0,
+            "positives": 31,
+            "negatives": 12,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 21,
+            "wrong": 2,
+            "positives": 2,
+            "negatives": 19,
+            "errors": [
+              {
+                "id": "seed-47",
+                "reference": "no_relation",
+                "reference_direction": "-",
+                "predicted": "contradicts",
+                "predicted_direction": "symmetric",
+                "confidence": 0.6718554842312173,
+                "margin": 0.5957920076562918
+              },
+              {
+                "id": "add-55",
+                "reference": "no_relation",
+                "reference_direction": "-",
+                "predicted": "contradicts",
+                "predicted_direction": "symmetric",
+                "confidence": 0.5803170540471215,
+                "margin": 0.5008023651391488
+              }
+            ]
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 1,
+            "positives": 8,
+            "negatives": 0,
+            "errors": [
+              {
+                "id": "add-41",
+                "reference": "supports",
+                "reference_direction": "a_to_b",
+                "predicted": "extends",
+                "predicted_direction": "a_to_b",
+                "confidence": 0.7110082894903338,
+                "margin": 0.5670901553067965
+              }
+            ]
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 98,
+          "accepted": 72,
+          "wrong": 0,
+          "positives": 57,
+          "negatives": 15,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 33,
+            "wrong": 0,
+            "positives": 28,
+            "negatives": 5,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 39,
+            "wrong": 0,
+            "positives": 29,
+            "negatives": 10,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 15,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 15,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.70": {
+      "old": {
+        "overall": {
+          "n": 98,
+          "accepted": 47.0,
+          "wrong": 1,
+          "positives": 37,
+          "negatives": 10.0,
+          "errors": [
+            {
+              "id": "add-41",
+              "reference": "supports",
+              "reference_direction": "a_to_b",
+              "predicted": "extends",
+              "predicted_direction": "a_to_b",
+              "confidence": 0.7110082894903338,
+              "margin": 0.5670901553067965
+            }
+          ]
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 20.5,
+            "wrong": 1,
+            "positives": 18,
+            "negatives": 2.5,
+            "errors": [
+              {
+                "id": "add-41",
+                "reference": "supports",
+                "reference_direction": "a_to_b",
+                "predicted": "extends",
+                "predicted_direction": "a_to_b",
+                "confidence": 0.7110082894903338,
+                "margin": 0.5670901553067965
+              }
+            ]
+          },
+          "en": {
+            "n": 50,
+            "accepted": 26.5,
+            "wrong": 0,
+            "positives": 19,
+            "negatives": 7.5,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 10.0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 10.0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 7,
+            "wrong": 1,
+            "positives": 7,
+            "negatives": 0,
+            "errors": [
+              {
+                "id": "add-41",
+                "reference": "supports",
+                "reference_direction": "a_to_b",
+                "predicted": "extends",
+                "predicted_direction": "a_to_b",
+                "confidence": 0.7110082894903338,
+                "margin": 0.5670901553067965
+              }
+            ]
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 98,
+          "accepted": 72,
+          "wrong": 1,
+          "positives": 57,
+          "negatives": 15,
+          "errors": [
+            {
+              "id": "add-41",
+              "reference": "supports",
+              "reference_direction": "a_to_b",
+              "predicted": "extends",
+              "predicted_direction": "a_to_b",
+              "confidence": 0.7110082894903338,
+              "margin": 0.5670901553067965
+            }
+          ]
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 33,
+            "wrong": 1,
+            "positives": 28,
+            "negatives": 5,
+            "errors": [
+              {
+                "id": "add-41",
+                "reference": "supports",
+                "reference_direction": "a_to_b",
+                "predicted": "extends",
+                "predicted_direction": "a_to_b",
+                "confidence": 0.7110082894903338,
+                "margin": 0.5670901553067965
+              }
+            ]
+          },
+          "en": {
+            "n": 50,
+            "accepted": 39,
+            "wrong": 0,
+            "positives": 29,
+            "negatives": 10,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 15,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 15,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 7,
+            "wrong": 1,
+            "positives": 7,
+            "negatives": 0,
+            "errors": [
+              {
+                "id": "add-41",
+                "reference": "supports",
+                "reference_direction": "a_to_b",
+                "predicted": "extends",
+                "predicted_direction": "a_to_b",
+                "confidence": 0.7110082894903338,
+                "margin": 0.5670901553067965
+              }
+            ]
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 98,
+          "accepted": 74,
+          "wrong": 1,
+          "positives": 58,
+          "negatives": 16,
+          "errors": [
+            {
+              "id": "add-41",
+              "reference": "supports",
+              "reference_direction": "a_to_b",
+              "predicted": "extends",
+              "predicted_direction": "a_to_b",
+              "confidence": 0.7110082894903338,
+              "margin": 0.5670901553067965
+            }
+          ]
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 34,
+            "wrong": 1,
+            "positives": 29,
+            "negatives": 5,
+            "errors": [
+              {
+                "id": "add-41",
+                "reference": "supports",
+                "reference_direction": "a_to_b",
+                "predicted": "extends",
+                "predicted_direction": "a_to_b",
+                "confidence": 0.7110082894903338,
+                "margin": 0.5670901553067965
+              }
+            ]
+          },
+          "en": {
+            "n": 50,
+            "accepted": 40,
+            "wrong": 0,
+            "positives": 29,
+            "negatives": 11,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 16,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 16,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 7,
+            "wrong": 1,
+            "positives": 7,
+            "negatives": 0,
+            "errors": [
+              {
+                "id": "add-41",
+                "reference": "supports",
+                "reference_direction": "a_to_b",
+                "predicted": "extends",
+                "predicted_direction": "a_to_b",
+                "confidence": 0.7110082894903338,
+                "margin": 0.5670901553067965
+              }
+            ]
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 98,
+          "accepted": 65,
+          "wrong": 0,
+          "positives": 53,
+          "negatives": 12,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 30,
+            "wrong": 0,
+            "positives": 25,
+            "negatives": 5,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 35,
+            "wrong": 0,
+            "positives": 28,
+            "negatives": 7,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 12,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 12,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 5,
+            "wrong": 0,
+            "positives": 5,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.75": {
+      "old": {
+        "overall": {
+          "n": 98,
+          "accepted": 43.25,
+          "wrong": 0,
+          "positives": 34,
+          "negatives": 9.25,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 18.5,
+            "wrong": 0,
+            "positives": 16,
+            "negatives": 2.5,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 24.75,
+            "wrong": 0,
+            "positives": 18,
+            "negatives": 6.75,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 9.25,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 9.25,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 98,
+          "accepted": 68,
+          "wrong": 0,
+          "positives": 54,
+          "negatives": 14,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 31,
+            "wrong": 0,
+            "positives": 26,
+            "negatives": 5,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 37,
+            "wrong": 0,
+            "positives": 28,
+            "negatives": 9,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 14,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 14,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 98,
+          "accepted": 71,
+          "wrong": 0,
+          "positives": 56,
+          "negatives": 15,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 32,
+            "wrong": 0,
+            "positives": 27,
+            "negatives": 5,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 39,
+            "wrong": 0,
+            "positives": 29,
+            "negatives": 10,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 15,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 15,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 98,
+          "accepted": 62,
+          "wrong": 0,
+          "positives": 51,
+          "negatives": 11,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 29,
+            "wrong": 0,
+            "positives": 24,
+            "negatives": 5,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 33,
+            "wrong": 0,
+            "positives": 27,
+            "negatives": 6,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 11,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 11,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.80": {
+      "old": {
+        "overall": {
+          "n": 98,
+          "accepted": 38.75,
+          "wrong": 0,
+          "positives": 31,
+          "negatives": 7.75,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 16.5,
+            "wrong": 0,
+            "positives": 14,
+            "negatives": 2.5,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 22.25,
+            "wrong": 0,
+            "positives": 17,
+            "negatives": 5.25,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 7.75,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 7.75,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 98,
+          "accepted": 62,
+          "wrong": 0,
+          "positives": 50,
+          "negatives": 12,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 29,
+            "wrong": 0,
+            "positives": 24,
+            "negatives": 5,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 33,
+            "wrong": 0,
+            "positives": 26,
+            "negatives": 7,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 12,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 12,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 98,
+          "accepted": 62,
+          "wrong": 0,
+          "positives": 50,
+          "negatives": 12,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 29,
+            "wrong": 0,
+            "positives": 24,
+            "negatives": 5,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 33,
+            "wrong": 0,
+            "positives": 26,
+            "negatives": 7,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 12,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 12,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 98,
+          "accepted": 58,
+          "wrong": 0,
+          "positives": 48,
+          "negatives": 10,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 27,
+            "wrong": 0,
+            "positives": 22,
+            "negatives": 5,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 31,
+            "wrong": 0,
+            "positives": 26,
+            "negatives": 5,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 10,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.85": {
+      "old": {
+        "overall": {
+          "n": 98,
+          "accepted": 35.25,
+          "wrong": 0,
+          "positives": 29,
+          "negatives": 6.25,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 14.5,
+            "wrong": 0,
+            "positives": 12,
+            "negatives": 2.5,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 20.75,
+            "wrong": 0,
+            "positives": 17,
+            "negatives": 3.75,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 6.25,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 6.25,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 98,
+          "accepted": 57,
+          "wrong": 0,
+          "positives": 47,
+          "negatives": 10,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 26,
+            "wrong": 0,
+            "positives": 21,
+            "negatives": 5,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 31,
+            "wrong": 0,
+            "positives": 26,
+            "negatives": 5,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 10,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 98,
+          "accepted": 58,
+          "wrong": 0,
+          "positives": 48,
+          "negatives": 10,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 27,
+            "wrong": 0,
+            "positives": 22,
+            "negatives": 5,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 31,
+            "wrong": 0,
+            "positives": 26,
+            "negatives": 5,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 10,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 98,
+          "accepted": 53,
+          "wrong": 0,
+          "positives": 46,
+          "negatives": 7,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 24,
+            "wrong": 0,
+            "positives": 21,
+            "negatives": 3,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 29,
+            "wrong": 0,
+            "positives": 25,
+            "negatives": 4,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 7,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.90": {
+      "old": {
+        "overall": {
+          "n": 98,
+          "accepted": 31.5,
+          "wrong": 0,
+          "positives": 27,
+          "negatives": 4.5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 13.5,
+            "wrong": 0,
+            "positives": 12,
+            "negatives": 1.5,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 18.0,
+            "wrong": 0,
+            "positives": 15,
+            "negatives": 3.0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 4.5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 4.5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 98,
+          "accepted": 52,
+          "wrong": 0,
+          "positives": 45,
+          "negatives": 7,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 24,
+            "wrong": 0,
+            "positives": 21,
+            "negatives": 3,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 28,
+            "wrong": 0,
+            "positives": 24,
+            "negatives": 4,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 7,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 98,
+          "accepted": 53,
+          "wrong": 0,
+          "positives": 46,
+          "negatives": 7,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 24,
+            "wrong": 0,
+            "positives": 21,
+            "negatives": 3,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 29,
+            "wrong": 0,
+            "positives": 25,
+            "negatives": 4,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 7,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 98,
+          "accepted": 49,
+          "wrong": 0,
+          "positives": 42,
+          "negatives": 7,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 23,
+            "wrong": 0,
+            "positives": 20,
+            "negatives": 3,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 26,
+            "wrong": 0,
+            "positives": 22,
+            "negatives": 4,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 5,
+            "wrong": 0,
+            "positives": 5,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 7,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.95": {
+      "old": {
+        "overall": {
+          "n": 98,
+          "accepted": 24.25,
+          "wrong": 0,
+          "positives": 21,
+          "negatives": 3.25,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 10.0,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 1.0,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 14.25,
+            "wrong": 0,
+            "positives": 12,
+            "negatives": 2.25,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 3.25,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 3.25,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 98,
+          "accepted": 42,
+          "wrong": 0,
+          "positives": 37,
+          "negatives": 5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 19,
+            "wrong": 0,
+            "positives": 17,
+            "negatives": 2,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 23,
+            "wrong": 0,
+            "positives": 20,
+            "negatives": 3,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 98,
+          "accepted": 43,
+          "wrong": 0,
+          "positives": 38,
+          "negatives": 5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 19,
+            "wrong": 0,
+            "positives": 17,
+            "negatives": 2,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 24,
+            "wrong": 0,
+            "positives": 21,
+            "negatives": 3,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 98,
+          "accepted": 42,
+          "wrong": 0,
+          "positives": 37,
+          "negatives": 5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 48,
+            "accepted": 19,
+            "wrong": 0,
+            "positives": 17,
+            "negatives": 2,
+            "errors": []
+          },
+          "en": {
+            "n": 50,
+            "accepted": 23,
+            "wrong": 0,
+            "positives": 20,
+            "negatives": 3,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 10,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 10,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 10,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 28,
+            "accepted": 5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 10,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 10,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    }
+  },
+  "structured": {
+    "0.60": {
+      "old": {
+        "overall": {
+          "n": 32,
+          "accepted": 4.5,
+          "wrong": 0,
+          "positives": 4,
+          "negatives": 0.5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 2.5,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0.5,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0.5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0.5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 32,
+          "accepted": 25,
+          "wrong": 0,
+          "positives": 23,
+          "negatives": 2,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 12,
+            "wrong": 0,
+            "positives": 11,
+            "negatives": 1,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 13,
+            "wrong": 0,
+            "positives": 12,
+            "negatives": 1,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 2,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 32,
+          "accepted": 25,
+          "wrong": 0,
+          "positives": 23,
+          "negatives": 2,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 12,
+            "wrong": 0,
+            "positives": 11,
+            "negatives": 1,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 13,
+            "wrong": 0,
+            "positives": 12,
+            "negatives": 1,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 2,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 32,
+          "accepted": 23,
+          "wrong": 0,
+          "positives": 22,
+          "negatives": 1,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 11,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 1,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 12,
+            "wrong": 0,
+            "positives": 12,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 1,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.70": {
+      "old": {
+        "overall": {
+          "n": 32,
+          "accepted": 4.5,
+          "wrong": 0,
+          "positives": 4,
+          "negatives": 0.5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 2.5,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0.5,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0.5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0.5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 32,
+          "accepted": 23,
+          "wrong": 0,
+          "positives": 22,
+          "negatives": 1,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 11,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 1,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 12,
+            "wrong": 0,
+            "positives": 12,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 1,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 32,
+          "accepted": 23,
+          "wrong": 0,
+          "positives": 22,
+          "negatives": 1,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 11,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 1,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 12,
+            "wrong": 0,
+            "positives": 12,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 1,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 32,
+          "accepted": 20,
+          "wrong": 0,
+          "positives": 19,
+          "negatives": 1,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 1,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 12,
+            "wrong": 0,
+            "positives": 12,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 1,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.75": {
+      "old": {
+        "overall": {
+          "n": 32,
+          "accepted": 4.5,
+          "wrong": 0,
+          "positives": 4,
+          "negatives": 0.5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 2.5,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0.5,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0.5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0.5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 32,
+          "accepted": 22,
+          "wrong": 0,
+          "positives": 21,
+          "negatives": 1,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 1,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 12,
+            "wrong": 0,
+            "positives": 12,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 1,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 32,
+          "accepted": 23,
+          "wrong": 0,
+          "positives": 22,
+          "negatives": 1,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 11,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 1,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 12,
+            "wrong": 0,
+            "positives": 12,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 1,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 32,
+          "accepted": 20,
+          "wrong": 0,
+          "positives": 19,
+          "negatives": 1,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 1,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 12,
+            "wrong": 0,
+            "positives": 12,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 1,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.80": {
+      "old": {
+        "overall": {
+          "n": 32,
+          "accepted": 3.5,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 0.5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 1.5,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0.5,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0.5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0.5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 32,
+          "accepted": 20,
+          "wrong": 0,
+          "positives": 19,
+          "negatives": 1,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 1,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 12,
+            "wrong": 0,
+            "positives": 12,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 1,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 32,
+          "accepted": 21,
+          "wrong": 0,
+          "positives": 20,
+          "negatives": 1,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 1,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 12,
+            "wrong": 0,
+            "positives": 12,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 1,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 32,
+          "accepted": 17,
+          "wrong": 0,
+          "positives": 17,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 10,
+            "wrong": 0,
+            "positives": 10,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.85": {
+      "old": {
+        "overall": {
+          "n": 32,
+          "accepted": 3,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 32,
+          "accepted": 16,
+          "wrong": 0,
+          "positives": 16,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 9,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 32,
+          "accepted": 18,
+          "wrong": 0,
+          "positives": 18,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 11,
+            "wrong": 0,
+            "positives": 11,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 32,
+          "accepted": 15,
+          "wrong": 0,
+          "positives": 15,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 7,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.90": {
+      "old": {
+        "overall": {
+          "n": 32,
+          "accepted": 2,
+          "wrong": 0,
+          "positives": 2,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 32,
+          "accepted": 14,
+          "wrong": 0,
+          "positives": 14,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 32,
+          "accepted": 14,
+          "wrong": 0,
+          "positives": 14,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 32,
+          "accepted": 14,
+          "wrong": 0,
+          "positives": 14,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 8,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.95": {
+      "old": {
+        "overall": {
+          "n": 32,
+          "accepted": 2,
+          "wrong": 0,
+          "positives": 2,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 32,
+          "accepted": 12,
+          "wrong": 0,
+          "positives": 12,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 32,
+          "accepted": 12,
+          "wrong": 0,
+          "positives": 12,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 32,
+          "accepted": 11,
+          "wrong": 0,
+          "positives": 11,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 16,
+            "accepted": 5,
+            "wrong": 0,
+            "positives": 5,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 16,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 6,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 4,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "derived_from": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 4,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 4,
+            "accepted": 2,
+            "wrong": 0,
+            "positives": 2,
+            "negatives": 0,
+            "errors": []
+          },
+          "supports": {
+            "n": 4,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    }
+  },
+  "seed_development": {
+    "0.60": {
+      "old": {
+        "overall": {
+          "n": 14,
+          "accepted": 0,
+          "wrong": 0,
+          "positives": 0,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 14,
+          "accepted": 11,
+          "wrong": 0,
+          "positives": 4,
+          "negatives": 7,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 11,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 7,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 7,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 14,
+          "accepted": 11,
+          "wrong": 0,
+          "positives": 4,
+          "negatives": 7,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 11,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 7,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 7,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 14,
+          "accepted": 8,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 5,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.70": {
+      "old": {
+        "overall": {
+          "n": 14,
+          "accepted": 0,
+          "wrong": 0,
+          "positives": 0,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 14,
+          "accepted": 9,
+          "wrong": 0,
+          "positives": 4,
+          "negatives": 5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 5,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 14,
+          "accepted": 9,
+          "wrong": 0,
+          "positives": 4,
+          "negatives": 5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 5,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 14,
+          "accepted": 7,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 4,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 7,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 4,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 4,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 4,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.75": {
+      "old": {
+        "overall": {
+          "n": 14,
+          "accepted": 0,
+          "wrong": 0,
+          "positives": 0,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 14,
+          "accepted": 9,
+          "wrong": 0,
+          "positives": 4,
+          "negatives": 5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 5,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 14,
+          "accepted": 9,
+          "wrong": 0,
+          "positives": 4,
+          "negatives": 5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 9,
+            "wrong": 0,
+            "positives": 4,
+            "negatives": 5,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 14,
+          "accepted": 6,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 3,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 3,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 3,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.80": {
+      "old": {
+        "overall": {
+          "n": 14,
+          "accepted": 0,
+          "wrong": 0,
+          "positives": 0,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 14,
+          "accepted": 8,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 5,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 14,
+          "accepted": 8,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 5,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 8,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 5,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 5,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 5,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 14,
+          "accepted": 6,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 3,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 3,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 3,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.85": {
+      "old": {
+        "overall": {
+          "n": 14,
+          "accepted": 0,
+          "wrong": 0,
+          "positives": 0,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 14,
+          "accepted": 6,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 3,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 3,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 3,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 14,
+          "accepted": 6,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 3,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 3,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 3,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 14,
+          "accepted": 6,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 3,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 3,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 3,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.90": {
+      "old": {
+        "overall": {
+          "n": 14,
+          "accepted": 0,
+          "wrong": 0,
+          "positives": 0,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 14,
+          "accepted": 6,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 3,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 3,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 3,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 14,
+          "accepted": 6,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 3,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 3,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 3,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 14,
+          "accepted": 6,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 3,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 3,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 3,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    },
+    "0.95": {
+      "old": {
+        "overall": {
+          "n": 14,
+          "accepted": 0,
+          "wrong": 0,
+          "positives": 0,
+          "negatives": 0,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "confidence": {
+        "overall": {
+          "n": 14,
+          "accepted": 6,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 3,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 3,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 3,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "choice": {
+        "overall": {
+          "n": 14,
+          "accepted": 6,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 3,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 3,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 3,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      },
+      "margin": {
+        "overall": {
+          "n": 14,
+          "accepted": 6,
+          "wrong": 0,
+          "positives": 3,
+          "negatives": 3,
+          "errors": []
+        },
+        "language": {
+          "bg": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "en": {
+            "n": 13,
+            "accepted": 6,
+            "wrong": 0,
+            "positives": 3,
+            "negatives": 3,
+            "errors": []
+          }
+        },
+        "kind": {
+          "contradicts": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "depends_on": {
+            "n": 1,
+            "accepted": 0,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 0,
+            "errors": []
+          },
+          "duplicates": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "extends": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          },
+          "no_relation": {
+            "n": 9,
+            "accepted": 3,
+            "wrong": 0,
+            "positives": 0,
+            "negatives": 3,
+            "errors": []
+          },
+          "supersedes": {
+            "n": 1,
+            "accepted": 1,
+            "wrong": 0,
+            "positives": 1,
+            "negatives": 0,
+            "errors": []
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "approval_digest": "5ee41878107c87ed9f54596cb1f79e5876ab3a9b3b9d7057ca24d62cbfa10da7",
+  "plan": {
+    "corpus_sha256": "4d96bc8e3da95c06d16e10613f0638b1819cc5e80b94687bb2f055f430999733",
+    "descriptor": {
+      "capability_version": "drex.systemone.choice.1",
+      "input_microusd_per_million": 30000,
+      "max_batch": 3,
+      "max_input_bytes": 24576,
+      "max_output_tokens": 32768,
+      "mode": "cloud",
+      "model": "drex-max-v1.1",
+      "output_microusd_per_million": 0,
+      "provider": "drex",
+      "reasoning": false,
+      "revision": "drex-max-v1.1",
+      "structured": true
+    },
+    "drex_operation": "5537588f3556852613bfc13defca9638e1addd031466a2cd13a007130b219fa4",
+    "endpoint": "https://console.nace.ai/v1/systemone",
+    "max_microusd": 251680,
+    "max_requests": 32,
+    "requests": [
+      [
+        "fresh-25-swap",
+        "93a616a6110065489f384bdd751cbf97785c0deb1fcf80cd2ff7f0a4627ed92b"
+      ],
+      [
+        "fresh-08-swap",
+        "e834d7d4a01e735c673de20a67ac352582a32a921dbb664cff6e8629d31a645f"
+      ],
+      [
+        "fresh-18-swap",
+        "ad179c52deb568bce325458ffef3c3a61a6d410bf07ba13b810f50340a363593"
+      ],
+      [
+        "fresh-17-swap",
+        "8cddbb7bfc0cbb698e7fd5ab775770689a1bbd6ab052672bdcd6296a7c4f30d4"
+      ],
+      [
+        "fresh-11-swap",
+        "8f069fd43f7f27eec024e761d2c1a75d0796795e4af8cd87f4d0eec267897242"
+      ],
+      [
+        "fresh-06-swap",
+        "b5f38cb22b4c9bde8d396676c94284c3740b92c8889d29851dd360f9c63f4a42"
+      ],
+      [
+        "fresh-07-swap",
+        "1a0fd4ace908b36b7e3758fade8a56e78dbea7a77dc6d0256d3b8b83bc5fbe7b"
+      ],
+      [
+        "fresh-04-swap",
+        "ffb86146dd3ec4a63c228b3dabedc1e80beaf69cf51f9a9d6de4c1219f2643bd"
+      ],
+      [
+        "fresh-15-swap",
+        "058208c62da089030755a0c4b52853b4fdd4ead3dc26ce15b7ad7ec00a2bbe88"
+      ],
+      [
+        "fresh-28-swap",
+        "2bfc8cbdd15c490dd8e5912333f5cb0119dab3342b9a38afbfe5739ff9e378af"
+      ],
+      [
+        "fresh-03-swap",
+        "ceab5aa70f6667bfd8d48ab0ded65b0e0dd61e01095b89cb5654e1cbbb5d9b3a"
+      ],
+      [
+        "fresh-21-swap",
+        "1913c914b474b6c0e22a4c9bb2ef45203ae332cc86cde9ebfd83a33d2ed8236f"
+      ],
+      [
+        "fresh-13-swap",
+        "1454ffe14bf3259d2dc9f3b2f8677603d883445dd2058ba99b3f63b73b43d249"
+      ],
+      [
+        "fresh-16-swap",
+        "912d9d0d728f2ccd3fa5a73b1cec400c62e72277807c19413c9015872a12cc22"
+      ],
+      [
+        "fresh-22-swap",
+        "ea0b2d8a2fcb867057455dd5ca44f49fefa9211e976cf43f851317ffdcd0595b"
+      ],
+      [
+        "fresh-19-swap",
+        "0e0a2c77528ddadc86f601c8736d162906e7891c99bc8d7a93c4d82c32fcd0d3"
+      ],
+      [
+        "fresh-26-swap",
+        "8bfa616bca13198da536b7e767479d515a89210dc66d1d10ac9266ecc349114d"
+      ],
+      [
+        "fresh-10-swap",
+        "1e64701bdcb81fb5d9bee11f2619c6a506ca63bf89a5b722ff50e8a1fe1728a8"
+      ],
+      [
+        "fresh-01-swap",
+        "d881bf572cf22b21206d822cbfb9eb5760037d059dec37b0d0c413959c614e25"
+      ],
+      [
+        "fresh-29-swap",
+        "1df4566de6936ef3eead0bc9c5cd1831e077b386d94ed450fe0a65ff06bbefa4"
+      ],
+      [
+        "fresh-32-swap",
+        "95e20f335f4a093dfbbb3e76726e60a59d505fc406c1c306111fb3f422ec1e08"
+      ],
+      [
+        "fresh-09-swap",
+        "378eca418c15c128ac5d933b71510ce13486bfadd6f599152e501822d0c5a265"
+      ],
+      [
+        "fresh-20-swap",
+        "b0644d0a7256d22b3168a87d84c169363ee168cae10ff445e339f8665c2d8ec7"
+      ],
+      [
+        "fresh-05-swap",
+        "f0808b85810c43cd96949a622b48e87a0561be7066056ae9a528750fdccfdf2f"
+      ],
+      [
+        "fresh-31-swap",
+        "f57c7b8d2bd4ea865f98406126657e077cdac3751ee597d0efa50ae17c39d8b2"
+      ],
+      [
+        "fresh-24-swap",
+        "4323962678e778c44c5e2a60e0e2d1b6e5e545add71235792f78df4ad73055ba"
+      ],
+      [
+        "fresh-23-swap",
+        "df9d6639f20c55ff1f8a9d323956cb4b759c493849e8827200ec2fba9aa14599"
+      ],
+      [
+        "fresh-12-swap",
+        "c8876ab780fbd058b5a1798aad7e8a1de3963be535f8acbb3933718356f689e3"
+      ],
+      [
+        "fresh-14-swap",
+        "341b0b7336bf5d074dac0c908c515432e610feb5a8d9cb2e9b9292360c7ac04e"
+      ],
+      [
+        "fresh-27-swap",
+        "6d6a323d6c8ebafbfbbd1795145183e720beac70733f1eaed4d6fafa69c4daea"
+      ],
+      [
+        "fresh-02-swap",
+        "76ffdd0bcf0bb002902805e7e2b4f57c1baf318e02a5c4b3d3cd37f16331223e"
+      ],
+      [
+        "fresh-30-swap",
+        "ea402d861412e92d5cbf801649bd0821a0e8a42d6491ed0db20260f0b5a2b1c0"
+      ]
+    ],
+    "scope": "cg2.drex-development.1"
+  }
+}

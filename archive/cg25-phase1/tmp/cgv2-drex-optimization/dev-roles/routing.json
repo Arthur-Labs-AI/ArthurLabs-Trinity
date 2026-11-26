@@ -1,0 +1,1134 @@
+{
+  "approval_digest": "ac10af10ca37265dda5cdff34bd9a4f0df35ea04a7a427e49d7b687cc7d97cfa",
+  "rows": [
+    {
+      "id": "add-35",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "seed-50-10",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-43",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "low_confidence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-34",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-02",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-32",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-51",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-40",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-24",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-53",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "seed-40",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-07",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-33",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-41",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "seed-28",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-42",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-21",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "seed-19",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "seed-05",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-36",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-46",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-56",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "seed-53",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-45",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-22",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-50",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "seed-40-10",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-14",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "explicit_prerequisite",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "seed-23",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "seed-10",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-04",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "seed-44",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "seed-47",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-55",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-37",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-28",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-26",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-05",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-16",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "explicit_prerequisite",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "seed-02",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "seed-01",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-49",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-44",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-14",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "explicit_prerequisite",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-13",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "competing_kinds",
+          "explicit_prerequisite",
+          "high_consequence",
+          "low_confidence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-39",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-25",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-29",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "seed-34",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "seed-08",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "seed-55",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-48",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "low_confidence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-56",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-18",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "explicit_prerequisite",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "seed-20",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-09",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-30",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "seed-38",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "competing_kinds",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-07",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-50",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "seed-52",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-16-10",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-23",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "seed-17",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "explicit_prerequisite",
+          "high_consequence",
+          "low_confidence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "seed-37",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-32",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "seed-26",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "seed-25",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-31",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-49",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-16",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "explicit_prerequisite",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-11",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-47",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-01",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-46",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-17",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "explicit_prerequisite",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-06",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-08",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-04",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-31",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-15",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "competing_kinds",
+          "explicit_prerequisite",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "seed-11",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "seed-35",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "seed-43",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-54",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-10",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-38",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-41",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "competing_kinds",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-03",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-10-10",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "add-52",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-29",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-20",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-22",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-12",
+      "negative_audit_ppm": 500000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "bg_mixed"
+      }
+    },
+    {
+      "id": "add-19",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    },
+    {
+      "id": "add-27",
+      "negative_audit_ppm": 250000,
+      "route": {
+        "reasons": [
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "single_channel"
+      }
+    },
+    {
+      "id": "seed-13",
+      "negative_audit_ppm": 750000,
+      "route": {
+        "reasons": [
+          "explicit_prerequisite",
+          "high_consequence",
+          "uncalibrated_confidence"
+        ],
+        "sample": null,
+        "stratum": "risk"
+      }
+    }
+  ]
+}

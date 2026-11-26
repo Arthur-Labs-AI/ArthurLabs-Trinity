@@ -1,0 +1,83 @@
+{
+  "approval_digest": "2bd6cbd3480cb92dbbd82f7e14ba2a8ac45758431c3aff35daf5a898eb867c92",
+  "plan": {
+    "corpus_sha256": "dfddefcb4036bebbadd0aef2b0c0df068309d45214f597a8a400ba41c38f3a62",
+    "descriptor": {
+      "capability_version": "drex.systemone.examples.2",
+      "input_microusd_per_million": 30000,
+      "max_batch": 3,
+      "max_input_bytes": 24576,
+      "max_output_tokens": 32768,
+      "mode": "cloud",
+      "model": "drex-max-v1.1",
+      "output_microusd_per_million": 0,
+      "provider": "drex",
+      "reasoning": false,
+      "revision": "drex-max-v1.1",
+      "structured": true
+    },
+    "drex_operation": "845ee85417465f07f98eeb43153b0e14f66ba795bbd6068d2d7f147a65206966",
+    "endpoint": "https://console.nace.ai/v1/systemone",
+    "max_microusd": 110110,
+    "max_requests": 14,
+    "requests": [
+      [
+        "dev-intake-initial-p2",
+        "97ce993c9ec49ad074558da9f7a918959e492d4be526a7ba0601e81552ce40eb"
+      ],
+      [
+        "dev-intake-initial-p1",
+        "77848650e01f0b998085a120c23070963748d80f5dd35a531e905c6d6fa9ff12"
+      ],
+      [
+        "dev-cold-room-s2-p2",
+        "c383d3d75453565614832e8503cd949800c15a03567fddcc97264fbe949cbfc0"
+      ],
+      [
+        "dev-contrast-initial-p1",
+        "8e89a611f57f43e9f035c0f5eb3469a7d668bc88e86e47e9a25c27d13db36072"
+      ],
+      [
+        "dev-versions-initial-p1",
+        "ca542cd74512af4728f14da44c35c9a99ec18d504ccc3874268966d4291587b8"
+      ],
+      [
+        "dev-cold-room-s1-p2",
+        "c383d3d75453565614832e8503cd949800c15a03567fddcc97264fbe949cbfc0"
+      ],
+      [
+        "dev-intake-initial-p4",
+        "42b8ac374f812a68da7b4acdb44d92b5bc0430886d16ff21be143293139fb3cd"
+      ],
+      [
+        "dev-cold-room-s2-p3",
+        "205c81b86680e72f5727cd1848f6a85bf6dca10ed54d2fc6262ae747dc5b4118"
+      ],
+      [
+        "dev-cold-room-s1-p3",
+        "8494eb49c1c6a66668e089956de233f387b86d35e249ca28131d9628b5e1cb4e"
+      ],
+      [
+        "dev-cold-room-s2-p1",
+        "e7d717fe3d8293f00646960df36ea8adef41ac6906d81b4691dbc92210c02043"
+      ],
+      [
+        "dev-threshold-initial-p1",
+        "e644820dcf3e2d633467a91db35fab2105a4f45311ecf1594f01786aaa1f2a3b"
+      ],
+      [
+        "dev-courier-initial-p1",
+        "343e14179c5d2267c6f468e00743b50d9c8abf0148b76f3568c9b58fb04d1878"
+      ],
+      [
+        "dev-cold-room-s1-p1",
+        "c07b7580e051f20771b7503c52ffa211fbf25b79b7d0f5cd2a173b79ab990960"
+      ],
+      [
+        "dev-intake-initial-p5",
+        "6bd3de318b7ac4d6f51e55a046b13d026ed09b3351b87d09c8913e13103b4413"
+      ]
+    ],
+    "scope": "cg2.drex-development.1"
+  }
+}

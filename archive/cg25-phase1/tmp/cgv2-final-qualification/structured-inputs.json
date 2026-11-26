@@ -1,0 +1,5920 @@
+{
+  "fresh-01": {
+    "pair": {
+      "id": "fresh-01",
+      "a": "fresh-01-a-claim",
+      "b": "fresh-01-b-claim",
+      "a_revision": "fresh-01-a-r1",
+      "b_revision": "fresh-01-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-01",
+          "object": "fresh-01-a",
+          "revision": "fresh-01-a-r1"
+        },
+        "title": "rental helmets",
+        "body": "All rental helmets are disinfected between customers."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-01",
+          "object": "fresh-01-a",
+          "revision": "fresh-01-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-01-a-claim",
+            "statement": "All rental helmets are disinfected between customers.",
+            "subject": "rental helmets",
+            "predicate": "All rental helmets are disinfected between customers.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 53,
+                "quote": "All rental helmets are disinfected between customers."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-01-a-claim",
+        "statement": "All rental helmets are disinfected between customers.",
+        "subject": "rental helmets",
+        "predicate": "All rental helmets are disinfected between customers.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 53,
+            "quote": "All rental helmets are disinfected between customers."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-01",
+          "object": "fresh-01-b",
+          "revision": "fresh-01-b-r1"
+        },
+        "title": "rental helmets",
+        "body": "After each rental, the helmet is disinfected before the next customer uses it."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-01",
+          "object": "fresh-01-b",
+          "revision": "fresh-01-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-01-b-claim",
+            "statement": "After each rental, the helmet is disinfected before the next customer uses it.",
+            "subject": "rental helmets",
+            "predicate": "After each rental, the helmet is disinfected before the next customer uses it.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 78,
+                "quote": "After each rental, the helmet is disinfected before the next customer uses it."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-01-b-claim",
+        "statement": "After each rental, the helmet is disinfected before the next customer uses it.",
+        "subject": "rental helmets",
+        "predicate": "After each rental, the helmet is disinfected before the next customer uses it.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 78,
+            "quote": "After each rental, the helmet is disinfected before the next customer uses it."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-02": {
+    "pair": {
+      "id": "fresh-02",
+      "a": "fresh-02-a-claim",
+      "b": "fresh-02-b-claim",
+      "a_revision": "fresh-02-a-r1",
+      "b_revision": "fresh-02-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-02",
+          "object": "fresh-02-a",
+          "revision": "fresh-02-a-r1"
+        },
+        "title": "observatory admission",
+        "body": "The observatory admits no visitors on Mondays except school groups."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-02",
+          "object": "fresh-02-a",
+          "revision": "fresh-02-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-02-a-claim",
+            "statement": "The observatory admits no visitors on Mondays except school groups.",
+            "subject": "observatory admission",
+            "predicate": "The observatory admits no visitors on Mondays except school groups.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "negative",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 67,
+                "quote": "The observatory admits no visitors on Mondays except school groups."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [
+              {
+                "kind": "exception",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 46,
+                  "end_utf8": 66,
+                  "quote": "except school groups"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-02-a-claim",
+        "statement": "The observatory admits no visitors on Mondays except school groups.",
+        "subject": "observatory admission",
+        "predicate": "The observatory admits no visitors on Mondays except school groups.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "negative",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 67,
+            "quote": "The observatory admits no visitors on Mondays except school groups."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [
+          {
+            "kind": "exception",
+            "source": {
+              "field": "body",
+              "start_utf8": 46,
+              "end_utf8": 66,
+              "quote": "except school groups"
+            }
+          }
+        ],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-02",
+          "object": "fresh-02-b",
+          "revision": "fresh-02-b-r1"
+        },
+        "title": "observatory admission",
+        "body": "On Mondays, school groups are the only visitors the observatory admits."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-02",
+          "object": "fresh-02-b",
+          "revision": "fresh-02-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-02-b-claim",
+            "statement": "On Mondays, school groups are the only visitors the observatory admits.",
+            "subject": "observatory admission",
+            "predicate": "On Mondays, school groups are the only visitors the observatory admits.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 71,
+                "quote": "On Mondays, school groups are the only visitors the observatory admits."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [
+              {
+                "kind": "only_when",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 0,
+                  "end_utf8": 10,
+                  "quote": "On Mondays"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-02-b-claim",
+        "statement": "On Mondays, school groups are the only visitors the observatory admits.",
+        "subject": "observatory admission",
+        "predicate": "On Mondays, school groups are the only visitors the observatory admits.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 71,
+            "quote": "On Mondays, school groups are the only visitors the observatory admits."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [
+          {
+            "kind": "only_when",
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 10,
+              "quote": "On Mondays"
+            }
+          }
+        ],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-03": {
+    "pair": {
+      "id": "fresh-03",
+      "a": "fresh-03-a-claim",
+      "b": "fresh-03-b-claim",
+      "a_revision": "fresh-03-a-r1",
+      "b_revision": "fresh-03-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-03",
+          "object": "fresh-03-a",
+          "revision": "fresh-03-a-r1"
+        },
+        "title": "талон",
+        "body": "Талонът е валиден до края на септември."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-03",
+          "object": "fresh-03-a",
+          "revision": "fresh-03-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-03-a-claim",
+            "statement": "Талонът е валиден до края на септември.",
+            "subject": "талон",
+            "predicate": "Талонът е валиден до края на септември.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 71,
+                "quote": "Талонът е валиден до края на септември."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-03-a-claim",
+        "statement": "Талонът е валиден до края на септември.",
+        "subject": "талон",
+        "predicate": "Талонът е валиден до края на септември.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 71,
+            "quote": "Талонът е валиден до края на септември."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-03",
+          "object": "fresh-03-b",
+          "revision": "fresh-03-b-r1"
+        },
+        "title": "талон",
+        "body": "Талонът може да се използва до последния ден на септември включително."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-03",
+          "object": "fresh-03-b",
+          "revision": "fresh-03-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-03-b-claim",
+            "statement": "Талонът може да се използва до последния ден на септември включително.",
+            "subject": "талон",
+            "predicate": "Талонът може да се използва до последния ден на септември включително.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 129,
+                "quote": "Талонът може да се използва до последния ден на септември включително."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-03-b-claim",
+        "statement": "Талонът може да се използва до последния ден на септември включително.",
+        "subject": "талон",
+        "predicate": "Талонът може да се използва до последния ден на септември включително.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 129,
+            "quote": "Талонът може да се използва до последния ден на септември включително."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-04": {
+    "pair": {
+      "id": "fresh-04",
+      "a": "fresh-04-a-claim",
+      "b": "fresh-04-b-claim",
+      "a_revision": "fresh-04-a-r1",
+      "b_revision": "fresh-04-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-04",
+          "object": "fresh-04-a",
+          "revision": "fresh-04-a-r1"
+        },
+        "title": "връщане на книги",
+        "body": "Библиотеката не събира такса за връщане на книги."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-04",
+          "object": "fresh-04-a",
+          "revision": "fresh-04-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-04-a-claim",
+            "statement": "Библиотеката не събира такса за връщане на книги.",
+            "subject": "връщане на книги",
+            "predicate": "Библиотеката не събира такса за връщане на книги.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "negative",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 90,
+                "quote": "Библиотеката не събира такса за връщане на книги."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-04-a-claim",
+        "statement": "Библиотеката не събира такса за връщане на книги.",
+        "subject": "връщане на книги",
+        "predicate": "Библиотеката не събира такса за връщане на книги.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "negative",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 90,
+            "quote": "Библиотеката не събира такса за връщане на книги."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-04",
+          "object": "fresh-04-b",
+          "revision": "fresh-04-b-r1"
+        },
+        "title": "връщане на книги",
+        "body": "Връщането на книги в библиотеката е без такса."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-04",
+          "object": "fresh-04-b",
+          "revision": "fresh-04-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-04-b-claim",
+            "statement": "Връщането на книги в библиотеката е без такса.",
+            "subject": "връщане на книги",
+            "predicate": "Връщането на книги в библиотеката е без такса.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 84,
+                "quote": "Връщането на книги в библиотеката е без такса."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-04-b-claim",
+        "statement": "Връщането на книги в библиотеката е без такса.",
+        "subject": "връщане на книги",
+        "predicate": "Връщането на книги в библиотеката е без такса.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 84,
+            "quote": "Връщането на книги в библиотеката е без такса."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-05": {
+    "pair": {
+      "id": "fresh-05",
+      "a": "fresh-05-a-claim",
+      "b": "fresh-05-b-claim",
+      "a_revision": "fresh-05-a-r1",
+      "b_revision": "fresh-05-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-05",
+          "object": "fresh-05-a",
+          "revision": "fresh-05-a-r1"
+        },
+        "title": "exercise T6 safety log",
+        "body": "The safety log for exercise T6 reports two false alarms, both from the loading bay."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-05",
+          "object": "fresh-05-a",
+          "revision": "fresh-05-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-05-a-claim",
+            "statement": "The safety log for exercise T6 reports two false alarms, both from the loading bay.",
+            "subject": "exercise T6 safety log",
+            "predicate": "The safety log for exercise T6 reports two false alarms, both from the loading bay.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 83,
+                "quote": "The safety log for exercise T6 reports two false alarms, both from the loading bay."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 15,
+              "end_utf8": 30,
+              "quote": "for exercise T6"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-05-a-claim",
+        "statement": "The safety log for exercise T6 reports two false alarms, both from the loading bay.",
+        "subject": "exercise T6 safety log",
+        "predicate": "The safety log for exercise T6 reports two false alarms, both from the loading bay.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 83,
+            "quote": "The safety log for exercise T6 reports two false alarms, both from the loading bay."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 15,
+          "end_utf8": 30,
+          "quote": "for exercise T6"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-05",
+          "object": "fresh-05-b",
+          "revision": "fresh-05-b-r1"
+        },
+        "title": "exercise T6 safety log",
+        "body": "The safety log for exercise T6 reports two false alarms."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-05",
+          "object": "fresh-05-b",
+          "revision": "fresh-05-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-05-b-claim",
+            "statement": "The safety log for exercise T6 reports two false alarms.",
+            "subject": "exercise T6 safety log",
+            "predicate": "The safety log for exercise T6 reports two false alarms.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 56,
+                "quote": "The safety log for exercise T6 reports two false alarms."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 15,
+              "end_utf8": 30,
+              "quote": "for exercise T6"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-05-b-claim",
+        "statement": "The safety log for exercise T6 reports two false alarms.",
+        "subject": "exercise T6 safety log",
+        "predicate": "The safety log for exercise T6 reports two false alarms.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 56,
+            "quote": "The safety log for exercise T6 reports two false alarms."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 15,
+          "end_utf8": 30,
+          "quote": "for exercise T6"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-06": {
+    "pair": {
+      "id": "fresh-06",
+      "a": "fresh-06-a-claim",
+      "b": "fresh-06-b-claim",
+      "a_revision": "fresh-06-a-r1",
+      "b_revision": "fresh-06-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-06",
+          "object": "fresh-06-a",
+          "revision": "fresh-06-a-r1"
+        },
+        "title": "damaged crates",
+        "body": "The appraisal clerk marks damaged crates before shipping."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-06",
+          "object": "fresh-06-a",
+          "revision": "fresh-06-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-06-a-claim",
+            "statement": "The appraisal clerk marks damaged crates before shipping.",
+            "subject": "damaged crates",
+            "predicate": "The appraisal clerk marks damaged crates before shipping.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 57,
+                "quote": "The appraisal clerk marks damaged crates before shipping."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-06-a-claim",
+        "statement": "The appraisal clerk marks damaged crates before shipping.",
+        "subject": "damaged crates",
+        "predicate": "The appraisal clerk marks damaged crates before shipping.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 57,
+            "quote": "The appraisal clerk marks damaged crates before shipping."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-06",
+          "object": "fresh-06-b",
+          "revision": "fresh-06-b-r1"
+        },
+        "title": "damaged crates",
+        "body": "The appraisal clerk marks damaged crates with orange tape before shipping."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-06",
+          "object": "fresh-06-b",
+          "revision": "fresh-06-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-06-b-claim",
+            "statement": "The appraisal clerk marks damaged crates with orange tape before shipping.",
+            "subject": "damaged crates",
+            "predicate": "The appraisal clerk marks damaged crates with orange tape before shipping.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 74,
+                "quote": "The appraisal clerk marks damaged crates with orange tape before shipping."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-06-b-claim",
+        "statement": "The appraisal clerk marks damaged crates with orange tape before shipping.",
+        "subject": "damaged crates",
+        "predicate": "The appraisal clerk marks damaged crates with orange tape before shipping.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 74,
+            "quote": "The appraisal clerk marks damaged crates with orange tape before shipping."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-07": {
+    "pair": {
+      "id": "fresh-07",
+      "a": "fresh-07-a-claim",
+      "b": "fresh-07-b-claim",
+      "a_revision": "fresh-07-a-r1",
+      "b_revision": "fresh-07-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-07",
+          "object": "fresh-07-a",
+          "revision": "fresh-07-a-r1"
+        },
+        "title": "ниво на река",
+        "body": "Дежурният записва нивото на реката при всяко измерване."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-07",
+          "object": "fresh-07-a",
+          "revision": "fresh-07-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-07-a-claim",
+            "statement": "Дежурният записва нивото на реката при всяко измерване.",
+            "subject": "ниво на река",
+            "predicate": "Дежурният записва нивото на реката при всяко измерване.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 102,
+                "quote": "Дежурният записва нивото на реката при всяко измерване."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-07-a-claim",
+        "statement": "Дежурният записва нивото на реката при всяко измерване.",
+        "subject": "ниво на река",
+        "predicate": "Дежурният записва нивото на реката при всяко измерване.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 102,
+            "quote": "Дежурният записва нивото на реката при всяко измерване."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-07",
+          "object": "fresh-07-b",
+          "revision": "fresh-07-b-r1"
+        },
+        "title": "ниво на река",
+        "body": "Дежурният записва нивото на реката при всяко измерване с точност до сантиметър."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-07",
+          "object": "fresh-07-b",
+          "revision": "fresh-07-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-07-b-claim",
+            "statement": "Дежурният записва нивото на реката при всяко измерване с точност до сантиметър.",
+            "subject": "ниво на река",
+            "predicate": "Дежурният записва нивото на реката при всяко измерване с точност до сантиметър.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 146,
+                "quote": "Дежурният записва нивото на реката при всяко измерване с точност до сантиметър."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-07-b-claim",
+        "statement": "Дежурният записва нивото на реката при всяко измерване с точност до сантиметър.",
+        "subject": "ниво на река",
+        "predicate": "Дежурният записва нивото на реката при всяко измерване с точност до сантиметър.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 146,
+            "quote": "Дежурният записва нивото на реката при всяко измерване с точност до сантиметър."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-08": {
+    "pair": {
+      "id": "fresh-08",
+      "a": "fresh-08-a-claim",
+      "b": "fresh-08-b-claim",
+      "a_revision": "fresh-08-a-r1",
+      "b_revision": "fresh-08-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-08",
+          "object": "fresh-08-a",
+          "revision": "fresh-08-a-r1"
+        },
+        "title": "отчет за старт Н4",
+        "body": "В отчета за старт Н4 са записани пет отказа, от които три в първата минута."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-08",
+          "object": "fresh-08-a",
+          "revision": "fresh-08-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-08-a-claim",
+            "statement": "В отчета за старт Н4 са записани пет отказа, от които три в първата минута.",
+            "subject": "отчет за старт Н4",
+            "predicate": "В отчета за старт Н4 са записани пет отказа, от които три в първата минута.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 133,
+                "quote": "В отчета за старт Н4 са записани пет отказа, от които три в първата минута."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 35,
+              "quote": "В отчета за старт Н4"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-08-a-claim",
+        "statement": "В отчета за старт Н4 са записани пет отказа, от които три в първата минута.",
+        "subject": "отчет за старт Н4",
+        "predicate": "В отчета за старт Н4 са записани пет отказа, от които три в първата минута.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 133,
+            "quote": "В отчета за старт Н4 са записани пет отказа, от които три в първата минута."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 35,
+          "quote": "В отчета за старт Н4"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-08",
+          "object": "fresh-08-b",
+          "revision": "fresh-08-b-r1"
+        },
+        "title": "отчет за старт Н4",
+        "body": "В отчета за старт Н4 са записани пет отказа."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-08",
+          "object": "fresh-08-b",
+          "revision": "fresh-08-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-08-b-claim",
+            "statement": "В отчета за старт Н4 са записани пет отказа.",
+            "subject": "отчет за старт Н4",
+            "predicate": "В отчета за старт Н4 са записани пет отказа.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 78,
+                "quote": "В отчета за старт Н4 са записани пет отказа."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 35,
+              "quote": "В отчета за старт Н4"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-08-b-claim",
+        "statement": "В отчета за старт Н4 са записани пет отказа.",
+        "subject": "отчет за старт Н4",
+        "predicate": "В отчета за старт Н4 са записани пет отказа.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 78,
+            "quote": "В отчета за старт Н4 са записани пет отказа."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 35,
+          "quote": "В отчета за старт Н4"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-09": {
+    "pair": {
+      "id": "fresh-09",
+      "a": "fresh-09-a-claim",
+      "b": "fresh-09-b-claim",
+      "a_revision": "fresh-09-a-r1",
+      "b_revision": "fresh-09-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-09",
+          "object": "fresh-09-a",
+          "revision": "fresh-09-a-r1"
+        },
+        "title": "consignment inspection sheet",
+        "body": "The dispatch tool rejects every consignment lacking a signed inspection sheet."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-09",
+          "object": "fresh-09-a",
+          "revision": "fresh-09-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-09-a-claim",
+            "statement": "The dispatch tool rejects every consignment lacking a signed inspection sheet.",
+            "subject": "consignment inspection sheet",
+            "predicate": "The dispatch tool rejects every consignment lacking a signed inspection sheet.",
+            "value": null,
+            "modality": "prohibition",
+            "polarity": "negative",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 78,
+                "quote": "The dispatch tool rejects every consignment lacking a signed inspection sheet."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [
+              {
+                "kind": "unless",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 44,
+                  "end_utf8": 77,
+                  "quote": "lacking a signed inspection sheet"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-09-a-claim",
+        "statement": "The dispatch tool rejects every consignment lacking a signed inspection sheet.",
+        "subject": "consignment inspection sheet",
+        "predicate": "The dispatch tool rejects every consignment lacking a signed inspection sheet.",
+        "value": null,
+        "modality": "prohibition",
+        "polarity": "negative",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 78,
+            "quote": "The dispatch tool rejects every consignment lacking a signed inspection sheet."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [
+          {
+            "kind": "unless",
+            "source": {
+              "field": "body",
+              "start_utf8": 44,
+              "end_utf8": 77,
+              "quote": "lacking a signed inspection sheet"
+            }
+          }
+        ],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-09",
+          "object": "fresh-09-b",
+          "revision": "fresh-09-b-r1"
+        },
+        "title": "consignment inspection sheet",
+        "body": "The inspector signs the consignment's inspection sheet."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-09",
+          "object": "fresh-09-b",
+          "revision": "fresh-09-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-09-b-claim",
+            "statement": "The inspector signs the consignment's inspection sheet.",
+            "subject": "consignment inspection sheet",
+            "predicate": "The inspector signs the consignment's inspection sheet.",
+            "value": null,
+            "modality": "assertion",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 55,
+                "quote": "The inspector signs the consignment's inspection sheet."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-09-b-claim",
+        "statement": "The inspector signs the consignment's inspection sheet.",
+        "subject": "consignment inspection sheet",
+        "predicate": "The inspector signs the consignment's inspection sheet.",
+        "value": null,
+        "modality": "assertion",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 55,
+            "quote": "The inspector signs the consignment's inspection sheet."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-10": {
+    "pair": {
+      "id": "fresh-10",
+      "a": "fresh-10-a-claim",
+      "b": "fresh-10-b-claim",
+      "a_revision": "fresh-10-a-r1",
+      "b_revision": "fresh-10-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-10",
+          "object": "fresh-10-a",
+          "revision": "fresh-10-a-r1"
+        },
+        "title": "thermal probe and test",
+        "body": "The thermal probe stays seated in the valve body."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-10",
+          "object": "fresh-10-a",
+          "revision": "fresh-10-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-10-a-claim",
+            "statement": "The thermal probe stays seated in the valve body.",
+            "subject": "thermal probe and test",
+            "predicate": "The thermal probe stays seated in the valve body.",
+            "value": null,
+            "modality": "assertion",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 49,
+                "quote": "The thermal probe stays seated in the valve body."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-10-a-claim",
+        "statement": "The thermal probe stays seated in the valve body.",
+        "subject": "thermal probe and test",
+        "predicate": "The thermal probe stays seated in the valve body.",
+        "value": null,
+        "modality": "assertion",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 49,
+            "quote": "The thermal probe stays seated in the valve body."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-10",
+          "object": "fresh-10-b",
+          "revision": "fresh-10-b-r1"
+        },
+        "title": "thermal probe and test",
+        "body": "The controller permits the test only while the thermal probe stays seated in the valve body."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-10",
+          "object": "fresh-10-b",
+          "revision": "fresh-10-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-10-b-claim",
+            "statement": "The controller permits the test only while the thermal probe stays seated in the valve body.",
+            "subject": "thermal probe and test",
+            "predicate": "The controller permits the test only while the thermal probe stays seated in the valve body.",
+            "value": null,
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 92,
+                "quote": "The controller permits the test only while the thermal probe stays seated in the valve body."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [
+              {
+                "kind": "only_when",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 32,
+                  "end_utf8": 91,
+                  "quote": "only while the thermal probe stays seated in the valve body"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-10-b-claim",
+        "statement": "The controller permits the test only while the thermal probe stays seated in the valve body.",
+        "subject": "thermal probe and test",
+        "predicate": "The controller permits the test only while the thermal probe stays seated in the valve body.",
+        "value": null,
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 92,
+            "quote": "The controller permits the test only while the thermal probe stays seated in the valve body."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [
+          {
+            "kind": "only_when",
+            "source": {
+              "field": "body",
+              "start_utf8": 32,
+              "end_utf8": 91,
+              "quote": "only while the thermal probe stays seated in the valve body"
+            }
+          }
+        ],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-11": {
+    "pair": {
+      "id": "fresh-11",
+      "a": "fresh-11-a-claim",
+      "b": "fresh-11-b-claim",
+      "a_revision": "fresh-11-a-r1",
+      "b_revision": "fresh-11-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-11",
+          "object": "fresh-11-a",
+          "revision": "fresh-11-a-r1"
+        },
+        "title": "валидност на талон",
+        "body": "Четецът разпознава талона като валиден."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-11",
+          "object": "fresh-11-a",
+          "revision": "fresh-11-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-11-a-claim",
+            "statement": "Четецът разпознава талона като валиден.",
+            "subject": "валидност на талон",
+            "predicate": "Четецът разпознава талона като валиден.",
+            "value": null,
+            "modality": "assertion",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 73,
+                "quote": "Четецът разпознава талона като валиден."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-11-a-claim",
+        "statement": "Четецът разпознава талона като валиден.",
+        "subject": "валидност на талон",
+        "predicate": "Четецът разпознава талона като валиден.",
+        "value": null,
+        "modality": "assertion",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 73,
+            "quote": "Четецът разпознава талона като валиден."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-11",
+          "object": "fresh-11-b",
+          "revision": "fresh-11-b-r1"
+        },
+        "title": "валидност на талон",
+        "body": "Турникетът не допуска преминаване без талон, разпознат от четеца като валиден."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-11",
+          "object": "fresh-11-b",
+          "revision": "fresh-11-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-11-b-claim",
+            "statement": "Турникетът не допуска преминаване без талон, разпознат от четеца като валиден.",
+            "subject": "валидност на талон",
+            "predicate": "Турникетът не допуска преминаване без талон, разпознат от четеца като валиден.",
+            "value": null,
+            "modality": "prohibition",
+            "polarity": "negative",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 144,
+                "quote": "Турникетът не допуска преминаване без талон, разпознат от четеца като валиден."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [
+              {
+                "kind": "unless",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 64,
+                  "end_utf8": 143,
+                  "quote": "без талон, разпознат от четеца като валиден"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-11-b-claim",
+        "statement": "Турникетът не допуска преминаване без талон, разпознат от четеца като валиден.",
+        "subject": "валидност на талон",
+        "predicate": "Турникетът не допуска преминаване без талон, разпознат от четеца като валиден.",
+        "value": null,
+        "modality": "prohibition",
+        "polarity": "negative",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 144,
+            "quote": "Турникетът не допуска преминаване без талон, разпознат от четеца като валиден."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [
+          {
+            "kind": "unless",
+            "source": {
+              "field": "body",
+              "start_utf8": 64,
+              "end_utf8": 143,
+              "quote": "без талон, разпознат от четеца като валиден"
+            }
+          }
+        ],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-12": {
+    "pair": {
+      "id": "fresh-12",
+      "a": "fresh-12-a-claim",
+      "b": "fresh-12-b-claim",
+      "a_revision": "fresh-12-a-r1",
+      "b_revision": "fresh-12-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-12",
+          "object": "fresh-12-a",
+          "revision": "fresh-12-a-r1"
+        },
+        "title": "проверка на документа",
+        "body": "Прехвърлянето на документа е разрешено единствено след проверка на номера му."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-12",
+          "object": "fresh-12-a",
+          "revision": "fresh-12-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-12-a-claim",
+            "statement": "Прехвърлянето на документа е разрешено единствено след проверка на номера му.",
+            "subject": "проверка на документа",
+            "predicate": "Прехвърлянето на документа е разрешено единствено след проверка на номера му.",
+            "value": null,
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 143,
+                "quote": "Прехвърлянето на документа е разрешено единствено след проверка на номера му."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [
+              {
+                "kind": "only_when",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 73,
+                  "end_utf8": 142,
+                  "quote": "единствено след проверка на номера му"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-12-a-claim",
+        "statement": "Прехвърлянето на документа е разрешено единствено след проверка на номера му.",
+        "subject": "проверка на документа",
+        "predicate": "Прехвърлянето на документа е разрешено единствено след проверка на номера му.",
+        "value": null,
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 143,
+            "quote": "Прехвърлянето на документа е разрешено единствено след проверка на номера му."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [
+          {
+            "kind": "only_when",
+            "source": {
+              "field": "body",
+              "start_utf8": 73,
+              "end_utf8": 142,
+              "quote": "единствено след проверка на номера му"
+            }
+          }
+        ],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-12",
+          "object": "fresh-12-b",
+          "revision": "fresh-12-b-r1"
+        },
+        "title": "проверка на документа",
+        "body": "Служителят проверява номера на документа."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-12",
+          "object": "fresh-12-b",
+          "revision": "fresh-12-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-12-b-claim",
+            "statement": "Служителят проверява номера на документа.",
+            "subject": "проверка на документа",
+            "predicate": "Служителят проверява номера на документа.",
+            "value": null,
+            "modality": "assertion",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 77,
+                "quote": "Служителят проверява номера на документа."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-12-b-claim",
+        "statement": "Служителят проверява номера на документа.",
+        "subject": "проверка на документа",
+        "predicate": "Служителят проверява номера на документа.",
+        "value": null,
+        "modality": "assertion",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 77,
+            "quote": "Служителят проверява номера на документа."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-13": {
+    "pair": {
+      "id": "fresh-13",
+      "a": "fresh-13-a-claim",
+      "b": "fresh-13-b-claim",
+      "a_revision": "fresh-13-a-r1",
+      "b_revision": "fresh-13-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-13",
+          "object": "fresh-13-a",
+          "revision": "fresh-13-a-r1"
+        },
+        "title": "October badge rule",
+        "body": "During the October session all entrants had to wear a green badge."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-13",
+          "object": "fresh-13-a",
+          "revision": "fresh-13-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-13-a-claim",
+            "statement": "During the October session all entrants had to wear a green badge.",
+            "subject": "October badge rule",
+            "predicate": "During the October session all entrants had to wear a green badge.",
+            "value": null,
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 66,
+                "quote": "During the October session all entrants had to wear a green badge."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 26,
+                "quote": "During the October session"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-13-a-claim",
+        "statement": "During the October session all entrants had to wear a green badge.",
+        "subject": "October badge rule",
+        "predicate": "During the October session all entrants had to wear a green badge.",
+        "value": null,
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 66,
+            "quote": "During the October session all entrants had to wear a green badge."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 26,
+            "quote": "During the October session"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-13",
+          "object": "fresh-13-b",
+          "revision": "fresh-13-b-r1"
+        },
+        "title": "October badge rule",
+        "body": "During that same October session green badges were forbidden for every entrant."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-13",
+          "object": "fresh-13-b",
+          "revision": "fresh-13-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-13-b-claim",
+            "statement": "During that same October session green badges were forbidden for every entrant.",
+            "subject": "October badge rule",
+            "predicate": "During that same October session green badges were forbidden for every entrant.",
+            "value": null,
+            "modality": "prohibition",
+            "polarity": "negative",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 79,
+                "quote": "During that same October session green badges were forbidden for every entrant."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 32,
+                "quote": "During that same October session"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-13-b-claim",
+        "statement": "During that same October session green badges were forbidden for every entrant.",
+        "subject": "October badge rule",
+        "predicate": "During that same October session green badges were forbidden for every entrant.",
+        "value": null,
+        "modality": "prohibition",
+        "polarity": "negative",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 79,
+            "quote": "During that same October session green badges were forbidden for every entrant."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 32,
+            "quote": "During that same October session"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-14": {
+    "pair": {
+      "id": "fresh-14",
+      "a": "fresh-14-a-claim",
+      "b": "fresh-14-b-claim",
+      "a_revision": "fresh-14-a-r1",
+      "b_revision": "fresh-14-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-14",
+          "object": "fresh-14-a",
+          "revision": "fresh-14-a-r1"
+        },
+        "title": "batch H cracked tiles",
+        "body": "Batch H contained no cracked tiles at inspection."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-14",
+          "object": "fresh-14-a",
+          "revision": "fresh-14-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-14-a-claim",
+            "statement": "Batch H contained no cracked tiles at inspection.",
+            "subject": "batch H cracked tiles",
+            "predicate": "Batch H contained no cracked tiles at inspection.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "negative",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 49,
+                "quote": "Batch H contained no cracked tiles at inspection."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 35,
+              "end_utf8": 48,
+              "quote": "at inspection"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-14-a-claim",
+        "statement": "Batch H contained no cracked tiles at inspection.",
+        "subject": "batch H cracked tiles",
+        "predicate": "Batch H contained no cracked tiles at inspection.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "negative",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 49,
+            "quote": "Batch H contained no cracked tiles at inspection."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 35,
+          "end_utf8": 48,
+          "quote": "at inspection"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-14",
+          "object": "fresh-14-b",
+          "revision": "fresh-14-b-r1"
+        },
+        "title": "batch H cracked tiles",
+        "body": "The inspection of batch H found exactly two cracked tiles."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-14",
+          "object": "fresh-14-b",
+          "revision": "fresh-14-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-14-b-claim",
+            "statement": "The inspection of batch H found exactly two cracked tiles.",
+            "subject": "batch H cracked tiles",
+            "predicate": "The inspection of batch H found exactly two cracked tiles.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 58,
+                "quote": "The inspection of batch H found exactly two cracked tiles."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 25,
+              "quote": "The inspection of batch H"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-14-b-claim",
+        "statement": "The inspection of batch H found exactly two cracked tiles.",
+        "subject": "batch H cracked tiles",
+        "predicate": "The inspection of batch H found exactly two cracked tiles.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 58,
+            "quote": "The inspection of batch H found exactly two cracked tiles."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 25,
+          "quote": "The inspection of batch H"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-15": {
+    "pair": {
+      "id": "fresh-15",
+      "a": "fresh-15-a-claim",
+      "b": "fresh-15-b-claim",
+      "a_revision": "fresh-15-a-r1",
+      "b_revision": "fresh-15-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-15",
+          "object": "fresh-15-a",
+          "revision": "fresh-15-a-r1"
+        },
+        "title": "нощен индикатор",
+        "body": "При работа в нощен режим индикаторът винаги свети синьо."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-15",
+          "object": "fresh-15-a",
+          "revision": "fresh-15-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-15-a-claim",
+            "statement": "При работа в нощен режим индикаторът винаги свети синьо.",
+            "subject": "нощен индикатор",
+            "predicate": "При работа в нощен режим индикаторът винаги свети синьо.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 103,
+                "quote": "При работа в нощен режим индикаторът винаги свети синьо."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [
+              {
+                "kind": "if",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 0,
+                  "end_utf8": 44,
+                  "quote": "При работа в нощен режим"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-15-a-claim",
+        "statement": "При работа в нощен режим индикаторът винаги свети синьо.",
+        "subject": "нощен индикатор",
+        "predicate": "При работа в нощен режим индикаторът винаги свети синьо.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 103,
+            "quote": "При работа в нощен режим индикаторът винаги свети синьо."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [
+          {
+            "kind": "if",
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 44,
+              "quote": "При работа в нощен режим"
+            }
+          }
+        ],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-15",
+          "object": "fresh-15-b",
+          "revision": "fresh-15-b-r1"
+        },
+        "title": "нощен индикатор",
+        "body": "При работа в същия нощен режим индикаторът никога не свети синьо."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-15",
+          "object": "fresh-15-b",
+          "revision": "fresh-15-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-15-b-claim",
+            "statement": "При работа в същия нощен режим индикаторът никога не свети синьо.",
+            "subject": "нощен индикатор",
+            "predicate": "При работа в същия нощен режим индикаторът никога не свети синьо.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "negative",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 119,
+                "quote": "При работа в същия нощен режим индикаторът никога не свети синьо."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [
+              {
+                "kind": "if",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 0,
+                  "end_utf8": 55,
+                  "quote": "При работа в същия нощен режим"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-15-b-claim",
+        "statement": "При работа в същия нощен режим индикаторът никога не свети синьо.",
+        "subject": "нощен индикатор",
+        "predicate": "При работа в същия нощен режим индикаторът никога не свети синьо.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "negative",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 119,
+            "quote": "При работа в същия нощен режим индикаторът никога не свети синьо."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [
+          {
+            "kind": "if",
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 55,
+              "quote": "При работа в същия нощен режим"
+            }
+          }
+        ],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-16": {
+    "pair": {
+      "id": "fresh-16",
+      "a": "fresh-16-a-claim",
+      "b": "fresh-16-b-claim",
+      "a_revision": "fresh-16-a-r1",
+      "b_revision": "fresh-16-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-16",
+          "object": "fresh-16-a",
+          "revision": "fresh-16-a-r1"
+        },
+        "title": "тегло на сандъка",
+        "body": "В 10 часа същият кантар показва точно 30 кг за сандъка."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-16",
+          "object": "fresh-16-a",
+          "revision": "fresh-16-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-16-a-claim",
+            "statement": "В 10 часа същият кантар показва точно 30 кг за сандъка.",
+            "subject": "тегло на сандъка",
+            "predicate": "В 10 часа същият кантар показва точно 30 кг за сандъка.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 95,
+                "quote": "В 10 часа същият кантар показва точно 30 кг за сандъка."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 14,
+                "quote": "В 10 часа"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-16-a-claim",
+        "statement": "В 10 часа същият кантар показва точно 30 кг за сандъка.",
+        "subject": "тегло на сандъка",
+        "predicate": "В 10 часа същият кантар показва точно 30 кг за сандъка.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 95,
+            "quote": "В 10 часа същият кантар показва точно 30 кг за сандъка."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 14,
+            "quote": "В 10 часа"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-16",
+          "object": "fresh-16-b",
+          "revision": "fresh-16-b-r1"
+        },
+        "title": "тегло на сандъка",
+        "body": "В 10 часа кантарът показва точно 34 кг за този сандък."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-16",
+          "object": "fresh-16-b",
+          "revision": "fresh-16-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-16-b-claim",
+            "statement": "В 10 часа кантарът показва точно 34 кг за този сандък.",
+            "subject": "тегло на сандъка",
+            "predicate": "В 10 часа кантарът показва точно 34 кг за този сандък.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 93,
+                "quote": "В 10 часа кантарът показва точно 34 кг за този сандък."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 14,
+                "quote": "В 10 часа"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-16-b-claim",
+        "statement": "В 10 часа кантарът показва точно 34 кг за този сандък.",
+        "subject": "тегло на сандъка",
+        "predicate": "В 10 часа кантарът показва точно 34 кг за този сандък.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 93,
+            "quote": "В 10 часа кантарът показва точно 34 кг за този сандък."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 14,
+            "quote": "В 10 часа"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-17": {
+    "pair": {
+      "id": "fresh-17",
+      "a": "fresh-17-a-claim",
+      "b": "fresh-17-b-claim",
+      "a_revision": "fresh-17-a-r1",
+      "b_revision": "fresh-17-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-17",
+          "object": "fresh-17-a",
+          "revision": "fresh-17-a-r1"
+        },
+        "title": "lift cable",
+        "body": "Seeing that test M showed the lift cable stretched by 9 mm, the inspector ordered it replaced."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-17",
+          "object": "fresh-17-a",
+          "revision": "fresh-17-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-17-a-claim",
+            "statement": "the inspector ordered it replaced.",
+            "subject": "lift cable",
+            "predicate": "the inspector ordered it replaced.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 60,
+                "end_utf8": 94,
+                "quote": "the inspector ordered it replaced."
+              }
+            ],
+            "context": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 58,
+                "quote": "Seeing that test M showed the lift cable stretched by 9 mm"
+              }
+            ],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-17-a-claim",
+        "statement": "the inspector ordered it replaced.",
+        "subject": "lift cable",
+        "predicate": "the inspector ordered it replaced.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 60,
+            "end_utf8": 94,
+            "quote": "the inspector ordered it replaced."
+          }
+        ],
+        "context": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 58,
+            "quote": "Seeing that test M showed the lift cable stretched by 9 mm"
+          }
+        ],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-17",
+          "object": "fresh-17-b",
+          "revision": "fresh-17-b-r1"
+        },
+        "title": "lift cable",
+        "body": "Test M measured 9 mm of stretch in the lift cable."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-17",
+          "object": "fresh-17-b",
+          "revision": "fresh-17-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-17-b-claim",
+            "statement": "Test M measured 9 mm of stretch in the lift cable.",
+            "subject": "lift cable",
+            "predicate": "Test M measured 9 mm of stretch in the lift cable.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 50,
+                "quote": "Test M measured 9 mm of stretch in the lift cable."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-17-b-claim",
+        "statement": "Test M measured 9 mm of stretch in the lift cable.",
+        "subject": "lift cable",
+        "predicate": "Test M measured 9 mm of stretch in the lift cable.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 50,
+            "quote": "Test M measured 9 mm of stretch in the lift cable."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-18": {
+    "pair": {
+      "id": "fresh-18",
+      "a": "fresh-18-a-claim",
+      "b": "fresh-18-b-claim",
+      "a_revision": "fresh-18-a-r1",
+      "b_revision": "fresh-18-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-18",
+          "object": "fresh-18-a",
+          "revision": "fresh-18-a-r1"
+        },
+        "title": "van arrival log",
+        "body": "The arrival sheet records that the last four vans arrived after the depot closed."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-18",
+          "object": "fresh-18-a",
+          "revision": "fresh-18-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-18-a-claim",
+            "statement": "The arrival sheet records that the last four vans arrived after the depot closed.",
+            "subject": "van arrival log",
+            "predicate": "The arrival sheet records that the last four vans arrived after the depot closed.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 81,
+                "quote": "The arrival sheet records that the last four vans arrived after the depot closed."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-18-a-claim",
+        "statement": "The arrival sheet records that the last four vans arrived after the depot closed.",
+        "subject": "van arrival log",
+        "predicate": "The arrival sheet records that the last four vans arrived after the depot closed.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 81,
+            "quote": "The arrival sheet records that the last four vans arrived after the depot closed."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-18",
+          "object": "fresh-18-b",
+          "revision": "fresh-18-b-r1"
+        },
+        "title": "van arrival log",
+        "body": "From those late arrivals on the arrival sheet, the manager concluded the evening route should start earlier."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-18",
+          "object": "fresh-18-b",
+          "revision": "fresh-18-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-18-b-claim",
+            "statement": "the manager concluded the evening route should start earlier.",
+            "subject": "van arrival log",
+            "predicate": "the manager concluded the evening route should start earlier.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 47,
+                "end_utf8": 108,
+                "quote": "the manager concluded the evening route should start earlier."
+              }
+            ],
+            "context": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 45,
+                "quote": "From those late arrivals on the arrival sheet"
+              }
+            ],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-18-b-claim",
+        "statement": "the manager concluded the evening route should start earlier.",
+        "subject": "van arrival log",
+        "predicate": "the manager concluded the evening route should start earlier.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 47,
+            "end_utf8": 108,
+            "quote": "the manager concluded the evening route should start earlier."
+          }
+        ],
+        "context": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 45,
+            "quote": "From those late arrivals on the arrival sheet"
+          }
+        ],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-19": {
+    "pair": {
+      "id": "fresh-19",
+      "a": "fresh-19-a-claim",
+      "b": "fresh-19-b-claim",
+      "a_revision": "fresh-19-a-r1",
+      "b_revision": "fresh-19-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-19",
+          "object": "fresh-19-a",
+          "revision": "fresh-19-a-r1"
+        },
+        "title": "речно русло",
+        "body": "Пробата показа, че руслото се измества на запад с два метра."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-19",
+          "object": "fresh-19-a",
+          "revision": "fresh-19-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-19-a-claim",
+            "statement": "Пробата показа, че руслото се измества на запад с два метра.",
+            "subject": "речно русло",
+            "predicate": "Пробата показа, че руслото се измества на запад с два метра.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 108,
+                "quote": "Пробата показа, че руслото се измества на запад с два метра."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-19-a-claim",
+        "statement": "Пробата показа, че руслото се измества на запад с два метра.",
+        "subject": "речно русло",
+        "predicate": "Пробата показа, че руслото се измества на запад с два метра.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 108,
+            "quote": "Пробата показа, че руслото се измества на запад с два метра."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-19",
+          "object": "fresh-19-b",
+          "revision": "fresh-19-b-r1"
+        },
+        "title": "речно русло",
+        "body": "Въз основа на това изместване от пробата проектантът реши да премести мерителния стълб."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-19",
+          "object": "fresh-19-b",
+          "revision": "fresh-19-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-19-b-claim",
+            "statement": "проектантът реши да премести мерителния стълб.",
+            "subject": "речно русло",
+            "predicate": "проектантът реши да премести мерителния стълб.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 75,
+                "end_utf8": 161,
+                "quote": "проектантът реши да премести мерителния стълб."
+              }
+            ],
+            "context": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 74,
+                "quote": "Въз основа на това изместване от пробата"
+              }
+            ],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-19-b-claim",
+        "statement": "проектантът реши да премести мерителния стълб.",
+        "subject": "речно русло",
+        "predicate": "проектантът реши да премести мерителния стълб.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 75,
+            "end_utf8": 161,
+            "quote": "проектантът реши да премести мерителния стълб."
+          }
+        ],
+        "context": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 74,
+            "quote": "Въз основа на това изместване от пробата"
+          }
+        ],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-20": {
+    "pair": {
+      "id": "fresh-20",
+      "a": "fresh-20-a-claim",
+      "b": "fresh-20-b-claim",
+      "a_revision": "fresh-20-a-r1",
+      "b_revision": "fresh-20-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-20",
+          "object": "fresh-20-a",
+          "revision": "fresh-20-a-r1"
+        },
+        "title": "неизправни датчици",
+        "body": "От показанието за два неизправни датчика ръководителят заключи, че проверката трябва да се повтори."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-20",
+          "object": "fresh-20-a",
+          "revision": "fresh-20-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-20-a-claim",
+            "statement": "ръководителят заключи, че проверката трябва да се повтори.",
+            "subject": "неизправни датчици",
+            "predicate": "ръководителят заключи, че проверката трябва да се повтори.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 76,
+                "end_utf8": 183,
+                "quote": "ръководителят заключи, че проверката трябва да се повтори."
+              }
+            ],
+            "context": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 75,
+                "quote": "От показанието за два неизправни датчика"
+              }
+            ],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-20-a-claim",
+        "statement": "ръководителят заключи, че проверката трябва да се повтори.",
+        "subject": "неизправни датчици",
+        "predicate": "ръководителят заключи, че проверката трябва да се повтори.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 76,
+            "end_utf8": 183,
+            "quote": "ръководителят заключи, че проверката трябва да се повтори."
+          }
+        ],
+        "context": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 75,
+            "quote": "От показанието за два неизправни датчика"
+          }
+        ],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-20",
+          "object": "fresh-20-b",
+          "revision": "fresh-20-b-r1"
+        },
+        "title": "неизправни датчици",
+        "body": "Контролният лист показва два неизправни датчика."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-20",
+          "object": "fresh-20-b",
+          "revision": "fresh-20-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-20-b-claim",
+            "statement": "Контролният лист показва два неизправни датчика.",
+            "subject": "неизправни датчици",
+            "predicate": "Контролният лист показва два неизправни датчика.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 90,
+                "quote": "Контролният лист показва два неизправни датчика."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-20-b-claim",
+        "statement": "Контролният лист показва два неизправни датчика.",
+        "subject": "неизправни датчици",
+        "predicate": "Контролният лист показва два неизправни датчика.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 90,
+            "quote": "Контролният лист показва два неизправни датчика."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-21": {
+    "pair": {
+      "id": "fresh-21",
+      "a": "fresh-21-a-claim",
+      "b": "fresh-21-b-claim",
+      "a_revision": "fresh-21-a-r1",
+      "b_revision": "fresh-21-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-21",
+          "object": "fresh-21-a",
+          "revision": "fresh-21-a-r1"
+        },
+        "title": "enrollment filing",
+        "body": "The new enrollment rule replaces the retired requirement to mail the application with online filing."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-21",
+          "object": "fresh-21-a",
+          "revision": "fresh-21-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-21-a-claim",
+            "statement": "The new enrollment rule replaces the retired requirement to mail the application with online filing.",
+            "subject": "enrollment filing",
+            "predicate": "The new enrollment rule replaces the retired requirement to mail the application with online filing.",
+            "value": null,
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 100,
+                "quote": "The new enrollment rule replaces the retired requirement to mail the application with online filing."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-21-a-claim",
+        "statement": "The new enrollment rule replaces the retired requirement to mail the application with online filing.",
+        "subject": "enrollment filing",
+        "predicate": "The new enrollment rule replaces the retired requirement to mail the application with online filing.",
+        "value": null,
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 100,
+            "quote": "The new enrollment rule replaces the retired requirement to mail the application with online filing."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-21",
+          "object": "fresh-21-b",
+          "revision": "fresh-21-b-r1"
+        },
+        "title": "enrollment filing",
+        "body": "Under the retired enrollment rule the application had to be mailed."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-21",
+          "object": "fresh-21-b",
+          "revision": "fresh-21-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-21-b-claim",
+            "statement": "Under the retired enrollment rule the application had to be mailed.",
+            "subject": "enrollment filing",
+            "predicate": "Under the retired enrollment rule the application had to be mailed.",
+            "value": null,
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 67,
+                "quote": "Under the retired enrollment rule the application had to be mailed."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 33,
+              "quote": "Under the retired enrollment rule"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-21-b-claim",
+        "statement": "Under the retired enrollment rule the application had to be mailed.",
+        "subject": "enrollment filing",
+        "predicate": "Under the retired enrollment rule the application had to be mailed.",
+        "value": null,
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 67,
+            "quote": "Under the retired enrollment rule the application had to be mailed."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 33,
+          "quote": "Under the retired enrollment rule"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-22": {
+    "pair": {
+      "id": "fresh-22",
+      "a": "fresh-22-a-claim",
+      "b": "fresh-22-b-claim",
+      "a_revision": "fresh-22-a-r1",
+      "b_revision": "fresh-22-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-22",
+          "object": "fresh-22-a",
+          "revision": "fresh-22-a-r1"
+        },
+        "title": "delivery gate",
+        "body": "The temporary route directs delivery trucks to the lower gate."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-22",
+          "object": "fresh-22-a",
+          "revision": "fresh-22-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-22-a-claim",
+            "statement": "The temporary route directs delivery trucks to the lower gate.",
+            "subject": "delivery gate",
+            "predicate": "The temporary route directs delivery trucks to the lower gate.",
+            "value": null,
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 62,
+                "quote": "The temporary route directs delivery trucks to the lower gate."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-22-a-claim",
+        "statement": "The temporary route directs delivery trucks to the lower gate.",
+        "subject": "delivery gate",
+        "predicate": "The temporary route directs delivery trucks to the lower gate.",
+        "value": null,
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 62,
+            "quote": "The temporary route directs delivery trucks to the lower gate."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-22",
+          "object": "fresh-22-b",
+          "revision": "fresh-22-b-r1"
+        },
+        "title": "delivery gate",
+        "body": "When the upper gate repairs are complete, the new route replaces the lower-gate instruction with use of the upper gate."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-22",
+          "object": "fresh-22-b",
+          "revision": "fresh-22-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-22-b-claim",
+            "statement": "When the upper gate repairs are complete, the new route replaces the lower-gate instruction with use of the upper gate.",
+            "subject": "delivery gate",
+            "predicate": "When the upper gate repairs are complete, the new route replaces the lower-gate instruction with use of the upper gate.",
+            "value": null,
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 119,
+                "quote": "When the upper gate repairs are complete, the new route replaces the lower-gate instruction with use of the upper gate."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [
+              {
+                "kind": "if",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 0,
+                  "end_utf8": 40,
+                  "quote": "When the upper gate repairs are complete"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-22-b-claim",
+        "statement": "When the upper gate repairs are complete, the new route replaces the lower-gate instruction with use of the upper gate.",
+        "subject": "delivery gate",
+        "predicate": "When the upper gate repairs are complete, the new route replaces the lower-gate instruction with use of the upper gate.",
+        "value": null,
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 119,
+            "quote": "When the upper gate repairs are complete, the new route replaces the lower-gate instruction with use of the upper gate."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [
+          {
+            "kind": "if",
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 40,
+              "quote": "When the upper gate repairs are complete"
+            }
+          }
+        ],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-23": {
+    "pair": {
+      "id": "fresh-23",
+      "a": "fresh-23-a-claim",
+      "b": "fresh-23-b-claim",
+      "a_revision": "fresh-23-a-r1",
+      "b_revision": "fresh-23-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-23",
+          "object": "fresh-23-a",
+          "revision": "fresh-23-a-r1"
+        },
+        "title": "начин на плащане",
+        "body": "От август новата инструкция заменя плащането на каса с плащане през портала."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-23",
+          "object": "fresh-23-a",
+          "revision": "fresh-23-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-23-a-claim",
+            "statement": "От август новата инструкция заменя плащането на каса с плащане през портала.",
+            "subject": "начин на плащане",
+            "predicate": "От август новата инструкция заменя плащането на каса с плащане през портала.",
+            "value": null,
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 140,
+                "quote": "От август новата инструкция заменя плащането на каса с плащане през портала."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 17,
+                "quote": "От август"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-23-a-claim",
+        "statement": "От август новата инструкция заменя плащането на каса с плащане през портала.",
+        "subject": "начин на плащане",
+        "predicate": "От август новата инструкция заменя плащането на каса с плащане през портала.",
+        "value": null,
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 140,
+            "quote": "От август новата инструкция заменя плащането на каса с плащане през портала."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 17,
+            "quote": "От август"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-23",
+          "object": "fresh-23-b",
+          "revision": "fresh-23-b-r1"
+        },
+        "title": "начин на плащане",
+        "body": "Досегашната инструкция изисква плащане на каса."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-23",
+          "object": "fresh-23-b",
+          "revision": "fresh-23-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-23-b-claim",
+            "statement": "Досегашната инструкция изисква плащане на каса.",
+            "subject": "начин на плащане",
+            "predicate": "Досегашната инструкция изисква плащане на каса.",
+            "value": null,
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 88,
+                "quote": "Досегашната инструкция изисква плащане на каса."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-23-b-claim",
+        "statement": "Досегашната инструкция изисква плащане на каса.",
+        "subject": "начин на плащане",
+        "predicate": "Досегашната инструкция изисква плащане на каса.",
+        "value": null,
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 88,
+            "quote": "Досегашната инструкция изисква плащане на каса."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-24": {
+    "pair": {
+      "id": "fresh-24",
+      "a": "fresh-24-a-claim",
+      "b": "fresh-24-b-claim",
+      "a_revision": "fresh-24-a-r1",
+      "b_revision": "fresh-24-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-24",
+          "object": "fresh-24-a",
+          "revision": "fresh-24-a-r1"
+        },
+        "title": "работно време на приема",
+        "body": "При стария график приемът приключва в 16 часа."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-24",
+          "object": "fresh-24-a",
+          "revision": "fresh-24-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-24-a-claim",
+            "statement": "При стария график приемът приключва в 16 часа.",
+            "subject": "работно време на приема",
+            "predicate": "При стария график приемът приключва в 16 часа.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 82,
+                "quote": "При стария график приемът приключва в 16 часа."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 32,
+              "quote": "При стария график"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-24-a-claim",
+        "statement": "При стария график приемът приключва в 16 часа.",
+        "subject": "работно време на приема",
+        "predicate": "При стария график приемът приключва в 16 часа.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 82,
+            "quote": "При стария график приемът приключва в 16 часа."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 32,
+          "quote": "При стария график"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-24",
+          "object": "fresh-24-b",
+          "revision": "fresh-24-b-r1"
+        },
+        "title": "работно време на приема",
+        "body": "От първия работен ден на юли новият график заменя часа за край на приема с 18 часа."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-24",
+          "object": "fresh-24-b",
+          "revision": "fresh-24-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-24-b-claim",
+            "statement": "От първия работен ден на юли новият график заменя часа за край на приема с 18 часа.",
+            "subject": "работно време на приема",
+            "predicate": "От първия работен ден на юли новият график заменя часа за край на приема с 18 часа.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 147,
+                "quote": "От първия работен ден на юли новият график заменя часа за край на приема с 18 часа."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 51,
+                "quote": "От първия работен ден на юли"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-24-b-claim",
+        "statement": "От първия работен ден на юли новият график заменя часа за край на приема с 18 часа.",
+        "subject": "работно време на приема",
+        "predicate": "От първия работен ден на юли новият график заменя часа за край на приема с 18 часа.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 147,
+            "quote": "От първия работен ден на юли новият график заменя часа за край на приема с 18 часа."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 51,
+            "quote": "От първия работен ден на юли"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-25": {
+    "pair": {
+      "id": "fresh-25",
+      "a": "fresh-25-a-claim",
+      "b": "fresh-25-b-claim",
+      "a_revision": "fresh-25-a-r1",
+      "b_revision": "fresh-25-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-25",
+          "object": "fresh-25-a",
+          "revision": "fresh-25-a-r1"
+        },
+        "title": "cold-room card reader",
+        "body": "In seven cold-room trials the warmed reader recognized each card on its first scan."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-25",
+          "object": "fresh-25-a",
+          "revision": "fresh-25-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-25-a-claim",
+            "statement": "In seven cold-room trials the warmed reader recognized each card on its first scan.",
+            "subject": "cold-room card reader",
+            "predicate": "In seven cold-room trials the warmed reader recognized each card on its first scan.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 83,
+                "quote": "In seven cold-room trials the warmed reader recognized each card on its first scan."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 25,
+              "quote": "In seven cold-room trials"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-25-a-claim",
+        "statement": "In seven cold-room trials the warmed reader recognized each card on its first scan.",
+        "subject": "cold-room card reader",
+        "predicate": "In seven cold-room trials the warmed reader recognized each card on its first scan.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 83,
+            "quote": "In seven cold-room trials the warmed reader recognized each card on its first scan."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 25,
+          "quote": "In seven cold-room trials"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-25",
+          "object": "fresh-25-b",
+          "revision": "fresh-25-b-r1"
+        },
+        "title": "cold-room card reader",
+        "body": "The warmed reader can recognize cards on the first scan under the cold-room trial conditions."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-25",
+          "object": "fresh-25-b",
+          "revision": "fresh-25-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-25-b-claim",
+            "statement": "The warmed reader can recognize cards on the first scan under the cold-room trial conditions.",
+            "subject": "cold-room card reader",
+            "predicate": "The warmed reader can recognize cards on the first scan under the cold-room trial conditions.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 93,
+                "quote": "The warmed reader can recognize cards on the first scan under the cold-room trial conditions."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 56,
+              "end_utf8": 92,
+              "quote": "under the cold-room trial conditions"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-25-b-claim",
+        "statement": "The warmed reader can recognize cards on the first scan under the cold-room trial conditions.",
+        "subject": "cold-room card reader",
+        "predicate": "The warmed reader can recognize cards on the first scan under the cold-room trial conditions.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 93,
+            "quote": "The warmed reader can recognize cards on the first scan under the cold-room trial conditions."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 56,
+          "end_utf8": 92,
+          "quote": "under the cold-room trial conditions"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-26": {
+    "pair": {
+      "id": "fresh-26",
+      "a": "fresh-26-a-claim",
+      "b": "fresh-26-b-claim",
+      "a_revision": "fresh-26-a-r1",
+      "b_revision": "fresh-26-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-26",
+          "object": "fresh-26-a",
+          "revision": "fresh-26-a-r1"
+        },
+        "title": "gutter mount",
+        "body": "This gutter mount holds in heavy rain under the test setup."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-26",
+          "object": "fresh-26-a",
+          "revision": "fresh-26-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-26-a-claim",
+            "statement": "This gutter mount holds in heavy rain under the test setup.",
+            "subject": "gutter mount",
+            "predicate": "This gutter mount holds in heavy rain under the test setup.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 59,
+                "quote": "This gutter mount holds in heavy rain under the test setup."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 38,
+              "end_utf8": 58,
+              "quote": "under the test setup"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-26-a-claim",
+        "statement": "This gutter mount holds in heavy rain under the test setup.",
+        "subject": "gutter mount",
+        "predicate": "This gutter mount holds in heavy rain under the test setup.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 59,
+            "quote": "This gutter mount holds in heavy rain under the test setup."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 38,
+          "end_utf8": 58,
+          "quote": "under the test setup"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-26",
+          "object": "fresh-26-b",
+          "revision": "fresh-26-b-r1"
+        },
+        "title": "gutter mount",
+        "body": "In five simulated heavy-rain trials under that setup, the mount stayed in place."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-26",
+          "object": "fresh-26-b",
+          "revision": "fresh-26-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-26-b-claim",
+            "statement": "In five simulated heavy-rain trials under that setup, the mount stayed in place.",
+            "subject": "gutter mount",
+            "predicate": "In five simulated heavy-rain trials under that setup, the mount stayed in place.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 80,
+                "quote": "In five simulated heavy-rain trials under that setup, the mount stayed in place."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 52,
+              "quote": "In five simulated heavy-rain trials under that setup"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-26-b-claim",
+        "statement": "In five simulated heavy-rain trials under that setup, the mount stayed in place.",
+        "subject": "gutter mount",
+        "predicate": "In five simulated heavy-rain trials under that setup, the mount stayed in place.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 80,
+            "quote": "In five simulated heavy-rain trials under that setup, the mount stayed in place."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 52,
+          "quote": "In five simulated heavy-rain trials under that setup"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-27": {
+    "pair": {
+      "id": "fresh-27",
+      "a": "fresh-27-a-claim",
+      "b": "fresh-27-b-claim",
+      "a_revision": "fresh-27-a-r1",
+      "b_revision": "fresh-27-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-27",
+          "object": "fresh-27-a",
+          "revision": "fresh-27-a-r1"
+        },
+        "title": "резервен мост",
+        "body": "Резервният мост поема велосипедното движение при затворено основно трасе."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-27",
+          "object": "fresh-27-a",
+          "revision": "fresh-27-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-27-a-claim",
+            "statement": "Резервният мост поема велосипедното движение при затворено основно трасе.",
+            "subject": "резервен мост",
+            "predicate": "Резервният мост поема велосипедното движение при затворено основно трасе.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 137,
+                "quote": "Резервният мост поема велосипедното движение при затворено основно трасе."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [
+              {
+                "kind": "if",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 85,
+                  "end_utf8": 136,
+                  "quote": "при затворено основно трасе"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-27-a-claim",
+        "statement": "Резервният мост поема велосипедното движение при затворено основно трасе.",
+        "subject": "резервен мост",
+        "predicate": "Резервният мост поема велосипедното движение при затворено основно трасе.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 137,
+            "quote": "Резервният мост поема велосипедното движение при затворено основно трасе."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [
+          {
+            "kind": "if",
+            "source": {
+              "field": "body",
+              "start_utf8": 85,
+              "end_utf8": 136,
+              "quote": "при затворено основно трасе"
+            }
+          }
+        ],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-27",
+          "object": "fresh-27-b",
+          "revision": "fresh-27-b-r1"
+        },
+        "title": "резервен мост",
+        "body": "В три пробни затваряния на основното трасе велосипедистите преминаха успешно по резервния мост."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-27",
+          "object": "fresh-27-b",
+          "revision": "fresh-27-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-27-b-claim",
+            "statement": "В три пробни затваряния на основното трасе велосипедистите преминаха успешно по резервния мост.",
+            "subject": "резервен мост",
+            "predicate": "В три пробни затваряния на основното трасе велосипедистите преминаха успешно по резервния мост.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 177,
+                "quote": "В три пробни затваряния на основното трасе велосипедистите преминаха успешно по резервния мост."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 78,
+              "quote": "В три пробни затваряния на основното трасе"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-27-b-claim",
+        "statement": "В три пробни затваряния на основното трасе велосипедистите преминаха успешно по резервния мост.",
+        "subject": "резервен мост",
+        "predicate": "В три пробни затваряния на основното трасе велосипедистите преминаха успешно по резервния мост.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 177,
+            "quote": "В три пробни затваряния на основното трасе велосипедистите преминаха успешно по резервния мост."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 78,
+          "quote": "В три пробни затваряния на основното трасе"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-28": {
+    "pair": {
+      "id": "fresh-28",
+      "a": "fresh-28-a-claim",
+      "b": "fresh-28-b-claim",
+      "a_revision": "fresh-28-a-r1",
+      "b_revision": "fresh-28-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-28",
+          "object": "fresh-28-a",
+          "revision": "fresh-28-a-r1"
+        },
+        "title": "четливост на маркер",
+        "body": "При пет проверки във влажна среда маркерът остана четлив след един час."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-28",
+          "object": "fresh-28-a",
+          "revision": "fresh-28-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-28-a-claim",
+            "statement": "При пет проверки във влажна среда маркерът остана четлив след един час.",
+            "subject": "четливост на маркер",
+            "predicate": "При пет проверки във влажна среда маркерът остана четлив след един час.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 130,
+                "quote": "При пет проверки във влажна среда маркерът остана четлив след един час."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 61,
+              "quote": "При пет проверки във влажна среда"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-28-a-claim",
+        "statement": "При пет проверки във влажна среда маркерът остана четлив след един час.",
+        "subject": "четливост на маркер",
+        "predicate": "При пет проверки във влажна среда маркерът остана четлив след един час.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 130,
+            "quote": "При пет проверки във влажна среда маркерът остана четлив след един час."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 61,
+          "quote": "При пет проверки във влажна среда"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-28",
+          "object": "fresh-28-b",
+          "revision": "fresh-28-b-r1"
+        },
+        "title": "четливост на маркер",
+        "body": "Маркерът остава четлив един час при проверените влажни условия."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-28",
+          "object": "fresh-28-b",
+          "revision": "fresh-28-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-28-b-claim",
+            "statement": "Маркерът остава четлив един час при проверените влажни условия.",
+            "subject": "четливост на маркер",
+            "predicate": "Маркерът остава четлив един час при проверените влажни условия.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 117,
+                "quote": "Маркерът остава четлив един час при проверените влажни условия."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 59,
+              "end_utf8": 116,
+              "quote": "при проверените влажни условия"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-28-b-claim",
+        "statement": "Маркерът остава четлив един час при проверените влажни условия.",
+        "subject": "четливост на маркер",
+        "predicate": "Маркерът остава четлив един час при проверените влажни условия.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 117,
+            "quote": "Маркерът остава четлив един час при проверените влажни условия."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 59,
+          "end_utf8": 116,
+          "quote": "при проверените влажни условия"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-29": {
+    "pair": {
+      "id": "fresh-29",
+      "a": "fresh-29-a-claim",
+      "b": "fresh-29-b-claim",
+      "a_revision": "fresh-29-a-r1",
+      "b_revision": "fresh-29-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-29",
+          "object": "fresh-29-a",
+          "revision": "fresh-29-a-r1"
+        },
+        "title": "lift operation",
+        "body": "The meeting notes record a visitor's unconfirmed rumor that a lift had broken."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-29",
+          "object": "fresh-29-a",
+          "revision": "fresh-29-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-29-a-claim",
+            "statement": "that a lift had broken.",
+            "subject": "lift operation",
+            "predicate": "that a lift had broken.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "reported",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 55,
+                "end_utf8": 78,
+                "quote": "that a lift had broken."
+              }
+            ],
+            "context": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 54,
+                "quote": "The meeting notes record a visitor's unconfirmed rumor"
+              }
+            ],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-29-a-claim",
+        "statement": "that a lift had broken.",
+        "subject": "lift operation",
+        "predicate": "that a lift had broken.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "reported",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 55,
+            "end_utf8": 78,
+            "quote": "that a lift had broken."
+          }
+        ],
+        "context": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 54,
+            "quote": "The meeting notes record a visitor's unconfirmed rumor"
+          }
+        ],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-29",
+          "object": "fresh-29-b",
+          "revision": "fresh-29-b-r1"
+        },
+        "title": "lift operation",
+        "body": "The maintenance log reports that the same lift worked throughout that day."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-29",
+          "object": "fresh-29-b",
+          "revision": "fresh-29-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-29-b-claim",
+            "statement": "The maintenance log reports that the same lift worked throughout that day.",
+            "subject": "lift operation",
+            "predicate": "The maintenance log reports that the same lift worked throughout that day.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 74,
+                "quote": "The maintenance log reports that the same lift worked throughout that day."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 54,
+                "end_utf8": 73,
+                "quote": "throughout that day"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-29-b-claim",
+        "statement": "The maintenance log reports that the same lift worked throughout that day.",
+        "subject": "lift operation",
+        "predicate": "The maintenance log reports that the same lift worked throughout that day.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 74,
+            "quote": "The maintenance log reports that the same lift worked throughout that day."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 54,
+            "end_utf8": 73,
+            "quote": "throughout that day"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-30": {
+    "pair": {
+      "id": "fresh-30",
+      "a": "fresh-30-a-claim",
+      "b": "fresh-30-b-claim",
+      "a_revision": "fresh-30-a-r1",
+      "b_revision": "fresh-30-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-30",
+          "object": "fresh-30-a",
+          "revision": "fresh-30-a-r1"
+        },
+        "title": "shutter position",
+        "body": "The overnight crew keeps the shutters closed."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-30",
+          "object": "fresh-30-a",
+          "revision": "fresh-30-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-30-a-claim",
+            "statement": "The overnight crew keeps the shutters closed.",
+            "subject": "shutter position",
+            "predicate": "The overnight crew keeps the shutters closed.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 45,
+                "quote": "The overnight crew keeps the shutters closed."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 18,
+                "quote": "The overnight crew"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-30-a-claim",
+        "statement": "The overnight crew keeps the shutters closed.",
+        "subject": "shutter position",
+        "predicate": "The overnight crew keeps the shutters closed.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 45,
+            "quote": "The overnight crew keeps the shutters closed."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 18,
+            "quote": "The overnight crew"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-30",
+          "object": "fresh-30-b",
+          "revision": "fresh-30-b-r1"
+        },
+        "title": "shutter position",
+        "body": "During the afternoon tour the shutters are kept open."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-30",
+          "object": "fresh-30-b",
+          "revision": "fresh-30-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-30-b-claim",
+            "statement": "During the afternoon tour the shutters are kept open.",
+            "subject": "shutter position",
+            "predicate": "During the afternoon tour the shutters are kept open.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 53,
+                "quote": "During the afternoon tour the shutters are kept open."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 25,
+                "quote": "During the afternoon tour"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-30-b-claim",
+        "statement": "During the afternoon tour the shutters are kept open.",
+        "subject": "shutter position",
+        "predicate": "During the afternoon tour the shutters are kept open.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 53,
+            "quote": "During the afternoon tour the shutters are kept open."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 25,
+            "quote": "During the afternoon tour"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-31": {
+    "pair": {
+      "id": "fresh-31",
+      "a": "fresh-31-a-claim",
+      "b": "fresh-31-b-claim",
+      "a_revision": "fresh-31-a-r1",
+      "b_revision": "fresh-31-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-31",
+          "object": "fresh-31-a",
+          "revision": "fresh-31-a-r1"
+        },
+        "title": "червен бутон",
+        "body": "Червеният бутон може да подаде сигнал, но системата може да го подаде и автоматично."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-31",
+          "object": "fresh-31-a",
+          "revision": "fresh-31-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-31-a-claim",
+            "statement": "Червеният бутон може да подаде сигнал, но системата може да го подаде и автоматично.",
+            "subject": "червен бутон",
+            "predicate": "Червеният бутон може да подаде сигнал, но системата може да го подаде и автоматично.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 153,
+                "quote": "Червеният бутон може да подаде сигнал, но системата може да го подаде и автоматично."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 71,
+              "end_utf8": 152,
+              "quote": "но системата може да го подаде и автоматично"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-31-a-claim",
+        "statement": "Червеният бутон може да подаде сигнал, но системата може да го подаде и автоматично.",
+        "subject": "червен бутон",
+        "predicate": "Червеният бутон може да подаде сигнал, но системата може да го подаде и автоматично.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 153,
+            "quote": "Червеният бутон може да подаде сигнал, но системата може да го подаде и автоматично."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 71,
+          "end_utf8": 152,
+          "quote": "но системата може да го подаде и автоматично"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-31",
+          "object": "fresh-31-b",
+          "revision": "fresh-31-b-r1"
+        },
+        "title": "червен бутон",
+        "body": "Операторът натиска червения бутон."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-31",
+          "object": "fresh-31-b",
+          "revision": "fresh-31-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-31-b-claim",
+            "statement": "Операторът натиска червения бутон.",
+            "subject": "червен бутон",
+            "predicate": "Операторът натиска червения бутон.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 64,
+                "quote": "Операторът натиска червения бутон."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-31-b-claim",
+        "statement": "Операторът натиска червения бутон.",
+        "subject": "червен бутон",
+        "predicate": "Операторът натиска червения бутон.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 64,
+            "quote": "Операторът натиска червения бутон."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "fresh-32": {
+    "pair": {
+      "id": "fresh-32",
+      "a": "fresh-32-a-claim",
+      "b": "fresh-32-b-claim",
+      "a_revision": "fresh-32-a-r1",
+      "b_revision": "fresh-32-b-r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-32",
+          "object": "fresh-32-a",
+          "revision": "fresh-32-a-r1"
+        },
+        "title": "склад за инструменти",
+        "body": "Складът за инструменти има девет рафта."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-32",
+          "object": "fresh-32-a",
+          "revision": "fresh-32-a-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-32-a-claim",
+            "statement": "Складът за инструменти има девет рафта.",
+            "subject": "склад за инструменти",
+            "predicate": "Складът за инструменти има девет рафта.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 72,
+                "quote": "Складът за инструменти има девет рафта."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-32-a-claim",
+        "statement": "Складът за инструменти има девет рафта.",
+        "subject": "склад за инструменти",
+        "predicate": "Складът за инструменти има девет рафта.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 72,
+            "quote": "Складът за инструменти има девет рафта."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "fresh-32",
+          "object": "fresh-32-b",
+          "revision": "fresh-32-b-r1"
+        },
+        "title": "склад за документи",
+        "body": "Складът за документи има девет рафта."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "fresh-32",
+          "object": "fresh-32-b",
+          "revision": "fresh-32-b-r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "fresh-32-b-claim",
+            "statement": "Складът за документи има девет рафта.",
+            "subject": "склад за документи",
+            "predicate": "Складът за документи има девет рафта.",
+            "value": null,
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 68,
+                "quote": "Складът за документи има девет рафта."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "fresh-32-b-claim",
+        "statement": "Складът за документи има девет рафта.",
+        "subject": "склад за документи",
+        "predicate": "Складът за документи има девет рафта.",
+        "value": null,
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 68,
+            "quote": "Складът за документи има девет рафта."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  }
+}

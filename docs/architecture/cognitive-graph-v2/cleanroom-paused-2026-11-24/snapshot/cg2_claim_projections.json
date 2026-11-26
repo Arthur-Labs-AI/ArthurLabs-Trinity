@@ -1,0 +1,4569 @@
+[
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "01f5800e-2b52-4984-88ee-e7f92465474e",
+    "revision_id": "2c1e21f0-af13-493a-af00-65794b005d7b",
+    "fingerprint": "3e5e8b557a185dc195f364ab5753f7ed9b9c4ad72c27f5e9f650f96dfb0a17db",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "01f5800e-2b52-4984-88ee-e7f92465474e",
+        "revision": "2c1e21f0-af13-493a-af00-65794b005d7b"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:0dd4d7a27e928b322baa339c888e45ec94bb0b28f933472b79973161a7b33566",
+          "statement": "The August design sent every code review through the larger cloud model.",
+          "subject": "The August design",
+          "predicate": "sent",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 72,
+              "quote": "The August design sent every code review through the larger cloud model."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 23,
+              "quote": "Old default review path"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 23,
+              "end_utf8": 40,
+              "quote": "every code review"
+            }
+          ],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:743f05bba9496d005b6b29a394f77e1eb5752beb856572968e0160184bf6ab64",
+          "statement": "That August design gave us a uniform baseline.",
+          "subject": "That",
+          "predicate": "gave",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 73,
+              "end_utf8": 200,
+              "quote": "That gave us a uniform baseline, but it made small formatting changes cost as much to initiate as changes to the release logic."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 72,
+              "quote": "The August design sent every code review through the larger cloud model."
+            },
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 23,
+              "quote": "Old default review path"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:cd91ed8fa6ae8dcae4fe4bafbd49c6a7f10c6506e7b4a6bcd257903f8c52abaa",
+          "statement": "It made small formatting changes cost as much to initiate as changes to the release logic.",
+          "subject": "it",
+          "predicate": "made",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 110,
+              "end_utf8": 200,
+              "quote": "it made small formatting changes cost as much to initiate as changes to the release logic."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 72,
+              "quote": "The August design sent every code review through the larger cloud model."
+            },
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 23,
+              "quote": "Old default review path"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "02ba1971-368c-4439-99fb-1f30fdb1fc2a",
+    "revision_id": "8c6499e0-a2da-49a7-893d-c96ac4207c01",
+    "fingerprint": "2b8bf21db766fa10d02e19617e38c5fdb91142321aabc56cd3bdd0eebf24bd03",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "02ba1971-368c-4439-99fb-1f30fdb1fc2a",
+        "revision": "8c6499e0-a2da-49a7-893d-c96ac4207c01"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:5fe77f57a443ab8edfa765d5c41e6ed0fa893ca40ea86aa72159bc282305605c",
+          "statement": "The control plane should assign one owner to each active workflow.",
+          "subject": "The control plane",
+          "predicate": "assign",
+          "value": null,
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 66,
+              "quote": "The control plane should assign one owner to each active workflow."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 20,
+              "quote": "Run ledger ownership"
+            }
+          ],
+          "context_group": "title",
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 45,
+              "end_utf8": 65,
+              "quote": "each active workflow"
+            }
+          ],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:273b5b0abe830f39fe080ce8ff58be5dca10bacb25da731d412df32be6b384c7",
+          "statement": "The owner records transitions in a durable run ledger so a human can tell which agent was responsible when a run paused or failed.",
+          "subject": "The owner",
+          "predicate": "records",
+          "value": null,
+          "polarity": "positive",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 67,
+              "end_utf8": 197,
+              "quote": "The owner records transitions in a durable run ledger so a human can tell which agent was responsible when a run paused or failed."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 20,
+              "quote": "Run ledger ownership"
+            },
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 66,
+              "quote": "The control plane should assign one owner to each active workflow."
+            },
+            {
+              "field": "body",
+              "start_utf8": 121,
+              "end_utf8": 197,
+              "quote": "so a human can tell which agent was responsible when a run paused or failed."
+            }
+          ],
+          "context_group": "ownership-context",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 97,
+            "end_utf8": 120,
+            "quote": "in a durable run ledger"
+          },
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "0c50768a-01f0-4e6d-8c11-7e1854662fb4",
+    "revision_id": "9c60d1d4-62c6-4bd6-bd2f-d77b57227fc8",
+    "fingerprint": "cd5dffef57e036fcb876f77eb0bd5ee50e8619844c9092d008175da1b766cc99",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "0c50768a-01f0-4e6d-8c11-7e1854662fb4",
+        "revision": "9c60d1d4-62c6-4bd6-bd2f-d77b57227fc8"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:bac6f5704f4d6127b391ec557e4b91c983eb24705fe9a4d1865f1212ed0cc67c",
+          "statement": "A worker may hand a run to a replacement only after the run ledger contains a committed checkpoint.",
+          "subject": "A worker",
+          "predicate": "hand",
+          "value": null,
+          "polarity": "positive",
+          "modality": "possibility",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 99,
+              "quote": "A worker may hand a run to a replacement only after the run ledger contains a committed checkpoint."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 31,
+              "quote": "Handing a run to another worker"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 41,
+                "end_utf8": 98,
+                "quote": "only after the run ledger contains a committed checkpoint"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:e3fdb4eb86c1eb0946b1b7dae8442e76668c68908ed7ac47f0d80e458ae68642",
+          "statement": "The replacement takes over from the checkpoint.",
+          "subject": "The replacement",
+          "predicate": "takes over",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 100,
+              "end_utf8": 227,
+              "quote": "The replacement takes over from the checkpoint and writes the handoff with both worker identifiers and the last completed step."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 31,
+              "quote": "Handing a run to another worker"
+            },
+            {
+              "field": "body",
+              "start_utf8": 147,
+              "end_utf8": 226,
+              "quote": "and writes the handoff with both worker identifiers and the last completed step"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:b7af5b87eed5dadd0f33f36ff8176ac06967e4d547ce7d201e20b90721b747bc",
+          "statement": "The replacement writes the handoff with both worker identifiers and the last completed step.",
+          "subject": "The replacement",
+          "predicate": "writes",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 100,
+              "end_utf8": 227,
+              "quote": "The replacement takes over from the checkpoint and writes the handoff with both worker identifiers and the last completed step."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 31,
+              "quote": "Handing a run to another worker"
+            },
+            {
+              "field": "body",
+              "start_utf8": 100,
+              "end_utf8": 146,
+              "quote": "The replacement takes over from the checkpoint"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "1219a5f5-6db3-4a85-b94e-9655e57284cb",
+    "revision_id": "d8491916-4f98-4789-af55-6c6a0d0612b9",
+    "fingerprint": "d119f7a0320d9675a1a47dd8c7055d10223cb10139a98b141c9386a14713d86c",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "1219a5f5-6db3-4a85-b94e-9655e57284cb",
+        "revision": "d8491916-4f98-4789-af55-6c6a0d0612b9"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:57550f28338bf3234d72eda930a8739338fdbe580c5942612c3e3e306d5719c0",
+          "statement": "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично.",
+          "subject": "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство",
+          "predicate": "ще се използва автоматично",
+          "value": null,
+          "polarity": "negative",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 221,
+              "quote": "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 49,
+              "quote": "Памет без валиден източник"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:e2f9381525948319e48c1d21aa609cd76d6977c4163a1d3ce1a94d3ad56411e0",
+          "statement": "Можем да оставим Записа в екипната памет, който не сочи към точна ревизия в същото работно пространство, в бележките за ръчен преглед, докато намерим оригиналния източник.",
+          "subject": "Ние",
+          "predicate": "да го оставим в бележките за ръчен преглед",
+          "value": null,
+          "polarity": "positive",
+          "modality": "possibility",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 222,
+              "end_utf8": 380,
+              "quote": "Можем да го оставим в бележките за ръчен преглед, докато намерим оригиналния източник."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 49,
+              "quote": "Памет без валиден източник"
+            },
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 221,
+              "quote": "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично."
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 312,
+              "end_utf8": 379,
+              "quote": "докато намерим оригиналния източник"
+            },
+            "status": "unspecified"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "19000cd1-7abb-478a-b68d-835399294ca7",
+    "revision_id": "bb5ada8d-ed24-4070-8ab9-ec73f6f1753a",
+    "fingerprint": "2e74e866ddd4e4602a05f245abe6fdd7f10b54e0d9b2d4c9b78b156033beecdb",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "19000cd1-7abb-478a-b68d-835399294ca7",
+        "revision": "bb5ada8d-ed24-4070-8ab9-ec73f6f1753a"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:40cce70e0304dba89bf1b6104f84944e5f11c0b2887e22645edb7a401a9ce526",
+          "statement": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+          "subject": "Две от седем промени в правилата за компилация",
+          "predicate": "минаха",
+          "value": "само в работното дърво на автора",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 159,
+              "quote": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 63,
+              "quote": "Резултат от повторяемите проверки"
+            }
+          ],
+          "context_group": "title",
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 22,
+              "quote": "Две от седем"
+            }
+          ],
+          "scope": {
+            "field": "body",
+            "start_utf8": 99,
+            "end_utf8": 158,
+            "quote": "само в работното дърво на автора"
+          },
+          "time": null
+        },
+        {
+          "id": "cg2:8b4d7d5c226d2e08414a728100d49f0df2cb592e93125052fe14cdedbcca2673",
+          "statement": "При чисто копие и двете се провалиха.",
+          "subject": "и двете",
+          "predicate": "се провалиха",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 160,
+              "end_utf8": 227,
+              "quote": "При чисто копие и двете се провалиха,"
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 63,
+              "quote": "Резултат от повторяемите проверки"
+            }
+          ],
+          "context_group": "title",
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 189,
+              "end_utf8": 202,
+              "quote": "и двете"
+            }
+          ],
+          "scope": {
+            "field": "body",
+            "start_utf8": 160,
+            "end_utf8": 188,
+            "quote": "При чисто копие"
+          },
+          "time": null
+        },
+        {
+          "id": "cg2:b70a783bbf93d41ce9bb19b9de4a2182107b472be1eb4c3ca85d11f677f2469a",
+          "statement": "Изисква се проверка в чист checkout преди публикуване.",
+          "subject": "изискването",
+          "predicate": "проверка",
+          "value": "проверка в чист checkout преди публикуване",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 256,
+              "end_utf8": 355,
+              "quote": "изискването за проверка в чист checkout преди публикуване"
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 160,
+              "end_utf8": 227,
+              "quote": "При чисто копие и двете се провалиха,"
+            },
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 63,
+              "quote": "Резултат от повторяемите проверки"
+            }
+          ],
+          "context_group": "inference-basis",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 301,
+            "end_utf8": 321,
+            "quote": "в чист checkout"
+          },
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 322,
+              "end_utf8": 355,
+              "quote": "преди публикуване"
+            },
+            "status": "proposed"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "19ab8cb3-4af6-4762-a854-77515bbbf831",
+    "revision_id": "cd09d458-6c22-4685-be0d-c1bb96d77e16",
+    "fingerprint": "7d05c0b7e2ca91cbab2210e973da5af8fa0b9fac3d89ed62e6bd88e277fac3cc",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "19ab8cb3-4af6-4762-a854-77515bbbf831",
+        "revision": "cd09d458-6c22-4685-be0d-c1bb96d77e16"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:2067e51ac7a3f27eac818c915c283ad99749ce78d85db2cef7c16071ebc411e6",
+          "statement": "Шаблонът за предаване на задача съдържа целта, нерешените въпроси и една команда за възпроизвеждане.",
+          "subject": "Шаблонът за предаване на задача",
+          "predicate": "съдържа",
+          "value": "целта, нерешените въпроси и една команда за възпроизвеждане",
+          "polarity": "positive",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 185,
+              "quote": "Шаблонът за предаване на задача съдържа целта, нерешените въпроси и една команда за възпроизвеждане."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 68,
+              "quote": "Време за възстановяване на контекста"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:77dd77ef9138d86bde5899ffb896d02fd181fadba538242eeee06387e9824917",
+          "statement": "Не е нужен пълен чат, стига следващият разработчик да може да започне от правилната ревизия.",
+          "subject": "пълен чат",
+          "predicate": "е нужен",
+          "value": null,
+          "polarity": "negative",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 186,
+              "end_utf8": 354,
+              "quote": "Не е нужен пълен чат, стига следващият разработчик да може да започне от правилната ревизия."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 68,
+              "quote": "Време за възстановяване на контекста"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 224,
+                "end_utf8": 353,
+                "quote": "стига следващият разработчик да може да започне от правилната ревизия"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "1e2e5799-c7f6-4af0-8461-021f836166e5",
+    "revision_id": "8375a5c7-a363-44dc-a749-20d6f78b0351",
+    "fingerprint": "5a63af4ba68066d2372816544f2613043f6c305c23ec85a329b90cbd5e4e9f3b",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "1e2e5799-c7f6-4af0-8461-021f836166e5",
+        "revision": "8375a5c7-a363-44dc-a749-20d6f78b0351"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:ba87a2d5cf99d2f225f88b2c033bba6806248a4cb12986c45a1fae3a6e31e358",
+          "statement": "A reviewer agent can comment on a proposed patch",
+          "subject": "A reviewer agent",
+          "predicate": "comment",
+          "value": null,
+          "polarity": "positive",
+          "modality": "possibility",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 69,
+              "quote": "A reviewer agent can comment on a proposed patch and request a check."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 23,
+              "quote": "Read-only reviewer role"
+            }
+          ],
+          "context_group": "title",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:89ef9dad564b5124c41d9d9da1c11ed78b30a677e852f714d27a9c3fe49a0fb9",
+          "statement": "A reviewer agent can request a check",
+          "subject": "A reviewer agent",
+          "predicate": "request",
+          "value": null,
+          "polarity": "positive",
+          "modality": "possibility",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 69,
+              "quote": "A reviewer agent can comment on a proposed patch and request a check."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 23,
+              "quote": "Read-only reviewer role"
+            }
+          ],
+          "context_group": "title",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:5d70ae0c77ccb28112833b92da44a1687a0fddeeb4d7b1bdbea7307468ad0294",
+          "statement": "Only the owner agent writes to the working branch",
+          "subject": "the owner agent",
+          "predicate": "writes",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 70,
+              "end_utf8": 213,
+              "quote": "Only the owner agent writes to the working branch after the required checks, so review and execution leave different entries in the run ledger."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 70,
+            "end_utf8": 90,
+            "quote": "Only the owner agent"
+          },
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 120,
+              "end_utf8": 145,
+              "quote": "after the required checks"
+            },
+            "status": "unspecified"
+          }
+        },
+        {
+          "id": "cg2:d5c88e6c97d7fee7125b1a70e4fc6a14cefc16517c6689b310ceef98bbab5aec",
+          "statement": "review and execution leave different entries in the run ledger",
+          "subject": "review and execution",
+          "predicate": "leave",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 70,
+              "end_utf8": 213,
+              "quote": "Only the owner agent writes to the working branch after the required checks, so review and execution leave different entries in the run ledger."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 70,
+              "end_utf8": 145,
+              "quote": "Only the owner agent writes to the working branch after the required checks"
+            }
+          ],
+          "context_group": "inference-basis",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "1e842793-d2c1-410a-947a-6cce7460fadf",
+    "revision_id": "73f60ea8-cd95-467a-9d64-31ecc27951fa",
+    "fingerprint": "2ba20232a713ff3e6fe86e82aca95fc470c44d583f1f4ff50023cbc039e21c9e",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "1e842793-d2c1-410a-947a-6cce7460fadf",
+        "revision": "73f60ea8-cd95-467a-9d64-31ecc27951fa"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:58d644a08eeebec1f0959f6b7d1afb215b56d92e7d5254873034de8487281724",
+          "statement": "Support staff need run identifiers, stage names, usage totals, and failure categories.",
+          "subject": "Support staff",
+          "predicate": "need",
+          "value": "run identifiers, stage names, usage totals, and failure categories",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 86,
+              "quote": "Support staff need run identifiers, stage names, usage totals, and failure categories."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 32,
+              "quote": "Redacted traces for team support"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:a83a7e366b51f528233eb2c5d676aefd8197dc850865de0335349de5a60c53d8",
+          "statement": "Support staff do not need source text or secrets in trace events.",
+          "subject": "Support staff",
+          "predicate": "need",
+          "value": "source text or secrets",
+          "polarity": "negative",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 87,
+              "end_utf8": 143,
+              "quote": "They do not need source text or secrets in trace events."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 86,
+              "quote": "Support staff need run identifiers, stage names, usage totals, and failure categories."
+            },
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 32,
+              "quote": "Redacted traces for team support"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 87,
+            "end_utf8": 143,
+            "quote": "They do not need source text or secrets in trace events."
+          },
+          "time": null
+        },
+        {
+          "id": "cg2:a18ac5de08892e20f04ac434311c62509091eea876b48f67cb4cc3dc461da58d",
+          "statement": "The workspace owner prepares a separate redacted capture if an example is needed.",
+          "subject": "the workspace owner",
+          "predicate": "prepares",
+          "value": "a separate redacted capture",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 144,
+              "end_utf8": 226,
+              "quote": "If an example is needed, the workspace owner prepares a separate redacted capture."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 32,
+              "quote": "Redacted traces for team support"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 144,
+                "end_utf8": 168,
+                "quote": "If an example is needed,"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "2cf3e0b1-739a-4704-98b5-e989ca2681ed",
+    "revision_id": "e4442c72-e573-4566-ba6c-059c199b1d66",
+    "fingerprint": "8d66fc389b640ab41369ddc292e71c1c624c91aeb5de7364573db06709e60605",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "2cf3e0b1-739a-4704-98b5-e989ca2681ed",
+        "revision": "e4442c72-e573-4566-ba6c-059c199b1d66"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:20eaeee3ff7e89e93d36a5c53cedaedf8c5d03b8b9fde446985ed371f55c88e9",
+          "statement": "Материалите за вътрешното обучение остават в локалната папка",
+          "subject": "Материалите за вътрешното обучение",
+          "predicate": "остават",
+          "value": "в локалната папка",
+          "polarity": "positive",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 182,
+              "quote": "Материалите за вътрешното обучение остават в локалната папка, докато авторът не приключи прегледа."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 60,
+              "quote": "Локално пазене на учебни примери"
+            },
+            {
+              "field": "body",
+              "start_utf8": 183,
+              "end_utf8": 320,
+              "quote": "Това правило важи за учебните файлове, а не за телеметрията на платформата."
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 115,
+              "end_utf8": 181,
+              "quote": "докато авторът не приключи прегледа"
+            },
+            "status": "active"
+          }
+        },
+        {
+          "id": "cg2:1f8c1a0b3b4ef5cac4bac4f084f3c9003433555c5c3598473c45cd22662ceb3a",
+          "statement": "Това правило важи за учебните файлове",
+          "subject": "Това правило",
+          "predicate": "важи",
+          "value": "за учебните файлове",
+          "polarity": "positive",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 183,
+              "end_utf8": 320,
+              "quote": "Това правило важи за учебните файлове, а не за телеметрията на платформата."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 60,
+              "quote": "Локално пазене на учебни примери"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:dc7f5101774482004fc5ae7eb243ecad50916fea4ef0b9afc85d6a508689859e",
+          "statement": "Това правило не важи за телеметрията на платформата",
+          "subject": "Това правило",
+          "predicate": "важи",
+          "value": "за телеметрията на платформата",
+          "polarity": "negative",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 183,
+              "end_utf8": 320,
+              "quote": "Това правило важи за учебните файлове, а не за телеметрията на платформата."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 60,
+              "quote": "Локално пазене на учебни примери"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "2dac6cce-5801-4b63-b2a7-737b3c1260ee",
+    "revision_id": "6c5fc7e4-f3bb-436c-ac5f-11569735872d",
+    "fingerprint": "73e32f175fe52bc698e0225ce1d58f659a931c1af0af159d7a4152ce6de92d6f",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "2dac6cce-5801-4b63-b2a7-737b3c1260ee",
+        "revision": "6c5fc7e4-f3bb-436c-ac5f-11569735872d"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:f6710ff1bae94c0c13e9b8c7a0ab3bb90d12e445299b180fbf1e46704d147fca",
+          "statement": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет.",
+          "subject": "Компактният локален модел",
+          "predicate": "е достатъчен",
+          "value": "за кратко резюме на един файл без интернет",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 151,
+              "quote": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 62,
+              "quote": "Локален модел за кратки обобщения"
+            }
+          ],
+          "context_group": "title",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:6e44fbb165f97dfbac382152ef462fea08151e757922cf1c21a38260a830a8cc",
+          "statement": "При няколко дълги файла показваме, че контекстът е ограничен.",
+          "subject": "ние",
+          "predicate": "показваме",
+          "value": "че контекстът е ограничен",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 152,
+              "end_utf8": 346,
+              "quote": "При няколко дълги файла показваме, че контекстът е ограничен, и запазваме черновата за по-късна обработка."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:156252d729c08a09f35fedc55ef6da44d9b54df668d27c01d6771b331f2fe21e",
+          "statement": "При няколко дълги файла запазваме черновата за по-късна обработка.",
+          "subject": "ние",
+          "predicate": "запазваме",
+          "value": "черновата за по-късна обработка",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 152,
+              "end_utf8": 346,
+              "quote": "При няколко дълги файла показваме, че контекстът е ограничен, и запазваме черновата за по-късна обработка."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "391f35c6-9cf7-4692-9ca8-69f745c94b8c",
+    "revision_id": "ee76839b-e00e-4325-84e7-629c568ac2d2",
+    "fingerprint": "7c0cf3c5f5b8956dc3d59ec76e9be86c83b51bf132309956be69a5d83bf040d5",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "391f35c6-9cf7-4692-9ca8-69f745c94b8c",
+        "revision": "ee76839b-e00e-4325-84e7-629c568ac2d2"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:34b8eafb15b5cb74802cd470dc4ed8c522df3fd6d45e6a5566f9e851426ed990",
+          "statement": "long code checks occupied all three worker slots for 19 minutes in the October replay",
+          "subject": "long code checks",
+          "predicate": "occupied",
+          "value": "all three worker slots for 19 minutes",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 87,
+              "quote": "In the October replay, long code checks occupied all three worker slots for 19 minutes."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 35,
+              "quote": "Queue starvation in the night build"
+            }
+          ],
+          "context_group": "topic",
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 49,
+              "end_utf8": 71,
+              "quote": "all three worker slots"
+            }
+          ],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 22,
+              "quote": "In the October replay,"
+            },
+            "status": "unspecified"
+          }
+        },
+        {
+          "id": "cg2:79b4d8028b8e9dacc01bed3c63dbc9dc1382de72e35af0e2b699685d8e5801bf",
+          "statement": "Short review jobs finished promptly after one slot was reserved for reviews",
+          "subject": "Short review jobs",
+          "predicate": "finished",
+          "value": "promptly",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 88,
+              "end_utf8": 164,
+              "quote": "Short review jobs finished promptly after one slot was reserved for reviews,"
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 124,
+              "end_utf8": 164,
+              "quote": "after one slot was reserved for reviews,"
+            }
+          ],
+          "context_group": "timing",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:250de3b70648b28643aa5771a0e2da12d0b9c9c682d7189bcb431c4e68f7a457",
+          "statement": "keeping an explicit lane for short work during the pilot is supported",
+          "subject": "implicit speaker",
+          "predicate": "keeping",
+          "value": "an explicit lane for short work",
+          "polarity": "positive",
+          "modality": "plan",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 165,
+              "end_utf8": 237,
+              "quote": "which supports keeping an explicit lane for short work during the pilot."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 88,
+              "end_utf8": 164,
+              "quote": "Short review jobs finished promptly after one slot was reserved for reviews,"
+            }
+          ],
+          "context_group": "inference-basis",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 220,
+              "end_utf8": 236,
+              "quote": "during the pilot"
+            },
+            "status": "proposed"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "3ac3365e-358a-4e8f-8e4f-929be613e596",
+    "revision_id": "344d4251-16bf-480f-92cb-f50bd72b1f4b",
+    "fingerprint": "5d91460646cab3bad00a2bbae7209af857dec6ec9c387c5172c511a9bc55a8af",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "3ac3365e-358a-4e8f-8e4f-929be613e596",
+        "revision": "344d4251-16bf-480f-92cb-f50bd72b1f4b"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:b8a46426f173bae4cfa565813d80964a04fd9f57dab20b63b508e1cf72df1458",
+          "statement": "Първият пилот допуска до три едновременно активни агента в едно работно пространство.",
+          "subject": "Първият пилот",
+          "predicate": "допуска",
+          "value": "до три едновременно активни агента в едно работно пространство",
+          "polarity": "positive",
+          "modality": "possibility",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 158,
+              "quote": "Първият пилот допуска до три едновременно активни агента в едно работно пространство."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 61,
+              "quote": "Граница за паралелните работници"
+            }
+          ],
+          "context_group": "title-context",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:e3bcfad0a7fd959af34cfdc669889810a8e1450be248f4a7cfe99629f08c228e",
+          "statement": "Проверките в изолирана среда могат да чакат на опашка, без да блокират писането на код на разработчика.",
+          "subject": "Проверките в изолирана среда",
+          "predicate": "могат да чакат",
+          "value": "на опашка, без да блокират писането на код на разработчика",
+          "polarity": "positive",
+          "modality": "possibility",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 159,
+              "end_utf8": 347,
+              "quote": "Проверките в изолирана среда могат да чакат на опашка, без да блокират писането на код на разработчика."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 61,
+              "quote": "Граница за паралелните работници"
+            }
+          ],
+          "context_group": "title-context",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "3b177340-9987-4704-a073-6ae3a534de84",
+    "revision_id": "95309c6b-d935-4d9c-b6c6-36c011c7a126",
+    "fingerprint": "bafd6acfa728aabcff43a42811bce6357425afd4de6837ea45214b3055517c0a",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "3b177340-9987-4704-a073-6ae3a534de84",
+        "revision": "95309c6b-d935-4d9c-b6c6-36c011c7a126"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:7884c209aca7471a60759033ff483a82c08f3c00d3cf99966cf217d4ce6a71a5",
+          "statement": "За следващия вторник избираме заседателната стая до терасата.",
+          "subject": "ние",
+          "predicate": "избираме",
+          "value": null,
+          "polarity": "positive",
+          "modality": "plan",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 113,
+              "quote": "За следващия вторник избираме заседателната стая до терасата"
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 48,
+              "quote": "Среща на екипа във вторник"
+            },
+            {
+              "field": "body",
+              "start_utf8": 117,
+              "end_utf8": 187,
+              "quote": "оставяме 15 минути за неформални срещи."
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 38,
+              "quote": "За следващия вторник"
+            },
+            "status": "proposed"
+          }
+        },
+        {
+          "id": "cg2:b973075341fb3b867e7afb209e981251b5fb990cdb40460ac188b032d159a194",
+          "statement": "Оставяме 15 минути за неформални срещи за следващия вторник.",
+          "subject": "ние",
+          "predicate": "оставяме",
+          "value": null,
+          "polarity": "positive",
+          "modality": "plan",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 117,
+              "end_utf8": 187,
+              "quote": "оставяме 15 минути за неформални срещи."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 38,
+              "quote": "За следващия вторник"
+            },
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 48,
+              "quote": "Среща на екипа във вторник"
+            },
+            {
+              "field": "body",
+              "start_utf8": 39,
+              "end_utf8": 113,
+              "quote": "избираме заседателната стая до терасата"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 38,
+              "quote": "За следващия вторник"
+            },
+            "status": "proposed"
+          }
+        },
+        {
+          "id": "cg2:422e0829393211571af8119df21cc10c4758a15216b1925eeebd517ba0fef24b",
+          "statement": "Кафето е по желание.",
+          "subject": "Кафето",
+          "predicate": "е",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 188,
+              "end_utf8": 224,
+              "quote": "Кафето е по желание,"
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 48,
+              "quote": "Среща на екипа във вторник"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:cb52dc307259f7b13009a6be3c679062c572ceb927bccee34d4794cf1df69327",
+          "statement": "Списъкът с посетители е при рецепцията.",
+          "subject": "списъкът с посетители",
+          "predicate": "е",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 225,
+              "end_utf8": 300,
+              "quote": "а списъкът с посетители е при рецепцията."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 48,
+              "quote": "Среща на екипа във вторник"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "4980e85f-e034-4260-9386-21dba42805dc",
+    "revision_id": "bc900bd3-3b1a-44bc-928e-170f52fc2566",
+    "fingerprint": "50fbe841e029e6597d317dce74cdd9ed077d4f2e67b3d7ad09ff198bf874c15c",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "4980e85f-e034-4260-9386-21dba42805dc",
+        "revision": "bc900bd3-3b1a-44bc-928e-170f52fc2566"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:64d6e745b902c55085c3b4d50af32a62a2c3476475ee4f80950d8d8fbe0b6b5a",
+          "statement": "Индексът съхранява резюмета на решения",
+          "subject": "Индексът",
+          "predicate": "съхранява",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 176,
+              "quote": "Индексът съхранява резюмета на решения, за да намираме темите и когато точните думи са различни."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 72,
+              "quote": "Локален индекс на техническите решения"
+            }
+          ],
+          "context_group": "title context",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:015456114465f4aa97ab8a5c5a1618f06a4326cf2f1c6f4edb5e1519c001b7a0",
+          "statement": "При конфликт отваряме оригиналния документ",
+          "subject": "ние",
+          "predicate": "отваряме",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 177,
+              "end_utf8": 257,
+              "quote": "При конфликт отваряме оригиналния документ"
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 72,
+              "quote": "Локален индекс на техническите решения"
+            }
+          ],
+          "context_group": "title context",
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 177,
+                "end_utf8": 200,
+                "quote": "При конфликт"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:cfbe5e7f0506685df1b9821f7bf9de2c7ec500dc5744e7df4e24b8638a262b42",
+          "statement": "резюмето служи за търсене",
+          "subject": "резюмето",
+          "predicate": "служи",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 259,
+              "end_utf8": 373,
+              "quote": "резюмето служи за търсене и не може да замени доказателството."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 72,
+              "quote": "Локален индекс на техническите решения"
+            }
+          ],
+          "context_group": "title context",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:7696d2d3b7f2164a991134e668cf0b53c3305324bf1a69ce22e1be5f49022ad8",
+          "statement": "резюмето не може да замени доказателството",
+          "subject": "резюмето",
+          "predicate": "може",
+          "value": null,
+          "polarity": "negative",
+          "modality": "possibility",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 259,
+              "end_utf8": 373,
+              "quote": "резюмето служи за търсене и не може да замени доказателството."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 72,
+              "quote": "Локален индекс на техническите решения"
+            }
+          ],
+          "context_group": "title context",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "4b0bc2d4-6656-4115-9901-281261785684",
+    "revision_id": "1049f29a-27f1-4d26-be13-7f582db45957",
+    "fingerprint": "34ce3870c96be8e93151e12432e092fb431512b91c9542069d306c3098290667",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "4b0bc2d4-6656-4115-9901-281261785684",
+        "revision": "1049f29a-27f1-4d26-be13-7f582db45957"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:cd677889a584e0fef423842aa5f6af8605466efa885a2ea2cbf8e5ac807dc3fa",
+          "statement": "Offer a shortcut to open the current review checklist in the editor.",
+          "subject": "shortcut",
+          "predicate": "Offer",
+          "value": "to open the current review checklist in the editor",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 68,
+              "quote": "Offer a shortcut to open the current review checklist in the editor."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 38,
+              "quote": "Editor shortcuts for recurring reviews"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:079ebeb32005b23e6d70efdbd468e700e1c2e78fd8428ad25c90f5fa2c374559",
+          "statement": "The shortcut changes navigation only.",
+          "subject": "The shortcut",
+          "predicate": "changes",
+          "value": "navigation only",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 69,
+              "end_utf8": 186,
+              "quote": "The shortcut changes navigation only, and a developer can keep using the checklist through the menu when they prefer."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 38,
+              "quote": "Editor shortcuts for recurring reviews"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:6421bc547aada02b6e1c19dc96251e194fb6f54ec6e7229572e19aa4e88368fa",
+          "statement": "a developer can keep using the checklist through the menu when they prefer.",
+          "subject": "a developer",
+          "predicate": "keep using",
+          "value": "the checklist through the menu",
+          "polarity": "positive",
+          "modality": "possibility",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 69,
+              "end_utf8": 186,
+              "quote": "The shortcut changes navigation only, and a developer can keep using the checklist through the menu when they prefer."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 38,
+              "quote": "Editor shortcuts for recurring reviews"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 169,
+                "end_utf8": 186,
+                "quote": "when they prefer."
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "4c2783a4-c3cc-4a9d-8c65-6170d04bf71b",
+    "revision_id": "8bc8b93e-1f64-4c2b-933f-b0af6688cccf",
+    "fingerprint": "135da2574d0577f8c73b4cc712605f31b09136e97427c21794fcc7be7b11b8df",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "4c2783a4-c3cc-4a9d-8c65-6170d04bf71b",
+        "revision": "8bc8b93e-1f64-4c2b-933f-b0af6688cccf"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:bef11a6fe581ac6bdc84d941b0bce15976e671df01564ad754a0d3dcd428f184",
+          "statement": "place a plain notice in the app that shows the last confirmed update when the status page is delayed",
+          "subject": "you",
+          "predicate": "place",
+          "value": "a plain notice in the app that shows the last confirmed update",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 102,
+              "quote": "When the status page is delayed, place a plain notice in the app that shows the last confirmed update."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 26,
+              "quote": "User-facing service notice"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 32,
+                "quote": "When the status page is delayed,"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:3df10da0dabb5006aa8d6a12a882d5d5dc08548e5e402e93ae3596096a3ab589",
+          "statement": "The notice needs a timestamp",
+          "subject": "The notice",
+          "predicate": "needs",
+          "value": "a timestamp",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 103,
+              "end_utf8": 195,
+              "quote": "The notice needs a timestamp and wording that distinguishes an outage from an unknown state."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 26,
+              "quote": "User-facing service notice"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:67117c055aa31bcc6956d8278d711757e4ffab1c27ab6a7e09fad466bd1cb8e9",
+          "statement": "The notice needs wording that distinguishes an outage from an unknown state",
+          "subject": "The notice",
+          "predicate": "needs",
+          "value": "wording that distinguishes an outage from an unknown state",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 103,
+              "end_utf8": 195,
+              "quote": "The notice needs a timestamp and wording that distinguishes an outage from an unknown state."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 26,
+              "quote": "User-facing service notice"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "4fca7404-7509-4387-b461-1d3f86fb53da",
+    "revision_id": "bbcacf49-dd03-4888-a872-7a14395680db",
+    "fingerprint": "2249cb1e3173959114cc4ae1120eb200e46e12d76710623c2cb84ce05c49cedb",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "4fca7404-7509-4387-b461-1d3f86fb53da",
+        "revision": "bbcacf49-dd03-4888-a872-7a14395680db"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:e899bd61474aa3353e7252e724fa2b2b50d1a7e75eb530ad9fbcb30a13ad53ae",
+          "statement": "Сукулентите край северния прозорец се поливат веднъж на две седмици.",
+          "subject": "Сукулентите край северния прозорец",
+          "predicate": "се поливат",
+          "value": "веднъж на две седмици",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 126,
+              "quote": "Сукулентите край северния прозорец се поливат веднъж на две седмици."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 58,
+              "quote": "Поддръжка на растенията в офиса"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 126,
+              "quote": "Сукулентите край северния прозорец се поливат веднъж на две седмици."
+            },
+            "status": "active"
+          }
+        },
+        {
+          "id": "cg2:06cf01716e20e9ee920f784caf33b6ce1c7df6112b0e1de0aa11d2d70bc83c45",
+          "statement": "Ако почвата още е влажна, пропускаме поливането.",
+          "subject": "ние",
+          "predicate": "пропускаме",
+          "value": "поливането",
+          "polarity": "negative",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 127,
+              "end_utf8": 285,
+              "quote": "Ако почвата още е влажна, пропускаме поливането и проверяваме отново след няколко дни."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 58,
+              "quote": "Поддръжка на растенията в офиса"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 127,
+                "end_utf8": 171,
+                "quote": "Ако почвата още е влажна"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:86b98cfe12597d2634f9e3bddca82855d9c0886e367aeb9a3afea4cc6650b641",
+          "statement": "Ако почвата още е влажна, проверяваме отново след няколко дни.",
+          "subject": "ние",
+          "predicate": "проверяваме",
+          "value": "отново след няколко дни",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 127,
+              "end_utf8": 285,
+              "quote": "Ако почвата още е влажна, пропускаме поливането и проверяваме отново след няколко дни."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 58,
+              "quote": "Поддръжка на растенията в офиса"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 127,
+                "end_utf8": 171,
+                "quote": "Ако почвата още е влажна"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 127,
+              "end_utf8": 285,
+              "quote": "Ако почвата още е влажна, пропускаме поливането и проверяваме отново след няколко дни."
+            },
+            "status": "proposed"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "5e19f494-c050-41c1-9b7a-279a2de315f2",
+    "revision_id": "54b7ffac-2d96-4923-90cd-d87fdbec5187",
+    "fingerprint": "5f003018af187eb5d163e6a60ddad6447a5a9186768a5ba0b9a1e6159ab17a78",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "5e19f494-c050-41c1-9b7a-279a2de315f2",
+        "revision": "54b7ffac-2d96-4923-90cd-d87fdbec5187"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:70a17b286865543833108ac8f98ef1a2c49c78bdf8aea718a97529e8e4481fb7",
+          "statement": "За всеки активен работен процес контролният слой определя само един отговорник.",
+          "subject": "контролният слой",
+          "predicate": "определя",
+          "value": null,
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 147,
+              "quote": "За всеки активен работен процес контролният слой определя само един отговорник."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 59,
+              "quote": "Един отговорник за изпълнението"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 58,
+              "quote": "За всеки активен работен процес"
+            }
+          ],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:b918974bc5062b2815622cc613c0ef9060407a3a288b538afa891f13d3e79975",
+          "statement": "Преходите се записват в устойчив журнал, за да се вижда кой агент е водил изпълнението при спиране или грешка.",
+          "subject": "Преходите",
+          "predicate": "се записват",
+          "value": null,
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 148,
+              "end_utf8": 348,
+              "quote": "Преходите се записват в устойчив журнал, за да се вижда кой агент е водил изпълнението при спиране или грешка."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 223,
+              "end_utf8": 347,
+              "quote": "за да се вижда кой агент е водил изпълнението при спиране или грешка"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "712ff9c1-bee0-4317-9374-a128ff28c8f4",
+    "revision_id": "001cc6b3-95cb-4d87-bbe3-912b474ca05f",
+    "fingerprint": "50f958de57e390913351a0140ea18eeb84b8122ea9e0405e241b22aa83ace259",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "712ff9c1-bee0-4317-9374-a128ff28c8f4",
+        "revision": "001cc6b3-95cb-4d87-bbe3-912b474ca05f"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:f177a0142e50c8fd33231362d079adc962e6ef7b8fca325277e41e9e6768988e",
+          "statement": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове.",
+          "subject": "Изборът на облачен модел в настройките",
+          "predicate": "не е разрешение",
+          "value": "да изпратим файлове",
+          "polarity": "negative",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 138,
+              "quote": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 75,
+              "quote": "Граница на съгласието при облачна заявка"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:e55ba42e5d0da7cdb82577e929f5a30d528376bcd2fc2c0e04e890cf22b7d747",
+          "statement": "Преди изпълнението човекът трябва да види кой доставчик ще получи контекста.",
+          "subject": "човекът",
+          "predicate": "трябва да види",
+          "value": "кой доставчик ще получи контекста",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 139,
+              "end_utf8": 346,
+              "quote": "Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 75,
+              "quote": "Граница на съгласието при облачна заявка"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 139,
+              "end_utf8": 174,
+              "quote": "Преди изпълнението"
+            },
+            "status": "unspecified"
+          }
+        },
+        {
+          "id": "cg2:da1931f011c6cfcf645dc1e66309fe0e170e74836d31d0dbb077a922a099a301",
+          "statement": "Преди изпълнението човекът трябва да потвърди за конкретната задача.",
+          "subject": "човекът",
+          "predicate": "да потвърди",
+          "value": "за конкретната задача",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 139,
+              "end_utf8": 346,
+              "quote": "Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 75,
+              "quote": "Граница на съгласието при облачна заявка"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 305,
+            "end_utf8": 345,
+            "quote": "за конкретната задача"
+          },
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 139,
+              "end_utf8": 174,
+              "quote": "Преди изпълнението"
+            },
+            "status": "unspecified"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "748faf58-8e55-4a7a-a3e3-e55496fff401",
+    "revision_id": "9300b212-4acf-453d-b5f5-065e56cbceac",
+    "fingerprint": "ffb829e2c9d316a4392bced8a9b6637d5dd89d6389d85300e481898ce32bb6fa",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "748faf58-8e55-4a7a-a3e3-e55496fff401",
+        "revision": "9300b212-4acf-453d-b5f5-065e56cbceac"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:ffd5bbc57d86a8a9b3d93d471122f15da8421980b1223b050529fcebd857a622",
+          "statement": "старата връзка остава в историята с цитата от тогавашната ревизия при редакция на документ",
+          "subject": "старата връзка",
+          "predicate": "остава",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 168,
+              "quote": "При редакция на документ старата връзка остава в историята с цитата от тогавашната ревизия."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 48,
+              "quote": "Кога да пазим стара връзка"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:dbdade489b419ca4b10d9fd61de6b66c27913ead807189b923425aff6b74424e",
+          "statement": "Текущият изглед показва връзката едва след проверка спрямо новия текст, дори заглавието да е същото",
+          "subject": "Текущият изглед",
+          "predicate": "показва",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 169,
+              "end_utf8": 353,
+              "quote": "Текущият изглед показва връзката едва след проверка спрямо новия текст, дори заглавието да е същото."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 48,
+              "quote": "Кога да пазим стара връзка"
+            },
+            {
+              "field": "body",
+              "start_utf8": 302,
+              "end_utf8": 352,
+              "quote": "дори заглавието да е същото"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 240,
+                "end_utf8": 300,
+                "quote": "след проверка спрямо новия текст"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "75ff3559-d3cf-42c9-8a25-3a2a7dfb8f3c",
+    "revision_id": "5fa42f5a-226a-42f6-842f-feb00394369f",
+    "fingerprint": "72f8838a45a48461be70ed720c508881772a8cb997518e3311eb382302a60c4a",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "75ff3559-d3cf-42c9-8a25-3a2a7dfb8f3c",
+        "revision": "5fa42f5a-226a-42f6-842f-feb00394369f"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:60ec178865858f652766687608325cfdad176bb4b8e21d2e8cacfb393404528a",
+          "statement": "For the beta, you must send release notifications in the workspace's local business hours.",
+          "subject": "you",
+          "predicate": "send",
+          "value": "release notifications in the workspace’s local business hours",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 83,
+              "quote": "For the beta, send release notifications in the workspace’s local business hours."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 37,
+              "quote": "Quiet hours for release notifications"
+            }
+          ],
+          "context_group": "title-context",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 13,
+            "quote": "For the beta,"
+          },
+          "time": null
+        },
+        {
+          "id": "cg2:737c86e538c34b75bef4207629864c779453363d65c4177c90c8b2b62a8be568",
+          "statement": "An urgent incident page follows the on-call schedule, which is a separate notification policy.",
+          "subject": "An urgent incident page",
+          "predicate": "follows",
+          "value": "the on-call schedule",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 84,
+              "end_utf8": 178,
+              "quote": "An urgent incident page follows the on-call schedule, which is a separate notification policy."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "79b47d09-083f-45d2-84c9-e1da56852d62",
+    "revision_id": "4329382d-e94f-4883-a20b-d87b4baf58af",
+    "fingerprint": "bc00ab0f0cbf6beb977115fd65bf7ec0c7e764366bbe229d1be897e67abe7ca0",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "79b47d09-083f-45d2-84c9-e1da56852d62",
+        "revision": "4329382d-e94f-4883-a20b-d87b4baf58af"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:4a3b90aeac566b6a864a20b4aec8d3df0309142fda477c8689f106c68423f332",
+          "statement": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел.",
+          "subject": "Ноемврийското решение",
+          "predicate": "отменя",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 196,
+              "quote": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 41,
+              "quote": "Нов маршрут за преглед"
+            }
+          ],
+          "context_group": "review-route",
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 120,
+              "end_utf8": 145,
+              "quote": "всяка промяна"
+            }
+          ],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:8eda907f95e40363bb1833495a94b43416be800f5779d1dc78351b3d0225f002",
+          "statement": "Оттук нататък локалните проверки са първи.",
+          "subject": "локалните проверки",
+          "predicate": "са първи",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 197,
+              "end_utf8": 275,
+              "quote": "Оттук нататък локалните проверки са първи,"
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 41,
+              "quote": "Нов маршрут за преглед"
+            }
+          ],
+          "context_group": "review-route",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 197,
+              "end_utf8": 222,
+              "quote": "Оттук нататък"
+            },
+            "status": "active"
+          }
+        },
+        {
+          "id": "cg2:8bbcbce8d08982a472e3537895822eb1832684c9adcdbc2d965843e043cc1017",
+          "statement": "облачният модел се използва само за нерешени въпроси след потвърждение.",
+          "subject": "облачният модел",
+          "predicate": "се използва",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 276,
+              "end_utf8": 411,
+              "quote": "а облачният модел се използва само за нерешени въпроси след потвърждение."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 197,
+              "end_utf8": 411,
+              "quote": "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+            }
+          ],
+          "context_group": "review-route",
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 331,
+                "end_utf8": 410,
+                "quote": "само за нерешени въпроси след потвърждение"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "96cf49e8-cf60-40b4-93a2-c6241518b939",
+    "revision_id": "639f0df0-09b4-44c1-b515-688eac55f714",
+    "fingerprint": "06a3a3279fc2c2a86087be65e5ac02660e82d4e11fb9673e0ec00042712ead9b",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "96cf49e8-cf60-40b4-93a2-c6241518b939",
+        "revision": "639f0df0-09b4-44c1-b515-688eac55f714"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:ac77610a1bfa31c163f4fe4f3e1a139fead1e6ad9dc575cd904a0ff9122d95cf",
+          "statement": "the agent refused an old citation after the file moved out of the original workspace",
+          "subject": "the agent",
+          "predicate": "refused",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 117,
+              "quote": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 34,
+              "quote": "Isolation test with a moved source"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 66,
+              "end_utf8": 116,
+              "quote": "after the file moved out of the original workspace"
+            },
+            "status": "unspecified"
+          }
+        },
+        {
+          "id": "cg2:8e9f09facc0e92a153d088e55ba197b76012800df0d716ae5f476a4f7f47b6f2",
+          "statement": "the run kept its earlier trace",
+          "subject": "the run",
+          "predicate": "kept",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 118,
+              "end_utf8": 225,
+              "quote": "The run kept its earlier trace, and the owner could still inspect why the original tool request was denied."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 34,
+              "quote": "Isolation test with a moved source"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:5ee839a67f6052f5014d2e8d2e268f9a2fe553a7b2563bb976d5f8459bff6723",
+          "statement": "the owner could still inspect why the original tool request was denied",
+          "subject": "the owner",
+          "predicate": "inspect",
+          "value": null,
+          "polarity": "positive",
+          "modality": "possibility",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 118,
+              "end_utf8": 225,
+              "quote": "The run kept its earlier trace, and the owner could still inspect why the original tool request was denied."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 34,
+              "quote": "Isolation test with a moved source"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "a77978c4-3f17-42bd-8cf2-a9d6ecf1b848",
+    "revision_id": "8f66a940-5557-42a7-9881-6002d738f948",
+    "fingerprint": "beb648f6b2ac0f833e8783867ab16c8be7d5244026f287f6108a2526e5cb445b",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "a77978c4-3f17-42bd-8cf2-a9d6ecf1b848",
+        "revision": "8f66a940-5557-42a7-9881-6002d738f948"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:18086a222d0f27c947a3ea133d831d9a8fef5c7e1fbffff70914ccb13b4c04a0",
+          "statement": "Typed graph links should help developers find the source behind a decision.",
+          "subject": "Typed graph links",
+          "predicate": "help",
+          "value": null,
+          "polarity": "positive",
+          "modality": "desire",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 75,
+              "quote": "Typed graph links should help developers find the source behind a decision."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 25,
+              "quote": "Graph edges as navigation"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:f4cfdd75cf2c9cf7f89c43b4069708d8f1bc8ccb466d92e349cd2910c8edec8c",
+          "statement": "A dependency arrow belongs in the graph only when the source makes the prerequisite explicit.",
+          "subject": "A dependency arrow",
+          "predicate": "belongs",
+          "value": null,
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 76,
+              "end_utf8": 170,
+              "quote": "A dependency arrow belongs in the graph only after the source makes the prerequisite explicit."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 25,
+              "quote": "Graph edges as navigation"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 127,
+                "end_utf8": 169,
+                "quote": "the source makes the prerequisite explicit"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:a0c9cfeabf0448a9e7848448beb2f2a64e39ddf18c2b07014257ef5d023a3c1e",
+          "statement": "A search hit alone is useful for navigation.",
+          "subject": "A search hit alone",
+          "predicate": "is useful",
+          "value": null,
+          "polarity": "positive",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 171,
+              "end_utf8": 251,
+              "quote": "A search hit alone is useful for navigation but does not establish a dependency."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 25,
+              "quote": "Graph edges as navigation"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 184,
+              "end_utf8": 189,
+              "quote": "alone"
+            }
+          ],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:b1a4d431e29936fa8a6e9a0abddf1c6b8e25eff9f5ea665b457954516fb01b74",
+          "statement": "A search hit alone does not establish a dependency.",
+          "subject": "A search hit alone",
+          "predicate": "establish",
+          "value": null,
+          "polarity": "negative",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 171,
+              "end_utf8": 251,
+              "quote": "A search hit alone is useful for navigation but does not establish a dependency."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 25,
+              "quote": "Graph edges as navigation"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 184,
+              "end_utf8": 189,
+              "quote": "alone"
+            }
+          ],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "ad7ef3eb-099b-4af5-9810-fa411aa0cd2c",
+    "revision_id": "f77ade27-3eef-47cb-9513-ce6f4bc127e9",
+    "fingerprint": "1dba0d7b8a5c6135d02f83deb66461c7a738dcff82a49c71dbb98d705ee5e3a2",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "ad7ef3eb-099b-4af5-9810-fa411aa0cd2c",
+        "revision": "f77ade27-3eef-47cb-9513-ce6f4bc127e9"
+      },
+      "status": "failed",
+      "claims": []
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "ae208e47-3005-4773-a42c-ee52effee7ba",
+    "revision_id": "0e26bee0-ed83-4490-a796-06b7a4ad5c24",
+    "fingerprint": "aaeb255a694849781bcbdf6ea690c95928c58d94528e220542c468cda25af570",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "ae208e47-3005-4773-a42c-ee52effee7ba",
+        "revision": "0e26bee0-ed83-4490-a796-06b7a4ad5c24"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:d7c7a8fc2c7020f570b7a83e2622c362d8bc625c465fc9a0b2bf5d8618d09adf",
+          "statement": "The local model completed 31 of 32 single-file summaries without a connection on six company laptops.",
+          "subject": "the local model",
+          "predicate": "completed",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 102,
+              "quote": "On six company laptops, the local model completed 31 of 32 single-file summaries without a connection."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:0aab6471ce1ca51ef7f707fd8454a6843d9f3374ce404b73c9a7dffaae5edbf2",
+          "statement": "Three multi-file summaries cut important context.",
+          "subject": "Three multi-file summaries",
+          "predicate": "cut",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 103,
+              "end_utf8": 232,
+              "quote": "Three multi-file summaries cut important context, so the pilot supports making single-file summaries the initial offline feature."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:59ce70ec31bf45a7efae085ce8334916d919175b76a62f2ae58eaee698a04dc1",
+          "statement": "The pilot supports making single-file summaries the initial offline feature.",
+          "subject": "the pilot",
+          "predicate": "supports",
+          "value": null,
+          "polarity": "positive",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 153,
+              "end_utf8": 232,
+              "quote": "so the pilot supports making single-file summaries the initial offline feature."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 103,
+              "end_utf8": 152,
+              "quote": "Three multi-file summaries cut important context,"
+            },
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 102,
+              "quote": "On six company laptops, the local model completed 31 of 32 single-file summaries without a connection."
+            },
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 25,
+              "quote": "Laptop pilot observations"
+            }
+          ],
+          "context_group": "inference basis",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "ae20a7af-254e-4ea9-ae67-968c5c2efb79",
+    "revision_id": "136fdbdf-30c8-40b7-b8c9-4f5d4bf235e1",
+    "fingerprint": "57ce5271f07b31ed9c54f46081364ae4d607a6db77143cb1634579584a5e305c",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "ae20a7af-254e-4ea9-ae67-968c5c2efb79",
+        "revision": "136fdbdf-30c8-40b7-b8c9-4f5d4bf235e1"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:14b325362ff78b3a61a5327e02c63333b739b659af9f2a1c544230bb3fa8ffd4",
+          "statement": "платформата запази идентификатора на опита",
+          "subject": "платформата",
+          "predicate": "запази",
+          "value": "идентификатора на опита",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 184,
+              "quote": "При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 76,
+              "quote": "Тест на възстановяването след прекъсване"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 62,
+              "quote": "При тестов рестарт след изпращане"
+            },
+            "status": "unspecified"
+          }
+        },
+        {
+          "id": "cg2:40ccc582607d36166e5ae0aae39e461f19499d8f23125dea5adba332876f5e09",
+          "statement": "платформата не повтори заявката",
+          "subject": "платформата",
+          "predicate": "повтори",
+          "value": "заявката",
+          "polarity": "negative",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 184,
+              "quote": "При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 76,
+              "quote": "Тест на възстановяването след прекъсване"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 62,
+              "quote": "При тестов рестарт след изпращане"
+            },
+            "status": "unspecified"
+          }
+        },
+        {
+          "id": "cg2:ceadd517847123a0ef9ed0f181991b85d1c92206851ea780fdc60c1d397e3ab7",
+          "statement": "Другите завършени стъпки останаха видими",
+          "subject": "Другите завършени стъпки",
+          "predicate": "останаха видими",
+          "value": "видими",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 185,
+              "end_utf8": 373,
+              "quote": "Другите завършени стъпки останаха видими, което подкрепя отделното състояние „неизвестен резултат“."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 76,
+              "quote": "Тест на възстановяването след прекъсване"
+            },
+            {
+              "field": "body",
+              "start_utf8": 263,
+              "end_utf8": 373,
+              "quote": "което подкрепя отделното състояние „неизвестен резултат“."
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "bb5e2a37-c721-49d3-a449-79f5f33de900",
+    "revision_id": "deb5de26-12ae-4f07-ae09-b2df21ebed6b",
+    "fingerprint": "c2ed1ad1d83ffded26c515a757ac8ff4a582f9796e0c1cf5f2c478e2321d8627",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "bb5e2a37-c721-49d3-a449-79f5f33de900",
+        "revision": "deb5de26-12ae-4f07-ae09-b2df21ebed6b"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:53c841c597456afee4b9c1e9eb6782b355afb47a154a24412f75d3c196775122",
+          "statement": "Преди използване на кеширана препратка се проверява дали документът е в същия проект и дали достъпът е разрешен.",
+          "subject": "ние (неуказан)",
+          "predicate": "проверяваме",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 231,
+              "quote": "Преди агентът да използва кеширана препратка, проверяваме дали документът все още е в същия проект и дали достъпът е разрешен."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 64,
+              "quote": "Смяна на достъпа по време на работа"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 84,
+              "quote": "Преди агентът да използва кеширана препратка,"
+            },
+            "status": "unspecified"
+          }
+        },
+        {
+          "id": "cg2:5eaebf54fbd7cea327cd83d8a4121690d30a93ce3a20a61980899ab40535a8b7",
+          "statement": "Преместен файл не се отваря от стария работен процес.",
+          "subject": "Преместен файл",
+          "predicate": "се отваря",
+          "value": null,
+          "polarity": "negative",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 232,
+              "end_utf8": 329,
+              "quote": "Преместен файл не се отваря от стария работен процес."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 64,
+              "quote": "Смяна на достъпа по време на работа"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "bd86a714-81c4-4ff5-8112-5909179320dd",
+    "revision_id": "d0f29617-ac3d-4467-8b96-e3db4e11b631",
+    "fingerprint": "d4bae86e04e373a1bc0cd6d70bf05d1a5569e29bafd3659de7b0807cd1856a69",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "bd86a714-81c4-4ff5-8112-5909179320dd",
+        "revision": "d0f29617-ac3d-4467-8b96-e3db4e11b631"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:8c8fa92d713a6c8a728ef48cb6c9eebb6ed7941b7f8941d64adc2d2c27e13b8b",
+          "statement": "четирима души потърсиха разходите под настройките на проекта",
+          "subject": "четирима души",
+          "predicate": "потърсиха",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 213,
+              "quote": "В първите интервюта четирима души потърсиха разходите под настройките на проекта, а двама под глобалните настройки."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 37,
+              "end_utf8": 62,
+              "quote": "четирима души"
+            }
+          ],
+          "scope": {
+            "field": "body",
+            "start_utf8": 101,
+            "end_utf8": 150,
+            "quote": "под настройките на проекта"
+          },
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 36,
+              "quote": "В първите интервюта"
+            },
+            "status": "unspecified"
+          }
+        },
+        {
+          "id": "cg2:289be7ad5ddcd98458d8b401e32d01755d932b3e2f662fe5bbcac961fdd86184",
+          "statement": "двама потърсиха разходите под глобалните настройки",
+          "subject": "двама",
+          "predicate": "потърсиха",
+          "value": null,
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 213,
+              "quote": "В първите интервюта четирима души потърсиха разходите под настройките на проекта, а двама под глобалните настройки."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 155,
+              "end_utf8": 165,
+              "quote": "двама"
+            }
+          ],
+          "scope": {
+            "field": "body",
+            "start_utf8": 166,
+            "end_utf8": 212,
+            "quote": "под глобалните настройки"
+          },
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 36,
+              "quote": "В първите интервюта"
+            },
+            "status": "unspecified"
+          }
+        },
+        {
+          "id": "cg2:cf2adbcc6da70f4cdf184abb2b3e036506c8409540cdff74c7a7f028898ca8c1",
+          "statement": "в прототипа оставяме кратка препратка до сумата за конкретния проект",
+          "subject": "ние",
+          "predicate": "оставяме",
+          "value": "кратка препратка до сумата за конкретния проект",
+          "polarity": "positive",
+          "modality": "plan",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 214,
+              "end_utf8": 355,
+              "quote": "Затова в прототипа оставяме кратка препратка до сумата за конкретния проект."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 213,
+              "quote": "В първите интервюта четирима души потърсиха разходите под настройките на проекта, а двама под глобалните настройки."
+            },
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 56,
+              "quote": "Избор на етикет за настройките"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 227,
+            "end_utf8": 248,
+            "quote": "в прототипа"
+          },
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "c4242784-09c5-41b6-87df-e7eefdfb06c7",
+    "revision_id": "e309c547-7d74-42b8-b169-e6309e4c99b8",
+    "fingerprint": "f6a74143cf7953f2ffffb7d5d465e44b8e418d2f1711810fcfdb4e90d1e5f2fb",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "c4242784-09c5-41b6-87df-e7eefdfb06c7",
+        "revision": "e309c547-7d74-42b8-b169-e6309e4c99b8"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:d91e68f4ddc194b2d6d9620645babecbb3e731d0fcf5c5f9a4080357c9aed732",
+          "statement": "preserve the attempt identifier and reservation if the application stops after dispatch",
+          "subject": "application",
+          "predicate": "preserve",
+          "value": null,
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 89,
+              "quote": "If the application stops after dispatch, preserve the attempt identifier and reservation."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 32,
+              "quote": "Restart during provider response"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 39,
+                "quote": "If the application stops after dispatch"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:860e02188b8f8a7341af8dc35cdd65a30b690a723d1e11ae35e3ade0b45d3985",
+          "statement": "mark the result uncertain on restart until a response or an operator can reconcile it",
+          "subject": "application",
+          "predicate": "mark",
+          "value": null,
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 90,
+              "end_utf8": 219,
+              "quote": "On restart, mark the result uncertain until a response or an operator can reconcile it, leaving unrelated completed steps intact."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 32,
+              "quote": "Restart during provider response"
+            },
+            {
+              "field": "body",
+              "start_utf8": 128,
+              "end_utf8": 176,
+              "quote": "until a response or an operator can reconcile it"
+            },
+            {
+              "field": "body",
+              "start_utf8": 178,
+              "end_utf8": 219,
+              "quote": "leaving unrelated completed steps intact."
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 90,
+                "end_utf8": 100,
+                "quote": "On restart"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:9127419bf96599d2713112be1166b9024704cdc101c3cc1527b22646d44fb99d",
+          "statement": "leaving unrelated completed steps intact on restart",
+          "subject": "application",
+          "predicate": "leaving",
+          "value": null,
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 90,
+              "end_utf8": 219,
+              "quote": "On restart, mark the result uncertain until a response or an operator can reconcile it, leaving unrelated completed steps intact."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 32,
+              "quote": "Restart during provider response"
+            },
+            {
+              "field": "body",
+              "start_utf8": 90,
+              "end_utf8": 177,
+              "quote": "On restart, mark the result uncertain until a response or an operator can reconcile it,"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 90,
+                "end_utf8": 100,
+                "quote": "On restart"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "c8ba5f89-099e-4f39-8150-b461152ea04f",
+    "revision_id": "d1648613-d1d1-474f-9748-52ce8f5fe9a6",
+    "fingerprint": "212ad9018a79c53d2de393bacee921f7eb03939727baa9fe74ff6bfdfcbfd163",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "c8ba5f89-099e-4f39-8150-b461152ea04f",
+        "revision": "d1648613-d1d1-474f-9748-52ce8f5fe9a6"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:9ebf14775c9abd7ec138bb0a1cf6a1a390f56af66b4e3ef4ebbcb87ef843640d",
+          "statement": "Every offline capture gets an identifier before it enters the local queue.",
+          "subject": "Every offline capture",
+          "predicate": "gets",
+          "value": "an identifier",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 74,
+              "quote": "Every offline capture gets an identifier before it enters the local queue."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 36,
+              "quote": "Offline queue with idempotent replay"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 21,
+              "quote": "Every offline capture"
+            }
+          ],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 41,
+              "end_utf8": 73,
+              "quote": "before it enters the local queue"
+            },
+            "status": "unspecified"
+          }
+        },
+        {
+          "id": "cg2:bf23d34b5b2ab0791b9ae1dd3d860abfdd4e88508a27cf58e333ff3315232aba",
+          "statement": "When the connection returns, replay must reuse that identifier.",
+          "subject": "replay",
+          "predicate": "reuse",
+          "value": "that identifier",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 75,
+              "end_utf8": 203,
+              "quote": "When the connection returns, replay must reuse that identifier so interrupted sync cannot create two copies of the same capture."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 36,
+              "quote": "Offline queue with idempotent replay"
+            },
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 74,
+              "quote": "Every offline capture gets an identifier before it enters the local queue."
+            },
+            {
+              "field": "body",
+              "start_utf8": 138,
+              "end_utf8": 203,
+              "quote": "so interrupted sync cannot create two copies of the same capture."
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 75,
+                "end_utf8": 103,
+                "quote": "When the connection returns,"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "cc0c52cc-b457-460f-a1e6-375261e073fd",
+    "revision_id": "ccbbd440-b3d5-46c6-9921-28897e667e55",
+    "fingerprint": "90dcd4e7ac9777feb63119cb7dae01b2afe25ce24af62d4ed8bee0aba096e2a1",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "cc0c52cc-b457-460f-a1e6-375261e073fd",
+        "revision": "ccbbd440-b3d5-46c6-9921-28897e667e55"
+      },
+      "status": "failed",
+      "claims": []
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "d0c25402-a699-4e37-a579-13806718ca3e",
+    "revision_id": "5ba1f63b-8d93-4302-9e83-bdd31ac5a11e",
+    "fingerprint": "0cf9c60423cf513510e0fec0f61d4f0010514b9ef3ee4fb383944ac07c42f0ad",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "d0c25402-a699-4e37-a579-13806718ca3e",
+        "revision": "5ba1f63b-8d93-4302-9e83-bdd31ac5a11e"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:5aba246212ba2a9d6ee8e39bdd307d7eabfcf6f25d9319946b1277ab7db165d0",
+          "statement": "An agent may read a source only while the project still owns it and the workspace permission remains active.",
+          "subject": "An agent",
+          "predicate": "read",
+          "value": null,
+          "polarity": "positive",
+          "modality": "possibility",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 108,
+              "quote": "An agent may read a source only while the project still owns it and the workspace permission remains active."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 33,
+              "quote": "Source boundaries for agent tools"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 38,
+                "end_utf8": 63,
+                "quote": "the project still owns it"
+              }
+            },
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 68,
+                "end_utf8": 107,
+                "quote": "the workspace permission remains active"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:9a50e927f5f145531046c984d13160ebb31f2457eaddab4c614bcd188c7d9447",
+          "statement": "Cached search results do not carry permission forward after a document is moved or access is revoked.",
+          "subject": "Cached search results",
+          "predicate": "carry",
+          "value": null,
+          "polarity": "negative",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 109,
+              "end_utf8": 210,
+              "quote": "Cached search results do not carry permission forward after a document is moved or access is revoked."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 33,
+              "quote": "Source boundaries for agent tools"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 163,
+              "end_utf8": 209,
+              "quote": "after a document is moved or access is revoked"
+            },
+            "status": "unspecified"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "d4bfe357-ffa3-4af8-b576-f039efb49bd7",
+    "revision_id": "4d2cc5ce-d4c5-4755-9e79-ea23ba129a46",
+    "fingerprint": "c879010a9a9564f5ecb033058adce00bb3b2a030c819e4a8cd7106c49f0667f2",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "d4bfe357-ffa3-4af8-b576-f039efb49bd7",
+        "revision": "4d2cc5ce-d4c5-4755-9e79-ea23ba129a46"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:854be35b60a48e5a66bd0af45ba7b7f493a7a1a14ca9dd4fe77ea7f4e49cd437",
+          "statement": "Cloud inference is permitted only after the developer sees the intended provider and approves the source exposure.",
+          "subject": "Cloud inference",
+          "predicate": "is permitted",
+          "value": null,
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 114,
+              "quote": "Cloud inference is permitted only after the developer sees the intended provider and approves the source exposure."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 24,
+              "quote": "Cloud escalation consent"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 40,
+                "end_utf8": 80,
+                "quote": "the developer sees the intended provider"
+              }
+            },
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 85,
+                "end_utf8": 113,
+                "quote": "approves the source exposure"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:9a553514be849a578af36d6ba4a0c40d7d4b0e7b879f83183f9ce7a80229a6ad",
+          "statement": "Workspace setup can remember a model choice.",
+          "subject": "Workspace setup",
+          "predicate": "can remember",
+          "value": null,
+          "polarity": "positive",
+          "modality": "possibility",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 115,
+              "end_utf8": 206,
+              "quote": "Workspace setup can remember a model choice, but it cannot authorize future cloud requests."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 24,
+              "quote": "Cloud escalation consent"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:55b97046c26961e858d14aa7d01fd583c70fcbcef91318795c41f1c6c676c4c7",
+          "statement": "Workspace setup cannot authorize future cloud requests.",
+          "subject": "Workspace setup",
+          "predicate": "authorize",
+          "value": null,
+          "polarity": "negative",
+          "modality": "possibility",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 115,
+              "end_utf8": 206,
+              "quote": "Workspace setup can remember a model choice, but it cannot authorize future cloud requests."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 24,
+              "quote": "Cloud escalation consent"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "d4d0eafc-480f-40ae-b30f-c1cf33dae249",
+    "revision_id": "5683f780-f262-4826-860f-69d309e329be",
+    "fingerprint": "40398635485641632f5639243477f9ecd4a08d5eaaafe929b930c9e3079ef48f",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "d4d0eafc-480f-40ae-b30f-c1cf33dae249",
+        "revision": "5683f780-f262-4826-860f-69d309e329be"
+      },
+      "status": "failed",
+      "claims": []
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "d84aa2c1-7ee9-4f83-b03b-52e3ebd81895",
+    "revision_id": "dcec8a11-adaf-402e-9901-83b51650d4ef",
+    "fingerprint": "3f7cbd0e83d002a22688a75c6a350f4e8123574844ab57e4bb43c82416a50e68",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "d84aa2c1-7ee9-4f83-b03b-52e3ebd81895",
+        "revision": "dcec8a11-adaf-402e-9901-83b51650d4ef"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:871b0f6c8b3174b94fa8a794f14eb6f7fa1ce4ef20cd74a015d1e6ddfc6887df",
+          "statement": "записаният проект не трябва да се отваря в базовия демонстрационен профил на служебния лаптоп, докато не мине онлайн проверка на сесията",
+          "subject": "записаният проект",
+          "predicate": "не трябва да се отваря",
+          "value": null,
+          "polarity": "negative",
+          "modality": "prohibition",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 252,
+              "quote": "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 57,
+              "quote": "Студен старт на демонстрацията"
+            }
+          ],
+          "context_group": "demo-start",
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 175,
+                "end_utf8": 251,
+                "quote": "докато не мине онлайн проверка на сесията"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 98,
+            "quote": "В базовия демонстрационен профил на служебния лаптоп"
+          },
+          "time": null
+        },
+        {
+          "id": "cg2:40de4b6c41e45ffaa7ba2c4469e95315faf6792e6e54cbe318beba14c09b55db",
+          "statement": "забраната за отваряне на записания проект преди онлайн проверка на сесията важи и ако бележките вече са кеширани",
+          "subject": "Това",
+          "predicate": "важи",
+          "value": null,
+          "polarity": "positive",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 253,
+              "end_utf8": 331,
+              "quote": "Това важи и ако бележките вече са кеширани."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 57,
+              "quote": "Студен старт на демонстрацията"
+            },
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 252,
+              "quote": "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията."
+            },
+            {
+              "field": "body",
+              "start_utf8": 274,
+              "end_utf8": 330,
+              "quote": "ако бележките вече са кеширани"
+            }
+          ],
+          "context_group": "demo-start",
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "e2d22a04-9812-4503-b00e-fa872f1345ac",
+    "revision_id": "27e32f80-0bd6-49f3-babc-0f107a64443f",
+    "fingerprint": "7c8e2c40868b5cfd163d3a87c52b6652bad58ee300f1894f37aa6387ade30b26",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "e2d22a04-9812-4503-b00e-fa872f1345ac",
+        "revision": "27e32f80-0bd6-49f3-babc-0f107a64443f"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:6d99f4c348b3b059127755e6d354c1c257bc1cb3359dbcd194d96dea85fbd459",
+          "statement": "the first review template should ask for the command, source revision, and exit status together",
+          "subject": "the first review template",
+          "predicate": "ask",
+          "value": "the command, source revision, and exit status together",
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 66,
+              "end_utf8": 162,
+              "quote": "the first review template should ask for the command, source revision, and exit status together."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 65,
+              "quote": "Because the clean-checkout experiment revealed local-only passes,"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:1b5dc05b7468ae8f893a462fa5a388e79b5bb9a676bef690e9f9fadd00a31e99",
+          "statement": "the clean-checkout experiment revealed local-only passes",
+          "subject": "the clean-checkout experiment",
+          "predicate": "revealed",
+          "value": "local-only passes",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 65,
+              "quote": "Because the clean-checkout experiment revealed local-only passes,"
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:00bc4e824e4999c3a8c08e4d51c69ffbee7b55afa32af91569dd855626505790",
+          "statement": "That decision comes from the experiment rather than a preference for longer reports",
+          "subject": "That decision",
+          "predicate": "comes",
+          "value": "from the experiment rather than a preference for longer reports",
+          "polarity": "positive",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 163,
+              "end_utf8": 247,
+              "quote": "That decision comes from the experiment rather than a preference for longer reports."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 66,
+              "end_utf8": 162,
+              "quote": "the first review template should ask for the command, source revision, and exit status together."
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "e42f1b48-b575-4f91-af99-29a93b493d23",
+    "revision_id": "b2c50ead-21ca-4384-8f4a-a0ec0c5f6c91",
+    "fingerprint": "21e13c1a11bf5e06decd1146b9146d12bd0ae8512b5aa10ac9e16c4582c64178",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "e42f1b48-b575-4f91-af99-29a93b493d23",
+        "revision": "b2c50ead-21ca-4384-8f4a-a0ec0c5f6c91"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:dec7c0dd730d099dc460c46e30f4f267a77b81254a112248809c6d401c15a68a",
+          "statement": "run the affected tests in a clean checkout",
+          "subject": "publisher of an automated change to a build rule",
+          "predicate": "run",
+          "value": null,
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 132,
+              "quote": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 53,
+              "quote": "Before publishing an automated change to a build rule"
+            },
+            {
+              "field": "body",
+              "start_utf8": 102,
+              "end_utf8": 131,
+              "quote": "attach a reproducible command"
+            },
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 42,
+              "quote": "Proof requirement for changing build rules"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:578c3f6cc9e686a829dead7522b3701e71d920811e8016e67b5829b65ba00ed9",
+          "statement": "attach a reproducible command",
+          "subject": "publisher of an automated change to a build rule",
+          "predicate": "attach",
+          "value": null,
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 132,
+              "quote": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 53,
+              "quote": "Before publishing an automated change to a build rule"
+            },
+            {
+              "field": "body",
+              "start_utf8": 55,
+              "end_utf8": 97,
+              "quote": "run the affected tests in a clean checkout"
+            },
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 42,
+              "quote": "Proof requirement for changing build rules"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:d72a2d95dd466bca7a72c79a3b06ab0de9d4903247e9f1a66cdd84d56e788940",
+          "statement": "The proposal may stay in draft",
+          "subject": "The proposal",
+          "predicate": "stay",
+          "value": null,
+          "polarity": "positive",
+          "modality": "possibility",
+          "epistemic_status": "uncertain",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 133,
+              "end_utf8": 197,
+              "quote": "The proposal may stay in draft while the checks are unavailable."
+            }
+          ],
+          "context": [
+            {
+              "field": "body",
+              "start_utf8": 164,
+              "end_utf8": 196,
+              "quote": "while the checks are unavailable"
+            },
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 42,
+              "quote": "Proof requirement for changing build rules"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "e6ff231f-2da5-4583-a17f-34090192d9e8",
+    "revision_id": "8b85e8c4-5b1d-49cd-8af5-34586053689c",
+    "fingerprint": "c88e5435659f9cd5695f91565d75b43f236f81424004dc9de2abe4df3a97360b",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "e6ff231f-2da5-4583-a17f-34090192d9e8",
+        "revision": "8b85e8c4-5b1d-49cd-8af5-34586053689c"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:e8609718e5d0b7a61d9b75609ef43123c7dcb1c03eae3ee24462d4236fbba8f7",
+          "statement": "Long-term team memory should record a source revision and the workspace that owns it.",
+          "subject": "Long-term team memory",
+          "predicate": "record",
+          "value": null,
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 85,
+              "quote": "Long-term team memory should record a source revision and the workspace that owns it."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 30,
+              "quote": "Memory entries with provenance"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:3b2f5b92f75ff5c55fa62680e8ddff07df7049e7f2bf9298c5f6fa90700244c8",
+          "statement": "keep the old entry for history",
+          "subject": "unspecified keeper",
+          "predicate": "keep",
+          "value": null,
+          "polarity": "positive",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 86,
+              "end_utf8": 203,
+              "quote": "When a cited document changes, keep the old entry for history and remove it from the default context given to agents."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 30,
+              "quote": "Memory entries with provenance"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 86,
+                "end_utf8": 116,
+                "quote": "When a cited document changes,"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:811919583eee345c10a3bd372687005eed355d4678b2a3ebeff57608a66e3b04",
+          "statement": "remove it from the default context given to agents",
+          "subject": "unspecified keeper",
+          "predicate": "remove",
+          "value": null,
+          "polarity": "negative",
+          "modality": "requirement",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 86,
+              "end_utf8": 203,
+              "quote": "When a cited document changes, keep the old entry for history and remove it from the default context given to agents."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 30,
+              "quote": "Memory entries with provenance"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 86,
+                "end_utf8": 116,
+                "quote": "When a cited document changes,"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  },
+  {
+    "project_id": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+    "object_id": "e84f751c-f2a8-46fd-bfa0-456a9d879d60",
+    "revision_id": "4a0ba61a-861b-474b-a654-ef0d349a4c88",
+    "fingerprint": "5368bada049dfd535326026d865b2a89ecb510f7dcdd45324f2650850eca2de1",
+    "extractor": "cg2.extraction.source-preserving.muse.5",
+    "payload": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "14e5e035-a494-4b1d-ac38-cb749e68cde9",
+        "object": "e84f751c-f2a8-46fd-bfa0-456a9d879d60",
+        "revision": "4a0ba61a-861b-474b-a654-ef0d349a4c88"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:2248f5a486740df9a051ebfac690fc5fae0b5e7e87a5e6b3be01f9c81c81dd7a",
+          "statement": "Ако работникът загуби връзка преди запис на контролната точка, новият работник чака възстановяването на журнала.",
+          "subject": "новият работник",
+          "predicate": "чака",
+          "value": null,
+          "polarity": "positive",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 208,
+              "quote": "Ако работникът загуби връзка преди запис на контролната точка, новият работник чака възстановяването на журнала."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 59,
+              "quote": "Отказ при незавършено предаване"
+            }
+          ],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "if",
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 115,
+                "quote": "Ако работникът загуби връзка преди запис на контролната точка,"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:89c893a93fb378dbfb89f56450c820079711b0c85f0fc441232f49662a5d0b26",
+          "statement": "Не приемаме последното съобщение в чата за доказателство, че стъпката е приключила.",
+          "subject": "ние",
+          "predicate": "приемаме",
+          "value": null,
+          "polarity": "negative",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 209,
+              "end_utf8": 362,
+              "quote": "Не приемаме последното съобщение в чата за доказателство, че стъпката е приключила."
+            }
+          ],
+          "context": [
+            {
+              "field": "title",
+              "start_utf8": 0,
+              "end_utf8": 59,
+              "quote": "Отказ при незавършено предаване"
+            }
+          ],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        }
+      ]
+    }
+  }
+]

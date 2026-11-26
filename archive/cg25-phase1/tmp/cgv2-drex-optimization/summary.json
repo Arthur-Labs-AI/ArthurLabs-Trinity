@@ -1,0 +1,622 @@
+{
+  "runs": {
+    "original": {
+      "report": {
+        "n": 55,
+        "d": 98,
+        "rate": 0.5612244897959183
+      },
+      "kind": {
+        "n": 63,
+        "d": 98,
+        "rate": 0.6428571428571429
+      },
+      "by_language": {
+        "bg": {
+          "n": 25,
+          "d": 48,
+          "rate": 0.5208333333333334
+        },
+        "en": {
+          "n": 30,
+          "d": 50,
+          "rate": 0.6
+        }
+      },
+      "direction": {
+        "n": 17,
+        "d": 25,
+        "rate": 0.68
+      },
+      "exact_by_kind": {
+        "supersedes": 8,
+        "no_relation": 18,
+        "duplicates": 10,
+        "contradicts": 10,
+        "supports": 5,
+        "depends_on": 4
+      },
+      "errors": {
+        "false_positive": 10,
+        "kind_confusion": 23,
+        "direction": 8,
+        "false_no_relation": 1,
+        "abstention": 1
+      },
+      "false_no_relation": {
+        "n": 1,
+        "d": 70,
+        "rate": 0.014285714285714285
+      },
+      "latency_median_ms": 525.5,
+      "latency_p95_ms": 730,
+      "usage": {
+        "reservations": 98,
+        "settled_requests": 98,
+        "provider_reported_input_tokens": 121203,
+        "provider_reported_output_tokens": 42686,
+        "settled_configured_rate_microusd": 3685,
+        "held_microusd": 0,
+        "invoice_microusd": null
+      },
+      "brier": 0.16976691664037433,
+      "confident": {
+        "0.8": [
+          33,
+          31
+        ],
+        "0.9": [
+          27,
+          27
+        ]
+      }
+    },
+    "dev-roles": {
+      "report": {
+        "n": 89,
+        "d": 98,
+        "rate": 0.9081632653061225
+      },
+      "kind": {
+        "n": 89,
+        "d": 98,
+        "rate": 0.9081632653061225
+      },
+      "by_language": {
+        "bg": {
+          "n": 41,
+          "d": 48,
+          "rate": 0.8541666666666666
+        },
+        "en": {
+          "n": 48,
+          "d": 50,
+          "rate": 0.96
+        }
+      },
+      "direction": {
+        "n": 47,
+        "d": 47,
+        "rate": 1.0
+      },
+      "exact_by_kind": {
+        "supersedes": 10,
+        "no_relation": 22,
+        "duplicates": 10,
+        "supports": 7,
+        "contradicts": 10,
+        "extends": 10,
+        "derived_from": 10,
+        "depends_on": 10
+      },
+      "errors": {
+        "false_positive": 6,
+        "kind_confusion": 3
+      },
+      "false_no_relation": {
+        "n": 0,
+        "d": 70,
+        "rate": 0.0
+      },
+      "latency_median_ms": 521.0,
+      "latency_p95_ms": 676,
+      "usage": {
+        "reservations": 98,
+        "settled_requests": 98,
+        "provider_reported_input_tokens": 170497,
+        "provider_reported_output_tokens": 43171,
+        "settled_configured_rate_microusd": 5164,
+        "held_microusd": 0,
+        "invoice_microusd": null
+      },
+      "brier": 0.10905323302217634,
+      "confident": {
+        "0.8": [
+          57,
+          57
+        ],
+        "0.9": [
+          48,
+          48
+        ]
+      }
+    },
+    "dev-examples": {
+      "report": {
+        "n": 90,
+        "d": 98,
+        "rate": 0.9183673469387755
+      },
+      "kind": {
+        "n": 90,
+        "d": 98,
+        "rate": 0.9183673469387755
+      },
+      "by_language": {
+        "bg": {
+          "n": 41,
+          "d": 48,
+          "rate": 0.8541666666666666
+        },
+        "en": {
+          "n": 49,
+          "d": 50,
+          "rate": 0.98
+        }
+      },
+      "direction": {
+        "n": 47,
+        "d": 47,
+        "rate": 1.0
+      },
+      "exact_by_kind": {
+        "supersedes": 10,
+        "no_relation": 23,
+        "duplicates": 10,
+        "supports": 7,
+        "contradicts": 10,
+        "extends": 10,
+        "derived_from": 10,
+        "depends_on": 10
+      },
+      "errors": {
+        "false_positive": 5,
+        "kind_confusion": 3
+      },
+      "false_no_relation": {
+        "n": 0,
+        "d": 70,
+        "rate": 0.0
+      },
+      "latency_median_ms": 564.5,
+      "latency_p95_ms": 731,
+      "usage": {
+        "reservations": 98,
+        "settled_requests": 98,
+        "provider_reported_input_tokens": 190881,
+        "provider_reported_output_tokens": 43358,
+        "settled_configured_rate_microusd": 5775,
+        "held_microusd": 0,
+        "invoice_microusd": null
+      },
+      "brier": 0.08070889065308455,
+      "confident": {
+        "0.8": [
+          62,
+          62
+        ],
+        "0.9": [
+          52,
+          52
+        ]
+      }
+    },
+    "fresh-baseline": {
+      "report": {
+        "n": 16,
+        "d": 32,
+        "rate": 0.5
+      },
+      "kind": {
+        "n": 20,
+        "d": 32,
+        "rate": 0.625
+      },
+      "by_language": {
+        "bg": {
+          "n": 10,
+          "d": 16,
+          "rate": 0.625
+        },
+        "en": {
+          "n": 6,
+          "d": 16,
+          "rate": 0.375
+        }
+      },
+      "direction": {
+        "n": 7,
+        "d": 11,
+        "rate": 0.6363636363636364
+      },
+      "exact_by_kind": {
+        "no_relation": 1,
+        "supports": 2,
+        "duplicates": 4,
+        "depends_on": 2,
+        "supersedes": 3,
+        "contradicts": 4
+      },
+      "errors": {
+        "direction": 4,
+        "false_positive": 3,
+        "kind_confusion": 8,
+        "false_no_relation": 1
+      },
+      "false_no_relation": {
+        "n": 1,
+        "d": 28,
+        "rate": 0.03571428571428571
+      },
+      "latency_median_ms": 481.5,
+      "latency_p95_ms": 677,
+      "usage": {
+        "reservations": 32,
+        "settled_requests": 32,
+        "provider_reported_input_tokens": 39798,
+        "provider_reported_output_tokens": 13942,
+        "settled_configured_rate_microusd": 1209,
+        "held_microusd": 0,
+        "invoice_microusd": null
+      },
+      "brier": 0.15792695540573756,
+      "confident": {
+        "0.8": [
+          8,
+          8
+        ],
+        "0.9": [
+          6,
+          6
+        ]
+      }
+    },
+    "fresh-selected": {
+      "report": {
+        "n": 29,
+        "d": 32,
+        "rate": 0.90625
+      },
+      "kind": {
+        "n": 29,
+        "d": 32,
+        "rate": 0.90625
+      },
+      "by_language": {
+        "bg": {
+          "n": 15,
+          "d": 16,
+          "rate": 0.9375
+        },
+        "en": {
+          "n": 14,
+          "d": 16,
+          "rate": 0.875
+        }
+      },
+      "direction": {
+        "n": 18,
+        "d": 18,
+        "rate": 1.0
+      },
+      "exact_by_kind": {
+        "no_relation": 3,
+        "extends": 4,
+        "supports": 3,
+        "duplicates": 4,
+        "depends_on": 3,
+        "supersedes": 4,
+        "contradicts": 4,
+        "derived_from": 4
+      },
+      "errors": {
+        "false_positive": 1,
+        "false_no_relation": 1,
+        "kind_confusion": 1
+      },
+      "false_no_relation": {
+        "n": 1,
+        "d": 28,
+        "rate": 0.03571428571428571
+      },
+      "latency_median_ms": 536.5,
+      "latency_p95_ms": 646,
+      "usage": {
+        "reservations": 32,
+        "settled_requests": 32,
+        "provider_reported_input_tokens": 62550,
+        "provider_reported_output_tokens": 14175,
+        "settled_configured_rate_microusd": 1889,
+        "held_microusd": 0,
+        "invoice_microusd": null
+      },
+      "brier": 0.06618538329539032,
+      "confident": {
+        "0.8": [
+          22,
+          22
+        ],
+        "0.9": [
+          19,
+          19
+        ]
+      }
+    },
+    "swap-baseline": {
+      "report": {
+        "n": 13,
+        "d": 32,
+        "rate": 0.40625
+      },
+      "kind": {
+        "n": 17,
+        "d": 32,
+        "rate": 0.53125
+      },
+      "by_language": {
+        "bg": {
+          "n": 8,
+          "d": 16,
+          "rate": 0.5
+        },
+        "en": {
+          "n": 5,
+          "d": 16,
+          "rate": 0.3125
+        }
+      },
+      "direction": {
+        "n": 3,
+        "d": 7,
+        "rate": 0.42857142857142855
+      },
+      "exact_by_kind": {
+        "duplicates": 4,
+        "contradicts": 4,
+        "supersedes": 2,
+        "no_relation": 2,
+        "depends_on": 1
+      },
+      "errors": {
+        "kind_confusion": 12,
+        "direction": 4,
+        "abstention": 1,
+        "false_no_relation": 1,
+        "false_positive": 1
+      },
+      "false_no_relation": {
+        "n": 1,
+        "d": 28,
+        "rate": 0.03571428571428571
+      },
+      "latency_median_ms": 542.5,
+      "latency_p95_ms": 675,
+      "usage": {
+        "reservations": 32,
+        "settled_requests": 32,
+        "provider_reported_input_tokens": 39759,
+        "provider_reported_output_tokens": 13910,
+        "settled_configured_rate_microusd": 1208,
+        "held_microusd": 0,
+        "invoice_microusd": null
+      },
+      "brier": 0.14365478075609814,
+      "confident": {
+        "0.8": [
+          7,
+          7
+        ],
+        "0.9": [
+          6,
+          6
+        ]
+      }
+    },
+    "swap-selected": {
+      "report": {
+        "n": 30,
+        "d": 32,
+        "rate": 0.9375
+      },
+      "kind": {
+        "n": 30,
+        "d": 32,
+        "rate": 0.9375
+      },
+      "by_language": {
+        "bg": {
+          "n": 15,
+          "d": 16,
+          "rate": 0.9375
+        },
+        "en": {
+          "n": 15,
+          "d": 16,
+          "rate": 0.9375
+        }
+      },
+      "direction": {
+        "n": 18,
+        "d": 18,
+        "rate": 1.0
+      },
+      "exact_by_kind": {
+        "supports": 3,
+        "extends": 4,
+        "derived_from": 4,
+        "depends_on": 3,
+        "duplicates": 4,
+        "contradicts": 4,
+        "supersedes": 4,
+        "no_relation": 4
+      },
+      "errors": {
+        "kind_confusion": 1,
+        "false_no_relation": 1
+      },
+      "false_no_relation": {
+        "n": 1,
+        "d": 28,
+        "rate": 0.03571428571428571
+      },
+      "latency_median_ms": 525.0,
+      "latency_p95_ms": 641,
+      "usage": {
+        "reservations": 32,
+        "settled_requests": 32,
+        "provider_reported_input_tokens": 62511,
+        "provider_reported_output_tokens": 14112,
+        "settled_configured_rate_microusd": 1889,
+        "held_microusd": 0,
+        "invoice_microusd": null
+      },
+      "brier": 0.07812588487332142,
+      "confident": {
+        "0.8": [
+          17,
+          17
+        ],
+        "0.9": [
+          15,
+          15
+        ]
+      }
+    },
+    "p1-baseline": {
+      "report": {
+        "n": 1,
+        "d": 4,
+        "rate": 0.25
+      },
+      "kind": {
+        "n": 2,
+        "d": 4,
+        "rate": 0.5
+      },
+      "by_language": {
+        "bg": {
+          "n": 1,
+          "d": 4,
+          "rate": 0.25
+        },
+        "en": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        }
+      },
+      "direction": {
+        "n": 1,
+        "d": 2,
+        "rate": 0.5
+      },
+      "exact_by_kind": {
+        "depends_on": 1
+      },
+      "errors": {
+        "direction": 1,
+        "kind_confusion": 2
+      },
+      "false_no_relation": {
+        "n": 0,
+        "d": 4,
+        "rate": 0.0
+      },
+      "latency_median_ms": 490.0,
+      "latency_p95_ms": 640,
+      "usage": {
+        "reservations": 4,
+        "settled_requests": 4,
+        "provider_reported_input_tokens": 4905,
+        "provider_reported_output_tokens": 1719,
+        "settled_configured_rate_microusd": 149,
+        "held_microusd": 0,
+        "invoice_microusd": null
+      },
+      "brier": 0.35756697292713746,
+      "confident": {}
+    },
+    "p1-selected": {
+      "report": {
+        "n": 3,
+        "d": 4,
+        "rate": 0.75
+      },
+      "kind": {
+        "n": 3,
+        "d": 4,
+        "rate": 0.75
+      },
+      "by_language": {
+        "bg": {
+          "n": 3,
+          "d": 4,
+          "rate": 0.75
+        },
+        "en": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        }
+      },
+      "direction": {
+        "n": 3,
+        "d": 3,
+        "rate": 1.0
+      },
+      "exact_by_kind": {
+        "extends": 1,
+        "derived_from": 1,
+        "depends_on": 1
+      },
+      "errors": {
+        "kind_confusion": 1
+      },
+      "false_no_relation": {
+        "n": 0,
+        "d": 4,
+        "rate": 0.0
+      },
+      "latency_median_ms": 501.5,
+      "latency_p95_ms": 757,
+      "usage": {
+        "reservations": 4,
+        "settled_requests": 4,
+        "provider_reported_input_tokens": 7749,
+        "provider_reported_output_tokens": 1747,
+        "settled_configured_rate_microusd": 234,
+        "held_microusd": 0,
+        "invoice_microusd": null
+      },
+      "brier": 0.13875488377102066,
+      "confident": {
+        "0.8": [
+          2,
+          2
+        ],
+        "0.9": [
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "campaign_usage": {
+    "reservations": 332,
+    "settled_requests": 332,
+    "provider_reported_input_tokens": 578650,
+    "provider_reported_output_tokens": 146134,
+    "settled_configured_rate_microusd": 17517,
+    "held_microusd": 0
+  }
+}

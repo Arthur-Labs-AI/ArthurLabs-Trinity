@@ -1,0 +1,187 @@
+[
+  {
+    "diagnostics": [
+      "predicate_not_established",
+      "primary_not_established",
+      "semantic_proof_obligation_failed",
+      "rival_unresolved:Extends",
+      "rival_unresolved:Contradicts",
+      "selected_predicate_not_source_bound",
+      "selected_proposition_scope_not_established",
+      "supersession_endpoint_not_governing_rule",
+      "explicit_displacement_not_source_bound"
+    ],
+    "id": "613795ea58a915d7e23a8b94b4ea10886a7871094e8dfa0777c47b2c0a4de004",
+    "native_status": "suggested",
+    "persisted_reason": "ambiguous_primary",
+    "saved_assessment": true
+  },
+  {
+    "diagnostics": [
+      "predicate_not_established",
+      "primary_not_established",
+      "selected_predicate_not_source_bound",
+      "selected_proposition_scope_not_established",
+      "supersession_endpoint_not_governing_rule",
+      "explicit_displacement_not_source_bound"
+    ],
+    "id": "f0a2a5afe023f326fddec0d91ded6f46330eca7d449a64670cbad2e6cfb4d3cb",
+    "native_status": "suggested",
+    "persisted_reason": "ambiguous_primary",
+    "saved_assessment": true
+  },
+  {
+    "diagnostics": [],
+    "id": "3c618ac865f2e4c4cb73488cecaeb873c68d7bdba565f605fe0859946a64ed9c",
+    "native_status": "verified",
+    "persisted_reason": "grounded",
+    "saved_assessment": true
+  },
+  {
+    "diagnostics": [
+      "predicate_not_established",
+      "primary_not_established",
+      "subject_link_not_established",
+      "semantic_proof_obligation_failed"
+    ],
+    "id": "c95a133318dab92c22c94d8aac380bd3d35bbdef893bc96b2a5e0ef568358ee9",
+    "native_status": "suggested",
+    "persisted_reason": "ambiguous_primary",
+    "saved_assessment": true
+  },
+  {
+    "diagnostics": [
+      "primary_kind_or_direction_disagreement",
+      "independent_reading_disagreement",
+      "predicate_not_established",
+      "primary_not_established",
+      "directional_roles_not_established",
+      "semantic_proof_obligation_failed",
+      "refinement_projection_incompatible"
+    ],
+    "id": "9f3f794eb4822650e2719e9342aa6d2dcedd35c1f43063da9df5a69b1f91c63b",
+    "native_status": "suggested",
+    "persisted_reason": "semantic_interpretation_mismatch",
+    "saved_assessment": true
+  },
+  {
+    "diagnostics": [
+      "predicate_not_established",
+      "primary_not_established",
+      "subject_link_not_established",
+      "semantic_proof_obligation_failed",
+      "rival_unresolved:DerivedFrom",
+      "rival_unresolved:Supports"
+    ],
+    "id": "b3c80b324eb6ad95fac2954942dbbb7dd5adfcb2c80db8bc2e7a9d0dba5194cf",
+    "native_status": "suggested",
+    "persisted_reason": "ambiguous_primary",
+    "saved_assessment": true
+  },
+  {
+    "diagnostics": [
+      "predicate_not_established",
+      "primary_not_established",
+      "subject_link_not_established",
+      "semantic_proof_obligation_failed"
+    ],
+    "id": "2fc5ba926be9589291caeb34f078da897e6e7b81d3b8ba82335a30764206f5f8",
+    "native_status": "suggested",
+    "persisted_reason": "ambiguous_primary",
+    "saved_assessment": true
+  },
+  {
+    "diagnostics": [
+      "predicate_not_established",
+      "primary_not_established",
+      "subject_link_not_established",
+      "semantic_proof_obligation_failed"
+    ],
+    "id": "78c245dffbd4e502f351ae1ca27a50dec0149cdf3c45b0e61c4f3a1996a6a872",
+    "native_status": "suggested",
+    "persisted_reason": "ambiguous_primary",
+    "saved_assessment": true
+  },
+  {
+    "diagnostics": [
+      "primary_kind_or_direction_disagreement",
+      "independent_reading_disagreement",
+      "predicate_not_established",
+      "primary_not_established",
+      "directional_roles_not_established",
+      "proof_unavailable",
+      "refinement_projection_incompatible"
+    ],
+    "id": "9c471dd45fed761397a5d82d171e53d75d2cd77bcf8c53792a5af70bbf876425",
+    "native_status": "suggested",
+    "persisted_reason": "semantic_interpretation_mismatch",
+    "saved_assessment": true
+  },
+  {
+    "diagnostics": [
+      "primary_not_established",
+      "subject_link_not_established",
+      "semantic_proof_obligation_failed"
+    ],
+    "id": "4eb18e0067e970c71c1fc13c000f7b454c9643e0dc27c2bc678afaba055c95c9",
+    "native_status": "suggested",
+    "persisted_reason": "ambiguous_primary",
+    "saved_assessment": true
+  },
+  {
+    "diagnostics": [
+      "predicate_not_established",
+      "primary_not_established",
+      "semantic_proof_obligation_failed",
+      "rival_unresolved:Duplicates",
+      "rival_unresolved:DerivedFrom",
+      "rival_unresolved:Supports"
+    ],
+    "id": "d3dcb5eb14f4a508363b8caa5e9f81ba39f239361d95252a257d4a878d26d166",
+    "native_status": "suggested",
+    "persisted_reason": "ambiguous_primary",
+    "saved_assessment": true
+  },
+  {
+    "diagnostics": [
+      "primary_not_established",
+      "subject_link_not_established",
+      "semantic_proof_obligation_failed"
+    ],
+    "id": "d4ad1705dc719bea360017f5344d6fa54270492c05b9dab6f7190d3029d91ec6",
+    "native_status": "suggested",
+    "persisted_reason": "ambiguous_primary",
+    "saved_assessment": true
+  },
+  {
+    "diagnostics": [],
+    "id": "e39575530cbe5705c918e5e44ecc7377841936cafcc812e55b8fa5a5a94e0e6b",
+    "native_status": "verified",
+    "persisted_reason": "grounded",
+    "saved_assessment": true
+  },
+  {
+    "diagnostics": [
+      "predicate_not_established",
+      "primary_not_established",
+      "subject_link_not_established",
+      "semantic_proof_obligation_failed",
+      "rival_unresolved:Supports"
+    ],
+    "id": "c5aa47bd12396c63b11e76ee3d934c844ea0fe7f2f005607bbec495bab11d4d3",
+    "native_status": "suggested",
+    "persisted_reason": "ambiguous_primary",
+    "saved_assessment": true
+  },
+  {
+    "diagnostics": [
+      "primary_not_established",
+      "subject_link_not_established",
+      "semantic_proof_obligation_failed"
+    ],
+    "id": "74ba713198d727f0e75f7534f24091a0cf06aa47153d568409aa64290b241daa",
+    "native_status": "suggested",
+    "persisted_reason": "ambiguous_primary",
+    "saved_assessment": true
+  }
+]

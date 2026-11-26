@@ -1,0 +1,43 @@
+{
+  "approval_digest": "4a66244f9367615c9d6eea4ae53a4abe0e8b7c104691fba3d5ef1421ae3faee5",
+  "plan": {
+    "corpus_sha256": "e27d813b08076777a7485a748dff76dc6d1bd989674b63a7f04f439455d638a0",
+    "descriptor": {
+      "capability_version": "drex.systemone.examples.2",
+      "input_microusd_per_million": 30000,
+      "max_batch": 3,
+      "max_input_bytes": 24576,
+      "max_output_tokens": 32768,
+      "mode": "cloud",
+      "model": "drex-max-v1.1",
+      "output_microusd_per_million": 0,
+      "provider": "drex",
+      "reasoning": false,
+      "revision": "drex-max-v1.1",
+      "structured": true
+    },
+    "drex_operation": "5537588f3556852613bfc13defca9638e1addd031466a2cd13a007130b219fa4",
+    "endpoint": "https://console.nace.ai/v1/systemone",
+    "max_microusd": 31460,
+    "max_requests": 4,
+    "requests": [
+      [
+        "p1-bg-report-extension",
+        "8b7721b524512489ad88f47423923937ac53b5b39e5adc07ad011d17fc2b71d9"
+      ],
+      [
+        "p1-41",
+        "d2f18f40a49dcdeb98591b5df347a78f2be0b8787cccc5cc3e2ba17092e344fa"
+      ],
+      [
+        "p1-26",
+        "f53970dfa62c49e97a98f54d681b6586433290a1b4824380afc1fa23b5c3bd61"
+      ],
+      [
+        "p1-17",
+        "7242cf2767dc65cbaf494f9c19488b127fbfcf8fbc623502988c58de47f7d6e6"
+      ]
+    ],
+    "scope": "cg2.drex-development.1"
+  }
+}

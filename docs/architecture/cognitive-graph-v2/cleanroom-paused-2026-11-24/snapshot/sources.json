@@ -1,0 +1,242 @@
+[
+  {
+    "id": "02ba1971-368c-4439-99fb-1f30fdb1fc2a",
+    "title": "Run ledger ownership",
+    "body": "The control plane should assign one owner to each active workflow. The owner records transitions in a durable run ledger so a human can tell which agent was responsible when a run paused or failed.",
+    "current_revision_id": "8c6499e0-a2da-49a7-893d-c96ac4207c01"
+  },
+  {
+    "id": "5e19f494-c050-41c1-9b7a-279a2de315f2",
+    "title": "Един отговорник за изпълнението",
+    "body": "За всеки активен работен процес контролният слой определя само един отговорник. Преходите се записват в устойчив журнал, за да се вижда кой агент е водил изпълнението при спиране или грешка.",
+    "current_revision_id": "54b7ffac-2d96-4923-90cd-d87fdbec5187"
+  },
+  {
+    "id": "0c50768a-01f0-4e6d-8c11-7e1854662fb4",
+    "title": "Handing a run to another worker",
+    "body": "A worker may hand a run to a replacement only after the run ledger contains a committed checkpoint. The replacement takes over from the checkpoint and writes the handoff with both worker identifiers and the last completed step.",
+    "current_revision_id": "9c60d1d4-62c6-4bd6-bd2f-d77b57227fc8"
+  },
+  {
+    "id": "3ac3365e-358a-4e8f-8e4f-929be613e596",
+    "title": "Граница за паралелните работници",
+    "body": "Първият пилот допуска до три едновременно активни агента в едно работно пространство. Проверките в изолирана среда могат да чакат на опашка, без да блокират писането на код на разработчика.",
+    "current_revision_id": "344d4251-16bf-480f-92cb-f50bd72b1f4b"
+  },
+  {
+    "id": "391f35c6-9cf7-4692-9ca8-69f745c94b8c",
+    "title": "Queue starvation in the night build",
+    "body": "In the October replay, long code checks occupied all three worker slots for 19 minutes. Short review jobs finished promptly after one slot was reserved for reviews, which supports keeping an explicit lane for short work during the pilot.",
+    "current_revision_id": "ee76839b-e00e-4325-84e7-629c568ac2d2"
+  },
+  {
+    "id": "e6ff231f-2da5-4583-a17f-34090192d9e8",
+    "title": "Memory entries with provenance",
+    "body": "Long-term team memory should record a source revision and the workspace that owns it. When a cited document changes, keep the old entry for history and remove it from the default context given to agents.",
+    "current_revision_id": "8b85e8c4-5b1d-49cd-8af5-34586053689c"
+  },
+  {
+    "id": "1219a5f5-6db3-4a85-b94e-9655e57284cb",
+    "title": "Памет без валиден източник",
+    "body": "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично. Можем да го оставим в бележките за ръчен преглед, докато намерим оригиналния източник.",
+    "current_revision_id": "d8491916-4f98-4789-af55-6c6a0d0612b9"
+  },
+  {
+    "id": "a77978c4-3f17-42bd-8cf2-a9d6ecf1b848",
+    "title": "Graph edges as navigation",
+    "body": "Typed graph links should help developers find the source behind a decision. A dependency arrow belongs in the graph only after the source makes the prerequisite explicit. A search hit alone is useful for navigation but does not establish a dependency.",
+    "current_revision_id": "8f66a940-5557-42a7-9881-6002d738f948"
+  },
+  {
+    "id": "748faf58-8e55-4a7a-a3e3-e55496fff401",
+    "title": "Кога да пазим стара връзка",
+    "body": "При редакция на документ старата връзка остава в историята с цитата от тогавашната ревизия. Текущият изглед показва връзката едва след проверка спрямо новия текст, дори заглавието да е същото.",
+    "current_revision_id": "9300b212-4acf-453d-b5f5-065e56cbceac"
+  },
+  {
+    "id": "4980e85f-e034-4260-9386-21dba42805dc",
+    "title": "Локален индекс на техническите решения",
+    "body": "Индексът съхранява резюмета на решения, за да намираме темите и когато точните думи са различни. При конфликт отваряме оригиналния документ; резюмето служи за търсене и не може да замени доказателството.",
+    "current_revision_id": "bc900bd3-3b1a-44bc-928e-170f52fc2566"
+  },
+  {
+    "id": "ad7ef3eb-099b-4af5-9810-fa411aa0cd2c",
+    "title": "Offline demo baseline",
+    "body": "The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access. This baseline applies to the default demo profile on the company laptop.",
+    "current_revision_id": "f77ade27-3eef-47cb-9513-ce6f4bc127e9"
+  },
+  {
+    "id": "d84aa2c1-7ee9-4f83-b03b-52e3ebd81895",
+    "title": "Студен старт на демонстрацията",
+    "body": "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията. Това важи и ако бележките вече са кеширани.",
+    "current_revision_id": "dcec8a11-adaf-402e-9901-83b51650d4ef"
+  },
+  {
+    "id": "c8ba5f89-099e-4f39-8150-b461152ea04f",
+    "title": "Offline queue with idempotent replay",
+    "body": "Every offline capture gets an identifier before it enters the local queue. When the connection returns, replay must reuse that identifier so interrupted sync cannot create two copies of the same capture.",
+    "current_revision_id": "d1648613-d1d1-474f-9748-52ce8f5fe9a6"
+  },
+  {
+    "id": "2dac6cce-5801-4b63-b2a7-737b3c1260ee",
+    "title": "Локален модел за кратки обобщения",
+    "body": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет. При няколко дълги файла показваме, че контекстът е ограничен, и запазваме черновата за по-късна обработка.",
+    "current_revision_id": "6c5fc7e4-f3bb-436c-ac5f-11569735872d"
+  },
+  {
+    "id": "ae208e47-3005-4773-a42c-ee52effee7ba",
+    "title": "Laptop pilot observations",
+    "body": "On six company laptops, the local model completed 31 of 32 single-file summaries without a connection. Three multi-file summaries cut important context, so the pilot supports making single-file summaries the initial offline feature.",
+    "current_revision_id": "0e26bee0-ed83-4490-a796-06b7a4ad5c24"
+  },
+  {
+    "id": "d4bfe357-ffa3-4af8-b576-f039efb49bd7",
+    "title": "Cloud escalation consent",
+    "body": "Cloud inference is permitted only after the developer sees the intended provider and approves the source exposure. Workspace setup can remember a model choice, but it cannot authorize future cloud requests.",
+    "current_revision_id": "4d2cc5ce-d4c5-4755-9e79-ea23ba129a46"
+  },
+  {
+    "id": "712ff9c1-bee0-4317-9374-a128ff28c8f4",
+    "title": "Граница на съгласието при облачна заявка",
+    "body": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове. Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача.",
+    "current_revision_id": "001cc6b3-95cb-4d87-bbe3-912b474ca05f"
+  },
+  {
+    "id": "01f5800e-2b52-4984-88ee-e7f92465474e",
+    "title": "Old default review path",
+    "body": "The August design sent every code review through the larger cloud model. That gave us a uniform baseline, but it made small formatting changes cost as much to initiate as changes to the release logic.",
+    "current_revision_id": "2c1e21f0-af13-493a-af00-65794b005d7b"
+  },
+  {
+    "id": "79b47d09-083f-45d2-84c9-e1da56852d62",
+    "title": "Нов маршрут за преглед",
+    "body": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел. Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение.",
+    "current_revision_id": "4329382d-e94f-4883-a20b-d87b4baf58af"
+  },
+  {
+    "id": "d4d0eafc-480f-40ae-b30f-c1cf33dae249",
+    "title": "Резерв при прекъсната заявка",
+    "body": "При прекъсване след изпращане държим резерва до изясняване на потреблението. Ако доставчикът върне надеждни данни, освобождаваме само неизползваната част и пазим отделно сумата по конфигурираната тарифа.",
+    "current_revision_id": "5683f780-f262-4826-860f-69d309e329be"
+  },
+  {
+    "id": "d0c25402-a699-4e37-a579-13806718ca3e",
+    "title": "Source boundaries for agent tools",
+    "body": "An agent may read a source only while the project still owns it and the workspace permission remains active. Cached search results do not carry permission forward after a document is moved or access is revoked.",
+    "current_revision_id": "5ba1f63b-8d93-4302-9e83-bdd31ac5a11e"
+  },
+  {
+    "id": "bb5e2a37-c721-49d3-a449-79f5f33de900",
+    "title": "Смяна на достъпа по време на работа",
+    "body": "Преди агентът да използва кеширана препратка, проверяваме дали документът все още е в същия проект и дали достъпът е разрешен. Преместен файл не се отваря от стария работен процес.",
+    "current_revision_id": "deb5de26-12ae-4f07-ae09-b2df21ebed6b"
+  },
+  {
+    "id": "1e842793-d2c1-410a-947a-6cce7460fadf",
+    "title": "Redacted traces for team support",
+    "body": "Support staff need run identifiers, stage names, usage totals, and failure categories. They do not need source text or secrets in trace events. If an example is needed, the workspace owner prepares a separate redacted capture.",
+    "current_revision_id": "73f60ea8-cd95-467a-9d64-31ecc27951fa"
+  },
+  {
+    "id": "2cf3e0b1-739a-4704-98b5-e989ca2681ed",
+    "title": "Локално пазене на учебни примери",
+    "body": "Материалите за вътрешното обучение остават в локалната папка, докато авторът не приключи прегледа. Това правило важи за учебните файлове, а не за телеметрията на платформата.",
+    "current_revision_id": "e4442c72-e573-4566-ba6c-059c199b1d66"
+  },
+  {
+    "id": "96cf49e8-cf60-40b4-93a2-c6241518b939",
+    "title": "Isolation test with a moved source",
+    "body": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace. The run kept its earlier trace, and the owner could still inspect why the original tool request was denied.",
+    "current_revision_id": "639f0df0-09b4-44c1-b515-688eac55f714"
+  },
+  {
+    "id": "e42f1b48-b575-4f91-af99-29a93b493d23",
+    "title": "Proof requirement for changing build rules",
+    "body": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command. The proposal may stay in draft while the checks are unavailable.",
+    "current_revision_id": "b2c50ead-21ca-4384-8f4a-a0ec0c5f6c91"
+  },
+  {
+    "id": "19000cd1-7abb-478a-b68d-835399294ca7",
+    "title": "Резултат от повторяемите проверки",
+    "body": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора. При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване.",
+    "current_revision_id": "bb5ada8d-ed24-4070-8ab9-ec73f6f1753a"
+  },
+  {
+    "id": "e2d22a04-9812-4503-b00e-fa872f1345ac",
+    "title": "Choosing the first verification template",
+    "body": "Because the clean-checkout experiment revealed local-only passes, the first review template should ask for the command, source revision, and exit status together. That decision comes from the experiment rather than a preference for longer reports.",
+    "current_revision_id": "27e32f80-0bd6-49f3-babc-0f107a64443f"
+  },
+  {
+    "id": "19ab8cb3-4af6-4762-a854-77515bbbf831",
+    "title": "Време за възстановяване на контекста",
+    "body": "Шаблонът за предаване на задача съдържа целта, нерешените въпроси и една команда за възпроизвеждане. Не е нужен пълен чат, стига следващият разработчик да може да започне от правилната ревизия.",
+    "current_revision_id": "cd09d458-6c22-4685-be0d-c1bb96d77e16"
+  },
+  {
+    "id": "4b0bc2d4-6656-4115-9901-281261785684",
+    "title": "Editor shortcuts for recurring reviews",
+    "body": "Offer a shortcut to open the current review checklist in the editor. The shortcut changes navigation only, and a developer can keep using the checklist through the menu when they prefer.",
+    "current_revision_id": "1049f29a-27f1-4d26-be13-7f582db45957"
+  },
+  {
+    "id": "1e2e5799-c7f6-4af0-8461-021f836166e5",
+    "title": "Read-only reviewer role",
+    "body": "A reviewer agent can comment on a proposed patch and request a check. Only the owner agent writes to the working branch after the required checks, so review and execution leave different entries in the run ledger.",
+    "current_revision_id": "8375a5c7-a363-44dc-a749-20d6f78b0351"
+  },
+  {
+    "id": "e84f751c-f2a8-46fd-bfa0-456a9d879d60",
+    "title": "Отказ при незавършено предаване",
+    "body": "Ако работникът загуби връзка преди запис на контролната точка, новият работник чака възстановяването на журнала. Не приемаме последното съобщение в чата за доказателство, че стъпката е приключила.",
+    "current_revision_id": "4a0ba61a-861b-474b-a654-ef0d349a4c88"
+  },
+  {
+    "id": "c4242784-09c5-41b6-87df-e7eefdfb06c7",
+    "title": "Restart during provider response",
+    "body": "If the application stops after dispatch, preserve the attempt identifier and reservation. On restart, mark the result uncertain until a response or an operator can reconcile it, leaving unrelated completed steps intact.",
+    "current_revision_id": "e309c547-7d74-42b8-b169-e6309e4c99b8"
+  },
+  {
+    "id": "ae20a7af-254e-4ea9-ae67-968c5c2efb79",
+    "title": "Тест на възстановяването след прекъсване",
+    "body": "При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката. Другите завършени стъпки останаха видими, което подкрепя отделното състояние „неизвестен резултат“.",
+    "current_revision_id": "136fdbdf-30c8-40b7-b8c9-4f5d4bf235e1"
+  },
+  {
+    "id": "3b177340-9987-4704-a073-6ae3a534de84",
+    "title": "Среща на екипа във вторник",
+    "body": "За следващия вторник избираме заседателната стая до терасата и оставяме 15 минути за неформални срещи. Кафето е по желание, а списъкът с посетители е при рецепцията.",
+    "current_revision_id": "95309c6b-d935-4d9c-b6c6-36c011c7a126"
+  },
+  {
+    "id": "cc0c52cc-b457-460f-a1e6-375261e073fd",
+    "title": "Localized onboarding reminders",
+    "body": "Test Bulgarian and English onboarding messages with people using the language they prefer. Measure whether each person can find the project selector and identify the source of an idea without hints.",
+    "current_revision_id": "ccbbd440-b3d5-46c6-9921-28897e667e55"
+  },
+  {
+    "id": "bd86a714-81c4-4ff5-8112-5909179320dd",
+    "title": "Избор на етикет за настройките",
+    "body": "В първите интервюта четирима души потърсиха разходите под настройките на проекта, а двама под глобалните настройки. Затова в прототипа оставяме кратка препратка до сумата за конкретния проект.",
+    "current_revision_id": "d0f29617-ac3d-4467-8b96-e3db4e11b631"
+  },
+  {
+    "id": "4c2783a4-c3cc-4a9d-8c65-6170d04bf71b",
+    "title": "User-facing service notice",
+    "body": "When the status page is delayed, place a plain notice in the app that shows the last confirmed update. The notice needs a timestamp and wording that distinguishes an outage from an unknown state.",
+    "current_revision_id": "8bc8b93e-1f64-4c2b-933f-b0af6688cccf"
+  },
+  {
+    "id": "4fca7404-7509-4387-b461-1d3f86fb53da",
+    "title": "Поддръжка на растенията в офиса",
+    "body": "Сукулентите край северния прозорец се поливат веднъж на две седмици. Ако почвата още е влажна, пропускаме поливането и проверяваме отново след няколко дни.",
+    "current_revision_id": "bbcacf49-dd03-4888-a872-7a14395680db"
+  },
+  {
+    "id": "75ff3559-d3cf-42c9-8a25-3a2a7dfb8f3c",
+    "title": "Quiet hours for release notifications",
+    "body": "For the beta, send release notifications in the workspace’s local business hours. An urgent incident page follows the on-call schedule, which is a separate notification policy.",
+    "current_revision_id": "5fa42f5a-226a-42f6-842f-feb00394369f"
+  }
+]

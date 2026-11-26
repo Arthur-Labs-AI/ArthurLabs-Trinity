@@ -1,0 +1,416 @@
+[
+  {
+    "case": "G01",
+    "original_source_review": "disputed",
+    "kind": "supports",
+    "original_assertions": {
+      "a": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+      "b": "That decision comes from the experiment rather than a preference for longer reports."
+    },
+    "pairs": [
+      {
+        "a": "cg2:40cce70e0304dba89bf1b6104f84944e5f11c0b2887e22645edb7a401a9ce526",
+        "b": "cg2:00bc4e824e4999c3a8c08e4d51c69ffbee7b55afa32af91569dd855626505790",
+        "a_statement": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+        "b_statement": "That decision comes from the experiment rather than a preference for longer reports",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ],
+    "coverage_note": "Aligned by original source assertions."
+  },
+  {
+    "case": "G02",
+    "original_source_review": "disputed",
+    "kind": "supports",
+    "original_assertions": {
+      "a": "Провалът при чисто копие подкрепя изискването за проверка в чист checkout преди публикуване.",
+      "b": "The first review template should ask for the command, source revision, and exit status together, based on the clean-checkout experiment."
+    },
+    "pairs": [
+      {
+        "a": "cg2:b70a783bbf93d41ce9bb19b9de4a2182107b472be1eb4c3ca85d11f677f2469a",
+        "b": "cg2:6d99f4c348b3b059127755e6d354c1c257bc1cb3359dbcd194d96dea85fbd459",
+        "a_statement": "Изисква се проверка в чист checkout преди публикуване.",
+        "b_statement": "the first review template should ask for the command, source revision, and exit status together",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ],
+    "coverage_note": "Aligned by original source assertions."
+  },
+  {
+    "case": "G03",
+    "original_source_review": "defensible",
+    "kind": "supports",
+    "original_assertions": {
+      "a": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+      "b": "run the affected tests in a clean checkout and attach a reproducible command"
+    },
+    "pairs": [
+      {
+        "a": "cg2:40cce70e0304dba89bf1b6104f84944e5f11c0b2887e22645edb7a401a9ce526",
+        "b": "cg2:dec7c0dd730d099dc460c46e30f4f267a77b81254a112248809c6d401c15a68a",
+        "a_statement": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+        "b_statement": "run the affected tests in a clean checkout",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      },
+      {
+        "a": "cg2:40cce70e0304dba89bf1b6104f84944e5f11c0b2887e22645edb7a401a9ce526",
+        "b": "cg2:578c3f6cc9e686a829dead7522b3701e71d920811e8016e67b5829b65ba00ed9",
+        "a_statement": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+        "b_statement": "attach a reproducible command",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ],
+    "coverage_note": "Aligned by original source assertions."
+  },
+  {
+    "case": "G04",
+    "original_source_review": "defensible",
+    "kind": "supports",
+    "original_assertions": {
+      "a": "Cached search results do not carry permission forward after a document is moved or access is revoked.",
+      "b": "The agent refused an old citation after the file moved out of the original workspace."
+    },
+    "pairs": [
+      {
+        "a": "cg2:9a50e927f5f145531046c984d13160ebb31f2457eaddab4c614bcd188c7d9447",
+        "b": "cg2:ac77610a1bfa31c163f4fe4f3e1a139fead1e6ad9dc575cd904a0ff9122d95cf",
+        "a_statement": "Cached search results do not carry permission forward after a document is moved or access is revoked.",
+        "b_statement": "the agent refused an old citation after the file moved out of the original workspace",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ],
+    "coverage_note": "Aligned by original source assertions."
+  },
+  {
+    "case": "G05",
+    "original_source_review": "defensible",
+    "kind": "supports",
+    "original_assertions": {
+      "a": "preserve the attempt identifier and reservation if the application stops after dispatch",
+      "b": "платформата запази идентификатора на опита и не повтори заявката"
+    },
+    "pairs": [
+      {
+        "a": "cg2:d91e68f4ddc194b2d6d9620645babecbb3e731d0fcf5c5f9a4080357c9aed732",
+        "b": "cg2:14b325362ff78b3a61a5327e02c63333b739b659af9f2a1c544230bb3fa8ffd4",
+        "a_statement": "preserve the attempt identifier and reservation if the application stops after dispatch",
+        "b_statement": "платформата запази идентификатора на опита",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      },
+      {
+        "a": "cg2:d91e68f4ddc194b2d6d9620645babecbb3e731d0fcf5c5f9a4080357c9aed732",
+        "b": "cg2:40ccc582607d36166e5ae0aae39e461f19499d8f23125dea5adba332876f5e09",
+        "a_statement": "preserve the attempt identifier and reservation if the application stops after dispatch",
+        "b_statement": "платформата не повтори заявката",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ],
+    "coverage_note": "Aligned by original source assertions."
+  },
+  {
+    "case": "G06",
+    "original_source_review": "defensible",
+    "kind": "supports",
+    "original_assertions": {
+      "a": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет.",
+      "b": "The local model completed 31 of 32 single-file summaries without a connection on six company laptops."
+    },
+    "pairs": [
+      {
+        "a": "cg2:f6710ff1bae94c0c13e9b8c7a0ab3bb90d12e445299b180fbf1e46704d147fca",
+        "b": "cg2:d7c7a8fc2c7020f570b7a83e2622c362d8bc625c465fc9a0b2bf5d8618d09adf",
+        "a_statement": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет.",
+        "b_statement": "The local model completed 31 of 32 single-file summaries without a connection on six company laptops.",
+        "selected_classified": true,
+        "s1": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "b_to_a"
+          }
+        },
+        "s2": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "b_to_a"
+          }
+        },
+        "effective": {
+          "state": "classified",
+          "detail": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "b_to_a"
+          }
+        },
+        "classification_failure": null,
+        "relation_id": "e25b33164d084a41510322d480872f09c230b3036e0432cb1cf43c1ceee9f1d2",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "supports",
+        "direction": "b_to_a",
+        "native_a": "cg2:f6710ff1bae94c0c13e9b8c7a0ab3bb90d12e445299b180fbf1e46704d147fca",
+        "native_b": "cg2:d7c7a8fc2c7020f570b7a83e2622c362d8bc625c465fc9a0b2bf5d8618d09adf",
+        "selected": true,
+        "decision_completed": true
+      }
+    ],
+    "coverage_note": "Aligned by original source assertions."
+  },
+  {
+    "case": "G07",
+    "original_source_review": "incorrect",
+    "kind": "contradicts",
+    "original_assertions": {
+      "a": "The onboarding demo must queue a new capture without internet access, for the default demo profile on the company laptop.",
+      "b": "В базовия демонстрационен профил записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията."
+    },
+    "pairs": [],
+    "coverage_note": "No fresh claim: baseline source extraction timed out; cannot claim policy prevention from absence."
+  },
+  {
+    "case": "G08",
+    "original_source_review": "incorrect",
+    "kind": "contradicts",
+    "original_assertions": {
+      "a": "This baseline applies to the default demo profile on the company laptop.",
+      "b": "В базовия демонстрационен профил записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията."
+    },
+    "pairs": [],
+    "coverage_note": "No fresh claim: baseline source extraction timed out; cannot claim policy prevention from absence."
+  },
+  {
+    "case": "G09",
+    "original_source_review": "incorrect",
+    "kind": "contradicts",
+    "original_assertions": {
+      "a": "This baseline applies to the default demo profile on the company laptop.",
+      "b": "Забраната за отваряне преди онлайн проверка важи и ако бележките вече са кеширани."
+    },
+    "pairs": [],
+    "coverage_note": "No fresh claim: baseline source extraction timed out; cannot claim policy prevention from absence."
+  },
+  {
+    "case": "G10",
+    "original_source_review": "incorrect",
+    "kind": "supersedes",
+    "original_assertions": {
+      "a": "That gave us a uniform baseline.",
+      "b": "Оттук нататък локалните проверки са първи."
+    },
+    "pairs": [
+      {
+        "a": "cg2:743f05bba9496d005b6b29a394f77e1eb5752beb856572968e0160184bf6ab64",
+        "b": "cg2:8eda907f95e40363bb1833495a94b43416be800f5779d1dc78351b3d0225f002",
+        "a_statement": "That August design gave us a uniform baseline.",
+        "b_statement": "Оттук нататък локалните проверки са първи.",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ],
+    "coverage_note": "Aligned by original source assertions."
+  },
+  {
+    "case": "G11",
+    "original_source_review": "defensible",
+    "kind": "duplicates",
+    "original_assertions": {
+      "a": "Workspace setup cannot authorize future cloud requests.",
+      "b": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове."
+    },
+    "pairs": [
+      {
+        "a": "cg2:55b97046c26961e858d14aa7d01fd583c70fcbcef91318795c41f1c6c676c4c7",
+        "b": "cg2:f177a0142e50c8fd33231362d079adc962e6ef7b8fca325277e41e9e6768988e",
+        "a_statement": "Workspace setup cannot authorize future cloud requests.",
+        "b_statement": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове.",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ],
+    "coverage_note": "Aligned by original source assertions."
+  },
+  {
+    "case": "G12",
+    "original_source_review": "defensible",
+    "kind": "supersedes",
+    "original_assertions": {
+      "a": "Оттук нататък локалните проверки са първи.",
+      "b": "The August design sent every code review through the larger cloud model."
+    },
+    "pairs": [
+      {
+        "a": "cg2:8eda907f95e40363bb1833495a94b43416be800f5779d1dc78351b3d0225f002",
+        "b": "cg2:0dd4d7a27e928b322baa339c888e45ec94bb0b28f933472b79973161a7b33566",
+        "a_statement": "Оттук нататък локалните проверки са първи.",
+        "b_statement": "The August design sent every code review through the larger cloud model.",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ],
+    "coverage_note": "Aligned by original source assertions."
+  },
+  {
+    "case": "G13",
+    "original_source_review": "incorrect",
+    "kind": "supersedes",
+    "original_assertions": {
+      "a": "Облачният модел се използва само за нерешени въпроси след потвърждение.",
+      "b": "It made small formatting changes cost as much to initiate as changes to the release logic."
+    },
+    "pairs": [
+      {
+        "a": "cg2:8bbcbce8d08982a472e3537895822eb1832684c9adcdbc2d965843e043cc1017",
+        "b": "cg2:cd91ed8fa6ae8dcae4fe4bafbd49c6a7f10c6506e7b4a6bcd257903f8c52abaa",
+        "a_statement": "облачният модел се използва само за нерешени въпроси след потвърждение.",
+        "b_statement": "It made small formatting changes cost as much to initiate as changes to the release logic.",
+        "selected_classified": false,
+        "s1": null,
+        "s2": null,
+        "effective": null,
+        "classification_failure": null,
+        "relation_id": null,
+        "status": null,
+        "reason": null,
+        "kind": null,
+        "direction": null,
+        "native_a": null,
+        "native_b": null,
+        "selected": false,
+        "decision_completed": false
+      }
+    ],
+    "coverage_note": "Aligned by original source assertions."
+  }
+]

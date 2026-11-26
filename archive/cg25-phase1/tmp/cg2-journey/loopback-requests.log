@@ -1,0 +1,18 @@
+127.0.0.1 - - [22/Nov/2026 14:42:40] "POST /v1/responses/input_tokens HTTP/1.1" 200 -
+cg2_extraction
+127.0.0.1 - - [22/Nov/2026 14:42:42] "POST /v1/responses HTTP/1.1" 200 -
+127.0.0.1 - - [22/Nov/2026 14:42:43] "POST /v1/embeddings HTTP/1.1" 200 -
+127.0.0.1 - - [22/Nov/2026 14:42:43] "POST /v1/responses/input_tokens HTTP/1.1" 200 -
+cg2_extraction
+127.0.0.1 - - [22/Nov/2026 14:42:45] "POST /v1/responses HTTP/1.1" 200 -
+127.0.0.1 - - [22/Nov/2026 14:42:46] "POST /v1/systemone HTTP/1.1" 200 -
+127.0.0.1 - - [22/Nov/2026 14:42:46] "POST /v1/responses/input_tokens HTTP/1.1" 200 -
+cg2_scr_classification
+127.0.0.1 - - [22/Nov/2026 14:42:48] "POST /v1/responses HTTP/1.1" 200 -
+127.0.0.1 - - [22/Nov/2026 14:42:48] "POST /v1/responses/input_tokens HTTP/1.1" 200 -
+cg2_scr_blind_reading
+127.0.0.1 - - [22/Nov/2026 14:42:49] "POST /v1/responses HTTP/1.1" 200 -
+127.0.0.1 - - [22/Nov/2026 14:42:49] "POST /v1/responses/input_tokens HTTP/1.1" 200 -
+cg2_scr_evidence_review
+127.0.0.1 - - [22/Nov/2026 14:42:51] "POST /v1/responses HTTP/1.1" 200 -
+127.0.0.1 - - [22/Nov/2026 14:42:52] "POST /v1/embeddings HTTP/1.1" 200 -

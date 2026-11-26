@@ -1,0 +1,8 @@
+{"arm":null,"attempt":"p1-bg-report-extension","case":"p1-bg-report-extension","ceiling_microusd":31460,"input_bound":262144,"model":"drex-max-v1.1","number":1,"output_bound":null,"provider":"drex","reserved_microusd":7865,"settled_before_microusd":0,"stage":"system_one","state":"reserved"}
+{"estimated_microusd":58,"failure":null,"held_microusd":0,"input_tokens":1920,"number":1,"output_tokens":444,"stage":"system_one","state":"reconciled"}
+{"arm":null,"attempt":"p1-41","case":"p1-41","ceiling_microusd":31460,"input_bound":262144,"model":"drex-max-v1.1","number":2,"output_bound":null,"provider":"drex","reserved_microusd":7865,"settled_before_microusd":58,"stage":"system_one","state":"reserved"}
+{"estimated_microusd":57,"failure":null,"held_microusd":0,"input_tokens":1898,"number":2,"output_tokens":431,"stage":"system_one","state":"reconciled"}
+{"arm":null,"attempt":"p1-26","case":"p1-26","ceiling_microusd":31460,"input_bound":262144,"model":"drex-max-v1.1","number":3,"output_bound":null,"provider":"drex","reserved_microusd":7865,"settled_before_microusd":115,"stage":"system_one","state":"reserved"}
+{"estimated_microusd":62,"failure":null,"held_microusd":0,"input_tokens":2034,"number":3,"output_tokens":439,"stage":"system_one","state":"reconciled"}
+{"arm":null,"attempt":"p1-17","case":"p1-17","ceiling_microusd":31460,"input_bound":262144,"model":"drex-max-v1.1","number":4,"output_bound":null,"provider":"drex","reserved_microusd":7865,"settled_before_microusd":177,"stage":"system_one","state":"reserved"}
+{"estimated_microusd":57,"failure":null,"held_microusd":0,"input_tokens":1897,"number":4,"output_tokens":433,"stage":"system_one","state":"reconciled"}

@@ -1,0 +1,1390 @@
+{
+  "label_status": "codex_generated_development_reference",
+  "approval_digest": "99b56ca2e0328c291bf3f9505f3495b43ad05e2b7e288034c5795f0c14c79ec9",
+  "primary": {
+    "planned": 8,
+    "recorded": 8,
+    "scored": 8,
+    "missing_or_failed": [],
+    "kind_accuracy": {
+      "n": 7,
+      "d": 8,
+      "rate": 0.875
+    },
+    "kind_accuracy_over_planned": {
+      "n": 7,
+      "d": 8,
+      "rate": 0.875
+    },
+    "joint_accuracy": {
+      "n": 7,
+      "d": 8,
+      "rate": 0.875
+    },
+    "direction_given_correct_kind": {
+      "n": 4,
+      "d": 4,
+      "rate": 1.0
+    },
+    "kind_and_direction_on_directional_references": {
+      "n": 4,
+      "d": 5,
+      "rate": 0.8
+    },
+    "false_no_relation": {
+      "n": 0,
+      "d": 7,
+      "rate": 0.0
+    },
+    "confusion_matrix": {
+      "duplicates": {
+        "duplicates": 1,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "extends": {
+        "duplicates": 0,
+        "extends": 1,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "depends_on": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 1,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "contradicts": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 1,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "derived_from": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 1,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "supersedes": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 1,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "supports": {
+        "duplicates": 0,
+        "extends": 1,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 0,
+        "uncertain": 0
+      },
+      "no_relation": {
+        "duplicates": 0,
+        "extends": 0,
+        "depends_on": 0,
+        "contradicts": 0,
+        "derived_from": 0,
+        "supersedes": 0,
+        "supports": 0,
+        "no_relation": 1,
+        "uncertain": 0
+      }
+    },
+    "per_kind": {
+      "duplicates": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "extends": {
+        "precision": {
+          "n": 1,
+          "d": 2,
+          "rate": 0.5
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "depends_on": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "contradicts": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "derived_from": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "supersedes": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      },
+      "supports": {
+        "precision": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "recall": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        }
+      },
+      "no_relation": {
+        "precision": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "recall": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        }
+      }
+    },
+    "confidence_vs_joint_correctness": [
+      {
+        "lower": 0,
+        "upper": 0.5,
+        "joint_accuracy": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        },
+        "mean_confidence": 0.33513390551367367
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.7,
+        "joint_accuracy": {
+          "n": 2,
+          "d": 2,
+          "rate": 1.0
+        },
+        "mean_confidence": 0.5584140367758719
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "joint_accuracy": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "mean_confidence": null
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "joint_accuracy": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "mean_confidence": 0.8060743950959295
+      },
+      {
+        "lower": 0.9,
+        "upper": 1,
+        "joint_accuracy": {
+          "n": 4,
+          "d": 4,
+          "rate": 1.0
+        },
+        "mean_confidence": 0.9504398399992571
+      }
+    ],
+    "confidence_brier_joint": 0.06959262862544938,
+    "errors_by_category": {
+      "kind_confusion": 1
+    },
+    "overconfident_error_ids_at_0_90": [],
+    "decisions": [
+      {
+        "id": "fresh-15-swap",
+        "language": "bg",
+        "challenge": "overlap",
+        "reference": "contradicts",
+        "reference_direction": "symmetric",
+        "predicted": "contradicts",
+        "predicted_direction": "symmetric",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.9296692194975752,
+        "margin": 0.905937431815515,
+        "probabilities": {
+          "contradicts": 0.9346928466763198,
+          "depends_on_a_to_b": 0.002559820224135172,
+          "depends_on_b_to_a": 0.0019079955210172324,
+          "derived_from_a_to_b": 0.0014879250674920599,
+          "derived_from_b_to_a": 0.0013903604206430724,
+          "duplicates": 0.002446661047646436,
+          "extends_a_to_b": 0.003137401294353574,
+          "extends_b_to_a": 0.003845306047608711,
+          "no_relation": 0.0017828872439933717,
+          "supersedes_a_to_b": 0.02875541486080483,
+          "supersedes_b_to_a": 0.009715443653962468,
+          "supports_a_to_b": 0.00186534642193163,
+          "supports_b_to_a": 0.0019079955210172324,
+          "uncertain": 0.004504595999074456
+        },
+        "input_tokens": 1755,
+        "output_tokens": 439,
+        "estimated_microusd": 53
+      },
+      {
+        "id": "fresh-28-swap",
+        "language": "bg",
+        "challenge": "observation",
+        "reference": "supports",
+        "reference_direction": "b_to_a",
+        "predicted": "extends",
+        "predicted_direction": "b_to_a",
+        "kind_correct": false,
+        "correct": false,
+        "error": "kind_confusion",
+        "confidence": 0.33513390551367367,
+        "margin": 0.09090965579853999,
+        "probabilities": {
+          "contradicts": 0.004874467166164495,
+          "depends_on_a_to_b": 0.008974478178867182,
+          "depends_on_b_to_a": 0.005974312977150993,
+          "derived_from_a_to_b": 0.024265804174580984,
+          "derived_from_b_to_a": 0.01652309038386835,
+          "duplicates": 0.19419454660142005,
+          "extends_a_to_b": 0.018500375665707485,
+          "extends_b_to_a": 0.38262434083412555,
+          "no_relation": 0.0036332498543001778,
+          "supersedes_a_to_b": 0.001886154906325568,
+          "supersedes_b_to_a": 0.006689244116578514,
+          "supports_a_to_b": 0.025388118607336942,
+          "supports_b_to_a": 0.29171468503558556,
+          "uncertain": 0.014757131497988187
+        },
+        "input_tokens": 1724,
+        "output_tokens": 437,
+        "estimated_microusd": 52
+      },
+      {
+        "id": "fresh-22-swap",
+        "language": "en",
+        "challenge": "conditional_replacement",
+        "reference": "supersedes",
+        "reference_direction": "a_to_b",
+        "predicted": "supersedes",
+        "predicted_direction": "a_to_b",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.8060743950959295,
+        "margin": 0.7724227516567549,
+        "probabilities": {
+          "contradicts": 0.0475034723608939,
+          "depends_on_a_to_b": 0.013394473517789905,
+          "depends_on_b_to_a": 0.011434065380811657,
+          "derived_from_a_to_b": 0.004228781396863254,
+          "derived_from_b_to_a": 0.004134256337115821,
+          "duplicates": 0.004041843982838452,
+          "extends_a_to_b": 0.02522467140706955,
+          "extends_b_to_a": 0.027611928936718433,
+          "no_relation": 0.015340261751541753,
+          "supersedes_a_to_b": 0.8199262240176488,
+          "supersedes_b_to_a": 0.012236413828263126,
+          "supports_a_to_b": 0.0024030830300677034,
+          "supports_b_to_a": 0.004734831400457345,
+          "uncertain": 0.00778569265192027
+        },
+        "input_tokens": 1685,
+        "output_tokens": 436,
+        "estimated_microusd": 51
+      },
+      {
+        "id": "fresh-19-swap",
+        "language": "bg",
+        "challenge": "lineage",
+        "reference": "derived_from",
+        "reference_direction": "a_to_b",
+        "predicted": "derived_from",
+        "predicted_direction": "a_to_b",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.9141224311994413,
+        "margin": 0.8976735789750722,
+        "probabilities": {
+          "contradicts": 0.0016402505258507718,
+          "depends_on_a_to_b": 0.022582964281551782,
+          "depends_on_b_to_a": 0.003537668797397088,
+          "derived_from_a_to_b": 0.920256543256624,
+          "derived_from_b_to_a": 0.010470662809665736,
+          "duplicates": 0.0018785265085546792,
+          "extends_a_to_b": 0.002886400475089277,
+          "extends_b_to_a": 0.003785913541041948,
+          "no_relation": 0.004965751224049023,
+          "supersedes_a_to_b": 0.0009534146433257184,
+          "supersedes_b_to_a": 0.002355026436310936,
+          "supports_a_to_b": 0.00230238482203144,
+          "supports_b_to_a": 0.01884682388111058,
+          "uncertain": 0.003537668797397088
+        },
+        "input_tokens": 1714,
+        "output_tokens": 438,
+        "estimated_microusd": 52
+      },
+      {
+        "id": "fresh-29-swap",
+        "language": "en",
+        "challenge": "reported_vs_observed",
+        "reference": "no_relation",
+        "reference_direction": "-",
+        "predicted": "no_relation",
+        "predicted_direction": "-",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.5183256394048531,
+        "margin": 0.32896198802959853,
+        "probabilities": {
+          "contradicts": 0.22376896284633654,
+          "depends_on_a_to_b": 0.005745234310342927,
+          "depends_on_b_to_a": 0.004186564374659322,
+          "derived_from_a_to_b": 0.005491260766462133,
+          "derived_from_b_to_a": 0.006579833497395128,
+          "duplicates": 0.010577665341059288,
+          "extends_a_to_b": 0.007535673195759845,
+          "extends_b_to_a": 0.01184346783718275,
+          "no_relation": 0.552730950875935,
+          "supersedes_a_to_b": 0.01739332183559667,
+          "supersedes_b_to_a": 0.010577665341059288,
+          "supports_a_to_b": 0.02281374620281137,
+          "supports_b_to_a": 0.017004531890424005,
+          "uncertain": 0.10375112168497573
+        },
+        "input_tokens": 1662,
+        "output_tokens": 429,
+        "estimated_microusd": 50
+      },
+      {
+        "id": "fresh-09-swap",
+        "language": "en",
+        "challenge": "implicit_prerequisite",
+        "reference": "depends_on",
+        "reference_direction": "b_to_a",
+        "predicted": "depends_on",
+        "predicted_direction": "b_to_a",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.5985024341468907,
+        "margin": 0.4727670377939998,
+        "probabilities": {
+          "contradicts": 0.025308009379091966,
+          "depends_on_a_to_b": 0.0331949531815652,
+          "depends_on_b_to_a": 0.6271808317078271,
+          "derived_from_a_to_b": 0.008746189401976925,
+          "derived_from_b_to_a": 0.0131383268543539,
+          "duplicates": 0.014060273741930739,
+          "extends_a_to_b": 0.009792829197946442,
+          "extends_b_to_a": 0.022603132156628514,
+          "no_relation": 0.1544137939138273,
+          "supersedes_a_to_b": 0.0018381754549343062,
+          "supersedes_b_to_a": 0.008359556449346597,
+          "supports_a_to_b": 0.0331949531815652,
+          "supports_b_to_a": 0.03473024951731021,
+          "uncertain": 0.013438725861695606
+        },
+        "input_tokens": 1644,
+        "output_tokens": 430,
+        "estimated_microusd": 50
+      },
+      {
+        "id": "fresh-05-swap",
+        "language": "en",
+        "challenge": "same_report",
+        "reference": "extends",
+        "reference_direction": "b_to_a",
+        "predicted": "extends",
+        "predicted_direction": "b_to_a",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.9647722949062119,
+        "margin": 0.9521852733336559,
+        "probabilities": {
+          "contradicts": 0.001471745040543944,
+          "depends_on_a_to_b": 0.0010484912391227578,
+          "depends_on_b_to_a": 0.001285065946526096,
+          "derived_from_a_to_b": 0.0011739622922247654,
+          "derived_from_b_to_a": 0.0011220663141057177,
+          "duplicates": 0.015103286222112289,
+          "extends_a_to_b": 0.0034746501895830777,
+          "extends_b_to_a": 0.9672885595557682,
+          "no_relation": 0.000764037930460661,
+          "supersedes_a_to_b": 0.0005694858418328253,
+          "supersedes_b_to_a": 0.0019303981847720202,
+          "supports_a_to_b": 0.0010484912391227578,
+          "supports_b_to_a": 0.0023130747220327006,
+          "uncertain": 0.0014066852817921905
+        },
+        "input_tokens": 1692,
+        "output_tokens": 446,
+        "estimated_microusd": 51
+      },
+      {
+        "id": "fresh-02-swap",
+        "language": "en",
+        "challenge": "exception",
+        "reference": "duplicates",
+        "reference_direction": "symmetric",
+        "predicted": "duplicates",
+        "predicted_direction": "symmetric",
+        "kind_correct": true,
+        "correct": true,
+        "error": null,
+        "confidence": 0.9931954143938004,
+        "margin": 0.9922033491209918,
+        "probabilities": {
+          "contradicts": 0.0014781071018228856,
+          "depends_on_a_to_b": 0.0004460254099637189,
+          "depends_on_b_to_a": 0.0003639141889201307,
+          "derived_from_a_to_b": 0.00046665452566102615,
+          "derived_from_b_to_a": 0.0003983551679980887,
+          "duplicates": 0.9936814562228147,
+          "extends_a_to_b": 0.0006853286352142809,
+          "extends_b_to_a": 0.0008211862505824574,
+          "no_relation": 0.0002213126628899241,
+          "supersedes_a_to_b": 0.00013158178235155634,
+          "supersedes_b_to_a": 0.0002213126628899241,
+          "supports_a_to_b": 0.00024779674182906275,
+          "supports_b_to_a": 0.0003807453710610515,
+          "uncertain": 0.0004562232760011727
+        },
+        "input_tokens": 1687,
+        "output_tokens": 451,
+        "estimated_microusd": 51
+      }
+    ]
+  },
+  "by_language": {
+    "bg": {
+      "planned": 3,
+      "recorded": 3,
+      "scored": 3,
+      "missing_or_failed": [],
+      "kind_accuracy": {
+        "n": 2,
+        "d": 3,
+        "rate": 0.6666666666666666
+      },
+      "kind_accuracy_over_planned": {
+        "n": 2,
+        "d": 3,
+        "rate": 0.6666666666666666
+      },
+      "joint_accuracy": {
+        "n": 2,
+        "d": 3,
+        "rate": 0.6666666666666666
+      },
+      "direction_given_correct_kind": {
+        "n": 1,
+        "d": 1,
+        "rate": 1.0
+      },
+      "kind_and_direction_on_directional_references": {
+        "n": 1,
+        "d": 2,
+        "rate": 0.5
+      },
+      "false_no_relation": {
+        "n": 0,
+        "d": 3,
+        "rate": 0.0
+      },
+      "confusion_matrix": {
+        "duplicates": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "extends": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "depends_on": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "contradicts": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 1,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "derived_from": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 1,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supersedes": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supports": {
+          "duplicates": 0,
+          "extends": 1,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "no_relation": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        }
+      },
+      "per_kind": {
+        "duplicates": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "extends": {
+          "precision": {
+            "n": 0,
+            "d": 1,
+            "rate": 0.0
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "depends_on": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "contradicts": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "derived_from": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "supersedes": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "supports": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 1,
+            "rate": 0.0
+          }
+        },
+        "no_relation": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        }
+      },
+      "confidence_vs_joint_correctness": [
+        {
+          "lower": 0,
+          "upper": 0.5,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 1,
+            "rate": 0.0
+          },
+          "mean_confidence": 0.33513390551367367
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.7,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.9,
+          "upper": 1,
+          "joint_accuracy": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0
+          },
+          "mean_confidence": 0.9218958253485082
+        }
+      ],
+      "confidence_brier_joint": 0.041545370044674304,
+      "errors_by_category": {
+        "kind_confusion": 1
+      },
+      "overconfident_error_ids_at_0_90": [],
+      "decisions": [
+        {
+          "id": "fresh-15-swap",
+          "language": "bg",
+          "challenge": "overlap",
+          "reference": "contradicts",
+          "reference_direction": "symmetric",
+          "predicted": "contradicts",
+          "predicted_direction": "symmetric",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.9296692194975752,
+          "margin": 0.905937431815515,
+          "probabilities": {
+            "contradicts": 0.9346928466763198,
+            "depends_on_a_to_b": 0.002559820224135172,
+            "depends_on_b_to_a": 0.0019079955210172324,
+            "derived_from_a_to_b": 0.0014879250674920599,
+            "derived_from_b_to_a": 0.0013903604206430724,
+            "duplicates": 0.002446661047646436,
+            "extends_a_to_b": 0.003137401294353574,
+            "extends_b_to_a": 0.003845306047608711,
+            "no_relation": 0.0017828872439933717,
+            "supersedes_a_to_b": 0.02875541486080483,
+            "supersedes_b_to_a": 0.009715443653962468,
+            "supports_a_to_b": 0.00186534642193163,
+            "supports_b_to_a": 0.0019079955210172324,
+            "uncertain": 0.004504595999074456
+          },
+          "input_tokens": 1755,
+          "output_tokens": 439,
+          "estimated_microusd": 53
+        },
+        {
+          "id": "fresh-28-swap",
+          "language": "bg",
+          "challenge": "observation",
+          "reference": "supports",
+          "reference_direction": "b_to_a",
+          "predicted": "extends",
+          "predicted_direction": "b_to_a",
+          "kind_correct": false,
+          "correct": false,
+          "error": "kind_confusion",
+          "confidence": 0.33513390551367367,
+          "margin": 0.09090965579853999,
+          "probabilities": {
+            "contradicts": 0.004874467166164495,
+            "depends_on_a_to_b": 0.008974478178867182,
+            "depends_on_b_to_a": 0.005974312977150993,
+            "derived_from_a_to_b": 0.024265804174580984,
+            "derived_from_b_to_a": 0.01652309038386835,
+            "duplicates": 0.19419454660142005,
+            "extends_a_to_b": 0.018500375665707485,
+            "extends_b_to_a": 0.38262434083412555,
+            "no_relation": 0.0036332498543001778,
+            "supersedes_a_to_b": 0.001886154906325568,
+            "supersedes_b_to_a": 0.006689244116578514,
+            "supports_a_to_b": 0.025388118607336942,
+            "supports_b_to_a": 0.29171468503558556,
+            "uncertain": 0.014757131497988187
+          },
+          "input_tokens": 1724,
+          "output_tokens": 437,
+          "estimated_microusd": 52
+        },
+        {
+          "id": "fresh-19-swap",
+          "language": "bg",
+          "challenge": "lineage",
+          "reference": "derived_from",
+          "reference_direction": "a_to_b",
+          "predicted": "derived_from",
+          "predicted_direction": "a_to_b",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.9141224311994413,
+          "margin": 0.8976735789750722,
+          "probabilities": {
+            "contradicts": 0.0016402505258507718,
+            "depends_on_a_to_b": 0.022582964281551782,
+            "depends_on_b_to_a": 0.003537668797397088,
+            "derived_from_a_to_b": 0.920256543256624,
+            "derived_from_b_to_a": 0.010470662809665736,
+            "duplicates": 0.0018785265085546792,
+            "extends_a_to_b": 0.002886400475089277,
+            "extends_b_to_a": 0.003785913541041948,
+            "no_relation": 0.004965751224049023,
+            "supersedes_a_to_b": 0.0009534146433257184,
+            "supersedes_b_to_a": 0.002355026436310936,
+            "supports_a_to_b": 0.00230238482203144,
+            "supports_b_to_a": 0.01884682388111058,
+            "uncertain": 0.003537668797397088
+          },
+          "input_tokens": 1714,
+          "output_tokens": 438,
+          "estimated_microusd": 52
+        }
+      ]
+    },
+    "en": {
+      "planned": 5,
+      "recorded": 5,
+      "scored": 5,
+      "missing_or_failed": [],
+      "kind_accuracy": {
+        "n": 5,
+        "d": 5,
+        "rate": 1.0
+      },
+      "kind_accuracy_over_planned": {
+        "n": 5,
+        "d": 5,
+        "rate": 1.0
+      },
+      "joint_accuracy": {
+        "n": 5,
+        "d": 5,
+        "rate": 1.0
+      },
+      "direction_given_correct_kind": {
+        "n": 3,
+        "d": 3,
+        "rate": 1.0
+      },
+      "kind_and_direction_on_directional_references": {
+        "n": 3,
+        "d": 3,
+        "rate": 1.0
+      },
+      "false_no_relation": {
+        "n": 0,
+        "d": 4,
+        "rate": 0.0
+      },
+      "confusion_matrix": {
+        "duplicates": {
+          "duplicates": 1,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "extends": {
+          "duplicates": 0,
+          "extends": 1,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "depends_on": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 1,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "contradicts": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "derived_from": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supersedes": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 1,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "supports": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 0,
+          "uncertain": 0
+        },
+        "no_relation": {
+          "duplicates": 0,
+          "extends": 0,
+          "depends_on": 0,
+          "contradicts": 0,
+          "derived_from": 0,
+          "supersedes": 0,
+          "supports": 0,
+          "no_relation": 1,
+          "uncertain": 0
+        }
+      },
+      "per_kind": {
+        "duplicates": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "extends": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "depends_on": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "contradicts": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "derived_from": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "supersedes": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        },
+        "supports": {
+          "precision": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "recall": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          }
+        },
+        "no_relation": {
+          "precision": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "recall": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          }
+        }
+      },
+      "confidence_vs_joint_correctness": [
+        {
+          "lower": 0,
+          "upper": 0.5,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.7,
+          "joint_accuracy": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0
+          },
+          "mean_confidence": 0.5584140367758719
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "joint_accuracy": {
+            "n": 0,
+            "d": 0,
+            "rate": null
+          },
+          "mean_confidence": null
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "joint_accuracy": {
+            "n": 1,
+            "d": 1,
+            "rate": 1.0
+          },
+          "mean_confidence": 0.8060743950959295
+        },
+        {
+          "lower": 0.9,
+          "upper": 1,
+          "joint_accuracy": {
+            "n": 2,
+            "d": 2,
+            "rate": 1.0
+          },
+          "mean_confidence": 0.9789838546500061
+        }
+      ],
+      "confidence_brier_joint": 0.08642098377391441,
+      "errors_by_category": {},
+      "overconfident_error_ids_at_0_90": [],
+      "decisions": [
+        {
+          "id": "fresh-22-swap",
+          "language": "en",
+          "challenge": "conditional_replacement",
+          "reference": "supersedes",
+          "reference_direction": "a_to_b",
+          "predicted": "supersedes",
+          "predicted_direction": "a_to_b",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.8060743950959295,
+          "margin": 0.7724227516567549,
+          "probabilities": {
+            "contradicts": 0.0475034723608939,
+            "depends_on_a_to_b": 0.013394473517789905,
+            "depends_on_b_to_a": 0.011434065380811657,
+            "derived_from_a_to_b": 0.004228781396863254,
+            "derived_from_b_to_a": 0.004134256337115821,
+            "duplicates": 0.004041843982838452,
+            "extends_a_to_b": 0.02522467140706955,
+            "extends_b_to_a": 0.027611928936718433,
+            "no_relation": 0.015340261751541753,
+            "supersedes_a_to_b": 0.8199262240176488,
+            "supersedes_b_to_a": 0.012236413828263126,
+            "supports_a_to_b": 0.0024030830300677034,
+            "supports_b_to_a": 0.004734831400457345,
+            "uncertain": 0.00778569265192027
+          },
+          "input_tokens": 1685,
+          "output_tokens": 436,
+          "estimated_microusd": 51
+        },
+        {
+          "id": "fresh-29-swap",
+          "language": "en",
+          "challenge": "reported_vs_observed",
+          "reference": "no_relation",
+          "reference_direction": "-",
+          "predicted": "no_relation",
+          "predicted_direction": "-",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.5183256394048531,
+          "margin": 0.32896198802959853,
+          "probabilities": {
+            "contradicts": 0.22376896284633654,
+            "depends_on_a_to_b": 0.005745234310342927,
+            "depends_on_b_to_a": 0.004186564374659322,
+            "derived_from_a_to_b": 0.005491260766462133,
+            "derived_from_b_to_a": 0.006579833497395128,
+            "duplicates": 0.010577665341059288,
+            "extends_a_to_b": 0.007535673195759845,
+            "extends_b_to_a": 0.01184346783718275,
+            "no_relation": 0.552730950875935,
+            "supersedes_a_to_b": 0.01739332183559667,
+            "supersedes_b_to_a": 0.010577665341059288,
+            "supports_a_to_b": 0.02281374620281137,
+            "supports_b_to_a": 0.017004531890424005,
+            "uncertain": 0.10375112168497573
+          },
+          "input_tokens": 1662,
+          "output_tokens": 429,
+          "estimated_microusd": 50
+        },
+        {
+          "id": "fresh-09-swap",
+          "language": "en",
+          "challenge": "implicit_prerequisite",
+          "reference": "depends_on",
+          "reference_direction": "b_to_a",
+          "predicted": "depends_on",
+          "predicted_direction": "b_to_a",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.5985024341468907,
+          "margin": 0.4727670377939998,
+          "probabilities": {
+            "contradicts": 0.025308009379091966,
+            "depends_on_a_to_b": 0.0331949531815652,
+            "depends_on_b_to_a": 0.6271808317078271,
+            "derived_from_a_to_b": 0.008746189401976925,
+            "derived_from_b_to_a": 0.0131383268543539,
+            "duplicates": 0.014060273741930739,
+            "extends_a_to_b": 0.009792829197946442,
+            "extends_b_to_a": 0.022603132156628514,
+            "no_relation": 0.1544137939138273,
+            "supersedes_a_to_b": 0.0018381754549343062,
+            "supersedes_b_to_a": 0.008359556449346597,
+            "supports_a_to_b": 0.0331949531815652,
+            "supports_b_to_a": 0.03473024951731021,
+            "uncertain": 0.013438725861695606
+          },
+          "input_tokens": 1644,
+          "output_tokens": 430,
+          "estimated_microusd": 50
+        },
+        {
+          "id": "fresh-05-swap",
+          "language": "en",
+          "challenge": "same_report",
+          "reference": "extends",
+          "reference_direction": "b_to_a",
+          "predicted": "extends",
+          "predicted_direction": "b_to_a",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.9647722949062119,
+          "margin": 0.9521852733336559,
+          "probabilities": {
+            "contradicts": 0.001471745040543944,
+            "depends_on_a_to_b": 0.0010484912391227578,
+            "depends_on_b_to_a": 0.001285065946526096,
+            "derived_from_a_to_b": 0.0011739622922247654,
+            "derived_from_b_to_a": 0.0011220663141057177,
+            "duplicates": 0.015103286222112289,
+            "extends_a_to_b": 0.0034746501895830777,
+            "extends_b_to_a": 0.9672885595557682,
+            "no_relation": 0.000764037930460661,
+            "supersedes_a_to_b": 0.0005694858418328253,
+            "supersedes_b_to_a": 0.0019303981847720202,
+            "supports_a_to_b": 0.0010484912391227578,
+            "supports_b_to_a": 0.0023130747220327006,
+            "uncertain": 0.0014066852817921905
+          },
+          "input_tokens": 1692,
+          "output_tokens": 446,
+          "estimated_microusd": 51
+        },
+        {
+          "id": "fresh-02-swap",
+          "language": "en",
+          "challenge": "exception",
+          "reference": "duplicates",
+          "reference_direction": "symmetric",
+          "predicted": "duplicates",
+          "predicted_direction": "symmetric",
+          "kind_correct": true,
+          "correct": true,
+          "error": null,
+          "confidence": 0.9931954143938004,
+          "margin": 0.9922033491209918,
+          "probabilities": {
+            "contradicts": 0.0014781071018228856,
+            "depends_on_a_to_b": 0.0004460254099637189,
+            "depends_on_b_to_a": 0.0003639141889201307,
+            "derived_from_a_to_b": 0.00046665452566102615,
+            "derived_from_b_to_a": 0.0003983551679980887,
+            "duplicates": 0.9936814562228147,
+            "extends_a_to_b": 0.0006853286352142809,
+            "extends_b_to_a": 0.0008211862505824574,
+            "no_relation": 0.0002213126628899241,
+            "supersedes_a_to_b": 0.00013158178235155634,
+            "supersedes_b_to_a": 0.0002213126628899241,
+            "supports_a_to_b": 0.00024779674182906275,
+            "supports_b_to_a": 0.0003807453710610515,
+            "uncertain": 0.0004562232760011727
+          },
+          "input_tokens": 1687,
+          "output_tokens": 451,
+          "estimated_microusd": 51
+        }
+      ]
+    }
+  },
+  "usage": {
+    "reservations": 8,
+    "settled_requests": 8,
+    "provider_reported_input_tokens": 13563,
+    "provider_reported_output_tokens": 3506,
+    "settled_configured_rate_microusd": 410,
+    "held_microusd": 0,
+    "invoice_microusd": null
+  }
+}

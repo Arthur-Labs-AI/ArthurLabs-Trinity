@@ -1,0 +1,735 @@
+{
+  "p1-17": {
+    "pair": {
+      "id": "p1-17",
+      "a": "cg2:9d1b54300c69ff11f0393e9af392e3e4298d10a59c9feb75fe83925f2b2f5fed",
+      "b": "cg2:b94d1cfb9e1727c4b951cb9e532867cb13190747e666680ea707489d2cbb2436",
+      "a_revision": "0e7afe5e-e90f-49a2-914c-0bc02e1e59a1",
+      "b_revision": "80475113-20ab-452b-9ca2-767355a42e84"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "b3651a5f-6a17-4456-9f22-ad69ee1b5646",
+          "object": "b9037ef4-d742-4847-bb6f-23ebf3dbaddf",
+          "revision": "0e7afe5e-e90f-49a2-914c-0bc02e1e59a1"
+        },
+        "title": "Source A",
+        "body": "Сървърът не приема подписани отчети без инсталиран коренов сертификат."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "b3651a5f-6a17-4456-9f22-ad69ee1b5646",
+          "object": "b9037ef4-d742-4847-bb6f-23ebf3dbaddf",
+          "revision": "0e7afe5e-e90f-49a2-914c-0bc02e1e59a1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "cg2:9d1b54300c69ff11f0393e9af392e3e4298d10a59c9feb75fe83925f2b2f5fed",
+            "statement": "Сървърът не приема подписани отчети без инсталиран коренов сертификат.",
+            "subject": "Сървърът",
+            "predicate": "не приема",
+            "value": "подписани отчети без инсталиран коренов сертификат",
+            "polarity": "positive",
+            "modality": "fact",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 131,
+                "quote": "Сървърът не приема подписани отчети без инсталиран коренов сертификат."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "generation": 0,
+      "publication": "86b3076e1d707c6dd0769ca9edc86f839cf4692416243c4c2302957f575861a7",
+      "claim": {
+        "id": "cg2:9d1b54300c69ff11f0393e9af392e3e4298d10a59c9feb75fe83925f2b2f5fed",
+        "statement": "Сървърът не приема подписани отчети без инсталиран коренов сертификат.",
+        "subject": "Сървърът",
+        "predicate": "не приема",
+        "value": "подписани отчети без инсталиран коренов сертификат",
+        "polarity": "positive",
+        "modality": "fact",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 131,
+            "quote": "Сървърът не приема подписани отчети без инсталиран коренов сертификат."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      }
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "b3651a5f-6a17-4456-9f22-ad69ee1b5646",
+          "object": "161ed1a6-494f-4e5a-9538-0f7e5d7ffd24",
+          "revision": "80475113-20ab-452b-9ca2-767355a42e84"
+        },
+        "title": "Source B",
+        "body": "На сървъра е инсталиран коренов сертификат."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "b3651a5f-6a17-4456-9f22-ad69ee1b5646",
+          "object": "161ed1a6-494f-4e5a-9538-0f7e5d7ffd24",
+          "revision": "80475113-20ab-452b-9ca2-767355a42e84"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "cg2:b94d1cfb9e1727c4b951cb9e532867cb13190747e666680ea707489d2cbb2436",
+            "statement": "На сървъра е инсталиран коренов сертификат.",
+            "subject": "коренов сертификат",
+            "predicate": "е инсталиран",
+            "value": null,
+            "polarity": "positive",
+            "modality": "fact",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 80,
+                "quote": "На сървъра е инсталиран коренов сертификат."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "generation": 0,
+      "publication": "8114f6df10035140af1cdb630524407c1d84cb0fa7d8de796712b3b5e75de40a",
+      "claim": {
+        "id": "cg2:b94d1cfb9e1727c4b951cb9e532867cb13190747e666680ea707489d2cbb2436",
+        "statement": "На сървъра е инсталиран коренов сертификат.",
+        "subject": "коренов сертификат",
+        "predicate": "е инсталиран",
+        "value": null,
+        "polarity": "positive",
+        "modality": "fact",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 80,
+            "quote": "На сървъра е инсталиран коренов сертификат."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      }
+    },
+    "channels": {
+      "lexical_claim": 1,
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 4,
+      "graph_truncated": false,
+      "object_only_pairs": 1
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "2026-11-20T06:45:20.82445Z"
+  },
+  "p1-26": {
+    "pair": {
+      "id": "p1-26",
+      "a": "cg2:686acd4bb18d4b1f8871f7a5e336d91a7f10a1bb49cceefa9121ddfb02def3c3",
+      "b": "cg2:918e1e367bff500fbe327f06eaca5ea91cc175e999397c82252132263928aac5",
+      "a_revision": "509a3dff-b2b1-4396-b858-29eb2b03ca35",
+      "b_revision": "7be5638d-84bf-4cf1-ae21-b6c5aa3d8f56"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "2aac5235-568b-4b8e-a820-8a547ef570d7",
+          "object": "dce1062f-34c9-4ea9-87bd-c7a84ed16303",
+          "revision": "509a3dff-b2b1-4396-b858-29eb2b03ca35"
+        },
+        "title": "Source A",
+        "body": "Измерването показа, че филтърът задържа прах само до 200 часа."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "2aac5235-568b-4b8e-a820-8a547ef570d7",
+          "object": "dce1062f-34c9-4ea9-87bd-c7a84ed16303",
+          "revision": "509a3dff-b2b1-4396-b858-29eb2b03ca35"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "cg2:686acd4bb18d4b1f8871f7a5e336d91a7f10a1bb49cceefa9121ddfb02def3c3",
+            "statement": "филтърът задържа прах само до 200 часа",
+            "subject": "филтърът",
+            "predicate": "задържа прах",
+            "value": "само до 200 часа",
+            "polarity": "positive",
+            "modality": "fact",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 110,
+                "quote": "Измерването показа, че филтърът задържа прах само до 200 часа."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 110,
+                "quote": "Измерването показа, че филтърът задържа прах само до 200 часа."
+              },
+              "status": "active"
+            }
+          }
+        ]
+      },
+      "generation": 0,
+      "publication": "efe8e85651bfc20eadff8510e8fc26d04494641a027618097d16b16dfa48f17a",
+      "claim": {
+        "id": "cg2:686acd4bb18d4b1f8871f7a5e336d91a7f10a1bb49cceefa9121ddfb02def3c3",
+        "statement": "филтърът задържа прах само до 200 часа",
+        "subject": "филтърът",
+        "predicate": "задържа прах",
+        "value": "само до 200 часа",
+        "polarity": "positive",
+        "modality": "fact",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 110,
+            "quote": "Измерването показа, че филтърът задържа прах само до 200 часа."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 110,
+            "quote": "Измерването показа, че филтърът задържа прах само до 200 часа."
+          },
+          "status": "active"
+        }
+      }
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "2aac5235-568b-4b8e-a820-8a547ef570d7",
+          "object": "ddd5d373-1df9-4b25-b6d1-2c3f6298e12f",
+          "revision": "7be5638d-84bf-4cf1-ae21-b6c5aa3d8f56"
+        },
+        "title": "Source B",
+        "body": "От измерването, че филтърът задържа прах само до 200 часа, екипът изведе лимит от 200 часа за смяна."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "2aac5235-568b-4b8e-a820-8a547ef570d7",
+          "object": "ddd5d373-1df9-4b25-b6d1-2c3f6298e12f",
+          "revision": "7be5638d-84bf-4cf1-ae21-b6c5aa3d8f56"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "cg2:f6cdb22db116483d2a809a27c06098341efc90f352c391714a6d40eb57dc6b00",
+            "statement": "филтърът задържа прах само до 200 часа",
+            "subject": "филтърът",
+            "predicate": "задържа прах",
+            "value": "само до 200 часа",
+            "polarity": "positive",
+            "modality": "fact",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 34,
+                "end_utf8": 101,
+                "quote": "филтърът задържа прах само до 200 часа"
+              }
+            ],
+            "context": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 27,
+                "quote": "От измерването"
+              }
+            ],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          },
+          {
+            "id": "cg2:918e1e367bff500fbe327f06eaca5ea91cc175e999397c82252132263928aac5",
+            "statement": "екипът изведе лимит от 200 часа за смяна",
+            "subject": "екипът",
+            "predicate": "изведе лимит за смяна",
+            "value": "лимит от 200 часа",
+            "polarity": "positive",
+            "modality": "fact",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 103,
+                "end_utf8": 173,
+                "quote": "екипът изведе лимит от 200 часа за смяна"
+              }
+            ],
+            "context": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 101,
+                "quote": "От измерването, че филтърът задържа прах само до 200 часа"
+              }
+            ],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "generation": 0,
+      "publication": "45f7951adc209e42de552f1fc4fbf5af182d8220b4af7fc9e6e152aa8b98add6",
+      "claim": {
+        "id": "cg2:918e1e367bff500fbe327f06eaca5ea91cc175e999397c82252132263928aac5",
+        "statement": "екипът изведе лимит от 200 часа за смяна",
+        "subject": "екипът",
+        "predicate": "изведе лимит за смяна",
+        "value": "лимит от 200 часа",
+        "polarity": "positive",
+        "modality": "fact",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 103,
+            "end_utf8": 173,
+            "quote": "екипът изведе лимит от 200 часа за смяна"
+          }
+        ],
+        "context": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 101,
+            "quote": "От измерването, че филтърът задържа прах само до 200 часа"
+          }
+        ],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      }
+    },
+    "channels": {
+      "lexical_claim": 1,
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 5,
+      "graph_truncated": false,
+      "object_only_pairs": 1
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "2026-11-20T06:45:20.924757Z"
+  },
+  "p1-41": {
+    "pair": {
+      "id": "p1-41",
+      "a": "cg2:cece50edcc7f28b2bff025f78d1cef5e9488269e43f56d2238b7348df0fb2707",
+      "b": "cg2:7fa2d2957735b1732cd75441edcd939fbce46eb3c60b031d6a48b07c7f292bce",
+      "a_revision": "09c5e281-c484-46df-99b6-739e755d2fa6",
+      "b_revision": "d5d65689-5fed-43b1-9598-1b82a3000e5a"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "2bb9a244-6474-458e-91cf-861acd0d33b6",
+          "object": "b30b66c0-a27f-47a0-b6af-731798d423cd",
+          "revision": "09c5e281-c484-46df-99b6-739e755d2fa6"
+        },
+        "title": "Source A",
+        "body": "При сух под всички пет опита показаха, че спирачният път е под два метра."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "2bb9a244-6474-458e-91cf-861acd0d33b6",
+          "object": "b30b66c0-a27f-47a0-b6af-731798d423cd",
+          "revision": "09c5e281-c484-46df-99b6-739e755d2fa6"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "cg2:cece50edcc7f28b2bff025f78d1cef5e9488269e43f56d2238b7348df0fb2707",
+            "statement": "При сух под всички пет опита показаха, че спирачният път е под два метра.",
+            "subject": "спирачният път",
+            "predicate": "показаха",
+            "value": "под два метра",
+            "polarity": "positive",
+            "modality": "fact",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 131,
+                "quote": "При сух под всички пет опита показаха, че спирачният път е под два метра."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "generation": 0,
+      "publication": "e8a6ceb951f9f564f054a1762cdca8ef7307a5ecece34067ca2dc923f64d62a0",
+      "claim": {
+        "id": "cg2:cece50edcc7f28b2bff025f78d1cef5e9488269e43f56d2238b7348df0fb2707",
+        "statement": "При сух под всички пет опита показаха, че спирачният път е под два метра.",
+        "subject": "спирачният път",
+        "predicate": "показаха",
+        "value": "под два метра",
+        "polarity": "positive",
+        "modality": "fact",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 131,
+            "quote": "При сух под всички пет опита показаха, че спирачният път е под два метра."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      }
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "2bb9a244-6474-458e-91cf-861acd0d33b6",
+          "object": "f1ea9862-63c5-4375-96ce-1b62539e09af",
+          "revision": "d5d65689-5fed-43b1-9598-1b82a3000e5a"
+        },
+        "title": "Source B",
+        "body": "При сух под спирачният път е под два метра в изпитаната конфигурация."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "2bb9a244-6474-458e-91cf-861acd0d33b6",
+          "object": "f1ea9862-63c5-4375-96ce-1b62539e09af",
+          "revision": "d5d65689-5fed-43b1-9598-1b82a3000e5a"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "cg2:7fa2d2957735b1732cd75441edcd939fbce46eb3c60b031d6a48b07c7f292bce",
+            "statement": "спирачният път е под два метра",
+            "subject": "спирачният път",
+            "predicate": "е под",
+            "value": "под два метра",
+            "polarity": "positive",
+            "modality": "fact",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 126,
+                "quote": "При сух под спирачният път е под два метра в изпитаната конфигурация."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "generation": 0,
+      "publication": "db34760edc191944456924dd852bcf48d62ddfde90a8b31f3e6bd30d3fc90ca8",
+      "claim": {
+        "id": "cg2:7fa2d2957735b1732cd75441edcd939fbce46eb3c60b031d6a48b07c7f292bce",
+        "statement": "спирачният път е под два метра",
+        "subject": "спирачният път",
+        "predicate": "е под",
+        "value": "под два метра",
+        "polarity": "positive",
+        "modality": "fact",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 126,
+            "quote": "При сух под спирачният път е под два метра в изпитаната конфигурация."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      }
+    },
+    "channels": {
+      "lexical_claim": 1,
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 4,
+      "graph_truncated": false,
+      "object_only_pairs": 1
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "2026-11-20T06:45:21.027507Z"
+  },
+  "p1-bg-report-extension": {
+    "pair": {
+      "id": "p1-bg-report-extension",
+      "a": "cg2:df5d50173883f5ebe36cbef9f3ea07ac14815a0caed9c49890219088550584e2",
+      "b": "cg2:d89151c0ca86c3c527ea1e16ef57c32254ea1fe30be3e08ea58e64114a786dc2",
+      "a_revision": "c60cc1ba-2478-4708-b745-602cdb557feb",
+      "b_revision": "31369de9-326f-4084-aab0-5c1991dd94f1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "60f4e20d-a34c-412e-b84c-c6917c49d047",
+          "object": "a273f33e-6ba5-40aa-bb93-360b4ac96895",
+          "revision": "c60cc1ba-2478-4708-b745-602cdb557feb"
+        },
+        "title": "Contrast A",
+        "body": "Измерванията от април отчитат спад от 3 kPa при затворен вентил."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "60f4e20d-a34c-412e-b84c-c6917c49d047",
+          "object": "a273f33e-6ba5-40aa-bb93-360b4ac96895",
+          "revision": "c60cc1ba-2478-4708-b745-602cdb557feb"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "cg2:df5d50173883f5ebe36cbef9f3ea07ac14815a0caed9c49890219088550584e2",
+            "statement": "Измерванията от април отчитат спад от 3 kPa при затворен вентил.",
+            "subject": "records",
+            "predicate": "отчитат спад от 3 kPa",
+            "value": null,
+            "polarity": "positive",
+            "modality": "assertion",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 113,
+                "quote": "Измерванията от април отчитат спад от 3 kPa при затворен вентил."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "generation": 0,
+      "publication": "49b7f2b975b4873f55b8e2429ee27e7f0df093f59d49bd007ea356f2a8ce5d93",
+      "claim": {
+        "id": "cg2:df5d50173883f5ebe36cbef9f3ea07ac14815a0caed9c49890219088550584e2",
+        "statement": "Измерванията от април отчитат спад от 3 kPa при затворен вентил.",
+        "subject": "records",
+        "predicate": "отчитат спад от 3 kPa",
+        "value": null,
+        "polarity": "positive",
+        "modality": "assertion",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 113,
+            "quote": "Измерванията от април отчитат спад от 3 kPa при затворен вентил."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      }
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "60f4e20d-a34c-412e-b84c-c6917c49d047",
+          "object": "2dc94a60-af5b-4322-9019-9e7f79fe9c1c",
+          "revision": "31369de9-326f-4084-aab0-5c1991dd94f1"
+        },
+        "title": "Contrast B",
+        "body": "Измерванията от април отчитат спад от 3 kPa."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "60f4e20d-a34c-412e-b84c-c6917c49d047",
+          "object": "2dc94a60-af5b-4322-9019-9e7f79fe9c1c",
+          "revision": "31369de9-326f-4084-aab0-5c1991dd94f1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "cg2:d89151c0ca86c3c527ea1e16ef57c32254ea1fe30be3e08ea58e64114a786dc2",
+            "statement": "Измерванията от април отчитат спад от 3 kPa.",
+            "subject": "records",
+            "predicate": "отчитат спад от 3 kPa",
+            "value": null,
+            "polarity": "positive",
+            "modality": "assertion",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 76,
+                "quote": "Измерванията от април отчитат спад от 3 kPa."
+              }
+            ],
+            "context": [],
+            "context_group": null,
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "generation": 0,
+      "publication": "599385c443a282f10f7df7cfe792fdfc204f0fb39cd4fa6db36fe7c19cd0bfc1",
+      "claim": {
+        "id": "cg2:d89151c0ca86c3c527ea1e16ef57c32254ea1fe30be3e08ea58e64114a786dc2",
+        "statement": "Измерванията от април отчитат спад от 3 kPa.",
+        "subject": "records",
+        "predicate": "отчитат спад от 3 kPa",
+        "value": null,
+        "polarity": "positive",
+        "modality": "assertion",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 76,
+            "quote": "Измерванията от април отчитат спад от 3 kPa."
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      }
+    },
+    "channels": {
+      "lexical_claim": 1,
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 4,
+      "graph_truncated": false,
+      "object_only_pairs": 1
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "2026-11-20T06:45:20.367933Z"
+  }
+}

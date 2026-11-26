@@ -1,0 +1,1740 @@
+{
+  "train-kiosk-initial-p1": {
+    "pair": {
+      "id": "train-kiosk-initial-p1",
+      "a": "train-kiosk/a/r1/c1",
+      "b": "train-kiosk/b/r1/c1",
+      "a_revision": "train-kiosk/a/r1",
+      "b_revision": "train-kiosk/b/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "train-kiosk",
+          "object": "train-kiosk/a",
+          "revision": "train-kiosk/a/r1"
+        },
+        "title": "records",
+        "body": "Kiosk transaction records stay on the kiosk."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-kiosk",
+          "object": "train-kiosk/a",
+          "revision": "train-kiosk/a/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-kiosk/a/r1/c1",
+            "statement": "Kiosk transaction records stay on the kiosk.",
+            "subject": "records",
+            "predicate": "stored on kiosk",
+            "modality": "assertion",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 44,
+                "quote": "Kiosk transaction records stay on the kiosk."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-kiosk/a/r1/c1",
+        "statement": "Kiosk transaction records stay on the kiosk.",
+        "subject": "records",
+        "predicate": "stored on kiosk",
+        "modality": "assertion",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 44,
+            "quote": "Kiosk transaction records stay on the kiosk."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "train-kiosk",
+          "object": "train-kiosk/b",
+          "revision": "train-kiosk/b/r1"
+        },
+        "title": "records",
+        "body": "The kiosk keeps transaction records on-device."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-kiosk",
+          "object": "train-kiosk/b",
+          "revision": "train-kiosk/b/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-kiosk/b/r1/c1",
+            "statement": "The kiosk keeps transaction records on-device.",
+            "subject": "records",
+            "predicate": "stored on kiosk",
+            "modality": "assertion",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 46,
+                "quote": "The kiosk keeps transaction records on-device."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-kiosk/b/r1/c1",
+        "statement": "The kiosk keeps transaction records on-device.",
+        "subject": "records",
+        "predicate": "stored on kiosk",
+        "modality": "assertion",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 46,
+            "quote": "The kiosk keeps transaction records on-device."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "train-package-initial-p1": {
+    "pair": {
+      "id": "train-package-initial-p1",
+      "a": "train-package/a/r1/c1",
+      "b": "train-package/b/r1/c1",
+      "a_revision": "train-package/a/r1",
+      "b_revision": "train-package/b/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "train-package",
+          "object": "train-package/a",
+          "revision": "train-package/a/r1"
+        },
+        "title": "release signing key",
+        "body": "Approve the release signing key."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-package",
+          "object": "train-package/a",
+          "revision": "train-package/a/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-package/a/r1/c1",
+            "statement": "Approve the release signing key.",
+            "subject": "release signing key",
+            "predicate": "approve",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 32,
+                "quote": "Approve the release signing key."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-package/a/r1/c1",
+        "statement": "Approve the release signing key.",
+        "subject": "release signing key",
+        "predicate": "approve",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 32,
+            "quote": "Approve the release signing key."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "train-package",
+          "object": "train-package/b",
+          "revision": "train-package/b/r1"
+        },
+        "title": "release",
+        "body": "Release requires an approved signing key."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-package",
+          "object": "train-package/b",
+          "revision": "train-package/b/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-package/b/r1/c1",
+            "statement": "Release requires an approved signing key.",
+            "subject": "release",
+            "predicate": "requires approved signing key",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 41,
+                "quote": "Release requires an approved signing key."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-package/b/r1/c1",
+        "statement": "Release requires an approved signing key.",
+        "subject": "release",
+        "predicate": "requires approved signing key",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 41,
+            "quote": "Release requires an approved signing key."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "train-warehouse-initial-p1": {
+    "pair": {
+      "id": "train-warehouse-initial-p1",
+      "a": "train-warehouse/a/r1/c1",
+      "b": "train-warehouse/b/r1/c1",
+      "a_revision": "train-warehouse/a/r1",
+      "b_revision": "train-warehouse/b/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "train-warehouse",
+          "object": "train-warehouse/a",
+          "revision": "train-warehouse/a/r1"
+        },
+        "title": "склад",
+        "body": "Складът приема пратки само сутрин през юни."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-warehouse",
+          "object": "train-warehouse/a",
+          "revision": "train-warehouse/a/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-warehouse/a/r1/c1",
+            "statement": "Складът приема пратки само сутрин през юни.",
+            "subject": "склад",
+            "predicate": "приема сутрин",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 79,
+                "quote": "Складът приема пратки само сутрин през юни."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [
+              {
+                "field": "body",
+                "start_utf8": 41,
+                "end_utf8": 49,
+                "quote": "само"
+              }
+            ],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 63,
+                "end_utf8": 78,
+                "quote": "през юни"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-warehouse/a/r1/c1",
+        "statement": "Складът приема пратки само сутрин през юни.",
+        "subject": "склад",
+        "predicate": "приема сутрин",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 79,
+            "quote": "Складът приема пратки само сутрин през юни."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [
+          {
+            "field": "body",
+            "start_utf8": 41,
+            "end_utf8": 49,
+            "quote": "само"
+          }
+        ],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 63,
+            "end_utf8": 78,
+            "quote": "през юни"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "train-warehouse",
+          "object": "train-warehouse/b",
+          "revision": "train-warehouse/b/r1"
+        },
+        "title": "склад",
+        "body": "Складът не приема пратки сутрин през юни."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-warehouse",
+          "object": "train-warehouse/b",
+          "revision": "train-warehouse/b/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-warehouse/b/r1/c1",
+            "statement": "Складът не приема пратки сутрин през юни.",
+            "subject": "склад",
+            "predicate": "приема сутрин",
+            "modality": "prohibition",
+            "polarity": "negative",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 75,
+                "quote": "Складът не приема пратки сутрин през юни."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 59,
+                "end_utf8": 74,
+                "quote": "през юни"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-warehouse/b/r1/c1",
+        "statement": "Складът не приема пратки сутрин през юни.",
+        "subject": "склад",
+        "predicate": "приема сутрин",
+        "modality": "prohibition",
+        "polarity": "negative",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 75,
+            "quote": "Складът не приема пратки сутрин през юни."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 59,
+            "end_utf8": 74,
+            "quote": "през юни"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "train-battery-initial-p1": {
+    "pair": {
+      "id": "train-battery-initial-p1",
+      "a": "train-battery/a/r1/c1",
+      "b": "train-battery/b/r1/c1",
+      "a_revision": "train-battery/a/r1",
+      "b_revision": "train-battery/b/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "train-battery",
+          "object": "train-battery/a",
+          "revision": "train-battery/a/r1"
+        },
+        "title": "display",
+        "body": "We chose the smaller display based on the battery test showing a two-hour gain."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-battery",
+          "object": "train-battery/a",
+          "revision": "train-battery/a/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-battery/a/r1/c1",
+            "statement": "We chose the smaller display based on the battery test showing a two-hour gain.",
+            "subject": "display",
+            "predicate": "choose smaller display",
+            "modality": "plan",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 79,
+                "quote": "We chose the smaller display based on the battery test showing a two-hour gain."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-battery/a/r1/c1",
+        "statement": "We chose the smaller display based on the battery test showing a two-hour gain.",
+        "subject": "display",
+        "predicate": "choose smaller display",
+        "modality": "plan",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 79,
+            "quote": "We chose the smaller display based on the battery test showing a two-hour gain."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "train-battery",
+          "object": "train-battery/b",
+          "revision": "train-battery/b/r1"
+        },
+        "title": "battery test",
+        "body": "The battery test showed a two-hour gain with the smaller display."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-battery",
+          "object": "train-battery/b",
+          "revision": "train-battery/b/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-battery/b/r1/c1",
+            "statement": "The battery test showed a two-hour gain with the smaller display.",
+            "subject": "battery test",
+            "predicate": "measured gain",
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 65,
+                "quote": "The battery test showed a two-hour gain with the smaller display."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-battery/b/r1/c1",
+        "statement": "The battery test showed a two-hour gain with the smaller display.",
+        "subject": "battery test",
+        "predicate": "measured gain",
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 65,
+            "quote": "The battery test showed a two-hour gain with the smaller display."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "train-docs-initial-p1": {
+    "pair": {
+      "id": "train-docs-initial-p1",
+      "a": "train-docs/a/r1/c1",
+      "b": "train-docs/b/r1/c1",
+      "a_revision": "train-docs/a/r1",
+      "b_revision": "train-docs/b/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "train-docs",
+          "object": "train-docs/a",
+          "revision": "train-docs/a/r1"
+        },
+        "title": "отчет",
+        "body": "Новото ръководство заменя старото правило за седмичен отчет с месечен отчет."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-docs",
+          "object": "train-docs/a",
+          "revision": "train-docs/a/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-docs/a/r1/c1",
+            "statement": "Новото ръководство заменя старото правило за седмичен отчет с месечен отчет.",
+            "subject": "отчет",
+            "predicate": "заменя седмичния с месечен",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 141,
+                "quote": "Новото ръководство заменя старото правило за седмичен отчет с месечен отчет."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-docs/a/r1/c1",
+        "statement": "Новото ръководство заменя старото правило за седмичен отчет с месечен отчет.",
+        "subject": "отчет",
+        "predicate": "заменя седмичния с месечен",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 141,
+            "quote": "Новото ръководство заменя старото правило за седмичен отчет с месечен отчет."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "train-docs",
+          "object": "train-docs/b",
+          "revision": "train-docs/b/r1"
+        },
+        "title": "отчет",
+        "body": "Правилото изисква седмичен отчет."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-docs",
+          "object": "train-docs/b",
+          "revision": "train-docs/b/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-docs/b/r1/c1",
+            "statement": "Правилото изисква седмичен отчет.",
+            "subject": "отчет",
+            "predicate": "изисква седмичен",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 62,
+                "quote": "Правилото изисква седмичен отчет."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-docs/b/r1/c1",
+        "statement": "Правилото изисква седмичен отчет.",
+        "subject": "отчет",
+        "predicate": "изисква седмичен",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 62,
+            "quote": "Правилото изисква седмичен отчет."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "train-failover-initial-p1": {
+    "pair": {
+      "id": "train-failover-initial-p1",
+      "a": "train-failover/a/r1/c1",
+      "b": "train-failover/b/r1/c1",
+      "a_revision": "train-failover/a/r1",
+      "b_revision": "train-failover/b/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "train-failover",
+          "object": "train-failover/a",
+          "revision": "train-failover/a/r1"
+        },
+        "title": "pilot requests",
+        "body": "During the pilot outage, all 20 requests succeeded via the secondary site."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-failover",
+          "object": "train-failover/a",
+          "revision": "train-failover/a/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-failover/a/r1/c1",
+            "statement": "During the pilot outage, all 20 requests succeeded via the secondary site.",
+            "subject": "pilot requests",
+            "predicate": "succeeded via secondary",
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 74,
+                "quote": "During the pilot outage, all 20 requests succeeded via the secondary site."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [
+              {
+                "field": "body",
+                "start_utf8": 25,
+                "end_utf8": 28,
+                "quote": "all"
+              }
+            ],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 23,
+                "quote": "During the pilot outage"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-failover/a/r1/c1",
+        "statement": "During the pilot outage, all 20 requests succeeded via the secondary site.",
+        "subject": "pilot requests",
+        "predicate": "succeeded via secondary",
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 74,
+            "quote": "During the pilot outage, all 20 requests succeeded via the secondary site."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [
+          {
+            "field": "body",
+            "start_utf8": 25,
+            "end_utf8": 28,
+            "quote": "all"
+          }
+        ],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 23,
+            "quote": "During the pilot outage"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "train-failover",
+          "object": "train-failover/b",
+          "revision": "train-failover/b/r1"
+        },
+        "title": "secondary site",
+        "body": "The secondary site can handle pilot requests during a primary outage."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-failover",
+          "object": "train-failover/b",
+          "revision": "train-failover/b/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-failover/b/r1/c1",
+            "statement": "The secondary site can handle pilot requests during a primary outage.",
+            "subject": "secondary site",
+            "predicate": "can handle pilot requests",
+            "modality": "possibility",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 69,
+                "quote": "The secondary site can handle pilot requests during a primary outage."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-failover/b/r1/c1",
+        "statement": "The secondary site can handle pilot requests during a primary outage.",
+        "subject": "secondary site",
+        "predicate": "can handle pilot requests",
+        "modality": "possibility",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 69,
+            "quote": "The secondary site can handle pilot requests during a primary outage."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "train-cache-initial-p1": {
+    "pair": {
+      "id": "train-cache-initial-p1",
+      "a": "train-cache/a/r1/c1",
+      "b": "train-cache/b/r1/c1",
+      "a_revision": "train-cache/a/r1",
+      "b_revision": "train-cache/b/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "train-cache",
+          "object": "train-cache/a",
+          "revision": "train-cache/a/r1"
+        },
+        "title": "cache",
+        "body": "A cache is an optional way to speed up dashboard loads."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-cache",
+          "object": "train-cache/a",
+          "revision": "train-cache/a/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-cache/a/r1/c1",
+            "statement": "A cache is an optional way to speed up dashboard loads.",
+            "subject": "cache",
+            "predicate": "can speed up dashboard",
+            "modality": "possibility",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 55,
+                "quote": "A cache is an optional way to speed up dashboard loads."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-cache/a/r1/c1",
+        "statement": "A cache is an optional way to speed up dashboard loads.",
+        "subject": "cache",
+        "predicate": "can speed up dashboard",
+        "modality": "possibility",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 55,
+            "quote": "A cache is an optional way to speed up dashboard loads."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "train-cache",
+          "object": "train-cache/b",
+          "revision": "train-cache/b/r1"
+        },
+        "title": "dashboard",
+        "body": "Dashboard loads must finish within two seconds."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-cache",
+          "object": "train-cache/b",
+          "revision": "train-cache/b/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-cache/b/r1/c1",
+            "statement": "Dashboard loads must finish within two seconds.",
+            "subject": "dashboard",
+            "predicate": "finish within two seconds",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 47,
+                "quote": "Dashboard loads must finish within two seconds."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-cache/b/r1/c1",
+        "statement": "Dashboard loads must finish within two seconds.",
+        "subject": "dashboard",
+        "predicate": "finish within two seconds",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 47,
+            "quote": "Dashboard loads must finish within two seconds."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "train-guards-initial-p1": {
+    "pair": {
+      "id": "train-guards-initial-p1",
+      "a": "train-guards/a/r1/c1",
+      "b": "train-guards/b/r1/c1",
+      "a_revision": "train-guards/a/r1",
+      "b_revision": "train-guards/b/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "train-guards",
+          "object": "train-guards/a",
+          "revision": "train-guards/a/r1"
+        },
+        "title": "приложение",
+        "body": "Ако има мрежа, приложението качва отчетите."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-guards",
+          "object": "train-guards/a",
+          "revision": "train-guards/a/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-guards/a/r1/c1",
+            "statement": "Ако има мрежа, приложението качва отчетите.",
+            "subject": "приложение",
+            "predicate": "качва отчети",
+            "modality": "assertion",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 79,
+                "quote": "Ако има мрежа, приложението качва отчетите."
+              }
+            ],
+            "context": [],
+            "conditions": [
+              {
+                "kind": "if",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 0,
+                  "end_utf8": 24,
+                  "quote": "Ако има мрежа"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-guards/a/r1/c1",
+        "statement": "Ако има мрежа, приложението качва отчетите.",
+        "subject": "приложение",
+        "predicate": "качва отчети",
+        "modality": "assertion",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 79,
+            "quote": "Ако има мрежа, приложението качва отчетите."
+          }
+        ],
+        "context": [],
+        "conditions": [
+          {
+            "kind": "if",
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 24,
+              "quote": "Ако има мрежа"
+            }
+          }
+        ],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "train-guards",
+          "object": "train-guards/b",
+          "revision": "train-guards/b/r1"
+        },
+        "title": "приложение",
+        "body": "Ако няма мрежа, приложението не качва отчетите."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-guards",
+          "object": "train-guards/b",
+          "revision": "train-guards/b/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-guards/b/r1/c1",
+            "statement": "Ако няма мрежа, приложението не качва отчетите.",
+            "subject": "приложение",
+            "predicate": "качва отчети",
+            "modality": "assertion",
+            "polarity": "negative",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 86,
+                "quote": "Ако няма мрежа, приложението не качва отчетите."
+              }
+            ],
+            "context": [],
+            "conditions": [
+              {
+                "kind": "if",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 0,
+                  "end_utf8": 26,
+                  "quote": "Ако няма мрежа"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-guards/b/r1/c1",
+        "statement": "Ако няма мрежа, приложението не качва отчетите.",
+        "subject": "приложение",
+        "predicate": "качва отчети",
+        "modality": "assertion",
+        "polarity": "negative",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 86,
+            "quote": "Ако няма мрежа, приложението не качва отчетите."
+          }
+        ],
+        "context": [],
+        "conditions": [
+          {
+            "kind": "if",
+            "source": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 26,
+              "quote": "Ако няма мрежа"
+            }
+          }
+        ],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "train-cancel-initial-p1": {
+    "pair": {
+      "id": "train-cancel-initial-p1",
+      "a": "train-cancel/a/r1/c1",
+      "b": "train-cancel/b/r1/c1",
+      "a_revision": "train-cancel/a/r1",
+      "b_revision": "train-cancel/b/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "train-cancel",
+          "object": "train-cancel/a",
+          "revision": "train-cancel/a/r1"
+        },
+        "title": "Friday rollout",
+        "body": "The Friday rollout is cancelled."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-cancel",
+          "object": "train-cancel/a",
+          "revision": "train-cancel/a/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-cancel/a/r1/c1",
+            "statement": "The Friday rollout is cancelled.",
+            "subject": "Friday rollout",
+            "predicate": "cancelled",
+            "modality": "assertion",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 32,
+                "quote": "The Friday rollout is cancelled."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 4,
+                "end_utf8": 10,
+                "quote": "Friday"
+              },
+              "status": "abandoned"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-cancel/a/r1/c1",
+        "statement": "The Friday rollout is cancelled.",
+        "subject": "Friday rollout",
+        "predicate": "cancelled",
+        "modality": "assertion",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 32,
+            "quote": "The Friday rollout is cancelled."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 4,
+            "end_utf8": 10,
+            "quote": "Friday"
+          },
+          "status": "abandoned"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "train-cancel",
+          "object": "train-cancel/b",
+          "revision": "train-cancel/b/r1"
+        },
+        "title": "Friday rollout",
+        "body": "The Friday rollout was scheduled for 18:00."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-cancel",
+          "object": "train-cancel/b",
+          "revision": "train-cancel/b/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-cancel/b/r1/c1",
+            "statement": "The Friday rollout was scheduled for 18:00.",
+            "subject": "Friday rollout",
+            "predicate": "was scheduled",
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 43,
+                "quote": "The Friday rollout was scheduled for 18:00."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 4,
+                "end_utf8": 10,
+                "quote": "Friday"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-cancel/b/r1/c1",
+        "statement": "The Friday rollout was scheduled for 18:00.",
+        "subject": "Friday rollout",
+        "predicate": "was scheduled",
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 43,
+            "quote": "The Friday rollout was scheduled for 18:00."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 4,
+            "end_utf8": 10,
+            "quote": "Friday"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "train-reported-initial-p1": {
+    "pair": {
+      "id": "train-reported-initial-p1",
+      "a": "train-reported/a/r1/c1",
+      "b": "train-reported/b/r1/c1",
+      "a_revision": "train-reported/a/r1",
+      "b_revision": "train-reported/b/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "train-reported",
+          "object": "train-reported/a",
+          "revision": "train-reported/a/r1"
+        },
+        "title": "сензор",
+        "body": "Мира твърди, че сензорът е калибриран."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-reported",
+          "object": "train-reported/a",
+          "revision": "train-reported/a/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-reported/a/r1/c1",
+            "statement": "Мира твърди, че сензорът е калибриран.",
+            "subject": "сензор",
+            "predicate": "е калибриран",
+            "modality": "assertion",
+            "polarity": "positive",
+            "epistemic_status": "reported",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 69,
+                "quote": "Мира твърди, че сензорът е калибриран."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-reported/a/r1/c1",
+        "statement": "Мира твърди, че сензорът е калибриран.",
+        "subject": "сензор",
+        "predicate": "е калибриран",
+        "modality": "assertion",
+        "polarity": "positive",
+        "epistemic_status": "reported",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 69,
+            "quote": "Мира твърди, че сензорът е калибриран."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "train-reported",
+          "object": "train-reported/b",
+          "revision": "train-reported/b/r1"
+        },
+        "title": "сензор",
+        "body": "Сензорът е калибриран."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "train-reported",
+          "object": "train-reported/b",
+          "revision": "train-reported/b/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "train-reported/b/r1/c1",
+            "statement": "Сензорът е калибриран.",
+            "subject": "сензор",
+            "predicate": "е калибриран",
+            "modality": "fact",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 41,
+                "quote": "Сензорът е калибриран."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "train-reported/b/r1/c1",
+        "statement": "Сензорът е калибриран.",
+        "subject": "сензор",
+        "predicate": "е калибриран",
+        "modality": "fact",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 41,
+            "quote": "Сензорът е калибриран."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  }
+}

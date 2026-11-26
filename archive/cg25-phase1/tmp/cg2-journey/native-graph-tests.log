@@ -1,0 +1,2457 @@
+   Compiling objc2-exception-helper v0.1.1
+   Compiling ring v0.17.14
+   Compiling objc2 v0.6.4
+   Compiling libsqlite3-sys v0.38.2
+   Compiling block2 v0.6.2
+   Compiling objc2-core-foundation v0.3.2
+   Compiling objc2-foundation v0.3.2
+   Compiling wry v0.57.0
+   Compiling dispatch2 v0.3.1
+   Compiling rustls v0.23.46
+   Compiling arthur v0.1.0 (/Users/kaloyannikolov/Projects/A.R.T.H.U.R-cg2-p6b/apps/arthur/src-tauri)
+   Compiling rustls-webpki v0.103.15
+   Compiling rusqlite v0.40.2
+   Compiling objc2-quartz-core v0.3.2
+   Compiling objc2-app-kit v0.3.2
+   Compiling tokio-rustls v0.26.6
+   Compiling hyper-rustls v0.27.10
+   Compiling reqwest v0.12.28
+   Compiling objc2-web-kit v0.3.2
+   Compiling tao v0.37.1
+   Compiling muda v0.20.0
+   Compiling window-vibrancy v0.8.1
+   Compiling tauri-runtime v2.12.1
+   Compiling tauri-runtime-wry v2.12.1
+   Compiling tauri v2.12.1
+warning: unused import: `local_addresses`
+   --> src/commands/pairing.rs:606:15
+    |
+606 | pub use imp::{local_addresses, JoinService, PairingService};
+    |               ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::collections::VecDeque`
+ --> src/jev/tests.rs:3:5
+  |
+3 | use std::collections::VecDeque;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `signed::*`
+ --> src/native_security/../sync/security/tests.rs:3:41
+  |
+3 | use super::{enrollment::*, identity::*, signed::*, transport::*, *};
+  |                                         ^^^^^^^^^
+
+warning: unused import: `trust::TestTrust`
+ --> src/native_security/../sync/security/tests.rs:4:19
+  |
+4 | use crate::sync::{trust::TestTrust, *};
+  |                   ^^^^^^^^^^^^^^^^
+
+warning: unused imports: `install_candidate`, `journal::sync_fixtures as f`, and `test_events`
+  --> src/native_security/../sync/security/tests.rs:9:9
+   |
+ 9 |         journal::sync_fixtures as f,
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+10 |         sync_store::{install_candidate, test_events, CandidateSyncStore},
+   |                      ^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^
+
+warning: unused import: `collections::BTreeSet`
+  --> src/native_security/../sync/security/tests.rs:14:11
+   |
+14 | use std::{collections::BTreeSet, sync::Arc};
+   |           ^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused imports: `quote_schema` and `resolve_quotes`
+ --> src/providers/graph_smoke.rs:2:51
+  |
+2 | use super::graph_extraction_wire::{arr, nullable, quote_schema, span, resolve_quotes, extraction, extraction_schema, EXTRACT_INSTRUCT...
+  |                                                   ^^^^^^^^^^^^        ^^^^^^^^^^^^^^
+
+warning: unused import: `fingerprint`
+ --> src/providers/graph_verifier_wire.rs:5:22
+  |
+5 |     classification::{fingerprint, Descriptor, Failure},
+  |                      ^^^^^^^^^^^
+
+warning: unused import: `qualification::run as qualify`
+   --> src/runtime/lan_candidate.rs:971:16
+    |
+971 | pub(crate) use qualification::run as qualify;
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `open_project_in`
+  --> src/storage/graph_v2_store.rs:12:25
+   |
+12 |     create_project_row, open_project_in, MoveConflict, Project, ProjectError,
+   |                         ^^^^^^^^^^^^^^^
+
+warning: unused import: `RecoveryReason`
+  --> src/storage/journal/mod.rs:35:46
+   |
+35 | pub use status::{JournalState, PairingState, RecoveryReason, SyncStatus};
+   |                                              ^^^^^^^^^^^^^^
+
+warning: unused import: `crate::storage::lineage_store::ExpectedRevision`
+    --> src/storage/journal/writer_tests.rs:1755:9
+     |
+1755 |     use crate::storage::lineage_store::ExpectedRevision;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::storage::evidence_store::EvidenceRole`
+    --> src/storage/journal/writer_tests.rs:2385:9
+     |
+2385 |     use crate::storage::evidence_store::EvidenceRole;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::storage::lineage_store::RevisionContent`
+    --> src/storage/journal/writer_tests.rs:2387:9
+     |
+2387 |     use crate::storage::lineage_store::RevisionContent;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::identity::TargetSnapshot`
+    --> src/storage/journal/writer_tests.rs:2534:9
+     |
+2534 |     use crate::identity::TargetSnapshot;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::storage::evidence_store::EvidenceRole`
+    --> src/storage/journal/writer_tests.rs:2535:9
+     |
+2535 |     use crate::storage::evidence_store::EvidenceRole;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::storage::lineage_store::RevisionContent`
+    --> src/storage/journal/writer_tests.rs:2537:9
+     |
+2537 |     use crate::storage::lineage_store::RevisionContent;
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: duplicated attribute
+   --> src/storage/journal/storage_fault_tests.rs:138:1
+    |
+138 | #[test]
+    | ^^^^^^^
+    |
+    = note: `#[warn(duplicate_macro_attributes)]` on by default
+
+warning: duplicated attribute
+   --> src/storage/journal/storage_fault_tests.rs:139:1
+    |
+139 | #[test]
+    | ^^^^^^^
+
+warning: duplicated attribute
+   --> src/storage/journal/storage_fault_tests.rs:140:1
+    |
+140 | #[test]
+    | ^^^^^^^
+
+warning: duplicated attribute
+   --> src/storage/journal/storage_fault_tests.rs:141:1
+    |
+141 | #[test]
+    | ^^^^^^^
+
+warning: duplicated attribute
+   --> src/storage/journal/storage_fault_tests.rs:195:1
+    |
+195 | #[test]
+    | ^^^^^^^
+
+warning: duplicated attribute
+   --> src/storage/journal/storage_fault_tests.rs:196:1
+    |
+196 | #[test]
+    | ^^^^^^^
+
+warning: duplicated attribute
+   --> src/storage/journal/storage_fault_tests.rs:197:1
+    |
+197 | #[test]
+    | ^^^^^^^
+
+warning: duplicated attribute
+   --> src/storage/journal/storage_fault_tests.rs:287:1
+    |
+287 | #[test]
+    | ^^^^^^^
+
+warning: duplicated attribute
+   --> src/storage/journal/storage_fault_tests.rs:288:1
+    |
+288 | #[test]
+    | ^^^^^^^
+
+warning: duplicated attribute
+   --> src/storage/journal/storage_fault_tests.rs:314:1
+    |
+314 | #[test]
+    | ^^^^^^^
+
+warning: duplicated attribute
+   --> src/storage/journal/storage_fault_tests.rs:315:1
+    |
+315 | #[test]
+    | ^^^^^^^
+
+warning: unused import: `NativeTls13`
+ --> src/storage/tls_identity.rs:6:38
+  |
+6 |         tls::{self, CertificateRole, NativeTls13},
+  |                                      ^^^^^^^^^^^
+
+warning: unused import: `Error`
+ --> src/storage/graph_v2_verification.rs:4:68
+  |
+4 |     current, decode, encode, observation, observation_permissions, Error, Manifest, Result,
+  |                                                                    ^^^^^
+
+warning: unused imports: `canonical`, `composition`, `enrollment`, `identity`, `signed`, `tls`, and `transport`
+ --> src/sync/security/mod.rs:8:5
+  |
+8 |     canonical, composition, connected_endpoint, enrollment, identity, network_watch,
+  |     ^^^^^^^^^  ^^^^^^^^^^^                      ^^^^^^^^^^  ^^^^^^^^
+9 |     route_candidate, route_observer, signed, tls, transport, Result, SecurityError,
+  |                                      ^^^^^^  ^^^  ^^^^^^^^^
+
+warning: unused import: `crate::native_security::n7a_tests::*`
+ --> src/sync/security/compat/n7a_tests.rs:2:16
+  |
+2 | pub(crate) use crate::native_security::n7a_tests::*;
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::native_security::possession::*`
+ --> src/sync/security/compat/possession.rs:2:16
+  |
+2 | pub(crate) use crate::native_security::possession::*;
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::native_security::tls_lab::*`
+ --> src/sync/security/compat/tls_lab.rs:2:16
+  |
+2 | pub(crate) use crate::native_security::tls_lab::*;
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::native_security::tls_socket_lab::*`
+ --> src/sync/security/compat/tls_socket_lab.rs:2:16
+  |
+2 | pub(crate) use crate::native_security::tls_socket_lab::*;
+  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::native_security::n7a_tests`
+  --> src/sync_api/security.rs:13:16
+   |
+13 | pub(crate) use crate::native_security::n7a_tests;
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::native_security::native_io_lab`
+  --> src/sync_api/security.rs:15:16
+   |
+15 | pub(crate) use crate::native_security::native_io_lab;
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::native_security::possession`
+  --> src/sync_api/security.rs:17:16
+   |
+17 | pub(crate) use crate::native_security::possession;
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::native_security::tls_lab`
+  --> src/sync_api/security.rs:19:16
+   |
+19 | pub(crate) use crate::native_security::tls_lab;
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::native_security::tls_socket_lab`
+  --> src/sync_api/security.rs:21:16
+   |
+21 | pub(crate) use crate::native_security::tls_socket_lab;
+   |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `ClosedTrust`
+  --> src/sync_api/mod.rs:17:24
+   |
+17 | pub(crate) use trust::{ClosedTrust, TrustVerifier, VerifiedSession};
+   |                        ^^^^^^^^^^^
+
+warning: variable does not need to be mutable
+   --> src/native_security/../sync/security/tls_socket_lab.rs:484:17
+    |
+484 |             let mut s = socket.borrow_mut();
+    |                 ----^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of deprecated method `tokio::net::TcpStream::set_linger`: `SO_LINGER` causes the socket to block the thread on drop
+   --> src/native_security/../sync/security/native_io_lab.rs:182:15
+    |
+182 |             s.set_linger(Some(Duration::ZERO)).unwrap();
+    |               ^^^^^^^^^^
+    |
+    = note: `#[warn(deprecated)]` on by default
+
+warning: unreachable statement
+   --> src/native_security/../sync/security/native_io_lab.rs:632:5
+    |
+624 |           return Err(Fault::State);
+    |           ------------------------ any code following this expression is unreachable
+...
+632 | /     socket
+633 | |         .bind(SocketAddr::new(o.local, port))
+634 | |         .map_err(io_error)?;
+    | |____________________________^ unreachable statement
+    |
+    = note: `#[warn(unreachable_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: unreachable expression
+   --> src/storage/enrollment_store.rs:855:5
+    |
+854 |     return Err(E::PlatformUnverified);
+    |     --------------------------------- any code following this expression is unreachable
+855 |     Ok(())
+    |     ^^^^^^ unreachable expression
+
+warning: unreachable expression
+   --> src/storage/signed_import.rs:459:5
+    |
+457 |           return Err(Error::Trust);
+    |           ------------------------ any code following this expression is unreachable
+458 |       }
+459 | /     Ok(Some((
+460 | |         incarnation,
+461 | |         seq,
+462 | |         hash.try_into().map_err(|_| Error::Integrity)?,
+463 | |     )))
+    | |_______^ unreachable expression
+
+warning: unreachable statement
+   --> src/storage/signed_import.rs:518:5
+    |
+516 |         return Err(Error::Trust);
+    |         ------------------------ any code following this expression is unreachable
+517 |     }
+518 |     let base = baseline(c, network, local, origin, author)?;
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+
+warning: unreachable statement
+   --> src/storage/signed_import.rs:950:17
+    |
+949 |                 let signed: SignedOriginal = return Err(Error::Trust);
+    |                                              ------------------------ any code following this expression is unreachable
+950 |                 let bytes = trust(signed.bytes())?;
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ unreachable statement
+
+warning: unused import: `sha2::Digest`
+  --> src/native_security/../sync/security/tests.rs:13:5
+   |
+13 | use sha2::Digest;
+   |     ^^^^^^^^^^^^
+
+warning: unused import: `TrustVerifier`
+  --> src/sync_api/mod.rs:17:37
+   |
+17 | pub(crate) use trust::{ClosedTrust, TrustVerifier, VerifiedSession};
+   |                                     ^^^^^^^^^^^^^
+
+warning: unused variable: `socket`
+   --> src/native_security/../sync/security/native_io_lab.rs:606:18
+    |
+606 | fn bind_selected(socket: &TcpSocket, o: &super::route_candidate::Observation, port: u16) -> R<()> {
+    |                  ^^^^^^ help: if this is intentional, prefix it with an underscore: `_socket`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `o`
+   --> src/native_security/../sync/security/native_io_lab.rs:606:38
+    |
+606 | fn bind_selected(socket: &TcpSocket, o: &super::route_candidate::Observation, port: u16) -> R<()> {
+    |                                      ^ help: if this is intentional, prefix it with an underscore: `_o`
+
+warning: unused variable: `port`
+   --> src/native_security/../sync/security/native_io_lab.rs:606:79
+    |
+606 | fn bind_selected(socket: &TcpSocket, o: &super::route_candidate::Observation, port: u16) -> R<()> {
+    |                                                                               ^^^^ help: if this is intentional, prefix it with an underscore: `_port`
+
+warning: unused variable: `direction`
+   --> src/providers/graph_reliability.rs:470:24
+    |
+470 |     if let Some((kind, direction, evidence)) = bootstrap_proposal {
+    |                        ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_direction`
+
+warning: unreachable pattern
+   --> src/storage/journal/g3.rs:112:13
+    |
+112 |             _ => return Ok(false),
+    |             ^ no value can reach this
+    |
+note: multiple earlier patterns match some of the same values
+   --> src/storage/journal/g3.rs:112:13
+    |
+ 73 |               EntityKind::Projects => {
+    |               -------------------- matches some of the same values
+...
+ 84 |               EntityKind::Captures => {
+    |               -------------------- matches some of the same values
+...
+ 93 |               EntityKind::KnowledgeObjects | EntityKind::ThoughtRevisions => {
+    |               ----------------------------------------------------------- matches some of the same values
+...
+104 | /             EntityKind::DistillationRuns
+105 | |             | EntityKind::ObjectSources
+106 | |             | EntityKind::RevisionParents
+107 | |             | EntityKind::RevisionEvidence => {}
+    | |__________________________________________- matches some of the same values
+...
+112 |               _ => return Ok(false),
+    |               ^ ...and 1 other patterns collectively make this unreachable
+    = note: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+  --> src/storage/journal/writer_tests.rs:63:9
+   |
+63 |     let mut steps = migrations::STEPS.to_vec();
+   |         ----^^^^^
+   |         |
+   |         help: remove this `mut`
+
+warning: variable does not need to be mutable
+   --> src/storage/journal/writer_tests.rs:302:13
+    |
+302 |         let mut steps = migrations::STEPS.to_vec();
+    |             ----^^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: variable does not need to be mutable
+    --> src/storage/journal/writer_tests.rs:1728:9
+     |
+1728 |     let mut kinds: Vec<(codec::EntityKind, &str)> = core
+     |         ----^^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: unused variable: `n`
+    --> src/storage/journal/writer_tests.rs:1787:9
+     |
+1787 |     let n = count(&s, "sync_bundles");
+     |         ^ help: if this is intentional, prefix it with an underscore: `_n`
+
+warning: unused variable: `repeat`
+    --> src/storage/journal/writer_tests.rs:1789:9
+     |
+1789 |     let repeat = commit(&s, &k, |w| {
+     |         ^^^^^^ help: if this is intentional, prefix it with an underscore: `_repeat`
+
+warning: unused variable: `proof`
+    --> src/storage/journal/writer_tests.rs:1809:9
+     |
+1809 |     let proof = core
+     |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_proof`
+
+warning: unused variable: `fresh`
+    --> src/storage/journal/writer_tests.rs:1875:9
+     |
+1875 |     let fresh = s.current_revision_id_of(&o[0].id).unwrap().unwrap();
+     |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_fresh`
+
+warning: unused variable: `cap`
+    --> src/storage/journal/writer_tests.rs:1911:13
+     |
+1911 |     let (s, cap, o) = graph(1);
+     |             ^^^ help: if this is intentional, prefix it with an underscore: `_cap`
+
+warning: unused variable: `again`
+    --> src/storage/journal/writer_tests.rs:1934:9
+     |
+1934 |     let again = commit(&s, &k, |w| {
+     |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_again`
+
+warning: unused variable: `head`
+    --> src/storage/journal/writer_tests.rs:2541:9
+     |
+2541 |     let head = s.current_revision_id_of(&o[0].id).unwrap().unwrap();
+     |         ^^^^ help: if this is intentional, prefix it with an underscore: `_head`
+
+warning: variable does not need to be mutable
+   --> src/sync_api/reducer.rs:525:9
+    |
+525 |     let mut ctx = ClosureCtx {
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+
+warning: type `Hooks` is more private than the item `JournalCore::activate`
+   --> src/storage/journal/storage.rs:430:5
+    |
+430 | /     pub(super) fn activate(
+431 | |         conn: &Mutex<Connection>,
+432 | |         limits: Limits,
+433 | |         hooks: Hooks,
+434 | |         anchor: Option<&anchor::Anchor>,
+435 | |         anchor_path: Option<std::path::PathBuf>,
+436 | |     ) -> Result<Self> {
+    | |_____________________^ associated function `JournalCore::activate` is reachable at visibility `pub(in crate::storage::journal)`
+    |
+note: but type `Hooks` is only usable at visibility `pub(self)`
+   --> src/storage/journal/storage.rs:210:1
+    |
+210 | struct Hooks {
+    | ^^^^^^^^^^^^
+    = note: `#[warn(private_interfaces)]` on by default
+
+warning: type `Hooks` is more private than the item `JournalCore::run_inner`
+   --> src/storage/journal/storage.rs:481:5
+    |
+481 | /     pub(super) fn run_inner<T>(
+482 | |         &self,
+483 | |         conn: &Mutex<Connection>,
+484 | |         work: impl FnOnce(&mut JournalTx<'_>) -> Result<T>,
+485 | |         hooks: Hooks,
+486 | |     ) -> Result<T> {
+    | |__________________^ method `JournalCore::run_inner` is reachable at visibility `pub(in crate::storage::journal)`
+    |
+note: but type `Hooks` is only usable at visibility `pub(self)`
+   --> src/storage/journal/storage.rs:210:1
+    |
+210 | struct Hooks {
+    | ^^^^^^^^^^^^
+
+warning: variant `Unavailable` is never constructed
+  --> src/commands/link.rs:18:5
+   |
+13 | pub enum ListenState {
+   |          ----------- variant in this enum
+...
+18 |     Unavailable,
+   |     ^^^^^^^^^^^
+   |
+   = note: `ListenState` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variants `NoAddress`, `Unreachable`, `Timeout`, and `NotPaired` are never constructed
+  --> src/commands/link.rs:50:5
+   |
+48 | pub enum TestReason {
+   |          ---------- variants in this enum
+49 |     SyncOff,
+50 |     NoAddress,
+   |     ^^^^^^^^^
+51 |     Unreachable,
+   |     ^^^^^^^^^^^
+52 |     NotTrusted,
+53 |     Timeout,
+   |     ^^^^^^^
+54 |     NotPaired,
+   |     ^^^^^^^^^
+   |
+   = note: `TestReason` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: associated constants `NO_ADDRESS`, `ALREADY_RUNNING`, `NOT_ADMIN`, `NOTHING_TO_APPROVE`, and `FAILED` are never used
+  --> src/commands/pairing.rs:21:11
+   |
+16 | impl PairingError {
+   | ----------------- associated constants in this implementation
+...
+21 |     const NO_ADDRESS: Self = Self {
+   |           ^^^^^^^^^^
+...
+25 |     const ALREADY_RUNNING: Self = Self {
+   |           ^^^^^^^^^^^^^^^
+...
+29 |     const NOT_ADMIN: Self = Self {
+   |           ^^^^^^^^^
+...
+33 |     const NOTHING_TO_APPROVE: Self = Self {
+   |           ^^^^^^^^^^^^^^^^^^
+...
+37 |     const FAILED: Self = Self {
+   |           ^^^^^^
+
+warning: variants `Waiting`, `Paired`, `Rejected`, `Expired`, `Cancelled`, and `Closed` are never constructed
+  --> src/commands/pairing.rs:79:5
+   |
+75 | pub enum PairingPhase {
+   |          ------------ variants in this enum
+...
+79 |     Waiting,
+   |     ^^^^^^^
+...
+82 |     Paired,
+   |     ^^^^^^
+83 |     Rejected,
+   |     ^^^^^^^^
+84 |     Expired,
+   |     ^^^^^^^
+85 |     Cancelled,
+   |     ^^^^^^^^^
+86 |     /// Too many wrong attempts, or it could not go on.
+87 |     Closed,
+   |     ^^^^^^
+   |
+   = note: `PairingPhase` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: variants `Connecting`, `Paired`, `Rejected`, `Cancelled`, and `Failed` are never constructed
+   --> src/commands/pairing.rs:126:5
+    |
+123 | pub enum JoinPhase {
+    |          --------- variants in this enum
+...
+126 |     Connecting,
+    |     ^^^^^^^^^^
+127 |     Paired,
+    |     ^^^^^^
+128 |     /// The person at the other device refused.
+129 |     Rejected,
+    |     ^^^^^^^^
+130 |     Cancelled,
+    |     ^^^^^^^^^
+131 |     Failed,
+    |     ^^^^^^
+    |
+    = note: `JoinPhase` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: variants `Unreachable`, `Trust`, `Expired`, and `Other` are never constructed
+   --> src/commands/pairing.rs:137:5
+    |
+136 | pub enum JoinReason {
+    |          ---------- variants in this enum
+137 |     Unreachable,
+    |     ^^^^^^^^^^^
+138 |     Trust,
+    |     ^^^^^
+139 |     Expired,
+    |     ^^^^^^^
+140 |     Other,
+    |     ^^^^^
+    |
+    = note: `JoinReason` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: variant `Running` is never constructed
+  --> src/commands/sync_run.rs:13:5
+   |
+11 | pub enum RunState {
+   |          -------- variant in this enum
+12 |     Idle,
+13 |     Running,
+   |     ^^^^^^^
+   |
+   = note: `RunState` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: variants `SyncOff`, `NotPaired`, `NoAddress`, `Unreachable`, and `TooLarge` are never constructed
+  --> src/commands/sync_run.rs:21:5
+   |
+20 | pub enum RunFailure {
+   |          ---------- variants in this enum
+21 |     SyncOff,
+   |     ^^^^^^^
+22 |     NotPaired,
+   |     ^^^^^^^^^
+23 |     NoAddress,
+   |     ^^^^^^^^^
+24 |     /// Nothing answered, or the link dropped.
+25 |     Unreachable,
+   |     ^^^^^^^^^^^
+...
+29 |     TooLarge,
+   |     ^^^^^^^^
+   |
+   = note: `RunFailure` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: associated constant `RUNNING` is never used
+  --> src/commands/sync_run.rs:58:11
+   |
+50 | impl SyncRunView {
+   | ---------------- associated constant in this implementation
+...
+58 |     const RUNNING: Self = Self {
+   |           ^^^^^^^
+
+warning: field `events_reaching_stage_b` is never read
+    --> src/graph/integration_bench.rs:1640:5
+     |
+1594 | struct Metrics {
+     |        ------- field in this struct
+...
+1640 |     events_reaching_stage_b: usize,
+     |     ^^^^^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `Metrics` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: constant `SUITE` is never used
+  --> src/native_security/../sync/security/composition.rs:11:18
+   |
+11 | pub(crate) const SUITE: &str = "arthur-pairing-qr-possession-hmac-sha256-tls13-p256-v1";
+   |                  ^^^^^
+
+warning: enum `Endpoint` is never used
+  --> src/native_security/../sync/security/composition.rs:13:17
+   |
+13 | pub(crate) enum Endpoint {
+   |                 ^^^^^^^^
+
+warning: struct `Context` is never constructed
+  --> src/native_security/../sync/security/composition.rs:19:19
+   |
+19 | pub(crate) struct Context {
+   |                   ^^^^^^^
+
+warning: method `digest` is never used
+  --> src/native_security/../sync/security/composition.rs:38:12
+   |
+37 | impl Context {
+   | ------------ method in this implementation
+38 |     pub fn digest(&self, exporter: &[u8; 32]) -> Result<[u8; 32]> {
+   |            ^^^^^^
+
+warning: struct `SessionFacts` is never constructed
+  --> src/native_security/../sync/security/composition.rs:82:19
+   |
+82 | pub(crate) struct SessionFacts {
+   |                   ^^^^^^^^^^^^
+
+warning: function `binding` is never used
+  --> src/native_security/../sync/security/composition.rs:89:15
+   |
+89 | pub(crate) fn binding(
+   |               ^^^^^^^
+
+warning: function `reviewed_pairing_adapter` is never used
+   --> src/native_security/../sync/security/composition.rs:106:15
+    |
+106 | pub(crate) fn reviewed_pairing_adapter() -> Result<()> {
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `binding` is never used
+   --> src/native_security/../sync/security/composition.rs:115:12
+    |
+115 |     pub fn binding(context: &Context, channel: &LabChannel) -> Result<Binding> {
+    |            ^^^^^^^
+
+warning: struct `SyntheticPossessionProof` is never constructed
+   --> src/native_security/../sync/security/composition.rs:130:16
+    |
+130 |     pub struct SyntheticPossessionProof {
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: associated function `fixture` is never used
+   --> src/native_security/../sync/security/composition.rs:135:16
+    |
+134 |     impl SyntheticPossessionProof {
+    |     ----------------------------- associated function in this implementation
+135 |         pub fn fixture(issuer: [u8; 32], joiner: [u8; 32]) -> Self {
+    |                ^^^^^^^
+
+warning: struct `Attempt` is never constructed
+   --> src/native_security/../sync/security/composition.rs:139:16
+    |
+139 |     pub struct Attempt {
+    |                ^^^^^^^
+
+warning: struct `PendingHumanApproval` is never constructed
+   --> src/native_security/../sync/security/composition.rs:143:16
+    |
+143 |     pub struct PendingHumanApproval {
+    |                ^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `QualifiedPending` is never constructed
+   --> src/native_security/../sync/security/composition.rs:147:16
+    |
+147 |     pub struct QualifiedPending {
+    |                ^^^^^^^^^^^^^^^^
+
+warning: methods `grant` and `into_lab_parts` are never used
+   --> src/native_security/../sync/security/composition.rs:152:16
+    |
+151 |     impl QualifiedPending {
+    |     --------------------- methods in this implementation
+152 |         pub fn grant(&self) -> Result<()> {
+    |                ^^^^^
+...
+155 |         pub(crate) fn into_lab_parts(self) -> (Context, [u8; 32]) {
+    |                       ^^^^^^^^^^^^^^
+
+warning: method `grant` is never used
+   --> src/native_security/../sync/security/composition.rs:161:16
+    |
+159 |     impl PendingHumanApproval {
+    |     ------------------------- method in this implementation
+160 |         // No bool, UUID or successful TLS handshake can turn this into a grant.
+161 |         pub fn grant(&self) -> Result<()> {
+    |                ^^^^^
+
+warning: associated items `new`, `finish`, and `finish_qualified` are never used
+   --> src/native_security/../sync/security/composition.rs:166:16
+    |
+165 |     impl Attempt {
+    |     ------------ associated items in this implementation
+166 |         pub fn new(expected: Context) -> Self {
+    |                ^^^
+...
+172 |         pub fn finish(
+    |                ^^^^^^
+...
+192 |         pub fn finish_qualified(
+    |                ^^^^^^^^^^^^^^^^
+
+warning: associated items `sign` and `bytes` are never used
+   --> src/native_security/../sync/security/enrollment.rs:125:12
+    |
+124 | impl SignedUpdate {
+    | ----------------- associated items in this implementation
+125 |     pub fn sign(body: Update, identity: &dyn DeviceIdentityStore) -> Result<Self> {
+    |            ^^^^
+...
+139 |     pub fn bytes(&self) -> Result<Vec<u8>> {
+    |            ^^^^^
+
+warning: struct `Transcript` is never constructed
+   --> src/native_security/../sync/security/enrollment.rs:195:19
+    |
+195 | pub(crate) struct Transcript {
+    |                   ^^^^^^^^^^
+
+warning: method `hash` is never used
+   --> src/native_security/../sync/security/enrollment.rs:207:12
+    |
+206 | impl Transcript {
+    | --------------- method in this implementation
+207 |     pub fn hash(&self) -> Result<[u8; 32]> {
+    |            ^^^^
+
+warning: struct `CandidateProof` is never constructed
+   --> src/native_security/../sync/security/enrollment.rs:230:19
+    |
+230 | pub(crate) struct CandidateProof {
+    |                   ^^^^^^^^^^^^^^
+
+warning: associated items `fixture` and `parts` are never used
+   --> src/native_security/../sync/security/enrollment.rs:237:12
+    |
+234 | impl CandidateProof {
+    | ------------------- associated items in this implementation
+...
+237 |     pub fn fixture(ticket: Attempt, transcript: Transcript) -> Self {
+    |            ^^^^^^^
+...
+240 |     pub(crate) fn parts(&self) -> (&Attempt, &Transcript) {
+    |                   ^^^^^
+
+warning: variants `Available` and `Missing` are never constructed
+  --> src/native_security/../sync/security/identity.rs:35:5
+   |
+34 | pub(crate) enum KeyAvailability {
+   |                 --------------- variants in this enum
+35 |     Available,
+   |     ^^^^^^^^^
+36 |     Missing,
+   |     ^^^^^^^
+   |
+   = note: `KeyAvailability` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: variants `EnrollmentReceipt`, `OriginalEvent`, and `SessionReceipt` are never constructed
+  --> src/native_security/../sync/security/identity.rs:42:5
+   |
+40 | pub(crate) enum Domain {
+   |                 ------ variants in this enum
+41 |     Registry,
+42 |     EnrollmentReceipt,
+   |     ^^^^^^^^^^^^^^^^^
+43 |     OriginalEvent,
+   |     ^^^^^^^^^^^^^
+44 |     SessionReceipt,
+   |     ^^^^^^^^^^^^^^
+   |
+   = note: `Domain` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: methods `public_identity` and `invalidate_identity` are never used
+  --> src/native_security/../sync/security/identity.rs:69:8
+   |
+67 | pub(crate) trait DeviceIdentityStore: Send + Sync {
+   |                  ------------------- methods in this trait
+68 |     fn create_identity(&self) -> Result<PublicIdentity>;
+69 |     fn public_identity(&self) -> Result<PublicIdentity>;
+   |        ^^^^^^^^^^^^^^^
+...
+72 |     fn invalidate_identity(&self) -> Result<()>;
+   |        ^^^^^^^^^^^^^^^^^^^
+
+warning: function `run` is never used
+   --> src/native_security/../sync/security/n7a_tests.rs:560:15
+    |
+560 | pub(crate) fn run() -> super::Result<()> {
+    |               ^^^
+
+warning: multiple associated items are never used
+   --> src/native_security/../sync/security/native_io_lab.rs:133:19
+    |
+131 | impl RawIo {
+    | ---------- associated items in this implementation
+132 |     #[cfg(test)]
+133 |     pub(super) fn assert_handshake_accounting(&self) {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+140 |     pub(super) fn tls_socket(socket: TcpStream, permit: Permit, timer: NativeTimer) -> R<Self> {
+    |                   ^^^^^^^^^^
+...
+144 |     pub(super) fn tls_established(&mut self) -> R<()> {
+    |                   ^^^^^^^^^^^^^^^
+...
+149 |     pub(super) fn tls_record_complete(&mut self) {
+    |                   ^^^^^^^^^^^^^^^^^^^
+...
+153 |     pub(super) fn tls_outbound_idle_fixture(&mut self) -> u64 {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+159 |     pub(super) fn tls_idle_for_test(&self) -> u64 {
+    |                   ^^^^^^^^^^^^^^^^^
+...
+163 |     pub(super) fn tls_deadline_fixture(&mut self, total: bool) {
+    |                   ^^^^^^^^^^^^^^^^^^^^
+...
+172 |     pub(super) fn tls_closed(&self) -> bool {
+    |                   ^^^^^^^^^^
+...
+176 |     pub(super) fn tls_endpoints(&self) -> super::Result<ConnectedEndpoints> {
+    |                   ^^^^^^^^^^^^^
+...
+180 |     pub(super) fn tls_reset_fixture(&mut self) {
+    |                   ^^^^^^^^^^^^^^^^^
+...
+204 |     pub(super) fn tls_revalidate(&mut self) -> R<()> {
+    |                   ^^^^^^^^^^^^^^
+
+warning: function `connect_loopback` is never used
+   --> src/native_security/../sync/security/native_io_lab.rs:477:21
+    |
+477 | pub(crate) async fn connect_loopback(
+    |                     ^^^^^^^^^^^^^^^^
+
+warning: function `accept_loopback` is never used
+   --> src/native_security/../sync/security/native_io_lab.rs:493:21
+    |
+493 | pub(crate) async fn accept_loopback(
+    |                     ^^^^^^^^^^^^^^^
+
+warning: function `bind_selected` is never used
+   --> src/native_security/../sync/security/native_io_lab.rs:606:4
+    |
+606 | fn bind_selected(socket: &TcpSocket, o: &super::route_candidate::Observation, port: u16) -> R<()> {
+    |    ^^^^^^^^^^^^^
+
+warning: function `native_raw` is never used
+   --> src/native_security/../sync/security/native_io_lab.rs:686:4
+    |
+686 | fn native_raw(
+    |    ^^^^^^^^^^
+
+warning: function `connect_native_qualification` is never used
+   --> src/native_security/../sync/security/native_io_lab.rs:706:21
+    |
+706 | pub(crate) async fn connect_native_qualification(
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `qualify_fast` is never used
+    --> src/native_security/../sync/security/native_io_lab.rs:1073:15
+     |
+1073 | pub(crate) fn qualify_fast() -> super::Result<()> {
+     |               ^^^^^^^^^^^^
+
+warning: function `qualify_deadlines` is never used
+    --> src/native_security/../sync/security/native_io_lab.rs:1192:15
+     |
+1192 | pub(crate) fn qualify_deadlines() -> super::Result<()> {
+     |               ^^^^^^^^^^^^^^^^^
+
+warning: method `kinds` is never used
+   --> src/native_security/../sync/security/network_watch.rs:112:19
+    |
+ 53 | impl Signal {
+    | ----------- method in this implementation
+...
+112 |     pub(crate) fn kinds(&self) -> u32 {
+    |                   ^^^^^
+
+warning: associated function `start` is never used
+   --> src/native_security/../sync/security/network_watch.rs:121:19
+    |
+120 | impl Monitor {
+    | ------------ associated function in this implementation
+121 |     pub(crate) fn start(
+    |                   ^^^^^
+
+warning: function `subscribe` is never used
+   --> src/native_security/../sync/security/network_watch.rs:242:4
+    |
+242 | fn subscribe(_: &Arc<Signal>) -> Result<Unsupported, U> {
+    |    ^^^^^^^^^
+
+warning: struct `Unsupported` is never constructed
+   --> src/native_security/../sync/security/network_watch.rs:246:8
+    |
+246 | struct Unsupported;
+    |        ^^^^^^^^^^^
+
+warning: method `close` is never used
+   --> src/native_security/../sync/security/network_watch.rs:249:8
+    |
+248 | impl Unsupported {
+    | ---------------- method in this implementation
+249 |     fn close(&mut self) -> Result<(), U> {
+    |        ^^^^^
+
+warning: associated function `issue` is never used
+  --> src/native_security/../sync/security/pairing_qr.rs:47:12
+   |
+44 | impl Invitation {
+   | --------------- associated function in this implementation
+...
+47 |     pub fn issue(
+   |            ^^^^^
+
+warning: method `connected` is never used
+   --> src/native_security/../sync/security/route_candidate.rs:248:12
+    |
+163 | impl Candidate {
+    | -------------- method in this implementation
+...
+248 |     pub fn connected(
+    |            ^^^^^^^^^
+
+warning: variant `Os` is never constructed
+  --> src/native_security/../sync/security/route_observer.rs:17:5
+   |
+ 5 | pub(crate) enum Unavailable {
+   |                 ----------- variant in this enum
+...
+17 |     Os(u32),
+   |     ^^
+   |
+   = note: `Unavailable` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: struct `Clock` is never constructed
+   --> src/native_security/../sync/security/tests.rs:652:8
+    |
+652 | struct Clock;
+    |        ^^^^^
+
+warning: enum `CertificateRole` is never used
+  --> src/native_security/../sync/security/tls.rs:15:17
+   |
+15 | pub(crate) enum CertificateRole {
+   |                 ^^^^^^^^^^^^^^^
+
+warning: methods `context` and `id` are never used
+  --> src/native_security/../sync/security/tls.rs:20:12
+   |
+19 | impl CertificateRole {
+   | -------------------- methods in this implementation
+20 |     pub fn context(self) -> &'static [u8] {
+   |            ^^^^^^^
+...
+26 |     pub fn id(self) -> i32 {
+   |            ^^
+
+warning: function `validate_message` is never used
+  --> src/native_security/../sync/security/tls.rs:33:15
+   |
+33 | pub(crate) fn validate_message(role: CertificateRole, message: &[u8]) -> Result<()> {
+   |               ^^^^^^^^^^^^^^^^
+
+warning: trait `NativeTls13` is never used
+  --> src/native_security/../sync/security/tls.rs:44:18
+   |
+44 | pub(crate) trait NativeTls13 {
+   |                  ^^^^^^^^^^^
+
+warning: function `verify` is never used
+  --> src/native_security/../sync/security/tls.rs:48:15
+   |
+48 | pub(crate) fn verify(
+   |               ^^^^^^
+
+warning: function `spki` is never used
+  --> src/native_security/../sync/security/tls.rs:62:15
+   |
+62 | pub(crate) fn spki(public: &PublicIdentity) -> Vec<u8> {
+   |               ^^^^
+
+warning: constant `SPKI_PREFIX` is never used
+  --> src/native_security/../sync/security/tls.rs:68:18
+   |
+68 | pub(crate) const SPKI_PREFIX: [u8; 26] = [
+   |                  ^^^^^^^^^^^
+
+warning: function `p1363_to_der` is never used
+  --> src/native_security/../sync/security/tls.rs:72:15
+   |
+72 | pub(crate) fn p1363_to_der(signature: &[u8]) -> Result<Vec<u8>> {
+   |               ^^^^^^^^^^^^
+
+warning: struct `Pin` is never constructed
+  --> src/native_security/../sync/security/tls_lab.rs:18:8
+   |
+18 | struct Pin {
+   |        ^^^
+
+warning: function `failure` is never used
+  --> src/native_security/../sync/security/tls_lab.rs:27:4
+   |
+27 | fn failure() -> rustls::Error {
+   |    ^^^^^^^
+
+warning: methods `check` and `signature` are never used
+  --> src/native_security/../sync/security/tls_lab.rs:31:8
+   |
+30 | impl Pin {
+   | -------- methods in this implementation
+31 |     fn check(
+   |        ^^^^^
+...
+41 |     fn signature(
+   |        ^^^^^^^^^
+
+warning: struct `LabChannel` is never constructed
+   --> src/native_security/../sync/security/tls_lab.rs:131:19
+    |
+131 | pub(crate) struct LabChannel {
+    |                   ^^^^^^^^^^
+
+warning: enum `LabAssurance` is never used
+   --> src/native_security/../sync/security/tls_lab.rs:136:17
+    |
+136 | pub(crate) enum LabAssurance {
+    |                 ^^^^^^^^^^^^
+
+warning: methods `assurance`, `server`, `client`, and `exporter` are never used
+   --> src/native_security/../sync/security/tls_lab.rs:142:12
+    |
+139 | impl LabChannel {
+    | --------------- methods in this implementation
+...
+142 |     pub fn assurance(&self) -> LabAssurance {
+    |            ^^^^^^^^^
+...
+145 |     pub fn server(&self) -> &PublicIdentity {
+    |            ^^^^^^
+...
+148 |     pub fn client(&self) -> &PublicIdentity {
+    |            ^^^^^^
+...
+151 |     pub fn exporter(&self) -> &[u8; 32] {
+    |            ^^^^^^^^
+
+warning: function `certified` is never used
+   --> src/native_security/../sync/security/tls_lab.rs:155:4
+    |
+155 | fn certified(key: Arc<OwnedTlsKey>) -> Arc<CertifiedKey> {
+    |    ^^^^^^^^^
+
+warning: function `pair` is never used
+   --> src/native_security/../sync/security/tls_lab.rs:161:15
+    |
+161 | pub(crate) fn pair(server: Arc<OwnedTlsKey>, client: Arc<OwnedTlsKey>) -> Result<LabChannel> {
+    |               ^^^^
+
+warning: function `connections` is never used
+   --> src/native_security/../sync/security/tls_lab.rs:169:15
+    |
+169 | pub(crate) fn connections(
+    |               ^^^^^^^^^^^
+
+warning: function `server` is never used
+   --> src/native_security/../sync/security/tls_lab.rs:180:15
+    |
+180 | pub(crate) fn server(
+    |               ^^^^^^
+
+warning: function `client` is never used
+   --> src/native_security/../sync/security/tls_lab.rs:200:15
+    |
+200 | pub(crate) fn client(
+    |               ^^^^^^
+
+warning: function `pair_with_pins` is never used
+   --> src/native_security/../sync/security/tls_lab.rs:226:15
+    |
+226 | pub(crate) fn pair_with_pins(
+    |               ^^^^^^^^^^^^^^
+
+warning: constant `QUEUE` is never used
+  --> src/native_security/../sync/security/tls_socket_lab.rs:32:7
+   |
+32 | const QUEUE: usize = 8;
+   |       ^^^^^
+
+warning: type alias `Shared` is never used
+  --> src/native_security/../sync/security/tls_socket_lab.rs:33:6
+   |
+33 | type Shared = Rc<RefCell<Socket>>;
+   |      ^^^^^^
+
+warning: struct `Bounded` is never constructed
+  --> src/native_security/../sync/security/tls_socket_lab.rs:34:8
+   |
+34 | struct Bounded(Vec<u8>, bool);
+   |        ^^^^^^^
+
+warning: struct `Binding` is never constructed
+  --> src/native_security/../sync/security/tls_socket_lab.rs:50:8
+   |
+50 | struct Binding {
+   |        ^^^^^^^
+
+warning: struct `Socket` is never constructed
+  --> src/native_security/../sync/security/tls_socket_lab.rs:54:8
+   |
+54 | struct Socket {
+   |        ^^^^^^
+
+warning: function `fault` is never used
+  --> src/native_security/../sync/security/tls_socket_lab.rs:71:4
+   |
+71 | fn fault(e: Fault) -> Error {
+   |    ^^^^^
+
+warning: associated items `new`, `abort`, `queue`, `poll`, and `parse_records` are never used
+   --> src/native_security/../sync/security/tls_socket_lab.rs:80:8
+    |
+ 79 | impl Socket {
+    | ----------- associated items in this implementation
+ 80 |     fn new(raw: RawIo, mut tls: Connection) -> Self {
+    |        ^^^
+...
+101 |     fn abort(&mut self, e: Error) {
+    |        ^^^^^
+...
+111 |     fn queue(&mut self, bytes: Vec<u8>) -> Result<()> {
+    |        ^^^^^
+...
+127 |     fn poll(&mut self, cx: &mut Context<'_>) -> Result<()> {
+    |        ^^^^
+...
+225 |     fn parse_records(&mut self) -> Result<()> {
+    |        ^^^^^^^^^^^^^
+
+warning: struct `TlsTransport` is never constructed
+   --> src/native_security/../sync/security/tls_socket_lab.rs:276:19
+    |
+276 | pub(crate) struct TlsTransport {
+    |                   ^^^^^^^^^^^^
+
+warning: struct `Pair` is never constructed
+   --> src/native_security/../sync/security/tls_socket_lab.rs:355:19
+    |
+355 | pub(crate) struct Pair {
+    |                   ^^^^
+
+warning: enum `HandshakeFault` is never used
+   --> src/native_security/../sync/security/tls_socket_lab.rs:361:17
+    |
+361 | pub(crate) enum HandshakeFault {
+    |                 ^^^^^^^^^^^^^^
+
+warning: multiple associated items are never used
+   --> src/native_security/../sync/security/tls_socket_lab.rs:369:25
+    |
+368 | impl Pair {
+    | --------- associated items in this implementation
+369 |     pub(crate) async fn connect(
+    |                         ^^^^^^^
+...
+377 |     pub(crate) async fn connect_fault(
+    |                         ^^^^^^^^^^^^^
+...
+389 |     pub(crate) async fn connect_checked(
+    |                         ^^^^^^^^^^^^^^^
+...
+552 |     async fn drive_until(&self, done: impl Fn() -> bool) -> Result<()> {
+    |              ^^^^^^^^^^^
+...
+572 |     pub(crate) async fn transfer(&self) -> Result<()> {
+    |                         ^^^^^^^^
+...
+580 |     pub(crate) async fn wait_for_failure(&self) -> Result<()> {
+    |                         ^^^^^^^^^^^^^^^^
+...
+583 |     pub(crate) fn abort(&self, error: Error) {
+    |                   ^^^^^
+...
+588 |     pub(crate) fn corrupt_next_ciphertext(&self, side: usize) {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+...
+591 |     pub(crate) fn wire_bytes(&self) -> usize {
+    |                   ^^^^^^^^^^
+...
+594 |     pub(crate) fn assert_closed(&self) {
+    |                   ^^^^^^^^^^^^^
+...
+598 |     pub(crate) fn expire_fixture(&self, total: bool) {
+    |                   ^^^^^^^^^^^^^^
+...
+603 |     pub(crate) async fn peer_eof_fixture(&self, reset: bool, partial: bool) -> Error {
+    |                         ^^^^^^^^^^^^^^^^
+
+warning: struct `Endpoint` is never constructed
+   --> src/native_security/../sync/security/tls_socket_lab.rs:637:19
+    |
+637 | pub(crate) struct Endpoint {
+    |                   ^^^^^^^^
+
+warning: associated items `endpoints`, `authenticate`, `until`, `step`, `step_after_work`, and `flush` are never used
+   --> src/native_security/../sync/security/tls_socket_lab.rs:649:19
+    |
+640 | impl Endpoint {
+    | ------------- associated items in this implementation
+...
+649 |     pub(crate) fn endpoints(&self) -> Result<(std::net::SocketAddr, std::net::SocketAddr)> {
+    |                   ^^^^^^^^^
+...
+660 |     pub(crate) async fn authenticate(
+    |                         ^^^^^^^^^^^^
+...
+746 |     async fn until(&self, ready: impl Fn() -> bool) -> Result<()> {
+    |              ^^^^^
+...
+759 |     pub(crate) async fn step(&self) -> Result<()> {
+    |                         ^^^^
+...
+770 |     pub(crate) async fn step_after_work(&self, worked: bool) -> Result<()> {
+    |                         ^^^^^^^^^^^^^^^
+...
+789 |     pub(crate) async fn flush(&self) -> Result<()> {
+    |                         ^^^^^
+
+warning: associated function `reopen_candidate_lab` is never used
+  --> src/runtime/mod.rs:98:19
+   |
+93 | impl NativeRuntime {
+   | ------------------ associated function in this implementation
+...
+98 |     pub(crate) fn reopen_candidate_lab(data_root: &Path) -> Result<RuntimeHandle, RuntimeError> {
+   |                   ^^^^^^^^^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> src/runtime/lan_candidate.rs:84:19
+    |
+ 82 | impl Coordinator {
+    | ---------------- methods in this implementation
+ 83 |     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
+ 84 |     pub(crate) fn native_qualification_fence(&self) -> Result<Fence> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+112 |     pub(crate) fn admit_native_qualification(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+139 |     pub(crate) fn poison_notification_fixture(&self) {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+153 |     pub(crate) fn admit_loopback_lab(
+    |                   ^^^^^^^^^^^^^^^^^^
+...
+185 |     pub(crate) fn invalidate_loopback_lab(&self) -> Result<()> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+...
+189 |     pub(crate) fn loopback_lab_active(&self) -> usize {
+    |                   ^^^^^^^^^^^^^^^^^^^
+...
+193 |     pub(crate) fn loopback_event_fixture(&self) -> Result<Arc<Signal>> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^^
+...
+225 |     pub(crate) fn start_monitor(&self) -> std::result::Result<(), route_observer::Unavailable> {
+    |                   ^^^^^^^^^^^^^
+...
+279 |     pub(crate) fn stop_monitor(&self) -> Result<()> {
+    |                   ^^^^^^^^^^^^
+...
+424 |     pub(crate) fn verify_connected(
+    |                   ^^^^^^^^^^^^^^^^
+
+warning: function `run` is never used
+   --> src/runtime/lan_candidate.rs:864:19
+    |
+864 |     pub(crate) fn run() -> Result<()> {
+    |                   ^^^
+
+warning: method `poison_notification_fixture` is never used
+  --> src/runtime/../sync/security/transport_candidate.rs:63:19
+   |
+61 | impl Pool {
+   | --------- method in this implementation
+62 |     #[cfg(test)]
+63 |     pub(crate) fn poison_notification_fixture(&self) {
+   |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: fields `image` and `events` are never read
+   --> src/storage/bootstrap_store.rs:256:9
+    |
+254 | pub(super) struct Captured {
+    |                   -------- fields in this struct
+255 |     pub export: SnapshotExport,
+256 |     pub image: SnapshotImage,
+    |         ^^^^^
+257 |     pub events: Vec<ValidatedEvent>,
+    |         ^^^^^^
+
+warning: function `authorize_image` is never used
+   --> src/storage/bootstrap_store.rs:613:4
+    |
+613 | fn authorize_image(s: &VerifiedSession, image: &SnapshotImage) -> Result<()> {
+    |    ^^^^^^^^^^^^^^^
+
+warning: methods `image` and `events` are never used
+   --> src/storage/bootstrap_store.rs:986:12
+    |
+985 | impl VerifiedImage {
+    | ------------------ methods in this implementation
+986 |     pub fn image(&self) -> &SnapshotImage {
+    |            ^^^^^
+...
+989 |     pub fn events(&self) -> &[ValidatedEvent] {
+    |            ^^^^^^
+
+warning: associated function `from_start` is never used
+  --> src/storage/bootstrap_trace.rs:41:12
+   |
+23 | impl Capture {
+   | ------------ associated function in this implementation
+...
+41 |     pub fn from_start(start: Instant) -> Self {
+   |            ^^^^^^^^^^
+
+warning: function `last` is never used
+  --> src/storage/bootstrap_trace.rs:92:15
+   |
+92 | pub(super) fn last() -> Option<Report> {
+   |               ^^^^
+
+warning: function `with_expired` is never used
+  --> src/storage/bootstrap_trace.rs:96:15
+   |
+96 | pub(super) fn with_expired<T>(phase: &'static str, work: impl FnOnce() -> T) -> T {
+   |               ^^^^^^^^^^^^
+
+warning: function `local_admin` is never used
+  --> src/storage/enrollment_store.rs:13:4
+   |
+13 | fn local_admin(c: &Connection, root: &Root) -> Result<()> {
+   |    ^^^^^^^^^^^
+
+warning: function `verify_grant` is never used
+  --> src/storage/enrollment_store.rs:28:4
+   |
+28 | fn verify_grant(
+   |    ^^^^^^^^^^^^
+
+warning: function `paired_devices` is never used
+  --> src/storage/enrollment_store.rs:65:15
+   |
+65 | pub(crate) fn paired_devices(owner: &CaptureStore) -> u32 {
+   |               ^^^^^^^^^^^^^^
+
+warning: enum `ApplyOutcome` is never used
+   --> src/storage/enrollment_store.rs:118:17
+    |
+118 | pub(crate) enum ApplyOutcome {
+    |                 ^^^^^^^^^^^^
+
+warning: multiple methods are never used
+   --> src/storage/enrollment_store.rs:162:12
+    |
+125 | impl<'a> NetworkRegistry<'a> {
+    | ---------------------------- methods in this implementation
+...
+162 |     pub fn root(&self) -> Result<Root> {
+    |            ^^^^
+...
+166 |     pub fn create_network(&self, admin: &dyn DeviceIdentityStore) -> Result<Root> {
+    |            ^^^^^^^^^^^^^^
+...
+192 |     pub fn apply(&self, update: &SignedUpdate) -> Result<ApplyOutcome> {
+    |            ^^^^^
+...
+213 |     pub fn next(&self, action: Action, admin: &dyn DeviceIdentityStore) -> Result<SignedUpdate> {
+    |            ^^^^
+...
+230 |     pub fn register_admin_origin(
+    |            ^^^^^^^^^^^^^^^^^^^^^
+...
+249 |     pub fn origins_of(&self, device: &PublicIdentity) -> Result<Vec<Uuid>> {
+    |            ^^^^^^^^^^
+...
+260 |     pub fn binding(
+    |            ^^^^^^^
+...
+277 |     pub fn history(&self) -> Result<Vec<SignedUpdate>> {
+    |            ^^^^^^^
+...
+289 |     pub fn original_author(&self, origin: Uuid) -> Result<PublicIdentity> {
+    |            ^^^^^^^^^^^^^^^
+...
+367 |     pub fn record_proof(
+    |            ^^^^^^^^^^^^
+...
+411 |     pub fn record_qualification(
+    |            ^^^^^^^^^^^^^^^^^^^^
+...
+424 |     pub fn record_confirmed(
+    |            ^^^^^^^^^^^^^^^^
+...
+481 |     pub fn approve(
+    |            ^^^^^^^
+...
+492 |     pub fn approve_with_origins(
+    |            ^^^^^^^^^^^^^^^^^^^^
+...
+533 |     pub fn resume(
+    |            ^^^^^^
+...
+574 |     pub fn receipt(
+    |            ^^^^^^^
+
+warning: function `verified_root` is never used
+   --> src/storage/enrollment_store.rs:621:4
+    |
+621 | fn verified_root(c: &Connection) -> Result<Root> {
+    |    ^^^^^^^^^^^^^
+
+warning: function `apply` is never used
+   --> src/storage/enrollment_store.rs:624:4
+    |
+624 | fn apply(c: &Connection, u: &SignedUpdate) -> Result<()> {
+    |    ^^^^^
+
+warning: function `accept_enrollment` is never used
+   --> src/storage/enrollment_store.rs:739:15
+    |
+739 | pub(crate) fn accept_enrollment(
+    |               ^^^^^^^^^^^^^^^^^
+
+warning: function `accept_qualification_history` is never used
+   --> src/storage/enrollment_store.rs:767:15
+    |
+767 | pub(crate) fn accept_qualification_history(
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `accept_history` is never used
+   --> src/storage/enrollment_store.rs:774:4
+    |
+774 | fn accept_history(owner: &CaptureStore, local: Uuid, history: &[SignedUpdate]) -> Result<()> {
+    |    ^^^^^^^^^^^^^^
+
+warning: function `with_test_connection` is never used
+   --> src/storage/enrollment_store.rs:858:15
+    |
+858 | pub(crate) fn with_test_connection<T>(
+    |               ^^^^^^^^^^^^^^^^^^^^
+
+warning: function `import_with_barrier` is never used
+   --> src/storage/enrollment_store.rs:869:15
+    |
+869 | pub(crate) fn import_with_barrier(
+    |               ^^^^^^^^^^^^^^^^^^^
+
+warning: function `grant_functions` is never used
+   --> src/storage/journal/g3.rs:576:27
+    |
+576 | pub(in crate::storage) fn grant_functions() -> usize {
+    |                           ^^^^^^^^^^^^^^^
+
+warning: function `observer_scopes` is never used
+   --> src/storage/journal/g3.rs:580:27
+    |
+580 | pub(in crate::storage) fn observer_scopes() -> usize {
+    |                           ^^^^^^^^^^^^^^^
+
+warning: method `journal_origin` is never used
+  --> src/storage/journal/status.rs:71:19
+   |
+68 | impl CaptureStore {
+   | ----------------- method in this implementation
+...
+71 |     pub(crate) fn journal_origin(&self) -> Option<uuid::Uuid> {
+   |                   ^^^^^^^^^^^^^^
+
+warning: variants `RecoveryRequired` and `UnsupportedReview` are never constructed
+  --> src/storage/journal/storage.rs:35:5
+   |
+27 | pub(super) enum JournalError {
+   |                 ------------ variants in this enum
+...
+35 |     RecoveryRequired,
+   |     ^^^^^^^^^^^^^^^^
+...
+46 |     UnsupportedReview,
+   |     ^^^^^^^^^^^^^^^^^
+   |
+   = note: `JournalError` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+
+warning: enum `StorageFailure` is never used
+  --> src/storage/journal/storage.rs:75:17
+   |
+75 | pub(super) enum StorageFailure {
+   |                 ^^^^^^^^^^^^^^
+
+warning: method `classification` is never used
+  --> src/storage/journal/storage.rs:88:19
+   |
+87 | impl JournalError {
+   | ----------------- method in this implementation
+88 |     pub(super) fn classification(self) -> StorageFailure {
+   |                   ^^^^^^^^^^^^^^
+
+warning: fields `core`, `reference`, and `heads` are never read
+   --> src/storage/journal/storage.rs:253:5
+    |
+252 | struct Pending {
+    |        ------- fields in this struct
+253 |     core: JournalEvent,
+    |     ^^^^
+254 |     reference: EventRef,
+    |     ^^^^^^^^^
+255 |     hash: [u8; 32],
+256 |     heads: BTreeMap<HeadKey, Head>,
+    |     ^^^^^
+
+warning: method `head_or_insert` is never used
+   --> src/storage/journal/stream.rs:279:12
+    |
+269 | impl History {
+    | ------------ method in this implementation
+...
+279 |     pub fn head_or_insert(&mut self, key: HeadKey, head: Head) {
+    |            ^^^^^^^^^^^^^^
+
+warning: function `observer_scopes` is never used
+ --> src/storage/journal/sync_fixtures.rs:6:15
+  |
+6 | pub(crate) fn observer_scopes() -> usize {
+  |               ^^^^^^^^^^^^^^^
+
+warning: function `grant_functions` is never used
+  --> src/storage/journal/sync_fixtures.rs:10:15
+   |
+10 | pub(crate) fn grant_functions() -> usize {
+   |               ^^^^^^^^^^^^^^^
+
+warning: function `capture_batches` is never used
+  --> src/storage/journal/sync_fixtures.rs:55:15
+   |
+55 | pub(crate) fn capture_batches(s: &CaptureStore, total: usize, per_batch: usize) {
+   |               ^^^^^^^^^^^^^^^
+
+warning: function `with_import_fault` is never used
+   --> src/storage/journal/sync_fixtures.rs:311:21
+    |
+311 | pub(crate) async fn with_import_fault(
+    |                     ^^^^^^^^^^^^^^^^^
+
+warning: method `classification` is never used
+  --> src/storage/journal/writers.rs:55:19
+   |
+54 | impl WriterError {
+   | ---------------- method in this implementation
+55 |     pub(super) fn classification(&self) -> storage::StorageFailure {
+   |                   ^^^^^^^^^^^^^^
+
+warning: method `attach_revision_evidence` is never used
+   --> src/storage/journal/writers.rs:775:19
+    |
+243 | impl Writers<'_, '_> {
+    | -------------------- method in this implementation
+...
+775 |     pub(super) fn attach_revision_evidence(
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: enum `Fault` is never used
+  --> src/storage/journal/fault_io.rs:10:17
+   |
+10 | pub(super) enum Fault {
+   |                 ^^^^^
+
+warning: struct `Methods` is never constructed
+  --> src/storage/journal/fault_io.rs:16:8
+   |
+16 | struct Methods {
+   |        ^^^^^^^
+
+warning: struct `FileFault` is never constructed
+  --> src/storage/journal/fault_io.rs:22:19
+   |
+22 | pub(super) struct FileFault<'a> {
+   |                   ^^^^^^^^^
+
+warning: associated items `install` and `hits` are never used
+  --> src/storage/journal/fault_io.rs:35:19
+   |
+27 | impl<'a> FileFault<'a> {
+   | ---------------------- associated items in this implementation
+...
+35 |     pub unsafe fn install(store: &'a CaptureStore, fault: Fault) -> Self {
+   |                   ^^^^^^^
+...
+73 |     pub fn hits(&self) -> usize {
+   |            ^^^^
+
+warning: function `consume` is never used
+  --> src/storage/journal/fault_io.rs:94:11
+   |
+94 | unsafe fn consume(file: *mut ffi::sqlite3_file) {
+   |           ^^^^^^^
+
+warning: function `write_full` is never used
+   --> src/storage/journal/fault_io.rs:103:22
+    |
+103 | unsafe extern "C" fn write_full(
+    |                      ^^^^^^^^^^
+
+warning: function `sync_io` is never used
+   --> src/storage/journal/fault_io.rs:112:22
+    |
+112 | unsafe extern "C" fn sync_io(file: *mut ffi::sqlite3_file, _: i32) -> i32 {
+    |                      ^^^^^^^
+
+warning: function `text` is never used
+  --> src/storage/journal/storage_fault_tests.rs:30:4
+   |
+30 | fn text(s: &CaptureStore, query: &str) -> String {
+   |    ^^^^
+
+warning: function `metadata_error` is never used
+  --> src/storage/journal/storage_fault_tests.rs:91:4
+   |
+91 | fn metadata_error<T>(result: Result<T, W>) {
+   |    ^^^^^^^^^^^^^^
+
+warning: function `migrate` is never used
+   --> src/storage/migrations.rs:819:8
+    |
+819 | pub fn migrate(connection: &mut Connection) -> Result<(), StoreError> {
+    |        ^^^^^^^
+
+warning: constant `VERSION` is never used
+  --> src/storage/pairing_ceremony.rs:43:7
+   |
+43 | const VERSION: u8 = 1;
+   |       ^^^^^^^
+
+warning: constant `MAX_FRAME` is never used
+  --> src/storage/pairing_ceremony.rs:45:18
+   |
+45 | pub(crate) const MAX_FRAME: usize = 64 * 1024;
+   |                  ^^^^^^^^^
+
+warning: constant `MAX_NAME_CHARS` is never used
+  --> src/storage/pairing_ceremony.rs:46:7
+   |
+46 | const MAX_NAME_CHARS: usize = 48;
+   |       ^^^^^^^^^^^^^^
+
+warning: constant `RECEIPT_WAIT` is never used
+  --> src/storage/pairing_ceremony.rs:48:7
+   |
+48 | const RECEIPT_WAIT: u64 = 30;
+   |       ^^^^^^^^^^^^
+
+warning: trait `Wire` is never used
+  --> src/storage/pairing_ceremony.rs:51:18
+   |
+51 | pub(crate) trait Wire: Send {
+   |                  ^^^^
+
+warning: struct `PendingDevice` is never constructed
+  --> src/storage/pairing_ceremony.rs:57:19
+   |
+57 | pub(crate) struct PendingDevice {
+   |                   ^^^^^^^^^^^^^
+
+warning: trait `Approver` is never used
+  --> src/storage/pairing_ceremony.rs:64:18
+   |
+64 | pub(crate) trait Approver: Send + Sync {
+   |                  ^^^^^^^^
+
+warning: enum `Message` is never used
+  --> src/storage/pairing_ceremony.rs:70:6
+   |
+70 | enum Message {
+   |      ^^^^^^^
+
+warning: function `code_of` is never used
+   --> src/storage/pairing_ceremony.rs:104:4
+    |
+104 | fn code_of(error: &E) -> &'static str {
+    |    ^^^^^^^
+
+warning: function `error_of` is never used
+   --> src/storage/pairing_ceremony.rs:114:4
+    |
+114 | fn error_of(code: &str) -> E {
+    |    ^^^^^^^^
+
+warning: function `send` is never used
+   --> src/storage/pairing_ceremony.rs:125:10
+    |
+125 | async fn send(wire: &mut dyn Wire, message: &Message) -> Result<()> {
+    |          ^^^^
+
+warning: function `receive` is never used
+   --> src/storage/pairing_ceremony.rs:132:10
+    |
+132 | async fn receive(wire: &mut dyn Wire, wait: u64) -> Result<Message> {
+    |          ^^^^^^^
+
+warning: function `within` is never used
+   --> src/storage/pairing_ceremony.rs:142:10
+    |
+142 | async fn within<T>(seconds: u64, work: impl Future<Output = Result<T>>) -> Result<T> {
+    |          ^^^^^^
+
+warning: function `random_nonce` is never used
+   --> src/storage/pairing_ceremony.rs:149:4
+    |
+149 | fn random_nonce() -> Result<[u8; 32]> {
+    |    ^^^^^^^^^^^^
+
+warning: function `clean_name` is never used
+   --> src/storage/pairing_ceremony.rs:158:4
+    |
+158 | fn clean_name(name: &str) -> Result<String> {
+    |    ^^^^^^^^^^
+
+warning: function `fingerprint` is never used
+   --> src/storage/pairing_ceremony.rs:169:15
+    |
+169 | pub(crate) fn fingerprint(key: &PublicIdentity) -> String {
+    |               ^^^^^^^^^^^
+
+warning: function `remaining` is never used
+   --> src/storage/pairing_ceremony.rs:178:4
+    |
+178 | fn remaining(challenge: &Challenge, clock: &dyn Fn() -> u64) -> u64 {
+    |    ^^^^^^^^^
+
+warning: enum `IssuerOutcome` is never used
+   --> src/storage/pairing_ceremony.rs:183:17
+    |
+183 | pub(crate) enum IssuerOutcome {
+    |                 ^^^^^^^^^^^^^
+
+warning: function `run_issuer` is never used
+   --> src/storage/pairing_ceremony.rs:192:21
+    |
+192 | pub(crate) async fn run_issuer(
+    |                     ^^^^^^^^^^
+
+warning: function `issuer` is never used
+   --> src/storage/pairing_ceremony.rs:214:10
+    |
+214 | async fn issuer(
+    |          ^^^^^^
+
+warning: enum `JoinerOutcome` is never used
+   --> src/storage/pairing_ceremony.rs:356:17
+    |
+356 | pub(crate) enum JoinerOutcome {
+    |                 ^^^^^^^^^^^^^
+
+warning: function `run_joiner` is never used
+   --> src/storage/pairing_ceremony.rs:364:21
+    |
+364 | pub(crate) async fn run_joiner(
+    |                     ^^^^^^^^^^
+
+warning: field `local_key` is never read
+  --> src/storage/registry_verification.rs:30:9
+   |
+28 | pub(super) struct Registry {
+   |                   -------- field in this struct
+29 |     pub root: Root,
+30 |     pub local_key: PublicIdentity,
+   |         ^^^^^^^^^
+
+warning: type alias `StoredSeal` is never used
+  --> src/storage/signed_import.rs:17:6
+   |
+17 | type StoredSeal = (String, Vec<u8>, i64, Vec<u8>, Vec<u8>);
+   |      ^^^^^^^^^^
+
+warning: struct `SignedImportStore` is never constructed
+  --> src/storage/signed_import.rs:19:19
+   |
+19 | pub(crate) struct SignedImportStore<'a> {
+   |                   ^^^^^^^^^^^^^^^^^
+
+warning: function `quarantined` is never used
+   --> src/storage/signed_import.rs:254:4
+    |
+254 | fn quarantined(c: &Connection, session: &VerifiedSession, id: Uuid) -> Result<Option<Envelope>> {
+    |    ^^^^^^^^^^^
+
+warning: function `sql` is never used
+   --> src/storage/signed_import.rs:284:4
+    |
+284 | fn sql(_: rusqlite::Error) -> Error {
+    |    ^^^
+
+warning: function `trust` is never used
+   --> src/storage/signed_import.rs:287:4
+    |
+287 | fn trust<T>(r: crate::sync_api::security::Result<T>) -> Result<T> {
+    |    ^^^^^
+
+warning: multiple associated items are never used
+   --> src/storage/signed_import.rs:291:12
+    |
+290 | impl<'a> SignedImportStore<'a> {
+    | ------------------------------ associated items in this implementation
+291 |     pub fn production(_: &'a CaptureStore) -> Result<Self> {
+    |            ^^^^^^^^^^
+...
+302 |     pub fn synthetic(owner: &'a CaptureStore) -> Self {
+    |            ^^^^^^^^^
+...
+307 |     fn require_registry(&self, session: &VerifiedSession) -> Result<()> {
+    |        ^^^^^^^^^^^^^^^^
+...
+314 |     fn require_baseline(&self, session: &VerifiedSession) -> Result<()> {
+    |        ^^^^^^^^^^^^^^^^
+...
+325 |     pub(crate) fn install_qualification(owner: &CaptureStore) -> Result<()> {
+    |                   ^^^^^^^^^^^^^^^^^^^^^
+...
+334 |     pub fn retain(
+    |            ^^^^^^
+...
+348 |     pub fn retain_with_barrier(
+    |            ^^^^^^^^^^^^^^^^^^^
+
+warning: function `seal_bytes` is never used
+   --> src/storage/signed_import.rs:364:15
+    |
+364 | pub(super) fn seal_bytes(
+    |               ^^^^^^^^^^
+
+warning: function `local_sign` is never used
+   --> src/storage/signed_import.rs:382:15
+    |
+382 | pub(super) fn local_sign(c: &Connection, local: Uuid, bytes: &[u8]) -> Result<Vec<u8>> {
+    |               ^^^^^^^^^^
+
+warning: function `baseline_bytes` is never used
+   --> src/storage/signed_import.rs:396:15
+    |
+396 | pub(super) fn baseline_bytes(
+    |               ^^^^^^^^^^^^^^
+
+warning: function `baseline_installed` is never used
+   --> src/storage/signed_import.rs:414:4
+    |
+414 | fn baseline_installed(c: &Connection) -> Result<bool> {
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: function `baseline` is never used
+   --> src/storage/signed_import.rs:423:4
+    |
+423 | fn baseline(
+    |    ^^^^^^^^
+
+warning: struct `Prefix` is never constructed
+   --> src/storage/signed_import.rs:466:8
+    |
+466 | struct Prefix {
+    |        ^^^^^^
+
+warning: function `prefix` is never used
+   --> src/storage/signed_import.rs:471:4
+    |
+471 | fn prefix(
+    |    ^^^^^^
+
+warning: function `unsupported` is never used
+   --> src/storage/signed_import.rs:574:4
+    |
+574 | fn unsupported(c: &Connection, signed: &SignedOriginal, event: &Envelope) -> Result<Receipt> {
+    |    ^^^^^^^^^^^
+
+warning: function `retain_in` is never used
+   --> src/storage/signed_import.rs:616:15
+    |
+616 | pub(super) fn retain_in(
+    |               ^^^^^^^^^
+
+warning: function `export_in` is never used
+   --> src/storage/signed_import.rs:626:15
+    |
+626 | pub(super) fn export_in(
+    |               ^^^^^^^^^
+
+warning: struct `Admission` is never constructed
+   --> src/storage/signed_import.rs:634:19
+    |
+634 | pub(super) struct Admission<'a> {
+    |                   ^^^^^^^^^
+
+warning: associated items `new`, `accepted`, `retain`, `retain_validated`, `export`, and `export_validated` are never used
+   --> src/storage/signed_import.rs:641:12
+    |
+640 | impl<'a> Admission<'a> {
+    | ---------------------- associated items in this implementation
+641 |     pub fn new(c: &'a Connection, session: &'a VerifiedSession) -> Result<Self> {
+    |            ^^^
+...
+652 |     pub fn accepted(&mut self, event: &Envelope, original: &SignedOriginal) -> Result<()> {
+    |            ^^^^^^^^
+...
+695 |     pub fn retain(
+    |            ^^^^^^
+...
+705 |     pub fn retain_validated(
+    |            ^^^^^^^^^^^^^^^^
+...
+868 |     pub fn export(&mut self, id: &Identity, event: &Envelope) -> Result<SignedExport> {
+    |            ^^^^^^
+...
+872 |     pub fn export_validated(
+    |            ^^^^^^^^^^^^^^^^
+
+warning: function `cached_prefix` is never used
+   --> src/storage/signed_import.rs:997:4
+    |
+997 | fn cached_prefix(
+    |    ^^^^^^^^^^^^^
+
+warning: function `covered_by_baseline` is never used
+    --> src/storage/signed_import.rs:1018:4
+     |
+1018 | fn covered_by_baseline(c: &Connection, id: &Identity) -> Result<bool> {
+     |    ^^^^^^^^^^^^^^^^^^^
+
+warning: function `publish_baseline` is never used
+    --> src/storage/signed_import.rs:1032:15
+     |
+1032 | pub(super) fn publish_baseline(
+     |               ^^^^^^^^^^^^^^^^
+
+warning: function `seal_baselines` is never used
+    --> src/storage/signed_import.rs:1067:4
+     |
+1067 | fn seal_baselines(
+     |    ^^^^^^^^^^^^^^
+
+warning: function `accepted_tables` is never used
+    --> src/storage/signed_import.rs:1152:15
+     |
+1152 | pub(super) fn accepted_tables(_: &Connection) -> Result<(&'static str, &'static str)> {
+     |               ^^^^^^^^^^^^^^^
+
+warning: function `applied_count` is never used
+   --> src/storage/sync_store.rs:130:15
+    |
+130 | pub(crate) fn applied_count(store: &CaptureStore) -> u64 {
+    |               ^^^^^^^^^^^^^
+
+warning: function `received_count` is never used
+   --> src/storage/sync_store.rs:146:15
+    |
+146 | pub(crate) fn received_count(store: &CaptureStore) -> u64 {
+    |               ^^^^^^^^^^^^^^
+
+warning: constant `RECEIVE_LIMIT` is never used
+   --> src/storage/sync_store.rs:160:18
+    |
+160 | pub(crate) const RECEIVE_LIMIT: u64 = MAX_EVENTS as u64;
+    |                  ^^^^^^^^^^^^^
+
+warning: function `sent_count` is never used
+   --> src/storage/sync_store.rs:162:15
+    |
+162 | pub(crate) fn sent_count(store: &CaptureStore) -> u64 {
+    |               ^^^^^^^^^^
+
+warning: function `retain_signed_core_in` is never used
+    --> src/storage/sync_store.rs:1283:15
+     |
+1283 | pub(super) fn retain_signed_core_in(
+     |               ^^^^^^^^^^^^^^^^^^^^^
+
+warning: struct `OwnedTlsKey` is never constructed
+  --> src/storage/tls_identity.rs:17:19
+   |
+17 | pub(crate) struct OwnedTlsKey {
+   |                   ^^^^^^^^^^^
+
+warning: associated items `production`, `lab`, `owner`, `check`, `identity`, and `sign_bound` are never used
+  --> src/storage/tls_identity.rs:31:12
+   |
+28 | impl OwnedTlsKey {
+   | ---------------- associated items in this implementation
+...
+31 |     pub fn production(
+   |            ^^^^^^^^^^
+...
+46 |     pub fn lab(
+   |            ^^^
+...
+54 |     pub(crate) fn owner(&self) -> &Arc<NativeRuntime> {
+   |                   ^^^^^
+...
+57 |     fn check(&self) -> Result<()> {
+   |        ^^^^^
+...
+75 |     pub(crate) fn identity(&self) -> &PublicIdentity {
+   |                   ^^^^^^^^
+...
+78 |     fn sign_bound(&self, message: &[u8]) -> Result<Vec<u8>> {
+   |        ^^^^^^^^^^
+
+warning: constant `MAX_SIGNED_EVENTS` is never used
+  --> src/sync_api/protocol.rs:11:18
+   |
+11 | pub(crate) const MAX_SIGNED_EVENTS: usize = 256;
+   |                  ^^^^^^^^^^^^^^^^^
+
+warning: variant `SignedOriginalCandidate` is never constructed
+  --> src/sync_api/protocol.rs:24:5
+   |
+22 | pub(crate) enum SyncProfile {
+   |                 ----------- variant in this enum
+23 |     LedgerCandidate,
+24 |     SignedOriginalCandidate,
+   |     ^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `SyncProfile` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: methods `entity` and `sql_facet` are never used
+   --> src/sync_api/reducer.rs:238:12
+    |
+221 | impl FacetId {
+    | ------------ methods in this implementation
+...
+238 |     pub fn entity(self) -> EntityKind {
+    |            ^^^^^^
+...
+250 |     pub fn sql_facet(self) -> &'static str {
+    |            ^^^^^^^^^
+
+warning: variants `N2PolicyPending`, `MissingKey`, `AlreadyExists`, and `Replay` are never constructed
+  --> src/sync_api/security_error.rs:4:5
+   |
+ 2 | pub(crate) enum SecurityError {
+   |                 ------------- variants in this enum
+ 3 |     N1AuditPending,
+ 4 |     N2PolicyPending,
+   |     ^^^^^^^^^^^^^^^
+...
+ 7 |     MissingKey,
+   |     ^^^^^^^^^^
+ 8 |     KeyUnavailable,
+ 9 |     AlreadyExists,
+   |     ^^^^^^^^^^^^^
+...
+13 |     Replay,
+   |     ^^^^^^
+   |
+   = note: `SecurityError` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: struct `OriginalBinding` is never constructed
+ --> src/sync_api/../sync/security/signed.rs:9:19
+  |
+9 | pub(crate) struct OriginalBinding {
+  |                   ^^^^^^^^^^^^^^^
+
+warning: associated function `new` is never used
+  --> src/sync_api/../sync/security/signed.rs:21:8
+   |
+20 | impl OriginalBinding {
+   | -------------------- associated function in this implementation
+21 |     fn new(network: Uuid, author: PublicIdentity, event: &Envelope) -> Self {
+   |        ^^^
+
+warning: struct `SignedOriginal` is never constructed
+  --> src/sync_api/../sync/security/signed.rs:38:19
+   |
+38 | pub(crate) struct SignedOriginal {
+   |                   ^^^^^^^^^^^^^^
+
+warning: multiple associated items are never used
+  --> src/sync_api/../sync/security/signed.rs:43:12
+   |
+42 | impl SignedOriginal {
+   | ------------------- associated items in this implementation
+43 |     pub fn bytes(&self) -> Result<Vec<u8>> {
+   |            ^^^^^
+...
+46 |     pub fn decode(bytes: &[u8]) -> Result<Self> {
+   |            ^^^^^^
+...
+56 |     pub fn sign(network: Uuid, event: &Envelope, key: &dyn DeviceIdentityStore) -> Result<Self> {
+   |            ^^^^
+...
+60 |     pub fn sign_validated(
+   |            ^^^^^^^^^^^^^^
+...
+69 |     pub fn verify(
+   |            ^^^^^^
+...
+79 |     pub fn verify_validated(
+   |            ^^^^^^^^^^^^^^^^
+...
+87 |     fn verify_binding(
+   |        ^^^^^^^^^^^^^^
+
+warning: struct `ReceiptContext` is never constructed
+   --> src/sync_api/../sync/security/signed.rs:107:19
+    |
+107 | pub(crate) struct ReceiptContext {
+    |                   ^^^^^^^^^^^^^^
+
+warning: struct `SignedReceipt` is never constructed
+   --> src/sync_api/../sync/security/signed.rs:117:19
+    |
+117 | pub(crate) struct SignedReceipt {
+    |                   ^^^^^^^^^^^^^
+
+warning: associated items `sign` and `bytes` are never used
+   --> src/sync_api/../sync/security/signed.rs:126:12
+    |
+125 | impl SignedReceipt {
+    | ------------------ associated items in this implementation
+126 |     pub fn sign(
+    |            ^^^^
+...
+150 |     fn bytes(&self) -> Result<Vec<u8>> {
+    |        ^^^^^
+
+warning: struct `ReceiptVerifier` is never constructed
+   --> src/sync_api/../sync/security/signed.rs:160:19
+    |
+160 | pub(crate) struct ReceiptVerifier {
+    |                   ^^^^^^^^^^^^^^^
+
+warning: associated items `new` and `accept` are never used
+   --> src/sync_api/../sync/security/signed.rs:165:12
+    |
+164 | impl ReceiptVerifier {
+    | -------------------- associated items in this implementation
+165 |     pub fn new(context: ReceiptContext) -> Self {
+    |            ^^^
+...
+168 |     pub fn accept(
+    |            ^^^^^^
+
+warning: method `with_registry` is never used
+  --> src/sync_api/../sync/trust.rs:36:19
+   |
+11 | impl VerifiedSession {
+   | -------------------- method in this implementation
+...
+36 |     pub(crate) fn with_registry(
+   |                   ^^^^^^^^^^^^^
+
+warning: struct `RegistryTrust` is never constructed
+  --> src/sync_api/../sync/trust.rs:57:19
+   |
+57 | pub(crate) struct RegistryTrust {
+   |                   ^^^^^^^^^^^^^
+
+warning: associated functions `qualification` and `paired` are never used
+  --> src/sync_api/../sync/trust.rs:65:12
+   |
+64 | impl RegistryTrust {
+   | ------------------ associated functions in this implementation
+65 |     pub fn qualification(
+   |            ^^^^^^^^^^^^^
+...
+85 |     pub(crate) fn paired(
+   |                   ^^^^^^
+
+warning: function `now_rfc3339` is never used
+  --> src/sync_peers.rs:28:8
+   |
+28 | pub fn now_rfc3339() -> String {
+   |        ^^^^^^^^^^^
+
+warning: methods `record_synced` and `save` are never used
+   --> src/sync_peers.rs:117:12
+    |
+ 92 | impl PeerBook {
+    | ------------- methods in this implementation
+...
+117 |     pub fn record_synced(&self, fingerprint: &str, at: &str) {
+    |            ^^^^^^^^^^^^^
+...
+140 |     fn save(&self) {
+    |        ^^^^
+
+warning: `arthur` (lib test) generated 270 warnings (run `cargo fix --lib -p arthur --tests` to apply 46 suggestions)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 33.36s
+     Running unittests src/lib.rs (apps/arthur/src-tauri/target/debug/deps/arthur_lib-7a6101d6c560adbd)
+
+running 158 tests
+test graph_v2::ontology::tests::exactly_seven_edge_kinds_with_canonical_symmetric_ends ... ok
+test commands::projects::graph_onboarding_tests::unavailable_metadata_probe_cannot_create_a_validated_selection ... ok
+test commands::projects::graph_onboarding_tests::selection_requires_confirmation_and_cloud_permission_before_any_probe ... ok
+test jev::architecture_tests::the_adapter_imports_no_storage_graph_recall_or_command_code ... ok
+test graph_v2::retrieval::tests::work_ceiling_is_partial_and_cancellation_interrupts_search ... ok
+test graph_v2::retrieval::tests::adaptive_expansion_recovers_a_later_candidate_and_is_deterministic ... ok
+test providers::ai::tests::drex_is_write_only_and_uses_the_same_slot_as_graph_analysis ... ok
+test providers::ai::tests::graph_preflight_checks_only_model_metadata_and_local_runtime_stays_unsupported ... ok
+test commands::graph_v2::tests::graph_application_settlement_releases_unused_envelope_but_preserves_unknown_usage ... ok
+test commands::graph_v2::tests::graph_application_spend_reservations_survive_reopen_and_refuse_duplicates ... ok
+test providers::graph_embeddings_http::tests::configured_adapter_requires_the_locked_dedicated_embedding_space ... ok
+test providers::graph_embeddings_http::tests::graph_http_checks_reported_model_usage_and_partial_slots ... ok
+test providers::graph_semantic::qualification_tests::configured_route_requires_matching_operation_acceptance ... ok
+test providers::graph_drex::tests::systemone_http_fixture_uses_named_choices_and_never_chat ... ok
+test providers::graph_drex::tests::selected_contract_aligns_named_roles_with_both_wire_directions ... ok
+test providers::graph_drex::tests::missing_wrong_model_or_invalid_distribution_never_becomes_negative ... ok
+test providers::graph_smoke::adjudication::tests::adjudication_replays_saved_sources_and_proof ... ignored, offline replay of the pinned paid journal
+test providers::graph_drex::tests::every_choice_maps_to_p3_without_fabricating_evidence ... ok
+test graph::integration_tests::a_wording_only_revision_does_no_graph_work_and_a_negation_does ... ok
+test providers::graph_smoke::adjudication::tests::public_manifest_has_no_cases_or_annotations ... ok
+test distillation::evolution_tests::with_automatic_connections_off_a_revision_event_does_no_graph_work ... ok
+test graph::integration_tests::exhausted_contract_retries_leave_the_graph_alone_and_the_event_unfinished ... ok
+test providers::graph_smoke::p6a_live_smoke ... ignored, billable; requires explicit approval for one isolated synthetic run
+test providers::graph_smoke::p6a_smoke_config_and_single_use_approval_are_fail_closed ... ok
+test providers::graph_smoke::p6a_smoke_dotenv_rejects_shared_permissions_duplicate_keys_and_symlinks ... ok
+test providers::graph_smoke::adjudication::tests::independent_request_is_one_claim_and_provenance_fails_closed ... ok
+test providers::graph_smoke::quality::p6a_quality_live ... ignored, billable; one isolated provisional development run up to $5 with explicit approval
+test providers::graph_smoke::quality::phase2a::drex_phase2a_entrypoint ... ignored, Phase 2A offline plan or explicitly authorized standing-ledger Drex collection
+test providers::graph_semantic::tests::strict_request_preserves_untrusted_sources_and_native_schema_without_tools ... ok
+test providers::graph_semantic::tests::unsupported_local_and_missing_credentials_do_not_dispatch ... ok
+test providers::graph_smoke::independent_verifier_blinds_the_proposal_and_validates_indexed_citations ... ok
+test providers::graph_smoke::p6a_smoke_extraction_resolves_bulgarian_bytes_and_rejects_fabricated_or_ambiguous_quotes ... ok
+test providers::graph_smoke::adjudication::tests::offline_trial_keeps_proof_holds_distinct_and_stops_on_malformed_claim ... ok
+test providers::graph_smoke::quality::quality_replay_saved_benchmark_failures ... ignored, offline replay; supply the original private synthetic benchmark JSONL
+test providers::graph_smoke::quality::quality_corpus_and_budget_are_bounded_and_cover_all_kinds ... ok
+test providers::graph_smoke::quality::reliability::counted_responses_freezes_prompt_schema_model_and_reserves_the_target_schedule ... ok
+test providers::graph_smoke::quality::phase2a::phase2a_collector_records_loopback_scores_and_settles_usage ... ok
+test providers::graph_smoke::quality::reliability::graph_p6b::p6b_entrypoint ... ignored, use the P6-B preparation CLI; live execution requires separate explicit approval
+test providers::graph_smoke::quality::reliability::graph_p6b::tests::accepts_blind_input_and_rejects_metadata_and_invalid_bindings ... ok
+test providers::graph_smoke::quality::phase2a::drex_phase2a_frozen_plan_is_label_blind_and_under_one_dollar ... ok
+test providers::graph_smoke::quality::reliability::graph_p6b::tests::counted_responses_rejects_model_substitution_before_transport ... ok
+test providers::graph_smoke::adjudication::tests::sufficient_trigger_and_report_refinement_near_misses_are_held ... ok
+test providers::graph_smoke::quality::quality_arm_a_keeps_drex_judgement_separate_from_native_verifier_context ... ok
+test providers::graph_semantic::tests::refusal_wrong_revision_and_truncation_fail_closed_with_usage ... ok
+test providers::graph_smoke::quality::quality_four_arms_include_an_audit_only_false_negative_recovery_through_p4 ... ok
+test providers::graph_smoke::quality::reliability::p6a_reliability_live ... ignored, one approved $1 live reliability run
+test providers::graph_smoke::quality::reliability::qualification::p6a_complete_undispatched_dependency_case ... ignored, same qualification, complete only the undispatched case 17
+test providers::graph_smoke::quality::reliability::qualification::p6a_final_semantic_qualification ... ignored, separately authorized one-shot $0.80 live semantic qualification
+test providers::graph_smoke::quality::reliability::qualification::qualification_prepares_all_nine_authoritative_inputs ... ignored, offline dry-run of the nine isolated fixture and archive stores
+test providers::graph_smoke::quality::reliability::qualification::standing_qualification::p6a_standing_live ... ignored, metered P6-A standing qualification, requires the durable common ledger
+test providers::graph_smoke::quality::reliability::qualification::standing_qualification::p6a_standing_plan_dry ... ignored, offline validation of the exact standing qualification inputs
+test providers::graph_smoke::quality::spending::counted_reservation_uses_the_enforced_lower_output_cap ... ok
+test providers::graph_smoke::quality::spending::durable_incremental_admission_releases_only_known_usage_and_denies_over_limit ... ok
+test providers::graph_smoke::quality::spending::standing::initialize_p6a_standing_spend ... ignored, initialize the new authorized $5 ledger once; never reset
+test providers::graph_smoke::quality::reliability::graph_p6b::tests::unmetered_dispatch_keeps_the_full_reservation_and_stops ... ok
+test providers::graph_smoke::semantic_contract_tests::blind_negative_keeps_a_proposed_prerequisite_open ... ok
+test providers::graph_smoke::quality::spending::standing::shared_ledger_denies_concurrency_unknown_and_both_limits_after_reopening ... ok
+test providers::graph_smoke::semantic_contract_tests::fresh_dependency_contract_distinguishes_sufficiency_and_rejects_reversed_necessity ... ok
+test providers::graph_smoke::semantic_contract_tests::fresh_evidence_contract_requires_discrimination_scope_and_dual_citations ... ok
+test providers::graph_smoke::semantic_contract_tests::fresh_lineage_veto_rejects_reverse_even_when_roles_and_citations_agree ... ok
+test providers::graph_smoke::semantic_contract_tests::independent_competitor_requires_its_own_roles_and_citations_to_reject ... ok
+test providers::graph_smoke::semantic_contract_tests::indexed_citations_preserve_utf8_spans_and_explain_rejection_without_source_text ... ok
+test providers::graph_smoke::quality::reliability::graph_p6b::tests::graph_application_same_model_diagnostic_keeps_grounded_suggestion ... ok
+test providers::graph_smoke::semantic_contract_tests::replay_final_qualification_v4 ... ignored, offline replay of the saved final v3 qualification
+test providers::graph_smoke::semantic_contract_tests::replay_saved_semantic_reliability_decisions ... ignored, offline replay of the saved $1 regression journal
+test providers::graph_smoke::semantic_contract_tests::replay_standing_qualification_v6 ... ignored, offline replay of saved standing v6 qualification
+test providers::graph_smoke::quality::reliability::graph_p6b::tests::runs_extraction_to_verified_write_and_reconciles_wire_operations ... ok
+test providers::graph_smoke::semantic_contract_tests::scr::neutral_reading_carries_context_but_proof_must_review_it ... ok
+test providers::graph_smoke::semantic_contract_tests::scr::replay_standing_scr_sources ... ignored, offline SCR replay from exact saved v6 source snapshots
+test providers::graph_smoke::quality::reliability::graph_p6b::tests::holds_unresolved_proof_and_invalid_extraction ... ok
+test providers::graph_smoke::semantic_contract_tests::targeted_follow_up_request_ceiling_fits_one_dollar ... ok
+test providers::graph_verifier_wire::proof_schema_requires_all_rivals_with_an_explicit_unresolved_choice ... ok
+test providers::graph_smoke::quality::reliability::graph_p6b::tests::calibrated_drex_positive_skips_s2_and_requires_blinded_p4_proof ... ok
+test providers::graph_smoke::semantic_contract_tests::scr::scr_scope_rivals_sufficiency_and_blinding_are_enforced ... ok
+test recall::synthesis::tests::a_paragraph_resting_only_on_weak_candidates_is_not_grounded ... ok
+test providers::graph_smoke::quality::reliability::graph_p6b::calibration::tests::validates_positives_without_enabling_negatives_or_other_kinds ... ok
+test recall::ask_tests::graph_and_lineage_enrichment_can_be_switched_off_and_the_answer_still_works ... ok
+test recall::ask_tests::the_graph_is_off_the_hook_when_nothing_is_sufficient_and_never_the_primary_search ... ok
+test providers::graph_smoke::quality::reliability::graph_p6b::calibration::tests::fit_is_fixed_before_independent_validation_and_thin_or_wrong_evidence_blocks ... ok
+test storage::evidence_store_tests::existing_graph_lineage_and_search_are_unaffected_by_evidence ... ok
+test storage::graph_v2_classification::tests::audit_recovery_is_reproducible_and_weighted ... ok
+test storage::graph_v2_classification::tests::budget_exhaustion_and_cloud_permissions_are_independent_of_embedding_consent ... ok
+test storage::graph_v2_classification::tests::calibrated_routine_agreement_stays_on_s1_and_mismatch_escalates ... ok
+test providers::graph_smoke::semantic_contract_tests::negated_necessary_conditions_hold_negatives_for_review_without_fabricating_edges ... ok
+test storage::graph_v2_classification::tests::candidate_handoff_rejects_stale_membership_cross_project_and_invalid_claim_ids ... ok
+test storage::graph_v2_classification::tests::p3_live_evaluation ... ignored, requires explicit live authorization, reviewed model capabilities, credentials and budget
+test providers::graph_smoke::semantic_contract_tests::contrasts_require_bilateral_roles_and_keep_empirical_refinements_admissible ... ok
+test storage::graph_v2_classification::tests::confidence_first_negative_sampling_stays_out_of_s2 ... ok
+test storage::graph_v2_classification::tests::cost_contract_overrun_stops_both_stages_and_restart ... ok
+test storage::graph_v2_classification::tests::dispatch_splits_a_batch_that_exceeds_the_request_size_limit ... ok
+test storage::graph_v2_classification::tests::legacy_negative_sampling_invokes_s2 ... ok
+test storage::graph_v2_classification::tests::partial_batch_retains_valid_rows_and_unequal_audits_are_weighted ... ok
+test providers::graph_smoke::semantic_contract_tests::scr::fresh_readings_resolve_all_directional_roles_and_hold_ambiguity ... ok
+test storage::graph_v2_classification::tests::pending_reservation_survives_restart_without_resending ... ok
+test storage::graph_v2_classification::tests::s2_missing_evidence_remains_unresolved_and_cancellation_is_durable ... ok
+test storage::graph_v2_classification::tests::schema_parser_rejects_extra_fields_bad_types_wrong_directions_and_duplicate_ids ... ok
+test storage::graph_v2_classification::tests::semantic_migration_fault_leaves_v14_unchanged ... ok
+test storage::graph_v2_classification::tests::semantic_reservation_fault_rolls_back_budget_and_no_private_prompts_are_in_the_ledger ... ok
+test storage::graph_v2_classification::tests::unchanged_revision_id_cannot_authorize_altered_source_text_or_same_model_reasoner ... ok
+test storage::graph_v2_evolution::tests::alignment_distinguishes_context_time_negation_and_incomplete_extraction ... ok
+test storage::graph_v2_classification::tests::revoke_or_move_during_response_discards_the_result ... ok
+test storage::graph_v2_evolution::tests::archive_and_restore_reverify_same_claim_ids_and_publish_job_notice ... ok
+test storage::graph_v2_evolution::tests::extraction_publication_resumes_and_failed_s2_or_budget_remains_partial ... ok
+test storage::graph_v2_classification::tests::invalid_json_missing_batch_ids_and_fabricated_evidence_never_become_no_relation ... ok
+test storage::graph_v2_evolution::tests::human_rejection_survives_unchanged_replay_and_changed_source_review ... ok
+test storage::graph_v2_evolution::tests::incomplete_sources_and_unavailable_verifier_preserve_previous_human_intent ... ok
+test storage::graph_v2_classification::tests::s2_wins_all_disagreement_directions_and_does_not_create_edges ... ok
+test storage::graph_v2_evolution::tests::graph_application_projects_current_claims_directions_evidence_and_history ... ok
+test storage::graph_v2_evolution::tests::migration_and_authoritative_event_rollback_are_atomic ... ok
+test storage::graph_v2_evolution::tests::paused_inbox_cancelled_worker_and_paid_route_do_not_dispatch ... ok
+test storage::graph_v2_evolution::tests::p4_write_fault_preserves_pending_attempt_and_retry_becomes_partial ... ok
+test storage::graph_v2_evolution::tests::resolved_negative_is_reclassified_when_another_job_uses_a_new_policy ... ok
+test storage::graph_v2_evolution::tests::move_away_and_back_and_archive_during_verification_fence_publication ... ok
+test storage::graph_v2_evolution::tests::restart_reuses_checkpoint_and_never_resends_unknown_s1_attempt ... ok
+test storage::graph_v2_evolution::tests::two_concurrent_revisions_coalesce_and_never_publish_old_relation ... ok
+test storage::graph_v2_index::tests::graph_index_consent_revocation_archive_and_cancellation_block_publish ... ok
+test storage::graph_v2_index::tests::graph_discovery_isolated_lexical_and_bounded_graph_signals_work_without_vectors ... ok
+test storage::graph_v2_index::tests::graph_index_empty_search_and_corrupt_claims_have_distinct_coverage ... ok
+test storage::graph_v2_index::tests::graph_index_migration_fault_does_not_install_partial_schema ... ok
+test storage::graph_v2_index::tests::graph_index_rejects_late_revision_and_membership_results ... ok
+test storage::graph_v2_index::tests::graph_index_wrong_space_dimensions_partial_failure_and_retry ... ok
+test storage::graph_v2_index::tests::graph_index_reopens_repairs_corruption_and_rolls_back_interrupted_batches ... ok
+test storage::graph_v2_tests::extractor_upgrade_changes_fingerprints_and_rejects_a_late_older_result ... ok
+test storage::graph_v2_evolution::tests::event_timeline_scores_incremental_and_fresh_graph_at_every_revision ... ok
+test storage::graph_v2_tests::inbox_is_paused_until_explicit_selection_and_revocation_does_not_unlock_it ... ok
+test storage::graph_v2_tests::fixtures_preserve_one_five_and_zero_claims_and_required_qualifiers ... ok
+test storage::graph_v2_tests::legacy_project_events_keep_the_legacy_row_shape ... ok
+test storage::graph_v2_tests::manual_edge_conflict_leaves_objects_revisions_and_relations_intact ... ok
+test storage::graph_v2_tests::projection_rejects_corrupt_anchors_stale_revisions_and_away_back_moves ... ok
+test storage::graph_v2_tests::project_config_and_journal_rollback_together_and_survive_reopen ... ok
+test storage::graph_v2_tests::partial_and_complete_projections_are_durable_and_do_not_rewrite_source ... ok
+test storage::graph_v2_tests::synced_create_carries_identity_only_through_the_existing_project_observer ... ok
+test storage::graph_v2_tests::v13_migration_rolls_back_layout_and_keeps_recorded_recovery_open ... ok
+test storage::graph_v2_verification::tests::cloud_permission_budget_and_concurrent_revocation ... ok
+test storage::graph_v2_verification::tests::lifecycle_human_authority_and_stale_reads ... ok
+test storage::graph_v2_verification::tests::native_multi_claim_aggregation_keeps_manual_v1_edge_and_distinct_primary_relations ... ok
+test storage::graph_v2_verification::tests::previous_model_policy_is_review_required_but_history_is_preserved ... ok
+test storage::graph_v2_verification::tests::schema16_migration_rolls_back_history_and_ledger_together ... ok
+test storage::graph_v2_verification::tests::source_edit_during_verification_and_partial_claims_prevent_publication ... ok
+test storage::graph_v2_verification::tests::strict_verifier_output_cannot_change_kind_direction_or_submit_reasoning ... ok
+test storage::graph_v2_verification::tests::suggested_can_upgrade_with_independent_assessment_and_failures_defer ... ok
+test storage::graph_v2_verification::tests::transaction_fault_leaves_reservation_and_reopen_never_resends ... ok
+test storage::graph_v2_index::tests::graph_retrieval_development_benchmark ... ok
+test storage::lineage_store::tests::graph_relations_survive_edits_branches_and_merges_untouched ... ok
+test storage::lineage_store::tests::the_lineage_and_graph_stores_do_not_reference_each_other ... ok
+test storage::journal::routed_writes_tests::knowledge_graph_writers_are_one_event_each_and_idempotent_repeats_record_none ... ok
+test storage::project_store::tests::a_cross_project_relation_is_valid_and_the_project_graph_marks_the_far_end ... ok
+test storage::revision_cas_tests::automatic_connections_stays_off_and_the_writer_has_no_graph_dependency ... ok
+test sync::tests::graph_compat_tests::legacy_bootstrap_guard_accepts_legacy_bytes_and_rejects_project_identity_in_rows_and_history ... ok
+test synthesis::architecture_tests::synthesis_imports_no_storage_graph_recall_command_or_ui_code ... ok
+test storage::m05_v10_tests::steps_eleven_through_seventeen_add_the_pairing_import_and_graph_tables_and_keep_every_row ... ok
+test storage::graph_v2_verification::tests::s2_is_authoritative_and_needs_independent_verification ... ok
+test synthesis::tests::with_automatic_connections_off_a_synthesized_revision_does_no_graph_work ... ok
+test storage::graph_v2_verification::tests::valid_spans_do_not_establish_predicate_or_applicability ... ok
+test storage::graph_v2_classification::tests::p3_scripted_train_and_development_benchmarks ... ok
+test storage::graph_v2_verification::tests::verifier_protocol_errors_are_deferred_with_their_specific_reason ... ok
+test storage::graph_v2_verification::tests::p4_scripted_corpus_benchmark ... ok
+test storage::graph_v2_index::tests::graph_retrieval_scaling_and_adaptive_expansion_benchmark ... ok
+
+test result: ok. 140 passed; 0 failed; 18 ignored; 0 measured; 1341 filtered out; finished in 24.08s
+

@@ -1,0 +1,67 @@
+{
+  "approval_digest": "1a34244c7ed71a7aa23776b075132657a42ef8bd6fd0a95ca8f385f962596518",
+  "plan": {
+    "corpus_sha256": "abc4197000bdb9bfd2e8df17cc279aa92eff7b8e56af4a9e463bac86dd02fad1",
+    "descriptor": {
+      "capability_version": "drex.systemone.examples.2",
+      "input_microusd_per_million": 30000,
+      "max_batch": 3,
+      "max_input_bytes": 24576,
+      "max_output_tokens": 32768,
+      "mode": "cloud",
+      "model": "drex-max-v1.1",
+      "output_microusd_per_million": 0,
+      "provider": "drex",
+      "reasoning": false,
+      "revision": "drex-max-v1.1",
+      "structured": true
+    },
+    "drex_operation": "845ee85417465f07f98eeb43153b0e14f66ba795bbd6068d2d7f147a65206966",
+    "endpoint": "https://console.nace.ai/v1/systemone",
+    "max_microusd": 78650,
+    "max_requests": 10,
+    "requests": [
+      [
+        "train-warehouse-initial-p1",
+        "faab7073455f583fc4f871fc6945fa16e78e0e6413fd0b56c2949e5acd37612f"
+      ],
+      [
+        "train-cache-initial-p1",
+        "3fbcc00caf0f942380a15690ad0e9d0cf1f5bd355a1be601512c66cac6f3ca5e"
+      ],
+      [
+        "train-package-initial-p1",
+        "538052c8a3203450e626274f076dad11bdf945f1ac08ddc17bf9c19ea0f57d99"
+      ],
+      [
+        "train-cancel-initial-p1",
+        "96952f4ed9eb73d568bc5094bd1bcd786c81b001e9721492110813bbcd07e318"
+      ],
+      [
+        "train-kiosk-initial-p1",
+        "5e99b04a4ad395d3c403c164c0cae2acf6d3cf21d95b0d8f1ca43995c6ec026b"
+      ],
+      [
+        "train-guards-initial-p1",
+        "2c6841366cc3f95eeb79c56ae5e3ad790173d398766eb184d61aaad5ae7afcda"
+      ],
+      [
+        "train-docs-initial-p1",
+        "25cb7d0a055082181b5096f7e5722785ce9f7786a37e59387ed0b5311cd8824e"
+      ],
+      [
+        "train-reported-initial-p1",
+        "390b346d1dc54de779d8ec3e7c2cc86e756f3ad92158e08522d8600bb93e4e3f"
+      ],
+      [
+        "train-failover-initial-p1",
+        "b47a5fd3072d101615f4bc37dde919ca030bbf6b29ccdd7c114da4c9353e809d"
+      ],
+      [
+        "train-battery-initial-p1",
+        "953666237661778fecd8142bcde28ed65993d3b594fb7fcff67a68653ed7c958"
+      ]
+    ],
+    "scope": "cg2.drex-development.1"
+  }
+}

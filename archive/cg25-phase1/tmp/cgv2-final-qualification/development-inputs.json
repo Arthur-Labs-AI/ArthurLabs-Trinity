@@ -1,0 +1,3002 @@
+{
+  "dev-cold-room-s1-p1": {
+    "pair": {
+      "id": "dev-cold-room-s1-p1",
+      "a": "dev-cold-room/base/r1/c1",
+      "b": "dev-cold-room/change/r1/c1",
+      "a_revision": "dev-cold-room/base/r1",
+      "b_revision": "dev-cold-room/change/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/base",
+          "revision": "dev-cold-room/base/r1"
+        },
+        "title": "Cold-room threshold",
+        "body": "In production, the cold-room alarm threshold must be 8 °C."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/base",
+          "revision": "dev-cold-room/base/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-cold-room/base/r1/c1",
+            "statement": "In production, the cold-room alarm threshold must be 8 °C.",
+            "subject": "alarm threshold",
+            "predicate": "set to 8 °C",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 59,
+                "quote": "In production, the cold-room alarm threshold must be 8 °C."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 13,
+              "quote": "In production"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-cold-room/base/r1/c1",
+        "statement": "In production, the cold-room alarm threshold must be 8 °C.",
+        "subject": "alarm threshold",
+        "predicate": "set to 8 °C",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 59,
+            "quote": "In production, the cold-room alarm threshold must be 8 °C."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 13,
+          "quote": "In production"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/change",
+          "revision": "dev-cold-room/change/r1"
+        },
+        "title": "Cold-room threshold",
+        "body": "In production, the cold-room alarm threshold must be 5 °C."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/change",
+          "revision": "dev-cold-room/change/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-cold-room/change/r1/c1",
+            "statement": "In production, the cold-room alarm threshold must be 5 °C.",
+            "subject": "alarm threshold",
+            "predicate": "set to 5 °C",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 59,
+                "quote": "In production, the cold-room alarm threshold must be 5 °C."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 13,
+              "quote": "In production"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-cold-room/change/r1/c1",
+        "statement": "In production, the cold-room alarm threshold must be 5 °C.",
+        "subject": "alarm threshold",
+        "predicate": "set to 5 °C",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 59,
+            "quote": "In production, the cold-room alarm threshold must be 5 °C."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 13,
+          "quote": "In production"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "dev-cold-room-s1-p2": {
+    "pair": {
+      "id": "dev-cold-room-s1-p2",
+      "a": "dev-cold-room/base/r1/c1",
+      "b": "dev-cold-room/lab/r1/c1",
+      "a_revision": "dev-cold-room/base/r1",
+      "b_revision": "dev-cold-room/lab/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/base",
+          "revision": "dev-cold-room/base/r1"
+        },
+        "title": "Cold-room threshold",
+        "body": "In production, the cold-room alarm threshold must be 8 °C."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/base",
+          "revision": "dev-cold-room/base/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-cold-room/base/r1/c1",
+            "statement": "In production, the cold-room alarm threshold must be 8 °C.",
+            "subject": "alarm threshold",
+            "predicate": "set to 8 °C",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 59,
+                "quote": "In production, the cold-room alarm threshold must be 8 °C."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 13,
+              "quote": "In production"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-cold-room/base/r1/c1",
+        "statement": "In production, the cold-room alarm threshold must be 8 °C.",
+        "subject": "alarm threshold",
+        "predicate": "set to 8 °C",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 59,
+            "quote": "In production, the cold-room alarm threshold must be 8 °C."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 13,
+          "quote": "In production"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/lab",
+          "revision": "dev-cold-room/lab/r1"
+        },
+        "title": "Lab threshold",
+        "body": "The lab simulator must use an alarm threshold of 8 °C."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/lab",
+          "revision": "dev-cold-room/lab/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-cold-room/lab/r1/c1",
+            "statement": "The lab simulator must use an alarm threshold of 8 °C.",
+            "subject": "lab simulator threshold",
+            "predicate": "set to 8 °C",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 55,
+                "quote": "The lab simulator must use an alarm threshold of 8 °C."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 4,
+              "end_utf8": 17,
+              "quote": "lab simulator"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-cold-room/lab/r1/c1",
+        "statement": "The lab simulator must use an alarm threshold of 8 °C.",
+        "subject": "lab simulator threshold",
+        "predicate": "set to 8 °C",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 55,
+            "quote": "The lab simulator must use an alarm threshold of 8 °C."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 4,
+          "end_utf8": 17,
+          "quote": "lab simulator"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "dev-cold-room-s1-p3": {
+    "pair": {
+      "id": "dev-cold-room-s1-p3",
+      "a": "dev-cold-room/change/r1/c1",
+      "b": "dev-cold-room/lab/r1/c1",
+      "a_revision": "dev-cold-room/change/r1",
+      "b_revision": "dev-cold-room/lab/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/change",
+          "revision": "dev-cold-room/change/r1"
+        },
+        "title": "Cold-room threshold",
+        "body": "In production, the cold-room alarm threshold must be 5 °C."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/change",
+          "revision": "dev-cold-room/change/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-cold-room/change/r1/c1",
+            "statement": "In production, the cold-room alarm threshold must be 5 °C.",
+            "subject": "alarm threshold",
+            "predicate": "set to 5 °C",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 59,
+                "quote": "In production, the cold-room alarm threshold must be 5 °C."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 13,
+              "quote": "In production"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-cold-room/change/r1/c1",
+        "statement": "In production, the cold-room alarm threshold must be 5 °C.",
+        "subject": "alarm threshold",
+        "predicate": "set to 5 °C",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 59,
+            "quote": "In production, the cold-room alarm threshold must be 5 °C."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 13,
+          "quote": "In production"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/lab",
+          "revision": "dev-cold-room/lab/r1"
+        },
+        "title": "Lab threshold",
+        "body": "The lab simulator must use an alarm threshold of 8 °C."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/lab",
+          "revision": "dev-cold-room/lab/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-cold-room/lab/r1/c1",
+            "statement": "The lab simulator must use an alarm threshold of 8 °C.",
+            "subject": "lab simulator threshold",
+            "predicate": "set to 8 °C",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 55,
+                "quote": "The lab simulator must use an alarm threshold of 8 °C."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 4,
+              "end_utf8": 17,
+              "quote": "lab simulator"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-cold-room/lab/r1/c1",
+        "statement": "The lab simulator must use an alarm threshold of 8 °C.",
+        "subject": "lab simulator threshold",
+        "predicate": "set to 8 °C",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 55,
+            "quote": "The lab simulator must use an alarm threshold of 8 °C."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 4,
+          "end_utf8": 17,
+          "quote": "lab simulator"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "dev-cold-room-s2-p1": {
+    "pair": {
+      "id": "dev-cold-room-s2-p1",
+      "a": "dev-cold-room/base/r1/c1",
+      "b": "dev-cold-room/change/r2/c1",
+      "a_revision": "dev-cold-room/base/r1",
+      "b_revision": "dev-cold-room/change/r2"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/base",
+          "revision": "dev-cold-room/base/r1"
+        },
+        "title": "Cold-room threshold",
+        "body": "In production, the cold-room alarm threshold must be 8 °C."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/base",
+          "revision": "dev-cold-room/base/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-cold-room/base/r1/c1",
+            "statement": "In production, the cold-room alarm threshold must be 8 °C.",
+            "subject": "alarm threshold",
+            "predicate": "set to 8 °C",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 59,
+                "quote": "In production, the cold-room alarm threshold must be 8 °C."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 13,
+              "quote": "In production"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-cold-room/base/r1/c1",
+        "statement": "In production, the cold-room alarm threshold must be 8 °C.",
+        "subject": "alarm threshold",
+        "predicate": "set to 8 °C",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 59,
+            "quote": "In production, the cold-room alarm threshold must be 8 °C."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 13,
+          "quote": "In production"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/change",
+          "revision": "dev-cold-room/change/r2"
+        },
+        "title": "Cold-room threshold",
+        "body": "In production, replace the 8 °C cold-room alarm threshold with 5 °C."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/change",
+          "revision": "dev-cold-room/change/r2"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-cold-room/change/r2/c1",
+            "statement": "In production, replace the 8 °C cold-room alarm threshold with 5 °C.",
+            "subject": "alarm threshold",
+            "predicate": "replace 8 °C with 5 °C",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 70,
+                "quote": "In production, replace the 8 °C cold-room alarm threshold with 5 °C."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 13,
+              "quote": "In production"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-cold-room/change/r2/c1",
+        "statement": "In production, replace the 8 °C cold-room alarm threshold with 5 °C.",
+        "subject": "alarm threshold",
+        "predicate": "replace 8 °C with 5 °C",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 70,
+            "quote": "In production, replace the 8 °C cold-room alarm threshold with 5 °C."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 13,
+          "quote": "In production"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "dev-cold-room-s2-p2": {
+    "pair": {
+      "id": "dev-cold-room-s2-p2",
+      "a": "dev-cold-room/base/r1/c1",
+      "b": "dev-cold-room/lab/r1/c1",
+      "a_revision": "dev-cold-room/base/r1",
+      "b_revision": "dev-cold-room/lab/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/base",
+          "revision": "dev-cold-room/base/r1"
+        },
+        "title": "Cold-room threshold",
+        "body": "In production, the cold-room alarm threshold must be 8 °C."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/base",
+          "revision": "dev-cold-room/base/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-cold-room/base/r1/c1",
+            "statement": "In production, the cold-room alarm threshold must be 8 °C.",
+            "subject": "alarm threshold",
+            "predicate": "set to 8 °C",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 59,
+                "quote": "In production, the cold-room alarm threshold must be 8 °C."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 13,
+              "quote": "In production"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-cold-room/base/r1/c1",
+        "statement": "In production, the cold-room alarm threshold must be 8 °C.",
+        "subject": "alarm threshold",
+        "predicate": "set to 8 °C",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 59,
+            "quote": "In production, the cold-room alarm threshold must be 8 °C."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 13,
+          "quote": "In production"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/lab",
+          "revision": "dev-cold-room/lab/r1"
+        },
+        "title": "Lab threshold",
+        "body": "The lab simulator must use an alarm threshold of 8 °C."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/lab",
+          "revision": "dev-cold-room/lab/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-cold-room/lab/r1/c1",
+            "statement": "The lab simulator must use an alarm threshold of 8 °C.",
+            "subject": "lab simulator threshold",
+            "predicate": "set to 8 °C",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 55,
+                "quote": "The lab simulator must use an alarm threshold of 8 °C."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 4,
+              "end_utf8": 17,
+              "quote": "lab simulator"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-cold-room/lab/r1/c1",
+        "statement": "The lab simulator must use an alarm threshold of 8 °C.",
+        "subject": "lab simulator threshold",
+        "predicate": "set to 8 °C",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 55,
+            "quote": "The lab simulator must use an alarm threshold of 8 °C."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 4,
+          "end_utf8": 17,
+          "quote": "lab simulator"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "dev-cold-room-s2-p3": {
+    "pair": {
+      "id": "dev-cold-room-s2-p3",
+      "a": "dev-cold-room/change/r2/c1",
+      "b": "dev-cold-room/lab/r1/c1",
+      "a_revision": "dev-cold-room/change/r2",
+      "b_revision": "dev-cold-room/lab/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/change",
+          "revision": "dev-cold-room/change/r2"
+        },
+        "title": "Cold-room threshold",
+        "body": "In production, replace the 8 °C cold-room alarm threshold with 5 °C."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/change",
+          "revision": "dev-cold-room/change/r2"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-cold-room/change/r2/c1",
+            "statement": "In production, replace the 8 °C cold-room alarm threshold with 5 °C.",
+            "subject": "alarm threshold",
+            "predicate": "replace 8 °C with 5 °C",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 70,
+                "quote": "In production, replace the 8 °C cold-room alarm threshold with 5 °C."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 13,
+              "quote": "In production"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-cold-room/change/r2/c1",
+        "statement": "In production, replace the 8 °C cold-room alarm threshold with 5 °C.",
+        "subject": "alarm threshold",
+        "predicate": "replace 8 °C with 5 °C",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 70,
+            "quote": "In production, replace the 8 °C cold-room alarm threshold with 5 °C."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 13,
+          "quote": "In production"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/lab",
+          "revision": "dev-cold-room/lab/r1"
+        },
+        "title": "Lab threshold",
+        "body": "The lab simulator must use an alarm threshold of 8 °C."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-cold-room",
+          "object": "dev-cold-room/lab",
+          "revision": "dev-cold-room/lab/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-cold-room/lab/r1/c1",
+            "statement": "The lab simulator must use an alarm threshold of 8 °C.",
+            "subject": "lab simulator threshold",
+            "predicate": "set to 8 °C",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 55,
+                "quote": "The lab simulator must use an alarm threshold of 8 °C."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": {
+              "field": "body",
+              "start_utf8": 4,
+              "end_utf8": 17,
+              "quote": "lab simulator"
+            },
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-cold-room/lab/r1/c1",
+        "statement": "The lab simulator must use an alarm threshold of 8 °C.",
+        "subject": "lab simulator threshold",
+        "predicate": "set to 8 °C",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 55,
+            "quote": "The lab simulator must use an alarm threshold of 8 °C."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": {
+          "field": "body",
+          "start_utf8": 4,
+          "end_utf8": 17,
+          "quote": "lab simulator"
+        },
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "dev-intake-initial-p1": {
+    "pair": {
+      "id": "dev-intake-initial-p1",
+      "a": "dev-intake/rules/r1/c1",
+      "b": "dev-intake/archival/r1/c1",
+      "a_revision": "dev-intake/rules/r1",
+      "b_revision": "dev-intake/archival/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/rules",
+          "revision": "dev-intake/rules/r1"
+        },
+        "title": "Intake service",
+        "body": "Encrypt archived forms.\nDelete abandoned drafts after seven days.\nНе всички заявки изискват cloud обработка.\nIf a visitor is offline, keep the unsigned draft on-device unless the visitor signs out.\nSend a receipt for every completed submission."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/rules",
+          "revision": "dev-intake/rules/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-intake/rules/r1/c1",
+            "statement": "Encrypt archived forms.",
+            "subject": "intake service",
+            "predicate": "encrypt forms",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 23,
+                "quote": "Encrypt archived forms."
+              }
+            ],
+            "context": [
+              {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 14,
+                "quote": "Intake service"
+              }
+            ],
+            "context_group": "dev-intake/rules/title",
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          },
+          {
+            "id": "dev-intake/rules/r1/c2",
+            "statement": "Delete abandoned drafts after seven days.",
+            "subject": "intake service",
+            "predicate": "delete drafts",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 24,
+                "end_utf8": 65,
+                "quote": "Delete abandoned drafts after seven days."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 48,
+                "end_utf8": 64,
+                "quote": "after seven days"
+              },
+              "status": "unspecified"
+            }
+          },
+          {
+            "id": "dev-intake/rules/r1/c3",
+            "statement": "Не всички заявки изискват cloud обработка.",
+            "subject": "заявки",
+            "predicate": "изискват cloud обработка",
+            "modality": "assertion",
+            "polarity": "negative",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 66,
+                "end_utf8": 139,
+                "quote": "Не всички заявки изискват cloud обработка."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [
+              {
+                "field": "body",
+                "start_utf8": 66,
+                "end_utf8": 83,
+                "quote": "Не всички"
+              }
+            ],
+            "scope": null,
+            "time": null
+          },
+          {
+            "id": "dev-intake/rules/r1/c4",
+            "statement": "If a visitor is offline, keep the unsigned draft on-device unless the visitor signs out.",
+            "subject": "intake service",
+            "predicate": "keep unsigned draft on-device",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 140,
+                "end_utf8": 228,
+                "quote": "If a visitor is offline, keep the unsigned draft on-device unless the visitor signs out."
+              }
+            ],
+            "context": [],
+            "conditions": [
+              {
+                "kind": "if",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 140,
+                  "end_utf8": 163,
+                  "quote": "If a visitor is offline"
+                }
+              },
+              {
+                "kind": "unless",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 199,
+                  "end_utf8": 227,
+                  "quote": "unless the visitor signs out"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          },
+          {
+            "id": "dev-intake/rules/r1/c5",
+            "statement": "Send a receipt for every completed submission.",
+            "subject": "intake service",
+            "predicate": "send receipts",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 229,
+                "end_utf8": 275,
+                "quote": "Send a receipt for every completed submission."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [
+              {
+                "field": "body",
+                "start_utf8": 248,
+                "end_utf8": 253,
+                "quote": "every"
+              }
+            ],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-intake/rules/r1/c1",
+        "statement": "Encrypt archived forms.",
+        "subject": "intake service",
+        "predicate": "encrypt forms",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 23,
+            "quote": "Encrypt archived forms."
+          }
+        ],
+        "context": [
+          {
+            "field": "title",
+            "start_utf8": 0,
+            "end_utf8": 14,
+            "quote": "Intake service"
+          }
+        ],
+        "context_group": "dev-intake/rules/title",
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/archival",
+          "revision": "dev-intake/archival/r1"
+        },
+        "title": "Intake service",
+        "body": "The intake service must encrypt archived forms."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/archival",
+          "revision": "dev-intake/archival/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-intake/archival/r1/c1",
+            "statement": "The intake service must encrypt archived forms.",
+            "subject": "intake service",
+            "predicate": "encrypt forms",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 47,
+                "quote": "The intake service must encrypt archived forms."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-intake/archival/r1/c1",
+        "statement": "The intake service must encrypt archived forms.",
+        "subject": "intake service",
+        "predicate": "encrypt forms",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 47,
+            "quote": "The intake service must encrypt archived forms."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "dev-intake-initial-p2": {
+    "pair": {
+      "id": "dev-intake-initial-p2",
+      "a": "dev-intake/rules/r1/c2",
+      "b": "dev-intake/archival/r1/c1",
+      "a_revision": "dev-intake/rules/r1",
+      "b_revision": "dev-intake/archival/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/rules",
+          "revision": "dev-intake/rules/r1"
+        },
+        "title": "Intake service",
+        "body": "Encrypt archived forms.\nDelete abandoned drafts after seven days.\nНе всички заявки изискват cloud обработка.\nIf a visitor is offline, keep the unsigned draft on-device unless the visitor signs out.\nSend a receipt for every completed submission."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/rules",
+          "revision": "dev-intake/rules/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-intake/rules/r1/c1",
+            "statement": "Encrypt archived forms.",
+            "subject": "intake service",
+            "predicate": "encrypt forms",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 23,
+                "quote": "Encrypt archived forms."
+              }
+            ],
+            "context": [
+              {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 14,
+                "quote": "Intake service"
+              }
+            ],
+            "context_group": "dev-intake/rules/title",
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          },
+          {
+            "id": "dev-intake/rules/r1/c2",
+            "statement": "Delete abandoned drafts after seven days.",
+            "subject": "intake service",
+            "predicate": "delete drafts",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 24,
+                "end_utf8": 65,
+                "quote": "Delete abandoned drafts after seven days."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 48,
+                "end_utf8": 64,
+                "quote": "after seven days"
+              },
+              "status": "unspecified"
+            }
+          },
+          {
+            "id": "dev-intake/rules/r1/c3",
+            "statement": "Не всички заявки изискват cloud обработка.",
+            "subject": "заявки",
+            "predicate": "изискват cloud обработка",
+            "modality": "assertion",
+            "polarity": "negative",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 66,
+                "end_utf8": 139,
+                "quote": "Не всички заявки изискват cloud обработка."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [
+              {
+                "field": "body",
+                "start_utf8": 66,
+                "end_utf8": 83,
+                "quote": "Не всички"
+              }
+            ],
+            "scope": null,
+            "time": null
+          },
+          {
+            "id": "dev-intake/rules/r1/c4",
+            "statement": "If a visitor is offline, keep the unsigned draft on-device unless the visitor signs out.",
+            "subject": "intake service",
+            "predicate": "keep unsigned draft on-device",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 140,
+                "end_utf8": 228,
+                "quote": "If a visitor is offline, keep the unsigned draft on-device unless the visitor signs out."
+              }
+            ],
+            "context": [],
+            "conditions": [
+              {
+                "kind": "if",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 140,
+                  "end_utf8": 163,
+                  "quote": "If a visitor is offline"
+                }
+              },
+              {
+                "kind": "unless",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 199,
+                  "end_utf8": 227,
+                  "quote": "unless the visitor signs out"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          },
+          {
+            "id": "dev-intake/rules/r1/c5",
+            "statement": "Send a receipt for every completed submission.",
+            "subject": "intake service",
+            "predicate": "send receipts",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 229,
+                "end_utf8": 275,
+                "quote": "Send a receipt for every completed submission."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [
+              {
+                "field": "body",
+                "start_utf8": 248,
+                "end_utf8": 253,
+                "quote": "every"
+              }
+            ],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-intake/rules/r1/c2",
+        "statement": "Delete abandoned drafts after seven days.",
+        "subject": "intake service",
+        "predicate": "delete drafts",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 24,
+            "end_utf8": 65,
+            "quote": "Delete abandoned drafts after seven days."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 48,
+            "end_utf8": 64,
+            "quote": "after seven days"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/archival",
+          "revision": "dev-intake/archival/r1"
+        },
+        "title": "Intake service",
+        "body": "The intake service must encrypt archived forms."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/archival",
+          "revision": "dev-intake/archival/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-intake/archival/r1/c1",
+            "statement": "The intake service must encrypt archived forms.",
+            "subject": "intake service",
+            "predicate": "encrypt forms",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 47,
+                "quote": "The intake service must encrypt archived forms."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-intake/archival/r1/c1",
+        "statement": "The intake service must encrypt archived forms.",
+        "subject": "intake service",
+        "predicate": "encrypt forms",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 47,
+            "quote": "The intake service must encrypt archived forms."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "dev-intake-initial-p4": {
+    "pair": {
+      "id": "dev-intake-initial-p4",
+      "a": "dev-intake/rules/r1/c4",
+      "b": "dev-intake/archival/r1/c1",
+      "a_revision": "dev-intake/rules/r1",
+      "b_revision": "dev-intake/archival/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/rules",
+          "revision": "dev-intake/rules/r1"
+        },
+        "title": "Intake service",
+        "body": "Encrypt archived forms.\nDelete abandoned drafts after seven days.\nНе всички заявки изискват cloud обработка.\nIf a visitor is offline, keep the unsigned draft on-device unless the visitor signs out.\nSend a receipt for every completed submission."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/rules",
+          "revision": "dev-intake/rules/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-intake/rules/r1/c1",
+            "statement": "Encrypt archived forms.",
+            "subject": "intake service",
+            "predicate": "encrypt forms",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 23,
+                "quote": "Encrypt archived forms."
+              }
+            ],
+            "context": [
+              {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 14,
+                "quote": "Intake service"
+              }
+            ],
+            "context_group": "dev-intake/rules/title",
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          },
+          {
+            "id": "dev-intake/rules/r1/c2",
+            "statement": "Delete abandoned drafts after seven days.",
+            "subject": "intake service",
+            "predicate": "delete drafts",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 24,
+                "end_utf8": 65,
+                "quote": "Delete abandoned drafts after seven days."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 48,
+                "end_utf8": 64,
+                "quote": "after seven days"
+              },
+              "status": "unspecified"
+            }
+          },
+          {
+            "id": "dev-intake/rules/r1/c3",
+            "statement": "Не всички заявки изискват cloud обработка.",
+            "subject": "заявки",
+            "predicate": "изискват cloud обработка",
+            "modality": "assertion",
+            "polarity": "negative",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 66,
+                "end_utf8": 139,
+                "quote": "Не всички заявки изискват cloud обработка."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [
+              {
+                "field": "body",
+                "start_utf8": 66,
+                "end_utf8": 83,
+                "quote": "Не всички"
+              }
+            ],
+            "scope": null,
+            "time": null
+          },
+          {
+            "id": "dev-intake/rules/r1/c4",
+            "statement": "If a visitor is offline, keep the unsigned draft on-device unless the visitor signs out.",
+            "subject": "intake service",
+            "predicate": "keep unsigned draft on-device",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 140,
+                "end_utf8": 228,
+                "quote": "If a visitor is offline, keep the unsigned draft on-device unless the visitor signs out."
+              }
+            ],
+            "context": [],
+            "conditions": [
+              {
+                "kind": "if",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 140,
+                  "end_utf8": 163,
+                  "quote": "If a visitor is offline"
+                }
+              },
+              {
+                "kind": "unless",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 199,
+                  "end_utf8": 227,
+                  "quote": "unless the visitor signs out"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          },
+          {
+            "id": "dev-intake/rules/r1/c5",
+            "statement": "Send a receipt for every completed submission.",
+            "subject": "intake service",
+            "predicate": "send receipts",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 229,
+                "end_utf8": 275,
+                "quote": "Send a receipt for every completed submission."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [
+              {
+                "field": "body",
+                "start_utf8": 248,
+                "end_utf8": 253,
+                "quote": "every"
+              }
+            ],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-intake/rules/r1/c4",
+        "statement": "If a visitor is offline, keep the unsigned draft on-device unless the visitor signs out.",
+        "subject": "intake service",
+        "predicate": "keep unsigned draft on-device",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 140,
+            "end_utf8": 228,
+            "quote": "If a visitor is offline, keep the unsigned draft on-device unless the visitor signs out."
+          }
+        ],
+        "context": [],
+        "conditions": [
+          {
+            "kind": "if",
+            "source": {
+              "field": "body",
+              "start_utf8": 140,
+              "end_utf8": 163,
+              "quote": "If a visitor is offline"
+            }
+          },
+          {
+            "kind": "unless",
+            "source": {
+              "field": "body",
+              "start_utf8": 199,
+              "end_utf8": 227,
+              "quote": "unless the visitor signs out"
+            }
+          }
+        ],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/archival",
+          "revision": "dev-intake/archival/r1"
+        },
+        "title": "Intake service",
+        "body": "The intake service must encrypt archived forms."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/archival",
+          "revision": "dev-intake/archival/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-intake/archival/r1/c1",
+            "statement": "The intake service must encrypt archived forms.",
+            "subject": "intake service",
+            "predicate": "encrypt forms",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 47,
+                "quote": "The intake service must encrypt archived forms."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-intake/archival/r1/c1",
+        "statement": "The intake service must encrypt archived forms.",
+        "subject": "intake service",
+        "predicate": "encrypt forms",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 47,
+            "quote": "The intake service must encrypt archived forms."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "dev-intake-initial-p5": {
+    "pair": {
+      "id": "dev-intake-initial-p5",
+      "a": "dev-intake/rules/r1/c5",
+      "b": "dev-intake/archival/r1/c1",
+      "a_revision": "dev-intake/rules/r1",
+      "b_revision": "dev-intake/archival/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/rules",
+          "revision": "dev-intake/rules/r1"
+        },
+        "title": "Intake service",
+        "body": "Encrypt archived forms.\nDelete abandoned drafts after seven days.\nНе всички заявки изискват cloud обработка.\nIf a visitor is offline, keep the unsigned draft on-device unless the visitor signs out.\nSend a receipt for every completed submission."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/rules",
+          "revision": "dev-intake/rules/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-intake/rules/r1/c1",
+            "statement": "Encrypt archived forms.",
+            "subject": "intake service",
+            "predicate": "encrypt forms",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 23,
+                "quote": "Encrypt archived forms."
+              }
+            ],
+            "context": [
+              {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 14,
+                "quote": "Intake service"
+              }
+            ],
+            "context_group": "dev-intake/rules/title",
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          },
+          {
+            "id": "dev-intake/rules/r1/c2",
+            "statement": "Delete abandoned drafts after seven days.",
+            "subject": "intake service",
+            "predicate": "delete drafts",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 24,
+                "end_utf8": 65,
+                "quote": "Delete abandoned drafts after seven days."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 48,
+                "end_utf8": 64,
+                "quote": "after seven days"
+              },
+              "status": "unspecified"
+            }
+          },
+          {
+            "id": "dev-intake/rules/r1/c3",
+            "statement": "Не всички заявки изискват cloud обработка.",
+            "subject": "заявки",
+            "predicate": "изискват cloud обработка",
+            "modality": "assertion",
+            "polarity": "negative",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 66,
+                "end_utf8": 139,
+                "quote": "Не всички заявки изискват cloud обработка."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [
+              {
+                "field": "body",
+                "start_utf8": 66,
+                "end_utf8": 83,
+                "quote": "Не всички"
+              }
+            ],
+            "scope": null,
+            "time": null
+          },
+          {
+            "id": "dev-intake/rules/r1/c4",
+            "statement": "If a visitor is offline, keep the unsigned draft on-device unless the visitor signs out.",
+            "subject": "intake service",
+            "predicate": "keep unsigned draft on-device",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 140,
+                "end_utf8": 228,
+                "quote": "If a visitor is offline, keep the unsigned draft on-device unless the visitor signs out."
+              }
+            ],
+            "context": [],
+            "conditions": [
+              {
+                "kind": "if",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 140,
+                  "end_utf8": 163,
+                  "quote": "If a visitor is offline"
+                }
+              },
+              {
+                "kind": "unless",
+                "source": {
+                  "field": "body",
+                  "start_utf8": 199,
+                  "end_utf8": 227,
+                  "quote": "unless the visitor signs out"
+                }
+              }
+            ],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          },
+          {
+            "id": "dev-intake/rules/r1/c5",
+            "statement": "Send a receipt for every completed submission.",
+            "subject": "intake service",
+            "predicate": "send receipts",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 229,
+                "end_utf8": 275,
+                "quote": "Send a receipt for every completed submission."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [
+              {
+                "field": "body",
+                "start_utf8": 248,
+                "end_utf8": 253,
+                "quote": "every"
+              }
+            ],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-intake/rules/r1/c5",
+        "statement": "Send a receipt for every completed submission.",
+        "subject": "intake service",
+        "predicate": "send receipts",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 229,
+            "end_utf8": 275,
+            "quote": "Send a receipt for every completed submission."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [
+          {
+            "field": "body",
+            "start_utf8": 248,
+            "end_utf8": 253,
+            "quote": "every"
+          }
+        ],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/archival",
+          "revision": "dev-intake/archival/r1"
+        },
+        "title": "Intake service",
+        "body": "The intake service must encrypt archived forms."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-intake",
+          "object": "dev-intake/archival",
+          "revision": "dev-intake/archival/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-intake/archival/r1/c1",
+            "statement": "The intake service must encrypt archived forms.",
+            "subject": "intake service",
+            "predicate": "encrypt forms",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 47,
+                "quote": "The intake service must encrypt archived forms."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-intake/archival/r1/c1",
+        "statement": "The intake service must encrypt archived forms.",
+        "subject": "intake service",
+        "predicate": "encrypt forms",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 47,
+            "quote": "The intake service must encrypt archived forms."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "dev-versions-initial-p1": {
+    "pair": {
+      "id": "dev-versions-initial-p1",
+      "a": "dev-versions/a/r1/c1",
+      "b": "dev-versions/b/r1/c1",
+      "a_revision": "dev-versions/a/r1",
+      "b_revision": "dev-versions/b/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "dev-versions",
+          "object": "dev-versions/a",
+          "revision": "dev-versions/a/r1"
+        },
+        "title": "версия 2",
+        "body": "Версия 2 изисква електронен подпис."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-versions",
+          "object": "dev-versions/a",
+          "revision": "dev-versions/a/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-versions/a/r1/c1",
+            "statement": "Версия 2 изисква електронен подпис.",
+            "subject": "версия 2",
+            "predicate": "изисква подпис",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 64,
+                "quote": "Версия 2 изисква електронен подпис."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 14,
+                "quote": "Версия 2"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-versions/a/r1/c1",
+        "statement": "Версия 2 изисква електронен подпис.",
+        "subject": "версия 2",
+        "predicate": "изисква подпис",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 64,
+            "quote": "Версия 2 изисква електронен подпис."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 14,
+            "quote": "Версия 2"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "dev-versions",
+          "object": "dev-versions/b",
+          "revision": "dev-versions/b/r1"
+        },
+        "title": "версия 3",
+        "body": "Версия 3 не изисква електронен подпис."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-versions",
+          "object": "dev-versions/b",
+          "revision": "dev-versions/b/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-versions/b/r1/c1",
+            "statement": "Версия 3 не изисква електронен подпис.",
+            "subject": "версия 3",
+            "predicate": "изисква подпис",
+            "modality": "assertion",
+            "polarity": "negative",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 69,
+                "quote": "Версия 3 не изисква електронен подпис."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 14,
+                "quote": "Версия 3"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-versions/b/r1/c1",
+        "statement": "Версия 3 не изисква електронен подпис.",
+        "subject": "версия 3",
+        "predicate": "изисква подпис",
+        "modality": "assertion",
+        "polarity": "negative",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 69,
+            "quote": "Версия 3 не изисква електронен подпис."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 14,
+            "quote": "Версия 3"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "dev-courier-initial-p1": {
+    "pair": {
+      "id": "dev-courier-initial-p1",
+      "a": "dev-courier/a/r1/c1",
+      "b": "dev-courier/b/r1/c1",
+      "a_revision": "dev-courier/a/r1",
+      "b_revision": "dev-courier/b/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "dev-courier",
+          "object": "dev-courier/a",
+          "revision": "dev-courier/a/r1"
+        },
+        "title": "ship samples",
+        "body": "Ship samples only after temperature certification."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-courier",
+          "object": "dev-courier/a",
+          "revision": "dev-courier/a/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-courier/a/r1/c1",
+            "statement": "Ship samples only after temperature certification.",
+            "subject": "ship samples",
+            "predicate": "requires certification",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 50,
+                "quote": "Ship samples only after temperature certification."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-courier/a/r1/c1",
+        "statement": "Ship samples only after temperature certification.",
+        "subject": "ship samples",
+        "predicate": "requires certification",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 50,
+            "quote": "Ship samples only after temperature certification."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "dev-courier",
+          "object": "dev-courier/b",
+          "revision": "dev-courier/b/r1"
+        },
+        "title": "transit temperature",
+        "body": "Certify the transit temperature."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-courier",
+          "object": "dev-courier/b",
+          "revision": "dev-courier/b/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-courier/b/r1/c1",
+            "statement": "Certify the transit temperature.",
+            "subject": "transit temperature",
+            "predicate": "certify",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 32,
+                "quote": "Certify the transit temperature."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-courier/b/r1/c1",
+        "statement": "Certify the transit temperature.",
+        "subject": "transit temperature",
+        "predicate": "certify",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 32,
+            "quote": "Certify the transit temperature."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "dev-contrast-initial-p1": {
+    "pair": {
+      "id": "dev-contrast-initial-p1",
+      "a": "dev-contrast/a/r1/c1",
+      "b": "dev-contrast/b/r1/c1",
+      "a_revision": "dev-contrast/a/r1",
+      "b_revision": "dev-contrast/b/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "dev-contrast",
+          "object": "dev-contrast/a",
+          "revision": "dev-contrast/a/r1"
+        },
+        "title": "team",
+        "body": "We could choose one combined status page."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-contrast",
+          "object": "dev-contrast/a",
+          "revision": "dev-contrast/a/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-contrast/a/r1/c1",
+            "statement": "We could choose one combined status page.",
+            "subject": "team",
+            "predicate": "could choose status page",
+            "modality": "possibility",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 41,
+                "quote": "We could choose one combined status page."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-contrast/a/r1/c1",
+        "statement": "We could choose one combined status page.",
+        "subject": "team",
+        "predicate": "could choose status page",
+        "modality": "possibility",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 41,
+            "quote": "We could choose one combined status page."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "dev-contrast",
+          "object": "dev-contrast/b",
+          "revision": "dev-contrast/b/r1"
+        },
+        "title": "team",
+        "body": "We could choose separate status pages."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-contrast",
+          "object": "dev-contrast/b",
+          "revision": "dev-contrast/b/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-contrast/b/r1/c1",
+            "statement": "We could choose separate status pages.",
+            "subject": "team",
+            "predicate": "could choose status pages",
+            "modality": "possibility",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 38,
+                "quote": "We could choose separate status pages."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": null
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-contrast/b/r1/c1",
+        "statement": "We could choose separate status pages.",
+        "subject": "team",
+        "predicate": "could choose status pages",
+        "modality": "possibility",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 38,
+            "quote": "We could choose separate status pages."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": null
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  },
+  "dev-threshold-initial-p1": {
+    "pair": {
+      "id": "dev-threshold-initial-p1",
+      "a": "dev-threshold/a/r1/c1",
+      "b": "dev-threshold/b/r1/c1",
+      "a_revision": "dev-threshold/a/r1",
+      "b_revision": "dev-threshold/b/r1"
+    },
+    "a": {
+      "snapshot": {
+        "key": {
+          "project": "dev-threshold",
+          "object": "dev-threshold/a",
+          "revision": "dev-threshold/a/r1"
+        },
+        "title": "water level",
+        "body": "Record the water level daily at noon."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-threshold",
+          "object": "dev-threshold/a",
+          "revision": "dev-threshold/a/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-threshold/a/r1/c1",
+            "statement": "Record the water level daily at noon.",
+            "subject": "water level",
+            "predicate": "record daily at noon",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 37,
+                "quote": "Record the water level daily at noon."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 23,
+                "end_utf8": 36,
+                "quote": "daily at noon"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-threshold/a/r1/c1",
+        "statement": "Record the water level daily at noon.",
+        "subject": "water level",
+        "predicate": "record daily at noon",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 37,
+            "quote": "Record the water level daily at noon."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 23,
+            "end_utf8": 36,
+            "quote": "daily at noon"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "b": {
+      "snapshot": {
+        "key": {
+          "project": "dev-threshold",
+          "object": "dev-threshold/b",
+          "revision": "dev-threshold/b/r1"
+        },
+        "title": "water level",
+        "body": "Record the water level daily."
+      },
+      "extraction": {
+        "version": "cg2.claims.1",
+        "key": {
+          "project": "dev-threshold",
+          "object": "dev-threshold/b",
+          "revision": "dev-threshold/b/r1"
+        },
+        "status": "complete",
+        "claims": [
+          {
+            "id": "dev-threshold/b/r1/c1",
+            "statement": "Record the water level daily.",
+            "subject": "water level",
+            "predicate": "record daily",
+            "modality": "requirement",
+            "polarity": "positive",
+            "epistemic_status": "asserted",
+            "anchors": [
+              {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 29,
+                "quote": "Record the water level daily."
+              }
+            ],
+            "context": [],
+            "conditions": [],
+            "quantifiers": [],
+            "scope": null,
+            "time": {
+              "source": {
+                "field": "body",
+                "start_utf8": 23,
+                "end_utf8": 28,
+                "quote": "daily"
+              },
+              "status": "unspecified"
+            }
+          }
+        ]
+      },
+      "claim": {
+        "id": "dev-threshold/b/r1/c1",
+        "statement": "Record the water level daily.",
+        "subject": "water level",
+        "predicate": "record daily",
+        "modality": "requirement",
+        "polarity": "positive",
+        "epistemic_status": "asserted",
+        "anchors": [
+          {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 29,
+            "quote": "Record the water level daily."
+          }
+        ],
+        "context": [],
+        "conditions": [],
+        "quantifiers": [],
+        "scope": null,
+        "time": {
+          "source": {
+            "field": "body",
+            "start_utf8": 23,
+            "end_utf8": 28,
+            "quote": "daily"
+          },
+          "status": "unspecified"
+        }
+      },
+      "generation": 0,
+      "publication": ""
+    },
+    "channels": {
+      "exhaustive": 1
+    },
+    "coverage": {
+      "partial_budget": false,
+      "partial_claims": false,
+      "missing_vectors": 0,
+      "graph_truncated": false,
+      "object_only_pairs": 0
+    },
+    "ontology_version": "cg2.ontology.1",
+    "pipeline_version": "cg2.classification.1",
+    "policy_version": "cg2.drex-development.1",
+    "project_epoch": "cg2.drex-development.1"
+  }
+}
