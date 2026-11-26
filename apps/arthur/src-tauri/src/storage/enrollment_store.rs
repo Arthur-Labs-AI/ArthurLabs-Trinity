@@ -11,7 +11,7 @@ fn sql(_: rusqlite::Error) -> E {
     E::Storage
 }
 fn local_admin(c: &Connection, root: &Root) -> Result<()> {
-    #[cfg(any(windows, target_os = "android"))]
+    #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
     {
         let (_, key) = super::device_identity_store::bound_key(c, root.admin.peer_id())?;
         if key != root.admin {
@@ -19,7 +19,7 @@ fn local_admin(c: &Connection, root: &Root) -> Result<()> {
         }
         Ok(())
     }
-    #[cfg(not(any(windows, target_os = "android")))]
+    #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
     {
         let _ = (c, root);
         Err(E::PlatformUnverified)
@@ -73,7 +73,7 @@ pub(crate) fn paired_devices(owner: &CaptureStore) -> u32 {
     .unwrap_or(0)
 }
 /// A device in this device's verified group (itself included).
-#[cfg(any(windows, target_os = "android"))]
+#[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
 pub(crate) struct GroupMember {
     pub key: PublicIdentity,
     /// This device itself.
@@ -81,7 +81,7 @@ pub(crate) struct GroupMember {
 }
 /// The enabled devices of the verified group, read from the signed registry (never from a
 /// projection alone). Empty when this device belongs to no group.
-#[cfg(any(windows, target_os = "android"))]
+#[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
 pub(crate) fn group_members(owner: &CaptureStore) -> Result<Vec<GroupMember>> {
     let c = owner.connection.lock().map_err(|_| E::Storage)?;
     let registry = super::registry_verification::verified(&c)?;
@@ -775,7 +775,7 @@ fn accept_history(owner: &CaptureStore, local: Uuid, history: &[SignedUpdate]) -
     if history.is_empty() || history.len() > 4096 {
         return Err(E::Limit);
     }
-    #[cfg(any(windows, target_os = "android"))]
+    #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
     {
         let mut c = owner.connection.lock().map_err(|_| E::Storage)?;
         let tx = c
@@ -804,7 +804,7 @@ fn accept_history(owner: &CaptureStore, local: Uuid, history: &[SignedUpdate]) -
         }
         tx.commit().map_err(sql)
     }
-    #[cfg(not(any(windows, target_os = "android")))]
+    #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
     {
         let _ = (owner, local);
         Err(E::PlatformUnverified)
@@ -836,7 +836,7 @@ pub(crate) fn authorize_binding(c: &Connection, b: &MembershipBinding, now: u64)
     {
         return Err(E::Trust);
     }
-    #[cfg(any(windows, target_os = "android"))]
+    #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
     {
         let (_, local) = super::device_identity_store::bound_key(c, b.local)?;
         if local != registry.local_key
@@ -850,7 +850,7 @@ pub(crate) fn authorize_binding(c: &Connection, b: &MembershipBinding, now: u64)
             return Err(E::Trust);
         }
     }
-    #[cfg(not(any(windows, target_os = "android")))]
+    #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
     return Err(E::PlatformUnverified);
     Ok(())
 }

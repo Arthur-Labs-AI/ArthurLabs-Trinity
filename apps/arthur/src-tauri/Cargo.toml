@@ -45,6 +45,11 @@ jni = "=0.21.1"
 symphonia = { version = "=0.5.5", default-features = false, features = ["aac", "isomp4"] }
 whisper-rs = { version = "=0.16.0", default-features = false }
 
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+core-foundation = "0.10"
+security-framework = { version = "3.7", default-features = false }
+security-framework-sys = "2.17"
+
 [features]
 cg2-ui-fixture = []
 mac-app-store = []

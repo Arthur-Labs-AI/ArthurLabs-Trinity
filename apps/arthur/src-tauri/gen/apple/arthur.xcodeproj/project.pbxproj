@@ -222,6 +222,7 @@
 		A47908926F5B55D30BA49490 /* evidence_store.rs */ = {isa = PBXFileReference; path = evidence_store.rs; sourceTree = "<group>"; };
 		A47AA1B3D47B1BD0993DFBFD /* secrets.rs */ = {isa = PBXFileReference; path = secrets.rs; sourceTree = "<group>"; };
 		A8362A55D213F32D5B17CAC9 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		AA44DAD017DC315108662D87 /* apple.rs */ = {isa = PBXFileReference; path = apple.rs; sourceTree = "<group>"; };
 		AB59B93E274F1F53C89D4FE4 /* organization_store.rs */ = {isa = PBXFileReference; path = organization_store.rs; sourceTree = "<group>"; };
 		AC3217DB784C8EF1016AAEBC /* routing_guard_tests.rs */ = {isa = PBXFileReference; path = routing_guard_tests.rs; sourceTree = "<group>"; };
 		AC7995DBDDCA8305F6A32EFA /* mod.rs */ = {isa = PBXFileReference; path = mod.rs; sourceTree = "<group>"; };
@@ -412,6 +413,7 @@
 		242B807DB996BC1010E2318C /* native_security */ = {
 			isa = PBXGroup;
 			children = (
+				AA44DAD017DC315108662D87 /* apple.rs */,
 				3863A193D28C6651C326F0E7 /* mod.rs */,
 			);
 			path = native_security;

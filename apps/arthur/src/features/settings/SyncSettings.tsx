@@ -7,10 +7,6 @@ import { JoinDevice } from "./JoinDevice";
 import { PairedDevices } from "./PairedDevices";
 import { useT, translate, msg, lazyMessages } from "../../i18n";
 
-/**
- * Using Arthur across devices is not available yet, and this section says so (and never words it as if sync worked: a test guards that). What it can truthfully add is whether Arthur
- * is keeping its private change record on this device, and, if that stopped, that capture and editing are unaffected.
- */
 export const SYNC_UNAVAILABLE = msg("Using Arthur on more than one device is not available yet.");
 export const SYNC_RECORD_ON = msg("Arthur is already keeping a private record of your changes on this device, so it will be ready when that feature arrives.");
 export const SYNC_RECORD_STOPPED = msg("Arthur stopped keeping its change record on this device. Your captures, recall and editing are not affected.");
@@ -43,11 +39,13 @@ function Detail({ sync, variant, control }: { sync: SyncStatus; variant: "deskto
         <p className={variant === "mobile" ? "m-note-block" : "note"}>
           {translate(SYNC_RECORD_STOPPED)} {reason} {sync.recoveredAt ? translate("Stopped on {p0}.", { p0: day(sync.recoveredAt) }) : null}
         </p>
-      ) : (
+      ) : sync.pairing === "unavailable" ? (
         <p className={variant === "mobile" ? undefined : "note"}>
-          {sync.pairing === "available" && sync.pairedDevices > 0 ? translate(SYNC_MANUAL) : translate(SYNC_UNAVAILABLE)} {sync.journal === "active" ? translate(SYNC_RECORD_ON) : null}
+          {translate(SYNC_UNAVAILABLE)} {sync.journal === "active" ? translate(SYNC_RECORD_ON) : null}
         </p>
-      )}
+      ) : sync.pairedDevices > 0 ? (
+        <p className={variant === "mobile" ? undefined : "note"}>{translate(SYNC_MANUAL)}</p>
+      ) : null}
       <label className="sr-toggle">
         <input type="checkbox" role="switch" checked={sync.enabled} disabled={control.saving || blocked} onChange={(event) => void control.setEnabled(event.target.checked)} />
         <span>{translate(SYNC_SWITCH_LABEL)}</span>

@@ -146,7 +146,7 @@ certificate to make the uploadable package. See the
 The App Store macOS configuration omits the external Nexus CLI integration.
 iOS voice capture uses AVFoundation. Mobile builds also require CMake for whisper.cpp.
 Native playback uses the Android bridge.
-Peer pairing and sync are available on Windows and Android.
+Peer pairing and manual sync are available on Windows, Android, macOS and iOS.
 
 ## Local capture storage
 

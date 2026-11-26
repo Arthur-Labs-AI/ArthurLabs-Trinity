@@ -48,6 +48,7 @@ targets:
       path: arthur_iOS/Info.plist
       properties:
         LSRequiresIPhoneOS: true
+        NSLocalNetworkUsageDescription: Arthur uses your local network to pair and sync with your other devices.
         NSSpeechRecognitionUsageDescription: Arthur uses on-device speech recognition to turn recorded thoughts into text.
         NSMicrophoneUsageDescription: Arthur uses your microphone to record thoughts you choose to transcribe.
         CFBundleDisplayName: $(PRODUCT_NAME)

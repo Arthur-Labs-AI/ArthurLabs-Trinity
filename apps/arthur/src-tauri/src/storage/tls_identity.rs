@@ -55,7 +55,7 @@ impl OwnedTlsKey {
         &self.owner
     }
     fn check(&self) -> Result<()> {
-        #[cfg(any(windows, target_os = "android"))]
+        #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
         {
             let c = self
                 .owner
@@ -69,7 +69,7 @@ impl OwnedTlsKey {
             }
             Ok(())
         }
-        #[cfg(not(any(windows, target_os = "android")))]
+        #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
         Err(E::PlatformUnverified)
     }
     pub(crate) fn identity(&self) -> &PublicIdentity {
@@ -77,7 +77,7 @@ impl OwnedTlsKey {
     }
     fn sign_bound(&self, message: &[u8]) -> Result<Vec<u8>> {
         tls::validate_message(self.role, message)?;
-        #[cfg(any(windows, target_os = "android"))]
+        #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
         {
             let c = self
                 .owner
@@ -93,7 +93,7 @@ impl OwnedTlsKey {
             tls::verify(&self.public, self.role, message, &signature)?;
             Ok(signature)
         }
-        #[cfg(not(any(windows, target_os = "android")))]
+        #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
         Err(E::PlatformUnverified)
     }
 }

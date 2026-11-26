@@ -1,7 +1,7 @@
 pub(crate) mod bootstrap_store;
 mod bootstrap_trace;
 pub mod capture_store;
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos", target_os = "ios"))]
 pub(crate) mod device_identity_store;
 #[cfg(target_os = "android")]
 #[path = "android_device_identity_store.rs"]
@@ -34,9 +34,9 @@ pub mod migrations;
 pub mod organization_store;
 pub(crate) mod ownership;
 pub(crate) mod pairing_ceremony;
-#[cfg(any(windows, target_os = "android"))]
+#[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
 pub(crate) mod pairing_endpoint;
-#[cfg(any(windows, target_os = "android"))]
+#[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
 pub(crate) mod peer_link;
 pub mod project_store;
 pub mod proposal_store;
