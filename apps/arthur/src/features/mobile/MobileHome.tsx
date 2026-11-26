@@ -45,6 +45,8 @@ function describe(failure: VoiceFailure): { title: string; body: string; canReco
       return { title: translate("Couldn’t transcribe yet"), body: failure.message, canRecord: false };
     case "no_retained_recording":
       return { title: translate("That recording is gone"), body: failure.message, canRecord: true };
+    case "stt_on_device":
+      return { title: translate("Couldn’t transcribe"), body: failure.message, canRecord: true };
     case "stt_failed":
     case "stt_not_configured":
       return { title: translate("Couldn’t transcribe"), body: translate("{message} The recording isn’t kept, so say it again or type it.", { message: failure.message }), canRecord: failure.code === "stt_failed" };

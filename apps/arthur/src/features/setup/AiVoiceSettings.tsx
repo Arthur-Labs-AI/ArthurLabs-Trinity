@@ -7,6 +7,7 @@ import { useSpeechSource } from "../speech/speech-context";
 import { useAiConfig } from "./ai-config-context";
 import { CAPABILITY_FALLBACK, CAPABILITY_LABEL, OUTCOME_DETAIL, OUTCOME_LABEL } from "./ai-copy";
 import { KeyForm } from "./KeyForm";
+import { VoiceRecognitionPanel } from "./VoiceRecognitionPanel";
 import "./ai.css";
 import { useT, translate } from "../../i18n";
 import { graphAnalysisDisclosureNote } from "../../i18n/graph-analysis-text";
@@ -40,7 +41,7 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
 
   const config = ai.config;
   // Voice Capture only exists where the device can record; do not show a row that can never work here.
-  const rows = config.capabilities.filter((row) => (row.capability !== "stt" || client.capabilities.voiceCapture) && (row.capability !== "tts" || client.capabilities.speechOutput));
+  const rows = config.capabilities.filter((row) => (row.capability !== "stt" || (client.capabilities.voiceCapture && ai.recognition?.mode === "cloud")) && (row.capability !== "tts" || client.capabilities.speechOutput));
   const providerOf = (row: AiCapabilityStatus): AiProviderStatus | undefined => config.providers.find((p) => p.id === row.provider);
 
   const runTest = async (capability: AiCapability) => {
@@ -67,7 +68,7 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
   return (
     <div className="ai" data-variant={variant}>
       <p className="ai-lead">{t("Your knowledge stays on this device. Arthur uses an AI provider only for the requests below.")}</p>
-      {client.capabilities.voiceCapture && <p>{t("Speech is transcribed by a cloud speech service. Arthur saves the text. If transcription can be retried, the recording is kept on this device for up to 15 minutes.")}</p>}
+      {client.capabilities.voiceCapture && <VoiceRecognitionPanel buttonClass={btn} />}
       <p>{t("Organizing a capture, and finding connections, send the text of your captures and ideas to a cloud model.")}</p>
 
       {config.providers.map((provider) => {

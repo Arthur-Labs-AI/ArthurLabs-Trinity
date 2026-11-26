@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { useNavigation, type Screen } from "../../app/navigation";
 import { Icon, Mark, type IconName } from "../../components/icons";
 import { useAsk } from "../recall/ask-context";
@@ -62,7 +62,7 @@ function pad(n: number): string {
 /** A recording is a moment, not a state of a form: it takes the whole screen and hides the bar. */
 function Recording() {
   const t = useT();
-  const { voiceState, voiceSample, stopVoice, cancelVoice } = useCaptures();
+  const { voiceState, voiceMode, voiceSample, stopVoice, cancelVoice } = useCaptures();
   const { go } = useNavigation();
   const seconds = Math.floor(voiceSample.elapsedMs / 1000);
   const live = voiceState === "recording" && voiceSample.phase === "recording";
@@ -83,7 +83,7 @@ function Recording() {
       </div>
       <div className="m-rec-mid">
         <div className="m-rec-thread" aria-hidden="true" />
-        {live && <div className="m-rec-live" aria-hidden="true" />}
+        {live && <div className="m-rec-live" aria-hidden="true" style={{ "--mic-level": voiceSample.level } as CSSProperties} />}
         <p className="m-rec-label" role="status">
           {label}
         </p>
@@ -105,7 +105,9 @@ function Recording() {
           <i aria-hidden="true" />
           {t("Stop and save")}
         </button>
-        <p className="m-rec-fine">{t("Audio is sent for transcription. If retry is available, Arthur can keep the audio on this device for up to 15 minutes.")}</p>
+        <p className="m-rec-fine">{voiceMode === "cloud"
+          ? t("Audio is sent for transcription. If retry is available, Arthur can keep the audio on this device for up to 15 minutes.")
+          : t("Audio stays on this device for transcription and is deleted afterwards.")}</p>
       </div>
     </div>
   );

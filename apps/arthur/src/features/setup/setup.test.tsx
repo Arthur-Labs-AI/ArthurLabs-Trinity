@@ -237,6 +237,24 @@ describe("Settings → AI & Voice", () => {
     expect(capabilities.find((entry) => entry.capability === "embeddings")?.provider).toBe("openai");
   });
 
+  it("provides all three modes and keeps the local model controls independent of keys", async () => {
+    phone.start();
+    const client = createPreviewClient({ distillation: NOTHING, ai: { credentials: [] } });
+    vi.spyOn(client, "checkSystemRecognition").mockResolvedValue("unsupported_language");
+    renderMobile(client);
+    fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
+    const selector = await screen.findByRole<HTMLSelectElement>("combobox", { name: "Speech recognition" });
+    expect(Array.from(selector.options, (option) => option.value)).toEqual(["system", "local", "cloud"]);
+    fireEvent.change(selector, { target: { value: "system" } });
+    expect(await screen.findByText("System recognition does not support the app language on this device.")).toBeTruthy();
+    fireEvent.change(selector, { target: { value: "local" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Download model" }));
+    expect(await client.getVoiceRecognition()).toMatchObject({ mode: "local", modelState: "ready" });
+    fireEvent.click(await screen.findByRole("button", { name: "Delete model" }));
+    expect(await screen.findByRole("button", { name: "Download model" })).toBeTruthy();
+    expect(await client.getVoiceRecognition()).toMatchObject({ mode: "local", modelState: "missing" });
+  });
+
   it("shows the speech row on a phone and reflects a missing key as unavailable", async () => {
     phone.start();
     renderMobile(createPreviewClient({ distillation: NOTHING, ai: { credentials: [] } }));

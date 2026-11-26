@@ -102,7 +102,7 @@ export function SetupFlow() {
           <>
             <h1 id="setup-h">{t("Configure speech")}</h1>
             <CapabilityLine capability="stt" />
-            <p>{t("Voice Capture sends audio to a cloud service and saves the text. A retryable error can keep audio on this device for up to 15 minutes.")}</p>
+            <p>{t("Choose System, Local or Cloud in AI & Voice. Only Cloud sends the recording to a speech service. System and Local can work without an API key.")}</p>
             <div className="ai-actions">
               <button type="button" className={`${btn} primary`} onClick={next}>
                 {t("Continue")}

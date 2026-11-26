@@ -56,6 +56,10 @@ import type {
   ThoughtRevision,
   VoiceCaptureErrorCode,
   VoiceCaptureStatus,
+  VoiceRecognitionSettings,
+  SpeechRecognitionMode,
+  SpeechRecognitionLanguage,
+  SystemSpeechStatus,
   ApprovalInfo,
   ClaimOutcome,
   EvolutionConsentKind,
@@ -325,7 +329,12 @@ export interface ArthurClient {
   listCaptures(scope?: ProjectScope): Promise<Capture[]>;
 
   /** Starts recording the microphone in the chosen project. Rejects with a `VoiceCaptureError`. */
-  startVoiceCapture(projectId?: string): Promise<void>;
+  startVoiceCapture(projectId?: string, language?: SpeechRecognitionLanguage, expectedMode?: SpeechRecognitionMode): Promise<void>;
+  getVoiceRecognition(): Promise<VoiceRecognitionSettings>;
+  setVoiceRecognitionMode(mode: SpeechRecognitionMode): Promise<VoiceRecognitionSettings>;
+  checkSystemRecognition(language: SpeechRecognitionLanguage): Promise<SystemSpeechStatus>;
+  downloadWhisperModel(): Promise<VoiceRecognitionSettings>;
+  deleteWhisperModel(): Promise<VoiceRecognitionSettings>;
   getVoiceStatus(): Promise<VoiceCaptureStatus>;
   /**
    * Stops recording, transcribes the speech, and resolves with the persisted

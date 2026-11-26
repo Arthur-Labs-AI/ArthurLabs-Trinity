@@ -1,9 +1,10 @@
+import { useAiConfig } from "../setup/ai-config-context";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Capture, MicrophonePermissionState, VoiceCaptureErrorCode, VoiceCapturePhase, VoiceCaptureStatus } from "@arthur/contracts";
+import type { Capture, MicrophonePermissionState, VoiceCaptureErrorCode, VoiceCapturePhase, VoiceCaptureStatus, SpeechRecognitionMode } from "@arthur/contracts";
 import { VoiceCaptureError } from "../../client/arthur-client";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useProjects } from "../projects/projects-context";
-import { translate } from "../../i18n";
+import { getLanguage, translate } from "../../i18n";
 
 export type VoiceState = VoiceCapturePhase;
 
@@ -56,6 +57,7 @@ export interface CapturesState {
   /** Resolves true when the capture was durably saved. */
   save: (content: string) => Promise<boolean>;
   voiceState: VoiceState;
+  voiceMode: SpeechRecognitionMode;
   voiceSample: VoiceCaptureStatus;
   startVoice: () => Promise<void>;
   /** Stops recording and waits for the transcript to be saved as a capture. */
@@ -72,6 +74,8 @@ const failureOf = (error: unknown): VoiceFailure => ({ code: error instanceof Vo
 
 export function useCapturesState(): CapturesState {
   const client = useArthurClient();
+  const { recognition } = useAiConfig();
+  const [voiceMode, setVoiceMode] = useState<SpeechRecognitionMode>("cloud");
   const { activeProjectId, dataVersion } = useProjects();
   // The project a capture is made in is the one active when it is made, read at that moment (not at render time).
   const activeRef = useRef<string | null>(activeProjectId);
@@ -231,19 +235,23 @@ export function useCapturesState(): CapturesState {
   }, [changeVoiceState, refreshMicPermission]);
 
   const startVoice = useCallback(async () => {
-    if (isVoiceBusy(voiceRef.current)) return;
+    if (isVoiceBusy(voiceRef.current) || (client.kind === "mobile" && !recognition)) return;
+    const mode = recognition?.mode ?? "cloud";
+    setVoiceMode(mode);
     voiceGeneration.current++;
     changeVoiceState(micPermission === "granted" ? "starting" : "requesting_permission");
     setError(null);
     setVoiceFailure(null);
     try {
-      await client.startVoiceCapture(await currentProjectId());
+      const project = await currentProjectId();
+      if (client.kind === "mobile") await client.startVoiceCapture(project, getLanguage(), mode);
+      else await client.startVoiceCapture(project, getLanguage());
       setMicPermission("granted");
       changeVoiceState("recording");
     } catch (failure) {
       reportVoiceFailure(failure);
     }
-  }, [client, changeVoiceState, currentProjectId, micPermission, reportVoiceFailure]);
+  }, [client, changeVoiceState, currentProjectId, micPermission, recognition, reportVoiceFailure]);
 
   const stopVoice = useCallback(async () => {
     if (voiceRef.current !== "recording" && voiceRef.current !== "ready") return;
@@ -366,5 +374,5 @@ export function useCapturesState(): CapturesState {
     };
   }, [client, cancelVoice]);
 
-  return { status, captures, captureOf, ensure, saving, error, save, voiceState, voiceSample, startVoice, stopVoice, voiceFailure, dismissVoiceFailure, micPermission, micKnownGranted: micPermission === "granted", openAppSettings, retryVoice, discardVoice, cancelVoice, subscribe };
+  return { status, captures, captureOf, ensure, saving, error, save, voiceState, voiceMode, voiceSample, startVoice, stopVoice, voiceFailure, dismissVoiceFailure, micPermission, micKnownGranted: micPermission === "granted", openAppSettings, retryVoice, discardVoice, cancelVoice, subscribe };
 }

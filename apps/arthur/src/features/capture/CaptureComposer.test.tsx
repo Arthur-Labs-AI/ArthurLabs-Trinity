@@ -189,7 +189,7 @@ describe("Home composer: voice capture", () => {
     fireEvent.click(stopButton());
     await screen.findByText("Preview voice capture.");
 
-    expect(start).toHaveBeenCalledExactlyOnceWith(INBOX_PROJECT_ID);
+    expect(start).toHaveBeenCalledExactlyOnceWith(INBOX_PROJECT_ID, "en");
     expect(finish).toHaveBeenCalledExactlyOnceWith(); // the capture goes into the active project
   });
 

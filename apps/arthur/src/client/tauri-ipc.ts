@@ -53,6 +53,12 @@ import {
   isSyncStatus,
   isVoiceCaptureErrorPayload,
   isVoiceCaptureStatus,
+  isVoiceRecognitionSettings,
+  isSystemSpeechStatus,
+  type VoiceRecognitionSettings,
+  type SpeechRecognitionLanguage,
+  type SpeechRecognitionMode,
+  type SystemSpeechStatus,
   type VoiceCaptureStatus,
   describeReviewInputProblem,
   isApprovalInfo,
@@ -252,12 +258,26 @@ function toVoiceCaptureError(failure: unknown): unknown {
   return failure;
 }
 
-export async function startVoiceCaptureOverIpc(projectId: string | undefined, call: Invoke = invoke): Promise<void> {
+export async function startVoiceCaptureOverIpc(projectId: string | undefined, call: Invoke = invoke, language?: SpeechRecognitionLanguage, expectedMode?: SpeechRecognitionMode): Promise<void> {
   try {
-    await invokeWith(call, "start_voice_capture", scopeOnly({ projectId }));
+    const scope = scopeOnly({ projectId });
+    const args = language || expectedMode ? { ...scope, ...(language ? { language } : {}), ...(expectedMode ? { expectedMode } : {}) } : scope;
+    await invokeWith(call, "start_voice_capture", args);
   } catch (failure) {
     throw toVoiceCaptureError(failure);
   }
+}
+
+export async function voiceRecognitionOverIpc(command: string, args: Record<string, unknown>, call: Invoke = invoke): Promise<VoiceRecognitionSettings> {
+  const payload = await invokeWith(call, command, args);
+  if (!isVoiceRecognitionSettings(payload)) throw new Error("Native layer returned invalid recognition settings");
+  return payload;
+}
+
+export async function checkSystemSpeechOverIpc(language: SpeechRecognitionLanguage, call: Invoke = invoke): Promise<SystemSpeechStatus> {
+  const payload = await call("check_system_speech", { language });
+  if (!isSystemSpeechStatus(payload)) throw new Error("Native layer returned an invalid system recognition status");
+  return payload;
 }
 
 export async function getVoiceStatusOverIpc(call: Invoke = invoke): Promise<VoiceCaptureStatus> {

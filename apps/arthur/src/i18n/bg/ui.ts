@@ -1,5 +1,22 @@
 /** Bulgarian for the text written directly in components (labels, headings, notes, buttons). */
 export const ui: Record<string, string> = {
+  "Reading speech recognition settings…": "Зареждане на настройките за разпознаване…",
+  "Speech recognition": "Разпознаване на реч",
+  "On-device recognition is ready.": "Локалното разпознаване е готово.",
+  "System recognition does not support the app language on this device.": "Системното разпознаване не поддържа езика на приложението на това устройство.",
+  "Install offline recognition for the app language in your device settings.": "Инсталирайте офлайн разпознаване за езика на приложението от настройките на устройството.",
+  "Allow speech recognition for Arthur in your device settings.": "Разрешете разпознаване на реч за Артър от настройките на устройството.",
+  "On-device system recognition is unavailable.": "Системното разпознаване на устройството не е достъпно.",
+  "Checking system recognition…": "Проверка на системното разпознаване…",
+  "Uses your device’s offline speech recognition and the app language.": "Използва офлайн разпознаването на устройството и езика на приложението.",
+  "Speech is transcribed by a cloud speech service. The recording is sent to OpenAI and may be kept on your device for up to 15 minutes for retry.": "Речта се транскрибира от облачна услуга. Записът се изпраща до OpenAI и може да се пази на устройството до 15 минути за повторен опит.",
+  "Whisper Base runs on this device in the app language. One 60 MB download covers Bulgarian and English.": "Whisper Base работи на устройството на езика на приложението. Едно изтегляне от 60 MB осигурява български и английски.",
+  "Whisper is unavailable on this device.": "Whisper не е достъпен на това устройство.",
+  "Whisper model download": "Изтегляне на модела Whisper",
+  "Delete model": "Изтрий модела",
+  "Download model": "Изтегли модела",
+  "Audio stays on this device for transcription and is deleted afterwards.": "Звукът остава на това устройство за транскрипция и се изтрива след нея.",
+  "Choose System, Local or Cloud in AI & Voice. Only Cloud sends the recording to a speech service. System and Local can work without an API key.": "Изберете системно, локално или облачно разпознаване в „ИИ и глас“. Само облачният режим изпраща записа до OpenAI. Системният и локалният режим могат да работят без API ключ.",
   // Shell, navigation, capture
   Sidebar: "Странична лента",
   Arthur: "Arthur",

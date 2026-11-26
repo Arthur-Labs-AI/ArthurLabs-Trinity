@@ -1,3 +1,4 @@
+import type { VoiceRecognitionSettings } from "@arthur/contracts";
 import {
   INBOX_PROJECT_ID,
   MAX_INFERENCE_CANDIDATES,
@@ -326,6 +327,7 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
   const relations: CognitiveRelation[] = [];
   /** Per object: its revisions (oldest first) and which one is current. The object in `runs` is a projection of it. */
   const lineages = new Map<string, { revisions: ThoughtRevision[]; current: string }>();
+  let voiceRecognition: VoiceRecognitionSettings = { mode: "cloud", modelState: "missing", receivedBytes: 0, totalBytes: 59707625 };
   let recording = false;
   let recordingProjectId = INBOX_PROJECT_ID;
   let startedAt = 0;
@@ -904,6 +906,11 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
     getCaptures: (captureIds) => Promise.resolve(captures.filter((capture) => captureIds.includes(capture.id))),
     listCaptures: (scope) => Promise.resolve(inProject(captures, scope)),
 
+    getVoiceRecognition: () => Promise.resolve(voiceRecognition),
+    setVoiceRecognitionMode: (mode) => Promise.resolve(voiceRecognition = { ...voiceRecognition, mode }),
+    checkSystemRecognition: () => Promise.resolve("unavailable"),
+    downloadWhisperModel: () => Promise.resolve(voiceRecognition = { ...voiceRecognition, modelState: "ready", receivedBytes: voiceRecognition.totalBytes }),
+    deleteWhisperModel: () => Promise.resolve(voiceRecognition = { ...voiceRecognition, modelState: "missing", receivedBytes: 0 }),
     startVoiceCapture: (projectId) => {
       if (recording) return Promise.reject(new VoiceCaptureError("already_recording", "A recording is already in progress."));
       kept = false; // starting over leaves the retry flow

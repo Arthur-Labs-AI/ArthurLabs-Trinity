@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { isCapabilityReady, type AiCapability, type AiConfig, type AiProviderId, type ProviderTestResult } from "@arthur/contracts";
+import { isCapabilityReady, type AiCapability, type AiConfig, type AiProviderId, type ProviderTestResult, type VoiceRecognitionSettings } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { translate } from "../../i18n";
 
@@ -7,6 +7,8 @@ export interface AiConfigState {
   /** `loading` until the first read resolves. `error` means the configuration could not be read at all. */
   status: "loading" | "ready" | "error";
   config: AiConfig | null;
+  recognition: VoiceRecognitionSettings | null;
+  setRecognition: (value: VoiceRecognitionSettings) => void;
   /** Stores the credential. The secret is not kept anywhere in the UI after this resolves. Rejects with a displayable message. */
   setCredential: (provider: AiProviderId, secret: string, contributorConsent?: boolean) => Promise<void>;
   deleteCredential: (provider: AiProviderId) => Promise<void>;
@@ -29,6 +31,7 @@ const messageOf = (failure: unknown): string => (failure instanceof Error ? fail
 export function AiConfigProvider({ children }: { children: ReactNode }) {
   const client = useArthurClient();
   const [config, setConfig] = useState<AiConfig | null>(null);
+  const [recognition, setRecognition] = useState<VoiceRecognitionSettings | null>(null);
   const [status, setStatus] = useState<AiConfigState["status"]>("loading");
   const alive = useRef(true);
 
@@ -47,6 +50,16 @@ export function AiConfigProvider({ children }: { children: ReactNode }) {
     };
   }, [client]);
 
+  useEffect(() => {
+    if (!client.capabilities.voiceCapture) return;
+    let active = true;
+    void client.getVoiceRecognition().then(
+      (value) => { if (active) setRecognition(value); },
+      () => undefined,
+    );
+    return () => { active = false; };
+  }, [client]);
+
   const apply = useCallback(async (operation: () => Promise<AiConfig>) => {
     try {
       const next = await operation();
@@ -63,6 +76,8 @@ export function AiConfigProvider({ children }: { children: ReactNode }) {
     () => ({
       status,
       config,
+      recognition,
+      setRecognition,
       setCredential: (provider, secret, consent) => apply(() => consent === undefined ? client.setCredential(provider, secret) : client.setCredential(provider, secret, consent)),
       deleteCredential: (provider) => apply(() => client.deleteCredential(provider)),
       testProvider: (capability) => client.testProvider(capability),
@@ -70,7 +85,7 @@ export function AiConfigProvider({ children }: { children: ReactNode }) {
       isReady: (capability) => isCapabilityReady(config, capability),
       isUnavailable: (capability) => config !== null && !isCapabilityReady(config, capability),
     }),
-    [status, config, client, apply],
+    [status, config, recognition, client, apply],
   );
 
   return <AiConfigContext.Provider value={value}>{children}</AiConfigContext.Provider>;
@@ -89,5 +104,7 @@ export function useAiConfig(): AiConfigState {
 export function useVoiceAvailable(): boolean {
   const client = useArthurClient();
   const ai = useContext(AiConfigContext);
-  return client.capabilities.voiceCapture && !(ai?.isUnavailable("stt") ?? false);
+  const mode = ai?.recognition?.mode ?? (client.kind === "mobile" ? "system" : "cloud");
+  if (client.kind === "mobile" && !ai?.recognition) return false;
+  return client.capabilities.voiceCapture && (mode !== "cloud" || !(ai?.isUnavailable("stt") ?? false));
 }
