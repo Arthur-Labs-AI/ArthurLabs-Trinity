@@ -132,9 +132,11 @@ ol {
   gap: 10px;
   padding: 2px 8px 16px;
 }
-.brand svg {
-  width: 24px;
-  height: 24px;
+.brand-mark {
+  display: inline-block;
+  flex: none;
+  background-color: var(--accent);
+  mask: url("../../assets/arthurlabs-symbol.svg") center / contain no-repeat;
 }
 .brand b {
   font: 600 16px/1 var(--sans);
@@ -548,4 +550,17 @@ kbd {
   .app {
     grid-template-columns: 200px minmax(0, 1fr);
   }
+}
+
+.pairing-code {
+  margin: 12px 0;
+}
+
+.pairing-qr {
+  display: block;
+  width: 280px;
+  max-width: 100%;
+  height: auto;
+  margin-bottom: 12px;
+  image-rendering: pixelated;
 }

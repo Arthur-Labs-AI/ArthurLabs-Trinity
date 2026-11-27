@@ -1,53 +1,33 @@
-//! The JEV identity provider: consent and credential gates, three shuffled-order runs per claim, per-capture budget, typed failures.
+//! The DREX identity provider: consent and credential gates, three shuffled-order runs per claim, per-capture budget, typed failures.
 //!
 //! It implements `AsyncIdentityClassifier`, the narrow async boundary in `distillation::evolution`. That pipeline fetches every
 //! claim's result here FIRST (no database lock held), then hands the finished results to the unchanged synchronous resolver through
 //! `Prefetched`. So no runtime is nested, nothing blocks while a request is in flight, and the deterministic gates never see HTTP.
 //!
-//! Gates, checked before any request and again between runs: Automatic Thought Evolution ON, TypeSafe consent for the current
-//! disclosure, a TypeSafe credential. An API key alone is never consent. The pipeline additionally re-checks `still_allowed` after the
+//! Gates, checked before any request and again between runs: Automatic Thought Evolution ON, Drex consent for the current
+//! disclosure, a Drex credential. An API key alone is never consent. The pipeline additionally re-checks `still_allowed` after the
 //! wait and once more inside the commit transaction.
 
 use std::sync::Arc;
 
-use super::client::{Budget, Diagnostics, JevClient};
-use super::consent::JevConsent;
+use super::client::{Budget, Diagnostics, DrexClient};
 use super::protocol::{build_run, parse_run, Mapping};
-use super::{JevError, JEV_MODEL};
+use super::{DrexError, DREX_MODEL};
 use crate::async_util::BoxFuture;
 use crate::distillation::evolution::{AsyncIdentityClassifier, EvolutionSettings};
 use crate::identity::{Candidate, Claim, ClassifierFailure, ClassifierOutput, ResolverPolicy};
 use crate::providers::credentials::{ApiKey, CredentialSource};
-use crate::providers::registry::ProviderId;
-use crate::providers::secrets::SecretStore;
-
-/// The TypeSafe credential slot, read from the shared secret store on every request and never cached. It is `ProviderId::TypeSafe`
-/// only: another provider's key is never used, and nothing outside native code can read it back.
-pub struct TypeSafeCredential {
-    store: Arc<dyn SecretStore>,
-}
-
-impl TypeSafeCredential {
-    pub fn new(store: Arc<dyn SecretStore>) -> Self {
-        Self { store }
-    }
-}
-
-impl CredentialSource for TypeSafeCredential {
-    fn api_key(&self) -> Option<ApiKey> {
-        self.store.get(ProviderId::TypeSafe)
-    }
-}
+use crate::synthesis::authorization::ProviderAuthorization;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct JevLimits {
+pub struct DrexLimits {
     /// Independent readings per claim. All must agree (the resolver requires unanimity); not independent verification.
     pub runs: usize,
     /// Requests one capture may spend, retries included.
     pub max_requests_per_capture: u64,
 }
 
-impl Default for JevLimits {
+impl Default for DrexLimits {
     fn default() -> Self {
         Self {
             runs: 3,
@@ -56,35 +36,35 @@ impl Default for JevLimits {
     }
 }
 
-pub struct JevIdentityProvider {
-    client: JevClient,
+pub struct DrexIdentityProvider {
+    client: DrexClient,
     credential: Arc<dyn CredentialSource>,
-    consent: Arc<JevConsent>,
+    consent: Arc<ProviderAuthorization>,
     settings: Arc<EvolutionSettings>,
     mapping: Mapping,
-    limits: JevLimits,
+    limits: DrexLimits,
 }
 
-impl std::fmt::Debug for JevIdentityProvider {
+impl std::fmt::Debug for DrexIdentityProvider {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("JevIdentityProvider(<redacted>)")
+        f.write_str("DrexIdentityProvider(<redacted>)")
     }
 }
 
 /// The resolver policy that accepts exactly the pinned model. Thresholds are the unvalidated placeholders of `ResolverPolicy::default`;
-/// they are NOT production-calibrated (see the module docs of `jev`).
+/// they are NOT production-calibrated (see the module docs of `drex_identity`).
 pub fn resolver_policy() -> ResolverPolicy {
     ResolverPolicy {
-        accepted_models: vec![JEV_MODEL.to_string()],
+        accepted_models: vec![DREX_MODEL.to_string()],
         ..ResolverPolicy::default()
     }
 }
 
-impl JevIdentityProvider {
+impl DrexIdentityProvider {
     pub fn new(
-        client: JevClient,
+        client: DrexClient,
         credential: Arc<dyn CredentialSource>,
-        consent: Arc<JevConsent>,
+        consent: Arc<ProviderAuthorization>,
         settings: Arc<EvolutionSettings>,
     ) -> Self {
         Self {
@@ -93,11 +73,11 @@ impl JevIdentityProvider {
             consent,
             settings,
             mapping: Mapping::default(),
-            limits: JevLimits::default(),
+            limits: DrexLimits::default(),
         }
     }
 
-    pub fn with_limits(mut self, limits: JevLimits) -> Self {
+    pub fn with_limits(mut self, limits: DrexLimits) -> Self {
         self.limits = limits;
         self
     }
@@ -121,36 +101,38 @@ impl JevIdentityProvider {
         Arc::new(move || provider.still_allowed())
     }
 
-    fn preflight(&self) -> Result<ApiKey, JevError> {
+    fn preflight(&self) -> Result<ApiKey, DrexError> {
         if !self.settings.enabled() {
-            return Err(JevError::Disabled);
+            return Err(DrexError::Disabled);
         }
         if !self.consent.granted() {
-            return Err(JevError::NoConsent);
+            return Err(DrexError::NoConsent);
         }
-        self.credential.api_key().ok_or(JevError::NoCredential)
+        self.credential.api_key().ok_or(DrexError::NoCredential)
     }
 
     async fn classify_one(
         &self,
-        key: &ApiKey,
         claim: &Claim,
         candidates: &[Candidate],
         budget: &Budget,
-    ) -> Result<ClassifierOutput, JevError> {
+    ) -> Result<ClassifierOutput, DrexError> {
         let ids: Vec<String> = candidates.iter().map(|c| c.object_id.clone()).collect();
         let mut runs = Vec::with_capacity(self.limits.runs);
         for run in 0..self.limits.runs {
             // revoked or switched off between runs: stop now, send nothing more
             if !self.still_allowed() {
                 return Err(if self.settings.enabled() {
-                    JevError::NoConsent
+                    DrexError::NoConsent
                 } else {
-                    JevError::Disabled
+                    DrexError::Disabled
                 });
             }
             let plan = build_run(claim, candidates, run)?;
-            let text = self.client.send(key, &plan.body, budget).await?;
+            let text = self
+                .client
+                .send(|| self.preflight(), &plan.body, budget)
+                .await?;
             let parsed = match parse_run(&plan, &ids, &text, &self.mapping) {
                 Ok(parsed) => parsed,
                 Err(error) => {
@@ -167,55 +149,53 @@ impl JevIdentityProvider {
             runs.push(parsed.signals);
         }
         Ok(ClassifierOutput {
-            model_id: JEV_MODEL.to_string(),
+            model_id: DREX_MODEL.to_string(),
             runs,
         })
     }
 }
 
-impl AsyncIdentityClassifier for JevIdentityProvider {
+impl AsyncIdentityClassifier for DrexIdentityProvider {
     fn classify_capture<'a>(
         &'a self,
         items: &'a [(Claim, Vec<Candidate>)],
     ) -> BoxFuture<'a, Vec<Result<ClassifierOutput, ClassifierFailure>>> {
         Box::pin(async move {
             // one gate for the whole capture: nothing is sent unless every precondition holds
-            let key = match self.preflight() {
-                Ok(key) => key,
-                Err(error) => {
-                    self.client.meter().fail(error.code());
-                    return items
-                        .iter()
-                        .map(|_| Err(error.to_classifier_failure()))
-                        .collect();
-                }
-            };
+            if let Err(error) = self.preflight() {
+                self.client.meter().fail(error.code());
+                return items
+                    .iter()
+                    .map(|_| Err(error.to_classifier_failure()))
+                    .collect();
+            }
             let budget = Budget::new(self.limits.max_requests_per_capture);
             let mut results = Vec::with_capacity(items.len());
             // A failure that will repeat for the next claim (bad key, exhausted retries, budget, cancel, withdrawn permission) stops the
             // capture: the remaining claims are not sent, so a struggling provider is never hammered.
-            let mut stopped: Option<JevError> = None;
+            let mut stopped: Option<DrexError> = None;
             for (claim, candidates) in items {
                 if let Some(error) = stopped {
                     results.push(Err(error.to_classifier_failure()));
                     continue;
                 }
                 let result = if candidates.is_empty() {
-                    Err(JevError::Malformed("no candidates"))
+                    Err(DrexError::Malformed("no candidates"))
                 } else {
-                    self.classify_one(&key, claim, candidates, &budget).await
+                    self.classify_one(claim, candidates, &budget).await
                 };
                 if let Err(error) = &result {
                     if matches!(
                         error,
-                        JevError::Auth
-                            | JevError::RetriesExhausted(_)
-                            | JevError::BudgetExceeded
-                            | JevError::Cancelled
-                            | JevError::Disabled
-                            | JevError::NoConsent
-                            | JevError::RateLimited
-                            | JevError::Overloaded
+                        DrexError::Auth
+                            | DrexError::RetriesExhausted(_)
+                            | DrexError::BudgetExceeded
+                            | DrexError::Cancelled
+                            | DrexError::Disabled
+                            | DrexError::NoConsent
+                            | DrexError::NoCredential
+                            | DrexError::RateLimited
+                            | DrexError::Overloaded
                     ) {
                         stopped = Some(*error);
                     }

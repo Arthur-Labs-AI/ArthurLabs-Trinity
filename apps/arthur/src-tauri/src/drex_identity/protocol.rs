@@ -1,4 +1,4 @@
-//! Building the JEV request and validating its answer. Pure functions: no I/O, no clock, no credentials.
+//! Building the DREX request and validating its answer. Pure functions: no I/O, no clock, no credentials.
 //!
 //! WHAT IS SENT (the minimum): the claim's title and text, the exact words it came from, and at most four candidate ideas (title and
 //! text), under opaque ids `a`..`d`. No capture beyond that quote, no Arthur object or revision ids, no project name or id, no other
@@ -18,7 +18,7 @@ use std::collections::BTreeMap;
 use serde::ser::{Serialize, SerializeMap, Serializer};
 use serde_json::{json, Value};
 
-use super::{JevError, JEV_MODEL};
+use super::{DrexError, DREX_MODEL};
 use crate::identity::{Candidate, CandidateSignal, Claim, Relation, MAX_CANDIDATES};
 
 pub const MAX_STATE_CHARS: usize = 12_000;
@@ -28,7 +28,7 @@ const SUM_TOLERANCE: f64 = 0.06;
 /// The chosen option may trail the top probability by at most this (ties and rounding).
 const ARGMAX_TOLERANCE: f64 = 0.011;
 
-/// EXPERIMENTAL, UNCALIBRATED mapping from JEV probabilities to the resolver's signals. Every riskier reading is chosen at a LOW
+/// EXPERIMENTAL, UNCALIBRATED mapping from DREX probabilities to the resolver's signals. Every riskier reading is chosen at a LOW
 /// cut-off (any real chance of a riskier relation routes to the stricter gate); the referent and supersession flags need a HIGH one.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Mapping {
@@ -119,7 +119,7 @@ impl Serialize for Request {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         let mut map = serializer.serialize_map(Some(3))?;
         map.serialize_entry("state", &self.state)?;
-        map.serialize_entry("model", JEV_MODEL)?;
+        map.serialize_entry("model", DREX_MODEL)?;
         struct Questions<'a>(&'a [(String, Question)]);
         impl Serialize for Questions<'_> {
             fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
@@ -158,16 +158,20 @@ fn chars(text: &str) -> usize {
     text.chars().count()
 }
 
-pub fn build_run(claim: &Claim, candidates: &[Candidate], run: usize) -> Result<RunPlan, JevError> {
+pub fn build_run(
+    claim: &Claim,
+    candidates: &[Candidate],
+    run: usize,
+) -> Result<RunPlan, DrexError> {
     let n = candidates.len();
     if n == 0 {
-        return Err(JevError::Malformed("no candidates"));
+        return Err(DrexError::Malformed("no candidates"));
     }
     if n > MAX_CANDIDATES {
-        return Err(JevError::TooManyCandidates);
+        return Err(DrexError::TooManyCandidates);
     }
     if candidates.iter().any(|c| c.project.id != claim.project.id) {
-        return Err(JevError::CrossProject);
+        return Err(DrexError::CrossProject);
     }
     let total = chars(&claim.title)
         + chars(&claim.body)
@@ -177,7 +181,7 @@ pub fn build_run(claim: &Claim, candidates: &[Candidate], run: usize) -> Result<
             .map(|c| chars(&c.revision.title) + chars(&c.revision.body))
             .sum::<usize>();
     if total > MAX_STATE_CHARS {
-        return Err(JevError::InputTooLarge);
+        return Err(DrexError::InputTooLarge);
     }
 
     let ideas: Vec<Value> = permutation(n, run).into_iter().map(|i| json!({ "id": LETTERS[i], "title": candidates[i].revision.title, "text": candidates[i].revision.body })).collect();
@@ -267,7 +271,7 @@ pub fn build_run(claim: &Claim, candidates: &[Candidate], run: usize) -> Result<
         ));
     }
     let body = serde_json::to_string(&Request { state, questions })
-        .map_err(|_| JevError::Malformed("request"))?;
+        .map_err(|_| DrexError::Malformed("request"))?;
     Ok(RunPlan {
         body,
         candidates: n,
@@ -293,46 +297,46 @@ fn unit(value: &Value) -> Option<f64> {
         .filter(|x| x.is_finite() && (0.0..=1.0).contains(x))
 }
 
-fn noul(answers: &serde_json::Map<String, Value>, key: &str) -> Result<f64, JevError> {
+fn noul(answers: &serde_json::Map<String, Value>, key: &str) -> Result<f64, DrexError> {
     let answer = answers
         .get(key)
         .and_then(Value::as_object)
-        .ok_or(JevError::Malformed("missing answer"))?;
+        .ok_or(DrexError::Malformed("missing answer"))?;
     if answer.get("type").and_then(Value::as_str) != Some("noul") {
-        return Err(JevError::Malformed("wrong answer type"));
+        return Err(DrexError::Malformed("wrong answer type"));
     }
     answer
         .get("noul")
         .and_then(unit)
-        .ok_or(JevError::Malformed("bad probability"))
+        .ok_or(DrexError::Malformed("bad probability"))
 }
 
 fn choice(
     answers: &serde_json::Map<String, Value>,
     key: &str,
     options: &[&str],
-) -> Result<BTreeMap<String, f64>, JevError> {
+) -> Result<BTreeMap<String, f64>, DrexError> {
     let answer = answers
         .get(key)
         .and_then(Value::as_object)
-        .ok_or(JevError::Malformed("missing answer"))?;
+        .ok_or(DrexError::Malformed("missing answer"))?;
     if answer.get("type").and_then(Value::as_str) != Some("choice") {
-        return Err(JevError::Malformed("wrong answer type"));
+        return Err(DrexError::Malformed("wrong answer type"));
     }
     let chosen = answer
         .get("choice")
         .and_then(Value::as_str)
-        .ok_or(JevError::Malformed("missing choice"))?;
+        .ok_or(DrexError::Malformed("missing choice"))?;
     answer
         .get("confidence")
         .and_then(unit)
-        .ok_or(JevError::Malformed("bad confidence"))?;
+        .ok_or(DrexError::Malformed("bad confidence"))?;
     let raw = answer
         .get("probabilities")
         .and_then(Value::as_object)
-        .ok_or(JevError::Malformed("missing probabilities"))?;
+        .ok_or(DrexError::Malformed("missing probabilities"))?;
     if raw.len() != options.len() || !options.iter().all(|option| raw.contains_key(*option)) {
-        return Err(JevError::Malformed(
+        return Err(DrexError::Malformed(
             "probabilities do not match the options",
         ));
     }
@@ -342,17 +346,17 @@ fn choice(
             (*option).to_string(),
             raw.get(*option)
                 .and_then(unit)
-                .ok_or(JevError::Malformed("bad probability"))?,
+                .ok_or(DrexError::Malformed("bad probability"))?,
         );
     }
     if (probabilities.values().sum::<f64>() - 1.0).abs() > SUM_TOLERANCE {
-        return Err(JevError::Malformed("probabilities do not sum to one"));
+        return Err(DrexError::Malformed("probabilities do not sum to one"));
     }
     let top = probabilities.values().cloned().fold(0.0, f64::max);
     match probabilities.get(chosen) {
-        None => Err(JevError::Malformed("unknown choice")),
+        None => Err(DrexError::Malformed("unknown choice")),
         Some(p) if top - p > ARGMAX_TOLERANCE => {
-            Err(JevError::Malformed("choice contradicts probabilities"))
+            Err(DrexError::Malformed("choice contradicts probabilities"))
         }
         Some(_) => Ok(probabilities),
     }
@@ -385,18 +389,18 @@ pub fn parse_run(
     candidate_ids: &[String],
     text: &str,
     mapping: &Mapping,
-) -> Result<ParsedRun, JevError> {
-    let value: Value = serde_json::from_str(text).map_err(|_| JevError::Malformed("not json"))?;
+) -> Result<ParsedRun, DrexError> {
+    let value: Value = serde_json::from_str(text).map_err(|_| DrexError::Malformed("not json"))?;
     let root = value
         .as_object()
-        .ok_or(JevError::Malformed("not an object"))?;
-    if root.get("model").and_then(Value::as_str) != Some(JEV_MODEL) {
-        return Err(JevError::UnexpectedModel);
+        .ok_or(DrexError::Malformed("not an object"))?;
+    if root.get("model").and_then(Value::as_str) != Some(DREX_MODEL) {
+        return Err(DrexError::UnexpectedModel);
     }
     let answers = root
         .get("answers")
         .and_then(Value::as_object)
-        .ok_or(JevError::Malformed("no answers"))?;
+        .ok_or(DrexError::Malformed("no answers"))?;
     let n = plan.candidates;
     let mut expected: Vec<String> = vec!["relation".into(), "referent".into(), "supersedes".into()];
     for letter in LETTERS.iter().take(n) {
@@ -407,7 +411,7 @@ pub fn parse_run(
         ]);
     }
     if answers.len() != expected.len() || !expected.iter().all(|key| answers.contains_key(key)) {
-        return Err(JevError::Malformed("answers do not match the questions"));
+        return Err(DrexError::Malformed("answers do not match the questions"));
     }
 
     let relation_options: Vec<&str> = plan.relation_options.iter().map(String::as_str).collect();

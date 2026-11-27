@@ -182,7 +182,6 @@ export interface PreviewEvolutionOptions {
   /** Starting state. By default everything is OFF and missing. */
   enabled?: boolean;
   consents?: Partial<Record<EvolutionConsentKind, boolean>>;
-  hasTypesafeKey?: boolean;
   /** Filled in by the client. */
   controller?: PreviewEvolutionController;
 }
@@ -525,20 +524,19 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
 
   // --- Automatic Thought Evolution (review-first): the same rules as the native store, in memory ------------------
   const evolutionDisclosure = {
-    typesafe: { version: "typesafe-optin-2026-10-v1", points: ["To decide whether a new capture updates an idea you already have, Arthur sends TypeSafe, a third-party AI provider, the exact words of that note and up to four of your existing ideas from the same project.", "Turning this off stops future requests. It does not delete anything TypeSafe may already hold."] },
+    identity: { version: "drex-identity-v1", points: ["To decide whether a new note updates an existing idea, Arthur sends Drex (NaceAI) the new claim’s title, text and supporting quote, plus the titles and text of up to four candidate ideas from the same project.", "Drex processes the request in the cloud. A saved Drex key or permission for Automatic Connections does not grant permission for this feature.", "Turning off Thought Evolution or withdrawing permission stops future requests. It does not delete anything the provider may already hold."] },
     synthesis: { version: "openai-synthesis-2026-10-v1", points: ["To suggest an updated version of an idea, Arthur sends OpenAI the idea's text, short quotes that support it and your new note.", "What comes back is only a suggestion. Nothing changes until you approve it."] },
     verification: { version: "openai-verification-samefamily-2026-10-v1", points: ["Before showing you a suggestion, Arthur asks OpenAI to check it.", "The checker is the same model family that wrote the suggestion. It is a self-check, not an independent review. Read every suggestion before you approve it."] },
   } as const;
   const evolution = {
     enabled: options.evolution?.enabled ?? false,
-    consents: { typesafe: false, synthesis: false, verification: false, ...options.evolution?.consents } as Record<EvolutionConsentKind, boolean>,
-    typesafeKey: options.evolution?.hasTypesafeKey ?? false,
+    consents: { identity: false, synthesis: false, verification: false, ...options.evolution?.consents } as Record<EvolutionConsentKind, boolean>,
   };
   const evolutionFail = (code: ConstructorParameters<typeof EvolutionError>[0], message: string, current: string | null = null): never => {
     throw new EvolutionError(code, message, current);
   };
   const providerStatus = (kind: EvolutionConsentKind, hasCredential: boolean): EvolutionProviderStatus => ({
-    provider: kind === "typesafe" ? "TypeSafe" : "OpenAI",
+    provider: kind === "identity" ? "Drex" : "OpenAI",
     consented: evolution.consents[kind],
     hasCredential,
     disclosureVersion: evolutionDisclosure[kind].version,
@@ -546,8 +544,8 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
   });
   const evolutionBlockers = (): EvolutionBlocker[] => {
     const blockers: EvolutionBlocker[] = [];
-    if (!evolution.consents.typesafe) blockers.push("typesafe_consent");
-    if (!evolution.typesafeKey) blockers.push("typesafe_credential");
+    if (!evolution.consents.identity) blockers.push("drex_identity_consent");
+    if (!credentials.has("drex")) blockers.push("drex_credential");
     if (!credentials.has("openai")) blockers.push("llm_credential");
     if (!evolution.consents.synthesis) blockers.push("synthesis_authorization");
     if (!evolution.consents.verification) blockers.push("verification_authorization");
@@ -561,7 +559,7 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
       ready: blockers.length === 0,
       active: evolution.enabled && blockers.length === 0,
       blockers,
-      typesafe: providerStatus("typesafe", evolution.typesafeKey),
+      identity: providerStatus("identity", credentials.has("drex")),
       synthesis: providerStatus("synthesis", credentials.has("openai")),
       verification: providerStatus("verification", credentials.has("openai")),
       sameFamilyVerification: true,
@@ -1184,17 +1182,6 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
         evolution.consents[kind] = granted;
         return evolutionStatus();
       }),
-    setTypesafeCredential: (secret) =>
-      lineageResult(() => {
-        if (secret.trim().length === 0 || /\s/.test(secret.trim())) evolutionFail("invalid_credential", "That does not look like an API key.");
-        evolution.typesafeKey = true; // write-only: the key itself is not kept anywhere
-        return evolutionStatus();
-      }),
-    deleteTypesafeCredential: () =>
-      lineageResult(() => {
-        evolution.typesafeKey = false;
-        return evolutionStatus();
-      }),
     listRevisionProposals: (opts) =>
       Promise.resolve(
         proposalRecords
@@ -1428,6 +1415,12 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
       return Promise.resolve(aiConfig());
     },
     hasCredential: (provider) => Promise.resolve(credentials.has(provider)),
+    selectLanguageProvider: (provider, contributorConsent) => {
+      if (provider === "opencode" && contributorConsent !== true) return Promise.reject(new AiSetupError("contributorConsentRequired", "Confirm the Muse Contributor training disclosure before using OpenCode Go."));
+      if (!credentials.has(provider)) return Promise.reject(new AiSetupError("credentialRequired", "Add a key for this provider first."));
+      languageProvider = provider;
+      return Promise.resolve(aiConfig());
+    },
     deleteCredential: (provider) => {
       credentials.delete(provider);
       return Promise.resolve(aiConfig());

@@ -6,7 +6,7 @@ use std::time::Duration;
 use crate::async_util::BoxFuture;
 use crate::providers::credentials::ApiKey;
 
-/// Hard ceiling on what is read back. A JEV answer for 16 questions is a few KB; anything bigger is not an answer.
+/// Hard ceiling on what is read back. A DREX answer for 16 questions is a few KB; anything bigger is not an answer.
 pub const MAX_RESPONSE_BYTES: usize = 256 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,7 +24,7 @@ pub enum TransportError {
     TooLarge,
 }
 
-pub trait JevTransport: Send + Sync {
+pub trait DrexTransport: Send + Sync {
     fn post<'a>(
         &'a self,
         key: &'a ApiKey,
@@ -45,7 +45,7 @@ const CLIENT_CEILING: Duration = Duration::from_secs(60);
 impl ReqwestTransport {
     pub fn production() -> Result<Self, reqwest::Error> {
         Ok(Self {
-            endpoint: super::JEV_ENDPOINT.to_string(),
+            endpoint: super::DREX_ENDPOINT.to_string(),
             client: crate::providers::http::client(CLIENT_CEILING)?,
         })
     }
@@ -60,7 +60,7 @@ impl ReqwestTransport {
     }
 }
 
-impl JevTransport for ReqwestTransport {
+impl DrexTransport for ReqwestTransport {
     fn post<'a>(
         &'a self,
         key: &'a ApiKey,

@@ -10,8 +10,8 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use tokio::sync::Semaphore;
 
-use super::transport::{JevTransport, RawResponse, TransportError};
-use super::{JevError, PRICE_PER_INPUT_TOKEN_USD};
+use super::transport::{DrexTransport, RawResponse, TransportError};
+use super::{DrexError, PRICE_PER_INPUT_TOKEN_USD};
 use crate::providers::credentials::ApiKey;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -149,8 +149,8 @@ impl Budget {
     }
 }
 
-pub struct JevClient {
-    transport: Arc<dyn JevTransport>,
+pub struct DrexClient {
+    transport: Arc<dyn DrexTransport>,
     retry: RetryPolicy,
     timeout: Duration,
     permits: Arc<Semaphore>,
@@ -159,9 +159,9 @@ pub struct JevClient {
     daily_cap: u64,
 }
 
-impl JevClient {
+impl DrexClient {
     pub fn new(
-        transport: Arc<dyn JevTransport>,
+        transport: Arc<dyn DrexTransport>,
         retry: RetryPolicy,
         timeout: Duration,
         max_in_flight: usize,
@@ -198,7 +198,7 @@ impl JevClient {
     }
 
     /// Waits for `wait` in short slices so a cancel interrupts a long backoff.
-    async fn pause(&self, wait: Duration) -> Result<(), JevError> {
+    async fn pause(&self, wait: Duration) -> Result<(), DrexError> {
         let slice = Duration::from_millis(25);
         let mut left = wait;
         while !left.is_zero() {
@@ -206,7 +206,7 @@ impl JevClient {
             tokio::time::sleep(step).await;
             left -= step;
             if self.cancel.load(Ordering::SeqCst) {
-                return Err(JevError::Cancelled);
+                return Err(DrexError::Cancelled);
             }
         }
         Ok(())
@@ -215,53 +215,63 @@ impl JevClient {
     /// One logical request with bounded retries. Returns the 2xx body.
     pub async fn send(
         &self,
-        key: &ApiKey,
+        credential: impl Fn() -> Result<ApiKey, DrexError> + Send,
         body: &str,
         budget: &Budget,
-    ) -> Result<String, JevError> {
-        let mut last: Option<JevError> = None;
+    ) -> Result<String, DrexError> {
+        let mut last: Option<DrexError> = None;
         for attempt in 1..=self.retry.max_attempts.max(1) {
             if self.cancel.load(Ordering::SeqCst) {
-                return Err(JevError::Cancelled);
+                return Err(DrexError::Cancelled);
             }
-            if !budget.take() || !self.meter.take_daily(self.daily_cap) {
-                self.meter.fail("budget_exceeded");
-                return Err(JevError::BudgetExceeded);
-            }
-            if attempt > 1 {
-                self.meter.retries.fetch_add(1, Ordering::Relaxed);
-            }
-            self.meter.requests.fetch_add(1, Ordering::Relaxed);
-            let started = Instant::now();
-            let outcome = {
+            let outcome;
+            let started;
+            {
                 let _permit = self
                     .permits
                     .acquire()
                     .await
-                    .map_err(|_| JevError::Cancelled)?;
-                tokio::time::timeout(self.timeout, self.transport.post(key, body, self.timeout))
-                    .await
-            };
+                    .map_err(|_| DrexError::Cancelled)?;
+                // Permission or credentials can change while waiting for a slot or retry.
+                if self.cancel.load(Ordering::SeqCst) {
+                    return Err(DrexError::Cancelled);
+                }
+                let key = credential()?;
+                if !budget.take() || !self.meter.take_daily(self.daily_cap) {
+                    self.meter.fail("budget_exceeded");
+                    return Err(DrexError::BudgetExceeded);
+                }
+                if attempt > 1 {
+                    self.meter.retries.fetch_add(1, Ordering::Relaxed);
+                }
+                self.meter.requests.fetch_add(1, Ordering::Relaxed);
+                started = Instant::now();
+                outcome = tokio::time::timeout(
+                    self.timeout,
+                    self.transport.post(&key, body, self.timeout),
+                )
+                .await;
+            }
             self.meter
                 .last_latency_ms
                 .store(started.elapsed().as_millis() as u64, Ordering::Relaxed);
             let (error, retry_after) = match outcome {
-                Err(_) => (JevError::Timeout, None),
-                Ok(Err(TransportError::Timeout)) => (JevError::Timeout, None),
-                Ok(Err(TransportError::Network)) => (JevError::Network, None),
-                Ok(Err(TransportError::TooLarge)) => (JevError::ResponseTooLarge, None),
+                Err(_) => (DrexError::Timeout, None),
+                Ok(Err(TransportError::Timeout)) => (DrexError::Timeout, None),
+                Ok(Err(TransportError::Network)) => (DrexError::Network, None),
+                Ok(Err(TransportError::TooLarge)) => (DrexError::ResponseTooLarge, None),
                 Ok(Ok(RawResponse {
                     status,
                     body,
                     retry_after_secs,
                 })) => match status {
                     200..=299 => return Ok(body),
-                    401 | 403 => (JevError::Auth, None),
-                    400 | 404 | 422 => (JevError::Rejected, None),
-                    429 => (JevError::RateLimited, retry_after_secs),
-                    529 => (JevError::Overloaded, retry_after_secs),
-                    500..=599 => (JevError::Server, retry_after_secs),
-                    _ => (JevError::UnexpectedStatus, None),
+                    401..=403 => (DrexError::Auth, None),
+                    400 | 404 | 422 => (DrexError::Rejected, None),
+                    429 => (DrexError::RateLimited, retry_after_secs),
+                    529 => (DrexError::Overloaded, retry_after_secs),
+                    500..=599 => (DrexError::Server, retry_after_secs),
+                    _ => (DrexError::UnexpectedStatus, None),
                 },
             };
             self.meter.fail(error.code());
@@ -277,8 +287,8 @@ impl JevClient {
                 self.pause(wait).await?;
             }
         }
-        let last = last.unwrap_or(JevError::Network);
+        let last = last.unwrap_or(DrexError::Network);
         self.meter.fail("retries_exhausted");
-        Err(JevError::RetriesExhausted(last.code()))
+        Err(DrexError::RetriesExhausted(last.code()))
     }
 }

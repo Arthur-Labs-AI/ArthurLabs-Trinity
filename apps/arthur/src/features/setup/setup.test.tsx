@@ -11,7 +11,7 @@ const SECRET = "test-openai-secret";
 const fresh = (options: PreviewClientOptions = {}) => createPreviewClient({ distillation: NOTHING, ai: { setupCompleted: false, credentials: [] }, ...options });
 const mobileFresh = (options: PreviewClientOptions = {}) => {
   phone.start();
-  const client = fresh(options);
+  const client = { ...fresh(options), kind: "mobile" as const };
   renderMobile(client);
   return client;
 };
@@ -70,17 +70,43 @@ describe("first-run Setup", () => {
     expect((await client.getSemanticRecallStatus()).enabled).toBe(false);
   });
 
-  it("includes the speech step on a phone, and Voice Capture is unavailable (typing still works) if no key was added", async () => {
-    mobileFresh();
-    fireEvent.click(await screen.findByRole("button", { name: "Connect AI" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Skip for now" }));
+  it("lets mobile onboarding set up Local speech before connecting a key", async () => {
+    const client = mobileFresh();
+    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
     expect(await screen.findByRole("heading", { name: "Configure speech" })).toBeTruthy();
-    expect(screen.getByText(/Voice Capture needs a key\. Typed Capture still works\. Voice Capture is unavailable\./)).toBeTruthy();
+    const selector = await screen.findByRole<HTMLSelectElement>("combobox", { name: "Speech recognition" });
+    expect(Array.from(selector.options, (option) => option.value)).toEqual(["system", "local", "cloud"]);
+
+    fireEvent.change(selector, { target: { value: "system" } });
+    expect(await screen.findByText("On-device system recognition is unavailable.")).toBeTruthy();
+    fireEvent.change(selector, { target: { value: "local" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Download model" }));
+    expect(await screen.findByText("The model is downloaded.")).toBeTruthy();
+
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Skip for now" }));
     expect(await screen.findByText(/nothing to test yet/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(await screen.findByText("Local speech recognition is ready.")).toBeTruthy();
     fireEvent.click(await screen.findByRole("button", { name: "Open Arthur" }));
-    // Home: no Speak button, a plain notice, and typing is offered.
+    expect(await screen.findByRole("button", { name: "Speak" })).toBeTruthy();
+    expect(await client.getVoiceRecognition()).toMatchObject({ mode: "local", modelState: "ready" });
+  });
+
+  it("shows the key requirement when Cloud is selected during onboarding", async () => {
+    mobileFresh();
+    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    const selector = await screen.findByRole("combobox", { name: "Speech recognition" });
+    fireEvent.change(selector, { target: { value: "system" } });
+    await screen.findByText("On-device system recognition is unavailable.");
+    fireEvent.change(selector, { target: { value: "cloud" } });
+    expect(await screen.findByText("Cloud speech recognition requires an API key. You can add it in the next step.")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Skip for now" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    expect(await screen.findByText(/Voice Capture needs a key/)).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Open Arthur" }));
     expect(await screen.findByText(/Voice Capture is off until you connect AI/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Speak" })).toBeNull();
   });
@@ -107,7 +133,7 @@ describe("Ask Arthur without a language-model connection", () => {
     const page = await screen.findByRole("region", { name: "Ask Arthur" });
     expect(page.textContent).toContain("Ask Arthur can’t write answers until you connect AI");
     fireEvent.click(within(page).getByRole("button", { name: "Connect AI" }));
-    expect(await screen.findByRole("heading", { name: "AI & Voice" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Voice recording" })).toBeTruthy();
   });
 
   it("shows nothing extra when AI is connected", async () => {
@@ -120,18 +146,20 @@ describe("Ask Arthur without a language-model connection", () => {
 });
 
 describe("Settings → AI & Voice", () => {
-  it("shows provider, model and status per capability, a masked key indicator, and never the key", async () => {
+  it("groups the interchangeable text providers separately from classification and voice", async () => {
     // The native Desktop client cannot record, so it has no speech row.
     const client = { ...createPreviewClient({ distillation: NOTHING }), capabilities: { voiceCapture: false, speechOutput: false } };
     renderApp(client, "settings");
     const section = (await screen.findByRole("heading", { name: "AI & Voice" })).closest("section")!;
-    await waitFor(() => expect(section.textContent).toContain("OpenAI key •••••••• configured"));
+    const systemTwo = within(await within(section).findByRole("region", { name: /System Two/ }));
+    expect(systemTwo.getByText(/One key is enough/)).toBeTruthy();
+    expect(within(systemTwo.getByRole("group", { name: "OpenAI" })).getByText("Active for text")).toBeTruthy();
+    expect(within(systemTwo.getByRole("group", { name: "OpenCode Go" })).getByText("No key saved")).toBeTruthy();
+    expect(within(within(section).getByRole("region", { name: /System One/ })).getByRole("group", { name: "Drex" })).toBeTruthy();
     const text = section.textContent ?? "";
-    expect(text).toContain("OpenAI key •••••••• configured");
     expect(text).toContain("gpt-4.1-mini");
     expect(text).toContain("Semantic Recall embeddings");
     expect(text).not.toMatch(/Voice Capture/);
-    expect(within(section).getAllByText("Ready").length).toBe(2);
   });
 
   it("separates 'OpenAI connected' from 'Semantic Recall Off' and never turns consent on", async () => {
@@ -179,8 +207,8 @@ describe("Settings → AI & Voice", () => {
     expect(confirm.textContent).toContain("Your captures and ideas stay exactly as they are");
     expect(await client.hasCredential("openai")).toBe(true);
     fireEvent.click(within(confirm).getByRole("button", { name: "Remove key" }));
-    await waitFor(() => expect(screen.getAllByText("Needs a key").length).toBe(4));
-    expect(screen.getByText("No OpenAI key")).toBeTruthy();
+    expect(await within(screen.getByRole("group", { name: "OpenAI" })).findByText("No key saved")).toBeTruthy();
+    expect(screen.getAllByText("Needs a key")).toHaveLength(3);
     expect(await client.hasCredential("openai")).toBe(false);
     expect(screen.getByText(/No OpenAI key · Semantic Recall Off/)).toBeTruthy();
     expect(screen.getByText(/Recall still finds ideas by the words you used/)).toBeTruthy();
@@ -222,7 +250,7 @@ describe("Settings → AI & Voice", () => {
   });
 
   it("requires Contributor consent before switching text generation to OpenCode Go", async () => {
-    const client = createPreviewClient({ distillation: NOTHING });
+    const client = createPreviewClient({ distillation: NOTHING, ai: { credentials: [] } });
     renderApp(client, "settings");
     const provider = within(await screen.findByRole("group", { name: "OpenCode Go" }));
     fireEvent.click(provider.getByRole("button", { name: "Add key" }));
@@ -231,10 +259,32 @@ describe("Settings → AI & Voice", () => {
     expect(save.disabled).toBe(true);
     fireEvent.click(provider.getByRole("checkbox", { name: /Meta may use submitted text/ }));
     fireEvent.click(save);
-    await provider.findByText(/OpenCode Go key.*configured/);
+    await provider.findByText("Active for text");
+    expect(await client.hasCredential("openai")).toBe(false);
     const { capabilities } = await client.getAiConfig();
     expect(capabilities.find((entry) => entry.capability === "llm")?.provider).toBe("opencode");
     expect(capabilities.find((entry) => entry.capability === "embeddings")?.provider).toBe("openai");
+  });
+
+  it("switches between saved keys without entering either again", async () => {
+    const client = createPreviewClient({ distillation: NOTHING, ai: { credentials: ["openai", "opencode"] } });
+    const select = vi.spyOn(client, "selectLanguageProvider");
+    const store = vi.spyOn(client, "setCredential");
+    renderApp(client, "settings");
+    const go = within(await screen.findByRole("group", { name: "OpenCode Go" }));
+    fireEvent.click(go.getByRole("button", { name: "Use OpenCode Go" }));
+    const disclosure = within(go.getByRole("group", { name: "OpenCode Go data use" }));
+    expect(disclosure.getByText(/Meta may use/)).toBeTruthy();
+    expect(select).not.toHaveBeenCalled();
+    fireEvent.click(disclosure.getByRole("button", { name: "Use OpenCode Go" }));
+    await go.findByText("Active for text");
+    expect(select).toHaveBeenCalledWith("opencode", true);
+    const openAi = within(screen.getByRole("group", { name: "OpenAI" }));
+    fireEvent.click(openAi.getByRole("button", { name: "Use OpenAI" }));
+    await openAi.findByText("Active for text");
+    expect(select).toHaveBeenLastCalledWith("openai", undefined);
+    expect(store).not.toHaveBeenCalled();
+    expect(await client.hasCredential("opencode")).toBe(true);
   });
 
   it("provides all three modes and keeps the local model controls independent of keys", async () => {
@@ -255,14 +305,20 @@ describe("Settings → AI & Voice", () => {
     expect(await client.getVoiceRecognition()).toMatchObject({ mode: "local", modelState: "missing" });
   });
 
-  it("shows the speech row on a phone and reflects a missing key as unavailable", async () => {
+  it("only offers a provider key for Cloud voice recording on a phone", async () => {
     phone.start();
     renderMobile(createPreviewClient({ distillation: NOTHING, ai: { credentials: [] } }));
     fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
-    const section = (await screen.findByRole("heading", { name: "AI & Voice" })).closest("section")!;
-    expect(section.textContent).toContain("Voice Capture");
-    expect(within(section).getByRole("group", { name: "Drex" })).toBeTruthy();
-    expect(section.textContent).toContain("Typed Capture still works. Voice Capture is unavailable.");
-    expect(within(section).getByRole("button", { name: "Test Voice Capture" }).hasAttribute("disabled")).toBe(true);
+    const section = await screen.findByRole("region", { name: "Voice recording" });
+    const selector = await within(section).findByRole("combobox", { name: "Speech recognition" });
+    const provider = await within(section).findByRole("group", { name: "OpenAI" });
+    fireEvent.click(within(provider).getByRole("button", { name: "Add key" }));
+    expect(within(provider).getByLabelText("OpenAI API key")).toBeTruthy();
+    expect(within(section).queryByRole("group", { name: "Drex" })).toBeNull();
+    expect(within(section).queryByRole("group", { name: "OpenCode Go" })).toBeNull();
+
+    fireEvent.change(selector, { target: { value: "local" } });
+    expect(await within(section).findByRole("button", { name: "Download model" })).toBeTruthy();
+    expect(within(section).queryByLabelText(/API key/)).toBeNull();
   });
 });

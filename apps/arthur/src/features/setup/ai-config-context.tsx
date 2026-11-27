@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { isCapabilityReady, type AiCapability, type AiConfig, type AiProviderId, type ProviderTestResult, type VoiceRecognitionSettings } from "@arthur/contracts";
+import { isCapabilityReady, type AiCapability, type AiConfig, type AiProviderId, type LanguageProviderId, type ProviderTestResult, type VoiceRecognitionSettings } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { translate } from "../../i18n";
 
@@ -11,6 +11,7 @@ export interface AiConfigState {
   setRecognition: (value: VoiceRecognitionSettings) => void;
   /** Stores the credential. The secret is not kept anywhere in the UI after this resolves. Rejects with a displayable message. */
   setCredential: (provider: AiProviderId, secret: string, contributorConsent?: boolean) => Promise<void>;
+  selectLanguageProvider: (provider: LanguageProviderId, contributorConsent?: boolean) => Promise<void>;
   deleteCredential: (provider: AiProviderId) => Promise<void>;
   testProvider: (capability: AiCapability) => Promise<ProviderTestResult>;
   completeSetup: () => Promise<void>;
@@ -79,6 +80,7 @@ export function AiConfigProvider({ children }: { children: ReactNode }) {
       recognition,
       setRecognition,
       setCredential: (provider, secret, consent) => apply(() => consent === undefined ? client.setCredential(provider, secret) : client.setCredential(provider, secret, consent)),
+      selectLanguageProvider: (provider, consent) => apply(() => client.selectLanguageProvider(provider, consent)),
       deleteCredential: (provider) => apply(() => client.deleteCredential(provider)),
       testProvider: (capability) => client.testProvider(capability),
       completeSetup: () => apply(() => client.completeSetup()),

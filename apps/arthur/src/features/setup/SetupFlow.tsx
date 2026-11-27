@@ -6,15 +6,15 @@ import { useAiConfig } from "./ai-config-context";
 import { CAPABILITY_FALLBACK, CAPABILITY_LABEL } from "./ai-copy";
 import { TestResult } from "./AiVoiceSettings";
 import { KeyForm } from "./KeyForm";
+import { VoiceRecognitionPanel } from "./VoiceRecognitionPanel";
 import "./ai.css";
 import { useT, translate } from "../../i18n";
 
 type Step = "welcome" | "connect" | "speech" | "test" | "done";
 
 /**
- * First-run Setup. Nothing in it is mandatory: every step can be skipped, and the closing summary says plainly what works and
- * what does not yet. Finishing (or skipping) records only that Setup was seen; it stores no secret and no consent. Semantic Recall
- * is never switched on here, whatever was connected.
+ * First-run setup offers optional speech and provider configuration. Finishing marks setup complete.
+ * Semantic Recall is never switched on here.
  */
 export function SetupFlow() {
   const t = useT();
@@ -25,11 +25,12 @@ export function SetupFlow() {
   const mobile = client.kind === "mobile";
   const variant = mobile ? "mobile" : "desktop";
   const btn = mobile ? "m-pbtn" : "btn";
-  const voice = client.capabilities.voiceCapture;
+  const voice = mobile && client.capabilities.voiceCapture;
+  const cloudSpeech = voice && ai.recognition?.mode === "cloud";
   const config = ai.config;
   const provider = config ? setupProvider(config) : undefined;
   const connected = provider?.hasCredential ?? false;
-  const steps: Step[] = voice ? ["welcome", "connect", "speech", "test", "done"] : ["welcome", "connect", "test", "done"];
+  const steps: Step[] = voice ? ["welcome", "speech", "connect", "test", "done"] : ["welcome", "connect", "test", "done"];
   const next = () => setStep(steps[Math.min(steps.indexOf(step) + 1, steps.length - 1)] ?? "done");
 
   const finish = async () => {
@@ -56,10 +57,12 @@ export function SetupFlow() {
           <>
             <h1 id="setup-h">{t("Welcome to Arthur")}</h1>
             <p className="setup-lead">{t("Your knowledge stays locally on this device.")}</p>
-            <p>{t("Arthur can connect to an AI provider to organize what you capture, understand your voice and answer questions from your own ideas. None of that is required to start: you can capture by typing right away.")}</p>
+            <p>{voice
+              ? t("Choose how Arthur transcribes your voice. You can also connect AI to organize your captures and answer questions.")
+              : t("Arthur can connect to an AI provider to organize what you capture, understand your voice and answer questions from your own ideas. None of that is required to start: you can capture by typing right away.")}</p>
             <div className="ai-actions">
               <button type="button" className={`${btn} primary`} onClick={next}>
-                {t("Connect AI")}
+                {voice ? t("Continue") : t("Connect AI")}
               </button>
               <button type="button" className={`${btn} ghost`} onClick={() => void finish()}>
                 {t("Set up later")}
@@ -78,7 +81,7 @@ export function SetupFlow() {
             ) : (
               <>
                 <p>
-                  {t("One")} {provider.name} {t("key is enough: it serves organizing, Ask Arthur")}{voice ? translate(", voice") : ""} {t("and Semantic Recall if you ever turn it on. It is kept in this device’s secure storage and never shown again.")}
+                  {t("One")} {provider.name} {t("key is enough: it serves organizing, Ask Arthur")}{cloudSpeech ? translate(", voice") : ""} {t("and Semantic Recall if you ever turn it on. It is kept in this device’s secure storage and never shown again.")}
                 </p>
                 <KeyForm provider={provider.id} providerName={provider.name} variant={variant} submitLabel={translate("Save and continue")} onSaved={next} />
               </>
@@ -101,25 +104,14 @@ export function SetupFlow() {
         {step === "speech" && (
           <>
             <h1 id="setup-h">{t("Configure speech")}</h1>
-            <CapabilityLine capability="stt" />
-            <p>{t("Choose System, Local or Cloud in AI & Voice. Only Cloud sends the recording to a speech service. System and Local can work without an API key.")}</p>
-            <div className="ai-actions">
-              <button type="button" className={`${btn} primary`} onClick={next}>
-                {t("Continue")}
-              </button>
-              {!connected && (
-                <button type="button" className={`${btn} ghost`} onClick={() => setStep("connect")}>
-                  {t("Back to Connect AI")}
-                </button>
-              )}
-            </div>
+            <VoiceRecognitionPanel buttonClass={btn} onContinue={next} />
           </>
         )}
 
         {step === "test" && (
           <>
             <h1 id="setup-h">{t("Test")}</h1>
-            <SetupTests voice={voice} variant={variant} />
+            <SetupTests voice={cloudSpeech} variant={variant} />
             <div className="ai-actions">
               <button type="button" className={`${btn} primary`} onClick={next}>
                 {t("Continue")}
@@ -136,11 +128,7 @@ export function SetupFlow() {
               <li>
                 <CapabilityLine capability="llm" inline />
               </li>
-              {voice && (
-                <li>
-                  <CapabilityLine capability="stt" inline />
-                </li>
-              )}
+              {voice && <li><SpeechSummary /></li>}
               <li>{t("Semantic Recall is off. Turn it on in Settings whenever you want; Recall works by words without it.")}</li>
             </ul>
             <p className="ai-fine">{t("You can change any of this later in Settings → AI & Voice.")}</p>
@@ -159,6 +147,17 @@ export function SetupFlow() {
       </div>
     </main>
   );
+}
+
+function SpeechSummary() {
+  const t = useT();
+  const { recognition } = useAiConfig();
+  if (recognition?.mode === "cloud") return <CapabilityLine capability="stt" inline />;
+  if (recognition?.mode === "system") return <>{t("System speech recognition is selected.")}</>;
+  if (recognition?.mode === "local") return <>{recognition.modelState === "ready"
+    ? t("Local speech recognition is ready.")
+    : t("Local speech recognition needs the model download.")}</>;
+  return <>{t("Speech recognition settings are unavailable.")}</>;
 }
 
 /** One capability in one sentence: what it is, and if it has no key, what that costs. */

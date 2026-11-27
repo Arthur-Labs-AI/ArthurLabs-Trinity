@@ -67,7 +67,6 @@
 		1D20A7A2975A8E34B4EF9B9B /* test_support.rs */ = {isa = PBXFileReference; path = test_support.rs; sourceTree = "<group>"; };
 		1E92BB7B3ABDC3D20FBCD70D /* integration_tests.rs */ = {isa = PBXFileReference; path = integration_tests.rs; sourceTree = "<group>"; };
 		1EDF5262214EEF9A985EED30 /* security_android_instrumentation.rs */ = {isa = PBXFileReference; path = security_android_instrumentation.rs; sourceTree = "<group>"; };
-		1F464B57B25D16E7833BC2D1 /* live.rs */ = {isa = PBXFileReference; path = live.rs; sourceTree = "<group>"; };
 		206FD7CFE35247C957F09603 /* speech.rs */ = {isa = PBXFileReference; path = speech.rs; sourceTree = "<group>"; };
 		2134125A8ADC16A71781E0D5 /* sql_effects.rs */ = {isa = PBXFileReference; path = sql_effects.rs; sourceTree = "<group>"; };
 		21708120324406E3407CCA6B /* enrollment.rs */ = {isa = PBXFileReference; path = enrollment.rs; sourceTree = "<group>"; };
@@ -258,7 +257,6 @@
 		C696F2624C63CC7E301AF06E /* recovery_tests.rs */ = {isa = PBXFileReference; path = recovery_tests.rs; sourceTree = "<group>"; };
 		C8073E25577499254664B81D /* sync_r6_tests.rs */ = {isa = PBXFileReference; path = sync_r6_tests.rs; sourceTree = "<group>"; };
 		CC5270BA9887622B5FA1FBFD /* m05_v12.sql */ = {isa = PBXFileReference; path = m05_v12.sql; sourceTree = "<group>"; };
-		CC56FEEC1259EC8E4930A9CA /* consent.rs */ = {isa = PBXFileReference; path = consent.rs; sourceTree = "<group>"; };
 		CD6EF39927D9EE5FA4CEE2B5 /* synthesis.rs */ = {isa = PBXFileReference; path = synthesis.rs; sourceTree = "<group>"; };
 		CE07BA83EAF269C1D8FA4AA6 /* CoreGraphics.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreGraphics.framework; path = System/Library/Frameworks/CoreGraphics.framework; sourceTree = SDKROOT; };
 		CEA1AF915B032055A259CD99 /* route_windows.rs */ = {isa = PBXFileReference; path = route_windows.rs; sourceTree = "<group>"; };
@@ -558,20 +556,18 @@
 			path = platform;
 			sourceTree = "<group>";
 		};
-		8E34808890F5B47E555AFC8F /* jev */ = {
+		8E34808890F5B47E555AFC8F /* drex_identity */ = {
 			isa = PBXGroup;
 			children = (
 				E9B369D6F005421A4560577A /* architecture_tests.rs */,
 				DFD7F0F57D3BB640B72B5F2A /* client.rs */,
-				CC56FEEC1259EC8E4930A9CA /* consent.rs */,
-				1F464B57B25D16E7833BC2D1 /* live.rs */,
 				AC7995DBDDCA8305F6A32EFA /* mod.rs */,
 				37C0E58D582384F76CADF799 /* protocol.rs */,
 				B3053CAF8632E825BF36A22C /* provider.rs */,
 				9EC1D57638FDF35AD55DB23F /* tests.rs */,
 				96AD2F049FF14BC6E4E7ADA0 /* transport.rs */,
 			);
-			path = jev;
+			path = drex_identity;
 			sourceTree = "<group>";
 		};
 		A004D52FDC66DEB06270C9E3 /* lineage */ = {
@@ -911,7 +907,7 @@
 				ABCAF26E4F70E3A0D8E22DA5 /* distillation */,
 				2E7F138CA9EF562BDC7EAE07 /* graph */,
 				432B6543CDC6D04BE2B2DB43 /* identity */,
-				8E34808890F5B47E555AFC8F /* jev */,
+				8E34808890F5B47E555AFC8F /* drex_identity */,
 				A004D52FDC66DEB06270C9E3 /* lineage */,
 				242B807DB996BC1010E2318C /* native_security */,
 				7D2973A34B7668FDBCBFEB61 /* platform */,

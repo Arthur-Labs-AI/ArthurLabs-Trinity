@@ -110,6 +110,8 @@ pub enum AiError {
     /// The value is not a plausible key. Says nothing about the value itself.
     InvalidCredentialFormat,
     ContributorConsentRequired,
+    CredentialRequired,
+    ProviderSelectionNotSaved,
     UnknownProvider,
     UnknownCapability,
     UnsupportedVoiceOrModel,
@@ -260,11 +262,29 @@ impl AiService {
         self.store.set(provider, &key)?;
         if provider == ProviderId::OpenCode {
             self.config
-                .select_opencode()
-                .map_err(|_| AiError::Storage {
-                    message: "the text generation provider could not be saved".into(),
-                })?;
+                .select_language_provider(provider)
+                .map_err(|_| AiError::ProviderSelectionNotSaved)?;
         }
+        Ok(self.snapshot())
+    }
+
+    pub fn select_language_provider(
+        &self,
+        provider: &str,
+        contributor_consent: bool,
+    ) -> Result<AiConfig, AiError> {
+        let provider = ProviderId::parse(provider)
+            .filter(|provider| provider.supports(Capability::Llm))
+            .ok_or(AiError::UnknownProvider)?;
+        if provider == ProviderId::OpenCode && !contributor_consent {
+            return Err(AiError::ContributorConsentRequired);
+        }
+        if !self.store.has(provider) {
+            return Err(AiError::CredentialRequired);
+        }
+        self.config
+            .select_language_provider(provider)
+            .map_err(|_| AiError::ProviderSelectionNotSaved)?;
         Ok(self.snapshot())
     }
 
@@ -422,6 +442,49 @@ mod tests {
         assert_eq!(service.language_provider(), "opencode");
         service.delete_credential("opencode").unwrap();
         assert!(llm.chat_key().is_none());
+    }
+
+    #[test]
+    fn switching_saved_language_providers_preserves_voice_bindings_and_credentials() {
+        let dir = tempfile::tempdir().unwrap();
+        let (service, store) = service(dir.path());
+        service.set_credential("opencode", "fixture-go-key").unwrap();
+        assert_eq!(
+            service.select_language_provider("openai", false),
+            Err(AiError::CredentialRequired)
+        );
+        assert_eq!(service.language_provider(), "opencode");
+        assert_eq!(
+            service.select_language_provider("drex", true),
+            Err(AiError::UnknownProvider)
+        );
+        service.set_credential("openai", "fixture-ai-key").unwrap();
+        let config = service.select_language_provider("openai", false).unwrap();
+        assert!(config
+            .capabilities
+            .iter()
+            .all(|entry| entry.provider == ProviderId::OpenAi));
+        assert_eq!(
+            service.select_language_provider("opencode", false),
+            Err(AiError::ContributorConsentRequired)
+        );
+        let config = service.select_language_provider("opencode", true).unwrap();
+        for entry in config.capabilities {
+            assert_eq!(
+                entry.provider,
+                if entry.capability == Capability::Llm {
+                    ProviderId::OpenCode
+                } else {
+                    ProviderId::OpenAi
+                },
+            );
+        }
+        let reopened = AiService::new(AiConfigStore::new(dir.path().join("ai.json")), store, None);
+        assert_eq!(reopened.language_provider(), "opencode");
+        assert!(
+            reopened.has_credential("openai").unwrap()
+                && reopened.has_credential("opencode").unwrap()
+        );
     }
 
     #[test]

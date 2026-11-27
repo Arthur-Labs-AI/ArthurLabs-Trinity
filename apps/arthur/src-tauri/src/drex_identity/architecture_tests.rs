@@ -1,10 +1,9 @@
 //! The adapter stays a provider boundary: it must not reach the database, the graph, Recall, the revision/distillation storage or
-//! any UI-facing command, and nothing that ships may construct it yet.
+//! any UI-facing command, and only the composition root installs it.
 
-const FILES: [(&str, &str); 6] = [
+const FILES: [(&str, &str); 5] = [
     ("mod.rs", include_str!("mod.rs")),
     ("client.rs", include_str!("client.rs")),
-    ("consent.rs", include_str!("consent.rs")),
     ("protocol.rs", include_str!("protocol.rs")),
     ("provider.rs", include_str!("provider.rs")),
     ("transport.rs", include_str!("transport.rs")),
@@ -36,7 +35,7 @@ fn the_adapter_imports_no_storage_graph_recall_or_command_code() {
 }
 
 #[test]
-fn no_shipped_code_constructs_or_enables_the_adapter() {
+fn application_entry_points_do_not_construct_the_adapter_directly() {
     for (name, source) in [
         ("lib.rs", include_str!("../lib.rs")),
         (
@@ -54,10 +53,9 @@ fn no_shipped_code_constructs_or_enables_the_adapter() {
         ),
     ] {
         for word in [
-            "JevIdentityProvider",
-            "JevConsent",
+            "DrexIdentityProvider",
             "ReqwestTransport",
-            "jev::",
+            "drex_identity::",
         ] {
             assert!(!source.contains(word), "{name} mentions {word}");
         }
@@ -66,17 +64,17 @@ fn no_shipped_code_constructs_or_enables_the_adapter() {
 
 #[test]
 fn the_endpoint_and_model_are_constants_and_the_model_is_pinned() {
-    assert_eq!(super::JEV_ENDPOINT, "https://api.typesafe.ai/v1/systemone");
-    assert_eq!(super::JEV_MODEL, "jev-1.13.0");
+    assert_eq!(super::DREX_ENDPOINT, "https://console.nace.ai/v1/systemone");
+    assert_eq!(super::DREX_MODEL, "drex-max-v1.2");
     for (name, source) in FILES {
         assert!(
-            !source.contains("jev-latest") || name == "mod.rs",
+            !source.contains("drex-latest") || name == "mod.rs",
             "{name} must not name an alias"
         );
     }
     let protocol = include_str!("protocol.rs");
     assert!(
-        protocol.contains("JEV_MODEL") && !protocol.contains("\"jev-"),
+        protocol.contains("DREX_MODEL") && !protocol.contains("\"drex-"),
         "the request model comes from the pinned constant"
     );
 }

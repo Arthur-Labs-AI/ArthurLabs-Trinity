@@ -107,74 +107,85 @@ function AddressEditor({ current, onSave }: { current: string | undefined; onSav
   );
 }
 
-/** The paired devices with their key fingerprints, and a Test connection button for each other device. */
-export function PairedDevices({ refreshKey, onSynced }: { refreshKey: number; onSynced?: () => void }) {
+export function PairedDevices({ refreshKey, onSynced, variant }: {
+  refreshKey: number;
+  onSynced?: () => void;
+  variant: "mobile" | "desktop";
+}) {
   const t = useT();
   const { view, results, testing, problem, test, saveAddress, syncFor, run, syncing, sync } = usePairedDevices(refreshKey, onSynced);
   if (view === null && problem === null) return null;
+  const mobile = variant === "mobile";
+  const button = mobile ? "m-pbtn" : "btn";
+  const devices = view?.devices ?? [];
+  const peers = devices.filter((device) => !device.thisDevice);
+  const local = devices.find((device) => device.thisDevice);
+  const nearLimit = view !== null && peers.length > 0 && view.receivedLimit > 0 && view.receivedUsed * 10 >= view.receivedLimit * 8;
+
   return (
-    <section aria-labelledby="paired-devices-heading" className="add-device">
+    <section aria-labelledby="paired-devices-heading" className={mobile ? "add-device m-sync-peers" : "sync-peers"}>
       <h4 id="paired-devices-heading">{translate(PAIRED_HEADING)}</h4>
-      {view !== null && view.devices.length > 0 && <p className="note">{translate(PAIRED_INTRO)}</p>}
-      {view !== null && view.devices.length > 1 && <p className="note">{translate(SYNC_SCOPE)}</p>}
-      {view !== null && view.devices.length > 1 && view.receivedLimit > 0 && (
+      {peers.length > 0 && <p className="note">{t("Open Arthur on both devices and connect them to the same Wi-Fi.")}</p>}
+      {nearLimit && view && (
         <p className="note">
-          {receivedLine(view.receivedUsed, view.receivedLimit)}
-          {view.receivedUsed >= view.receivedLimit ? ` ${translate(RECEIVED_FULL)}` : view.receivedUsed * 10 >= view.receivedLimit * 8 ? ` ${translate(RECEIVED_NEAR)}` : ""}
+          {receivedLine(view.receivedUsed, view.receivedLimit)}{" "}
+          {translate(view.receivedUsed >= view.receivedLimit ? RECEIVED_FULL : RECEIVED_NEAR)}
         </p>
       )}
-      {view !== null && <p className="note">{PAIRED_LISTENING[view.listening]}</p>}
-      {view !== null && view.devices.length > 0 && (
+      {view?.listening === "unavailable" && <p className="note">{PAIRED_LISTENING.unavailable}</p>}
+      {peers.length > 0 && (
         <ul className="paired-list">
-          {view.devices.map((device) => {
+          {peers.map((device) => {
             const result = results[device.fingerprint];
             return (
               <li key={device.fingerprint}>
-                <dl className="kv">
-                  <dt>{t("Name")}</dt>
-                  <dd>{device.thisDevice ? translate(PAIRED_THIS_DEVICE) : (device.name ?? translate(PAIRED_UNKNOWN_NAME))}</dd>
-                  <dt>{t("Key fingerprint")}</dt>
-                  <dd>{groupFingerprint(device.fingerprint)}</dd>
-                  {device.address !== undefined && (
-                    <>
-                      <dt>{device.thisDevice ? translate("Address") : translate("Last seen at")}</dt>
-                      <dd>{device.address}</dd>
-                    </>
-                  )}
-                </dl>
-                {!device.thisDevice && (
-                  <>
-                    <p>
-                      <button type="button" className="btn primary" disabled={syncing} onClick={() => void sync(device.fingerprint)}>
-                        {syncing && syncFor === device.fingerprint ? translate("Syncing…") : translate("Sync now")}
-                      </button>{" "}
-                      <button type="button" className="btn" disabled={testing !== null} onClick={() => void test(device.fingerprint)}>
-                        {testing === device.fingerprint ? translate("Testing…") : translate("Test connection")}
-                      </button>
-                    </p>
-                    {run !== null && syncFor === device.fingerprint && (
-                      <p role="status" className={run.state === "failed" ? "alert" : undefined}>
-                        {describeRun(run)}
-                      </p>
-                    )}
-                    {result !== undefined && (
-                      <p role="status" className={result.result === "ok" ? undefined : "alert"}>
-                        {describeTest(result)}
-                      </p>
-                    )}
-                    <AddressEditor current={device.address} onSave={(address) => saveAddress(device.fingerprint, address)} />
-                  </>
+                <div className="sync-peer-row">
+                  <strong>{device.name ?? translate(PAIRED_UNKNOWN_NAME)}</strong>
+                  <button type="button" className={`${button} primary`} disabled={syncing} onClick={() => void sync(device.fingerprint)}>
+                    {syncing && syncFor === device.fingerprint ? t("Syncing…") : t("Sync now")}
+                  </button>
+                </div>
+                {run !== null && syncFor === device.fingerprint && (
+                  <p role="status" className={run.state === "failed" ? "alert" : undefined}>{describeRun(run)}</p>
                 )}
+                <details className="sync-device-details">
+                  <summary>{t("Connection details")}</summary>
+                  <dl className="kv">
+                    <dt>{t("Key fingerprint")}</dt>
+                    <dd>{groupFingerprint(device.fingerprint)}</dd>
+                    {device.address !== undefined && <><dt>{t("Last seen at")}</dt><dd>{device.address}</dd></>}
+                  </dl>
+                  <button type="button" className={button} disabled={testing !== null} onClick={() => void test(device.fingerprint)}>
+                    {testing === device.fingerprint ? t("Testing…") : t("Test connection")}
+                  </button>
+                  {result !== undefined && <p role="status" className={result.result === "ok" ? undefined : "alert"}>{describeTest(result)}</p>}
+                  <AddressEditor current={device.address} onSave={(address) => saveAddress(device.fingerprint, address)} />
+                </details>
               </li>
             );
           })}
         </ul>
       )}
-      {problem !== null && (
-        <p role="alert" className="alert">
-          {problem}
-        </p>
+      {local && (
+        <details className="sync-device-details">
+          <summary>{translate(PAIRED_THIS_DEVICE)}</summary>
+          <dl className="kv">
+            <dt>{t("Key fingerprint")}</dt>
+            <dd>{groupFingerprint(local.fingerprint)}</dd>
+            {local.address !== undefined && <><dt>{t("Address")}</dt><dd>{local.address}</dd></>}
+          </dl>
+        </details>
       )}
+      {!mobile && view && (
+        <details className="sync-device-details">
+          <summary>{t("How sync works")}</summary>
+          <p className="note">{translate(SYNC_SCOPE)}</p>
+          <p className="note">{translate(PAIRED_INTRO)}</p>
+          {!nearLimit && view.receivedLimit > 0 && <p className="note">{receivedLine(view.receivedUsed, view.receivedLimit)}</p>}
+          {view.listening !== "unavailable" && <p className="note">{PAIRED_LISTENING[view.listening]}</p>}
+        </details>
+      )}
+      {problem !== null && <p role="alert" className="alert">{problem}</p>}
     </section>
   );
 }

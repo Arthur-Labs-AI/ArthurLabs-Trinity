@@ -2080,9 +2080,20 @@
   color: var(--ink-2);
   line-height: 1.5;
 }
-.m-product {
-  font-size: 18px;
-  color: var(--ink) !important;
+.m-sync-peers .paired-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+.m-sync-peers .m-pbtn.primary {
+  width: 100%;
+  margin-top: 8px;
+}
+.m-sync-peers summary {
+  padding: 12px 0;
+  color: var(--ink-2);
 }
 
 @media (prefers-reduced-motion: reduce) {

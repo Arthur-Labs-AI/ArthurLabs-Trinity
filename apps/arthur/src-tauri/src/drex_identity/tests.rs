@@ -1,4 +1,4 @@
-//! Offline tests: a scripted transport stands in for TypeSafe. No key, no internet.
+//! Offline tests: a scripted transport stands in for Drex. No key, no internet.
 
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -7,11 +7,10 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 
-use super::client::{Budget, JevClient, RetryPolicy};
-use super::consent::JevConsent;
+use super::client::{Budget, DrexClient, RetryPolicy};
 use super::protocol::{build_run, parse_run, permutation, Mapping};
-use super::provider::{resolver_policy, JevIdentityProvider, JevLimits, TypeSafeCredential};
-use super::transport::{JevTransport, RawResponse, ReqwestTransport, TransportError};
+use super::provider::{resolver_policy, DrexIdentityProvider, DrexLimits};
+use super::transport::{DrexTransport, RawResponse, ReqwestTransport, TransportError};
 use super::*;
 use crate::async_util::BoxFuture;
 use crate::distillation::evolution::{AsyncIdentityClassifier, EvolutionSettings, Prefetched};
@@ -23,8 +22,9 @@ use crate::providers::credentials::{ApiKey, CredentialSource};
 use crate::providers::registry::ProviderId;
 use crate::providers::secrets::tests::MemorySecretStore;
 use crate::providers::secrets::SecretStore;
+use crate::synthesis::authorization::{ProviderAuthorization, Purpose};
 
-const SECRET: &str = "tskey-SECRET-SENTINEL-9f3a";
+const SECRET: &str = "drex-key-SECRET-SENTINEL-9f3a";
 const CLAIM_SECRET: &str = "CLAIMTEXT-sentinel-zq81";
 const IDEA_SECRET: &str = "IDEATEXT-sentinel-k4w7";
 
@@ -82,7 +82,7 @@ impl Fake {
     }
 }
 
-impl JevTransport for Fake {
+impl DrexTransport for Fake {
     fn post<'a>(
         &'a self,
         key: &'a ApiKey,
@@ -126,7 +126,7 @@ impl JevTransport for Fake {
     }
 }
 
-// --- reply generation: what a well-behaved JEV would answer for a request -----------------------------------------------------------------
+// --- reply generation: what a well-behaved DREX would answer for a request -----------------------------------------------------------------
 
 #[derive(Clone)]
 struct Profile {
@@ -150,7 +150,7 @@ impl Profile {
             change: [0.92, 0.04, 0.02, 0.01, 0.01],
             referent: 0.95,
             supersedes: 0.02,
-            model: JEV_MODEL,
+            model: DREX_MODEL,
             usage: true,
         }
     }
@@ -315,26 +315,38 @@ fn two() -> Vec<Candidate> {
     ]
 }
 
+struct TestCredential(Arc<MemorySecretStore>);
+
+impl CredentialSource for TestCredential {
+    fn api_key(&self) -> Option<ApiKey> {
+        self.0.get(ProviderId::Drex)
+    }
+}
+
 struct Rig {
-    provider: Arc<JevIdentityProvider>,
+    provider: Arc<DrexIdentityProvider>,
     fake: Arc<Fake>,
-    consent: Arc<JevConsent>,
+    consent: Arc<ProviderAuthorization>,
     settings: Arc<EvolutionSettings>,
     secrets: Arc<MemorySecretStore>,
 }
 
-fn rig_with(fake: Arc<Fake>, retry: RetryPolicy, timeout: Duration, limits: JevLimits) -> Rig {
+fn rig_with(fake: Arc<Fake>, retry: RetryPolicy, timeout: Duration, limits: DrexLimits) -> Rig {
     let secrets = Arc::new(MemorySecretStore::default());
     secrets
-        .set(ProviderId::TypeSafe, &ApiKey::parse(SECRET).unwrap())
+        .set(ProviderId::Drex, &ApiKey::parse(SECRET).unwrap())
         .unwrap();
-    let consent = Arc::new(JevConsent::in_memory(true));
+    let consent = Arc::new(ProviderAuthorization::in_memory(
+        "drex",
+        Purpose::Identity,
+        true,
+    ));
     let settings = Arc::new(EvolutionSettings::in_memory(true));
-    let client = JevClient::new(fake.clone(), retry, timeout, 2, 100_000);
+    let client = DrexClient::new(fake.clone(), retry, timeout, 2, 100_000);
     let provider = Arc::new(
-        JevIdentityProvider::new(
+        DrexIdentityProvider::new(
             client,
-            Arc::new(TypeSafeCredential::new(secrets.clone())),
+            Arc::new(TestCredential(secrets.clone())),
             consent.clone(),
             settings.clone(),
         )
@@ -362,7 +374,7 @@ fn rig(fake: Arc<Fake>) -> Rig {
         fake,
         fast(),
         Duration::from_millis(400),
-        JevLimits::default(),
+        DrexLimits::default(),
     )
 }
 
@@ -381,7 +393,7 @@ use crate::identity::ClassifierOutput;
 fn a_valid_answer_becomes_one_signal_per_candidate_with_stable_ids_for_three_runs() {
     let rig = rig(Fake::valid(Profile::clean("a")));
     let out = classify(&rig, &items(1, two())).remove(0).unwrap();
-    assert_eq!((out.model_id.as_str(), out.runs.len()), (JEV_MODEL, 3));
+    assert_eq!((out.model_id.as_str(), out.runs.len()), (DREX_MODEL, 3));
     for run in &out.runs {
         assert_eq!(
             run.iter()
@@ -481,7 +493,7 @@ fn the_three_runs_show_the_ideas_and_options_in_different_orders() {
         "the options reach the wire in a different order each run: {wire:?}"
     );
     for b in &bodies {
-        assert_eq!(b["model"], JEV_MODEL);
+        assert_eq!(b["model"], DREX_MODEL);
     }
     for n in 1..=4 {
         for run in 0..3 {
@@ -581,7 +593,7 @@ fn oversized_input_and_too_many_candidates_are_refused_before_any_request() {
                 .collect::<Vec<_>>(),
             0
         ),
-        Err(JevError::TooManyCandidates)
+        Err(DrexError::TooManyCandidates)
     ));
     assert!(matches!(
         build_run(
@@ -591,7 +603,7 @@ fn oversized_input_and_too_many_candidates_are_refused_before_any_request() {
                 .collect::<Vec<_>>(),
             0
         ),
-        Err(JevError::InputTooLarge)
+        Err(DrexError::InputTooLarge)
     ));
 }
 
@@ -601,7 +613,7 @@ fn c_with(text: &str) -> Claim {
 
 // --- untrusted answers -------------------------------------------------------------------------------------------------------------------
 
-fn parse_with(mutate: impl Fn(&mut Value)) -> Result<(), JevError> {
+fn parse_with(mutate: impl Fn(&mut Value)) -> Result<(), DrexError> {
     let candidates = two();
     let plan = build_run(&claim(0, TEXT), &candidates, 0).unwrap();
     let request: Value = serde_json::from_str(&plan.body).unwrap();
@@ -626,11 +638,11 @@ fn every_malformed_unexpected_or_inconsistent_answer_is_a_typed_failure() {
     let cases: Vec<(&str, Box<dyn Fn(&mut Value)>)> = vec![
         (
             "a different model id",
-            Box::new(|v| v["model"] = json!("jev-1.14.0")),
+            Box::new(|v| v["model"] = json!("unexpected-model")),
         ),
         (
-            "the jev-latest alias",
-            Box::new(|v| v["model"] = json!("jev-latest")),
+            "the drex-latest alias",
+            Box::new(|v| v["model"] = json!("drex-latest")),
         ),
         (
             "no model",
@@ -744,7 +756,7 @@ fn every_malformed_unexpected_or_inconsistent_answer_is_a_typed_failure() {
         assert!(
             matches!(
                 result,
-                Err(JevError::Malformed(_) | JevError::UnexpectedModel)
+                Err(DrexError::Malformed(_) | DrexError::UnexpectedModel)
             ),
             "{name}: {result:?}"
         );
@@ -756,7 +768,7 @@ fn every_malformed_unexpected_or_inconsistent_answer_is_a_typed_failure() {
         "{",
         "null",
         "[]",
-        "{\"model\":\"jev-1.13.0\"}",
+        "{\"model\":\"drex-max-v1.2\"}",
     ] {
         assert!(
             parse_run(&plan, &["a".into(), "b".into()], text, &Mapping::default()).is_err(),
@@ -764,15 +776,15 @@ fn every_malformed_unexpected_or_inconsistent_answer_is_a_typed_failure() {
         );
     }
     assert_eq!(
-        parse_with(|v| v["model"] = json!("jev-latest")),
-        Err(JevError::UnexpectedModel)
+        parse_with(|v| v["model"] = json!("drex-latest")),
+        Err(DrexError::UnexpectedModel)
     );
 }
 
 #[test]
 fn a_wrong_answer_is_never_retried_and_fails_closed() {
     for mutate in [
-        |v: &mut Value| v["model"] = json!("jev-1.14.0"),
+        |v: &mut Value| v["model"] = json!("unexpected-model"),
         |v: &mut Value| v["answers"]["relation"]["choice"] = json!("zzz"),
     ] {
         let fake = Fake::new(move |_, request| {
@@ -810,7 +822,7 @@ fn a_mapped_signal_prefers_the_riskier_reading() {
         Fake::valid(q),
         fast(),
         Duration::from_millis(400),
-        JevLimits::default(),
+        DrexLimits::default(),
     );
     assert_eq!(
         classify(&rig, &items(1, two())).remove(0).unwrap().runs[0][0].relation,
@@ -824,7 +836,7 @@ fn a_mapped_signal_prefers_the_riskier_reading() {
             Fake::valid(r),
             fast(),
             Duration::from_millis(400),
-            JevLimits::default(),
+            DrexLimits::default(),
         ),
         &items(1, two()),
     )
@@ -839,7 +851,7 @@ fn a_mapped_signal_prefers_the_riskier_reading() {
     );
 }
 
-// --- the pure resolver on JEV output ---------------------------------------------------------------------------------------------------------
+// --- the pure resolver on DREX output ---------------------------------------------------------------------------------------------------------
 
 fn resolve_with(profile: Profile) -> Outcome {
     let rig = rig(Fake::valid(profile));
@@ -893,7 +905,7 @@ fn the_resolver_accepts_a_clean_refinement_and_blocks_reframing_and_ambiguity() 
     ));
     // and an answer for a different model id never gets that far
     let out = resolve_with(Profile {
-        model: "jev-9",
+        model: "unknown-model",
         ..Profile::clean("a")
     });
     assert!(matches!(
@@ -1027,7 +1039,7 @@ fn a_request_that_never_answers_times_out_and_is_reported_as_a_timeout() {
             ..fast()
         },
         Duration::from_millis(60),
-        JevLimits::default(),
+        DrexLimits::default(),
     );
     assert_eq!(
         classify(&rig, &items(1, two())).remove(0).unwrap_err(),
@@ -1037,7 +1049,7 @@ fn a_request_that_never_answers_times_out_and_is_reported_as_a_timeout() {
         Fake::new(|_, _| Step::Hang),
         fast(),
         Duration::from_millis(40),
-        JevLimits::default(),
+        DrexLimits::default(),
     );
     assert_eq!(
         classify(&retried, &items(1, two())).remove(0).unwrap_err(),
@@ -1069,7 +1081,7 @@ fn cancellation_stops_new_requests_and_interrupts_a_long_backoff() {
         Fake::new(|_, _| Step::Reply(429, "{}".into(), None)),
         slow,
         Duration::from_millis(400),
-        JevLimits::default(),
+        DrexLimits::default(),
     );
     let provider = rig.provider.clone();
     let canceller = std::thread::spawn(move || {
@@ -1092,7 +1104,7 @@ fn budgets_cap_requests_per_capture_and_per_day() {
         Fake::valid(Profile::clean("a")),
         fast(),
         Duration::from_millis(400),
-        JevLimits {
+        DrexLimits {
             runs: 3,
             max_requests_per_capture: 4,
         },
@@ -1106,7 +1118,7 @@ fn budgets_cap_requests_per_capture_and_per_day() {
         "never more than the per-capture budget"
     );
 
-    let daily = JevClient::new(
+    let daily = DrexClient::new(
         Fake::valid(Profile::clean("a")),
         fast(),
         Duration::from_millis(400),
@@ -1115,12 +1127,16 @@ fn budgets_cap_requests_per_capture_and_per_day() {
     );
     let secrets = Arc::new(MemorySecretStore::default());
     secrets
-        .set(ProviderId::TypeSafe, &ApiKey::parse(SECRET).unwrap())
+        .set(ProviderId::Drex, &ApiKey::parse(SECRET).unwrap())
         .unwrap();
-    let p = JevIdentityProvider::new(
+    let p = DrexIdentityProvider::new(
         daily,
-        Arc::new(TypeSafeCredential::new(secrets)),
-        Arc::new(JevConsent::in_memory(true)),
+        Arc::new(TestCredential(secrets)),
+        Arc::new(ProviderAuthorization::in_memory(
+            "drex",
+            Purpose::Identity,
+            true,
+        )),
         Arc::new(EvolutionSettings::in_memory(true)),
     );
     assert!(tauri::async_runtime::block_on(p.classify_capture(&items(1, two())))[0].is_err());
@@ -1161,9 +1177,9 @@ fn concurrency_is_bounded() {
 // --- gates: evolution, consent, credential ---------------------------------------------------------------------------------------------------
 
 #[test]
-fn nothing_is_sent_without_evolution_consent_and_a_typesafe_credential() {
+fn nothing_is_sent_without_evolution_consent_and_a_drex_credential() {
     let missing_key = rig(Fake::valid(Profile::clean("a")));
-    missing_key.secrets.delete(ProviderId::TypeSafe).unwrap();
+    missing_key.secrets.delete(ProviderId::Drex).unwrap();
     assert!(classify(&missing_key, &items(1, two()))[0].is_err());
 
     let no_consent = rig(Fake::valid(Profile::clean("a")));
@@ -1176,7 +1192,7 @@ fn nothing_is_sent_without_evolution_consent_and_a_typesafe_credential() {
 
     // only an OpenAI key exists: it is never borrowed
     let other = rig(Fake::valid(Profile::clean("a")));
-    other.secrets.delete(ProviderId::TypeSafe).unwrap();
+    other.secrets.delete(ProviderId::Drex).unwrap();
     other
         .secrets
         .set(ProviderId::OpenAi, &ApiKey::parse("sk-openai-key").unwrap())
@@ -1224,87 +1240,14 @@ fn a_key_alone_is_not_consent_and_revocation_stops_the_very_next_request() {
 }
 
 #[test]
-fn consent_is_off_by_default_durable_versioned_and_independent() {
-    let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("evolution").join("jev_consent.json");
-    assert!(
-        !JevConsent::new(path.clone()).granted(),
-        "missing file: OFF"
-    );
-    let consent = JevConsent::new(path.clone());
-    consent.grant().unwrap();
-    assert!(
-        JevConsent::new(path.clone()).granted(),
-        "survives a restart"
-    );
-    assert_eq!(
-        consent.state().unwrap().disclosure_version,
-        DISCLOSURE_VERSION
-    );
-    consent.revoke().unwrap();
-    assert!(!JevConsent::new(path.clone()).granted());
-    assert!(!consent.granted());
+fn withdrawing_permission_prevents_a_rate_limited_request_from_retrying() {
+    let rig = rig(Fake::new(|_, _| Step::Reply(429, "{}".into(), Some(0))));
+    let consent = rig.consent.clone();
+    rig.fake.on_call(move || consent.revoke().unwrap());
 
-    let record = |version: u64, provider: &str, disclosure: &str| {
-        format!(
-            r#"{{"version":{version},"provider":"{provider}","granted":true,"disclosureVersion":"{disclosure}","changedAt":"x"}}"#
-        )
-    };
-    // every record is valid EXCEPT for the one thing named, so each case proves its own rule
-    let bad = [
-        "{ nope".to_string(),
-        "{}".to_string(),
-        record(1, "openai", DISCLOSURE_VERSION),
-        record(1, "typesafe", "typesafe-2020-old"),
-        record(1, "typesafe", "typesafe-2026-04-v1"),
-        record(9, "typesafe", DISCLOSURE_VERSION),
-    ];
-    for damaged in bad {
-        std::fs::write(&path, &damaged).unwrap();
-        assert!(!JevConsent::new(path.clone()).granted(), "{damaged}");
-    }
-    std::fs::write(&path, record(1, "typesafe", DISCLOSURE_VERSION)).unwrap();
-    assert!(
-        JevConsent::new(path.clone()).granted(),
-        "the control: a well-formed current record IS honoured, so the rejections above are real"
-    );
-    std::fs::remove_file(&path).unwrap();
-    // independence: its own file; evolution's switch and the OpenAI slot are unaffected
-    let settings = EvolutionSettings::new(dir.path().join("evolution").join("settings.json"));
-    consent.grant().unwrap();
-    assert!(!settings.enabled(), "consent does not turn Evolution on");
-    settings.set(true).unwrap();
-    consent.revoke().unwrap();
-    assert!(
-        settings.enabled(),
-        "revoking consent does not change Evolution's own setting"
-    );
-    let secrets = MemorySecretStore::default();
-    secrets
-        .set(ProviderId::OpenAi, &ApiKey::parse("sk-openai").unwrap())
-        .unwrap();
-    assert!(
-        !JevConsent::in_memory(false).granted()
-            && secrets.has(ProviderId::OpenAi)
-            && !secrets.has(ProviderId::TypeSafe)
-    );
-}
-
-#[test]
-fn the_typesafe_slot_is_separate_from_openai_and_invisible_to_the_ui_commands() {
-    let secrets = MemorySecretStore::default();
-    secrets
-        .set(ProviderId::TypeSafe, &ApiKey::parse(SECRET).unwrap())
-        .unwrap();
-    assert!(!secrets.has(ProviderId::OpenAi));
-    assert_eq!(
-        ProviderId::parse("typesafe"),
-        None,
-        "AiService::set_credential / has_credential / delete_credential cannot name it"
-    );
-    assert!(!ProviderId::ALL.contains(&ProviderId::TypeSafe));
-    let credential = TypeSafeCredential::new(Arc::new(secrets));
-    assert_eq!(credential.api_key().unwrap().expose(), SECRET);
+    let out = classify(&rig, &items(2, two()));
+    assert!(out.iter().all(|result| result.is_err()));
+    assert_eq!(rig.fake.calls(), 1);
 }
 
 // --- accounting -------------------------------------------------------------------------------------------------------------------------------
@@ -1327,7 +1270,7 @@ fn usage_is_accounted_and_missing_usage_is_estimated_not_fatal() {
         }),
         fast(),
         Duration::from_millis(400),
-        JevLimits::default(),
+        DrexLimits::default(),
     );
     assert!(classify(&quiet, &items(1, two()))[0].is_ok());
     let d = quiet.provider.diagnostics();
@@ -1364,10 +1307,10 @@ fn nothing_sensitive_appears_in_errors_diagnostics_or_debug_output() {
             rig.provider
         );
         for error in [
-            JevError::Auth,
-            JevError::Malformed("x"),
-            JevError::RetriesExhausted("server"),
-            JevError::NoConsent,
+            DrexError::Auth,
+            DrexError::Malformed("x"),
+            DrexError::RetriesExhausted("server"),
+            DrexError::NoConsent,
         ] {
             everything.push_str(&format!("{error} {error:?}"));
         }
@@ -1521,7 +1464,7 @@ mod pipeline {
     }
 
     fn service(
-        provider: &Arc<JevIdentityProvider>,
+        provider: &Arc<DrexIdentityProvider>,
         settings: &Arc<EvolutionSettings>,
     ) -> DistillationService {
         let distiller = Arc::new(Fixed(vec![DistilledCandidate {
@@ -1732,14 +1675,12 @@ mod pipeline {
 fn the_disclosure_states_what_is_established_and_is_pinned_to_its_version() {
     let all = DISCLOSURE_POINTS.join(" ").to_lowercase();
     for required in [
-        "third-party",
-        "four of your existing ideas",
-        "not train",
-        "not fully established",
-        "united states",
-        "does not delete",
-        "off until you turn it on",
-        "api key does not turn it on",
+        "drex",
+        "supporting quote",
+        "four candidate ideas",
+        "same project",
+        "cloud",
+        "withdrawing permission",
     ] {
         assert!(
             all.contains(required),
@@ -1762,33 +1703,6 @@ fn the_disclosure_states_what_is_established_and_is_pinned_to_its_version() {
     // Editing the text without bumping DISCLOSURE_VERSION would let old consent apply to new words: this fails until both change.
     assert_eq!(
         (DISCLOSURE_VERSION, disclosure_checksum()),
-        ("typesafe-optin-2026-10-v1", 14216552626861586578)
-    );
-}
-
-#[test]
-fn consent_never_migrates_from_an_older_disclosure_and_creating_the_provider_creates_no_record() {
-    let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("jev_consent.json");
-    std::fs::write(&path, r#"{"version":1,"provider":"typesafe","granted":true,"disclosureVersion":"typesafe-2026-04-v1","changedAt":"x"}"#).unwrap();
-    let before = std::fs::read(&path).unwrap();
-    let consent = JevConsent::new(path.clone());
-    assert!(
-        !consent.granted() && consent.state().is_none(),
-        "the old grant is ignored"
-    );
-    assert_eq!(
-        std::fs::read(&path).unwrap(),
-        before,
-        "and reading it rewrites nothing"
-    );
-    let fresh = dir.path().join("none.json");
-    let _ = (
-        JevConsent::new(fresh.clone()),
-        EvolutionSettings::new(dir.path().join("e.json")),
-    );
-    assert!(
-        !fresh.exists(),
-        "constructing consent or settings never writes a record"
+        ("drex-identity-v1", 11116311701508555377)
     );
 }

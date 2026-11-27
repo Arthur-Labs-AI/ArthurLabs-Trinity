@@ -24,6 +24,8 @@
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Arthur uses your microphone to record thoughts you choose to transcribe.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Arthur uses your camera to scan a pairing QR code from your computer.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Arthur uses your local network to pair and sync with your other devices.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

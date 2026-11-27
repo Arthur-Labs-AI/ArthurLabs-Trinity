@@ -86,6 +86,7 @@ import {
   type AiCapability,
   type AiConfig,
   type AiProviderId,
+  type LanguageProviderId,
   type SpeakInput,
   type SpeechStart,
   type SpeechStatus,
@@ -175,6 +176,23 @@ async function joinView(command: string, args: Record<string, unknown> | undefin
 export const joinPairingOverIpc = (code: string, name: string, call: Invoke = invoke): Promise<JoinView> => joinView("join_pairing", { code, name }, call);
 export const fetchJoinStatus = (call: Invoke = invoke): Promise<JoinView> => joinView("get_join_status", undefined, call);
 export const cancelJoinOverIpc = (call: Invoke = invoke): Promise<JoinView> => joinView("cancel_join", undefined, call);
+
+export async function requestPairingCameraOverIpc(call: Invoke = invoke): Promise<boolean> {
+  const result = await call("plugin:barcode-scanner|request_permissions");
+  if (!result || typeof result !== "object" || !("camera" in result)) throw new Error("Invalid camera permission response");
+  return result.camera === "granted";
+}
+
+export async function scanPairingQrOverIpc(call: Invoke = invoke): Promise<string> {
+  const result = await call("plugin:barcode-scanner|scan", { windowed: true, formats: ["QR_CODE"] });
+  if (!result || typeof result !== "object" || !("format" in result) || result.format !== "QR_CODE" ||
+      !("content" in result) || typeof result.content !== "string") throw new Error("Invalid QR scan response");
+  return result.content;
+}
+
+export async function cancelPairingScanOverIpc(call: Invoke = invoke): Promise<void> {
+  await call("plugin:barcode-scanner|cancel");
+}
 
 export async function listPairedDevicesOverIpc(call: Invoke = invoke): Promise<PairedDevicesView> {
   const payload = await invokeWith(call, "list_paired_devices", undefined);
@@ -757,7 +775,9 @@ export async function getGraphIntegrationDiagnosticsOverIpc(call: Invoke = invok
 export const purgeSemanticIndexOverIpc = (call: Invoke = invoke) => semanticOverIpc("purge_semantic_index", {}, call);
 
 const AI_MESSAGES: Record<string, string> = {
-  contributorConsentRequired: "Confirm the Muse Contributor training disclosure before saving the key.",
+  contributorConsentRequired: "Confirm the Muse Contributor training disclosure before using OpenCode Go.",
+  credentialRequired: "Add a key for this provider first.",
+  providerSelectionNotSaved: "Could not save the text provider.",
   invalidCredentialFormat: "That doesn’t look like a valid key. Paste it exactly as the provider gave it.",
   unknownProvider: "That provider isn’t supported.",
   unknownCapability: "That capability isn’t supported.",
@@ -784,6 +804,8 @@ async function aiConfigCall(command: string, args: Record<string, unknown>, call
 export const getAiConfigOverIpc = (call: Invoke = invoke) => aiConfigCall("get_ai_config", {}, call);
 export const setCredentialOverIpc = (provider: AiProviderId, secret: string, call: Invoke = invoke, contributorConsent?: boolean) => aiConfigCall("set_provider_credential", contributorConsent === undefined ? { provider, secret } : { provider, secret, contributorConsent }, call);
 export const deleteCredentialOverIpc = (provider: AiProviderId, call: Invoke = invoke) => aiConfigCall("delete_provider_credential", { provider }, call);
+export const selectLanguageProviderOverIpc = (provider: LanguageProviderId, call: Invoke = invoke, contributorConsent?: boolean) =>
+  aiConfigCall("select_language_provider", contributorConsent === undefined ? { provider } : { provider, contributorConsent }, call);
 export const completeSetupOverIpc = (call: Invoke = invoke) => aiConfigCall("complete_setup", {}, call);
 
 export async function hasCredentialOverIpc(provider: AiProviderId, call: Invoke = invoke): Promise<boolean> {
@@ -878,17 +900,9 @@ export const getEvolutionStatusOverIpc = (call: Invoke = invoke) => evolutionSta
 export const setEvolutionEnabledOverIpc = (enabled: boolean, call: Invoke = invoke) => evolutionStatusCall("set_evolution_enabled", { enabled: enabled === true }, call);
 
 export function setEvolutionConsentOverIpc(kind: EvolutionConsentKind, granted: boolean, disclosureVersion: string | undefined, call: Invoke = invoke): Promise<EvolutionStatus> {
-  if (!["typesafe", "synthesis", "verification"].includes(kind)) return Promise.reject(new Error("Invalid consent kind"));
+  if (!["identity", "synthesis", "verification"].includes(kind)) return Promise.reject(new Error("Invalid consent kind"));
   return evolutionStatusCall("set_evolution_consent", { kind, granted: granted === true, ...(disclosureVersion === undefined ? {} : { disclosureVersion }) }, call);
 }
-
-export function setTypesafeCredentialOverIpc(secret: string, call: Invoke = invoke): Promise<EvolutionStatus> {
-  if (typeof secret !== "string" || secret.trim().length === 0) return Promise.reject(new EvolutionError("invalid_credential", "That does not look like an API key."));
-  // Write-only: the secret goes to the native layer and the answer is a status that contains no key.
-  return evolutionStatusCall("set_typesafe_credential", { secret }, call);
-}
-
-export const deleteTypesafeCredentialOverIpc = (call: Invoke = invoke) => evolutionStatusCall("delete_typesafe_credential", undefined, call);
 
 function readProposal(payload: unknown): RevisionProposal {
   if (!isRevisionProposal(payload)) throw new Error("Native layer returned an invalid suggestion");

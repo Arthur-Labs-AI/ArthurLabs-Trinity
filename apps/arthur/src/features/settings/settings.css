@@ -14,3 +14,183 @@
 .settings .kv dd {
   color: var(--ink);
 }
+
+.settings .settings-heading {
+  padding: 0;
+}
+
+.settings-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 4px 0 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.settings-jump a {
+  color: var(--ink-2);
+  font-size: 13px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.settings-jump a:hover {
+  color: var(--ink);
+}
+
+.settings > .sec {
+  padding-inline: 0;
+}
+
+.settings .desktop-sync {
+  border-top: 0;
+}
+
+.settings .desktop-sync .sec-h {
+  margin-bottom: 12px;
+}
+
+.sync-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.sync-preference {
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+
+.sync-preference p {
+  margin: 6px 0 0;
+}
+
+.sync-panel h4 {
+  margin: 0;
+  font: 600 15px var(--sans);
+  color: var(--ink);
+}
+
+.sync-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+.sync-invite-intro {
+  flex: 1 1 260px;
+}
+
+.sync-invite-intro p {
+  margin: 6px 0 0;
+}
+
+.sync-invite[data-live="true"] {
+  display: grid;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--raised);
+}
+
+.sync-invite-code {
+  display: grid;
+  grid-template-columns: minmax(0, 248px) minmax(150px, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.sync-invite .pairing-code {
+  min-width: 0;
+  margin: 0;
+}
+
+.sync-invite .pairing-qr {
+  width: 100%;
+  border-radius: var(--r-sm);
+}
+
+.sync-invite textarea {
+  width: 100%;
+  margin-top: 8px;
+  resize: vertical;
+  font: 12px var(--mono);
+}
+
+.sync-timer {
+  margin: 12px 0;
+  color: var(--ink-2);
+  font: 12px var(--mono);
+}
+
+.sync-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sync-peers .paired-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sync-peers .paired-list > li {
+  min-width: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-md);
+}
+
+.sync-peers .sync-peer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.sync-peer-row strong,
+.sync-device-name {
+  overflow-wrap: anywhere;
+}
+
+.sync-panel summary {
+  width: fit-content;
+  padding-block: 6px;
+  color: var(--ink-2);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.sync-device-details[open] > :not(summary) {
+  margin-top: 8px;
+}
+
+.sync-last {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.sync-last dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+@media (max-width: 690px) {
+  .sync-invite-code {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sync-invite .pairing-qr {
+    width: min(248px, 100%);
+  }
+}

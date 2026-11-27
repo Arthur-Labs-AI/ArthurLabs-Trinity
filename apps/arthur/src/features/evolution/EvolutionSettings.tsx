@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import type { EvolutionBlocker, EvolutionConsentKind, EvolutionProviderStatus } from "@arthur/contracts";
 import { useReview } from "../review/review-context";
 import { useEvolutionSettings } from "./use-evolution-status";
@@ -10,8 +10,8 @@ export const EVOLUTION_MODE = msg("Review first. Arthur never applies a change o
 export const EVOLUTION_EXPERIMENTAL = msg("Experimental: suggestions are written and checked by AI and can be wrong. Read each one before you approve it.");
 
 const BLOCKER_TEXT: Record<EvolutionBlocker, string> = lazyMessages({
-  typesafe_consent: msg("Allow TypeSafe to match notes to ideas"),
-  typesafe_credential: msg("Add your TypeSafe key"),
+  drex_identity_consent: msg("Allow Drex to match notes to ideas"),
+  drex_credential: msg("Add your Drex key in AI & Voice"),
   llm_credential: msg("Add your AI provider key in AI & Voice above"),
   synthesis_authorization: msg("Allow your AI provider to write suggestions"),
   verification_authorization: msg("Allow your AI provider to check suggestions"),
@@ -24,7 +24,7 @@ interface PermissionCopy {
 }
 
 const PERMISSIONS: PermissionCopy[] = [
-  { kind: "typesafe", title: msg("Match notes to ideas"), purpose: msg("Decides whether a new note belongs to one of your existing ideas.") },
+  { kind: "identity", title: msg("Match notes to ideas"), purpose: msg("Decides whether a new note belongs to one of your existing ideas.") },
   { kind: "synthesis", title: msg("Write suggestions"), purpose: msg("Writes the suggested new version of an idea.") },
   { kind: "verification", title: msg("Check suggestions"), purpose: msg("Checks a suggestion before it is shown to you. It is the same model family, so it is a self-check, not an independent review.") },
 ];
@@ -48,7 +48,7 @@ function PermissionCard({ copy, status, variant, busy, onSet }: { copy: Permissi
           <p className="evo-disclosure-h">{t("Before you agree, this is exactly what happens:")}</p>
           <ul>
             {status.disclosure.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line}>{t(line)}</li>
             ))}
           </ul>
         </div>
@@ -74,39 +74,6 @@ function PermissionCard({ copy, status, variant, busy, onSet }: { copy: Permissi
         )}
       </div>
     </div>
-  );
-}
-
-function TypesafeKey({ variant, has, busy, onSave, onRemove }: { variant: "desktop" | "mobile"; has: boolean; busy: boolean; onSave: (secret: string) => Promise<boolean>; onRemove: () => Promise<void> }) {
-  const t = useT();
-  // The key lives in this input only until the native layer has it; it is cleared straight afterwards, success or not.
-  const [value, setValue] = useState("");
-  const primary = variant === "mobile" ? "m-pbtn primary" : "btn primary";
-  const plain = variant === "mobile" ? "m-pbtn" : "btn";
-  const id = `evo-ts-key-${variant}`;
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!value.trim() || busy) return;
-    const secret = value;
-    setValue("");
-    await onSave(secret);
-  };
-  return (
-    <form className="ai-key" onSubmit={(event) => void submit(event)}>
-      <label htmlFor={id}>{t("TypeSafe API key")} {has && <b className="sr-onoff">{t("Saved")}</b>}</label>
-      <input id={id} type="password" value={value} onChange={(event) => setValue(event.target.value)} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder={has ? translate("Replace the saved key…") : translate("Paste your TypeSafe key…")} disabled={busy} data-form-type="other" />
-      <div className="ai-actions">
-        <button type="submit" className={primary} disabled={busy || !value.trim()}>
-          {has ? translate("Replace key") : translate("Save key")}
-        </button>
-        {has && (
-          <button type="button" className={plain} disabled={busy} onClick={() => void onRemove()}>
-            {t("Remove key")}
-          </button>
-        )}
-      </div>
-      <p className="ai-fine">{t("Saved in secure storage on this device, in its own slot. It isn’t shown again and it is never part of your knowledge, backups or logs.")}</p>
-    </form>
   );
 }
 
@@ -169,11 +136,10 @@ export function EvolutionSettings({ variant, onOpenReview }: { variant: "desktop
 
           <div className="evo-perms">
             {PERMISSIONS.map((copy) => (
-              <PermissionCard key={copy.kind} copy={copy} variant={variant} busy={settings.busy} status={copy.kind === "typesafe" ? value.typesafe : copy.kind === "synthesis" ? value.synthesis : value.verification} onSet={(granted, version) => settings.setConsent(copy.kind, granted, version)} />
+              <PermissionCard key={copy.kind} copy={copy} variant={variant} busy={settings.busy} status={copy.kind === "identity" ? value.identity : copy.kind === "synthesis" ? value.synthesis : value.verification} onSet={(granted, version) => settings.setConsent(copy.kind, granted, version)} />
             ))}
           </div>
 
-          <TypesafeKey variant={variant} has={value.typesafe.hasCredential} busy={settings.busy} onSave={settings.saveTypesafeKey} onRemove={settings.removeTypesafeKey} />
           <p className="ai-fine">
             {value.synthesis.provider}: {value.synthesis.hasCredential ? translate("the key from AI & Voice above is used.") : translate("no key yet. Add one in AI & Voice above.")} {t("Turning a permission off does not delete anything a provider may already hold.")}
           </p>

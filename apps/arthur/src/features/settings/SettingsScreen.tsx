@@ -17,62 +17,62 @@ export function SettingsScreen() {
 
   return (
     <div className="settings">
-      <div className="page-head" style={{ padding: 0 }}>
-        <div>
-          <h1>{t("Settings")}</h1>
-          <p>{t("About this installation")}</p>
-        </div>
+      <div className="page-head settings-heading">
+        <h1>{t("Settings")}</h1>
       </div>
 
-      <section className="sec" style={{ paddingLeft: 0, paddingRight: 0 }} aria-labelledby="storage-heading">
-        <div className="sec-h">
-          <h3 id="storage-heading">{t("Your knowledge")}</h3>
-        </div>
-        <p className="note">{t("Knowledge stored locally. Captures and everything Arthur organizes from them live on this device.")}</p>
-      </section>
+      <nav className="settings-jump" aria-label={t("Settings sections")}>
+        <a href="#sync-heading">{t("Sync")}</a>
+        <a href="#appearance-heading">{t("Appearance")}</a>
+        <a href="#ai-heading">{t("AI & Voice")}</a>
+        <a href="#recall-heading">{t("Semantic Recall")}</a>
+        <a href="#evolution-heading">{t("Thought Evolution")}</a>
+        <a href="#about-heading">{t("About")}</a>
+      </nav>
 
-      <section className="sec" style={{ paddingLeft: 0, paddingRight: 0 }} aria-labelledby="appearance-heading">
-        <div className="sec-h">
-          <h3 id="appearance-heading">{t("Appearance")}</h3>
-        </div>
-        <AppearanceSettings />
-      </section>
-
-      <section className="sec" style={{ paddingLeft: 0, paddingRight: 0 }} aria-labelledby="ai-heading">
-        <div className="sec-h">
-          <h3 id="ai-heading">{t("AI & Voice")}</h3>
-        </div>
-        <AiVoiceSettings variant="desktop" />
-      </section>
-
-      <section className="sec" style={{ paddingLeft: 0, paddingRight: 0 }} aria-labelledby="recall-heading">
-        <div className="sec-h">
-          <h3 id="recall-heading">{t("Semantic Recall")}</h3>
-        </div>
-        <SemanticRecallSettings variant="desktop" />
-      </section>
-
-      <section className="sec" style={{ paddingLeft: 0, paddingRight: 0 }} aria-labelledby="evolution-heading">
-        <div className="sec-h">
-          <h3 id="evolution-heading">{t("Thought Evolution")}</h3>
-        </div>
-        <EvolutionSettings variant="desktop" onOpenReview={() => go("review")} />
-      </section>
-
-      <section className="sec" style={{ paddingLeft: 0, paddingRight: 0 }} aria-labelledby="sync-heading">
+      <section className="sec desktop-sync" aria-labelledby="sync-heading">
         <div className="sec-h">
           <h3 id="sync-heading">{t("Sync")}</h3>
         </div>
         <SyncSettings variant="desktop" />
       </section>
 
-      <section className="sec" style={{ paddingLeft: 0, paddingRight: 0 }} aria-labelledby="about-heading">
+      <section className="sec" aria-labelledby="appearance-heading">
+        <div className="sec-h">
+          <h3 id="appearance-heading">{t("Appearance")}</h3>
+        </div>
+        <AppearanceSettings />
+      </section>
+
+      <section className="sec" aria-labelledby="ai-heading">
+        <div className="sec-h">
+          <h3 id="ai-heading">{t("AI & Voice")}</h3>
+        </div>
+        <AiVoiceSettings variant="desktop" />
+      </section>
+
+      <section className="sec" aria-labelledby="recall-heading">
+        <div className="sec-h">
+          <h3 id="recall-heading">{t("Semantic Recall")}</h3>
+        </div>
+        <SemanticRecallSettings variant="desktop" />
+      </section>
+
+      <section className="sec" aria-labelledby="evolution-heading">
+        <div className="sec-h">
+          <h3 id="evolution-heading">{t("Thought Evolution")}</h3>
+        </div>
+        <EvolutionSettings variant="desktop" onOpenReview={() => go("review")} />
+      </section>
+
+      <section className="sec" aria-labelledby="about-heading">
         <div className="sec-h">
           <h3 id="about-heading">{t("About")}</h3>
         </div>
         <p className="serif" style={{ fontSize: 17, marginBottom: 12 }}>
           {t("A.R.T.H.U.R. Cognitive Runtime")}
         </p>
+        <p className="note">{t("Knowledge stored locally. Captures and everything Arthur organizes from them live on this device.")}</p>
         {state.status === "loading" && <p role="status">{t("Loading runtime information…")}</p>}
         {state.status === "error" && (
           <p role="alert" className="alert">

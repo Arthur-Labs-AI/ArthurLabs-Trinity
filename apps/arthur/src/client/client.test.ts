@@ -547,6 +547,25 @@ describe("join another device", () => {
   });
 });
 
+describe("pairing camera", () => {
+  it.each(["android", "ios"])("requests access and scans only QR codes on %s", async (tauriPlatform) => {
+    const call = vi.fn<Invoke>()
+      .mockResolvedValueOnce({ camera: "granted" })
+      .mockResolvedValueOnce({ format: "QR_CODE", content: "ARTHUR1:00" })
+      .mockResolvedValueOnce(null);
+    const scanner = createArthurClient({ isTauri: true, tauriPlatform }, call).pairingScanner!;
+
+    await expect(scanner.requestPermission()).resolves.toBe(true);
+    await expect(scanner.scan()).resolves.toBe("ARTHUR1:00");
+    await scanner.cancel();
+    expect(call.mock.calls).toEqual([
+      ["plugin:barcode-scanner|request_permissions"],
+      ["plugin:barcode-scanner|scan", { windowed: true, formats: ["QR_CODE"] }],
+      ["plugin:barcode-scanner|cancel"],
+    ]);
+  });
+});
+
 describe("paired devices", () => {
   const env = { isTauri: true, tauriPlatform: "linux" };
   const list = { listening: "on", receivedUsed: 12, receivedLimit: 2000, devices: [{ fingerprint: "ab12 cd34 ef56 7890", thisDevice: true }, { fingerprint: "1111 2222 3333 4444", name: "Pixel phone", thisDevice: false, address: "192.168.1.7" }] };

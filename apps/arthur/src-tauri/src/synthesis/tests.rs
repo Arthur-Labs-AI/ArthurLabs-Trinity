@@ -509,12 +509,12 @@ fn authorizations_are_separate_per_purpose_default_off_durable_and_never_migrate
         "v1"
     )
     .granted());
-    // independent of the TypeSafe identity consent
-    let typesafe = crate::jev::JevConsent::new(dir.path().join("jev.json"));
-    typesafe.grant().unwrap();
+    // independent of the Drex identity consent
+    let identity = ProviderAuthorization::new(dir.path().join("drex-identity.json"), "drex", Purpose::Identity, "test");
+    identity.grant().unwrap();
     assert!(
         !verification.granted() && !synthesis.granted(),
-        "TypeSafe consent authorizes nothing else"
+        "Drex identity consent authorizes nothing else"
     );
 }
 

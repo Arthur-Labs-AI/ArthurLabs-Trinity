@@ -19,8 +19,7 @@ mod graph_v2_runtime;
 // M04.7B: the pure identity core is used through the evolution pipeline; parts are exercised by tests alone
 mod identity;
 #[allow(dead_code)]
-// M04.7B: only `evolution_runtime` builds the TypeSafe JEV adapter; parts of it are exercised by tests alone
-mod jev;
+mod drex_identity;
 mod lifecycle;
 mod lineage;
 #[cfg(test)]
@@ -38,7 +37,7 @@ mod sync_api;
 mod sync_peers;
 mod sync_settings;
 #[allow(dead_code)]
-// M04.7B: only `evolution_runtime` builds synthesis and verification (review-first); parts are exercised by tests alone
+// M04.7B: only `evolution_runtime` builds synthesis and verification (review-first); parts are exercised by tests alone.
 mod synthesis;
 #[cfg(test)]
 mod test_support;
@@ -135,6 +134,8 @@ fn audio_player(_app: &AppHandle) -> Arc<dyn AudioPlayer> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default();
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    let builder = builder.plugin(tauri_plugin_barcode_scanner::init());
     #[cfg(target_os = "android")]
     let builder = builder
         .plugin(audio::android::init())
@@ -180,7 +181,6 @@ pub fn run() {
             std::fs::create_dir_all(&credentials_dir)?;
             let platform = StoragePlatform::current();
             let secrets = select_store(platform, keystore(app.handle()), credentials_dir.clone());
-            let evolution_secrets = secrets.clone();
             // Only Android has a legacy plaintext file to move into the Keystore; on desktop the store reads that same file.
             let legacy_file = (platform == StoragePlatform::Android)
                 .then(|| credentials_dir.join("openai_api_key"));
@@ -205,7 +205,7 @@ pub fn run() {
             // and even then it only stores suggestions; applying one takes their explicit approval. With it OFF, distillation is unchanged.
             let evolution = evolution_runtime::build(
                 &data_dir.join("evolution"),
-                evolution_secrets,
+                ai.drex_credential(),
                 ai.evolution_credential(),
             )?;
             app.manage(evolution.runtime);
@@ -294,6 +294,7 @@ pub fn run() {
             commands::sync_run::clear_sync_run,
             commands::ai::get_ai_config,
             commands::ai::set_provider_credential,
+            commands::ai::select_language_provider,
             commands::ai::has_provider_credential,
             commands::ai::delete_provider_credential,
             commands::ai::test_provider,
@@ -322,8 +323,6 @@ pub fn run() {
             commands::evolution::get_evolution_status,
             commands::evolution::set_evolution_enabled,
             commands::evolution::set_evolution_consent,
-            commands::evolution::set_typesafe_credential,
-            commands::evolution::delete_typesafe_credential,
             commands::evolution::list_revision_proposals,
             commands::evolution::get_revision_proposal,
             commands::evolution::list_unresolved_claims,

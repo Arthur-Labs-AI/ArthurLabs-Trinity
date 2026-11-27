@@ -5,10 +5,10 @@ import { getLanguage, useT } from "../../i18n";
 import { voiceRecognitionText } from "../../i18n/voice-recognition-text";
 import { useAiConfig } from "./ai-config-context";
 
-export function VoiceRecognitionPanel({ buttonClass }: { buttonClass: string }) {
+export function VoiceRecognitionPanel({ buttonClass, onContinue }: { buttonClass: string; onContinue?: () => void }) {
   const t = useT();
   const client = useArthurClient();
-  const { recognition, setRecognition } = useAiConfig();
+  const { recognition, setRecognition, isUnavailable } = useAiConfig();
   const language = getLanguage();
   const [system, setSystem] = useState<SystemSpeechStatus | null>(null);
   const [busy, setBusy] = useState<"selection" | "download" | "delete" | null>(null);
@@ -72,7 +72,14 @@ export function VoiceRecognitionPanel({ buttonClass }: { buttonClass: string }) 
     }
   }
 
-  if (!recognition) return <p role="status">{t("Reading speech recognition settings…")}</p>;
+  const continueAction = onContinue && (
+    <div className="ai-actions">
+      <button type="button" className={`${buttonClass} primary`} onClick={onContinue} disabled={busy === "selection" || downloading}>
+        {t("Continue")}
+      </button>
+    </div>
+  );
+  if (!recognition) return <><p role="status">{t("Reading speech recognition settings…")}</p>{continueAction}</>;
 
   const systemMessage = system === "ready" ? t("On-device recognition is ready.") :
     system === "unsupported_language" ? t("System recognition does not support the app language on this device.") :
@@ -82,41 +89,50 @@ export function VoiceRecognitionPanel({ buttonClass }: { buttonClass: string }) 
     t("Checking system recognition…");
 
   return (
-    <section className="ai-provider" aria-label={t("Speech recognition")}>
-      <div className="ai-key">
-        <label htmlFor="voice-recognition-mode"><b>{t("Speech recognition")}</b></label>
-      <select
-        id="voice-recognition-mode"
-        value={mode}
-        disabled={busy !== null || downloading}
-        onChange={(event) => void apply("selection", event.target.value as SpeechRecognitionMode)}
-      >
-        <option value="system">{t("System")}</option>
-        <option value="local">{t("Local")}</option>
-        <option value="cloud">{t("Cloud")}</option>
-      </select>
-      </div>
-      {mode === "system" && (
-        <>
-          <p>{t("Uses your device’s offline speech recognition and the app language.")}</p>
-          <p role="status">{systemMessage}</p>
-        </>
-      )}
-      {mode === "cloud" && <p>{voiceRecognitionText.cloudDisclosure}</p>}
-      {mode === "local" && (
-        <>
-          <p>{voiceRecognitionText.localDisclosure}</p>
-          {recognition.modelState === "unavailable" ? <p role="status">{voiceRecognitionText.localUnavailable}</p> :
-            downloading ? (
-              <progress aria-label={voiceRecognitionText.modelProgress} max={recognition.totalBytes || 1} value={recognition.receivedBytes} />
-            ) : recognition.modelState === "ready" ? (
-              <button type="button" className={buttonClass} disabled={busy !== null} onClick={() => void apply("delete")}>{t("Delete model")}</button>
-            ) : (
-              <button type="button" className={buttonClass} disabled={busy !== null} onClick={() => void apply("download")}>{t("Download model")}</button>
-            )}
-        </>
-      )}
-      {error && <p role="alert">{error}</p>}
-    </section>
+    <>
+      <section className="ai-provider" aria-label={t("Speech recognition")}>
+        <div className="ai-key">
+          <label htmlFor="voice-recognition-mode"><b>{t("Speech recognition")}</b></label>
+          <select
+            id="voice-recognition-mode"
+            value={mode}
+            disabled={busy !== null || downloading}
+            onChange={(event) => void apply("selection", event.target.value as SpeechRecognitionMode)}
+          >
+            <option value="system">{t("System")}</option>
+            <option value="local">{t("Local")}</option>
+            <option value="cloud">{t("Cloud")}</option>
+          </select>
+        </div>
+        {mode === "system" && (
+          <>
+            <p>{t("Uses your device’s offline speech recognition and the app language.")}</p>
+            <p role="status">{systemMessage}</p>
+          </>
+        )}
+        {mode === "cloud" && (
+          <>
+            <p>{voiceRecognitionText.cloudDisclosure}</p>
+            {onContinue && isUnavailable("stt") && <p>{t("Cloud speech recognition requires an API key. You can add it in the next step.")}</p>}
+          </>
+        )}
+        {mode === "local" && (
+          <>
+            <p>{voiceRecognitionText.localDisclosure}</p>
+            {recognition.modelState === "unavailable" ? <p role="status">{voiceRecognitionText.localUnavailable}</p> :
+              downloading ? (
+                <progress aria-label={voiceRecognitionText.modelProgress} max={recognition.totalBytes || 1} value={recognition.receivedBytes} />
+              ) : recognition.modelState === "ready" ? (
+                onContinue ? <p role="status">{t("The model is downloaded.")}</p> :
+                  <button type="button" className={buttonClass} disabled={busy !== null} onClick={() => void apply("delete")}>{t("Delete model")}</button>
+              ) : (
+                <button type="button" className={buttonClass} disabled={busy !== null} onClick={() => void apply("download")}>{t("Download model")}</button>
+              )}
+          </>
+        )}
+        {error && <p role="alert">{error}</p>}
+      </section>
+      {continueAction}
+    </>
   );
 }

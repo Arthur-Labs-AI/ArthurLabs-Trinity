@@ -525,14 +525,13 @@ describe("Evolution", () => {
 });
 
 describe("Settings", () => {
-  it("opens from the top-right control, says only what is true, and Back returns", async () => {
+  it("keeps voice recording, sync, and appearance in the phone settings", async () => {
     mobile(createPreviewClient({ distillation: NOTHING, info: { appVersion: "1.2.3", platform: "linux" } }));
     fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
     const page = await screen.findByRole("region", { name: "Settings" });
-    expect(page.textContent).toContain("Knowledge stored locally");
+    expect(within(page).getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(["Voice recording", "Sync", "Appearance"]);
     expect(page.textContent).toContain("Speech is transcribed by a cloud speech service");
-    expect(page.textContent).toContain("send the text of your captures and ideas to a cloud model");
-    await waitFor(() => expect(page.textContent).toContain("1.2.3"));
+    expect(page.textContent).not.toContain("1.2.3");
     expect(page.textContent).not.toMatch(/never leaves|no data leaves|fully local|on-device ai|home node|sync(ed|ing)? (is|with)/i);
     fireEvent.click(within(page).getByRole("button", { name: "Back" }));
     await waitFor(() => expect(screen.queryByRole("region", { name: "Settings" })).toBeNull());

@@ -4,7 +4,7 @@ import type { SyncStatus } from "@arthur/contracts";
 import { createPreviewClient } from "../../client/preview-client";
 import { NOTHING, renderApp, renderMobile } from "../../test/render";
 import { usePhoneViewport } from "../../test/viewport";
-import { SYNC_ON_NOTE, SYNC_RECORD_ON, SYNC_RECORD_STOPPED, SYNC_REASONS, SYNC_SWITCH_BLOCKED, SYNC_SWITCH_LABEL, SYNC_SWITCH_NOTE, SYNC_UNAVAILABLE } from "./SyncSettings";
+import { DESKTOP_SYNC_OFF, SYNC_RECORD_STOPPED, SYNC_REASONS, SYNC_SWITCH_BLOCKED, SYNC_SWITCH_LABEL, SYNC_UNAVAILABLE } from "./SyncSettings";
 
 const phone = usePhoneViewport(390);
 const base = { enabled: false, pairing: "unavailable", pairedDevices: 0, lastSyncAt: null } as const;
@@ -23,16 +23,15 @@ describe("Sync section of Settings (desktop)", () => {
     renderApp(client(states.off), "settings");
     const section = await sync();
     await within(section).findByText(new RegExp(SYNC_UNAVAILABLE));
-    expect(within(section).queryByText(new RegExp(SYNC_RECORD_ON))).toBeNull();
-    expect(within(section).getByText("None paired")).toBeTruthy();
-    expect(within(section).getByText("Never")).toBeTruthy();
+    expect(within(section).queryByText(DESKTOP_SYNC_OFF)).toBeNull();
+    expect(within(section).queryByText("Last sync")).toBeNull();
   });
 
-  it("says the private change record is being kept when it is", async () => {
+  it("explains how to start when sync is off", async () => {
     renderApp(client(states.active), "settings");
     const section = await sync();
-    await within(section).findByText(new RegExp(SYNC_RECORD_ON));
-    expect(within(section).getByText(new RegExp(SYNC_UNAVAILABLE))).toBeTruthy();
+    await within(section).findByText(DESKTOP_SYNC_OFF);
+    expect(within(section).queryByText(SYNC_UNAVAILABLE)).toBeNull();
   });
 
   it.each([
@@ -46,7 +45,7 @@ describe("Sync section of Settings (desktop)", () => {
     if (reason) expect(note.textContent).toContain(reason);
     expect(note.textContent?.includes("Stopped on 2026-11-09.")).toBe(dated);
     expect(note.textContent).not.toMatch(/journal|observer|trigger|sqlite|rejected|recovery/i);
-    expect(within(section).queryByText(new RegExp(SYNC_RECORD_ON))).toBeNull();
+    expect(within(section).queryByText(DESKTOP_SYNC_OFF)).toBeNull();
   });
 
   it("shows an error instead of guessing when the status cannot be read", async () => {
@@ -62,12 +61,12 @@ describe("Sync section of Settings (desktop)", () => {
   it("has exactly one control, the switch, which is off by default and described honestly", async () => {
     renderApp(client(states.active), "settings");
     const section = await sync();
-    await within(section).findByText(new RegExp(SYNC_RECORD_ON));
+    await within(section).findByText(DESKTOP_SYNC_OFF);
     expect(within(section).queryAllByRole("button")).toHaveLength(0);
     expect(within(section).getAllByRole("switch")).toHaveLength(1);
     expect(toggle(section).checked).toBe(false);
     expect(toggle(section).disabled).toBe(false);
-    expect(within(section).getByText(new RegExp(SYNC_SWITCH_NOTE))).toBeTruthy();
+    expect(within(section).getByText(DESKTOP_SYNC_OFF)).toBeTruthy();
     expect(within(section).queryByText(/pair a device|scan|QR/i)).toBeNull();
   });
 
@@ -76,11 +75,11 @@ describe("Sync section of Settings (desktop)", () => {
     const spy = vi.spyOn(c, "setSyncEnabled");
     renderApp(c, "settings");
     const section = await sync();
-    await within(section).findByText(new RegExp(SYNC_RECORD_ON));
+    await within(section).findByText(DESKTOP_SYNC_OFF);
     fireEvent.click(toggle(section));
     await waitFor(() => expect(toggle(section).checked).toBe(true));
     expect(spy).toHaveBeenLastCalledWith(true);
-    expect(within(section).getByText(new RegExp(SYNC_ON_NOTE))).toBeTruthy();
+    expect(within(section).getByText(SYNC_UNAVAILABLE)).toBeTruthy();
     expect(within(section).getByText("On")).toBeTruthy();
     fireEvent.click(toggle(section));
     await waitFor(() => expect(toggle(section).checked).toBe(false));
@@ -110,7 +109,7 @@ describe("Sync section of Settings (desktop)", () => {
     c.setSyncEnabled = () => Promise.reject(new Error("The setting could not be saved."));
     renderApp(c, "settings");
     const section = await sync();
-    await within(section).findByText(new RegExp(SYNC_RECORD_ON));
+    await within(section).findByText(DESKTOP_SYNC_OFF);
     fireEvent.click(toggle(section));
     expect((await within(section).findByRole("alert")).textContent).toContain("could not be saved");
     expect(toggle(section).checked).toBe(false);
@@ -124,6 +123,6 @@ describe("Sync section of Settings (phone)", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
     const section = (await screen.findByRole("heading", { name: "Sync" })).closest("section") as HTMLElement;
     expect((await within(section).findByText(new RegExp(SYNC_RECORD_STOPPED))).textContent).toContain(SYNC_REASONS.start_failed);
-    expect(within(section).getByText("None paired")).toBeTruthy();
+    expect(within(section).queryByText("Other devices")).toBeNull();
   });
 });

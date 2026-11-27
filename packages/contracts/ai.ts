@@ -12,6 +12,7 @@
 
 export const AI_PROVIDERS = ["openai", "drex", "opencode"] as const;
 export type AiProviderId = (typeof AI_PROVIDERS)[number];
+export type LanguageProviderId = Extract<AiProviderId, "openai" | "opencode">;
 
 /** What Arthur needs a cloud provider for. `tts` (voice output) reuses the provider account's credential like the others. */
 export const AI_CAPABILITIES = ["llm", "stt", "embeddings", "tts"] as const;
@@ -56,7 +57,7 @@ export interface ProviderTestResult {
   outcome: ProviderTestOutcome;
 }
 
-export const AI_ERROR_CODES = ["invalidCredentialFormat", "unknownProvider", "unknownCapability", "unsupportedVoiceOrModel", "storage"] as const;
+export const AI_ERROR_CODES = ["invalidCredentialFormat", "contributorConsentRequired", "credentialRequired", "providerSelectionNotSaved", "unknownProvider", "unknownCapability", "unsupportedVoiceOrModel", "storage"] as const;
 export type AiErrorCode = (typeof AI_ERROR_CODES)[number];
 
 export interface AiErrorPayload {

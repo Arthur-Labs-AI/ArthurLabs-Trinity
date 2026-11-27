@@ -32,6 +32,7 @@ import type {
   AiErrorCode,
   AiConfig,
   AiProviderId,
+  LanguageProviderId,
   SpeakInput,
   SpeechErrorCode,
   SpeechStart,
@@ -301,6 +302,12 @@ export interface ArthurClient {
   decidePairing(approve: boolean): Promise<PairingView>;
   /** Ends a live invitation, or clears the result of one that ended. */
   cancelPairing(): Promise<PairingView>;
+  /** The native camera returns decoded text only. Available on mobile clients. */
+  readonly pairingScanner?: {
+    requestPermission(): Promise<boolean>;
+    scan(): Promise<string>;
+    cancel(): Promise<void>;
+  };
   /** Asks to join the group of the device that showed `code`. Returns at once; poll `getJoinStatus`. Needs sync on. */
   joinPairing(code: string, name: string): Promise<JoinView>;
   getJoinStatus(): Promise<JoinView>;
@@ -459,9 +466,6 @@ export interface ArthurClient {
    * otherwise). Withdrawing stops future requests; it does not delete anything the provider may already hold.
    */
   setEvolutionConsent(kind: EvolutionConsentKind, granted: boolean, disclosureVersion?: string): Promise<EvolutionStatus>;
-  /** Write-only: the TypeSafe key goes into the device's secure storage and is never returned. */
-  setTypesafeCredential(secret: string): Promise<EvolutionStatus>;
-  deleteTypesafeCredential(): Promise<EvolutionStatus>;
 
   /** Suggestions, oldest first. `states` omitted: every one, history included. Reading them is local and never needs the feature on. */
   listRevisionProposals(options?: { projectId?: string; states?: ProposalState[] }): Promise<RevisionProposal[]>;
@@ -587,6 +591,8 @@ export interface ArthurClient {
   getAiConfig(): Promise<AiConfig>;
   /** Write-only. The secret is moved into secure storage and never returned; the resolved configuration contains no key. */
   setCredential(provider: AiProviderId, secret: string, contributorConsent?: boolean): Promise<AiConfig>;
+  /** Selects a configured provider for text only. */
+  selectLanguageProvider(provider: LanguageProviderId, contributorConsent?: boolean): Promise<AiConfig>;
   hasCredential(provider: AiProviderId): Promise<boolean>;
   /** Removes the provider's credential. Every capability bound to it becomes unavailable; local knowledge is untouched. */
   deleteCredential(provider: AiProviderId): Promise<AiConfig>;

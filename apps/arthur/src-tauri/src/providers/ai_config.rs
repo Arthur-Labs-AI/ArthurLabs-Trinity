@@ -135,7 +135,10 @@ impl AiConfigStore {
         self.write(completed, &current)
     }
 
-    pub fn select_opencode(&self) -> io::Result<()> {
+    pub fn select_language_provider(&self, provider: ProviderId) -> io::Result<()> {
+        if !provider.supports(Capability::Llm) {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
         let _guard = self
             .lock
             .lock()
@@ -143,7 +146,7 @@ impl AiConfigStore {
         let mut current = self.read();
         current.bindings.insert(
             Capability::Llm.as_str().into(),
-            ProviderId::OpenCode.as_str().into(),
+            provider.as_str().into(),
         );
         self.write(current.setup_completed, &current)
     }
