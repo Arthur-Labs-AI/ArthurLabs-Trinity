@@ -672,7 +672,14 @@ mod tests {
     fn missing_wrong_model_or_invalid_distribution_never_becomes_negative() {
         let request = request();
         let mut invalid = vec![wire("unknown")];
-        for (field, value) in [("model", json!("retired-model")), ("answers", json!({}))] {
+        for (field, value) in [
+            (
+                "model",
+                json!(crate::graph_v2::drex_calibration::PREVIOUS_MODEL),
+            ),
+            ("model", json!("retired-model")),
+            ("answers", json!({})),
+        ] {
             let mut response = wire("no_relation");
             response[field] = value;
             invalid.push(response);

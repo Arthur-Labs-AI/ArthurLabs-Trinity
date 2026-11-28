@@ -89,6 +89,7 @@ export function ConnectionsScreen() {
   const { status, inferring, creating, processing, notice, error, refresh, infer, create } = useGraphState();
   const { byObject } = useLineageSummaries();
   const index = useConnectionRelations();
+  const showAnalysis = index.eligible && processing !== null;
   const busy = inferring || processing?.running;
   const analysisLabel = index.eligible ? t("Connect All") : t("Find connections");
   const { focusId, focus, go } = useNavigation();
@@ -159,17 +160,17 @@ export function ConnectionsScreen() {
           </div>
           <button type="button" className="btn" onClick={() => void infer()} disabled={busy || objects.length < 2} title={t("Asks the model to propose links between your ideas")}>
             <Icon name="wand" small />
-            {busy ? t("Finding…") : analysisLabel}
+            {busy && !showAnalysis ? t("Finding…") : analysisLabel}
           </button>
           <button type="button" className="btn ghost" onClick={() => { index.refresh(); void refresh(); }} disabled={inferring}>
             {t("Refresh")}
           </button>
         </div>
 
-        <div className="page-head" style={{ paddingTop: 8, minHeight: 20 }} aria-live="polite">
-          {inferring && <p role="status">{t("Looking for connections…")}</p>}
-          {notice && <p role="status">{notice}</p>}
-          {error && (
+        <div className="connections-feedback" aria-live="polite">
+          {!showAnalysis && inferring && <p role="status">{t("Looking for connections…")}</p>}
+          {!showAnalysis && notice && <p role="status">{notice}</p>}
+          {!showAnalysis && error && (
             <p role="alert" className="alert">
               {error}
             </p>

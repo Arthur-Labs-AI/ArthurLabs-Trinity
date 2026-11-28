@@ -97,7 +97,7 @@ export function graphConsentMessage(process: Processing, authorizedMicrousd: num
 
 /** The Settings → AI & Voice note about Drex and graph analysis: what is sent, to whom, and that consent comes first. */
 export function graphAnalysisDisclosureNote(): string {
-  return translate("Drex Max v1.1 classifies relationships when you run Find connections in a project with Cognitive Graph enabled. Graph analysis also needs OpenAI and your consent before any source data is sent.");
+  return translate("Drex Max v1.2 classifies relationships when you run Find connections in a project with Cognitive Graph enabled. Graph analysis also needs OpenAI and your consent before any source data is sent.");
 }
 
 /** What a key for this provider looks like, for the key field's placeholder. */

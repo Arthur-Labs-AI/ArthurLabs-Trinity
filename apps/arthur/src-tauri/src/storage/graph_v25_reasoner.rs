@@ -137,6 +137,32 @@ fn pair_state(
         .optional()?)
 }
 
+pub(super) fn retry_feedback(
+    c: &Connection,
+    project: &str,
+    focus: &reasoner::Endpoint,
+    other: &reasoner::Endpoint,
+) -> Result<Vec<String>> {
+    let Some((state, owner)) = pair_state(c, project, focus, other)? else {
+        return Ok(Vec::new());
+    };
+    if state != "failed" {
+        return Ok(Vec::new());
+    }
+    let mut q = c.prepare(
+        "SELECT DISTINCT json_extract(rejection.value,'$.reason')
+         FROM cg25_reasoner_requests r, json_each(r.response,'$.outcome.rejections') rejection
+         WHERE r.id=?1 AND r.state='finished'
+           AND json_extract(rejection.value,'$.partner')=CASE WHEN r.focus_object=?2 THEN ?3 ELSE ?2 END
+           AND json_type(rejection.value,'$.reason')='text'
+         ORDER BY 1 LIMIT 3",
+    )?;
+    let reasons = q
+        .query_map(params![owner, focus.object, other.object], |row| row.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(reasons)
+}
+
 fn set_pair(
     c: &Connection,
     project: &str,
@@ -314,10 +340,16 @@ impl CaptureStore {
         let mut ready = Vec::new();
         for (object, hints) in partners {
             match self.reasoner_idea(project, object)? {
-                Some(idea) if idea.object != focus => ready.push(Partner {
-                    idea,
-                    hints: hints.clone(),
-                }),
+                Some(idea) if idea.object != focus => {
+                    let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+                    let retry_feedback =
+                        retry_feedback(&c, project, &endpoint(&focus_idea), &endpoint(&idea))?;
+                    ready.push(Partner {
+                        idea,
+                        hints: hints.clone(),
+                        retry_feedback,
+                    });
+                }
                 _ => report.unresolved += 1,
             }
         }
@@ -404,7 +436,8 @@ impl CaptureStore {
                     let bytes = reasoner::wire_input(&request).to_string().len();
                     let reservation = (bytes / 3) as i64 + i64::from(descriptor.max_output_tokens);
                     let partners_json = serde_json::to_string(
-                        &owned.iter().map(|p| json!({"object": p.idea.object, "revision": p.idea.revision})).collect::<Vec<_>>(),
+                        &owned.iter().map(|p| json!({"object": p.idea.object, "revision": p.idea.revision,
+                            "retry_feedback": p.retry_feedback})).collect::<Vec<_>>(),
                     )
                     .map_err(|_| Failure::Malformed)?;
                     c.execute(

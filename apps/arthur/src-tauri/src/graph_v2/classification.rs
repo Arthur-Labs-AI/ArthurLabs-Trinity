@@ -957,9 +957,10 @@ impl Observation {
                 .is_some_and(|route| route.reasons.is_empty() && route.sample.is_none())
             && self.one.as_ref().is_some_and(|one| {
                 one.judgement.provider == "drex"
-                    && one.judgement.model == super::drex_calibration::MODEL
-                    && one.judgement.model_revision.as_deref()
-                        == Some(super::drex_calibration::MODEL)
+                    && super::drex_calibration::is_drex_max_revision(
+                        &one.judgement.model,
+                        one.judgement.model_revision.as_deref(),
+                    )
                     && matches!(
                         one.judgement.verdict,
                         Verdict::Classified(Label::Relation { .. })
@@ -979,9 +980,10 @@ impl Observation {
                 .is_some_and(|route| route.reasons.is_empty())
             && self.one.as_ref().is_some_and(|one| {
                 one.judgement.provider == "drex"
-                    && one.judgement.model == super::drex_calibration::MODEL
-                    && one.judgement.model_revision.as_deref()
-                        == Some(super::drex_calibration::MODEL)
+                    && super::drex_calibration::is_drex_max_revision(
+                        &one.judgement.model,
+                        one.judgement.model_revision.as_deref(),
+                    )
                     && matches!(one.judgement.verdict, Verdict::Classified(_))
             })
     }

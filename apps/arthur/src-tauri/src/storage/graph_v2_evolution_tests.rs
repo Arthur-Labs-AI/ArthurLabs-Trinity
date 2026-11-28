@@ -4100,6 +4100,8 @@ mod phase0b {
         log: Mutex<Vec<rsn::Request>>,
         /// Fail every request with this reason.
         failure: Option<Failure>,
+        require_competing_feedback: bool,
+        ignore_competing_feedback: bool,
         descriptor: OnceCell<crate::graph_v2::classification::Descriptor>,
     }
     use std::sync::OnceLock as OnceCell;
@@ -4156,7 +4158,12 @@ mod phase0b {
                         "focus_quotes": [{"segment": 0, "quote": first(&request.focus)}],
                         "partner_quotes": [{"segment": 0, "quote": first(&p.idea)}],
                         "subject": "same_referent", "action": action, "scope": "same", "conditions": "compatible",
-                        "competing": {"kind": "none", "why": "-"}, "uncertainty": "low"});
+                        "competing": {
+                            "kind": if self.require_competing_feedback && (self.ignore_competing_feedback
+                                || !p.retry_feedback.iter().any(|reason| reason == "competing_equals_kind"))
+                                { kind } else { "none" },
+                            "why": "-"
+                        }, "uncertainty": "low"});
                     let relations = if both("permanent internet", "complete offline") {
                         vec![rel("contradicts", "symmetric", "opposed_action")]
                     } else if both("optional online sync", "encrypted online sync") {
@@ -4255,6 +4262,96 @@ mod phase0b {
                 "SELECT count(*) FROM cg25_reasoner_requests WHERE state='in_flight'"
             ),
             0
+        );
+    }
+
+    #[test]
+    fn drex_upgrade_releases_failed_pair_ownership_and_dispatches_to_the_new_model() {
+        use crate::graph_v2::drex_calibration::{MODEL, PREVIOUS_MODEL};
+
+        let lab = Lab::new();
+        let project = create(&lab, 0);
+        lab.object(&project, "idea", "A", "App requires permanent internet.");
+        lab.object(
+            &project,
+            "idea",
+            "B",
+            "App requires complete offline operation.",
+        );
+        lab.store.enroll_evolution(&project).unwrap();
+        let previous = Semantic {
+            failure: Some(Failure::ModelMismatch),
+            ..Semantic::new(PREVIOUS_MODEL, false)
+        };
+        let current = Semantic::new(MODEL, true);
+        let two = Semantic::new("two", true);
+        let mut pipeline = Pipeline {
+            notices: None,
+            extractor: Some(&crate::graph_v2::segments::SegmentExtractor),
+            one: &previous,
+            two: &two,
+            verifier: None,
+            embedding: Some(&Embed(identity(0))),
+            semantic: &fixture_policy(),
+            retrieval: &Default::default(),
+            stage: None,
+            cloud_index: None,
+        };
+        let reasoner = Arc::new(FixtureReasoner::default());
+        let schedule = reasoning(&reasoner);
+        let drain_queue = |pipeline: &Pipeline<'_>| {
+            for _ in 0..20 {
+                let Some(due) = lab.store.app_graph_next_work(&project).unwrap() else {
+                    return;
+                };
+                run(lab.store.step_evolution_with(
+                    &project,
+                    due,
+                    pipeline,
+                    &AtomicBool::new(false),
+                    &schedule,
+                ))
+                .unwrap();
+            }
+            panic!("job intake did not settle");
+        };
+        drain_queue(&pipeline);
+        let requests = lab
+            .store
+            .query_i64_for_test("SELECT count(*) FROM cg2_semantic_requests");
+        assert!(requests > 0);
+        assert!(lab.store.evolution_progress(&project).unwrap().can_resume);
+
+        // Reproduce the earlier recovery attempt: advance the source clock
+        // while the old run still owns the pair, so planning defers it again.
+        lab.store.execute_sql_for_test(
+            "UPDATE cg2_evolution_sources SET generation=generation+1,cause='resumed'",
+        );
+        pipeline.one = &current;
+        drain_queue(&pipeline);
+        assert_eq!(current.calls.load(Ordering::SeqCst), 0);
+        assert!(lab.store.evolution_progress(&project).unwrap().can_resume);
+
+        lab.store
+            .resume_previous_drex_model_failures(&project)
+            .unwrap();
+        lab.store
+            .resume_previous_drex_model_failures(&project)
+            .unwrap();
+        assert_eq!(
+            lab.store
+                .query_i64_for_test("SELECT count(*) FROM cg2_semantic_requests"),
+            requests
+        );
+        drain_queue(&pipeline);
+        assert!(current.calls.load(Ordering::SeqCst) > 0);
+        assert!(reasoner.calls.load(Ordering::SeqCst) > 0);
+        assert_eq!(
+            lab.store.query_i64_for_test(
+                "SELECT count(*) FROM cg2_semantic_requests WHERE state='finished'
+                 AND json_extract(accounting,'$.failure')='model_mismatch'"
+            ),
+            requests
         );
     }
 
@@ -4430,6 +4527,87 @@ mod phase0b {
             .related
             .iter()
             .all(|e| e.similarity >= crate::storage::graph_v25_scoped::RELEVANCE_MIN));
+    }
+
+    #[test]
+    fn rejected_reasoner_proposal_retries_with_feedback_and_publishes() {
+        let track = Track::default();
+        let r = rig(&track, &IDEAS[2..4]);
+        let store = &r.lab.store;
+        for object in r.titles.keys() {
+            run(store.project_graph_claims(
+                &r.project,
+                object,
+                &crate::graph_v2::segments::SegmentExtractor,
+            ))
+            .unwrap();
+        }
+        run(store.reconcile_graph_index(
+            &r.project,
+            "",
+            &Embed(identity(0)),
+            &IndexBudget {
+                max_objects: 10,
+                max_requests: 10,
+                max_input_tokens: 24_576,
+                max_cost_microusd: None,
+                rate: None,
+            },
+            &AtomicBool::new(false),
+        ))
+        .unwrap();
+
+        let rejecting = Arc::new(FixtureReasoner {
+            require_competing_feedback: true,
+            ignore_competing_feedback: true,
+            ..FixtureReasoner::default()
+        });
+        execute(&r, &reasoning(&rejecting), native()).unwrap();
+        assert!(rejecting
+            .log
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|request| { request.partners[0].retry_feedback == ["competing_equals_kind"] }));
+        assert!(!store.reasoner_repair_available(&r.project).unwrap());
+        assert!(tiers(&r.lab, &r.titles).is_empty());
+
+        // An older exhausted job has the same rejected answer but no record
+        // of repair feedback being sent. It is eligible for one new job.
+        store.execute_sql_for_test(
+            "UPDATE cg25_reasoner_requests
+            SET partners=json_remove(partners,'$[0].retry_feedback')
+            WHERE id IN (SELECT owner_request FROM cg25_idea_pairs WHERE state='failed')",
+        );
+        assert!(store.reasoner_repair_available(&r.project).unwrap());
+        let classifier_calls = track.calls("s1");
+        store
+            .resume_unrepaired_reasoner_sources(&r.project)
+            .unwrap();
+        assert!(!store.reasoner_repair_available(&r.project).unwrap());
+        let repairing = Arc::new(FixtureReasoner {
+            require_competing_feedback: true,
+            ..FixtureReasoner::default()
+        });
+        execute(&r, &reasoning(&repairing), native()).unwrap();
+        assert_eq!(track.calls("s1"), classifier_calls);
+        let requests = repairing.log.lock().unwrap();
+        assert_eq!(requests.len(), 1);
+        assert_eq!(
+            rsn::wire_input(&requests[0])["partners"][0]["retry_feedback"],
+            serde_json::json!(["competing_equals_kind"])
+        );
+        assert_eq!(
+            tiers(&r.lab, &r.titles),
+            vec!["contradicts|possible|Offline->Online|drex_disagrees".to_string()]
+        );
+        assert_eq!(
+            store
+                .evolution_progress(&r.project)
+                .unwrap()
+                .incomplete_sources,
+            0
+        );
     }
 
     #[test]

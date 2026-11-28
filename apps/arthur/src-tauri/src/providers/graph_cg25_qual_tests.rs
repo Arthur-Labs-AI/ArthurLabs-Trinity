@@ -307,6 +307,7 @@ fn cg25_reasoner_semantic_campaign() {
                         partners: vec![rsn::Partner {
                             idea: p.clone(),
                             hints: vec![],
+                            retry_feedback: Vec::new(),
                         }],
                     },
                 });
@@ -324,6 +325,7 @@ fn cg25_reasoner_semantic_campaign() {
             .map(|(i, v)| rsn::Partner {
                 idea: campaign_idea(&format!("{gid}#P{i}"), v).0,
                 hints: vec![],
+                retry_feedback: Vec::new(),
             })
             .collect();
         for contract in contracts {
@@ -645,6 +647,7 @@ fn cg25_revalidate_campaign() {
                 .map(|p| rsn::Partner {
                     idea: ideas[p].clone(),
                     hints: vec![],
+                    retry_feedback: Vec::new(),
                 })
                 .collect(),
         };
