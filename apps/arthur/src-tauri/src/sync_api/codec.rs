@@ -792,7 +792,7 @@ fn validate_field_value(
 
 fn validate_text_field(entity: EntityKind, field: &str, text: &str) -> Result<(), CodecError> {
     // Id and reference columns. `model_id` is a free-form model label (production writes
-    // "jev-1.13.0"), not a reference, even though its name ends in `_id`.
+    // "drex-max-v1.2"), not a reference, even though its name ends in `_id`.
     if field == "id"
         || (field.ends_with("_id") && field != "model_id")
         || field.ends_with("_ordinal")

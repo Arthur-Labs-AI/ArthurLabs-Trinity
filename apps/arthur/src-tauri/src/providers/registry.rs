@@ -22,11 +22,6 @@ use crate::tts::openai::{
 pub enum ProviderId {
     #[serde(rename = "openai")]
     OpenAi,
-    /// TypeSafe (JEV), the Automatic Thought Evolution identity classifier. A NATIVE-ONLY credential slot: it is deliberately not in
-    /// `ALL`, so it is not listed in AI & Voice, `ProviderId::parse` never yields it, and no UI command can set, read or test it. It
-    /// serves no `Capability` (`supports` is false everywhere) and never borrows another provider's key.
-    #[serde(rename = "typesafe")]
-    TypeSafe,
     #[serde(rename = "drex")]
     Drex,
     #[serde(rename = "opencode")]
@@ -39,7 +34,6 @@ impl ProviderId {
     pub fn as_str(self) -> &'static str {
         match self {
             ProviderId::OpenAi => "openai",
-            ProviderId::TypeSafe => "typesafe",
             ProviderId::Drex => "drex",
             ProviderId::OpenCode => "opencode",
         }
@@ -54,7 +48,6 @@ impl ProviderId {
     pub fn display_name(self) -> &'static str {
         match self {
             ProviderId::OpenAi => "OpenAI",
-            ProviderId::TypeSafe => "TypeSafe",
             ProviderId::Drex => "Drex",
             ProviderId::OpenCode => "OpenCode Go",
         }
@@ -64,7 +57,6 @@ impl ProviderId {
     pub fn api_base(self) -> &'static str {
         match self {
             ProviderId::OpenAi => "https://api.openai.com/v1",
-            ProviderId::TypeSafe => "https://api.typesafe.ai/v1",
             ProviderId::Drex => "https://console.nace.ai/v1",
             ProviderId::OpenCode => "https://opencode.ai/inference/go/v1",
         }
@@ -77,7 +69,7 @@ impl ProviderId {
                 Capability::Llm | Capability::Stt | Capability::Embeddings | Capability::Tts
             ),
             ProviderId::OpenCode => capability == Capability::Llm,
-            ProviderId::TypeSafe | ProviderId::Drex => false,
+            ProviderId::Drex => false,
         }
     }
 }
@@ -132,7 +124,7 @@ pub fn models(provider: ProviderId, capability: Capability) -> &'static [&'stati
         (ProviderId::OpenAi, Capability::Embeddings) => &[OPENAI_EMBEDDING_MODEL],
         (ProviderId::OpenAi, Capability::Tts) => &[OPENAI_TTS_MODEL],
         (ProviderId::OpenCode, Capability::Llm) => &[super::chat::MUSE_MODEL],
-        (ProviderId::TypeSafe | ProviderId::Drex | ProviderId::OpenCode, _) => &[],
+        (ProviderId::Drex | ProviderId::OpenCode, _) => &[],
     }
 }
 
@@ -152,7 +144,7 @@ pub fn tts_options(provider: ProviderId) -> TtsOptions {
             default_model: OPENAI_TTS_MODEL,
             default_voice: OPENAI_TTS_VOICE,
         },
-        ProviderId::TypeSafe | ProviderId::Drex | ProviderId::OpenCode => TtsOptions {
+        ProviderId::Drex | ProviderId::OpenCode => TtsOptions {
             models: &[],
             voices: &[],
             default_model: "",
@@ -192,24 +184,6 @@ mod tests {
         let llm = models(ProviderId::OpenAi, Capability::Llm);
         assert_eq!(llm, ["gpt-4.1-mini", "gpt-6-luna"], "Stage A and Ask Arthur stay on gpt-4.1-mini; distillation, synthesis and Stage B are gpt-6-luna");
         assert!(!llm.contains(&"gpt-5-mini"));
-    }
-
-    #[test]
-    fn the_typesafe_slot_is_native_only_and_serves_no_capability() {
-        assert!(
-            !ProviderId::ALL.contains(&ProviderId::TypeSafe),
-            "not listed in AI & Voice"
-        );
-        assert_eq!(
-            ProviderId::parse("typesafe"),
-            None,
-            "no UI command can name it"
-        );
-        assert_eq!(ProviderId::TypeSafe.as_str(), "typesafe");
-        assert!(Capability::ALL
-            .into_iter()
-            .all(|capability| !ProviderId::TypeSafe.supports(capability)
-                && capability.default_provider() != ProviderId::TypeSafe));
     }
 
     #[test]

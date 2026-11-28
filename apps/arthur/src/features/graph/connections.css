@@ -247,3 +247,14 @@
   text-align: end;
   font-variant-numeric: tabular-nums;
 }
+
+.conn .canvas .graph-frame {
+  overflow: hidden;
+}
+.conn .graph-frame > .graph {
+  cursor: grab;
+  touch-action: none;
+}
+.conn .graph-frame > .graph:active {
+  cursor: grabbing;
+}

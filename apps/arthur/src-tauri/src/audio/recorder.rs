@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::async_util::BoxFuture;
 
@@ -22,6 +22,42 @@ pub enum MicrophonePermission {
     DeniedPermanently,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VoicePhase {
+    Idle,
+    RequestingPermission,
+    Starting,
+    Recording,
+    Ready,
+    Finalizing,
+    Transcribing,
+    Cancelling,
+    Cancelled,
+    Interrupted,
+    Failed,
+    Retryable,
+    Saved,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VoiceStatus {
+    pub phase: VoicePhase,
+    pub elapsed_ms: u32,
+    pub level: f32,
+}
+
+impl VoiceStatus {
+    pub fn phase(phase: VoicePhase) -> Self {
+        Self {
+            phase,
+            elapsed_ms: 0,
+            level: 0.0,
+        }
+    }
+}
+
 /// Platform microphone boundary. An implementation records to the file path it
 /// is given and knows nothing about transcription or storage.
 pub trait Recorder: Send + Sync {
@@ -30,10 +66,12 @@ pub trait Recorder: Send + Sync {
     fn start<'a>(&'a self, path: &'a Path) -> BoxFuture<'a, Result<(), VoiceError>>;
     /// Stops recording and finalizes the file at the path given to `start`.
     fn stop<'a>(&'a self) -> BoxFuture<'a, Result<(), VoiceError>>;
-    /// Stops recording and discards the audio. Never fails.
-    fn cancel<'a>(&'a self) -> BoxFuture<'a, ()>;
+    /// Stops recording and discards the audio before resolving.
+    fn cancel<'a>(&'a self) -> BoxFuture<'a, Result<(), VoiceError>>;
     /// The current permission, WITHOUT asking: reading it must never show a dialog.
     fn permission<'a>(&'a self) -> BoxFuture<'a, Result<MicrophonePermission, VoiceError>>;
+    /// Native elapsed time and normalized amplitude, or a terminal recorder state.
+    fn status(&self) -> BoxFuture<'_, Result<VoiceStatus, VoiceError>>;
     /// Opens the app's own page in the system settings, where the microphone can be allowed again.
     fn open_settings<'a>(&'a self) -> BoxFuture<'a, Result<(), VoiceError>>;
 }
@@ -50,12 +88,16 @@ impl Recorder for UnsupportedRecorder {
         Box::pin(async { Err(VoiceError::NotRecording) })
     }
 
-    fn cancel<'a>(&'a self) -> BoxFuture<'a, ()> {
-        Box::pin(async {})
+    fn cancel<'a>(&'a self) -> BoxFuture<'a, Result<(), VoiceError>> {
+        Box::pin(async { Ok(()) })
     }
 
     fn permission<'a>(&'a self) -> BoxFuture<'a, Result<MicrophonePermission, VoiceError>> {
         Box::pin(async { Ok(MicrophonePermission::Unknown) })
+    }
+
+    fn status(&self) -> BoxFuture<'_, Result<VoiceStatus, VoiceError>> {
+        Box::pin(async { Ok(VoiceStatus::phase(VoicePhase::Idle)) })
     }
 
     fn open_settings<'a>(&'a self) -> BoxFuture<'a, Result<(), VoiceError>> {

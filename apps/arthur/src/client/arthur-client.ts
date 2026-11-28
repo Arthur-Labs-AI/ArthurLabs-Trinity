@@ -32,6 +32,7 @@ import type {
   AiErrorCode,
   AiConfig,
   AiProviderId,
+  LanguageProviderId,
   SpeakInput,
   SpeechErrorCode,
   SpeechStart,
@@ -55,6 +56,11 @@ import type {
   SyncStatus,
   ThoughtRevision,
   VoiceCaptureErrorCode,
+  VoiceCaptureStatus,
+  VoiceRecognitionSettings,
+  SpeechRecognitionMode,
+  SpeechRecognitionLanguage,
+  SystemSpeechStatus,
   ApprovalInfo,
   ClaimOutcome,
   EvolutionConsentKind,
@@ -296,6 +302,12 @@ export interface ArthurClient {
   decidePairing(approve: boolean): Promise<PairingView>;
   /** Ends a live invitation, or clears the result of one that ended. */
   cancelPairing(): Promise<PairingView>;
+  /** The native camera returns decoded text only. Available on mobile clients. */
+  readonly pairingScanner?: {
+    requestPermission(): Promise<boolean>;
+    scan(): Promise<string>;
+    cancel(): Promise<void>;
+  };
   /** Asks to join the group of the device that showed `code`. Returns at once; poll `getJoinStatus`. Needs sync on. */
   joinPairing(code: string, name: string): Promise<JoinView>;
   getJoinStatus(): Promise<JoinView>;
@@ -323,13 +335,19 @@ export interface ArthurClient {
   /** Persisted captures, newest first. With `scope.projectId`, only that project's; omitted, every project's. */
   listCaptures(scope?: ProjectScope): Promise<Capture[]>;
 
-  /** Starts recording the microphone. Rejects with a `VoiceCaptureError`. */
-  startVoiceCapture(): Promise<void>;
+  /** Starts recording the microphone in the chosen project. Rejects with a `VoiceCaptureError`. */
+  startVoiceCapture(projectId?: string, language?: SpeechRecognitionLanguage, expectedMode?: SpeechRecognitionMode): Promise<void>;
+  getVoiceRecognition(): Promise<VoiceRecognitionSettings>;
+  setVoiceRecognitionMode(mode: SpeechRecognitionMode): Promise<VoiceRecognitionSettings>;
+  checkSystemRecognition(language: SpeechRecognitionLanguage): Promise<SystemSpeechStatus>;
+  downloadWhisperModel(): Promise<VoiceRecognitionSettings>;
+  deleteWhisperModel(): Promise<VoiceRecognitionSettings>;
+  getVoiceStatus(): Promise<VoiceCaptureStatus>;
   /**
    * Stops recording, transcribes the speech, and resolves with the persisted
    * `source: "voice"` capture, in `projectId` (the Inbox when omitted). The audio itself is never kept.
    */
-  finishVoiceCapture(projectId?: string): Promise<Capture>;
+  finishVoiceCapture(): Promise<Capture>;
   /** Discards an in-progress recording without transcribing it. */
   cancelVoiceCapture(): Promise<void>;
   /**
@@ -338,7 +356,7 @@ export interface ArthurClient {
    * Rejects with `stt_retryable` again (the recording is still kept, until its original deadline), with another
    * `VoiceCaptureError` (final: the audio is deleted), or `no_retained_recording` if there is nothing to retry.
    */
-  retryVoiceTranscription(projectId?: string): Promise<Capture>;
+  retryVoiceTranscription(): Promise<Capture>;
   /** Deletes the recording kept for a retry. Never fails; there may be nothing to delete. */
   discardVoiceRecording(): Promise<void>;
   /** The microphone permission, read without asking. Never shows a system dialog. */
@@ -448,9 +466,6 @@ export interface ArthurClient {
    * otherwise). Withdrawing stops future requests; it does not delete anything the provider may already hold.
    */
   setEvolutionConsent(kind: EvolutionConsentKind, granted: boolean, disclosureVersion?: string): Promise<EvolutionStatus>;
-  /** Write-only: the TypeSafe key goes into the device's secure storage and is never returned. */
-  setTypesafeCredential(secret: string): Promise<EvolutionStatus>;
-  deleteTypesafeCredential(): Promise<EvolutionStatus>;
 
   /** Suggestions, oldest first. `states` omitted: every one, history included. Reading them is local and never needs the feature on. */
   listRevisionProposals(options?: { projectId?: string; states?: ProposalState[] }): Promise<RevisionProposal[]>;
@@ -576,6 +591,8 @@ export interface ArthurClient {
   getAiConfig(): Promise<AiConfig>;
   /** Write-only. The secret is moved into secure storage and never returned; the resolved configuration contains no key. */
   setCredential(provider: AiProviderId, secret: string, contributorConsent?: boolean): Promise<AiConfig>;
+  /** Selects a configured provider for text only. */
+  selectLanguageProvider(provider: LanguageProviderId, contributorConsent?: boolean): Promise<AiConfig>;
   hasCredential(provider: AiProviderId): Promise<boolean>;
   /** Removes the provider's credential. Every capability bound to it becomes unavailable; local knowledge is untouched. */
   deleteCredential(provider: AiProviderId): Promise<AiConfig>;

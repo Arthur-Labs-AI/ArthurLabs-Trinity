@@ -380,14 +380,14 @@ pub(super) fn seal_bytes(
     )))
 }
 pub(super) fn local_sign(c: &Connection, local: Uuid, bytes: &[u8]) -> Result<Vec<u8>> {
-    #[cfg(any(windows, target_os = "android"))]
+    #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
     {
         let (key, public) = trust(super::device_identity_store::bound_key(c, local))?;
         let signature = trust(key.sign_domain_separated(Domain::OriginalEvent, bytes))?;
         trust(verify(&public, Domain::OriginalEvent, bytes, &signature))?;
         Ok(signature)
     }
-    #[cfg(not(any(windows, target_os = "android")))]
+    #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
     {
         let _ = (c, local, bytes);
         Err(Error::Trust)
@@ -446,12 +446,12 @@ fn baseline(
         return Err(Error::Integrity);
     }
     let bytes = baseline_bytes(network, origin, incarnation, author, seq, &hash)?;
-    #[cfg(any(windows, target_os = "android"))]
+    #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
     {
         let (_, public) = trust(super::device_identity_store::bound_key(c, local))?;
         trust(verify(&public, Domain::OriginalEvent, &bytes, &signature))?;
     }
-    #[cfg(not(any(windows, target_os = "android")))]
+    #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
     {
         let _ = (local, bytes, signature);
         return Err(Error::Trust);
@@ -505,12 +505,12 @@ fn prefix(
         return Err(Error::Integrity);
     }
     let bytes = seal_bytes(network, origin, incarnation, author, seq, &hash)?;
-    #[cfg(any(windows, target_os = "android"))]
+    #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
     {
         let (_, public) = trust(super::device_identity_store::bound_key(c, local))?;
         trust(verify(&public, Domain::OriginalEvent, &bytes, &signature))?;
     }
-    #[cfg(not(any(windows, target_os = "android")))]
+    #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
     {
         let _ = (local, bytes, signature);
         return Err(Error::Trust);
@@ -930,7 +930,7 @@ impl<'a> Admission<'a> {
                 if count >= MAX_SIGNED_EVENTS as i64 {
                     return Err(Error::StorageLimited);
                 }
-                #[cfg(any(windows, target_os = "android"))]
+                #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
                 let signed = {
                     let (key, public) = trust(super::device_identity_store::bound_key(
                         c,
@@ -945,7 +945,12 @@ impl<'a> Admission<'a> {
                         &key,
                     ))?
                 };
-                #[cfg(not(any(windows, target_os = "android")))]
+                #[cfg(not(any(
+                    windows,
+                    target_os = "android",
+                    target_os = "macos",
+                    target_os = "ios"
+                )))]
                 // Signing exists only on Windows and Android; every other build fails closed by design.
                 #[allow(clippy::diverging_sub_expression)]
                 let signed: SignedOriginal = return Err(Error::Trust);

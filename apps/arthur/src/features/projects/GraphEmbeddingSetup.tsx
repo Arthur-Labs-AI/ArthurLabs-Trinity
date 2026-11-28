@@ -1,3 +1,4 @@
+import { graphEmbeddingDisclosure } from "../../i18n/graph-analysis-text";
 import { useEffect, useState, type FormEvent } from "react";
 import type { GraphEmbeddingOption, GraphEmbeddingSelection, Project, ProjectEmbedding } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
@@ -13,6 +14,7 @@ export function GraphEmbeddingFields({ onChange, disabled }: {
   const client = useArthurClient();
   const [options, setOptions] = useState<GraphEmbeddingOption[] | null>(null);
   const [error, setError] = useState(false);
+  const [checks, setChecks] = useState(0);
   const [id, setId] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [consent, setConsent] = useState(false);
@@ -26,7 +28,7 @@ export function GraphEmbeddingFields({ onChange, disabled }: {
       if (active) setError(true);
     });
     return () => { active = false; };
-  }, [client]);
+  }, [client, checks]);
 
   function update(next: GraphEmbeddingOption | undefined, locked: boolean, allowed: boolean) {
     const ready = next && (next.availability === "available" || next.availability === "unchecked");
@@ -62,13 +64,32 @@ export function GraphEmbeddingFields({ onChange, disabled }: {
           {option && (
             <>
               <p>{option.mode === "local"
-                ? t("Local processing keeps text on this device. It requires installed model weights, a compatible runtime and enough memory for the selected model.")
-                : t("Cloud processing requires a provider account and internet access. Future embedding requests send project text and may incur usage charges.")}</p>
+                ? t("Local embeddings are generated on this computer, without an embedding API key.")
+                : graphEmbeddingDisclosure(false)}</p>
               <p>{translate("{count} dimensions", { count: option.dimensions })}</p>
+              {disabled && option.bundled && option.availability === "unchecked" && (
+                <p role="status">{t("Verifying the local embedding model…")}</p>
+              )}
               {option.availability === "unsupported" && <p role="status">{t("This installation has no supported runtime for this model.")}</p>}
-              {option.availability === "notConfigured" && <p role="status">{t("Add the provider credential in AI settings, then reopen this form.")}</p>}
+              {option.availability === "notConfigured" && option.mode === "cloud" && <p role="status">{t("Add the provider credential in AI settings, then reopen this form.")}</p>}
+              {option.bundled && (option.availability === "notConfigured" || option.availability === "unavailable") && (
+                <p role="status">{t("The bundled embedding model could not be loaded. Reinstall Arthur Studio to restore the model.")}</p>
+              )}
+              {option.mode === "local" && !option.bundled && (option.availability === "unreachable" || option.availability === "notConfigured" || option.availability === "unavailable") && (
+                <>
+                  <p role="status">{t("Start Ollama on this computer and run")} <code>ollama pull qwen3-embedding:0.6b</code>.</p>
+                  <button type="button" className="btn" onClick={() => {
+                    setOptions(null);
+                    setError(false);
+                    setConfirmed(false);
+                    onChange(null);
+                    setChecks((count) => count + 1);
+                  }}>{t("Check again")}</button>
+                </>
+              )}
               {option.availability !== "available" && option.availability !== "unchecked" &&
                 option.availability !== "unsupported" && option.availability !== "notConfigured" &&
+                option.mode === "cloud" &&
                 <p role="status">{t("This embedding model is unavailable.")}</p>}
               {option.mode === "cloud" && (
                 <label className="cg2-check">
@@ -146,10 +167,11 @@ export function GraphEmbeddingSetup({ project, onClose }: { project: Project; on
       {config && (
         <>
           <p><strong>{config.identity.model}</strong> · {t("Locked")}</p>
+          {config.identity.mode === "local" && <p>{t("Local embeddings · runs on this computer")}</p>}
           <p>{config.initialization === "paused" ? t("Graph setup is paused on this device.") : t("Model selected. Indexing is pending.")}</p>
           {config.identity.mode === "cloud" && (
             <>
-              {!config.cloudConsent && <p>{t("Cloud permission applies to this device. Future embedding requests may incur usage charges.")}</p>}
+              {!config.cloudConsent && <p>{graphEmbeddingDisclosure(true)}</p>}
               <button type="button" className="btn" disabled={busy} onClick={() => {
                 void run(() => client.setGraphEmbeddingConsent(project.id, !config.cloudConsent));
               }}>

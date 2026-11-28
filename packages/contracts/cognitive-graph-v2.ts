@@ -13,6 +13,8 @@ export interface GraphEmbeddingOption {
   dimensions: number;
   mode: GraphEmbeddingMode;
   availability: GraphEmbeddingAvailability;
+  /** The executable and model are included in the app bundle. */
+  bundled?: boolean;
 }
 
 export interface GraphEmbeddingSelection {
@@ -56,7 +58,7 @@ export function isGraphEmbeddingOption(value: unknown): value is GraphEmbeddingO
   if (!isEmbeddingModel(value)) return false;
   const option = value as Partial<GraphEmbeddingOption>;
   return typeof option.id === "string" && option.id !== "" && typeof option.label === "string" &&
-    isGraphEmbeddingAvailability(option.availability);
+    isGraphEmbeddingAvailability(option.availability) && (option.bundled === undefined || typeof option.bundled === "boolean");
 }
 
 export function isProjectEmbedding(value: unknown): value is ProjectEmbedding {

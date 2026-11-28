@@ -10,9 +10,9 @@ import { isRevisionDiff, type RevisionDiff } from "./lineage";
  */
 
 /** The three separate permissions. None implies another, and an API key is never a permission. */
-export type EvolutionConsentKind = "typesafe" | "synthesis" | "verification";
+export type EvolutionConsentKind = "identity" | "synthesis" | "verification";
 
-export const EVOLUTION_BLOCKERS = ["typesafe_consent", "typesafe_credential", "llm_credential", "synthesis_authorization", "verification_authorization"] as const;
+export const EVOLUTION_BLOCKERS = ["drex_identity_consent", "drex_credential", "llm_credential", "synthesis_authorization", "verification_authorization"] as const;
 export type EvolutionBlocker = (typeof EVOLUTION_BLOCKERS)[number];
 
 export interface EvolutionProviderStatus {
@@ -37,7 +37,7 @@ export interface EvolutionStatus {
   /** Switched on AND ready: new suggestions can be produced. */
   active: boolean;
   blockers: EvolutionBlocker[];
-  typesafe: EvolutionProviderStatus;
+  identity: EvolutionProviderStatus;
   synthesis: EvolutionProviderStatus;
   verification: EvolutionProviderStatus;
   /** The check is the same model family as the suggestion, so it is a self-check, not an independent review. */
@@ -183,9 +183,6 @@ export const EVOLUTION_ERROR_CODES = [
   "storage_failed",
   "not_ready",
   "disclosure_outdated",
-  "invalid_credential",
-  "credential_not_saved",
-  "credential_not_removed",
   "settings_not_saved",
   "consent_not_saved",
   "object_not_found",
@@ -228,7 +225,7 @@ export function isEvolutionStatus(value: unknown): value is EvolutionStatus {
     isBoolean(value.active) &&
     Array.isArray(value.blockers) &&
     value.blockers.every((b) => (EVOLUTION_BLOCKERS as readonly unknown[]).includes(b)) &&
-    isProviderStatus(value.typesafe) &&
+    isProviderStatus(value.identity) &&
     isProviderStatus(value.synthesis) &&
     isProviderStatus(value.verification) &&
     isBoolean(value.sameFamilyVerification)

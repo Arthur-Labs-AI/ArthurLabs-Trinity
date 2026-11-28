@@ -38,6 +38,22 @@ const open = async (client: ArthurClient) => {
 };
 
 describe("ConnectionsScreen", () => {
+  it("zooms the map around the pointer without changing the graph layout", async () => {
+    const { client } = await graph();
+    await open(client);
+    const canvas = map() as unknown as SVGSVGElement;
+    const before = canvas.getAttribute("viewBox")!.split(" ").map(Number);
+    const originalPositions = positions();
+    Object.defineProperty(canvas, "getScreenCTM", { configurable: true, value: () => ({ inverse: () => ({}) }) });
+    Object.defineProperty(canvas, "createSVGPoint", { configurable: true, value: () => ({ x: 0, y: 0, matrixTransform() { return { x: 0, y: 0 }; } }) });
+    fireEvent.wheel(canvas, { deltaY: -100, clientX: 20, clientY: 20 });
+    const after = canvas.getAttribute("viewBox")!.split(" ").map(Number);
+    expect(after[2]!).toBeLessThan(before[2]!);
+    expect(positions()).toEqual(originalPositions);
+    fireEvent.click(node("Faster capture"));
+    expect(node("Faster capture").getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("shows review-only suggestions without claiming inference is incomplete", async () => {
     const { client } = await graph();
     const availability = vi.spyOn(client, "graphAnalysisAvailable").mockReturnValue(true);

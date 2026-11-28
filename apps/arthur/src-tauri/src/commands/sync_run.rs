@@ -82,7 +82,7 @@ impl SyncRunView {
     }
 }
 
-#[cfg(any(windows, target_os = "android"))]
+#[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
 mod imp {
     use super::*;
     use crate::runtime::RuntimeHandle;
@@ -207,7 +207,7 @@ mod imp {
     pub const PORT: u16 = LINK_PORT;
 }
 
-#[cfg(not(any(windows, target_os = "android")))]
+#[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
 mod imp {
     use super::*;
     use crate::runtime::RuntimeHandle;

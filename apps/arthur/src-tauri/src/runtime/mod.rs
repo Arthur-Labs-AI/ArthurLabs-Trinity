@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock, Weak};
 
 pub(crate) mod lan_candidate;
-#[cfg(any(windows, target_os = "android"))]
+#[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
 pub(crate) mod peer_sync;
 // Unforgeable outside this owner module; construction starts no tasks.
 pub(crate) struct TransportOwner(());

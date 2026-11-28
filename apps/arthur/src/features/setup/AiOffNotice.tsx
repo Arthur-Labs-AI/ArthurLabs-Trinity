@@ -11,7 +11,7 @@ export function AiOffNotice({ variant, context = "home", onOpenSettings }: { var
   const client = useArthurClient();
   const ai = useAiConfig();
   const llmOff = ai.isUnavailable("llm");
-  const voiceOff = context === "home" && client.capabilities.voiceCapture && ai.isUnavailable("stt");
+  const voiceOff = context === "home" && client.capabilities.voiceCapture && (ai.recognition?.mode ?? (client.kind === "mobile" ? "system" : "cloud")) === "cloud" && ai.isUnavailable("stt");
   if (!llmOff && !voiceOff) return null;
 
   const lines = [

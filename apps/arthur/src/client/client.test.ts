@@ -227,6 +227,20 @@ describe("mobile client voice capture", () => {
     expect(createArthurClient({ isTauri: true, tauriPlatform: "linux" }).capabilities.voiceCapture).toBe(false);
   });
 
+  it("reports the same typed native voice telemetry on iOS and Android", async () => {
+    const snapshot = { phase: "recording", elapsedMs: 1325, level: 0.38 };
+    const call = vi.fn<Invoke>().mockResolvedValue(snapshot);
+    for (const platform of ["ios", "android"]) {
+      const client = createArthurClient({ isTauri: true, tauriPlatform: platform }, call);
+      expect(client.capabilities.voiceCapture).toBe(true);
+      expect(client.capabilities.speechOutput).toBe(platform === "android");
+      await expect(client.getVoiceStatus()).resolves.toEqual(snapshot);
+    }
+    expect(call.mock.calls).toEqual([["get_voice_status"], ["get_voice_status"]]);
+    call.mockResolvedValue({ ...snapshot, level: 1.5 });
+    await expect(createArthurClient(androidEnv, call).getVoiceStatus()).rejects.toThrow("invalid voice status");
+  });
+
   it("drives the native voice commands and resolves with the persisted voice capture", async () => {
     const call = vi.fn<Invoke>().mockResolvedValueOnce(undefined).mockResolvedValueOnce(voiceCapture);
     const client = createArthurClient(androidEnv, call);
@@ -530,6 +544,36 @@ describe("join another device", () => {
   it("turns a native rejection into a PairingError", async () => {
     const rejected = createArthurClient(env, vi.fn<Invoke>().mockRejectedValue({ code: "invalid_code", message: "That code is not valid." }));
     await expect(rejected.joinPairing("x", "y")).rejects.toMatchObject({ name: "PairingError", code: "invalid_code" });
+  });
+});
+
+describe("pairing camera", () => {
+  it.each(["android", "ios"])("requests access and scans only QR codes on %s", async (tauriPlatform) => {
+    const call = vi.fn<Invoke>()
+      .mockResolvedValueOnce({ camera: "granted" })
+      .mockResolvedValueOnce({ format: "QR_CODE", content: "ARTHUR1:00" })
+      .mockResolvedValueOnce(null);
+    const scanner = createArthurClient({ isTauri: true, tauriPlatform }, call).pairingScanner!;
+
+    await expect(scanner.requestPermission()).resolves.toBe(true);
+    await expect(scanner.scan()).resolves.toBe("ARTHUR1:00");
+    await scanner.cancel();
+    expect(call.mock.calls).toEqual([
+      ["plugin:barcode-scanner|request_permissions"],
+      ["plugin:barcode-scanner|scan", { windowed: true, formats: ["QR_CODE"] }],
+      ["plugin:barcode-scanner|cancel"],
+    ]);
+  });
+});
+
+describe("graph embedding modes", () => {
+  it("only requires the OpenAI embedding credential for a cloud project", async () => {
+    const call = vi.fn<Invoke>()
+      .mockResolvedValueOnce({ embeddingMode: "local", openaiConfigured: false, drexConfigured: true, languageProviderConfigured: true })
+      .mockResolvedValueOnce({ embeddingMode: "cloud", openaiConfigured: false, drexConfigured: true, languageProviderConfigured: true });
+    const client = createArthurClient({ isTauri: true, tauriPlatform: "macos" }, call);
+    expect(await client.getGraphProcessing("local-project")).toMatchObject({ embeddingProviderConfigured: true, credentialsMissing: false });
+    expect(await client.getGraphProcessing("cloud-project")).toMatchObject({ embeddingProviderConfigured: false, credentialsMissing: true });
   });
 });
 

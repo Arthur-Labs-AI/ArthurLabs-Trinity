@@ -1,16 +1,18 @@
-//! Durable nonsecret CNG slot/public-key anchor, through the existing owner.
+//! Durable nonsecret OS key slot/public-key anchor, through the existing owner.
 //! Creating/invalidation states survive crashes; neither state regenerates a key.
 use super::capture_store::CaptureStore;
-use crate::sync_api::security::{
-    identity::*, windows::WindowsIdentity, Result, SecurityError as E,
-};
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+use crate::native_security::apple::AppleIdentity as NativeIdentity;
+#[cfg(windows)]
+use crate::sync_api::security::windows::WindowsIdentity as NativeIdentity;
+use crate::sync_api::security::{identity::*, Result, SecurityError as E};
 use rusqlite::{params, TransactionBehavior};
 use uuid::Uuid;
 // Concrete OS operation under the owner's transaction; no callback or second lock.
 pub(super) fn bound_key(
     c: &rusqlite::Connection,
     local: Uuid,
-) -> Result<(WindowsIdentity, PublicIdentity)> {
+) -> Result<(NativeIdentity, PublicIdentity)> {
     let (slot, key, state): (String, Option<Vec<u8>>, String) = c
         .query_row(
             "SELECT slot,key,state FROM e_identity WHERE singleton=1",
@@ -25,7 +27,7 @@ pub(super) fn bound_key(
     if expected.peer_id() != local {
         return Err(E::Trust);
     }
-    let native = WindowsIdentity::slot(Uuid::parse_str(&slot).map_err(|_| E::Trust)?);
+    let native = NativeIdentity::slot(Uuid::parse_str(&slot).map_err(|_| E::Trust)?);
     if native.public_identity()? != expected {
         return Err(E::Trust);
     }
@@ -33,7 +35,7 @@ pub(super) fn bound_key(
 }
 pub(crate) struct OwnedDeviceIdentity<'a> {
     owner: &'a CaptureStore,
-    key: WindowsIdentity,
+    key: NativeIdentity,
     expected: PublicIdentity,
 }
 impl<'a> OwnedDeviceIdentity<'a> {
@@ -59,7 +61,7 @@ impl<'a> OwnedDeviceIdentity<'a> {
         }
         // Persist the recovery marker BEFORE touching the OS key. A failure leaves
         // 'creating', not an invitation to silently replace a partially created key.
-        let key = WindowsIdentity::slot(slot);
+        let key = NativeIdentity::slot(slot);
         let expected = key.create_identity()?;
         {
             let c = owner.connection.lock().map_err(|_| E::Storage)?;
@@ -101,7 +103,7 @@ impl<'a> OwnedDeviceIdentity<'a> {
             return Err(E::State);
         }
         let expected = PublicIdentity::from_sec1(bytes.ok_or(E::State)?)?;
-        let key = WindowsIdentity::slot(Uuid::parse_str(&slot).map_err(|_| E::State)?);
+        let key = NativeIdentity::slot(Uuid::parse_str(&slot).map_err(|_| E::State)?);
         if key.public_identity()? != expected {
             return Err(E::Trust);
         }

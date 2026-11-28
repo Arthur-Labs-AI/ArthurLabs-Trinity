@@ -10,7 +10,7 @@ import { AiOffNotice } from "../setup/AiOffNotice";
 import { ReviewNotice, heldMessage } from "../review/ReviewNotice";
 import { useReview } from "../review/review-context";
 import { useCaptures } from "../capture/captures-context";
-import type { VoiceFailure } from "../capture/use-captures";
+import { isVoiceBusy, type VoiceFailure } from "../capture/use-captures";
 import { useRelationIndex } from "../graph/relation-index";
 import { useKnowledge } from "../knowledge/knowledge-context";
 import type { OrganizeJob } from "../knowledge/use-knowledge";
@@ -30,8 +30,7 @@ const excerpt = (text: string, max = 160): string => {
 };
 
 /**
- * What each voice failure honestly means today. The native layer deletes the recording on every failure, so the copy
- * never offers a retry of the audio: the user has to speak again or type.
+ * A retryable failure can keep audio in app-private cache. Other failures offer a new recording or typing.
  */
 function describe(failure: VoiceFailure): { title: string; body: string; canRecord: boolean } {
   switch (failure.code) {
@@ -46,6 +45,8 @@ function describe(failure: VoiceFailure): { title: string; body: string; canReco
       return { title: translate("Couldn’t transcribe yet"), body: failure.message, canRecord: false };
     case "no_retained_recording":
       return { title: translate("That recording is gone"), body: failure.message, canRecord: true };
+    case "stt_on_device":
+      return { title: translate("Couldn’t transcribe"), body: failure.message, canRecord: true };
     case "stt_failed":
     case "stt_not_configured":
       return { title: translate("Couldn’t transcribe"), body: translate("{message} The recording isn’t kept, so say it again or type it.", { message: failure.message }), canRecord: failure.code === "stt_failed" };
@@ -165,7 +166,7 @@ function SpeakPage() {
           <div className="skel" style={{ width: "78%" }} />
           <div className="skel" style={{ width: "54%" }} />
         </div>
-        <p className="m-fine-left">{t("Your recording is being turned into text. It isn’t kept.")}</p>
+        <p className="m-fine-left">{t("Arthur is turning your recording into text. The audio is deleted after transcription unless a retry is available.")}</p>
       </div>
     );
   }
@@ -192,7 +193,7 @@ function SpeakPage() {
             </button>
           )}
           {voice && (
-            <button type="button" className="m-micbtn" aria-label={t("Speak instead")} disabled={voiceState !== "idle"} onClick={() => { setTyping(false); void startVoice(); }}>
+            <button type="button" className="m-micbtn" aria-label={t("Speak instead")} disabled={isVoiceBusy(voiceState)} onClick={() => { setTyping(false); void startVoice(); }}>
               <Icon name="mic" />
             </button>
           )}
@@ -212,7 +213,7 @@ function SpeakPage() {
         {t("Capture a thought…")}
       </button>
       <div className="m-acts">
-        <button type="button" className="m-speak" onClick={() => void startVoice()} disabled={voiceState !== "idle"}>
+        <button type="button" className="m-speak" onClick={() => void startVoice()} disabled={isVoiceBusy(voiceState)}>
           <Icon name="mic" />
           {t("Speak")}
         </button>

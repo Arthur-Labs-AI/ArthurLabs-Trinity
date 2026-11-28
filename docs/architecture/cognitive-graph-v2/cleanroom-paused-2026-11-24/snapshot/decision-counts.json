@@ -1,0 +1,29 @@
+{
+  "one": {
+    "{\"detail\": {\"outcome\": \"no_relation\"}, \"state\": \"classified\"}": 395,
+    "{\"detail\": {\"direction\": \"b_to_a\", \"kind\": \"supersedes\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 2,
+    "{\"detail\": {\"direction\": \"a_to_b\", \"kind\": \"supports\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 1,
+    "{\"detail\": {\"direction\": \"symmetric\", \"kind\": \"duplicates\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 2,
+    "{\"detail\": {\"direction\": \"b_to_a\", \"kind\": \"supports\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 2,
+    "{\"detail\": {\"direction\": \"symmetric\", \"kind\": \"contradicts\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 1
+  },
+  "two": {
+    "{\"detail\": {\"outcome\": \"no_relation\"}, \"state\": \"classified\"}": 355,
+    "{\"detail\": {\"direction\": \"b_to_a\", \"kind\": \"supersedes\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 2,
+    "{\"detail\": {\"direction\": \"b_to_a\", \"kind\": \"supports\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 5,
+    "{\"detail\": {\"direction\": \"b_to_a\", \"kind\": \"extends\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 3,
+    "{\"detail\": {\"direction\": \"a_to_b\", \"kind\": \"depends_on\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 4,
+    "{\"detail\": {\"direction\": \"a_to_b\", \"kind\": \"extends\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 3,
+    "{\"detail\": {\"direction\": \"a_to_b\", \"kind\": \"supports\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 1
+  },
+  "effective": {
+    "{\"detail\": {\"outcome\": \"no_relation\"}, \"state\": \"classified\"}": 354,
+    "{\"detail\": {\"direction\": \"b_to_a\", \"kind\": \"supersedes\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 2,
+    "{\"detail\": {\"direction\": \"b_to_a\", \"kind\": \"supports\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 5,
+    "{\"detail\": {\"direction\": \"b_to_a\", \"kind\": \"extends\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 3,
+    "{\"detail\": {\"direction\": \"a_to_b\", \"kind\": \"depends_on\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 4,
+    "{\"detail\": {\"direction\": \"a_to_b\", \"kind\": \"extends\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 3,
+    "{\"detail\": {\"direction\": \"a_to_b\", \"kind\": \"supports\", \"outcome\": \"relation\"}, \"state\": \"classified\"}": 1
+  },
+  "s1_s2_disagreements": 15
+}

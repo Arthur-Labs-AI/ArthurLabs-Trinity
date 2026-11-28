@@ -40,6 +40,8 @@ pub fn serve_once(
                     && request.ends_with(b"0\r\n\r\n")
                 {
                     break;
+                } else if head.starts_with("get ") || head.starts_with("head ") {
+                    break;
                 }
             }
         }
@@ -88,6 +90,8 @@ pub fn serve_sequence(
                         if have >= len.trim().parse::<usize>().unwrap() {
                             break;
                         }
+                    } else if head.starts_with("get ") || head.starts_with("head ") {
+                        break;
                     }
                 }
             }

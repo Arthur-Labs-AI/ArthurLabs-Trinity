@@ -2,7 +2,7 @@
 //!
 //! Two SEPARATE authorizations, each tied to the disclosure version below: if the text or the data sent changes, the version is bumped
 //! (a test pins the text to it) and an older grant stops counting. Neither is implied by the OpenAI key, by AI & Voice setup, by
-//! TypeSafe consent, or by each other. They state only what Arthur does; they do not promise anything about OpenAI's retention.
+//! Drex identity consent, or by each other. They state only what Arthur does; they do not promise anything about OpenAI's retention.
 
 pub const SYNTHESIS_DISCLOSURE_VERSION: &str = "openai-synthesis-2026-10-v1";
 pub const VERIFICATION_DISCLOSURE_VERSION: &str = "openai-verification-samefamily-2026-10-v1";

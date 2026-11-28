@@ -223,3 +223,104 @@
   flex: none;
   margin-top: 3px;
 }
+
+/* Project creation is a focused task, separate from the selector popover. */
+.proj-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(0 0 0 / 68%);
+}
+.proj-dialog {
+  width: min(480px, 100%);
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  padding: 24px;
+  background: var(--overlay);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 8px);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 45%);
+}
+.proj-dialog-title {
+  margin: 0 0 20px;
+  font-size: 1.2rem;
+  line-height: 1.25;
+}
+.proj-dialog .proj-form {
+  gap: 16px;
+  padding: 0;
+  border: 0;
+}
+.proj-dialog .cg2-fields {
+  gap: 12px;
+  padding: 14px;
+  border-color: var(--line);
+}
+.proj-dialog .proj-form-actions {
+  justify-content: flex-end;
+}
+
+/* The current project and project actions have distinct visual roles. */
+.proj-menu-heading {
+  padding: 8px 10px 4px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+.proj-list button { height: 36px; padding: 0 10px; border: 1px solid transparent; }
+.proj-list button[aria-current="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+  font-weight: 600;
+}
+.proj-current { display: inline-flex; color: var(--accent); order: 2; }
+.proj-count { order: 1; font-size: 11px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.proj-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 8px 2px 2px;
+  border-top-color: var(--line);
+}
+.proj-action {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  font-size: 12px;
+  text-align: left;
+}
+.proj-action:hover { background: var(--hover); color: var(--ink); }
+.proj-action:focus-visible, .proj-list button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.proj-action--new { grid-column: 1 / -1; color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+.proj-action--new:hover { background: var(--selected); color: var(--accent); }
+.proj-action-icon { width: 16px; text-align: center; font-size: 18px; line-height: 1; }
+
+.proj-label {
+  padding: 0 8px 4px;
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.proj-btn {
+  background: var(--overlay);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.proj-btn:hover,
+.proj-btn[aria-expanded="true"] {
+  background: var(--selected);
+  border-color: var(--accent-line);
+}
+.proj-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
