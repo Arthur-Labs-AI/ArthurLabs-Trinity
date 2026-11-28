@@ -58,7 +58,13 @@ export function Shell({ children }: { children: ReactNode }) {
 
   // A recording must never run invisibly: show it whenever the composer itself is not on screen.
   const composerVisible = screen === "home" || captureOpen;
-  const showRecording = !composerVisible && (voiceState === "recording" || voiceState === "starting" || voiceState === "transcribing");
+  const recordingLabel = voiceState === "requesting_permission" ? t("Requesting microphone permission…")
+    : voiceState === "ready" ? t("Recording limit reached")
+    : voiceState === "finalizing" ? t("Finalizing recording…")
+    : voiceState === "transcribing" ? translate("Transcribing")
+    : voiceState === "starting" || voiceState === "recording" ? translate("Recording")
+    : null;
+  const showRecording = !composerVisible && recordingLabel !== null;
 
   return (
     <div className={trinity ? "app app--trinity" : "app"}>
@@ -73,8 +79,8 @@ export function Shell({ children }: { children: ReactNode }) {
         {showRecording && (
           <div className="rec-pill">
             <i className="dot" aria-hidden="true" />
-            <span>{voiceState === "transcribing" ? translate("Transcribing") : translate("Recording")}</span>
-            {voiceState === "recording" && (
+            <span>{recordingLabel}</span>
+            {(voiceState === "recording" || voiceState === "ready") && (
               <button type="button" className="btn" onClick={() => void stopVoice()} aria-label={t("Stop recording from the sidebar")}>
                 {t("Stop")}
               </button>
