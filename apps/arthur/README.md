@@ -165,6 +165,20 @@ Desktop Home and Quick Capture use the same Rust capture, retry and persistence 
 macOS 15+ uses AVFoundation (16 kHz mono AAC/M4A). Windows uses WASAPI (mono PCM WAV).
 Both supply recording time and microphone level. Desktop builds also require CMake.
 
+On Windows, building also needs LLVM for `libclang`, which `whisper-rs` uses to generate
+its bindings. Install both, then open a new terminal:
+
+```powershell
+winget install Kitware.CMake
+winget install LLVM.LLVM
+```
+
+If the build still reports `Unable to find libclang`, set `LIBCLANG_PATH` to the LLVM
+`bin` folder, usually `C:\Program Files\LLVM\bin`.
+
+If `whisper-rs-sys` reports `'stdio.h' file not found`, `libclang` cannot see the Windows C
+headers. Build from the Developer PowerShell that Visual Studio installs.
+
 On macOS, System uses Apple Speech with on-device recognition required. Test it from a
 bundled `.app` with the speech usage description rather than a bare Tauri dev binary.
 On Windows, System uses an installed Microsoft SAPI desktop dictation engine for the
