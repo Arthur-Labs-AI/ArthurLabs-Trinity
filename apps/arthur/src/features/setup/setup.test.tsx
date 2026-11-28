@@ -323,7 +323,7 @@ describe("Settings → AI & Voice", () => {
     expect(await client.getVoiceRecognition()).toMatchObject({ mode: "local", modelState: "missing" });
   });
 
-  it("only offers a provider key for Cloud voice recording on a phone", async () => {
+  it("offers every provider key on a phone, whatever the speech mode", async () => {
     phone.start();
     renderMobile(createPreviewClient({ distillation: NOTHING, ai: { credentials: [] } }));
     fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
@@ -332,11 +332,11 @@ describe("Settings → AI & Voice", () => {
     const provider = await within(section).findByRole("group", { name: "OpenAI" });
     fireEvent.click(within(provider).getByRole("button", { name: "Add key" }));
     expect(within(provider).getByLabelText("OpenAI API key")).toBeTruthy();
-    expect(within(section).queryByRole("group", { name: "Drex" })).toBeNull();
-    expect(within(section).queryByRole("group", { name: "OpenCode Go" })).toBeNull();
+    expect(within(section).getByRole("group", { name: "Drex" })).toBeTruthy();
+    expect(within(section).getByRole("group", { name: "OpenCode Go" })).toBeTruthy();
 
     fireEvent.change(selector, { target: { value: "local" } });
     expect(await within(section).findByRole("button", { name: "Download model" })).toBeTruthy();
-    expect(within(section).queryByLabelText(/API key/)).toBeNull();
+    expect(within(section).getByRole("group", { name: "OpenAI" })).toBeTruthy();
   });
 });

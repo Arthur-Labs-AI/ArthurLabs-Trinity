@@ -16,7 +16,7 @@ import { PROVIDER_SETTINGS_COPY } from "../../i18n/provider-settings-text";
 type Variant = "desktop" | "mobile";
 
 /**
- * Desktop groups providers by role. Mobile only exposes the chosen voice mode and its key when required.
+ * Desktop groups providers by role. Mobile lists every provider key, and the speech row in Cloud mode.
  * Credential controls act on the provider account and show only whether its key is saved.
  */
 export function AiVoiceSettings({ variant }: { variant: Variant }) {
@@ -50,8 +50,7 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
     if (row.capability === "stt") return client.capabilities.voiceCapture && ai.recognition?.mode === "cloud";
     return !mobile && (row.capability !== "tts" || client.capabilities.speechOutput);
   });
-  const providers = mobile ? config.providers.filter((provider) => rows.some((row) => row.provider === provider.id)) : config.providers;
-  const language = rows.find((row) => row.capability === "llm");
+    const language = rows.find((row) => row.capability === "llm");
   const providerOf = (row: AiCapabilityStatus): AiProviderStatus | undefined => config.providers.find((p) => p.id === row.provider);
 
   const resetTests = () => {
@@ -204,19 +203,19 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
   return (
     <div className="ai" data-variant={variant}>
       {client.capabilities.voiceCapture && <VoiceRecognitionPanel buttonClass={btn} />}
-      {mobile ? providers.map((provider) => renderProvider(provider)) : (
+      {mobile ? config.providers.map((provider) => renderProvider(provider)) : (
         <>
           <section className="ai-provider-group" aria-labelledby="ai-system-two">
             <h4 id="ai-system-two">{t("System Two")} <span>{t("Text generation")}</span></h4>
             <p>{PROVIDER_SETTINGS_COPY.textChoice}</p>
             <p className="ai-fine">{t("These features send relevant text to the selected cloud provider.")}</p>
-            {providers.filter((provider) => provider.id !== "drex").map((provider) => renderProvider(provider, true))}
+            {config.providers.filter((provider) => provider.id !== "drex").map((provider) => renderProvider(provider, true))}
             {switchError && <p role="alert" className="alert">{switchError}</p>}
             {languageChanged && <p role="status">{t("Restart Arthur to use the selected provider in Thought Evolution.")}</p>}
           </section>
           <section className="ai-provider-group" aria-labelledby="ai-system-one">
             <h4 id="ai-system-one">{t("System One")} <span>{t("Classification")}</span></h4>
-            {providers.filter((provider) => provider.id === "drex").map((provider) => renderProvider(provider))}
+            {config.providers.filter((provider) => provider.id === "drex").map((provider) => renderProvider(provider))}
           </section>
           <p className="ai-fine">{PROVIDER_SETTINGS_COPY.voiceAndEmbeddings}</p>
         </>
