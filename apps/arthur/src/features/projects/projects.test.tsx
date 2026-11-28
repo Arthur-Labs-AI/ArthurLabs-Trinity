@@ -151,6 +151,27 @@ describe("Desktop project selector", () => {
     expect(within(menu).queryByLabelText("Embedding model")).toBeNull();
   });
 
+  it("creates a local graph project with no cloud consent or key", async () => {
+    const client = createPreviewClient({
+      ai: { credentials: [] },
+      graphEmbeddingOptions: [{
+        id: "qwen3-0.6b", provider: "local-qwen", model: "Qwen/Qwen3-Embedding-0.6B",
+        label: "Qwen3-Embedding-0.6B", revision: "fixture", dimensions: 1024, mode: "local", availability: "unchecked", bundled: true,
+      }],
+    });
+    renderApp(client);
+    fireEvent.click(within(await openMenu()).getByRole("button", { name: "New project" }));
+    const form = within(screen.getByRole("form", { name: "New project" }));
+    fireEvent.change(form.getByLabelText("Project name"), { target: { value: "Local graph" } });
+    fireEvent.change(await form.findByLabelText("Embedding model"), { target: { value: "qwen3-0.6b" } });
+    expect(form.queryByLabelText("Allow cloud embeddings for this project on this device")).toBeNull();
+    fireEvent.click(form.getByLabelText("I understand this project’s embedding model cannot be changed"));
+    fireEvent.click(form.getByRole("button", { name: "Create" }));
+    await within(rail()).findByRole("button", { name: "Project: Local graph" });
+    const active = await client.getActiveProject();
+    expect(await client.getGraphEmbedding(active.id)).toMatchObject({ identity: { mode: "local" }, cloudConsent: false });
+  });
+
   it("refuses a duplicate name with the reason, and changes nothing", async () => {
     const { client } = await world();
     renderApp(client);

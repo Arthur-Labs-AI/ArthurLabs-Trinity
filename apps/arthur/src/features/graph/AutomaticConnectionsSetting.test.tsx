@@ -52,14 +52,11 @@ describe("Automatic Connections setting (desktop)", () => {
 });
 
 describe("Automatic Connections setting (mobile)", () => {
-  it("lives in Settings, off by default, and enables", async () => {
+  it("keeps the controls out of phone Settings", async () => {
     phone.start();
     renderMobile(client());
     fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
-    const box = await toggle();
-    expect(box.checked).toBe(false);
-    fireEvent.click(box);
-    await waitFor(() => expect(box.checked).toBe(true));
-    expect(screen.getByText(AUTOMATIC_CONNECTIONS_WARNING)).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Voice recording" })).toBeTruthy();
+    expect(screen.queryByRole("switch", { name: "Automatic Connections" })).toBeNull();
   });
 });

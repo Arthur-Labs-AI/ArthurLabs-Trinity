@@ -1,0 +1,12 @@
+{
+  "dev.kaloyan.arthur.arthurlabs": {
+    "graph-generation-6e434e5e-8c40-4d3b-90f3-7661ee12f677.jsonl": "a0895ee0fbfc2376db211790a65143e1cbcc355785c9880e7a4124ee3a62bb0a",
+    "graph-diagnostic-spend.sqlite": "6523a12a0d0b89626397ceb9ab9a12be96986dde3410a0a6cd0aba15af78e5cc",
+    "arthur.db": "322072d3a31ac2baa70d91739b937dacf407bb0037a87612c9ad68a58fa11482"
+  },
+  "dev.kaloyan.arthur.remediation-review-final": {
+    "graph-generation-6e434e5e-8c40-4d3b-90f3-7661ee12f677.jsonl": "03ca03b1ce2dba1013e307d2844961405db198e16c39af0deeb015fda2cd6805",
+    "graph-diagnostic-spend.sqlite": "2c9c878e834b3f432feba1ee0ba3ad5f6fc2510c4fcabd8ad86b1b107805a681",
+    "arthur.db": "6f289d23a3e77a0146a5601266db3b7f60e76ec829b398ab892b28932710bd5d"
+  }
+}

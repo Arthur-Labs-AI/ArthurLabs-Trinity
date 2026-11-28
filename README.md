@@ -5,7 +5,7 @@ React, TypeScript and Rust. The product lives in [`apps/arthur`](apps/arthur).
 One native runtime owns its app-local SQLite store; the UI accesses it through
 `ArthurClient` and native commands.
 
-The app supports text and Android voice capture, distillation into knowledge
+The app supports text and mobile voice capture, distillation into knowledge
 objects with source provenance, projects, relations, immutable revision history,
 recall, and review-first evolution. Model responses propose candidates; native
 code validates authority, source spans and expected revisions before committing.

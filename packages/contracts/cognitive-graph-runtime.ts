@@ -112,8 +112,9 @@ export interface Processing {
   running: boolean;
   phase: string | null;
   error: string | null;
-  /** The embedding provider has a saved credential. */
+  /** The cloud embedding provider has a saved key, or the project uses local embeddings. */
   embeddingProviderConfigured: boolean;
+  embeddingMode?: "local" | "cloud";
   languageProvider?: "openai" | "opencode";
   languageProviderConfigured?: boolean;
   budgetUnlimited?: boolean;

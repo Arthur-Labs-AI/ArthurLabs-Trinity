@@ -1,11 +1,17 @@
+import { useAiConfig } from "../setup/ai-config-context";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Capture, MicrophonePermissionState, VoiceCaptureErrorCode } from "@arthur/contracts";
+import type { Capture, MicrophonePermissionState, VoiceCaptureErrorCode, VoiceCapturePhase, VoiceCaptureStatus, SpeechRecognitionMode } from "@arthur/contracts";
 import { VoiceCaptureError } from "../../client/arthur-client";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useProjects } from "../projects/projects-context";
-import { translate } from "../../i18n";
+import { getLanguage, translate } from "../../i18n";
 
-export type VoiceState = "idle" | "starting" | "recording" | "transcribing";
+export type VoiceState = VoiceCapturePhase;
+
+export function isVoiceBusy(phase: VoiceState): boolean {
+  return phase === "requesting_permission" || phase === "starting" || phase === "recording" ||
+    phase === "ready" || phase === "finalizing" || phase === "transcribing" || phase === "cancelling";
+}
 
 /** Why the last voice attempt failed. `message` is safe to show; `code` lets a screen explain what happens next. */
 export interface VoiceFailure {
@@ -36,7 +42,7 @@ export interface CapturesState {
    * Transcribes again the recording that was kept after a retryable failure (`voiceFailure.code === "stt_retryable"`),
    * without recording again.
    */
-  retryVoice: () => Promise<void>;
+  retryVoice: () => Promise<boolean>;
   /** Deletes the recording kept for a retry, and clears the failure that offered it. */
   discardVoice: () => Promise<void>;
   /** Discards an in-progress recording without transcribing it. */
@@ -51,9 +57,11 @@ export interface CapturesState {
   /** Resolves true when the capture was durably saved. */
   save: (content: string) => Promise<boolean>;
   voiceState: VoiceState;
+  voiceMode: SpeechRecognitionMode;
+  voiceSample: VoiceCaptureStatus;
   startVoice: () => Promise<void>;
   /** Stops recording and waits for the transcript to be saved as a capture. */
-  stopVoice: () => Promise<void>;
+  stopVoice: () => Promise<boolean>;
   /**
    * Runs `listener` once for every capture that was durably saved (typed or voice), AFTER it is persisted and shown.
    * A listener can never fail or delay a capture: its errors are swallowed here. Returns the unsubscribe function.
@@ -66,6 +74,8 @@ const failureOf = (error: unknown): VoiceFailure => ({ code: error instanceof Vo
 
 export function useCapturesState(): CapturesState {
   const client = useArthurClient();
+  const { recognition } = useAiConfig();
+  const [voiceMode, setVoiceMode] = useState<SpeechRecognitionMode>("cloud");
   const { activeProjectId, dataVersion } = useProjects();
   // The project a capture is made in is the one active when it is made, read at that moment (not at render time).
   const activeRef = useRef<string | null>(activeProjectId);
@@ -78,15 +88,22 @@ export function useCapturesState(): CapturesState {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [voiceState, setVoiceState] = useState<VoiceState>("idle");
+  const [voiceSample, setVoiceSample] = useState<VoiceCaptureStatus>({ phase: "idle", elapsedMs: 0, level: 0 });
   const [voiceFailure, setVoiceFailure] = useState<VoiceFailure | null>(null);
   // Mirrors "a recording is kept for a retry", so leaving the retry flow by any route can delete it.
   const keptRef = useRef(false);
   const [micPermission, setMicPermission] = useState<MicrophonePermissionState>("unknown");
   // Mirrors `voiceState` so event handlers and cleanup see the current value.
   const voiceRef = useRef<VoiceState>("idle");
+  const voiceGeneration = useRef(0);
   const changeVoiceState = useCallback((next: VoiceState) => {
     voiceRef.current = next;
     setVoiceState(next);
+    setVoiceSample((previous) => ({
+      phase: next,
+      elapsedMs: next === "finalizing" || next === "cancelling" ? previous.elapsedMs : 0,
+      level: 0,
+    }));
   }, []);
 
   useEffect(() => {
@@ -193,7 +210,10 @@ export function useCapturesState(): CapturesState {
       try {
         const wasKept = keptRef.current;
         addCapture(await client.createCapture({ source: "text", content, projectId: await currentProjectId() }));
-        if (wasKept) void client.discardVoiceRecording().catch(() => undefined); // typing it instead leaves the retry flow
+        if (wasKept) {
+          void client.discardVoiceRecording().catch(() => undefined);
+          if (voiceRef.current === "retryable") changeVoiceState("cancelled");
+        }
         return true;
       } catch (failure) {
         setError(messageOf(failure));
@@ -202,60 +222,78 @@ export function useCapturesState(): CapturesState {
         setSaving(false);
       }
     },
-    [client, addCapture, currentProjectId],
+    [client, addCapture, currentProjectId, changeVoiceState],
   );
 
+  const reportVoiceFailure = useCallback((failure: unknown) => {
+    const reason = failureOf(failure);
+    setError(reason.message);
+    setVoiceFailure(reason);
+    changeVoiceState(reason.code === "stt_retryable" ? "retryable" :
+      reason.code === "recording_interrupted" ? "interrupted" : "failed");
+    if (reason.code === "microphone_permission_denied") void refreshMicPermission();
+  }, [changeVoiceState, refreshMicPermission]);
+
   const startVoice = useCallback(async () => {
-    if (voiceRef.current !== "idle") return;
-    changeVoiceState("starting");
+    if (isVoiceBusy(voiceRef.current) || (client.kind !== "preview" && !recognition)) return;
+    const mode = recognition?.mode ?? "cloud";
+    setVoiceMode(mode);
+    voiceGeneration.current++;
+    changeVoiceState(micPermission === "granted" ? "starting" : "requesting_permission");
     setError(null);
     setVoiceFailure(null);
     try {
-      await client.startVoiceCapture();
+      const project = await currentProjectId();
+      if (client.kind === "preview") await client.startVoiceCapture(project, getLanguage());
+      else await client.startVoiceCapture(project, getLanguage(), mode);
       setMicPermission("granted");
       changeVoiceState("recording");
     } catch (failure) {
-      setError(messageOf(failure));
-      const reason = failureOf(failure);
-      setVoiceFailure(reason);
-      changeVoiceState("idle");
-      if (reason.code === "microphone_permission_denied") void refreshMicPermission();
+      reportVoiceFailure(failure);
     }
-  }, [client, changeVoiceState, refreshMicPermission]);
+  }, [client, changeVoiceState, currentProjectId, micPermission, recognition, reportVoiceFailure]);
 
   const stopVoice = useCallback(async () => {
-    if (voiceRef.current !== "recording") return;
-    changeVoiceState("transcribing");
+    if (voiceRef.current !== "recording" && voiceRef.current !== "ready") return false;
+    changeVoiceState(client.kind === "preview" ? "transcribing" : "finalizing");
     try {
-      addCapture(await client.finishVoiceCapture(await currentProjectId()));
+      addCapture(await client.finishVoiceCapture());
+      changeVoiceState("saved");
+      return true;
     } catch (failure) {
-      setError(messageOf(failure));
-      setVoiceFailure(failureOf(failure));
-    } finally {
-      changeVoiceState("idle");
+      reportVoiceFailure(failure);
+      return false;
     }
-  }, [client, addCapture, changeVoiceState, currentProjectId]);
+  }, [client, addCapture, changeVoiceState, reportVoiceFailure]);
 
   const retryVoice = useCallback(async () => {
-    if (voiceRef.current !== "idle") return;
+    if (voiceRef.current !== "retryable") return false;
     changeVoiceState("transcribing");
     setError(null);
     setVoiceFailure(null);
     try {
-      addCapture(await client.retryVoiceTranscription(await currentProjectId()));
+      addCapture(await client.retryVoiceTranscription());
+      changeVoiceState("saved");
+      return true;
     } catch (failure) {
-      setError(messageOf(failure));
-      setVoiceFailure(failureOf(failure));
-    } finally {
-      changeVoiceState("idle");
+      reportVoiceFailure(failure);
+      return false;
     }
-  }, [client, addCapture, changeVoiceState, currentProjectId]);
+  }, [client, addCapture, changeVoiceState, reportVoiceFailure]);
 
   const discardVoice = useCallback(async () => {
-    setVoiceFailure((current) => (current?.code === "stt_retryable" ? null : current));
-    setError(null);
-    await client.discardVoiceRecording().catch(() => undefined);
-  }, [client]);
+    if (voiceRef.current !== "retryable") return;
+    changeVoiceState("cancelling");
+    try {
+      await client.discardVoiceRecording();
+      setVoiceFailure(null);
+      setError(null);
+      changeVoiceState("cancelled");
+    } catch (failure) {
+      setError(messageOf(failure));
+      changeVoiceState("retryable");
+    }
+  }, [client, changeVoiceState]);
 
   const openAppSettings = useCallback(async () => {
     try {
@@ -265,36 +303,80 @@ export function useCapturesState(): CapturesState {
     }
   }, [client]);
 
-  const cancelVoice = useCallback(async () => {
-    if (voiceRef.current !== "recording") return;
-    changeVoiceState("idle");
-    await client.cancelVoiceCapture().catch(() => undefined);
-  }, [client, changeVoiceState]);
+  const cancelVoice = useCallback(async (interrupted = false) => {
+    const previous = voiceRef.current;
+    if (previous !== "recording" && previous !== "ready") return;
+    changeVoiceState("cancelling");
+    try {
+      await client.cancelVoiceCapture();
+      if (interrupted) {
+        reportVoiceFailure(new VoiceCaptureError("recording_interrupted", translate("Recording stopped because Arthur left the foreground. Nothing was saved.")));
+      } else {
+        changeVoiceState("cancelled");
+      }
+    } catch (failure) {
+      setError(messageOf(failure));
+      changeVoiceState(previous); // The native service still owns the recording.
+    }
+  }, [client, changeVoiceState, reportVoiceFailure]);
 
   const dismissVoiceFailure = useCallback(() => {
-    // Dismissing the retry card is leaving the retry flow: the kept recording goes with it.
-    if (keptRef.current) void client.discardVoiceRecording().catch(() => undefined);
-    setVoiceFailure(null);
-  }, [client]);
+    if (keptRef.current) {
+      void discardVoice();
+    } else {
+      setVoiceFailure(null);
+    }
+  }, [discardVoice]);
 
-  // Recording never continues in the background: if the screen is left or hidden, discard it.
+  // The platform owns time, amplitude, and spontaneous transitions. Keep at most one IPC read in flight.
+  const observeVoice = voiceState === "recording" || voiceState === "ready" || voiceState === "finalizing";
   useEffect(() => {
-    const discard = () => {
-      if (voiceRef.current !== "recording") return;
-      changeVoiceState("idle");
-      setError(translate("Recording stopped because Arthur left the foreground. Nothing was saved."));
-      setVoiceFailure({ code: "recording_interrupted", message: translate("Recording stopped because Arthur left the foreground. Nothing was saved.") });
-      void client.cancelVoiceCapture().catch(() => undefined);
+    if (!observeVoice) return;
+    let active = true;
+    let next: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      try {
+        const generation = voiceGeneration.current;
+        const native = await client.getVoiceStatus();
+        if (!active || generation !== voiceGeneration.current) return;
+        if (voiceRef.current === "recording" || voiceRef.current === "ready") {
+          if (native.phase === "ready" && document.visibilityState === "hidden") {
+            void cancelVoice(true);
+          } else if (native.phase === "ready" && voiceRef.current !== "ready") {
+            changeVoiceState("ready");
+          } else if (native.phase === "interrupted" || native.phase === "failed") {
+            // Finish consumes the native error and clears the backend session without transcribing.
+            void stopVoice();
+            return;
+          }
+          setVoiceSample(native);
+        } else if (voiceRef.current === "finalizing" && native.phase === "transcribing") {
+          changeVoiceState("transcribing");
+        }
+      } catch {
+        // A telemetry failure must not prevent Stop or Discard from reaching the recorder.
+      } finally {
+        if (active) next = setTimeout(() => void poll(), 100);
+      }
     };
+    void poll();
+    return () => {
+      active = false;
+      clearTimeout(next);
+    };
+  }, [client, observeVoice, stopVoice, cancelVoice, changeVoiceState]);
+
+  // Native lifecycle handlers cover suspension even when the webview cannot run.
+  useEffect(() => {
     const onVisibilityChange = () => {
-      if (document.visibilityState === "hidden") discard();
+      if (document.visibilityState === "hidden") void cancelVoice(true);
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      if (voiceRef.current === "recording") void client.cancelVoiceCapture().catch(() => undefined);
+      if (voiceRef.current === "recording" || voiceRef.current === "ready") void client.cancelVoiceCapture().catch(() => undefined);
     };
-  }, [client, changeVoiceState]);
+  }, [client, cancelVoice]);
 
-  return { status, captures, captureOf, ensure, saving, error, save, voiceState, startVoice, stopVoice, voiceFailure, dismissVoiceFailure, micPermission, micKnownGranted: micPermission === "granted", openAppSettings, retryVoice, discardVoice, cancelVoice, subscribe };
+  return { status, captures, captureOf, ensure, saving, error, save, voiceState, voiceMode, voiceSample, startVoice, stopVoice, voiceFailure, dismissVoiceFailure, micPermission, micKnownGranted: micPermission === "granted", openAppSettings, retryVoice, discardVoice, cancelVoice, subscribe };
 }

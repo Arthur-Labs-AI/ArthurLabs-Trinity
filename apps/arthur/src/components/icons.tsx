@@ -147,13 +147,7 @@ export function KindGlyph({ kind }: { kind: KnowledgeObjectKind }) {
   );
 }
 
-/** An A drawn as two legs meeting at one node, held in a rounded frame. The node is the only accent-coloured part. */
+/** The ArthurLabs symbol. The adjacent product name supplies its accessible label. */
 export function Mark({ size = 24 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <rect x=".75" y=".75" width="22.5" height="22.5" rx="6.5" stroke="var(--line)" strokeWidth="1.5" />
-      <path d="M7 16.5 12 7l5 9.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="12" cy="7" r="2.1" fill="var(--accent)" />
-    </svg>
-  );
+  return <span className="brand-mark" style={{ width: size, height: size }} aria-hidden="true" />;
 }

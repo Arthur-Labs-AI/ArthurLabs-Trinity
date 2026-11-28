@@ -41,6 +41,15 @@ pub fn delete_provider_credential(ai: Ai<'_>, provider: String) -> Result<AiConf
     ai.delete_credential(&provider)
 }
 
+#[tauri::command]
+pub fn select_language_provider(
+    ai: Ai<'_>,
+    provider: String,
+    contributor_consent: Option<bool>,
+) -> Result<AiConfig, AiError> {
+    ai.select_language_provider(&provider, contributor_consent == Some(true))
+}
+
 /// A bounded, token-free check of the credential for one capability.
 #[tauri::command]
 pub async fn test_provider(ai: Ai<'_>, capability: String) -> Result<ProviderTestResult, AiError> {

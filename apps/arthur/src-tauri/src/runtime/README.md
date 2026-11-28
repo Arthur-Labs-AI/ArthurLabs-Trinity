@@ -122,7 +122,7 @@ runtime/ownership files, and retained working-tree bytes (including CRLF) for un
 files and the external revision-diff fixture. The same `cargo test --lib` command there gave
 **881 passed / 5 failed / 22 ignored**, with exactly the following same failures and assertions:
 
-- `jev::tests::the_real_transport_posts_json_with_a_bearer_header_and_never_leaks_the_key_in_errors`:
+- `drex_identity::tests::the_real_transport_posts_json_with_a_bearer_header_and_never_leaks_the_key_in_errors`:
   the local dead-endpoint request returns `Timeout`, while the unchanged test expects `Network`.
 - `synthesis::architecture_tests::a_same_family_pass_is_wired_to_hold_for_review_and_the_shipped_verifier_is_not_called_independent`:
   an LF-only multiline source needle does not match CRLF.

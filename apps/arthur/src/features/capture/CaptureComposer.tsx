@@ -4,23 +4,21 @@ import { useVoiceAvailable } from "../setup/ai-config-context";
 import { Icon } from "../../components/icons";
 import { useProjects } from "../projects/projects-context";
 import { useCaptures } from "./captures-context";
-import type { VoiceState } from "./use-captures";
+import { isVoiceBusy, type VoiceState } from "./use-captures";
 import "./capture.css";
 import { useT, msg, lazyMessages, translate } from "../../i18n";
 
 const VOICE_STATUS: Partial<Record<VoiceState, string>> = lazyMessages({
+  requesting_permission: msg("Requesting microphone permission…"),
+  ready: msg("Recording limit reached"),
+  finalizing: msg("Finalizing recording…"),
   starting: msg("Starting the microphone…"),
   recording: msg("Recording…"),
   transcribing: msg("Transcribing…"),
 });
 
-/** Elapsed recording time: the only live signal that is true without access to the audio level. */
-function RecTimer() {
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    const id = window.setInterval(() => setSeconds((value) => value + 1), 1000);
-    return () => window.clearInterval(id);
-  }, []);
+function RecTimer({ elapsedMs }: { elapsedMs: number }) {
+  const seconds = Math.floor(elapsedMs / 1000);
   const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
   const ss = String(seconds % 60).padStart(2, "0");
   return (
@@ -38,7 +36,10 @@ function RecTimer() {
 export function CaptureComposer({ compact = false, autoFocus = false, onSaved }: { compact?: boolean; autoFocus?: boolean; onSaved?: () => void }) {
   const t = useT();
   const voiceAvailable = useVoiceAvailable();
-  const { saving, error, save, voiceState, startVoice, stopVoice } = useCaptures();
+  const {
+    saving, error, save, voiceState, voiceSample, voiceFailure,
+    startVoice, stopVoice, cancelVoice, retryVoice, discardVoice, openAppSettings,
+  } = useCaptures();
   const { active } = useProjects();
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
@@ -68,6 +69,11 @@ export function CaptureComposer({ compact = false, autoFocus = false, onSaved }:
   }
 
   const status = VOICE_STATUS[voiceState];
+  const hasRecording = voiceState === "recording" || voiceState === "ready";
+
+  async function saveRecording(action: () => Promise<boolean>) {
+    if (await action() && !input.current?.value.trim()) onSaved?.();
+  }
 
   return (
     <form className={compact ? "composer compact" : "composer"} onSubmit={handleSubmit} aria-label={t("Capture a thought")}>
@@ -86,25 +92,29 @@ export function CaptureComposer({ compact = false, autoFocus = false, onSaved }:
       {status && (
         <p role="status" className="composer-status">
           <span>{status}</span>
-          {voiceState === "recording" && <RecTimer />}
+          {voiceState === "recording" && <>
+            <RecTimer elapsedMs={voiceSample.elapsedMs} />
+            <meter aria-hidden="true" className="composer-level" min={0} max={1} value={voiceSample.level} />
+          </>}
         </p>
       )}
       <div className="composer-bar">
-        {voiceAvailable &&
-          (voiceState === "recording" ? (
-            <button type="button" className="speak recording" onClick={() => void stopVoice()} aria-label={t("Stop recording")}>
-              <Icon name="stop" />
-              {t("Stop")}
-            </button>
-          ) : (
-            <button type="button" className="speak" onClick={() => void startVoice()} disabled={voiceState !== "idle"} aria-label={t("Start recording")}>
-              <Icon name="mic" />
-              {t("Speak")}
-            </button>
-          ))}
         <span className="spacer" />
         {active && !active.isInbox && <span className="hint into">{t("Into")} {active.name}</span>}
         <span className="hint">{t("Arthur organizes it after you capture")}</span>
+        {hasRecording ? (
+          <>
+            <button type="button" className="btn ghost" onClick={() => void cancelVoice()}>{t("Discard recording")}</button>
+            <button type="button" className="speak recording" onClick={() => void saveRecording(stopVoice)} aria-label={t("Stop recording")}>
+              <Icon name="stop" />
+              {t("Stop")}
+            </button>
+          </>
+        ) : voiceAvailable && (
+          <button type="button" className="speak speak-icon" onClick={() => void startVoice()} disabled={isVoiceBusy(voiceState)} aria-label={t("Start recording")} title={t("Speak")}>
+            <Icon name="mic" />
+          </button>
+        )}
         <button type="submit" className="btn primary" disabled={saving || draft.trim().length === 0}>
           {saving ? translate("Saving…") : translate("Capture")} <kbd style={{ borderColor: "currentColor", color: "inherit", opacity: 0.6 }}>{modLabel()}↵</kbd>
         </button>
@@ -113,6 +123,15 @@ export function CaptureComposer({ compact = false, autoFocus = false, onSaved }:
         <p role="alert" className="alert composer-alert">
           {error}
         </p>
+      )}
+      {voiceState === "retryable" && (
+        <div className="composer-bar">
+          <button type="button" className="btn" onClick={() => void saveRecording(retryVoice)}>{t("Retry transcription")}</button>
+          <button type="button" className="btn ghost" onClick={() => void discardVoice()}>{t("Discard recording")}</button>
+        </div>
+      )}
+      {voiceFailure?.code === "microphone_permission_denied" && (
+        <button type="button" className="btn" onClick={() => void openAppSettings()}>{t("Open system settings")}</button>
       )}
     </form>
   );

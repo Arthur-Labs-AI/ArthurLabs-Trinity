@@ -49,23 +49,32 @@ pub struct EmbeddingChoice {
     #[serde(flatten)]
     option: ModelOption,
     availability: Availability,
+    bundled: bool,
 }
 
 #[tauri::command]
-pub fn list_graph_embedding_options(ai: State<'_, Arc<AiService>>) -> Vec<EmbeddingChoice> {
-    graph_embedding::OPTIONS
+pub async fn list_graph_embedding_options(
+    ai: State<'_, Arc<AiService>>,
+) -> Result<Vec<EmbeddingChoice>> {
+    let mut choices = Vec::new();
+    for option in graph_embedding::OPTIONS
         .into_iter()
-        .map(|option| EmbeddingChoice {
-            availability: if option.mode == ExecutionMode::Local {
-                Availability::Unsupported
-            } else if ai.has_credential(option.provider).unwrap_or(false) {
-                Availability::Unchecked
-            } else {
-                Availability::NotConfigured
-            },
+        .filter(|option| option.id != "qwen3-4b")
+    {
+        let availability = if option.mode == ExecutionMode::Local {
+            graph_embedding::local_catalog_availability(&ai, &option).await
+        } else if ai.has_credential(option.provider).unwrap_or(false) {
+            Availability::Unchecked
+        } else {
+            Availability::NotConfigured
+        };
+        choices.push(EmbeddingChoice {
             option,
-        })
-        .collect()
+            availability,
+            bundled: option.mode == ExecutionMode::Local && graph_embedding::BUNDLED_LOCAL,
+        });
+    }
+    Ok(choices)
 }
 
 async fn validate_selection(

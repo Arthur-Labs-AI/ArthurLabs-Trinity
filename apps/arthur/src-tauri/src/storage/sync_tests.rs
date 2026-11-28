@@ -426,7 +426,7 @@ fn d11_native_dependencies_have_no_ui_network_or_provider_execution() {
             "crate::distillation",
             "crate::graph",
             "crate::synthesis",
-            "crate::jev",
+            "crate::drex_identity",
         ] {
             assert!(
                 !source.contains(forbidden),
@@ -1534,7 +1534,7 @@ fn g3_14_recall_polling_after_import_never_embeds_captures_or_calls_models() {
     for forbidden in [
         "crate::providers",
         "crate::commands",
-        "crate::jev",
+        "crate::drex_identity",
         "crate::distillation",
         "crate::evolution",
         "crate::graph",

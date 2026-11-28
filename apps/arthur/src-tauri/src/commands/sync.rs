@@ -32,8 +32,12 @@ impl SyncError {
 /// What the app can say now: the journal's state plus the saved switch.
 pub fn status(store: &CaptureStore, settings: &SyncSettings) -> SyncStatus {
     let base = store.sync_status();
-    let can_pair = cfg!(any(windows, target_os = "android"))
-        && settings.enabled()
+    let can_pair = cfg!(any(
+        windows,
+        target_os = "android",
+        target_os = "macos",
+        target_os = "ios"
+    )) && settings.enabled()
         && base.journal == JournalState::Active;
     SyncStatus {
         enabled: settings.enabled(),
@@ -47,11 +51,11 @@ pub fn status(store: &CaptureStore, settings: &SyncSettings) -> SyncStatus {
     }
 }
 
-#[cfg(any(windows, target_os = "android"))]
+#[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
 fn paired_devices(store: &CaptureStore) -> u32 {
     crate::storage::enrollment_store::paired_devices(store)
 }
-#[cfg(not(any(windows, target_os = "android")))]
+#[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
 fn paired_devices(_: &CaptureStore) -> u32 {
     0
 }

@@ -156,7 +156,7 @@ export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
   const incompleteClaims = progress?.sources_without_complete_claims ?? 0;
   const previousInterrupted = !running && Boolean(progress?.jobs.running) && phase !== "interrupted";
   const cannotRetry = !processing.providerChanged && !running && incomplete > 0 && progress?.can_resume === false;
-  const keysMessage = processing.credentialsMissing ? graphKeysNeededMessage(processing.languageProvider) : null;
+  const keysMessage = processing.credentialsMissing ? graphKeysNeededMessage(processing) : null;
   const setupNeeded = active && !keysMessage && !processing.embeddingReady;
   const failure = error ?? (processing.error ? graphStatus(processing) : null);
   const phaseMessage = phase ? graphStatus(processing) : null;
@@ -204,7 +204,9 @@ export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
       {setupProject === active.id
         ? <GraphEmbeddingSetup key={active.id} project={active} onClose={() => setSetupProject(null)} />
         : <>
-          <p className="note">{t("Open the project's Graph setup and allow cloud embeddings on this device.")}</p>
+          <p className="note">{processing.embeddingMode === "local"
+            ? t("Local embeddings are unavailable. Check the model in Graph setup.")
+            : t("Open the project's Graph setup and allow cloud embeddings on this device.")}</p>
           <button type="button" className="btn ghost" onClick={() => setSetupProject(active.id)}>{t("Open Graph setup")}</button>
         </>}
     </div>}
