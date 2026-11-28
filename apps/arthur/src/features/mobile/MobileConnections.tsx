@@ -78,6 +78,7 @@ export function MobileConnections() {
   const { status, inferring, processing, notice, error, infer } = useGraphState();
   const { byObject } = useLineageSummaries();
   const index = useConnectionRelations();
+  const showAnalysis = index.eligible && processing !== null;
   const busy = inferring || processing?.running;
   const analysisLabel = index.eligible ? t("Connect All") : t("Find connections");
   const { focusId, focus } = useNavigation();
@@ -197,9 +198,9 @@ export function MobileConnections() {
         </button>
       </div>
       <div className="m-live" aria-live="polite">
-        {inferring && <p role="status">{t("Looking for connections…")}</p>}
-        {notice && <p role="status">{notice}</p>}
-        {error && (
+        {!showAnalysis && inferring && <p role="status">{t("Looking for connections…")}</p>}
+        {!showAnalysis && notice && <p role="status">{notice}</p>}
+        {!showAnalysis && error && (
           <p role="alert" className="m-note-block err">
             {error}
           </p>

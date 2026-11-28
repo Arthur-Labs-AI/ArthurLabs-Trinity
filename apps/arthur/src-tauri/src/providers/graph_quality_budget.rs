@@ -50,9 +50,9 @@ impl Bound {
         // server-side input cap and its private framing/schema overhead can vary.
         let (provider, model, input, output, input_rate, output_rate) =
             match (d.provider.as_str(), d.revision.as_deref()) {
-                ("drex", Some("drex-max-v1.1")) => (
+                ("drex", Some(graph_drex::MODEL)) => (
                     "drex",
-                    "drex-max-v1.1",
+                    graph_drex::MODEL,
                     graph_drex::INPUT_TOKEN_LIMIT,
                     None,
                     30_000,
