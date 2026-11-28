@@ -36,6 +36,7 @@ unicode-normalization = "0.1"
 [target.'cfg(windows)'.dependencies]
 cpal = "=0.15.3"
 symphonia = { version = "=0.5.5", default-features = false, features = ["wav", "pcm"] }
+whisper-rs = { version = "=0.16.0", default-features = false }
 windows-core = "=0.62.2"
 windows = { version = "=0.62.2", features = [
     "Devices_Enumeration", "Win32_Media_Audio", "Win32_Media_Speech",
