@@ -585,10 +585,17 @@ pub fn cg2_processing(
         .unwrap_or((false, None, None));
     let halted = frozen(store.data_root())? || store.app_graph_has_overrun()?;
     let spend = spend(&ledger(store.data_root()))?;
-    let progress = enrolled
+    let mut progress = enrolled
         .then(|| store.evolution_progress(&project_id))
         .transpose()
         .map_err(|_| STORAGE)?;
+    if let Some(progress) = &mut progress {
+        if !progress.can_resume && execution.cg25.is_some_and(|flags| flags.cg25_reasoner()) {
+            progress.can_resume = store
+                .reasoner_repair_available(&project_id)
+                .map_err(|_| STORAGE)?;
+        }
+    }
     let phase = phase.or_else(|| progress.as_ref().map(restored_phase));
     Ok(Processing {
         enrolled,
@@ -721,11 +728,19 @@ pub fn cg2_start(
     store
         .resume_p4_wire_failures(&project_id)
         .map_err(|_| STORAGE)?;
+    store
+        .resume_previous_drex_model_failures(&project_id)
+        .map_err(|_| STORAGE)?;
     // CGv2.5: a reasoner request in flight when the process ended may have
     // reached the provider; it becomes uncertain and is never resent.
     store
         .recover_reasoner_requests(&project_id)
         .map_err(|_| STORAGE)?;
+    if execution.cg25.is_some_and(|flags| flags.cg25_reasoner()) {
+        store
+            .resume_unrepaired_reasoner_sources(&project_id)
+            .map_err(|_| STORAGE)?;
+    }
     store
         .stale_cg25_relations(&project_id)
         .map_err(|_| STORAGE)?;

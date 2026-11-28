@@ -9,7 +9,8 @@ use super::{
     ONTOLOGY_VERSION,
 };
 
-pub const MODEL: &str = "drex-max-v1.1";
+pub const MODEL: &str = "drex-max-v1.2";
+pub(crate) const PREVIOUS_MODEL: &str = "drex-max-v1.1";
 pub const VERSION: &str = "cg2.drex-selective.4";
 pub const LANGUAGES: [&str; 2] = ["english", "bulgarian"];
 pub const MIN_FIT: usize = 16;
@@ -65,6 +66,11 @@ fn validated(
                 .get(language)
                 .is_some_and(|stats| stats.errors == 0 && stats.eligible >= minimum)
         })
+}
+
+// Stored decisions retain their original model identity across adapter upgrades.
+pub(super) fn is_drex_max_revision(model: &str, revision: Option<&str>) -> bool {
+    matches!(model, MODEL | PREVIOUS_MODEL) && revision == Some(model)
 }
 
 pub fn binding() -> &'static str {

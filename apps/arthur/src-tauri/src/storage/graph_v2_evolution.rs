@@ -48,6 +48,45 @@ const FAILED_LUNA_CITATIONS: &str = "SELECT p.object_id FROM cg2_claim_projectio
         AND json_extract(j.snapshot,'$.source.revision')=p.revision_id
         AND EXISTS(SELECT 1 FROM json_each(a.diagnostic,'$.reasons') WHERE value='claim_extraction_provider_InvalidCitation'))";
 
+// Release only claim pairs whose prior owner received a definite model mismatch.
+const FAILED_PREVIOUS_DREX_PAIRS: &str = "SELECT pair.id, owner.object_id
+    FROM cg2_evolution_pairs pair
+    JOIN cg2_evolution_jobs owner ON owner.id=pair.job_id
+    JOIN knowledge_objects o ON o.id=owner.object_id AND o.project_id=owner.project_id
+    JOIN cg2_semantic_runs r ON r.id=pair.run_id AND r.project_id=owner.project_id
+    JOIN cg2_semantic_observations obs ON obs.run_id=pair.run_id AND obs.candidate_id=pair.candidate_id
+    WHERE owner.project_id=?1 AND owner.state<>'running'
+    AND o.current_revision_id=json_extract(owner.snapshot,'$.source.revision')
+    AND json_extract(r.manifest,'$.one.model')=?2
+    AND json_extract(obs.payload,'$.failure')='model_mismatch'
+    AND EXISTS(SELECT 1 FROM cg2_semantic_requests q, json_each(q.candidates) candidate
+        WHERE q.run_id=r.id AND candidate.value=pair.candidate_id
+        AND q.stage='one' AND q.state='finished' AND json_extract(q.accounting,'$.failure')='model_mismatch')
+    AND NOT EXISTS(SELECT 1 FROM cg2_semantic_requests q, json_each(q.candidates) candidate
+        WHERE q.run_id=r.id AND candidate.value=pair.candidate_id
+        AND q.state IN ('in_flight','uncertain'))";
+
+// Existing semantic rejections get one new job when structured repair is available.
+const UNREPAIRED_REASONER_SOURCES: &str = "SELECT s.object_id
+    FROM cg2_evolution_sources s
+    JOIN cg2_evolution_projects p ON p.project_id=s.project_id
+    JOIN cg2_evolution_jobs j ON j.project_id=s.project_id AND j.object_id=s.object_id
+        AND j.source_generation=s.generation AND j.project_generation=p.generation
+    JOIN cg25_reasoner_requests r ON r.job_id=j.id AND r.project_id=s.project_id
+    JOIN cg25_idea_pairs pair ON pair.owner_request=r.id
+    JOIN knowledge_objects lo ON lo.id=pair.low_object AND lo.project_id=pair.project_id
+        AND lo.current_revision_id=pair.low_revision
+    JOIN knowledge_objects hi ON hi.id=pair.high_object AND hi.project_id=pair.project_id
+        AND hi.current_revision_id=pair.high_revision
+    JOIN json_each(r.partners) partner
+    WHERE s.project_id=?1 AND s.generation=s.consumed AND j.state='partial'
+    AND r.state='finished' AND pair.state='failed'
+    AND json_extract(partner.value,'$.object')=CASE WHEN r.focus_object=pair.low_object
+        THEN pair.high_object ELSE pair.low_object END
+    AND coalesce(json_array_length(partner.value,'$.retry_feedback'),0)=0
+    AND EXISTS(SELECT 1 FROM json_each(r.response,'$.outcome.rejections') rejection
+        WHERE json_extract(rejection.value,'$.partner')=json_extract(partner.value,'$.object'))";
+
 fn luna_citation_sources(c: &Connection, project: &str) -> rusqlite::Result<BTreeSet<String>> {
     let mut query = c.prepare(FAILED_LUNA_CITATIONS)?;
     let rows = query.query_map(
@@ -655,6 +694,56 @@ impl CaptureStore {
         })).map_err(JournaledError::flatten)
     }
 
+    pub(crate) fn resume_previous_drex_model_failures(&self, project: &str) -> Result<()> {
+        self.journaled_write(|w| {
+            w.domain(|c| {
+                let args = params![project, crate::graph_v2::drex_calibration::PREVIOUS_MODEL];
+                c.execute(
+                    &format!(
+                        "UPDATE cg2_evolution_sources SET generation=generation+1,cause='resumed'
+                        WHERE project_id=?1 AND generation=consumed AND object_id IN
+                        (SELECT object_id FROM ({FAILED_PREVIOUS_DREX_PAIRS}))"
+                    ),
+                    args,
+                )?;
+                c.execute(
+                    &format!(
+                        "DELETE FROM cg2_evolution_pairs WHERE id IN
+                        (SELECT id FROM ({FAILED_PREVIOUS_DREX_PAIRS}))"
+                    ),
+                    args,
+                )?;
+                Ok(())
+            })
+        })
+        .map_err(JournaledError::flatten)
+    }
+
+    pub(crate) fn reasoner_repair_available(&self, project: &str) -> Result<bool> {
+        let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
+        Ok(c.query_row(
+            &format!("SELECT EXISTS({UNREPAIRED_REASONER_SOURCES})"),
+            [project],
+            |row| row.get(0),
+        )?)
+    }
+
+    pub(crate) fn resume_unrepaired_reasoner_sources(&self, project: &str) -> Result<()> {
+        self.journaled_write(|w| {
+            w.domain(|c| {
+                c.execute(
+                    &format!(
+                        "UPDATE cg2_evolution_sources SET generation=generation+1,cause='resumed'
+                        WHERE project_id=?1 AND object_id IN ({UNREPAIRED_REASONER_SOURCES})"
+                    ),
+                    [project],
+                )?;
+                Ok(())
+            })
+        })
+        .map_err(JournaledError::flatten)
+    }
+
     pub(crate) fn resume_p4_wire_failures(&self, project: &str) -> Result<()> {
         self.journaled_write(|w| {
             w.domain(|c| {
@@ -723,7 +812,13 @@ impl CaptureStore {
         // Read-only availability: a late vector can create work without a source
         // clock change. The GUI must allow disclosure/Run before enqueueing it.
         let discovery_pending = dirty_sources == 0 && discovery_delta_pending(&c, project)?;
+        let previous_drex_model_failed = c.query_row(
+            &format!("SELECT EXISTS({FAILED_PREVIOUS_DREX_PAIRS})"),
+            params![project, crate::graph_v2::drex_calibration::PREVIOUS_MODEL],
+            |row| row.get::<_, bool>(0),
+        )?;
         let can_resume = discovery_pending
+            || previous_drex_model_failed
             || dirty_sources > 0
             || !luna_citation_sources(&c, project)?.is_empty()
             || !p4_wire_sources(&c, project)?.is_empty()
@@ -1738,20 +1833,12 @@ impl CaptureStore {
                 self.record_outcome(lease, plan, &impacts, outcome, d)?
             };
         }
-        let Some(run) = &plan.run else {
-            return Ok(if partial {
-                State::Partial
-            } else {
-                State::Completed
-            });
-        };
-        d.classification_run = Some(run.clone());
-        stage("classifying");
+        d.classification_run = plan.run.clone();
         if let Some(reasoner) = schedule.reasoner.as_deref() {
             return self
                 .reason_escalated(
                     lease,
-                    run,
+                    plan.run.as_deref(),
                     &plan.shared,
                     pipeline,
                     schedule,
@@ -1764,6 +1851,14 @@ impl CaptureStore {
                 )
                 .await;
         }
+        let Some(run) = &plan.run else {
+            return Ok(if partial {
+                State::Partial
+            } else {
+                State::Completed
+            });
+        };
+        stage("classifying");
         // Progressive publication: verification of a settled positive starts
         // while the rest of the run is still classifying. Outcomes are recorded
         // afterwards in the original deterministic candidate order.
@@ -1863,7 +1958,7 @@ impl CaptureStore {
     async fn reason_escalated(
         &self,
         lease: &Lease,
-        run: &str,
+        run: Option<&str>,
         shared: &[SharedPair],
         pipeline: &Pipeline<'_>,
         schedule: &Schedule,
@@ -1877,32 +1972,35 @@ impl CaptureStore {
         use crate::graph_v2::classification::Stage;
         use crate::graph_v2::decision::Verdict;
         use crate::graph_v2::ontology::{Direction, Label};
-        use crate::graph_v2::reasoner::{DrexVote, Hint};
+        use crate::graph_v2::reasoner::{DrexVote, Endpoint as ReasonerEndpoint, Hint};
         let e = &lease.event;
         // Relations bound to a superseded revision are moved to stale first.
         let staled = self.stale_cg25_relations(&e.project)?;
         if staled > 0 {
             note(d, &format!("cg25_relations_staled:{staled}"));
         }
-        let classified = crate::graph_v2_classification_runtime::execute_stages_with(
-            self,
-            run,
-            pipeline.one,
-            pipeline.two,
-            stop,
-            &[Stage::One],
-            limiter,
-        )
-        .await?;
-        // `RunReport::partial` counts escalations awaiting S2 and the run's
-        // candidate cap; in reasoner mode the reasoner owns escalations and
-        // the cap is a deterministic bound. Only S1 gaps leave work behind.
-        partial |= classified.observations.iter().any(|o| o.one.is_none())
-            || classified
-                .accounting
-                .iter()
-                .any(|a| a.failure == Some(Failure::CostOverrun));
-        d.negative_audit = serde_json::to_value(audit_metrics(&classified.observations)).ok();
+        let mut observations = Vec::new();
+        if let Some(run) = run {
+            stage("classifying");
+            let classified = crate::graph_v2_classification_runtime::execute_stages_with(
+                self,
+                run,
+                pipeline.one,
+                pipeline.two,
+                stop,
+                &[Stage::One],
+                limiter,
+            )
+            .await?;
+            // Only an S1 gap or accounting failure leaves classification work behind.
+            partial |= classified.observations.iter().any(|o| o.one.is_none())
+                || classified
+                    .accounting
+                    .iter()
+                    .any(|a| a.failure == Some(Failure::CostOverrun));
+            d.negative_audit = serde_json::to_value(audit_metrics(&classified.observations)).ok();
+            observations = classified.observations;
+        }
         let segment_of = |side: &crate::graph_v2::classification::ClaimSource| {
             side.extraction
                 .claims
@@ -1918,14 +2016,33 @@ impl CaptureStore {
         // (for example before a cancellation re-plan) arrive as shared pairs.
         // Their persisted S1 observations are escalated like this run's own;
         // idea-pair ownership prevents a second reasoner dispatch.
-        let mut observations: Vec<crate::graph_v2::classification::Observation> =
-            classified.observations.clone();
         {
             let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
             for item in shared {
                 let o =
                     super::graph_v2_classification::observation(&c, &item.run, &item.candidate)?;
-                if o.one.is_none() {
+                if run.is_none() {
+                    // Cached-only jobs may repair a rejected idea pair using
+                    // settled S1 evidence. Leave other shared work with its owner.
+                    if o.one.is_none() {
+                        continue;
+                    }
+                    let endpoint =
+                        |side: &crate::graph_v2::classification::ClaimSource| ReasonerEndpoint {
+                            object: side.snapshot.key.object.0.clone(),
+                            revision: side.snapshot.key.revision.0.clone(),
+                        };
+                    if super::graph_v25_reasoner::retry_feedback(
+                        &c,
+                        &e.project,
+                        &endpoint(&o.input.a),
+                        &endpoint(&o.input.b),
+                    )?
+                    .is_empty()
+                    {
+                        continue;
+                    }
+                } else if o.one.is_none() {
                     // The owner run has not classified it yet: retry later.
                     partial = true;
                     note(d, "cg25_shared_pair_pending");

@@ -4,12 +4,13 @@ import { useKnowledge } from "../features/knowledge/knowledge-context";
 import { RefreshButton } from "../components/RefreshButton";
 import { useArthurClient } from "../hooks/use-arthur-client";
 import { ProjectSwitcher } from "../features/projects/ProjectSwitcher";
-import { Icon, Mark, type IconName } from "../components/icons";
+import { Icon, type IconName } from "../components/icons";
 import { useNavigation, type Screen } from "./navigation";
 import { useAsk } from "../features/recall/ask-context";
 import { useReview } from "../features/review/review-context";
 import { isAskShortcut, isMod, modLabel } from "./shortcuts";
 import { useT, translate, msg } from "../i18n";
+import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
 
 const ITEMS: { screen: Exclude<Screen, "settings">; label: string; icon: IconName }[] = [
   { screen: "home", label: msg("Home"), icon: "home" },
@@ -26,14 +27,16 @@ const ITEMS: { screen: Exclude<Screen, "settings">; label: string; icon: IconNam
  */
 export function Shell({ children }: { children: ReactNode }) {
   const t = useT();
-  const { screen, go, openCapture, captureOpen } = useNavigation();
+  const { mode, screen, go, openCapture, captureOpen } = useNavigation();
   const { nexusStudio } = useArthurClient();
+  const trinity = mode === "trinity" && Boolean(nexusStudio);
   const { objects, jobs, distilling } = useKnowledge();
   const { voiceState, stopVoice } = useCaptures();
   const { requestFocus } = useAsk();
   const review = useReview();
 
   useEffect(() => {
+    if (trinity) return;
     function onKeyDown(event: KeyboardEvent) {
       if (isMod(event) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "n") {
         event.preventDefault();
@@ -48,7 +51,7 @@ export function Shell({ children }: { children: ReactNode }) {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [openCapture, captureOpen, go, requestFocus]);
+  }, [trinity, openCapture, captureOpen, go, requestFocus]);
 
   // Organizing happens in the background, so its outcome must be visible from every screen, not only Home.
   const failed = [...jobs.values()].filter((job) => job.status === "failed").length;
@@ -58,18 +61,15 @@ export function Shell({ children }: { children: ReactNode }) {
   const showRecording = !composerVisible && (voiceState === "recording" || voiceState === "starting" || voiceState === "transcribing");
 
   return (
-    <div className="app">
-      <aside className="rail" aria-label={t("Sidebar")}>
-        <div className="brand">
-          <Mark />
-          <b>{t("Arthur Studio")}</b>
-        </div>
+    <div className={trinity ? "app app--trinity" : "app"}>
+      <aside className={trinity ? "workspace-toolbar" : "rail"} aria-label={t(trinity ? "Workspace controls" : "Sidebar")}>
+        <WorkspaceSwitcher />
         <ProjectSwitcher />
-        <button type="button" className="capture-btn" onClick={openCapture}>
+        {!trinity && <button type="button" className="capture-btn" onClick={openCapture}>
           <Icon name="plus" />
           {t("Capture")}
           <kbd>{modLabel()} {t("N")}</kbd>
-        </button>
+        </button>}
         {showRecording && (
           <div className="rec-pill">
             <i className="dot" aria-hidden="true" />
@@ -81,7 +81,7 @@ export function Shell({ children }: { children: ReactNode }) {
             )}
           </div>
         )}
-        <nav className="nav" aria-label={t("Primary")}>
+        {!trinity && <nav className="nav" aria-label={t("Primary")}>
           {ITEMS.map((item) => (
             <button key={item.screen} type="button" aria-current={screen === item.screen ? "page" : undefined} onClick={() => go(item.screen)}>
               <Icon name={item.icon} />
@@ -95,13 +95,7 @@ export function Shell({ children }: { children: ReactNode }) {
               {item.screen === "ask" && <kbd className="nav-kbd">{modLabel()} {t("K")}</kbd>}
             </button>
           ))}
-          {nexusStudio && (
-            <button type="button" aria-current={screen === "studio" ? "page" : undefined} onClick={() => go("studio")}>
-              <Icon name="connections" />
-              {t("Arthur Studio")}
-            </button>
-          )}
-        </nav>
+        </nav>}
         <div className="rail-spacer" />
         <nav className="nav" aria-label={t("Secondary")}>
           <RefreshButton variant="rail" />
@@ -110,7 +104,7 @@ export function Shell({ children }: { children: ReactNode }) {
             {t("Settings")}
           </button>
         </nav>
-        <div className="rail-foot">
+        {!trinity && <div className="rail-foot">
           {failed > 0 ? (
             <button type="button" className="foot-alert" onClick={() => go("home")}>
               <i className="dot err" aria-hidden="true" />
@@ -128,7 +122,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </b>
           )}
           <span>{t("Knowledge stored locally")}</span>
-        </div>
+        </div>}
       </aside>
       <main className="main" id="main">
         {children}

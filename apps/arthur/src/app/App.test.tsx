@@ -45,6 +45,44 @@ describe("App shell", () => {
     expect(await screen.findByLabelText("Thought")).toBeTruthy();
   });
 
+  it("switches between the Studio and Trinity workspaces for the same project", async () => {
+    const client = createPreviewClient();
+    const project = await client.createProject("Bean Shop");
+    await client.setActiveProject(project.id);
+    const nexusStudio = vi.fn<NonNullable<ArthurClient["nexusStudio"]>>().mockResolvedValue({
+      run: null, latestExport: null,
+      defaults: { nodePath: "/node", cliPath: "/nexus.cjs", projectsRoot: "/Projects", workspace: "", promptPath: "" },
+    });
+    renderApp({ ...client, nexusStudio }, "connections");
+    await screen.findByRole("heading", { name: "Connections", level: 1 });
+    expect(within(nav()).queryByRole("button", { name: "Arthur Trinity" })).toBeNull();
+
+    const switcher = screen.getByRole("button", { name: "Arthur Studio" });
+    switcher.focus();
+    fireEvent.click(switcher);
+    const options = screen.getByRole("group", { name: "Switch workspace" });
+    expect(within(options).getByRole("button", { name: /^Arthur Studio/ }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(switcher, { key: "Escape" });
+    expect(screen.queryByRole("group", { name: "Switch workspace" })).toBeNull();
+    expect(document.activeElement).toBe(switcher);
+    fireEvent.click(switcher);
+    fireEvent.click(within(options).getByRole("button", { name: /^Arthur Trinity/ }));
+
+    expect(await screen.findByRole("heading", { name: "Arthur Trinity", level: 1 })).toBeTruthy();
+    expect(screen.queryByRole("navigation", { name: "Primary" })).toBeNull();
+    await waitFor(() => expect(nexusStudio).toHaveBeenCalledWith(project.id, { kind: "load" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    await screen.findByRole("heading", { name: "Settings", level: 1 });
+    fireEvent.click(screen.getByRole("button", { name: "Arthur Trinity" }));
+    fireEvent.click(within(options).getByRole("button", { name: /^Arthur Trinity/ }));
+    expect(await screen.findByRole("heading", { name: "Arthur Trinity", level: 1 })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Arthur Trinity" }));
+    fireEvent.click(within(options).getByRole("button", { name: /^Arthur Studio/ }));
+    expect(await screen.findByRole("heading", { name: "Connections", level: 1 })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Project: Bean Shop" })).toBeTruthy();
+  });
+
   it("counts ideas next to Ideas", async () => {
     const client = createPreviewClient();
     const capture = await client.createCapture({ source: "text", content: "one" });
