@@ -642,7 +642,7 @@ impl crate::graph_v2::reasoner::Reasoner for AppReasoner {
                 .iter()
                 .any(|p| !p.retry_feedback.is_empty())
             {
-                instructions.push_str("\n");
+                instructions.push('\n');
                 instructions.push_str(r::RETRY_INSTRUCTIONS);
             }
             let body = super::graph_semantic::structured_body(
