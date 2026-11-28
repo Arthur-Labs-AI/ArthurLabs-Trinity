@@ -124,7 +124,9 @@ impl LocalModel {
         const NETWORK: &str = "The model download failed. Check your connection and try again.";
         const STORAGE: &str = "The model could not be saved. Check available storage.";
         let client = reqwest::Client::builder()
-            .timeout(std::time::Duration::from_secs(300))
+            // No total limit: a slow but progressing download must be able to finish.
+            .connect_timeout(std::time::Duration::from_secs(30))
+            .read_timeout(std::time::Duration::from_secs(60))
             .https_only(true)
             .build()
             .map_err(|_| NETWORK)?;
