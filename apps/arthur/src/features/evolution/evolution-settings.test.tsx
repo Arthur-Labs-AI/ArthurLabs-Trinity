@@ -102,11 +102,10 @@ describe("Automatic Thought Evolution settings (desktop)", () => {
 });
 
 describe("Automatic Thought Evolution settings (phone)", () => {
-  it("keeps the controls out of phone Settings", async () => {
+  it("offers the controls in phone Settings", async () => {
     phone.start();
     renderMobile(client());
     fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
-    expect(await screen.findByRole("heading", { name: "Voice recording" })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Thought Evolution" })).toBeNull();
+    expect(await screen.findByRole("heading", { name: "Thought Evolution" })).toBeTruthy();
   });
 });

@@ -548,11 +548,11 @@ describe("Evolution", () => {
 });
 
 describe("Settings", () => {
-  it("keeps voice recording, sync, and appearance in the phone settings", async () => {
+  it("keeps voice, recall, evolution, sync, and appearance in the phone settings", async () => {
     mobile(createPreviewClient({ distillation: NOTHING, info: { appVersion: "1.2.3", platform: "linux" } }));
     fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
     const page = await screen.findByRole("region", { name: "Settings" });
-    expect(within(page).getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(["Voice recording", "Sync", "Appearance"]);
+    expect(within(page).getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(["Voice recording", "Semantic Recall", "Thought Evolution", "Sync", "Appearance"]);
     expect(page.textContent).toContain("Speech is transcribed by a cloud speech service");
     expect(page.textContent).not.toContain("1.2.3");
     expect(page.textContent).not.toMatch(/never leaves|no data leaves|fully local|on-device ai|home node|sync(ed|ing)? (is|with)/i);

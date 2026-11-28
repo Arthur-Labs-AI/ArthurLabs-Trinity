@@ -94,11 +94,10 @@ describe("Semantic Recall settings (desktop)", () => {
 });
 
 describe("Semantic Recall settings (mobile)", () => {
-  it("keeps the controls out of phone Settings", async () => {
+  it("offers the controls in phone Settings", async () => {
     phone.start();
     renderMobile(client());
     fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
-    expect(await screen.findByRole("heading", { name: "Voice recording" })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Semantic Recall" })).toBeNull();
+    expect(await screen.findByRole("heading", { name: "Semantic Recall" })).toBeTruthy();
   });
 });

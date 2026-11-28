@@ -2,12 +2,14 @@ import { AppearanceSettings } from "../settings/AppearanceSettings";
 import { Icon } from "../../components/icons";
 import { AiVoiceSettings } from "../setup/AiVoiceSettings";
 import { SyncSettings } from "../settings/SyncSettings";
+import { SemanticRecallSettings } from "../recall/SemanticRecallSettings";
+import { EvolutionSettings } from "../evolution/EvolutionSettings";
 import { useMobileNav } from "./mobile-nav";
 import { useT } from "../../i18n";
 
 export function MobileSettings() {
   const t = useT();
-  const { closePage } = useMobileNav();
+  const { closePage, openReview } = useMobileNav();
 
   return (
     <div className="m-page" role="region" aria-label={t("Settings")}>
@@ -23,6 +25,14 @@ export function MobileSettings() {
         <section className="m-set" aria-labelledby="m-set-voice">
           <h2 id="m-set-voice">{t("Voice recording")}</h2>
           <AiVoiceSettings variant="mobile" />
+        </section>
+        <section className="m-set" aria-labelledby="m-set-recall">
+          <h2 id="m-set-recall">{t("Semantic Recall")}</h2>
+          <SemanticRecallSettings variant="mobile" />
+        </section>
+        <section className="m-set" aria-labelledby="m-set-evolution">
+          <h2 id="m-set-evolution">{t("Thought Evolution")}</h2>
+          <EvolutionSettings variant="mobile" onOpenReview={openReview} />
         </section>
         <section className="m-set" aria-labelledby="m-set-sync">
           <h2 id="m-set-sync">{t("Sync")}</h2>
