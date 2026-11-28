@@ -191,6 +191,7 @@ pub fn run() {
             std::fs::create_dir_all(&credentials_dir)?;
             let platform = StoragePlatform::current();
             let secrets = select_store(platform, keystore(app.handle()), credentials_dir.clone());
+            secrets.delete_retired();
             // Only Android has a legacy plaintext file to move into the Keystore; on desktop the store reads that same file.
             let legacy_file = (platform == StoragePlatform::Android)
                 .then(|| credentials_dir.join("openai_api_key"));
