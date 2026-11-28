@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8" />
+<title>Arthur Studio — Ръководство за потребителя</title>
+<link rel="stylesheet" href="guide.css" />
+
+</head>
+<body>
+<section class="cover">
+  <div class="brand"><img src="img/arthur-icon.svg" alt="" /><span>A.R.T.H.U.R.</span></div>
+  <h1>Ръководство<br /><em>за потребителя</em></h1>
+  <p class="lead">Как да инсталираш Arthur Studio, да записваш мислите си, да свързваш и развиваш идеите си и да разбереш какво прави всяка функция — и какво къде изпраща.</p>
+  <svg class="grid" viewBox="0 0 400 240" aria-hidden="true"><g fill="none" stroke="#8fb8a0" stroke-opacity="0.55" stroke-width="1.4"><path d="M60 60 C120 20 170 130 200 110"/><path d="M200 110 C240 90 300 40 340 70"/><path d="M200 110 C210 160 130 180 100 190"/><path d="M200 110 C260 140 280 190 320 190" stroke="#8fb8a0"/><circle cx="60" cy="60" r="16"/><circle cx="200" cy="110" r="24"/><rect x="326" y="56" width="28" height="28" rx="4"/><path d="M100 174 116 190 100 206 84 190z"/><circle cx="320" cy="190" r="16"/></g></svg>
+  <div class="meta">
+    <div><b>Версия 0.1.0</b>Windows 11 · x64</div>
+    <div><b>Ноември 2026</b>Издание на български</div>
+    <div><b>Arthur Studio</b>Мислите ти, разгърнати</div>
+  </div>
+</section>
+<section class="toc"><h2>Съдържание</h2><ol>
+<li><div><b>Какво е Arthur и защо го използваме</b><span>Проблемът, който решава, и как работи накратко</span></div></li>
+<li><div><b>Инсталиране</b><span>Изисквания, инсталаторът, къде са данните, деинсталиране</span></div></li>
+<li><div><b>Първото стартиране</b><span>Стъпките за настройка и свързване на ИИ</span></div></li>
+<li><div><b>Първи поглед към приложението</b><span>Начало, страничната лента, клавишни комбинации, теми</span></div></li>
+<li><div><b>Записване на мисли</b><span>Писане, прозорецът за запис, глас, организиране и видовете идеи</span></div></li>
+<li><div><b>Проекти</b><span>Превключване, създаване, преместване, настройка на графа, главен документ</span></div></li>
+<li><div><b>Идеи</b><span>Търсене, филтри, детайли, източник, ревизиране</span></div></li>
+<li><div><b>Връзки</b><span>Карта, списък, добавяне, намиране, когнитивен граф</span></div></li>
+<li><div><b>Еволюция — историята на идея</b><span>Ревизии, разклонения, сливане, сравнение</span></div></li>
+<li><div><b>Преглед — предложения от Arthur</b><span>Включване, четене на предложение, петте избора</span></div></li>
+<li><div><b>Попитай Arthur</b><span>Въпроси, цитати, търсене без ИИ, семантично припомняне</span></div></li>
+<li><div><b>Arthur Trinity</b><span>Превключване, изпращане на задача, следене на изпълнението</span></div></li>
+<li><div><b>Настройки</b><span>Външен вид, език, ключове, доставчици и какво получават</span></div></li>
+<li><div><b>Синхронизация с телефона</b><span>Сдвояване, одобрение, синхронизиране, ограничения</span></div></li>
+<li><div><b>Приложението за телефон</b><span>Раздели, глас, идеи, настройки, присъединяване</span></div></li>
+<li><div><b>Данни и поверителност</b><span>Какво се изпраща, кога и до кого</span></div></li>
+<li><div><b>Когато нещо се обърка</b><span>Чести проблеми и решения</span></div></li>
+<li><div><b>Речник</b><span>Термините на едно място</span></div></li>
+</ol></section>
+<section class="chapter" id="ch-purpose">
+<header class="chapter-head"><div class="num">01</div><div><h2>Какво е Arthur и защо го използваме</h2><p>Една страница, за да знаеш какво прави приложението, преди да натиснеш първия бутон.</p></div></header>
+<p class="lede">A.R.T.H.U.R. (приложението се казва <strong>Arthur Studio</strong>) е място за твоите мисли. Пишеш или казваш нещо; Arthur пази точните ти думи, превръща ги в малки, озаглавени <strong>идеи</strong>, свързва идеите помежду им и помни как се е променяла всяка от тях.</p>
+    <div class="cards">
+      <div class="card"><h4>Думите ти се пазят</h4><p>Всяка идея сочи към точното изречение, от което идва. Arthur никога не презаписва написаното от теб.</p></div>
+      <div class="card"><h4>Първо локално</h4><p>Бележките, идеите, връзките и историята са в база данни на твоя компютър. ИИ не е задължителен и се ползва само за описаните тук заявки.</p></div>
+      <div class="card"><h4>Ти решаваш</h4><p>Когато Arthur предложи нова версия на идея, нищо не се променя, докато не я одобриш.</p></div>
+    </div>
+    <h3>Как работи накратко</h3>
+    <figure class="diagram"><svg viewBox="0 0 760 150" font-family="Segoe UI" font-size="12">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6b52"/></marker></defs>
+      <g fill="#fbfbf9" stroke="#dcdfd8"><rect x="4" y="40" width="130" height="66" rx="10"/><rect x="160" y="40" width="130" height="66" rx="10"/><rect x="316" y="40" width="130" height="66" rx="10"/></g>
+      <g fill="#0e1110"><rect x="472" y="6" width="130" height="40" rx="10"/><rect x="472" y="54" width="130" height="40" rx="10"/><rect x="472" y="102" width="130" height="40" rx="10"/></g>
+      <rect x="628" y="40" width="128" height="66" rx="10" fill="#eceee9" stroke="#2f6b52" stroke-width="1.5"/>
+      <g fill="none" stroke="#2f6b52" stroke-width="1.8" marker-end="url(#a)"><path d="M134 73h24"/><path d="M290 73h24"/><path d="M446 73 C460 73 456 26 470 26"/><path d="M446 73h24"/><path d="M446 73 C460 73 456 122 470 122"/><path d="M602 74h24"/></g>
+      <g fill="#141a17" font-weight="700" text-anchor="middle"><text x="69" y="70">Бележка</text><text x="225" y="70">Организиране</text><text x="381" y="70">Идеи</text><text x="692" y="70">Попитай Arthur</text></g>
+      <g fill="#5f6a64" text-anchor="middle" font-size="10.5"><text x="69" y="89">писана или казана</text><text x="225" y="89">ИИ, по избор</text><text x="381" y="89">сочат към думите ти</text><text x="692" y="89">отговори с доказателства</text></g>
+      <g fill="#e3e9e5" font-weight="700" text-anchor="middle"><text x="537" y="31">Връзки</text><text x="537" y="79">Еволюция</text><text x="537" y="127">Преглед</text></g>
+    </svg><figcaption><b>Пътят на една мисъл.</b> Писането, проектите, ръчните връзки и историята работят без никакъв ИИ ключ.</figcaption></figure>
+    <h3>Какво работи без ИИ ключ</h3>
+    <table class="grid"><tr><th>Функция</th><th>Без ключ</th><th>Какво добавя ключът</th></tr><tr><td>Писане, проекти, търсене</td><td><span class="yes">да</span></td><td>—</td></tr><tr><td>Организиране в идеи</td><td><span class="no">не</span></td><td>ключ за OpenAI или OpenCode Go</td></tr><tr><td>Ръчни връзки, ревизии, сливане</td><td><span class="yes">да</span></td><td>—</td></tr><tr><td>Намиране на връзки</td><td><span class="no">не</span></td><td>ключ за текст (за граф анализ и Drex)</td></tr><tr><td>Глас</td><td><span class="part">локално</span></td><td>облачна транскрипция (OpenAI)</td></tr><tr><td>Попитай Arthur</td><td><span class="part">само търсене</span></td><td>писани отговори с цитати</td></tr></table>
+</section>
+<section class="chapter" id="ch-install">
+<header class="chapter-head"><div class="num">02</div><div><h2>Инсталиране</h2><p>Един инсталационен файл. За самото приложение не са нужни администраторски права.</p></div></header>
+<h3>Какво ти трябва</h3>
+    <table class="grid"><tr><th>Изискване</th><th>Защо</th></tr><tr><td>Windows 11 или 10, 64-битов</td><td>Инсталаторът е за x64.</td></tr><tr><td>Microsoft Edge WebView2</td><td>Рисува прозореца на приложението. В Windows 11 обикновено е наличен.</td></tr><tr><td>Microsoft Visual C++ Redistributable (x64)</td><td>Нужен е за разпознаването на реч. Инсталирай го, ако приложението съобщи за липсващ <code>MSVCP140.dll</code>.</td></tr><tr><td>Интернет и API ключ (по избор)</td><td>Само за ИИ функциите.</td></tr><tr><td>Ollama (по избор)</td><td>Само за локални векторни представяния в когнитивния граф.</td></tr></table>
+    <div class="cols" style="grid-template-columns: 78mm 1fr">
+      <figure class="shot"><div class="frame" data-src="img/setup-welcome.png"></div><figcaption><b>Инсталаторът.</b> Той е на английски.</figcaption></figure>
+      <div><ol class="steps"><li><b>Стартирай файла</b>Щракни два пъти върху <code>Arthur Studio_0.1.0_x64-setup.exe</code>.</li><li><b>Натисни Next</b>Остави предложената папка <code>%LOCALAPPDATA%\Arthur Studio</code> или избери друга.</li><li><b>Приключи</b>Стартирай Arthur Studio от менюто „Старт“ или от прекия път.</li></ol></div>
+    </div>
+    <div class="note warn"><b>Windows SmartScreen</b><p>Инсталационният файл не е подписан със сертификат на издател. Ако Windows покаже „Windows protected your PC“, натисни <strong>More info</strong> и после <strong>Run anyway</strong> — само ако файлът е от източник, на който имаш доверие.</p></div>
+    <h3>Къде са данните ти</h3>
+    <p>Всичко е в <code>%APPDATA%\dev.kaloyan.arthur</code>: базата <code>arthur.db</code>, настройките и запазените ключове. За архивно копие затвори Arthur и копирай цялата папка.</p>
+    <div class="note warn"><b>Преди обновяване</b><p>По-нова версия може да обнови базата така, че по-стара вече да не може да я отвори. Първо копирай папката с данните.</p></div>
+    <h3>Деинсталиране</h3>
+    <p>Отвори <strong>Настройки на Windows → Приложения → Инсталирани → Arthur Studio → Деинсталиране</strong>. Ако деинсталаторът предложи да изтрие данните на приложението, не отмятай това, за да запазиш бележките и ключовете си.</p>
+</section>
+<section class="chapter" id="ch-setup">
+<header class="chapter-head"><div class="num">03</div><div><h2>Първото стартиране</h2><p>Четири кратки стъпки. Всяка може да се пропусне и промени по-късно.</p></div></header>
+<div class="cols"><figure class="shot "><div class="frame" data-src="img/bg/setup-1.jpg" data-crop="28,22,44,56" data-ratio="0.625"><i class="pin" data-x="35.75" data-y="66.33" data-dx="0" data-dy="6.1">1</i></div><figcaption><b>1 · Добре дошъл.</b></figcaption></figure><figure class="shot "><div class="frame" data-src="img/bg/setup-2.jpg" data-crop="28,22,44,56" data-ratio="0.625"><i class="pin" data-x="51.72" data-y="57.6" data-dx="4.31" data-dy="4.31">2</i><i class="pin" data-x="33.64" data-y="63.11" data-dx="-6.47" data-dy="1.73">3</i><i class="pin" data-x="42.47" data-y="73.4" data-dx="6.1" data-dy="0">4</i></div><figcaption><b>2 · Свързване на ИИ.</b></figcaption></figure></div>
+    <div class="cols"><figure class="shot "><div class="frame" data-src="img/bg/setup-3.jpg" data-crop="28,22,44,56" data-ratio="0.625"><i class="pin" data-x="38.67" data-y="60.2" data-dx="6.1" data-dy="0">5</i></div><figcaption><b>3 · Проверка.</b></figcaption></figure><figure class="shot "><div class="frame" data-src="img/bg/setup-4.jpg" data-crop="28,22,44,56" data-ratio="0.625"><i class="pin" data-x="41.47" data-y="70.9" data-dx="6.1" data-dy="0">6</i></div><figcaption><b>4 · Готово.</b></figcaption></figure></div>
+    <ol class="legend two"><li><b>Свържи ИИ</b> отива към стъпката за ключ; <b>Настрой по-късно</b> отваря приложението веднага.</li><li><b>API ключ</b> — постави своя OpenAI ключ. Не се показва повторно.</li><li><b>Запази и продължи</b> записва ключа.</li><li><b>Пропусни засега</b> — писането пак работи.</li><li><b>Проверка</b> изпробва запазен ключ, без да харчи токени.</li><li><b>Отвори Arthur</b> — обобщението казва какво работи и какво още не.</li></ol>
+    <div class="note warn"><b>Къде се пазят ключовете в Windows</b><p>Приложението го нарича защитено хранилище. В Windows това е обикновен файл в папка <code>credentials</code> в папката с данни, защитен само от твоя Windows акаунт. Не споделяй тази папка.</p></div>
+</section>
+<section class="chapter" id="ch-tour">
+<header class="chapter-head"><div class="num">04</div><div><h2>Първи поглед към приложението</h2><p>Начало е първият екран. Страничната лента води навсякъде.</p></div></header>
+<h3>Страничната лента</h3>
+    <div class="cols" style="grid-template-columns: 63mm 1fr; gap: 5mm">
+      <figure class="shot pad"><div class="frame" data-src="img/bg/home.jpg" data-crop="0,0,19,100" data-ratio="0.625"><i class="pin" data-x="15.9" data-y="4.5" data-dx="13.56" data-dy="0">1</i><i class="pin" data-x="15.9" data-y="12.5" data-dx="13.56" data-dy="0">2</i><i class="pin" data-x="15.9" data-y="18.6" data-dx="13.56" data-dy="0">3</i><i class="pin" data-x="15.9" data-y="25.2" data-dx="13.56" data-dy="0">4</i><i class="pin" data-x="15.9" data-y="29.3" data-dx="13.56" data-dy="0">5</i><i class="pin" data-x="15.9" data-y="33.4" data-dx="13.56" data-dy="0">6</i><i class="pin" data-x="15.9" data-y="37.5" data-dx="13.56" data-dy="0">7</i><i class="pin" data-x="15.9" data-y="41.7" data-dx="13.56" data-dy="0">8</i><i class="pin" data-x="15.9" data-y="45.8" data-dx="13.56" data-dy="0">9</i><i class="pin" data-x="15.9" data-y="89.5" data-dx="13.56" data-dy="0">10</i></div></figure>
+      <ol class="legend"><li><b>Работно пространство</b> — Arthur Studio или Arthur Trinity (глава 12).</li><li><b>Проект</b> — всичко на екрана принадлежи на него.</li><li><b>Запиши</b> (<kbd>Ctrl</kbd>+<kbd>N</kbd>) — от всеки екран.</li><li><b>Начало</b>.</li><li><b>Идеи</b>, с техния брой.</li><li><b>Връзки</b>.</li><li><b>Еволюция</b>.</li><li><b>Преглед</b> — предложения, които те чакат.</li><li><b>Попитай Arthur</b> (<kbd>Ctrl</kbd>+<kbd>K</kbd>).</li><li><b>Настройки</b>; <b>Обнови</b> над тях презарежда данните.</li></ol>
+    </div>
+    <h3>Основната част</h3>
+    <figure class="shot "><div class="frame" data-src="img/bg/home.jpg" ><i class="pin" data-x="59.48" data-y="15.05" data-dx="1.58" data-dy="-5.89">11</i><i class="pin" data-x="38.09" data-y="47.7" data-dx="6.1" data-dy="0">12</i></div><figcaption><b>Начало</b> с примерен проект. Всички снимки са с измислени данни.</figcaption></figure>
+    <ol class="legend two" style="counter-reset: legend 10"><li><b>Поле за писане</b> — напиши мисъл тук.</li><li><b>Главен документ на проекта</b> (глава 6).</li></ol>
+    <div class="cols">
+      <figure class="shot "><div class="frame" data-src="img/bg/home-list.jpg" ></div><figcaption><b>По-надолу в Начало:</b> днешните бележки с идеите от тях, преглед на връзките и наскоро променените идеи.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/bg/home-light.jpg" ></div><figcaption><b>Светла тема.</b> Тъмна, светла или като в Windows: Настройки → Външен вид.</figcaption></figure>
+    </div>
+    <h3>Клавишни комбинации</h3>
+    <table class="grid"><tr><th>Клавиши</th><th>Действие</th></tr><tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>Прозорец за нова бележка</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Запазва написаното</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Попитай Arthur, курсорът е във въпроса</td></tr><tr><td><kbd>/</kbd></td><td>Търсене в екрана „Идеи“</td></tr><tr><td><kbd>Esc</kbd></td><td>Затваря отворения прозорец или меню</td></tr></table>
+</section>
+<section class="chapter" id="ch-capture">
+<header class="chapter-head"><div class="num">05</div><div><h2>Записване на мисли</h2><p>Пиши или говори. Първо се запазват думите ти; организирането идва след това.</p></div></header>
+<h3>Прозорецът за нова бележка</h3>
+    <figure class="shot "><div class="frame" data-src="img/bg/capture.jpg" data-crop="20,9,60,42" data-ratio="0.625"><i class="pin" data-x="41.27" data-y="25" data-dx="6.1" data-dy="0">1</i><i class="pin" data-x="62.5" data-y="38.52" data-dx="0" data-dy="-6.1">2</i><i class="pin" data-x="69.4" data-y="38.52" data-dx="0" data-dy="-6.1">3</i><i class="pin" data-x="72.83" data-y="17.7" data-dx="-6.1" data-dy="0">4</i></div><figcaption><b>Ctrl+N</b> от всеки екран.</figcaption></figure>
+    <ol class="legend two"><li><b>Текст</b> — до 20 000 знака. Пиши цели изречения: от една дума обикновено не излиза идея.</li><li><b>Микрофон</b> — говори вместо да пишеш.</li><li><b>Запиши</b> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>) — запазва в показания проект.</li><li><b>Затвори</b> — или <kbd>Esc</kbd>.</li></ol>
+    <h3>Глас</h3>
+    <figure class="shot "><div class="frame" data-src="img/bg/recording.jpg" data-crop="17,0,83,45" data-ratio="0.625"><i class="pin" data-x="43.44" data-y="27.35" data-dx="6.1" data-dy="0">1</i><i class="pin" data-x="73.25" data-y="31.92" data-dx="0" data-dy="-6.1">2</i><i class="pin" data-x="83.55" data-y="30.92" data-dx="0" data-dy="-6.1">3</i></div><figcaption><b>Запис:</b> време, ниво на звука, Отказ и Спри.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/bg/recording-pill.jpg" data-crop="0,0,55,40" data-ratio="0.625"><i class="pin" data-x="9.35" data-y="27.98" data-dx="4.31" data-dy="4.31">4</i></div><figcaption><b>На друг екран</b> страничната лента продължава да показва записа.</figcaption></figure>
+    <ol class="legend two"><li><b>Време и ниво</b> — доказателство, че микрофонът те чува.</li><li><b>Откажи записа</b> — изтрива звука; нищо не се пази.</li><li><b>Спри</b> — преобразува в текст и го запазва.</li><li><b>Индикатор в лентата</b> с бутон Спри. Записът е ограничен до 120 секунди.</li></ol>
+    <div class="note warn"><b>Напускане на прозореца</b><p>Записът върви само на преден план. Ако минимизираш Arthur по време на запис, звукът се изтрива и Arthur те уведомява.</p></div>
+    <p>Как речта става текст се избира в <strong>Настройки → ИИ и глас → Разпознаване на реч</strong>:</p>
+    <table class="grid"><tr><th>Режим</th><th>Как работи</th><th>Изисква</th></tr><tr><td>Системен</td><td>Вграденото офлайн разпознаване на Windows. В Windows поддържа английски; български не е наличен.</td><td>Речев модул на Windows за езика на приложението</td></tr><tr><td>Офлайн (Whisper)</td><td>Модел Whisper на твоя компютър, на езика на приложението. Работи на български.</td><td>Еднократно изтегляне от около 60 MB</td></tr><tr><td>Облачен</td><td>Готовият запис се изпраща на OpenAI. Езикът се разпознава автоматично.</td><td>OpenAI ключ и интернет</td></tr></table>
+    <p>Звукът се изтрива след преобразуването. Ако облачна заявка се провали временно, Arthur пази записа до 15 минути и предлага <strong>повторен опит</strong>.</p>
+    <h3>Организиране</h3>
+    <p>При свързан доставчик на текст всяка нова бележка се организира сама, една по една. От нея може да излязат до 12 идеи или нито една. Под бележката може да видиш:</p>
+    <table class="grid"><tr><th>Съобщение</th><th>Значение</th></tr><tr><td>Arthur организира…</td><td>Заявката се изпълнява.</td></tr><tr><td>Бележката не можа да се организира. Думите ти са запазени.</td><td>Натисни <b>Опитай пак</b>. Провери ключа и интернета.</td></tr><tr><td>Няма какво да се структурира.</td><td>Организирана е, но няма идея — често е твърде кратка.</td></tr><tr><td>Още не е организирана.</td><td>По-старите бележки не се организират сами; натисни <b>Организирай</b>.</td></tr></table>
+    <table class="grid"><tr><th>Вид</th><th>Какво е</th></tr><tr><td>Идея</td><td>Мисъл или предложение</td></tr><tr><td>Задача</td><td>Нещо за вършене</td></tr><tr><td>Решение</td><td>Взет избор</td></tr><tr><td>Въпрос</td><td>Нещо още отворено</td></tr><tr><td>Бележка</td><td>Информация за пазене</td></tr></table>
+</section>
+<section class="chapter" id="ch-projects">
+<header class="chapter-head"><div class="num">06</div><div><h2>Проекти</h2><p>Проектът държи заедно бележките, идеите и връзките по една тема.</p></div></header>
+<div class="cols" style="grid-template-columns: 1fr 52mm">
+      <figure class="shot pad"><div class="frame" data-src="img/bg/projects-menu.jpg" data-crop="0,5,48,56" data-ratio="0.625"><i class="pin" data-x="19.6" data-y="29.3" data-dx="12.94" data-dy="0">1</i><i class="pin" data-x="19.5" data-y="41.6" data-dx="13.18" data-dy="0">2</i><i class="pin" data-x="2.2" data-y="46.9" data-dx="-8.5" data-dy="0">3</i><i class="pin" data-x="19.6" data-y="46.9" data-dx="12.94" data-dy="0">4</i><i class="pin" data-x="9" data-y="51.5" data-dx="38.33" data-dy="0">5</i><i class="pin" data-x="9.4" data-y="57" data-dx="37.38" data-dy="0">6</i></div><figcaption><b>Менюто за проекти.</b></figcaption></figure>
+      <ol class="legend"><li><b>Проектите ти</b> с броя идеи. <b>Входящи (Inbox)</b> винаги съществува.</li><li><b>Нов проект</b> — име до 80 знака.</li><li><b>Настройка на графа</b> — модел за когнитивния граф.</li><li><b>Преименувай</b> (без Входящи).</li><li><b>Архивирай</b> — скрива проекта; може да се възстанови и да се пита за него.</li><li><b>Архивирани</b> проекти.</li></ol>
+    </div>
+    <div class="cols">
+      <figure class="shot "><div class="frame" data-src="img/bg/project-new.jpg" data-crop="28,23,44,54" data-ratio="0.625"></div><figcaption><b>Нов проект.</b> Моделът е по избор и се заключва след избора.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/bg/graph-setup.jpg" data-crop="0,0,48,36" data-ratio="0.625"></div><figcaption><b>Настройка на графа</b> за проект, който вече ползва първоначалния граф.</figcaption></figure>
+    </div>
+    <table class="grid"><tr><th>Модел</th><th>Къде работи</th><th>Бележка</th></tr><tr><td>Qwen3-Embedding-0.6B</td><td>На твоя компютър чрез Ollama</td><td>Инсталирай Ollama и изпълни <code>ollama pull qwen3-embedding:0.6b</code>.</td></tr><tr><td>OpenAI text-embedding-3-small</td><td>В облака</td><td>Иска разрешение на това устройство; може да струва пари.</td></tr></table>
+    <h3>Преместване на идея</h3>
+    <p>При идея, до <strong>Проект</strong>, натисни <strong>Премести…</strong>. Думите, източникът и историята остават. Ръчни връзки към идеи, които остават, спират преместването; Arthur ги изброява, за да решиш.</p>
+    <h3>Главен документ на проекта</h3>
+    <p><strong>Генерирай главен Markdown</strong> в Начало изпраща бележките, идеите, историята и вътрешните връзки на проекта до доставчика на текст, който пише един обобщаващ документ. Arthur го запазва в <strong>Изтеглени</strong>. Оттам може да се изпрати към Arthur Trinity (глава 12).</p>
+    <div class="note warn"><b>Изпраща се много</b><p>Текстът на целия проект напуска компютъра ти, а заявката струва пари при доставчика.</p></div>
+</section>
+<section class="chapter" id="ch-ideas">
+<header class="chapter-head"><div class="num">07</div><div><h2>Идеи</h2><p>Всички идеи, с търсене и всичко известно за тях.</p></div></header>
+<figure class="shot "><div class="frame" data-src="img/bg/ideas.jpg" ><i class="pin" data-x="46.6" data-y="14.3" data-dx="7" data-dy="0">1</i><i class="pin" data-x="52.5" data-y="20.4" data-dx="7" data-dy="0">2</i><i class="pin" data-x="51.35" data-y="26.88" data-dx="13.43" data-dy="-3.6">3</i><i class="pin" data-x="76.99" data-y="25.6" data-dx="6.1" data-dy="0">4</i><i class="pin" data-x="85.79" data-y="35.6" data-dx="6.1" data-dy="0">5</i><i class="pin" data-x="81.8" data-y="47.55" data-dx="-1.89" data-dy="-7.05">6</i><i class="pin" data-x="81.67" data-y="63.23" data-dx="-6.32" data-dy="3.65">7</i><i class="pin" data-x="68.21" data-y="96.5" data-dx="-7.3" data-dy="0">8</i></div><figcaption><b>Идеи:</b> списъкът вляво, избраната идея вдясно.</figcaption></figure>
+    <ol class="legend two"><li><b>Търсене</b> (<kbd>/</kbd>).</li><li><b>Филтри по вид</b>, с брой.</li><li><b>Ред:</b> източник (писана или глас), брой връзки, номер на ревизия, давност.</li><li><b>Ревизирай</b> — напиши нова версия.</li><li><b>Проект</b> и <b>Премести…</b></li><li><b>Източник</b> — бележката, с осветени думите, от които идва идеята.</li><li><b>Връзки</b> — малка карта и <b>Отвори във Връзки</b>.</li><li><b>Ревизии</b> и <b>Отвори в Еволюция</b>.</li></ol>
+    <figure class="shot "><div class="frame" data-src="img/bg/idea-revise.jpg" ></div><figcaption><b>Ревизиране.</b> Смени вида, заглавието или текста и натисни <b>Запази ревизията</b>. Старата версия остава; новият текст е отбелязан като твой.</figcaption></figure>
+</section>
+<section class="chapter" id="ch-connections">
+<header class="chapter-head"><div class="num">08</div><div><h2>Връзки</h2><p>Как се свързват идеите ти — начертано от теб или предложено от Arthur.</p></div></header>
+<figure class="shot "><div class="frame" data-src="img/bg/connections-map.jpg" ><i class="pin" data-x="38.24" data-y="6.68" data-dx="-11.11" data-dy="-2.98">1</i><i class="pin" data-x="58.12" data-y="10.15" data-dx="1.73" data-dy="6.47">2</i><i class="pin" data-x="28.66" data-y="17.12" data-dx="12.27" data-dy="3.29">3</i><i class="pin" data-x="48.22" data-y="59.39" data-dx="-5.89" data-dy="1.58">4</i><i class="pin" data-x="59.29" data-y="94" data-dx="21.7" data-dy="0">5</i><i class="pin" data-x="85" data-y="13.46" data-dx="0" data-dy="6.1">6</i></div><figcaption><b>Картата.</b> Превърти за мащаб, влачи фона за преместване.</figcaption></figure>
+    <ol class="legend two"><li><b>Карта / Списък</b>.</li><li><b>Намери връзки</b> — ИИ предлага връзки. <b>Обнови</b> презарежда.</li><li><b>Всички / Твои / На Arthur</b> — филтър по автор.</li><li><b>Идеи и връзки.</b> Формата показва вида на идеята.</li><li><b>Легенда</b> — щракни тип, за да го покажеш или скриеш.</li><li><b>Панел с детайли</b> за избраното.</li></ol>
+    <table class="grid"><tr><th>Тип връзка</th><th>Посока</th><th>Значение</th></tr><tr><td>свързана с</td><td>—</td><td>Обща смислова връзка</td></tr><tr><td>разширява</td><td>A → B</td><td>A допълва B</td></tr><tr><td>зависи от</td><td>A → B</td><td>A се нуждае от B</td></tr><tr><td>противоречи на</td><td>—</td><td>Двете си противоречат</td></tr><tr><td>произлиза от</td><td>A → B</td><td>A е породена от B</td></tr><tr><td>дублира</td><td>—</td><td>Едно и също два пъти</td></tr><tr><td>замества</td><td>A → B</td><td>A заменя B</td></tr></table>
+    <figure class="shot "><div class="frame" data-src="img/bg/connections-node.jpg" data-crop="17,0,83,92" data-ratio="0.625"><i class="pin" data-x="79.2" data-y="24.11" data-dx="6.84" data-dy="-3.95">1</i><i class="pin" data-x="93.21" data-y="32.37" data-dx="3.65" data-dy="-6.32">2</i><i class="pin" data-x="87.17" data-y="63.31" data-dx="9.96" data-dy="-5.75">3</i><i class="pin" data-x="85.23" data-y="76.47" data-dx="2.67" data-dy="9.95">4</i><i class="pin" data-x="71.36" data-y="83.45" data-dx="-6.1" data-dy="0">5</i></div><figcaption><b>Избрана идея:</b> връзките ѝ и формата за добавяне.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/bg/connections-edge.jpg" data-crop="17,0,83,92" data-ratio="0.625"></div><figcaption><b>Избрана връзка:</b> какво означава, кой и кога я е създал.</figcaption></figure>
+    <ol class="legend two"><li><b>Отвори идеята</b>.</li><li><b>Намери за тази идея</b> — предложения само за нея.</li><li><b>Вид връзка</b> — избери типа.</li><li><b>Към</b> — другата идея (може да е в друг проект).</li><li><b>Добави връзка</b> — работи без ИИ.</li></ol>
+    <figure class="shot "><div class="frame" data-src="img/bg/connections-list.jpg" ></div><figcaption><b>Изглед списък:</b> всяка връзка като изречение, с етикет кой я е създал.</figcaption></figure>
+    <h3>Автоматични връзки</h3>
+    <p>По подразбиране са изключени (Настройки → ИИ и глас). Когато са включени, новите идеи и значимите промени се свързват във фонов режим чрез доставчика ти; старите идеи не се сканират. Функцията е експериментална: проверявай важните връзки. Изключването запазва всички връзки.</p>
+    <h3>Когнитивен граф (Свържи всички)</h3>
+    <p>Проект с модел за векторни представяния ползва по-задълбочен анализ и бутонът е <strong>Свържи всички</strong>. Arthur индексира идеите, намира вероятни двойки, класифицира ги (Drex) и езиков модел разсъждава върху доказателствата. Нужни са ключ за текст, ключ за <strong>Drex</strong> и за облачни представяния ключ за OpenAI. Винаги първо иска съгласие и показва очаквания разход; докато работи, има <strong>Детайли</strong> и <strong>Отказ</strong>.</p>
+    <table class="grid"><tr><th>Етикет</th><th>Какво означава</th></tr><tr><td>Свързани</td><td>Близки по смисъл; не се твърди тип.</td></tr><tr><td>Възможна</td><td>Предложена връзка с точни цитати, без независимо съгласие.</td></tr><tr><td>Съгласувана</td><td>Независими сигнали са съгласни и проверките са минали. Съгласието не е доказателство.</td></tr><tr><td>Потвърдена</td><td>Ти си я приел за точно тези версии.</td></tr><tr><td>Остаряла</td><td>Източник е променен след създаването.</td></tr></table>
+    <p>Отвори връзка, прочети цитираните доказателства и натисни <strong>Потвърди</strong> или <strong>Отхвърли</strong>.</p>
+</section>
+<section class="chapter" id="ch-evolution">
+<header class="chapter-head"><div class="num">09</div><div><h2>Еволюция — историята на идея</h2><p>Нищо не се презаписва. Всяка промяна е нова ревизия, която можеш да сравняваш, разклоняваш и сливаш.</p></div></header>
+<figure class="shot "><div class="frame" data-src="img/bg/evolution.jpg" ><i class="pin" data-x="16.71" data-y="26.65" data-dx="-7.9" data-dy="0">1</i><i class="pin" data-x="49.08" data-y="15.23" data-dx="-11" data-dy="6.35">2</i><i class="pin" data-x="74.29" data-y="32.5" data-dx="6.7" data-dy="0">3</i><i class="pin" data-x="46.99" data-y="53.2" data-dx="-3.35" data-dy="-5.8">4</i><i class="pin" data-x="64.49" data-y="74" data-dx="6.1" data-dy="0">5</i><i class="pin" data-x="83" data-y="53.54" data-dx="0" data-dy="-6.1">6</i></div><figcaption><b>Една идея с разклонение и сливане.</b></figcaption></figure>
+    <ol class="legend two"><li><b>Идеи с история</b>; малката схема показва формата на всяка.</li><li><b>Ревизирай</b>, <b>Разклони</b> и <b>Слей…</b></li><li><b>Лентата:</b> R1 е първата бележка; следващите са редакции и сливания. Щракни, за да прочетеш.</li><li><b>Сравни с</b> — избери с коя предходна версия.</li><li><b>Промени:</b> зеленото е добавено, зачеркнатото червено е премахнато.</li><li><b>Откъде идва текстът</b> — бележка, твоя редакция или сливане.</li></ol>
+    <ol class="steps"><li><b>Ревизирай</b>Записва нова ревизия след текущата и я прави текуща.</li><li><b>Разклони от</b>Започва втора линия от избраната ревизия. Текущата остава текуща.</li><li><b>Слей…</b>Избери две или повече ревизии и сам напиши слетия текст.</li><li><b>Върни към</b>Прави по-ранна формулировка отново текуща, без да трие нищо.</li></ol>
+    <figure class="shot "><div class="frame" data-src="img/bg/evolution-merge.jpg" ></div><figcaption><b>Режим сливане.</b> Избери ревизиите на лентата.</figcaption></figure>
+</section>
+<section class="chapter" id="ch-review">
+<header class="chapter-head"><div class="num">10</div><div><h2>Преглед — предложения от Arthur</h2><p>Еволюция на мислите: когато нова бележка променя стара идея, Arthur може да предложи нова версия.</p></div></header>
+<div class="cols">
+      <figure class="shot "><div class="frame" data-src="img/bg/review-empty.jpg" data-crop="17,0,55,52" data-ratio="0.625"></div><figcaption><b>Нищо не чака.</b> Функцията е изключена, докато не я включиш.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/bg/evolution-consent.jpg" data-crop="17,8,55,80" data-ratio="0.625"></div><figcaption><b>Всяко разрешение</b> показва какво се изпраща, преди да го дадеш.</figcaption></figure>
+    </div>
+    <p>За да я включиш, отвори <strong>Настройки → Еволюция на мислите</strong>. Нужни са ключ за Drex и ключ за текст, както и три отделни разрешения: <em>свързване на бележки с идеи</em> (Drex), <em>писане на предложения</em> и <em>проверка на предложения</em>. После включи <strong>Предлагай нови версии на идеите ми</strong>.</p>
+    <figure class="shot "><div class="frame" data-src="img/bg/review.jpg" ><i class="pin" data-x="32.2" data-y="21.46" data-dx="0" data-dy="6.1">1</i><i class="pin" data-x="70.79" data-y="32.25" data-dx="6.1" data-dy="0">2</i><i class="pin" data-x="47.21" data-y="47.6" data-dx="-6.1" data-dy="0">3</i><i class="pin" data-x="75.99" data-y="64" data-dx="6.1" data-dy="0">4</i><i class="pin" data-x="61.99" data-y="73.5" data-dx="6.1" data-dy="0">5</i></div><figcaption>Тази снимка е от вградения режим за преглед на Arthur с примерни данни, защото иначе са нужни ИИ ключ или второ устройство.</figcaption></figure>
+    <ol class="legend two"><li><b>Чакащи предложения</b>.</li><li><b>Идеята сега.</b></li><li><b>Предложена версия</b> с отбелязани промени.</li><li><b>Защо те питат.</b></li><li><b>Новата бележка</b>, която го е породила.</li></ol>
+    <figure class="shot "><div class="frame" data-src="img/bg/review-2.jpg" ></div><figcaption><b>Как е проверено</b> и бутоните за решение.</figcaption></figure>
+    <table class="grid"><tr><th>Избор</th><th>Резултат</th></tr><tr><td>Одобри</td><td>Прилага се. Старият текст остава в историята.</td></tr><tr><td>Редактирай и одобри</td><td>Първо променяш текста; отбелязва се като твой.</td></tr><tr><td>Отхвърли</td><td>Предложението отпада; бележката остава.</td></tr><tr><td>Запази като отделна идея</td><td>Бележката става самостоятелна идея.</td></tr><tr><td>Реши по-късно</td><td>Отива в „По-късно“.</td></tr></table>
+    <div class="note warn"><b>Самопроверката не е преглед</b><p>Предложението се проверява от същото семейство модели, което го е написало. Прочети го, преди да одобриш.</p></div>
+</section>
+<section class="chapter" id="ch-ask">
+<header class="chapter-head"><div class="num">11</div><div><h2>Попитай Arthur</h2><p>Питай за проект; отговорите идват само от записаното в него.</p></div></header>
+<figure class="shot "><div class="frame" data-src="img/bg/ask-off.jpg" data-crop="17,0,66,62" data-ratio="0.625"><i class="pin" data-x="39.69" data-y="9.85" data-dx="6.1" data-dy="0">1</i><i class="pin" data-x="79.19" data-y="39.25" data-dx="6.1" data-dy="0">2</i><i class="pin" data-x="79.19" data-y="47.8" data-dx="6.1" data-dy="0">3</i></div><figcaption><b>Без ключ:</b> Arthur пак намира идеи по думите ти.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/bg/ask-evidence.jpg" data-crop="17,0,66,62" data-ratio="0.625"></div><figcaption><b>Недостатъчно доказателства:</b> Arthur го казва, вместо да гадае.</figcaption></figure>
+    <ol class="legend two"><li><b>Кой проект</b> се пита.</li><li><b>Твоят въпрос.</b></li><li><b>Попитай.</b></li></ol>
+    <figure class="shot "><div class="frame" data-src="img/bg/ask-answer.jpg" ><i class="pin" data-x="25.99" data-y="34.8" data-dx="6.1" data-dy="0">1</i><i class="pin" data-x="59.91" data-y="40.6" data-dx="-6.1" data-dy="0">2</i><i class="pin" data-x="69.21" data-y="34.75" data-dx="-6.1" data-dy="0">3</i><i class="pin" data-x="81.25" data-y="53.96" data-dx="0" data-dy="6.1">4</i></div><figcaption>Тази снимка е от вградения режим за преглед на Arthur с примерни данни, защото иначе са нужни ИИ ключ или второ устройство.</figcaption></figure>
+    <ol class="legend two"><li><b>Отговорът</b>, по едно твърдение на ред.</li><li><b>Цитати</b> (E1, E2…) показват идеята зад всяко твърдение.</li><li><b>Въз основа на</b> — използваните идеи.</li><li><b>Детайли:</b> сегашна и по-ранни формулировки и оригиналната бележка.</li></ol>
+    <p>Отговорът изброява и какво бележките ти <em>не</em> покриват. С говорен изход можеш да натиснеш <strong>Слушай</strong>; тогава текстът се изпраща на OpenAI (възпроизвеждането е налично на Android).</p>
+    <figure class="shot "><div class="frame" data-src="img/bg/recall-settings.jpg" data-crop="17,0,62,66" data-ratio="0.625"></div><figcaption><b>Семантично припомняне</b> (Настройки) намира и идеи със същия смисъл с други думи. Изключено е, докато не го включиш; изпраща текста на идеите и въпросите. <b>Изтрий семантичния индекс</b> премахва локалния индекс.</figcaption></figure>
+</section>
+<section class="chapter" id="ch-trinity">
+<header class="chapter-head"><div class="num">12</div><div><h2>Arthur Trinity</h2><p>Второ работно пространство, което предава задание на Nexus за изграждане и на Sentry за проверка.</p></div></header>
+<div class="cols" style="grid-template-columns: 1fr 52mm">
+      <figure class="shot "><div class="frame" data-src="img/bg/workspaces.jpg" data-crop="0,0,42,36" data-ratio="0.625"><i class="pin" data-x="15.56" data-y="8.05" data-dx="8.92" data-dy="-5.15">1</i><i class="pin" data-x="22.06" data-y="24.28" data-dx="7.05" data-dy="1.89">2</i></div><figcaption><b>Превключвателят.</b> Двете споделят избрания проект.</figcaption></figure>
+      <ol class="legend"><li><b>Arthur Studio</b> — записвай и свързвай идеи.</li><li><b>Arthur Trinity</b> — разработвай, проверявай и предавай.</li></ol>
+    </div>
+    <div class="note warn"><b>Нужни са отделни инструменти</b><p>Trinity управлява <strong>Nexus</strong> и <strong>Sentry</strong>, които не са част от инсталатора на Arthur. Без работеща инсталация на Nexus можеш да разгледаш екрана, но не и да пуснеш задача.</p></div>
+    <figure class="shot "><div class="frame" data-src="img/bg/trinity.jpg" ><i class="pin" data-x="86.79" data-y="42" data-dx="13.9" data-dy="0">1</i><i class="pin" data-x="49.4" data-y="56.96" data-dx="0" data-dy="6.7">2</i><i class="pin" data-x="5.1" data-y="73.4" data-dx="-5.5" data-dy="0">3</i><i class="pin" data-x="5.1" data-y="83" data-dx="-5.5" data-dy="0">4</i><i class="pin" data-x="5.1" data-y="92.5" data-dx="-5.5" data-dy="0">5</i></div><figcaption><b>Готово за изграждане.</b></figcaption></figure>
+    <ol class="legend two"><li><b>Четири етапа:</b> задание → изграждане от Nexus → Sentry QA → резултат.</li><li><b>Поправка и повторна проверка</b> — находките се връщат към Nexus при нужда.</li><li><b>Главен Markdown</b> — пълният път до заданието (глава 6).</li><li><b>Папка с проекти</b> — Arthur създава там папка и инициализира Git.</li><li><b>Инсталация на Nexus</b> — изпълним файл на Node и CLI скрипт. После <b>Изпрати към Nexus</b>.</li></ol>
+    <p>Докато задачата върви, виждаш състоянието (на опашка, работи, проверява се, чака твой отговор, завършена, неуспешна), назначените агенти, находките на Sentry и крайния отговор. Можеш да <strong>отмениш</strong>, да се <strong>свържеш отново</strong>, да <strong>обновиш състоянието</strong> или да <strong>изпратиш отново</strong>. Резултатът е код в Git папката — прегледай го преди употреба.</p>
+</section>
+<section class="chapter" id="ch-settings">
+<header class="chapter-head"><div class="num">13</div><div><h2>Настройки</h2><p>Една страница с раздели: Синхронизация, Външен вид, ИИ и глас, Семантично припомняне, Еволюция на мислите, Относно.</p></div></header>
+<figure class="shot "><div class="frame" data-src="img/bg/settings-1.jpg" ><i class="pin" data-x="67.89" data-y="10.5" data-dx="6.1" data-dy="0">1</i><i class="pin" data-x="44.6" data-y="37.46" data-dx="0" data-dy="7.3">2</i><i class="pin" data-x="34.39" data-y="48.2" data-dx="6.1" data-dy="0">3</i><i class="pin" data-x="30.29" data-y="54.4" data-dx="6.1" data-dy="0">4</i><i class="pin" data-x="19.32" data-y="73.73" data-dx="-8.21" data-dy="2.2">5</i></div><figcaption><b>Началото на Настройки.</b></figcaption></figure>
+    <ol class="legend two"><li><b>Връзки към разделите</b>.</li><li><b>Синхронизация</b> (глава 14).</li><li><b>Тема:</b> тъмна, светла, системна.</li><li><b>Език:</b> English или Български.</li><li><b>Разпознаване на реч</b> (глава 5).</li></ol>
+    <div class="cols">
+      <figure class="shot "><div class="frame" data-src="img/bg/ai-keys.jpg" data-crop="17,0,53,92" data-ratio="0.625"></div><figcaption><b>Доставчици.</b> Запазените ключове се показват само като запазени.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/bg/ai-key-form.jpg" data-crop="17,0,53,92" data-ratio="0.625"></div><figcaption><b>Добавянето на OpenCode Go</b> изисква потвърждение за ползването на данните.</figcaption></figure>
+    </div>
+    <table class="grid"><tr><th>Доставчик</th><th>За какво се ползва</th><th>Получава</th></tr><tr><td>OpenAI</td><td>Организиране, въпроси, векторни представяния, облачен глас, говор</td><td>Текста или звука на заявката</td></tr><tr><td>OpenCode Go</td><td>Само генериране на текст, вместо OpenAI</td><td>Текст; Meta може да го ползва заедно с отговорите за обучение</td></tr><tr><td>Drex</td><td>Класификация в графа, свързване на бележки с идеи</td><td>Сравнявания текст на идеи и бележки</td></tr></table>
+    <p>Всяка карта има <strong>Добави / Смени ключа</strong>, <strong>Провери</strong>, <strong>Премахни</strong> и, когато два доставчика имат ключове, бутон за превключване. Рестартирай Arthur след смяна, за да я ползва и еволюцията на мислите.</p>
+    <div class="cols">
+      <figure class="shot "><div class="frame" data-src="img/bg/settings-3.jpg" data-crop="17,0,57,100" data-ratio="0.625"></div><figcaption><b>Автоматични връзки, припомняне, еволюция</b> — всяка е изключена, докато не я включиш.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/bg/settings-5.jpg" data-crop="17,0,57,100" data-ratio="0.625"></div><figcaption><b>Относно:</b> клиент, платформа и версия.</figcaption></figure>
+    </div>
+</section>
+<section class="chapter" id="ch-sync">
+<header class="chapter-head"><div class="num">14</div><div><h2>Синхронизация с телефона</h2><p>Директно между устройствата ти в една Wi-Fi мрежа — без облачен акаунт.</p></div></header>
+<div class="cols">
+      <figure class="shot "><div class="frame" data-src="img/bg/sync-on.jpg" data-crop="17,0,57,60" data-ratio="0.625"></div><figcaption><b>1.</b> Включи <b>Подготви устройството за синхронизация</b>, после <b>Добави устройство</b>.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/bg/sync-code.jpg" data-crop="17,0,57,60" data-ratio="0.625"></div><figcaption><b>2.</b> Сканирай QR кода с телефона или ползвай текстовия код.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/bg/sync-approve.jpg" data-crop="17,0,57,60" data-ratio="0.625"></div><figcaption><b>3.</b> Одобри само ако отпечатъкът съвпада с този на телефона.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/bg/sync-paired.jpg" data-crop="17,0,57,60" data-ratio="0.625"></div><figcaption><b>4.</b> Натисни <b>Синхронизирай сега</b> при отворени две приложения.</figcaption></figure>
+    </div>
+    <p>Тези четири снимки са от вградения режим за преглед на Arthur с примерни данни.</p>
+    <table class="grid"><tr><th>Правило</th><th>Подробности</th></tr><tr><td>Кодът</td><td>Важи веднъж и пет минути. Твърде много грешни опити го затварят.</td></tr><tr><td>Какво се прехвърля</td><td>Само нови елементи: бележки, идеи и връзки. Промяна на общ елемент остава там, където е направена; нищо не се презаписва.</td></tr><tr><td>Кога</td><td>Само когато натиснеш „Синхронизирай сега“.</td></tr><tr><td>Лимит</td><td>Едно устройство пази до 2 000 получени елемента.</td></tr><tr><td>Детайли за връзката</td><td>Отпечатък, последен адрес, <b>Провери връзката</b> и ръчно въвеждане на адрес.</td></tr></table>
+    <div class="note "><b>Windows Firewall</b><p>Ако Windows попита, разреши Arthur в <strong>частни</strong> мрежи. Без това телефонът не може да достигне компютъра.</p></div>
+</section>
+<section class="chapter" id="ch-phone">
+<header class="chapter-head"><div class="num">15</div><div><h2>Приложението за телефон</h2><p>Версиите за Android и iOS имат същите функции в оформление за една ръка. Инсталаторът за Windows не ги инсталира.</p></div></header>
+<p>Тези снимки са от режима за преглед с размер на телефон и примерни данни.</p>
+    <div class="phones"><figure class="shot "><div class="frame" data-src="img/bg/m-home.jpg" ></div><figcaption><b>Начало:</b> говори, пиши, питай.</figcaption></figure><figure class="shot "><div class="frame" data-src="img/bg/m-recording.jpg" ></div><figcaption><b>Записът</b> заема целия екран.</figcaption></figure><figure class="shot "><div class="frame" data-src="img/bg/m-home-captured.jpg" ></div><figcaption><b>След запазване.</b></figcaption></figure><figure class="shot "><div class="frame" data-src="img/bg/m-ideas.jpg" ></div><figcaption><b>Идеи</b> с търсене и филтри.</figcaption></figure></div>
+    <div class="phones"><figure class="shot "><div class="frame" data-src="img/bg/m-idea.jpg" ></div><figcaption><b>Идея:</b> източник, връзки, ревизия, разклонение.</figcaption></figure><figure class="shot "><div class="frame" data-src="img/bg/m-connections.jpg" ></div><figcaption><b>Връзки:</b> списък или карта.</figcaption></figure><figure class="shot "><div class="frame" data-src="img/bg/m-evolution.jpg" ></div><figcaption><b>Еволюция.</b></figcaption></figure><figure class="shot "><div class="frame" data-src="img/bg/m-settings.jpg" ></div><figcaption><b>Настройки:</b> глас и ключове.</figcaption></figure></div>
+    <div class="cols" style="grid-template-columns: 42mm 1fr">
+      <figure class="shot "><div class="frame" data-src="img/bg/m-join.jpg" ></div><figcaption><b>Присъединяване към компютър.</b></figcaption></figure>
+      <div><ol class="steps"><li><b>На телефона</b>Настройки → Синхронизация → включи.</li><li><b>Сканирай или постави кода</b>От екрана <b>Добави устройство</b> на компютъра. Дай име и натисни <b>Присъедини се</b>.</li><li><b>Одобри на компютъра</b>Първо сравни отпечатъците.</li></ol>
+      <div class="note "><b>Реч на телефона</b><p>На Android системното разпознаване изисква Android 13 или по-нов и офлайн езиков пакет.</p></div></div>
+    </div>
+</section>
+<section class="chapter" id="ch-privacy">
+<header class="chapter-head"><div class="num">16</div><div><h2>Данни и поверителност</h2><p>Какво остава на компютъра и какво излиза.</p></div></header>
+<table class="grid"><tr><th>Действие</th><th>Напуска ли компютъра?</th></tr><tr><td>Писане, разглеждане, ръчни връзки, ревизии</td><td><span class="yes">не</span></td></tr><tr><td>Глас: системен или Whisper</td><td><span class="yes">не</span></td></tr><tr><td>Глас: облачен</td><td><span class="part">звук</span></td></tr><tr><td>Организиране на бележка</td><td><span class="part">текстът</span></td></tr><tr><td>Намиране на връзки</td><td><span class="part">текстът на идеите</span></td></tr><tr><td>Попитай Arthur с ключ</td><td><span class="part">въпрос и цитати</span></td></tr><tr><td>Главен документ</td><td><span class="part">целия проект</span></td></tr><tr><td>Синхронизация</td><td><span class="part">към твоето устройство</span></td></tr></table>
+    <div class="note danger"><b>Помисли, преди да изпратиш</b><p>Не записвай пароли и тайни в бележките. Изпратеното до доставчик се обработва по неговите условия, а заявките може да струват пари.</p></div>
+</section>
+<section class="chapter" id="ch-trouble">
+<header class="chapter-head"><div class="num">17</div><div><h2>Когато нещо се обърка</h2><p>Най-честите проблеми и какво да направиш.</p></div></header>
+<table class="grid"><tr><th>Проблем</th><th>Какво да направиш</th></tr><tr><td>Приложението не тръгва; липсва DLL</td><td>Инсталирай Microsoft Visual C++ Redistributable (x64).</td></tr><tr><td>Бележка не даде идеи</td><td>Напиши нова бележка с едно-две цели изречения. Организирана бележка не се организира втори път.</td></tr><tr><td>„Организирането е изключено“</td><td>Добави ключ в Настройки → ИИ и глас.</td></tr><tr><td>„Намери връзки“ е неактивен</td><td>Трябват поне две идеи.</td></tr><tr><td>Няма бутон за микрофон</td><td>В облачен режим е нужен OpenAI ключ; или избери друг режим.</td></tr><tr><td>Отказан достъп до микрофона</td><td>Настройки на Windows → Поверителност → Микрофон → разреши настолни приложения.</td></tr><tr><td>Системното разпознаване не се поддържа</td><td>Ползвай Офлайн (Whisper), особено за български.</td></tr><tr><td>Локалните представяния не са достъпни</td><td>Стартирай Ollama, изтегли модела, натисни <b>Провери отново</b>.</td></tr><tr><td>„Свържи всички“ остави незавършени източници след отказ</td><td>Известно ограничение на тази версия.</td></tr><tr><td>Телефонът не достига компютъра</td><td>Една Wi-Fi мрежа, отворени приложения, разрешение в защитната стена; „Провери връзката“ или ръчен адрес.</td></tr></table>
+</section>
+<section class="chapter" id="ch-glossary">
+<header class="chapter-head"><div class="num">18</div><div><h2>Речник</h2><p>Термините на приложението на едно място.</p></div></header>
+<dl class="glossary"><dt>Бележка (capture)</dt><dd>Суровите ти думи, писани или казани. Не се променят.</dd><dt>Организиране</dt><dd>Превръщане на бележка в идеи чрез ИИ.</dd><dt>Идея</dt><dd>Озаглавен елемент от бележка (идея, задача, решение, въпрос, бележка).</dd><dt>Източник</dt><dd>Точните думи, към които сочи идеята.</dd><dt>Връзка</dt><dd>Типизирана връзка между две идеи.</dd><dt>Ревизия</dt><dd>Една версия на идея.</dd><dt>Разклонение / Сливане</dt><dd>Странична линия; повторно събиране.</dd><dt>Предложение</dt><dd>Нова версия от Arthur, която чака решението ти.</dd><dt>Векторно представяне</dt><dd>Числа, описващи смисъла, за намиране на близки идеи.</dd><dt>Когнитивен граф</dt><dd>Анализът с доказателства зад „Свържи всички“.</dd><dt>Семантично припомняне</dt><dd>Намиране по смисъл, не само по думи.</dd><dt>Работно пространство</dt><dd>Arthur Studio или Arthur Trinity.</dd></dl>
+</section>
+<script src="annotate.js"></script>
+<script src="layout.js"></script>
+</body>
+</html>
