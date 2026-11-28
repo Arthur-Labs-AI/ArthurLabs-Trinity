@@ -168,7 +168,17 @@ impl Phase0Flags {
         }
     }
 }
+#[cfg(test)]
 fn execution(root: &Path, project: &str) -> AppResult<ProjectExecution> {
+    configured_execution(root, project, GRAPH_LANGUAGE_PROVIDER, false)
+}
+
+fn configured_execution(
+    root: &Path,
+    project: &str,
+    provider: &str,
+    graph_project: bool,
+) -> AppResult<ProjectExecution> {
     let path = root.join("graph-diagnostic-config.json");
     let config: DiagnosticConfig = match std::fs::read(path) {
         Ok(bytes) => {
@@ -188,9 +198,21 @@ fn execution(root: &Path, project: &str) -> AppResult<ProjectExecution> {
         .get(project)
         .cloned()
         .unwrap_or(ProjectExecution {
-            language_provider: GRAPH_LANGUAGE_PROVIDER.into(),
+            language_provider: if graph_project {
+                provider
+            } else {
+                GRAPH_LANGUAGE_PROVIDER
+            }
+            .into(),
             unlimited: false,
-            cg25: None,
+            cg25: graph_project.then_some(Phase0Flags {
+                pipelined: true,
+                streaming: true,
+                scoped_discovery: true,
+                native_segments: true,
+                reasoner: true,
+                ..Phase0Flags::default()
+            }),
         });
     if !matches!(selected.language_provider.as_str(), "openai" | "opencode") {
         return Err("graph_diagnostic_config_invalid");
@@ -572,9 +594,14 @@ pub fn cg2_processing(
     ai: State<'_, Arc<AiService>>,
     project_id: String,
 ) -> AppResult<Processing> {
-    let execution = execution(store.data_root(), &project_id)?;
     let enrolled = store.app_graph_enrolled(&project_id)?;
     let config = store.graph_embedding(&project_id).map_err(|_| STORAGE)?;
+    let execution = configured_execution(
+        store.data_root(),
+        &project_id,
+        ai.language_provider(),
+        config.is_some() && project_id != crate::storage::migrations::INBOX_PROJECT_ID,
+    )?;
     let embedding_mode = config.as_ref().map(|cfg| cfg.identity.mode);
     let embedding_ready = config.is_some_and(|cfg| {
         (cfg.identity.mode == ExecutionMode::Local || cfg.cloud_consent)
@@ -653,15 +680,19 @@ pub async fn cg2_start(
         return Err("graph_consent_required");
     }
     store.app_graph_access(&project_id)?;
-    let execution = execution(store.data_root(), &project_id)?;
+    let embedding_config = store.graph_embedding(&project_id).map_err(|_| STORAGE)?;
+    let execution = configured_execution(
+        store.data_root(),
+        &project_id,
+        ai.language_provider(),
+        embedding_config.is_some() && project_id != crate::storage::migrations::INBOX_PROJECT_ID,
+    )?;
     let configured_provider = execution.language_provider.as_str();
     if language_provider.as_deref().unwrap_or("openai") != configured_provider {
         return Err("graph_provider_changed");
     }
     let language_provider = configured_provider;
-    let config = store
-        .graph_embedding(&project_id)
-        .map_err(|_| STORAGE)?
+    let config = embedding_config
         .filter(|cfg| {
             (cfg.identity.mode == ExecutionMode::Local || cfg.cloud_consent)
                 && cfg.availability == Availability::Available
@@ -1086,6 +1117,23 @@ mod tests {
         let legacy = Phase0Flags::default();
         assert!(!legacy.cg25_reasoner() && !legacy.schedule(true).scoped_discovery);
         assert!(legacy.schedule(true).reasoner.is_none());
+    }
+
+    #[test]
+    fn named_embedding_projects_use_cg25_without_an_owner_config() {
+        let root = tempfile::tempdir().unwrap();
+        let execution = configured_execution(root.path(), "named", "opencode", true).unwrap();
+        let flags = execution.cg25.unwrap();
+        assert_eq!(execution.language_provider, "opencode");
+        assert!(flags.cg25_reasoner() && flags.scoped_discovery && flags.pipelined);
+        assert!(!flags.reasoner_v1());
+        assert!(!execution.unlimited);
+        assert!(
+            configured_execution(root.path(), "legacy", "opencode", false)
+                .unwrap()
+                .cg25
+                .is_none()
+        );
     }
 
     #[test]

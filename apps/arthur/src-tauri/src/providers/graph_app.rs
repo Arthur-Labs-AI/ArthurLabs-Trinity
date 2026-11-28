@@ -590,7 +590,7 @@ impl Luna {
 
 pub(crate) const LUNA_REASONER: &str = "cg25.reasoner.luna.1";
 pub(crate) const MUSE_REASONER: &str = "cg25.reasoner.muse.1";
-pub(crate) const LUNA_REASONER_V2: &str = "cg25.reasoner.luna.2";
+pub(crate) const LUNA_REASONER_V2: &str = "cg25.reasoner.luna.2.prerequisite.1";
 pub(crate) const MUSE_REASONER_V2: &str = "cg25.reasoner.muse.2";
 const REASONER_OUTPUT: u32 = 6144;
 
@@ -620,6 +620,35 @@ fn reasoner_descriptor(
 /// instructions and strict schema come from `graph_v2::reasoner`; ontology
 /// definitions are appended exactly as for S2.
 pub(crate) struct AppReasoner(Luna, crate::graph_v2::reasoner::Contract);
+#[cfg(test)]
+impl AppReasoner {
+    pub(crate) fn luna_v2_for_qualification(
+        ai: &AiService,
+        usage: Arc<StepUsage>,
+        baseline: bool,
+    ) -> Result<Self, Failure> {
+        use crate::graph_v2::reasoner::Contract;
+        let credential = ai
+            .named_graph_credential("openai")
+            .ok_or(Failure::NotConfigured)?;
+        let mut descriptor = reasoner_descriptor(false, "openai", Contract::V2);
+        if baseline {
+            descriptor.capability_version = "cg25.reasoner.luna.2".into();
+        }
+        Ok(Self(
+            Luna::new(
+                descriptor,
+                credential,
+                uuid::Uuid::new_v4().to_string(),
+                Arc::new(AtomicBool::new(false)),
+                Arc::new(OnceLock::new()),
+                usage,
+            )?,
+            Contract::V2,
+        ))
+    }
+}
+
 impl crate::graph_v2::reasoner::Reasoner for AppReasoner {
     fn descriptor(&self) -> &Descriptor {
         self.0.descriptor()
@@ -636,7 +665,11 @@ impl crate::graph_v2::reasoner::Reasoner for AppReasoner {
             request
                 .validate()
                 .map_err(|_| failure(Failure::Budget, None))?;
-            let mut instructions = r::system_prompt(self.1);
+            let mut instructions = if self.descriptor().capability_version == LUNA_REASONER_V2 {
+                r::luna_v2_system_prompt()
+            } else {
+                r::system_prompt(self.1)
+            };
             if request
                 .partners
                 .iter()

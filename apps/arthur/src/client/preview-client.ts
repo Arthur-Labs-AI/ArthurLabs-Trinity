@@ -264,10 +264,12 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
     ...options.recall?.semantic,
   };
   let setupCompleted = options.ai?.setupCompleted ?? true;
+  let defaultGraphEmbedding: GraphEmbeddingSelection | undefined;
   let languageProvider: AiProviderId = "openai";
   const credentials = new Set<AiProviderId>(options.ai?.credentials ?? ["openai"]);
   const aiConfig = (): AiConfig => ({
     setupCompleted,
+    ...(defaultGraphEmbedding && { defaultGraphEmbedding }),
     providers: [
       { id: "openai", name: "OpenAI", hasCredential: credentials.has("openai") },
       { id: "drex", name: "Drex", hasCredential: credentials.has("drex") },
@@ -1229,7 +1231,8 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
     createProject: (name, selection) =>
       projectResult(() => {
         const trimmed = cleanName(name);
-        const embedding = selection === undefined ? null : previewSelection(selection);
+        const selected = selection ?? defaultGraphEmbedding;
+        const embedding = selected ? previewSelection(selected) : null;
         const at = now().toISOString();
         const project = { id: newId(), name: trimmed, createdAt: at, updatedAt: at, archivedAt: null };
         projects.push(project);
@@ -1425,6 +1428,11 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
       return Promise.resolve(aiConfig());
     },
     testProvider: (capability) => Promise.resolve({ capability, outcome: credentials.has(capability === "llm" ? languageProvider : "openai") ? (options.ai?.testOutcomes?.[capability] ?? "connected") : "notConfigured" }),
+    setDefaultGraphEmbedding: (selection) => {
+      previewSelection(selection);
+      defaultGraphEmbedding = { ...selection };
+      return Promise.resolve(aiConfig());
+    },
     completeSetup: () => {
       setupCompleted = true;
       return Promise.resolve(aiConfig());

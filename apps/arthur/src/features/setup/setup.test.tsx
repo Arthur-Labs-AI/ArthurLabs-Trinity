@@ -35,106 +35,69 @@ it("requires desktop Cloud consent before switching away from the bundled Offlin
 });
 
 describe("first-run Setup", () => {
-  it("opens before anything else on a fresh install, and says nothing is mandatory", async () => {
+  it("starts with System One before opening the workspace", async () => {
     renderApp(fresh());
-    expect(await screen.findByRole("heading", { name: "Welcome to Arthur" })).toBeTruthy();
-    expect(screen.getByText("Your knowledge stays locally on this device.")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Set up later" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "System One" })).toBeTruthy();
     expect(screen.queryByRole("navigation")).toBeNull();
+    expect(screen.queryByLabelText("Project name")).toBeNull();
   });
 
-  it("does not appear once Setup is done, or for an installation that already has a credential", async () => {
+  it("opens an existing configured workspace without repeating setup", async () => {
     renderApp(createPreviewClient({ distillation: NOTHING }));
     expect(await screen.findByRole("heading", { name: /Your thoughts, expanded/ })).toBeTruthy();
-    expect(screen.queryByRole("heading", { name: "Welcome to Arthur" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "System One" })).toBeNull();
   });
 
-  it("can be skipped: Arthur opens, typed Capture works, and Home says what is off", async () => {
-    const client = fresh();
+  it("configures the three graph roles before creating the first project", async () => {
+    const client = { ...fresh(), kind: "desktop" as const };
+    const save = vi.spyOn(client, "setCredential");
     renderApp(client);
-    fireEvent.click(await screen.findByRole("button", { name: "Set up later" }));
-    expect(await screen.findByText(/Organizing and Ask Arthur are off until you connect AI/)).toBeTruthy();
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: TEXT } });
-    const composer = screen.getByRole("textbox").closest("form")!;
-    fireEvent.click(within(composer).getByRole("button", { name: /^Capture/ }));
-    await waitFor(async () => expect((await client.listCaptures()).length).toBe(1));
-    // No model is asked for: nothing was organized, nothing failed.
-    expect(await client.listKnowledgeObjects()).toEqual([]);
-  });
 
-  it("walks Welcome → Connect AI → Test → Done where there is no microphone, stores the key write-only, and never shows it again", async () => {
-    const client = { ...fresh(), capabilities: { voiceCapture: false, speechOutput: false } };
-    const set = vi.spyOn(client, "setCredential");
-    renderApp(client);
-    fireEvent.click(await screen.findByRole("button", { name: "Connect AI" }));
-    const input = (await screen.findByLabelText("OpenAI API key")) as HTMLInputElement;
-    expect(input.type).toBe("password");
-    expect(input.autocomplete).toBe("off");
-    fireEvent.change(input, { target: { value: SECRET } });
+    const firstKey = await screen.findByLabelText<HTMLInputElement>("Drex API key");
+    expect(firstKey.type).toBe("password");
+    fireEvent.change(firstKey, { target: { value: "test-drex-secret" } });
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+    expect(await screen.findByRole("heading", { name: "System Two" })).toBeTruthy();
+    const secondKey = screen.getByLabelText("OpenAI API key");
+    fireEvent.change(secondKey, { target: { value: SECRET } });
+    fireEvent.click(screen.getByRole("button", { name: "Save key" }));
+    await waitFor(() => expect(save).toHaveBeenCalledWith("openai", SECRET));
+    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
 
-    expect(await screen.findByRole("heading", { name: "Test" })).toBeTruthy();
-    expect(set).toHaveBeenCalledWith("openai", SECRET);
-    expect(await screen.findByText(/Connected\./)).toBeTruthy();
-    expect(document.body.textContent).not.toContain(SECRET);
-
+    expect(await screen.findByRole("heading", { name: "Embeddings" })).toBeTruthy();
+    fireEvent.change(await screen.findByLabelText("Embedding model"), { target: { value: "openai-small" } });
+    fireEvent.click(screen.getByLabelText("I understand existing projects keep their embedding model"));
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Continue" }).disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText("Allow cloud embeddings for new projects on this device"));
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByRole("heading", { name: "Done" })).toBeTruthy();
-    expect(screen.getByText(/Semantic Recall is off/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Open Arthur" }));
-    expect(await screen.findByRole("heading", { name: /Your thoughts, expanded/ })).toBeTruthy();
+
+    expect(await screen.findByRole("heading", { name: "First project" })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "CG Test Lab" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create project" }));
+    expect(await screen.findByRole("button", { name: "Project: CG Test Lab" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Project: CG Test Lab" }));
+    expect(screen.queryByRole("button", { name: /^Inbox/ })).toBeNull();
     expect(document.body.textContent).not.toContain(SECRET);
-    // Connecting never turned Semantic Recall on.
+    const project = await client.getActiveProject();
+    expect(await client.getGraphEmbedding(project.id)).toMatchObject({
+      cloudConsent: true, identity: { model: "text-embedding-3-small" },
+    });
+    expect((await client.getAiConfig()).setupCompleted).toBe(true);
     expect((await client.getSemanticRecallStatus()).enabled).toBe(false);
   });
 
-  it("lets mobile onboarding set up Local speech before connecting a key", async () => {
-    const client = mobileFresh();
-    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
-    expect(await screen.findByRole("heading", { name: "Configure speech" })).toBeTruthy();
-    const selector = await screen.findByRole<HTMLSelectElement>("combobox", { name: "Speech recognition" });
-    expect(Array.from(selector.options, (option) => option.value)).toEqual(["system", "local", "cloud"]);
-
-    fireEvent.change(selector, { target: { value: "system" } });
-    expect(await screen.findByText("On-device system recognition is unavailable.")).toBeTruthy();
-    fireEvent.change(selector, { target: { value: "local" } });
-    fireEvent.click(await screen.findByRole("button", { name: "Download model" }));
-    expect(await screen.findByText("The model is downloaded.")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Skip for now" }));
-    expect(await screen.findByText(/nothing to test yet/)).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    expect(await screen.findByText("Local speech recognition is ready.")).toBeTruthy();
-    fireEvent.click(await screen.findByRole("button", { name: "Open Arthur" }));
-    expect(await screen.findByRole("button", { name: "Speak" })).toBeTruthy();
-    expect(await client.getVoiceRecognition()).toMatchObject({ mode: "local", modelState: "ready" });
-  });
-
-  it("shows the key requirement when Cloud is selected during onboarding", async () => {
+  it("offers the same first step on mobile", async () => {
     mobileFresh();
-    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
-    const selector = await screen.findByRole("combobox", { name: "Speech recognition" });
-    fireEvent.change(selector, { target: { value: "system" } });
-    await screen.findByText("On-device system recognition is unavailable.");
-    fireEvent.change(selector, { target: { value: "cloud" } });
-    expect(await screen.findByText("Cloud speech recognition requires an API key. You can add it in the next step.")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Skip for now" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
-    expect(await screen.findByText(/Voice Capture needs a key/)).toBeTruthy();
-    fireEvent.click(await screen.findByRole("button", { name: "Open Arthur" }));
-    expect(await screen.findByText(/Voice Capture is off until you connect AI/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Speak" })).toBeNull();
+    expect(await screen.findByRole("heading", { name: "System One" })).toBeTruthy();
+    expect(screen.getByLabelText("Drex API key")).toBeTruthy();
+    expect(screen.queryByRole("navigation")).toBeNull();
   });
 
-  it("says a bad key is not valid, clears the input, and does not echo what was typed", async () => {
+  it("clears a rejected credential without echoing it", async () => {
     const client = fresh();
-    vi.spyOn(client, "setCredential").mockRejectedValue(new AiSetupError("invalidCredentialFormat", "That doesn’t look like a valid key. Paste it exactly as the provider gave it."));
+    vi.spyOn(client, "setCredential").mockRejectedValue(new AiSetupError("invalidCredentialFormat", "That doesn’t look like a valid key."));
     renderApp(client);
-    fireEvent.click(await screen.findByRole("button", { name: "Connect AI" }));
-    const input = (await screen.findByLabelText("OpenAI API key")) as HTMLInputElement;
+    const input = await screen.findByLabelText<HTMLInputElement>("Drex API key");
     fireEvent.change(input, { target: { value: "not a key" } });
     fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
     expect((await screen.findByRole("alert")).textContent).toContain("doesn’t look like a valid key");

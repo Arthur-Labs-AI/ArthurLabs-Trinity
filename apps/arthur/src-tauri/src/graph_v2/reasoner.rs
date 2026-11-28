@@ -302,6 +302,15 @@ pub fn system_prompt(contract: Contract) -> String {
     }
 }
 
+/// Luna-only prompt revision. The v2 wire schema and relation predicates are unchanged.
+pub(crate) fn luna_v2_system_prompt() -> String {
+    const PREREQUISITE_TEST: &str = "When considering depends_on, apply this test in both directions before choosing a verdict. \
+Identify the action or claim, its referenced entity and the purpose, scope or conditions the text commits to. Resolve a reference to the other idea only when the titles and body evidence support the same referent. If materially different referents remain plausible from the text, use ambiguous. \
+Then remove the candidate prerequisite while holding the setting fixed. Ask whether the dependent can still be performed or be valid as stated, including its stated purpose or scope. Do not substitute a different action or referent to make it possible. Ability to write a plan or draft a tool before the prerequisite exists does not establish ability to carry out the intended operation. \
+Accept a dependency when the quoted text establishes the constraint, including a requirement expressed through purpose or applicability. Cite that constraint and the matching prerequisite. If the action remains achievable as stated and the other idea only helps, precedes it, or shares its subject, it is not a dependency. Consider the other relation kinds on their own evidence before choosing no_relation. Emit only the required output schema.";
+    format!("{}\n\n{}", system_prompt(Contract::V2), PREREQUISITE_TEST)
+}
+
 /// v2 adds per-side semantic status to every relation.
 pub fn schema_v2() -> Value {
     let mut base = schema();
@@ -1247,6 +1256,18 @@ pub(crate) mod tests {
             idea("new", "Нов маршрут", "Чернова за обсъждане, която още не е одобрена. Ноемврийското решение отменя августовския маршрут за преглед. Докато черновата не бъде приета, августовският маршрут остава в сила."),
             vec![idea("old", "Old route", "The August design sent every code review through the larger cloud model. That made small changes cost as much as release changes.")],
         )
+    }
+
+    #[test]
+    fn luna_v2_prompt_keeps_the_ontology_and_adds_a_bidirectional_necessity_test() {
+        let base = system_prompt(Contract::V2);
+        let current = luna_v2_system_prompt();
+        let supplement = current.strip_prefix(&base).unwrap();
+        assert!(supplement.contains("in both directions"));
+        assert!(supplement.contains("while holding the setting fixed"));
+        assert!(supplement.contains("use ambiguous"));
+        assert!(supplement.contains("matching prerequisite"));
+        assert!(supplement.contains("only helps, precedes it, or shares its subject"));
     }
 
     #[test]

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { isCapabilityReady, type AiCapability, type AiConfig, type AiProviderId, type LanguageProviderId, type ProviderTestResult, type VoiceRecognitionSettings } from "@arthur/contracts";
+import { isCapabilityReady, type AiCapability, type AiConfig, type GraphEmbeddingSelection, type AiProviderId, type LanguageProviderId, type ProviderTestResult, type VoiceRecognitionSettings } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { translate } from "../../i18n";
 
@@ -15,6 +15,7 @@ export interface AiConfigState {
   deleteCredential: (provider: AiProviderId) => Promise<void>;
   testProvider: (capability: AiCapability) => Promise<ProviderTestResult>;
   completeSetup: () => Promise<void>;
+  setDefaultGraphEmbedding: (selection: GraphEmbeddingSelection) => Promise<void>;
   /** True only when the configuration is known and the capability has a credential. */
   isReady: (capability: AiCapability) => boolean;
   /** True when the configuration is known and the capability does NOT have one. Unknown is not "unavailable". */
@@ -84,6 +85,7 @@ export function AiConfigProvider({ children }: { children: ReactNode }) {
       deleteCredential: (provider) => apply(() => client.deleteCredential(provider)),
       testProvider: (capability) => client.testProvider(capability),
       completeSetup: () => apply(() => client.completeSetup()),
+      setDefaultGraphEmbedding: (selection) => apply(() => client.setDefaultGraphEmbedding(selection)),
       isReady: (capability) => isCapabilityReady(config, capability),
       isUnavailable: (capability) => config !== null && !isCapabilityReady(config, capability),
     }),

@@ -806,6 +806,11 @@ export const setCredentialOverIpc = (provider: AiProviderId, secret: string, cal
 export const deleteCredentialOverIpc = (provider: AiProviderId, call: Invoke = invoke) => aiConfigCall("delete_provider_credential", { provider }, call);
 export const selectLanguageProviderOverIpc = (provider: LanguageProviderId, call: Invoke = invoke, contributorConsent?: boolean) =>
   aiConfigCall("select_language_provider", contributorConsent === undefined ? { provider } : { provider, contributorConsent }, call);
+export async function setDefaultGraphEmbeddingOverIpc(selection: GraphEmbeddingSelection, call: Invoke = invoke): Promise<AiConfig> {
+  const value = await projectCall("set_default_graph_embedding", { selection }, call);
+  if (!isAiConfig(value)) throw new Error("Native layer returned invalid AI settings");
+  return value;
+}
 export const completeSetupOverIpc = (call: Invoke = invoke) => aiConfigCall("complete_setup", {}, call);
 
 export async function hasCredentialOverIpc(provider: AiProviderId, call: Invoke = invoke): Promise<boolean> {

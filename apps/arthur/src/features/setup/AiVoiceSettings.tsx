@@ -1,3 +1,4 @@
+import { DefaultGraphEmbedding } from "../projects/GraphEmbeddingSetup";
 import { AutomaticConnectionsSetting } from "../graph/AutomaticConnectionsSetting";
 import { useRef, useState } from "react";
 import { AI_CAPABILITIES, type AiCapability, type AiCapabilityStatus, type AiProviderStatus, type LanguageProviderId, type ProviderTestResult } from "@arthur/contracts";
@@ -227,6 +228,7 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
         ))}
       </ul>}
 
+      <DefaultGraphEmbedding />
       {!mobile && <AutomaticConnectionsSetting variant={variant} />}
     </div>
   );

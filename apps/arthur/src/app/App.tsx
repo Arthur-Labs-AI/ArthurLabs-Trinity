@@ -6,6 +6,7 @@ import { EvolutionScreen } from "../features/lineage/EvolutionScreen";
 import { MobileApp } from "../features/mobile/MobileApp";
 import { AskScreen } from "../features/recall/AskScreen";
 import { ReviewScreen } from "../features/review/ReviewScreen";
+import { useProjects } from "../features/projects/projects-context";
 import { SetupFlow } from "../features/setup/SetupFlow";
 import { useAiConfig } from "../features/setup/ai-config-context";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
@@ -41,10 +42,12 @@ export function App() {
   const mobile = useLayoutMode() === "mobile";
   const ai = useAiConfig();
   const client = useArthurClient();
-  // First run: Setup comes before anything else. While the native configuration is still being read nothing is drawn, so the app
-  // never flashes before Setup. (The in-memory preview client answers in the same tick, so it draws straight away.) If the
-  // configuration cannot be read at all, Arthur opens normally and every capability reports its own state.
+  const projects = useProjects();
+  const needsNamedProject = ai.config?.defaultGraphEmbedding !== undefined && projects.status === "ready" && !projects.projects.some((project) => !project.isInbox);
+  // Wait for the native setup and project inventory before showing the workspace.
   if (ai.status === "loading" && client.kind !== "preview") return null;
   if (ai.status === "ready" && ai.config && !ai.config.setupCompleted) return <SetupFlow />;
+  if (projects.status === "loading" && client.kind !== "preview") return null;
+  if (needsNamedProject) return <SetupFlow />;
   return mobile ? <MobileApp /> : <DesktopApp />;
 }

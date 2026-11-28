@@ -1,10 +1,10 @@
 import { createPortal } from "react-dom";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { INBOX_PROJECT_ID, type GraphEmbeddingSelection } from "@arthur/contracts";
 import { Icon } from "../../components/icons";
 import { useNavigation } from "../../app/navigation";
 import { useProjects } from "./projects-context";
-import { GraphEmbeddingFields, GraphEmbeddingSetup } from "./GraphEmbeddingSetup";
+import { useAiConfig } from "../setup/ai-config-context";
+import { GraphEmbeddingSetup } from "./GraphEmbeddingSetup";
 import { useT, translate } from "../../i18n";
 
 type Mode = "list" | "new" | "rename" | "graph";
@@ -18,10 +18,10 @@ export function ProjectSwitcher() {
   const t = useT();
   const { projects, archived, active, error, clearError, switchTo, create, rename, archive, restore, refresh, openArchived } = useProjects();
   const { go } = useNavigation();
+  const hasDefaultEmbedding = Boolean(useAiConfig().config?.defaultGraphEmbedding);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("list");
   const [draft, setDraft] = useState("");
-  const [selection, setSelection] = useState<GraphEmbeddingSelection | null>(null);
   const [saving, setSaving] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -34,7 +34,6 @@ export function ProjectSwitcher() {
     setOpen(false);
     setMode("list");
     setDraft("");
-    setSelection(null);
     setShowArchived(false);
     clearError();
   };
@@ -85,10 +84,10 @@ export function ProjectSwitcher() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!active || saving) return;
-    if (mode === "new" && !selection) return;
+    if (mode === "new" && !hasDefaultEmbedding) return;
     setSaving(true);
     try {
-      const done = mode === "new" ? (await create(draft, { embedding: selection ?? undefined })) !== null : await rename(active.id, draft);
+      const done = mode === "new" ? (await create(draft)) !== null : await rename(active.id, draft);
       if (done) close();
     } finally {
       setSaving(false);
@@ -101,7 +100,7 @@ export function ProjectSwitcher() {
           {mode === "list" && <div className="proj-menu-heading">{t("Projects")}</div>}
           {mode === "list" && <ul className="proj-list" aria-label={t("Switch project")}>
             {projects.map((project) => (
-              <li key={project.id} className={project.id === INBOX_PROJECT_ID ? "proj-inbox" : undefined}>
+              <li key={project.id}>
                 <button
                   type="button"
                   aria-current={project.id === active.id ? "true" : undefined}
@@ -121,7 +120,7 @@ export function ProjectSwitcher() {
 
           {mode === "list" ? (
             <div className="proj-actions">
-              <button type="button" className="proj-action proj-action--new" onClick={() => { clearError(); setDraft(""); setSelection(null); setMode("new"); }}>
+              <button type="button" className="proj-action proj-action--new" onClick={() => { clearError(); setDraft(""); setMode("new"); }}>
                 <Icon name="plus" small /> {t("New project")}
               </button>
               <button type="button" className="proj-action" onClick={() => { clearError(); setMode("graph"); }}>
@@ -146,9 +145,13 @@ export function ProjectSwitcher() {
                 {mode === "new" ? translate("Project name") : translate("New name")}
                 <input ref={field} value={draft} maxLength={80} onChange={(event) => setDraft(event.target.value)} autoComplete="off" />
               </label>
-              {mode === "new" && <GraphEmbeddingFields onChange={setSelection} disabled={saving} />}
+              {mode === "new" && !hasDefaultEmbedding && (
+                <button type="button" className="btn ghost" onClick={() => { close(); go("settings"); }}>
+                  {t("Choose the default embedding model in Settings")}
+                </button>
+              )}
               <div className="proj-form-actions">
-                <button type="submit" className="btn" disabled={draft.trim() === "" || saving || (mode === "new" && !selection)}>
+                <button type="submit" className="btn" disabled={draft.trim() === "" || saving || (mode === "new" && !hasDefaultEmbedding)}>
                   {mode === "new" ? translate("Create") : translate("Rename")}
                 </button>
                 <button type="button" className="btn ghost" onClick={() => { clearError(); setMode("list"); }}>

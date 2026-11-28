@@ -600,6 +600,7 @@ export interface ArthurClient {
   testProvider(capability: AiCapability): Promise<ProviderTestResult>;
   /** Records that first-run Setup was finished or skipped. Stores no secret and no consent. */
   completeSetup(): Promise<AiConfig>;
+  setDefaultGraphEmbedding(selection: GraphEmbeddingSelection): Promise<AiConfig>;
 
   /**
    * Voice output (output only: nothing is spoken unless asked, and there is no voice dialogue). Reads `input.text` aloud with the configured voice through

@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { INBOX_PROJECT_ID, type GraphEmbeddingSelection, type Project } from "@arthur/contracts";
+import type { Project } from "@arthur/contracts";
 import { Icon } from "../../components/icons";
 import { useProjects } from "../projects/projects-context";
-import { GraphEmbeddingFields, GraphEmbeddingSetup } from "../projects/GraphEmbeddingSetup";
+import { useAiConfig } from "../setup/ai-config-context";
+import { GraphEmbeddingSetup } from "../projects/GraphEmbeddingSetup";
 import { ManualMoveConflicts } from "../projects/MoveToProject";
 import { MobileSheet } from "./MobileSheet";
 import { useMobileNav } from "./mobile-nav";
@@ -32,18 +33,17 @@ type Draft = { kind: "new" } | { kind: "rename"; project: Project } | null;
 export function ProjectSheet() {
   const t = useT();
   const { projects, archived, active, error, clearError, switchTo, create, rename, archive, restore, openArchived } = useProjects();
-  const { closeProjectSheet, openAsk } = useMobileNav();
+  const { closeProjectSheet, openAsk, openSettings } = useMobileNav();
+  const hasDefaultEmbedding = Boolean(useAiConfig().config?.defaultGraphEmbedding);
   const [managing, setManaging] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>(null);
   const [name, setName] = useState("");
-  const [selection, setSelection] = useState<GraphEmbeddingSelection | null>(null);
   const [saving, setSaving] = useState(false);
   const [graphSetup, setGraphSetup] = useState(false);
 
   const startDraft = (next: Draft, initial: string) => {
     clearError();
     setDraft(next);
-    setSelection(null);
     setGraphSetup(false);
     setName(initial);
   };
@@ -52,10 +52,10 @@ export function ProjectSheet() {
     event.preventDefault();
     if (!draft || saving) return;
     if (draft.kind === "new") {
-      if (!selection) return;
+      if (!hasDefaultEmbedding) return;
       setSaving(true);
       try {
-        if ((await create(name, { embedding: selection })) !== null) closeProjectSheet();
+        if ((await create(name)) !== null) closeProjectSheet();
       } finally {
         setSaving(false);
       }
@@ -72,7 +72,7 @@ export function ProjectSheet() {
         <p className="m-sheet-note">{t("Home, Ideas and Connections show one project at a time. New captures go into it.")}</p>
         <ul className="m-plist" aria-label={t("Switch project")}>
           {projects.map((project) => (
-            <li key={project.id} className={project.id === INBOX_PROJECT_ID ? "m-prow-wrap inbox" : "m-prow-wrap"}>
+            <li key={project.id} className="m-prow-wrap">
               <div className="m-prow-line">
                 <button
                   type="button"
@@ -136,9 +136,13 @@ export function ProjectSheet() {
               <span>{t("Project name")}</span>
               <input value={name} maxLength={80} autoFocus onChange={(event) => setName(event.target.value)} autoComplete="off" />
             </label>
-            <GraphEmbeddingFields onChange={setSelection} disabled={saving} />
+            {!hasDefaultEmbedding && (
+              <button type="button" className="m-pbtn ghost" onClick={() => { closeProjectSheet(); openSettings(); }}>
+                {t("Choose the default embedding model in Settings")}
+              </button>
+            )}
             <div className="m-sbar" style={{ padding: "12px 0 0", borderTop: 0 }}>
-              <button type="submit" className="m-pbtn" disabled={name.trim() === "" || !selection || saving}>
+              <button type="submit" className="m-pbtn" disabled={name.trim() === "" || !hasDefaultEmbedding || saving}>
                 {t("Create")}
               </button>
               <button type="button" className="m-pbtn ghost" onClick={() => setDraft(null)}>
