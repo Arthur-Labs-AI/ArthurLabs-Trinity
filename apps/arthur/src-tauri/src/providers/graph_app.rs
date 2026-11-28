@@ -590,8 +590,16 @@ impl Luna {
 
 pub(crate) const LUNA_REASONER: &str = "cg25.reasoner.luna.1";
 pub(crate) const MUSE_REASONER: &str = "cg25.reasoner.muse.1";
-pub(crate) const LUNA_REASONER_V2: &str = "cg25.reasoner.luna.2.prerequisite.1";
-pub(crate) const MUSE_REASONER_V2: &str = "cg25.reasoner.muse.2";
+pub(crate) const LUNA_REASONER_V2: &str = "cg25.reasoner.luna.2.prerequisite.2";
+pub(crate) const LUNA_REASONER_V2_EFFORT: &str = "low";
+pub(crate) const MUSE_REASONER_V2: &str = "cg25.reasoner.muse.2.1";
+/// V2 reasoner versions whose relation predicates have since changed (ontology
+/// 2.0.2 widened `extends`). Pairs they resolved are judged again once.
+pub(crate) const RETIRED_REASONERS_V2: [&str; 3] = [
+    "cg25.reasoner.luna.2",
+    "cg25.reasoner.luna.2.prerequisite.1",
+    "cg25.reasoner.muse.2",
+];
 const REASONER_OUTPUT: u32 = 6144;
 
 fn reasoner_descriptor(
@@ -678,13 +686,19 @@ impl crate::graph_v2::reasoner::Reasoner for AppReasoner {
                 instructions.push('\n');
                 instructions.push_str(r::RETRY_INSTRUCTIONS);
             }
-            let body = super::graph_semantic::structured_body(
+            let mut body = super::graph_semantic::structured_body(
                 self.descriptor(),
                 &instructions,
                 &r::wire_input(request).to_string(),
                 "cg25_reasoner",
                 self.1.schema(),
             );
+            if self.descriptor().capability_version == LUNA_REASONER_V2 {
+                // Measured on the Coffee shop pairs: with no reasoning Luna
+                // abstains on real extensions; low reasoning finds them
+                // consistently without adding false relations.
+                body["reasoning_effort"] = json!(LUNA_REASONER_V2_EFFORT);
+            }
             self.0
                 .bounded(self.descriptor(), &body, &request.id, GENERAL_LIMIT)
                 .await

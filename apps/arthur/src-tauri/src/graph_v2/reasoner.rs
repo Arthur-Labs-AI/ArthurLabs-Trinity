@@ -270,7 +270,7 @@ For each side of a relation give its status as the complete source presents it: 
 The relation must hold for propositions with those statuses. A draft or proposal can still support, extend, duplicate or depend on something; it cannot supersede a rule while it is not adopted, and two proposals or alternatives do not contradict. \
 Relation kinds (Relation Ontology v2): \
 duplicates (symmetric): both propositions imply each other with materially equivalent subject, type, force, conditions, time and scope; keeping both adds nothing. An observation never duplicates a rule; a narrower or wider scope is not a duplicate. \
-extends (detail -> base): the source keeps the same proposition and commitment as the target and adds a consequential detail within it. A different subject following the same principle is not an extension. \
+extends (detail -> base): the source keeps the target's subject and adds to it: a consequential detail, or a feature, option, rule, condition, audience or benefit of the very thing the target proposes or describes (same referent). The target remains applicable. A different subject following the same principle, or a shared topic alone, is not an extension. \
 depends_on (dependent -> prerequisite): holding circumstances fixed, the source cannot be carried out or be valid without the target. Helpful, enabling or merely related content is not a prerequisite; sequence or a sufficient trigger is not necessity. \
 contradicts (symmetric): both cannot hold or be obeyed at once for the same subject, time, scope and conditions, and both are in force. Different actions, different conditions or times, and alternative proposals coexist. \
 derived_from (decision or inference -> premise): the source states that it was formed from the target finding or premise (for example because of, based on, as shown by). \
@@ -735,7 +735,11 @@ pub fn status_compatible(
             }
         }
         RelationKind::Extends => {
-            if source.kind != target.kind {
+            // A plan, a rule or decision, or a stated need can add a feature or
+            // rule to another of these for the same thing. An observation is
+            // evidence (supports) and a question commits to nothing.
+            let actionable = |s: &Status| matches!(s.kind, Plan | RuleOrDecision | Rationale);
+            if source.kind != target.kind && !(actionable(source) && actionable(target)) {
                 return Err("extension_type_mismatch");
             }
         }
@@ -1291,6 +1295,52 @@ pub(crate) mod tests {
             "v1 prompt unchanged"
         );
         assert_eq!(Contract::V2.version(), "cg25.reasoner.2");
+    }
+
+    #[test]
+    fn a_feature_or_need_can_extend_a_plan_but_an_observation_or_question_cannot() {
+        // Measured on the Coffee shop pairs: Luna typed the plan as "plan" and
+        // the added feature as "rule_or_decision" or "rationale".
+        let req = request(
+            idea("box", "Monthly coffee subscription box", "We should explore launching a monthly coffee subscription box for regular customers."),
+            vec![idea("pause", "Allow subscribers to pause or skip a month", "Subscribers need a way to pause or skip a month without cancelling.")],
+        );
+        let q = (
+            (0, "monthly coffee subscription box"),
+            (0, "pause or skip a month without cancelling"),
+        );
+        let extends = |partner_type: &str| {
+            v2(
+                &req,
+                vec![rel2(
+                    "extends",
+                    "partner_to_focus",
+                    q.0,
+                    q.1,
+                    "same_referent",
+                    "compatible_action",
+                    st("proposed_or_draft", "plan", "future"),
+                    st("in_force", partner_type, "current"),
+                )],
+            )
+        };
+        for accepted in ["rule_or_decision", "rationale", "plan"] {
+            let o = extends(accepted);
+            assert_eq!(o.proposals.len(), 1, "{accepted}");
+            assert_eq!(o.proposals[0].source.object, "pause", "{accepted}");
+        }
+        for refused in ["observation_or_result", "question"] {
+            let o = extends(refused);
+            assert!(o.proposals.is_empty(), "{refused}");
+            assert_eq!(o.rejections[0].reason, "extension_type_mismatch", "{refused}");
+        }
+    }
+
+    #[test]
+    fn the_extends_definition_admits_features_of_the_same_thing_but_not_shared_topics() {
+        let prompt = luna_v2_system_prompt();
+        assert!(prompt.contains("a feature, option, rule, condition, audience or benefit of the very thing the target proposes or describes"));
+        assert!(prompt.contains("or a shared topic alone, is not an extension"));
     }
 
     #[test]
