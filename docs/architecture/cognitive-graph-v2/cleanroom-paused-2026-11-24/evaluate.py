@@ -6,11 +6,20 @@ import itertools
 import json
 from pathlib import Path
 
-from qualification import CAMPAIGN, read_json, report_arguments, write_json
+from qualification import (
+    CAMPAIGN,
+    project_id,
+    project_rows,
+    read_json,
+    report_arguments,
+    require_project_endpoints,
+    write_json,
+)
 
 
 def main():
     parser = report_arguments(__doc__)
+    parser.add_argument("--project", required=True, type=project_id)
     parser.add_argument("--reference-dir", type=Path, default=CAMPAIGN.parent)
     args = parser.parse_args()
     docs = args.reference_dir
@@ -18,13 +27,29 @@ def main():
     def read(filename):
         return read_json(args.snapshot_dir, filename)
 
+    def scoped(filename):
+        return project_rows(args.snapshot_dir, filename, args.project)
+
+    projections = scoped("cg2_claim_projections.json")
+    job_rows = scoped("cg2_evolution_jobs.json")
+    embeddings = scoped("embeddings.json")
+    runs = {row["id"] for row in scoped("cg2_semantic_runs.json")}
+    observations = read("cg2_semantic_observations.json")
+    if any(row["run_id"] not in runs for row in observations):
+        raise ValueError(
+            "snapshot includes observations outside the selected project's runs"
+        )
+    obs = [row["payload"] for row in observations]
+    rels = [row["payload"] for row in scoped("cg2_claim_relations.json")]
+    for row in obs:
+        require_project_endpoints(row["input"], args.project)
+    for row in rels:
+        require_project_endpoints(row["observation"]["input"], args.project)
+
     old = json.loads((docs / "semantic-audit-2026-11-23/corpus.json").read_text())
     oldnum = {x["number"]: x for x in old}
     source = {x["id"]: x for x in read("sources.json")}
-    bysource = {
-        x["object_id"]: x["payload"]["claims"]
-        for x in read("cg2_claim_projections.json")
-    }
+    bysource = {x["object_id"]: x["payload"]["claims"] for x in projections}
     numbers = {
         s["id"]: x["number"]
         for s in source.values()
@@ -37,8 +62,6 @@ def main():
         for oid, rows in bysource.items()
         for i, a in enumerate(rows)
     }
-    obs = [x["payload"] for x in read("cg2_semantic_observations.json")]
-    rels = [x["payload"] for x in read("cg2_claim_relations.json")]
     by_pair = {
         tuple(sorted([x["input"]["pair"]["a"], x["input"]["pair"]["b"]])): x
         for x in obs
@@ -133,7 +156,7 @@ def main():
         )
     write_json(args.output_dir, "reference-evaluation.json", refs)
     selected = set()
-    for j in read("cg2_evolution_jobs.json"):
+    for j in job_rows:
         if not j.get("plan") or not j["plan"].get("discovery"):
             continue
         for e in j["plan"]["discovery"].get("entries", []):
@@ -171,11 +194,9 @@ def main():
         "ideas": len(source),
         "claims": len(claims),
         "projections": dict(
-            collections.Counter(
-                x["payload"]["status"] for x in read("cg2_claim_projections.json")
-            )
+            collections.Counter(x["payload"]["status"] for x in projections)
         ),
-        "vectors": sum(x["vector_bytes"] is not None for x in read("embeddings.json")),
+        "vectors": sum(x["vector_bytes"] is not None for x in embeddings),
         "unique_selected": len(selected),
         "unique_observed": len(by_pair),
         "unique_completed_decisions": sum(

@@ -12,7 +12,7 @@ The archived qualification branch contains the full saved-evidence inputs for th
 
 ## Reproduce reports from saved data
 
-Run these Python 3.11+ commands from this directory. Set `ARTHUR_DB` to a saved
+Run these Python 3.9+ commands from this directory. Set `ARTHUR_DB` to a saved
 SQLite database, `ARTHUR_PROJECT` to the project ID recorded for that database,
 and `RUN_DIR` to a new private directory outside the checkout.
 
@@ -42,8 +42,8 @@ Use `--reference-dir` on `evaluate.py` if the reference corpus has been relocate
 
 ```sh
 python3 integrity.py --snapshot-dir "$SAVED_SNAPSHOT" --project "$ARTHUR_PROJECT" --output-dir "$RUN_DIR/reports"
-python3 evaluate.py --snapshot-dir "$SAVED_SNAPSHOT" --output-dir "$RUN_DIR/reports"
-python3 new-grounded.py --snapshot-dir "$SAVED_SNAPSHOT" --output-dir "$RUN_DIR/reports"
+python3 evaluate.py --snapshot-dir "$SAVED_SNAPSHOT" --project "$ARTHUR_PROJECT" --output-dir "$RUN_DIR/reports"
+python3 new-grounded.py --snapshot-dir "$SAVED_SNAPSHOT" --project "$ARTHUR_PROJECT" --output-dir "$RUN_DIR/reports"
 python3 render-tables.py --snapshot-dir "$RUN_DIR/reports" --output-dir "$RUN_DIR/tables"
 ```
 

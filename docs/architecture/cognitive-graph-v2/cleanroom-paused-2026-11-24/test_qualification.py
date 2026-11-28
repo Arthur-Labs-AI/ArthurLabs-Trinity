@@ -262,6 +262,29 @@ class QualificationTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.root / "export").exists())
 
+    def test_grounded_report_rejects_an_unscoped_legacy_snapshot(self):
+        (self.root / "cg2_claim_relations.json").write_text(
+            '[{"project_id":"other-project"}]', encoding="utf-8"
+        )
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(CAMPAIGN / "new-grounded.py"),
+                "--snapshot-dir",
+                str(self.root),
+                "--project",
+                "selected",
+                "--output-dir",
+                str(self.root / "reports"),
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse((self.root / "reports").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

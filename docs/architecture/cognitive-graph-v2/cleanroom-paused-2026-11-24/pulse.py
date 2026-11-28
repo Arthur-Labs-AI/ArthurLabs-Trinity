@@ -1,7 +1,7 @@
 """Summarize saved progress for a single project."""
 
 import argparse
-import datetime
+import time
 from collections import Counter
 from pathlib import Path
 
@@ -45,7 +45,7 @@ def progress(args):
             )
         )
         return {
-            "at": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"),
+            "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "claims": sum(len(row["claims"]) for row in projections),
             "projections": Counter(row["status"] for row in projections),
             "vectors": db.execute(

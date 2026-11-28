@@ -121,6 +121,21 @@ def read_json(directory, filename):
     return json.loads((directory / filename).read_text(encoding="utf-8"))
 
 
+def project_rows(directory, filename, project):
+    rows = read_json(directory, filename)
+    if any(row["project_id"] != project for row in rows):
+        raise ValueError("snapshot contains records outside the selected project")
+    return rows
+
+
+def require_project_endpoints(observation, project):
+    if any(
+        observation[side]["snapshot"]["key"]["project"] != project
+        for side in ("a", "b")
+    ):
+        raise ValueError("snapshot contains evidence outside the selected project")
+
+
 def write_result(directory, filename, content):
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     fd = os.open(directory / filename, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
