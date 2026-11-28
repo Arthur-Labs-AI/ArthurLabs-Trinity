@@ -46,6 +46,18 @@ impl Recognition {
         self
     }
 
+    /// Android installs from before speech modes transcribed in the cloud. One that already
+    /// has the key keeps doing so; every other install starts on System.
+    pub fn initialize_mode(&self, used_cloud: bool) {
+        let mode = if used_cloud {
+            SpeechMode::Cloud
+        } else {
+            SpeechMode::System
+        };
+        // If this cannot be saved the mode stays System and the next launch tries again.
+        let _ = self.setting.initialize(mode);
+    }
+
     pub fn mode(&self) -> SpeechMode {
         self.setting.get()
     }

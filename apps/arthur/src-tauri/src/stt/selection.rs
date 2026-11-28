@@ -59,6 +59,15 @@ impl ModeSetting {
         }
     }
 
+    /// Records a mode once, on the first launch that has none. A saved choice, or an
+    /// unreadable file, is left alone.
+    pub fn initialize(&self, mode: SpeechMode) -> std::io::Result<()> {
+        if self.path.try_exists()? {
+            return Ok(());
+        }
+        self.set(mode)
+    }
+
     pub fn get(&self) -> SpeechMode {
         *self.mode.lock().unwrap_or_else(|error| error.into_inner())
     }
@@ -76,6 +85,19 @@ impl ModeSetting {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_first_launch_mode_is_recorded_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("speech-mode.json");
+        ModeSetting::new(path.clone())
+            .initialize(SpeechMode::Cloud)
+            .unwrap();
+        let reopened = ModeSetting::new(path);
+        assert_eq!(reopened.get(), SpeechMode::Cloud);
+        reopened.initialize(SpeechMode::System).unwrap();
+        assert_eq!(reopened.get(), SpeechMode::Cloud);
+    }
 
     #[test]
     fn mode_survives_restart_and_unreadable_settings_do_not_enable_cloud() {

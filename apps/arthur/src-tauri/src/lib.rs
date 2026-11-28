@@ -219,6 +219,10 @@ pub fn run() {
             );
             #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
             let transcriber = transcriber.with_bundled_model(&app.path().resource_dir()?);
+            transcriber.initialize_mode(
+                platform == StoragePlatform::Android
+                    && ai.has_credential("openai").unwrap_or(false),
+            );
             let transcriber = Arc::new(transcriber);
             app.manage(transcriber.clone());
             // Automatic Thought Evolution (M04.7B Phase 5): REVIEW-FIRST. The pipeline is installed but stays OFF until a person turns it on,
