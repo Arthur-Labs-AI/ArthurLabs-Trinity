@@ -137,6 +137,34 @@ fn pair_state(
         .optional()?)
 }
 
+/// The reasoner operation (capability version) of the request that owns a pair.
+fn owner_operation(c: &Connection, owner: &str) -> Result<Option<String>> {
+    Ok(c
+        .query_row(
+            "SELECT operation FROM cg25_reasoner_requests WHERE id=?1",
+            params![owner],
+            |r| r.get(0),
+        )
+        .optional()?)
+}
+
+/// True when a retired reasoner version resolved the pair. Its relation
+/// predicates have since changed, so the pair is judged again once.
+pub(super) fn resolved_by_retired_version(
+    c: &Connection,
+    project: &str,
+    a: &reasoner::Endpoint,
+    b: &reasoner::Endpoint,
+) -> Result<bool> {
+    let Some((state, owner)) = pair_state(c, project, a, b)? else {
+        return Ok(false);
+    };
+    Ok(state == "resolved"
+        && owner_operation(c, &owner)?.is_some_and(|op| {
+            crate::providers::graph_app::RETIRED_REASONERS_V2.contains(&op.as_str())
+        }))
+}
+
 pub(super) fn retry_feedback(
     c: &Connection,
     project: &str,
@@ -424,6 +452,7 @@ impl CaptureStore {
                         match pair_state(c, project, &focus_end, &other)? {
                             None => {}
                             Some((state, _)) if state == "failed" => {}
+                            Some(_) if resolved_by_retired_version(c, project, &focus_end, &other)? => {}
                             Some(_) => continue,
                         }
                         set_pair(c, project, &focus_end, &other, &id, "claimed")?;
