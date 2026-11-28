@@ -1,10 +1,92 @@
-import json,pathlib,sqlite3,collections
-r=pathlib.Path.home()/'Library/Application Support/dev.kaloyan.arthur.cg2-cleanroom-20261124';c=sqlite3.connect('file:'+str(r/'arthur.db')+'?mode=ro',uri=True)
-a=[json.loads(x) for x in (r/'graph-generation-14e5e035-a494-4b1d-ac38-cb749e68cde9.jsonl').read_text().splitlines()];ops={}
-for op in sorted({x['operation'] for x in a}):
- rows=[x for x in a if x['operation']==op];responses=[x['event'] for x in rows if x['event']['state']=='response'];us=[x['usage'] for x in responses];ops[op]={'dispatches':sum(x['event']['state']=='dispatch' for x in rows),'responses':len(responses),'input_tokens':sum(x.get('input_tokens',0) for x in us),'output_tokens':sum(x.get('output_tokens',0) for x in us),'reasoning_tokens_included_in_output':sum(x.get('output_tokens_details',{}).get('reasoning_tokens',0) for x in us),'reported_cash_cost':sum(x.get('cost',0) or 0 for x in us),'reported_go_allowance':sum(x.get('opencode',{}).get('allowance',0) or 0 for x in us)}
-req=[json.loads(x[0]) for x in c.execute('select accounting from cg2_semantic_requests where stage="one" and accounting is not null')];ops['drex']={'requests':len(req),'input_tokens':sum(x.get('input_tokens',0) or 0 for x in req),'output_tokens':sum(x.get('output_tokens',0) or 0 for x in req),'configured_cost_microusd':sum(x.get('charged_microusd',0) or 0 for x in req),'failures':dict(collections.Counter(x['failure'] for x in req))}
-indexes=[json.loads(x[0]).get('index') for x in c.execute('select diagnostic from cg2_evolution_attempts where diagnostic is not null')];indexes=[x for x in indexes if x];ops['openai_embeddings']={'requests':sum(x['requests'] for x in indexes),'reported_tokens':sum(x.get('reported_tokens',0) or 0 for x in indexes),'index_estimated_cost_microusd':sum(x.get('cost_microusd',0) or 0 for x in indexes),'reported_token_cost_at_configured_rate_usd':sum(x.get('reported_tokens',0) or 0 for x in indexes)*0.02/1000000}
-l=sqlite3.connect('file:'+str(r/'graph-diagnostic-spend.sqlite')+'?mode=ro',uri=True);ops['durable_ledger']={'reported_microusd':l.execute('select coalesce(sum(reported),0) from step_settlements').fetchone()[0],'unresolved_microusd':l.execute('select coalesce(sum(unresolved),0) from step_settlements').fetchone()[0],'outstanding_reserved_microusd':l.execute('select coalesce(sum(reserved),0) from holds where id not in (select id from step_settlements)').fetchone()[0]}
-ops['provider_invoice_usd']=None
-pathlib.Path('/Users/kaloyannikolov/Projects/A.R.T.H.U.R-cg2-p6b/docs/architecture/cognitive-graph-v2/cleanroom-paused-2026-11-24/snapshot/usage.json').write_text(json.dumps(ops,indent=2));print(json.dumps(ops))
+"""Summarize project-scoped usage recorded during saved analysis."""
+
+import argparse
+from collections import Counter
+from pathlib import Path
+
+from qualification import (
+    database_arguments,
+    decoded_rows,
+    number,
+    project_audit,
+    project_database,
+    write_json,
+)
+
+
+def summarize(args):
+    operations = {}
+    audit = project_audit(args)
+    for operation in sorted({row["operation"] for row in audit}):
+        events = [row["event"] for row in audit if row["operation"] == operation]
+        usage = [event["usage"] for event in events if event["state"] == "response"]
+        operations[operation] = {
+            "dispatches": sum(event["state"] == "dispatch" for event in events),
+            "responses": len(usage),
+            "input_tokens": sum(row["input_tokens"] for row in usage),
+            "output_tokens": sum(row["output_tokens"] for row in usage),
+            "reasoning_tokens_included_in_output": sum(
+                row["output_tokens_details"]["reasoning_tokens"] for row in usage
+            ),
+            "reported_cash_cost": sum(row["cost"] for row in usage),
+            "reported_go_allowance": sum(row["opencode"]["allowance"] for row in usage),
+        }
+    with project_database(args) as db:
+        requests = [
+            row["accounting"]
+            for row in decoded_rows(
+                db,
+                """
+            SELECT q.accounting FROM cg2_semantic_requests q
+            JOIN cg2_semantic_runs r ON r.id = q.run_id
+            WHERE r.project_id = ? AND q.stage = 'one' AND q.accounting IS NOT NULL
+        """,
+                args.project,
+            )
+        ]
+        indexes = [
+            row["diagnostic"].get("index")
+            for row in decoded_rows(
+                db,
+                """
+            SELECT a.diagnostic FROM cg2_evolution_attempts a
+            JOIN cg2_evolution_jobs j ON j.id = a.job_id
+            WHERE j.project_id = ? AND a.diagnostic IS NOT NULL
+        """,
+                args.project,
+            )
+        ]
+    operations["drex"] = {
+        "requests": len(requests),
+        "input_tokens": sum(number(row, "input_tokens") for row in requests),
+        "output_tokens": sum(number(row, "output_tokens") for row in requests),
+        "configured_cost_microusd": sum(
+            number(row, "charged_microusd") for row in requests
+        ),
+        "failures": Counter(row["failure"] for row in requests),
+    }
+    indexes = [row for row in indexes if row]
+    tokens = sum(number(row, "reported_tokens") for row in indexes)
+    operations["openai_embeddings"] = {
+        "requests": sum(number(row, "requests") for row in indexes),
+        "reported_tokens": tokens,
+        "index_estimated_cost_microusd": sum(
+            number(row, "cost_microusd") for row in indexes
+        ),
+        "reported_token_cost_at_configured_rate_usd": tokens * 0.02 / 1_000_000,
+    }
+    # The profile-wide ledger has no project key, so it cannot be attributed here.
+    operations["provider_invoice_usd"] = None
+    return operations
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    database_arguments(parser)
+    parser.add_argument("--output-dir", required=True, type=Path)
+    args = parser.parse_args()
+    write_json(args.output_dir, "usage.json", summarize(args))
+
+
+if __name__ == "__main__":
+    main()

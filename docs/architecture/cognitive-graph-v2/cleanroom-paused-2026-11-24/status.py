@@ -1,2 +1,35 @@
-exec(open('/Users/kaloyannikolov/Projects/A.R.T.H.U.R-cg2-p6b/docs/architecture/cognitive-graph-v2/cleanroom-paused-2026-11-24/pulse.py').read().split('print(')[0])
-print(json.dumps({'at':datetime.datetime.now().isoformat(timespec='seconds'),'s1':c.execute('select count(*) from cg2_semantic_requests where stage="one" and state="finished"').fetchone()[0],'s2':c.execute('select count(*) from cg2_semantic_requests where stage="two" and state="finished"').fetchone()[0],'uncertain':c.execute('select count(*) from cg2_semantic_requests where state="uncertain"').fetchone()[0],'pairs':c.execute('select count(*) from cg2_semantic_observations').fetchone()[0],'reasons':dict(collections.Counter(x['reason'] for x in rels)),'dirty':c.execute('select count(*) from cg2_evolution_sources where generation>consumed').fetchone()[0]}))
+"""Write a compact status summary for a single project."""
+
+import argparse
+from pathlib import Path
+
+from pulse import progress
+from qualification import database_arguments, write_json
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    database_arguments(parser)
+    parser.add_argument("--output-dir", required=True, type=Path)
+    args = parser.parse_args()
+    result = progress(args)
+    requests = {(stage, state): count for stage, state, count in result["requests"]}
+    write_json(
+        args.output_dir,
+        "status.json",
+        {
+            "at": result["at"],
+            "s1": requests.get(("one", "finished"), 0),
+            "s2": requests.get(("two", "finished"), 0),
+            "uncertain": sum(
+                count for (_, state), count in requests.items() if state == "uncertain"
+            ),
+            "pairs": result["observations"],
+            "reasons": result["reasons"],
+            "dirty": result["dirty"],
+        },
+    )
+
+
+if __name__ == "__main__":
+    main()

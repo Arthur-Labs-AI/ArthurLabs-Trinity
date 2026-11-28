@@ -1,4 +1,91 @@
-import pathlib,sqlite3,json,collections,datetime
-r=pathlib.Path.home()/'Library/Application Support/dev.kaloyan.arthur.cg2-cleanroom-20261124';p='14e5e035-a494-4b1d-ac38-cb749e68cde9';c=sqlite3.connect(f'file:{r}/arthur.db?mode=ro',uri=True)
-pro=[json.loads(x[0]) for x in c.execute('select payload from cg2_claim_projections where project_id=?',(p,))];rels=[json.loads(x[0]) for x in c.execute('select payload from cg2_claim_relations where project_id=?',(p,))];f=r/('graph-generation-'+p+'.jsonl');a=[json.loads(x) for x in f.read_text().splitlines()] if f.exists() else []
-print(json.dumps({'at':datetime.datetime.now().isoformat(),'claims':sum(len(x['claims']) for x in pro),'projections':dict(collections.Counter(x['status'] for x in pro)),'vectors':c.execute('select count(*) from cg2_embeddings where project_id=? and vector is not null',(p,)).fetchone()[0],'requests':[list(x) for x in c.execute('select stage,state,count(*) from cg2_semantic_requests group by stage,state')],'observations':c.execute('select count(*) from cg2_semantic_observations').fetchone()[0],'relations':dict(collections.Counter(x['status']+':'+x['reason'] for x in rels)),'audit':dict(collections.Counter(x['operation']+':'+x['event']['state'] for x in a)),'jobs':[list(x) for x in c.execute('select state,count(*) from cg2_evolution_jobs group by state')],'dirty':c.execute('select count(*) from cg2_evolution_sources where generation>consumed').fetchone()[0]},ensure_ascii=False))
+"""Summarize saved progress for a single project."""
+
+import argparse
+import datetime
+from collections import Counter
+from pathlib import Path
+
+from qualification import (
+    database_arguments,
+    decoded_rows,
+    project_audit,
+    project_database,
+    write_json,
+)
+
+REQUESTS = """FROM cg2_semantic_requests q
+    JOIN cg2_semantic_runs r ON r.id = q.run_id WHERE r.project_id = ?"""
+OBSERVATIONS = """FROM cg2_semantic_observations o
+    JOIN cg2_semantic_runs r ON r.id = o.run_id WHERE r.project_id = ?"""
+
+
+def progress(args):
+    project = args.project
+    with project_database(args) as db:
+        projections = [
+            row["payload"]
+            for row in decoded_rows(
+                db,
+                "SELECT payload FROM cg2_claim_projections WHERE project_id = ?",
+                project,
+            )
+        ]
+        relations = [
+            row["payload"]
+            for row in decoded_rows(
+                db,
+                "SELECT payload FROM cg2_claim_relations WHERE project_id = ?",
+                project,
+            )
+        ]
+        requests = list(
+            db.execute(
+                f"SELECT q.stage, q.state, count(*) {REQUESTS} GROUP BY q.stage, q.state",
+                (project,),
+            )
+        )
+        return {
+            "at": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds"),
+            "claims": sum(len(row["claims"]) for row in projections),
+            "projections": Counter(row["status"] for row in projections),
+            "vectors": db.execute(
+                "SELECT count(*) FROM cg2_embeddings WHERE project_id = ? AND vector IS NOT NULL",
+                (project,),
+            ).fetchone()[0],
+            "requests": [list(row) for row in requests],
+            "observations": db.execute(
+                f"SELECT count(*) {OBSERVATIONS}", (project,)
+            ).fetchone()[0],
+            "relations": Counter(
+                row["status"] + ":" + row["reason"] for row in relations
+            ),
+            "reasons": Counter(row["reason"] for row in relations),
+            "audit": Counter(
+                row["operation"] + ":" + row["event"]["state"]
+                for row in project_audit(args)
+            ),
+            "jobs": [
+                list(row)
+                for row in db.execute(
+                    "SELECT state, count(*) FROM cg2_evolution_jobs WHERE project_id = ? GROUP BY state",
+                    (project,),
+                )
+            ],
+            "dirty": db.execute(
+                """SELECT count(*) FROM cg2_evolution_sources
+                WHERE project_id = ? AND generation > consumed""",
+                (project,),
+            ).fetchone()[0],
+        }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    database_arguments(parser)
+    parser.add_argument("--output-dir", required=True, type=Path)
+    args = parser.parse_args()
+    write_json(args.output_dir, "pulse.json", progress(args))
+
+
+if __name__ == "__main__":
+    main()
