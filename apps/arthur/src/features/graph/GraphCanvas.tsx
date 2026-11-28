@@ -139,7 +139,9 @@ export function GraphCanvas({
     const inverse = matrix.inverse();
     const dx = event.clientX - current.x;
     const dy = event.clientY - current.y;
-    if (Math.abs(dx) + Math.abs(dy) > 0) current.moved = true;
+    // Pointer jitter during a click is not a drag.
+    if (!current.moved && Math.hypot(dx, dy) < 4) return;
+    current.moved = true;
     current.x = event.clientX;
     current.y = event.clientY;
     setViewport((previous) => {
