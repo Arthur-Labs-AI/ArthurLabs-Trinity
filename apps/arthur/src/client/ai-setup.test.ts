@@ -120,3 +120,16 @@ describe("voice output over IPC", () => {
     expect(names.sort()).toEqual(["getSpeechStatus", "speakText", "stopSpeech", "testVoice"]);
   });
 });
+
+describe("desktop voice capture over IPC", () => {
+  it.each(["darwin", "windows"])("binds the selected mode, language and project on %s", async (platform) => {
+    const { calls, call } = recorder(() => null);
+    const client = createDesktopClient(call, platform);
+    expect(client.capabilities.voiceCapture).toBe(true);
+    await client.startVoiceCapture("project-id", "bg", "local");
+    expect(calls).toEqual([{
+      command: "start_voice_capture",
+      args: { projectId: "project-id", language: "bg", expectedMode: "local" },
+    }]);
+  });
+});

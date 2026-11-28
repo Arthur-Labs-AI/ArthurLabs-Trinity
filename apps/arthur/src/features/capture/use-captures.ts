@@ -42,7 +42,7 @@ export interface CapturesState {
    * Transcribes again the recording that was kept after a retryable failure (`voiceFailure.code === "stt_retryable"`),
    * without recording again.
    */
-  retryVoice: () => Promise<void>;
+  retryVoice: () => Promise<boolean>;
   /** Deletes the recording kept for a retry, and clears the failure that offered it. */
   discardVoice: () => Promise<void>;
   /** Discards an in-progress recording without transcribing it. */
@@ -61,7 +61,7 @@ export interface CapturesState {
   voiceSample: VoiceCaptureStatus;
   startVoice: () => Promise<void>;
   /** Stops recording and waits for the transcript to be saved as a capture. */
-  stopVoice: () => Promise<void>;
+  stopVoice: () => Promise<boolean>;
   /**
    * Runs `listener` once for every capture that was durably saved (typed or voice), AFTER it is persisted and shown.
    * A listener can never fail or delay a capture: its errors are swallowed here. Returns the unsubscribe function.
@@ -235,7 +235,7 @@ export function useCapturesState(): CapturesState {
   }, [changeVoiceState, refreshMicPermission]);
 
   const startVoice = useCallback(async () => {
-    if (isVoiceBusy(voiceRef.current) || (client.kind === "mobile" && !recognition)) return;
+    if (isVoiceBusy(voiceRef.current) || (client.kind !== "preview" && !recognition)) return;
     const mode = recognition?.mode ?? "cloud";
     setVoiceMode(mode);
     voiceGeneration.current++;
@@ -244,8 +244,8 @@ export function useCapturesState(): CapturesState {
     setVoiceFailure(null);
     try {
       const project = await currentProjectId();
-      if (client.kind === "mobile") await client.startVoiceCapture(project, getLanguage(), mode);
-      else await client.startVoiceCapture(project, getLanguage());
+      if (client.kind === "preview") await client.startVoiceCapture(project, getLanguage());
+      else await client.startVoiceCapture(project, getLanguage(), mode);
       setMicPermission("granted");
       changeVoiceState("recording");
     } catch (failure) {
@@ -254,26 +254,30 @@ export function useCapturesState(): CapturesState {
   }, [client, changeVoiceState, currentProjectId, micPermission, recognition, reportVoiceFailure]);
 
   const stopVoice = useCallback(async () => {
-    if (voiceRef.current !== "recording" && voiceRef.current !== "ready") return;
+    if (voiceRef.current !== "recording" && voiceRef.current !== "ready") return false;
     changeVoiceState(client.kind === "preview" ? "transcribing" : "finalizing");
     try {
       addCapture(await client.finishVoiceCapture());
       changeVoiceState("saved");
+      return true;
     } catch (failure) {
       reportVoiceFailure(failure);
+      return false;
     }
   }, [client, addCapture, changeVoiceState, reportVoiceFailure]);
 
   const retryVoice = useCallback(async () => {
-    if (voiceRef.current !== "retryable") return;
+    if (voiceRef.current !== "retryable") return false;
     changeVoiceState("transcribing");
     setError(null);
     setVoiceFailure(null);
     try {
       addCapture(await client.retryVoiceTranscription());
       changeVoiceState("saved");
+      return true;
     } catch (failure) {
       reportVoiceFailure(failure);
+      return false;
     }
   }, [client, addCapture, changeVoiceState, reportVoiceFailure]);
 

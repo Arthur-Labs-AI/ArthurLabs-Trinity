@@ -13,6 +13,7 @@ export function VoiceRecognitionPanel({ buttonClass, onContinue }: { buttonClass
   const [system, setSystem] = useState<SystemSpeechStatus | null>(null);
   const [busy, setBusy] = useState<"selection" | "download" | "delete" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirmCloud, setConfirmCloud] = useState(false);
   const mode = recognition?.mode;
   const downloading = busy === "download" || recognition?.modelState === "downloading";
 
@@ -61,6 +62,7 @@ export function VoiceRecognitionPanel({ buttonClass, onContinue }: { buttonClass
         setRecognition(await client.deleteWhisperModel());
       } else if (next) {
         setRecognition(await client.setVoiceRecognitionMode(next));
+        setConfirmCloud(false);
       }
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : String(failure));
@@ -95,35 +97,51 @@ export function VoiceRecognitionPanel({ buttonClass, onContinue }: { buttonClass
           <label htmlFor="voice-recognition-mode"><b>{t("Speech recognition")}</b></label>
           <select
             id="voice-recognition-mode"
-            value={mode}
+            value={confirmCloud ? "cloud" : mode}
             disabled={busy !== null || downloading}
-            onChange={(event) => void apply("selection", event.target.value as SpeechRecognitionMode)}
+            onChange={(event) => {
+              const selected = event.target.value as SpeechRecognitionMode;
+              if (client.kind === "desktop" && selected === "cloud" && mode !== "cloud") {
+                setError(null);
+                setConfirmCloud(true);
+              } else {
+                setConfirmCloud(false);
+                if (selected !== mode) void apply("selection", selected);
+              }
+            }}
           >
             <option value="system">{t("System")}</option>
-            <option value="local">{t("Local")}</option>
+            <option value="local">{client.kind === "desktop" ? voiceRecognitionText.offlineLabel : t("Local")}</option>
             <option value="cloud">{t("Cloud")}</option>
           </select>
         </div>
-        {mode === "system" && (
+        {mode === "system" && !confirmCloud && (
           <>
             <p>{t("Uses your device’s offline speech recognition and the app language.")}</p>
             <p role="status">{systemMessage}</p>
           </>
         )}
-        {mode === "cloud" && (
+        {(mode === "cloud" || confirmCloud) && (
           <>
             <p>{voiceRecognitionText.cloudDisclosure}</p>
+            {confirmCloud && (
+              <div className="ai-actions">
+                <button type="button" className={buttonClass} disabled={busy !== null} onClick={() => void apply("selection", "cloud")}>{voiceRecognitionText.authorizeCloud}</button>
+                <button type="button" className={buttonClass} disabled={busy !== null} onClick={() => setConfirmCloud(false)}>{t("Cancel")}</button>
+              </div>
+            )}
             {onContinue && isUnavailable("stt") && <p>{t("Cloud speech recognition requires an API key. You can add it in the next step.")}</p>}
           </>
         )}
-        {mode === "local" && (
+        {mode === "local" && !confirmCloud && (
           <>
-            <p>{voiceRecognitionText.localDisclosure}</p>
-            {recognition.modelState === "unavailable" ? <p role="status">{voiceRecognitionText.localUnavailable}</p> :
+            <p>{recognition.modelBundled ? voiceRecognitionText.bundledDisclosure : voiceRecognitionText.localDisclosure}</p>
+            {recognition.modelState === "unavailable" ? <p role="status">{recognition.modelBundled ? voiceRecognitionText.bundledUnavailable : voiceRecognitionText.localUnavailable}</p> :
               downloading ? (
                 <progress aria-label={voiceRecognitionText.modelProgress} max={recognition.totalBytes || 1} value={recognition.receivedBytes} />
               ) : recognition.modelState === "ready" ? (
-                onContinue ? <p role="status">{t("The model is downloaded.")}</p> :
+                recognition.modelBundled ? <p role="status">{voiceRecognitionText.bundledReady}</p> :
+                  onContinue ? <p role="status">{t("The model is downloaded.")}</p> :
                   <button type="button" className={buttonClass} disabled={busy !== null} onClick={() => void apply("delete")}>{t("Delete model")}</button>
               ) : (
                 <button type="button" className={buttonClass} disabled={busy !== null} onClick={() => void apply("download")}>{t("Download model")}</button>

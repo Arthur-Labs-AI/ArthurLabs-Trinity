@@ -3,7 +3,7 @@
 The single A.R.T.H.U.R. product application: Tauri v2 + React + TypeScript + Vite.
 One shared UI for desktop, Android and iOS; platform qualification is tracked separately.
 
-**Status:** local text capture, Android and iOS voice capture, validated Thought Distillation,
+**Status:** local text capture, native voice capture on Android, iOS, macOS and Windows, validated Thought Distillation,
 projects, Cognitive Graph relations, immutable Thought Lineage, recall and
 review-first evolution, persisted in app-local SQLite. M05 sync is a dormant
 qualification candidate: production stays schema v9 with closed trust/LAN
@@ -23,7 +23,7 @@ src-tauri/            Rust native layer
   src/commands/       Tauri commands exposed to the UI
   src/platform/       OS detection
   src/storage/        SQLite capture store (the only code that touches SQLite)
-  src/audio/          voice capture service and Android/iOS recorder bridges
+  src/audio/          voice capture service and platform recorders
   src/providers/      shared cloud plumbing: credential source, HTTP client, strict-JSON chat completion
   src/stt/            cloud speech-to-text client
   src/distillation/   Thought Distillation: prompt, evidence resolver, provider client, service
@@ -143,8 +143,11 @@ entitlements, then use `productbuild` with a Mac Installer Distribution
 certificate to make the uploadable package. See the
 [Tauri App Store distribution guide](https://v2.tauri.app/distribute/app-store/).
 
-The App Store macOS configuration omits the external Nexus CLI integration.
-iOS voice capture uses AVFoundation. Mobile builds also require CMake for whisper.cpp.
+The Mac App Store configuration omits the external Nexus CLI integration. It includes
+the pinned Qwen3 and Whisper weights and statically linked inference code. The build
+fetches and verifies both files before bundling. For an offline build, point
+`ARTHUR_MAC_EMBEDDING_WEIGHTS` and `ARTHUR_MAC_WHISPER_WEIGHTS` at local copies.
+iOS voice capture uses AVFoundation. Voice builds also require CMake for whisper.cpp.
 Native playback uses the Android bridge.
 Peer pairing and manual sync are available on Windows, Android, macOS and iOS.
 
@@ -156,7 +159,16 @@ The schema is versioned with `PRAGMA user_version` and created on first launch.
 This is app-local storage, not the future Home Node Cognitive Store. The UI never
 touches it: `CaptureComposer` -> `ArthurClient` -> Tauri command -> `src-tauri/src/storage`.
 
-## Mobile voice capture
+## Voice capture
+
+Desktop Home and Quick Capture use the same Rust capture, retry and persistence service.
+macOS 15+ uses AVFoundation (16 kHz mono AAC/M4A). Windows uses WASAPI (mono PCM WAV).
+Both supply recording time and microphone level. Desktop builds also require CMake.
+
+On macOS, System uses Apple Speech with on-device recognition required. Test it from a
+bundled `.app` with the speech usage description rather than a bare Tauri dev binary.
+On Windows, System uses an installed Microsoft SAPI desktop dictation engine for the
+app language. Choose Offline (Whisper) when the OS does not have a matching engine.
 
 The mobile UI uses `ArthurClient` and Tauri commands to talk to the Rust
 `VoiceCaptureService`. The Kotlin recorder uses `MediaRecorder` on Android.
@@ -252,6 +264,14 @@ task called X") is still literally in the capture, so the model may record it as
 cannot change the output format, escape provenance, or add content the capture does not contain.
 
 ## Cognitive Graph
+
+New projects can use **Local** Qwen3 embeddings or **Cloud** OpenAI embeddings.
+The selection is locked per project. The Mac App Store build runs Qwen in-process
+using the model shipped in the bundle. Other desktop builds can use [Ollama](https://ollama.com/)
+at its default loopback address after `ollama pull qwen3-embedding:0.6b`.
+The bundled and Ollama implementations record separate revisions so their vectors
+cannot mix. Graph reasoning and classification follow their separate provider
+settings and consent.
 
 `ConnectionsScreen` -> `ArthurClient.createRelation / listRelations / getObjectRelations / getObjectNeighbors /
 inferRelations` -> Tauri commands -> `storage::relation_store` (manual) or

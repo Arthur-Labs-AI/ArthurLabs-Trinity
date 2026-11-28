@@ -1,4 +1,4 @@
-import type { NexusRequest, NexusStudioState } from "./arthur-client";
+import type { ArthurClient, NexusRequest, NexusStudioState } from "./arthur-client";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
@@ -1003,10 +1003,11 @@ type RawProcessing = Omit<Processing, "embeddingProviderConfigured" | "credentia
 
 export async function getGraphProcessingOverIpc(projectId: string, call: Invoke = invoke): Promise<Processing> {
   const { openaiConfigured, ...rest } = (await call("cg2_processing", { projectId })) as RawProcessing;
+  const embeddingProviderConfigured = rest.embeddingMode === "local" || openaiConfigured;
   return {
     ...rest,
-    embeddingProviderConfigured: openaiConfigured,
-    credentialsMissing: !openaiConfigured || !rest.drexConfigured || rest.languageProviderConfigured === false,
+    embeddingProviderConfigured,
+    credentialsMissing: !embeddingProviderConfigured || !rest.drexConfigured || rest.languageProviderConfigured === false,
   };
 }
 
@@ -1041,4 +1042,26 @@ export async function decideTieredRelationOverIpc(
   call: Invoke = invoke,
 ): Promise<string> {
   return (await call("cg25_decide", { projectId, relationId, accept })) as string;
+}
+
+export function voiceCaptureOverIpc(call?: Invoke): Pick<ArthurClient,
+  "startVoiceCapture" | "getVoiceRecognition" | "setVoiceRecognitionMode" |
+  "checkSystemRecognition" | "downloadWhisperModel" | "deleteWhisperModel" |
+  "getVoiceStatus" | "finishVoiceCapture" | "cancelVoiceCapture" | "retryVoiceTranscription" |
+  "discardVoiceRecording" | "getMicrophonePermission" | "openAppSettings"> {
+  return {
+    startVoiceCapture: (projectId, language, expectedMode) => startVoiceCaptureOverIpc(projectId, call, language, expectedMode),
+    getVoiceRecognition: () => voiceRecognitionOverIpc("get_voice_recognition", {}, call),
+    setVoiceRecognitionMode: (mode) => voiceRecognitionOverIpc("set_voice_recognition_mode", { mode }, call),
+    checkSystemRecognition: (language) => checkSystemSpeechOverIpc(language, call),
+    downloadWhisperModel: () => voiceRecognitionOverIpc("download_whisper_model", {}, call),
+    deleteWhisperModel: () => voiceRecognitionOverIpc("delete_whisper_model", {}, call),
+    getVoiceStatus: () => getVoiceStatusOverIpc(call),
+    finishVoiceCapture: () => finishVoiceCaptureOverIpc(call),
+    cancelVoiceCapture: () => cancelVoiceCaptureOverIpc(call),
+    retryVoiceTranscription: () => retryVoiceTranscriptionOverIpc(call),
+    discardVoiceRecording: () => discardVoiceRecordingOverIpc(call),
+    getMicrophonePermission: () => getMicrophonePermissionOverIpc(call),
+    openAppSettings: () => openAppSettingsOverIpc(call),
+  };
 }

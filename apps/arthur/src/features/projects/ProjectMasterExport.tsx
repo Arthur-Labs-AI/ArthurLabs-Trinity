@@ -45,7 +45,7 @@ export function ProjectMasterExport({ projectId, projectName }: { projectId: str
       {state.status === "saved" && (
         <>
           <p className="note" role="status">{t("Saved to")} <code>{state.path}</code></p>
-          {nexusStudio && <button type="button" className="btn" onClick={() => go("studio")}>{t("Open in Arthur Studio")}</button>}
+          {nexusStudio && <button type="button" className="btn" onClick={() => go("studio")}>{t("Open in Arthur Trinity")}</button>}
         </>
       )}
       {state.status === "failed" && <p role="alert">{state.message}</p>}

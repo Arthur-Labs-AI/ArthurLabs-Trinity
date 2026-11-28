@@ -76,12 +76,17 @@ fn platform_recorder(app: &AppHandle) -> Arc<dyn Recorder> {
         .clone()
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "macos"))]
 fn platform_recorder(_app: &AppHandle) -> Arc<dyn Recorder> {
-    Arc::new(audio::ios::IosRecorder)
+    Arc::new(audio::apple::AppleRecorder)
 }
 
-#[cfg(not(any(target_os = "android", target_os = "ios")))]
+#[cfg(windows)]
+fn platform_recorder(_: &AppHandle) -> Arc<dyn Recorder> {
+    Arc::new(audio::windows::WindowsRecorder::default())
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios", target_os = "macos", windows)))]
 fn platform_recorder(_app: &AppHandle) -> Arc<dyn Recorder> {
     Arc::new(audio::recorder::UnsupportedRecorder)
 }
@@ -93,12 +98,17 @@ fn system_recognizer(app: &AppHandle) -> Arc<dyn SystemRecognizer> {
         .clone()
 }
 
-#[cfg(target_os = "ios")]
+#[cfg(any(target_os = "ios", target_os = "macos"))]
 fn system_recognizer(_: &AppHandle) -> Arc<dyn SystemRecognizer> {
-    Arc::new(stt::system::IosSystemSpeech)
+    Arc::new(stt::system::AppleSystemSpeech)
 }
 
-#[cfg(not(any(target_os = "android", target_os = "ios")))]
+#[cfg(windows)]
+fn system_recognizer(_: &AppHandle) -> Arc<dyn SystemRecognizer> {
+    Arc::new(stt::windows::WindowsSystemSpeech)
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios", target_os = "macos", windows)))]
 fn system_recognizer(_: &AppHandle) -> Arc<dyn SystemRecognizer> {
     Arc::new(stt::system::Unavailable)
 }
@@ -184,22 +194,31 @@ pub fn run() {
             // Only Android has a legacy plaintext file to move into the Keystore; on desktop the store reads that same file.
             let legacy_file = (platform == StoragePlatform::Android)
                 .then(|| credentials_dir.join("openai_api_key"));
-            let ai = Arc::new(AiService::new(
+            let ai = AiService::new(
                 AiConfigStore::new(data_dir.join("ai").join("config.json")),
                 secrets,
                 legacy_file.as_deref(),
-            ));
+            );
+            #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+            let ai = match app.path().resource_dir() {
+                Ok(resources) => ai.with_bundled_graph_model(&resources),
+                Err(_) => ai,
+            };
+            let ai = Arc::new(ai);
             app.manage(ai.clone());
             app.manage(commands::graph_v2::Controller::default());
             let llm = ai.credential_for(Capability::Llm);
             let stt = ai.credential_for(Capability::Stt);
             let embeddings = ai.credential_for(Capability::Embeddings);
             let tts_credential = ai.credential_for(Capability::Tts);
-            let transcriber = Arc::new(Recognition::new(
+            let transcriber = Recognition::new(
                 &data_dir,
                 Arc::new(OpenAiTranscriber::new(stt)?),
                 system_recognizer(app.handle()),
-            ));
+            );
+            #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+            let transcriber = transcriber.with_bundled_model(&app.path().resource_dir()?);
+            let transcriber = Arc::new(transcriber);
             app.manage(transcriber.clone());
             // Automatic Thought Evolution (M04.7B Phase 5): REVIEW-FIRST. The pipeline is installed but stays OFF until a person turns it on,
             // and even then it only stores suggestions; applying one takes their explicit approval. With it OFF, distillation is unchanged.

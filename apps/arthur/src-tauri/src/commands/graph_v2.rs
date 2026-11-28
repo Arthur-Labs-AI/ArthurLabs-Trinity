@@ -21,8 +21,9 @@ use crate::{
             APP_DIAGNOSTIC_ROUTING,
         },
         embedding,
+        project::{Availability, EmbeddingPreflight, ExecutionMode},
     },
-    providers::{ai::AiService, graph_app::Providers, graph_embeddings_http::OpenAiGraph},
+    providers::{ai::AiService, graph_app::Providers, graph_embedding},
     runtime::RuntimeHandle,
     storage::{
         graph_v2_app::{AppResult, GraphPage, Relation},
@@ -447,6 +448,9 @@ impl embedding::Provider for MeteredEmbedding<'_> {
             if self.2.get().is_some() {
                 return Err(embedding::Failure::Credential);
             }
+            if self.identity().mode == ExecutionMode::Local {
+                return self.0.embed(texts).await;
+            }
             let bound = texts.iter().map(|text| text.len() as u64).sum();
             let dispatch = self
                 .1
@@ -489,6 +493,8 @@ pub(crate) struct Processing {
     phase: Option<&'static str>,
     error: Option<&'static str>,
     openai_configured: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    embedding_mode: Option<ExecutionMode>,
     language_provider: String,
     budget_unlimited: bool,
     language_provider_configured: bool,
@@ -568,14 +574,13 @@ pub fn cg2_processing(
 ) -> AppResult<Processing> {
     let execution = execution(store.data_root(), &project_id)?;
     let enrolled = store.app_graph_enrolled(&project_id)?;
-    let embedding_ready = store
-        .graph_embedding(&project_id)
-        .map_err(|_| STORAGE)?
-        .is_some_and(|cfg| {
-            cfg.cloud_consent
-                && cfg.availability == crate::graph_v2::project::Availability::Available
-                && crate::providers::graph_embedding::locked_option(&cfg.identity).is_some()
-        });
+    let config = store.graph_embedding(&project_id).map_err(|_| STORAGE)?;
+    let embedding_mode = config.as_ref().map(|cfg| cfg.identity.mode);
+    let embedding_ready = config.is_some_and(|cfg| {
+        (cfg.identity.mode == ExecutionMode::Local || cfg.cloud_consent)
+            && cfg.availability == Availability::Available
+            && graph_embedding::locked_option(&cfg.identity).is_some()
+    });
     let (running, phase, error) = jobs
         .0
         .lock()
@@ -585,10 +590,15 @@ pub fn cg2_processing(
         .unwrap_or((false, None, None));
     let halted = frozen(store.data_root())? || store.app_graph_has_overrun()?;
     let spend = spend(&ledger(store.data_root()))?;
-    let progress = enrolled
+    let mut progress = enrolled
         .then(|| store.evolution_progress(&project_id))
         .transpose()
         .map_err(|_| STORAGE)?;
+    if let Some(progress) = &mut progress {
+        if !progress.can_resume && execution.cg25.is_some_and(|flags| flags.cg25_reasoner()) {
+            progress.can_resume = store.reasoner_repair_available(&project_id).map_err(|_| STORAGE)?;
+        }
+    }
     let phase = phase.or_else(|| progress.as_ref().map(restored_phase));
     Ok(Processing {
         enrolled,
@@ -596,6 +606,7 @@ pub fn cg2_processing(
         phase,
         error: error.or_else(|| halted.then_some(OVERSPEND)),
         embedding_ready,
+        embedding_mode,
         openai_configured: ai.has_credential("openai").unwrap_or(false),
         language_provider_configured: ai
             .has_credential(&execution.language_provider)
@@ -626,7 +637,7 @@ pub fn cg2_configure_drex(ai: State<'_, Arc<AiService>>, secret: Option<String>)
 // Tauri command: every parameter is one named IPC field of the frozen wire contract.
 #[allow(clippy::too_many_arguments)]
 #[tauri::command]
-pub fn cg2_start(
+pub async fn cg2_start(
     store: State<'_, RuntimeHandle>,
     jobs: State<'_, Controller>,
     ai: State<'_, Arc<AiService>>,
@@ -646,21 +657,28 @@ pub fn cg2_start(
         return Err("graph_provider_changed");
     }
     let language_provider = configured_provider;
-    if !ai.has_credential("openai").unwrap_or(false)
+    let config = store
+        .graph_embedding(&project_id)
+        .map_err(|_| STORAGE)?
+        .filter(|cfg| {
+            (cfg.identity.mode == ExecutionMode::Local || cfg.cloud_consent)
+                && cfg.availability == Availability::Available
+        })
+        .ok_or("graph_embedding_consent_required")?;
+    let cloud_embeddings = config.identity.mode == ExecutionMode::Cloud;
+    if (cloud_embeddings && !ai.has_credential("openai").unwrap_or(false))
         || !ai.has_credential(language_provider).unwrap_or(false)
         || !ai.drex_configured()
     {
         return Err("graph_credentials_required");
     }
-    let config = store
-        .graph_embedding(&project_id)
-        .map_err(|_| STORAGE)?
-        .filter(|cfg| {
-            cfg.cloud_consent
-                && cfg.availability == crate::graph_v2::project::Availability::Available
-        })
-        .ok_or("graph_embedding_consent_required")?;
-    let embedding = OpenAiGraph::for_project(&ai, &config.identity)
+    if !cloud_embeddings {
+        let option = graph_embedding::locked_option(&config.identity).ok_or("graph_local_embedding_unavailable")?;
+        if ai.check(option).await != Availability::Available {
+            return Err("graph_local_embedding_unavailable");
+        }
+    }
+    let embedding = graph_embedding::for_project(&ai, &config.identity)
         .map_err(|_| "graph_embedding_unavailable")?;
     let usage = Arc::new(StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS));
     let mut providers = Providers::new(&ai, &usage, language_provider)
@@ -721,11 +739,19 @@ pub fn cg2_start(
     store
         .resume_p4_wire_failures(&project_id)
         .map_err(|_| STORAGE)?;
+    store
+        .resume_previous_drex_model_failures(&project_id)
+        .map_err(|_| STORAGE)?;
     // CGv2.5: a reasoner request in flight when the process ended may have
     // reached the provider; it becomes uncertain and is never resent.
     store
         .recover_reasoner_requests(&project_id)
         .map_err(|_| STORAGE)?;
+    if execution.cg25.is_some_and(|flags| flags.cg25_reasoner()) {
+        store
+            .resume_unrepaired_reasoner_sources(&project_id)
+            .map_err(|_| STORAGE)?;
+    }
     store
         .stale_cg25_relations(&project_id)
         .map_err(|_| STORAGE)?;
@@ -802,7 +828,7 @@ pub fn cg2_start(
             }));
         }
         let drex = MeteredDrex(&providers.one, &usage, &providers.throttle, &timing);
-        let embedding = MeteredEmbedding(&embedding, &usage, &providers.throttle, &timing);
+        let embedding = MeteredEmbedding(embedding.as_ref(), &usage, &providers.throttle, &timing);
         let segments = crate::graph_v2::segments::SegmentExtractor;
         let pipeline = Pipeline {
             notices: None,
@@ -823,7 +849,7 @@ pub fn cg2_start(
                 max_requests: 2,
                 max_input_tokens: 24_576,
                 max_cost_microusd: Some(10_000),
-                rate: Some(EMBEDDING_RATE),
+                rate: cloud_embeddings.then_some(EMBEDDING_RATE),
             }),
         };
         let throttle_code = |reason: &classification::Failure| -> &'static str {

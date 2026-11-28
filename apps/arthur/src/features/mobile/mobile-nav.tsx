@@ -40,7 +40,7 @@ export interface MobileNav {
 const Context = createContext<MobileNav | null>(null);
 
 export function MobileNavProvider({ children }: { children: ReactNode }) {
-  const { go } = useNavigation();
+  const { go, mode } = useNavigation();
   const voiceAvailable = useVoiceAvailable();
   const { micKnownGranted, voiceState, startVoice } = useCaptures();
   const [pages, setPages] = useState<readonly Page[]>([]);
@@ -64,7 +64,7 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Typing mode is one Back step. Each pushed page is another (see <BackLayer> in MobileApp).
-  useBackLayer(typing && pages.length === 0, () => setTypingState(false));
+  useBackLayer(mode === "knowledge" && typing && pages.length === 0, () => setTypingState(false));
 
   const capture = useCallback(() => {
     setPages([]);

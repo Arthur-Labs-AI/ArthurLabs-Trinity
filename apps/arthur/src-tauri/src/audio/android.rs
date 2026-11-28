@@ -185,7 +185,7 @@ impl crate::stt::system::SystemRecognizer for AndroidRecorder {
             let output = pcm_path.0.clone();
             let audio = audio.to_vec();
             tauri::async_runtime::spawn_blocking(move || {
-                let samples = pcm::decode_m4a(audio)?;
+                let samples = pcm::decode_recording(audio)?;
                 let file =
                     std::fs::File::create_new(output).map_err(|_| SttError::OnDeviceFailed)?;
                 let mut file = std::io::BufWriter::new(file);

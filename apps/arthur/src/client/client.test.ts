@@ -566,6 +566,17 @@ describe("pairing camera", () => {
   });
 });
 
+describe("graph embedding modes", () => {
+  it("only requires the OpenAI embedding credential for a cloud project", async () => {
+    const call = vi.fn<Invoke>()
+      .mockResolvedValueOnce({ embeddingMode: "local", openaiConfigured: false, drexConfigured: true, languageProviderConfigured: true })
+      .mockResolvedValueOnce({ embeddingMode: "cloud", openaiConfigured: false, drexConfigured: true, languageProviderConfigured: true });
+    const client = createArthurClient({ isTauri: true, tauriPlatform: "macos" }, call);
+    expect(await client.getGraphProcessing("local-project")).toMatchObject({ embeddingProviderConfigured: true, credentialsMissing: false });
+    expect(await client.getGraphProcessing("cloud-project")).toMatchObject({ embeddingProviderConfigured: false, credentialsMissing: true });
+  });
+});
+
 describe("paired devices", () => {
   const env = { isTauri: true, tauriPlatform: "linux" };
   const list = { listening: "on", receivedUsed: 12, receivedLimit: 2000, devices: [{ fingerprint: "ab12 cd34 ef56 7890", thisDevice: true }, { fingerprint: "1111 2222 3333 4444", name: "Pixel phone", thisDevice: false, address: "192.168.1.7" }] };

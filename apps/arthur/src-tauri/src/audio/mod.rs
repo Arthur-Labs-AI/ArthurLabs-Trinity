@@ -27,5 +27,8 @@ pub mod voice_capture;
 #[cfg(target_os = "android")]
 pub mod android;
 
-#[cfg(target_os = "ios")]
-pub mod ios;
+#[cfg(any(target_os = "ios", target_os = "macos"))]
+pub mod apple;
+
+#[cfg(windows)]
+pub mod windows;

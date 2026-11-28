@@ -12,10 +12,15 @@ use super::SttError;
 
 pub const RATE: u32 = 16_000;
 
-pub fn decode_m4a(audio: Vec<u8>) -> Result<Vec<f32>, SttError> {
+pub fn decode_recording(audio: Vec<u8>) -> Result<Vec<f32>, SttError> {
+    let extension = if audio.starts_with(b"RIFF") {
+        "wav"
+    } else {
+        "m4a"
+    };
     let stream = MediaSourceStream::new(Box::new(Cursor::new(audio)), Default::default());
     let mut hint = Hint::new();
-    hint.with_extension("m4a");
+    hint.with_extension(extension);
     let fail = |_| SttError::OnDeviceFailed;
     let mut format = symphonia::default::get_probe()
         .format(

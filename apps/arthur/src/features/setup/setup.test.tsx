@@ -16,6 +16,24 @@ const mobileFresh = (options: PreviewClientOptions = {}) => {
   return client;
 };
 
+it("requires desktop Cloud consent before switching away from the bundled Offline model", async () => {
+  const client = {
+    ...createPreviewClient({ distillation: NOTHING }),
+    kind: "desktop" as const,
+    getVoiceRecognition: async () => ({ mode: "local" as const, modelState: "ready" as const, modelBundled: true, receivedBytes: 1, totalBytes: 1 }),
+  };
+  const selectMode = vi.spyOn(client, "setVoiceRecognitionMode");
+  renderApp(client, "settings");
+  const mode = await screen.findByRole("combobox", { name: "Speech recognition" });
+  expect(within(mode).getByRole("option", { name: "Offline (Whisper)" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Delete model" })).toBeNull();
+  fireEvent.change(mode, { target: { value: "cloud" } });
+  expect(screen.getByText(/recording is sent to OpenAI/)).toBeTruthy();
+  expect(selectMode).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Allow OpenAI transcription" }));
+  await waitFor(() => expect(selectMode).toHaveBeenCalledWith("cloud"));
+});
+
 describe("first-run Setup", () => {
   it("opens before anything else on a fresh install, and says nothing is mandatory", async () => {
     renderApp(fresh());

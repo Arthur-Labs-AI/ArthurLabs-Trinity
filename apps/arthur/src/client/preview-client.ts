@@ -232,7 +232,6 @@ export interface PreviewClientOptions {
 /** Native-free client for `vite dev` in a plain browser and for tests. Everything lives in memory only. */
 const PREVIEW_GRAPH_OPTIONS: GraphEmbeddingOption[] = [
   { id: "qwen3-0.6b", provider: "local-qwen", model: "Qwen/Qwen3-Embedding-0.6B", label: "Qwen3-Embedding-0.6B", revision: null, dimensions: 1024, mode: "local", availability: "unsupported" },
-  { id: "qwen3-4b", provider: "local-qwen", model: "Qwen/Qwen3-Embedding-4B", label: "Qwen3-Embedding-4B", revision: null, dimensions: 2560, mode: "local", availability: "unsupported" },
   { id: "openai-small", provider: "openai", model: "text-embedding-3-small", label: "OpenAI text-embedding-3-small", revision: null, dimensions: 1536, mode: "cloud", availability: "unchecked" },
 ];
 

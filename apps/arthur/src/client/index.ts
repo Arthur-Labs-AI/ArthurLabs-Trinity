@@ -31,7 +31,7 @@ export function selectClientKind(env: ClientEnvironment): ArthurClientKind {
 export function createArthurClient(env: ClientEnvironment = readClientEnvironment(), call?: Invoke): ArthurClient {
   switch (selectClientKind(env)) {
     case "desktop":
-      return createDesktopClient(call);
+      return createDesktopClient(call, env.tauriPlatform);
     case "mobile":
       return createMobileClient(call, env.tauriPlatform);
     case "preview":

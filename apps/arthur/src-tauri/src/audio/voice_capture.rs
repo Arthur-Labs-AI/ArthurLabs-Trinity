@@ -14,7 +14,10 @@ use super::error::VoiceError;
 use super::recorder::{MicrophonePermission, Recorder, VoicePhase, VoiceStatus};
 
 const FILE_PREFIX: &str = "arthur-recording-";
+#[cfg(not(windows))]
 const FILE_EXTENSION: &str = "m4a";
+#[cfg(windows)]
+const FILE_EXTENSION: &str = "wav";
 /// Stay under the provider's 25 MB upload limit.
 pub const MAX_RECORDING_BYTES: u64 = 24 * 1024 * 1024;
 /// How long a recording whose transcription failed (and may pass) is kept so it can be retried. A safety limit, not a
@@ -666,6 +669,69 @@ mod tests {
             "temporary audio is deleted after transcription"
         );
         h.start().unwrap();
+    }
+
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    #[test]
+    #[ignore = "requires the bundled Whisper weights and ARTHUR_VOICE_EN/BG fixture paths"]
+    fn bundled_whisper_saves_bilingual_desktop_captures_offline() {
+        use crate::stt::recognition::Recognition;
+        use crate::stt::selection::{SpeechLanguage, SpeechMode};
+        use crate::stt::system::AppleSystemSpeech;
+
+        let dir = tempfile::tempdir().unwrap();
+        let recordings = dir.path().join("recordings");
+        let database = dir.path().join("arthur.db");
+        let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("target/store-voice-test");
+        let cloud = FakeTranscriber::returning(Ok("Cloud should not be called"));
+        let recognition = Arc::new(
+            Recognition::new(dir.path(), cloud.clone(), Arc::new(AppleSystemSpeech))
+                .with_bundled_model(&resources),
+        );
+        let store = CaptureStore::open(&database).unwrap();
+        let project = store.create_project("Desktop dictation").unwrap();
+        for (fixture, language, expected) in [
+            ("ARTHUR_VOICE_EN", SpeechLanguage::En, "idea"),
+            ("ARTHUR_VOICE_BG", SpeechLanguage::Bg, "идея"),
+        ] {
+            let audio = fs::read(std::env::var_os(fixture).unwrap()).unwrap();
+            let voice = VoiceCaptureService::new(
+                FakeRecorder::with_audio(audio),
+                recognition.clone(),
+                recordings.clone(),
+            )
+            .unwrap();
+            let capture = tauri::async_runtime::block_on(async {
+                voice
+                    .start_with(
+                        Some(project.id.clone()),
+                        RecognitionChoice {
+                            mode: SpeechMode::Local,
+                            language,
+                        },
+                    )
+                    .await
+                    .unwrap();
+                voice.stop(&store).await.unwrap()
+            });
+            assert_eq!(capture.source, "voice");
+            assert_eq!(capture.project_id, project.id);
+            assert!(
+                capture.content.to_lowercase().contains(expected),
+                "{}",
+                capture.content
+            );
+            assert_eq!(fs::read_dir(&recordings).unwrap().count(), 0);
+        }
+        assert_eq!(cloud.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(
+            CaptureStore::open(&database)
+                .unwrap()
+                .list_in(Some(&project.id))
+                .unwrap()
+                .len(),
+            2
+        );
     }
 
     #[test]

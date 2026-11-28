@@ -99,14 +99,11 @@ export function useAiConfig(): AiConfigState {
   return value;
 }
 
-/**
- * Whether Voice Capture can run here: the platform records, and speech recognition has a credential. While the configuration is
- * still being read, the platform's own answer stands, so Speak never flickers away.
- */
+/** Native clients wait for the stored mode. Cloud additionally needs a credential. */
 export function useVoiceAvailable(): boolean {
   const client = useArthurClient();
   const ai = useContext(AiConfigContext);
-  const mode = ai?.recognition?.mode ?? (client.kind === "mobile" ? "system" : "cloud");
-  if (client.kind === "mobile" && !ai?.recognition) return false;
+  const mode = ai?.recognition?.mode ?? "cloud";
+  if (client.kind !== "preview" && !ai?.recognition) return false;
   return client.capabilities.voiceCapture && (mode !== "cloud" || !(ai?.isUnavailable("stt") ?? false));
 }

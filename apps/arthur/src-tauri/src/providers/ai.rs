@@ -131,6 +131,8 @@ pub struct AiService {
     store: Arc<dyn SecretStore>,
     /// Overrides every provider's API base. Tests only.
     api_base: Option<String>,
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    bundled_graph_model: Option<Arc<super::graph_embeddings_bundled::BundledModel>>,
 }
 
 impl AiService {
@@ -155,7 +157,21 @@ impl AiService {
             config,
             store,
             api_base: None,
+            #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+            bundled_graph_model: None,
         }
+    }
+
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    pub(crate) fn with_bundled_graph_model(mut self, resource_dir: &Path) -> Self {
+        use super::graph_embeddings_bundled::{BundledModel, WEIGHTS_FILENAME};
+        self.bundled_graph_model = Some(Arc::new(BundledModel::new(resource_dir.join("models").join(WEIGHTS_FILENAME))));
+        self
+    }
+
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    pub(crate) fn bundled_graph_model(&self) -> Option<Arc<super::graph_embeddings_bundled::BundledModel>> {
+        self.bundled_graph_model.clone()
     }
 
     #[cfg(test)]
@@ -726,7 +742,7 @@ mod tests {
         assert!(lines.iter().all(|line| line.starts_with("GET /models/")));
     }
     #[test]
-    fn graph_preflight_checks_only_model_metadata_and_local_runtime_stays_unsupported() {
+    fn cloud_graph_preflight_checks_only_model_metadata() {
         use crate::graph_v2::project::{Availability, EmbeddingPreflight};
         use crate::providers::graph_embedding::OPTIONS;
 
@@ -747,7 +763,7 @@ mod tests {
         let (service, _) = service(dir.path());
         let service = service.with_api_base(&base);
         let run = |option| tauri::async_runtime::block_on(service.check(option));
-        assert_eq!(run(&OPTIONS[0]), Availability::Unsupported);
+        assert_eq!(run(&OPTIONS[1]), Availability::Unsupported);
         assert_eq!(run(&OPTIONS[2]), Availability::NotConfigured);
         service.set_credential("openai", "sk-fixture").unwrap();
         assert_eq!(run(&OPTIONS[2]), Availability::Available);

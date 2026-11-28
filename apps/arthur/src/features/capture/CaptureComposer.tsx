@@ -36,7 +36,10 @@ function RecTimer({ elapsedMs }: { elapsedMs: number }) {
 export function CaptureComposer({ compact = false, autoFocus = false, onSaved }: { compact?: boolean; autoFocus?: boolean; onSaved?: () => void }) {
   const t = useT();
   const voiceAvailable = useVoiceAvailable();
-  const { saving, error, save, voiceState, voiceSample, startVoice, stopVoice } = useCaptures();
+  const {
+    saving, error, save, voiceState, voiceSample, voiceFailure,
+    startVoice, stopVoice, cancelVoice, retryVoice, discardVoice, openAppSettings,
+  } = useCaptures();
   const { active } = useProjects();
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
@@ -66,6 +69,11 @@ export function CaptureComposer({ compact = false, autoFocus = false, onSaved }:
   }
 
   const status = VOICE_STATUS[voiceState];
+  const hasRecording = voiceState === "recording" || voiceState === "ready";
+
+  async function saveRecording(action: () => Promise<boolean>) {
+    if (await action() && !input.current?.value.trim()) onSaved?.();
+  }
 
   return (
     <form className={compact ? "composer compact" : "composer"} onSubmit={handleSubmit} aria-label={t("Capture a thought")}>
@@ -84,25 +92,29 @@ export function CaptureComposer({ compact = false, autoFocus = false, onSaved }:
       {status && (
         <p role="status" className="composer-status">
           <span>{status}</span>
-          {voiceState === "recording" && <RecTimer elapsedMs={voiceSample.elapsedMs} />}
+          {voiceState === "recording" && <>
+            <RecTimer elapsedMs={voiceSample.elapsedMs} />
+            <meter aria-hidden="true" className="composer-level" min={0} max={1} value={voiceSample.level} />
+          </>}
         </p>
       )}
       <div className="composer-bar">
-        {voiceAvailable &&
-          (voiceState === "recording" || voiceState === "ready" ? (
-            <button type="button" className="speak recording" onClick={() => void stopVoice()} aria-label={t("Stop recording")}>
-              <Icon name="stop" />
-              {t("Stop")}
-            </button>
-          ) : (
-            <button type="button" className="speak" onClick={() => void startVoice()} disabled={isVoiceBusy(voiceState)} aria-label={t("Start recording")}>
-              <Icon name="mic" />
-              {t("Speak")}
-            </button>
-          ))}
         <span className="spacer" />
         {active && !active.isInbox && <span className="hint into">{t("Into")} {active.name}</span>}
         <span className="hint">{t("Arthur organizes it after you capture")}</span>
+        {hasRecording ? (
+          <>
+            <button type="button" className="btn ghost" onClick={() => void cancelVoice()}>{t("Discard recording")}</button>
+            <button type="button" className="speak recording" onClick={() => void saveRecording(stopVoice)} aria-label={t("Stop recording")}>
+              <Icon name="stop" />
+              {t("Stop")}
+            </button>
+          </>
+        ) : voiceAvailable && (
+          <button type="button" className="speak speak-icon" onClick={() => void startVoice()} disabled={isVoiceBusy(voiceState)} aria-label={t("Start recording")} title={t("Speak")}>
+            <Icon name="mic" />
+          </button>
+        )}
         <button type="submit" className="btn primary" disabled={saving || draft.trim().length === 0}>
           {saving ? translate("Saving…") : translate("Capture")} <kbd style={{ borderColor: "currentColor", color: "inherit", opacity: 0.6 }}>{modLabel()}↵</kbd>
         </button>
@@ -111,6 +123,15 @@ export function CaptureComposer({ compact = false, autoFocus = false, onSaved }:
         <p role="alert" className="alert composer-alert">
           {error}
         </p>
+      )}
+      {voiceState === "retryable" && (
+        <div className="composer-bar">
+          <button type="button" className="btn" onClick={() => void saveRecording(retryVoice)}>{t("Retry transcription")}</button>
+          <button type="button" className="btn ghost" onClick={() => void discardVoice()}>{t("Discard recording")}</button>
+        </div>
+      )}
+      {voiceFailure?.code === "microphone_permission_denied" && (
+        <button type="button" className="btn" onClick={() => void openAppSettings()}>{t("Open system settings")}</button>
       )}
     </form>
   );

@@ -92,20 +92,34 @@ import {
   resolveUnresolvedClaimOverIpc,
   listObjectApprovalsOverIpc,
   restoreRevisionOverIpc,
+  voiceCaptureOverIpc,
   type Invoke,
 } from "./tauri-ipc";
 
 const voiceUnavailable = () => Promise.reject(new VoiceCaptureError("voice_unavailable", "Voice capture is not available on this device."));
 
-/**
- * Tauri-backed client for Linux and Windows.
- * Captures use the app-local store; the canonical Home Node Cognitive Store is a later milestone.
- * Voice capture is Android-only for now.
- */
-export function createDesktopClient(call?: Invoke): ArthurClient {
+const unsupportedVoice: ReturnType<typeof voiceCaptureOverIpc> = {
+    startVoiceCapture: voiceUnavailable,
+    getVoiceRecognition: () => Promise.resolve({ mode: "system", modelState: "unavailable", receivedBytes: 0, totalBytes: 0 }),
+    setVoiceRecognitionMode: voiceUnavailable,
+    checkSystemRecognition: () => Promise.resolve("unavailable"),
+    downloadWhisperModel: voiceUnavailable,
+    deleteWhisperModel: voiceUnavailable,
+    getVoiceStatus: () => Promise.resolve({ phase: "idle", level: 0, elapsedMs: 0 }),
+    finishVoiceCapture: voiceUnavailable,
+    cancelVoiceCapture: () => Promise.resolve(),
+    retryVoiceTranscription: voiceUnavailable,
+    discardVoiceRecording: () => Promise.resolve(),
+    getMicrophonePermission: () => Promise.resolve("unknown"),
+    openAppSettings: voiceUnavailable,
+};
+
+/** Tauri-backed desktop client. Recording and transcription stay in the native layer. */
+export function createDesktopClient(call?: Invoke, platform = import.meta.env.TAURI_ENV_PLATFORM): ArthurClient {
+  const voiceCapture = platform === "darwin" || platform === "macos" || platform === "windows";
   return {
     kind: "desktop",
-    capabilities: { voiceCapture: false, speechOutput: false },
+    capabilities: { voiceCapture, speechOutput: false },
     getRuntimeInfo: () => fetchRuntimeInfo(call),
     getSyncStatus: () => fetchSyncStatus(call),
     setSyncEnabled: (enabled) => setSyncEnabledOverIpc(enabled, call),
@@ -125,19 +139,7 @@ export function createDesktopClient(call?: Invoke): ArthurClient {
     createCapture: (input) => createCaptureOverIpc(input, call),
     getCaptures: (captureIds) => getCapturesOverIpc(captureIds, call),
     listCaptures: (scope) => listCapturesOverIpc(scope, call),
-    startVoiceCapture: voiceUnavailable,
-    getVoiceRecognition: () => Promise.resolve({ mode: "system", modelState: "unavailable", receivedBytes: 0, totalBytes: 0 }),
-    setVoiceRecognitionMode: voiceUnavailable,
-    checkSystemRecognition: () => Promise.resolve("unavailable"),
-    downloadWhisperModel: voiceUnavailable,
-    deleteWhisperModel: voiceUnavailable,
-    getVoiceStatus: () => Promise.resolve({ phase: "idle", level: 0, elapsedMs: 0 }),
-    finishVoiceCapture: voiceUnavailable,
-    cancelVoiceCapture: () => Promise.resolve(),
-    retryVoiceTranscription: voiceUnavailable,
-    discardVoiceRecording: () => Promise.resolve(),
-    getMicrophonePermission: () => Promise.resolve("unknown"),
-    openAppSettings: voiceUnavailable,
+    ...(voiceCapture ? voiceCaptureOverIpc(call) : unsupportedVoice),
     distillCapture: (captureId) => distillCaptureOverIpc(captureId, call),
     listKnowledgeObjects: (scope) => listKnowledgeObjectsOverIpc(scope, call),
     listOrganizationStates: (scope) => listOrganizationStatesOverIpc(scope, call),

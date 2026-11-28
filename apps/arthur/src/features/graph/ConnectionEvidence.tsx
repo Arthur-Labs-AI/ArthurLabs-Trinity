@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { Cg25Related, Cg25Relation, Cg25Tier, Relation } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { graphKeysNeededMessage } from "../../i18n/graph-analysis-text";
@@ -138,53 +138,88 @@ export function GraphAnalysisConsent({ mobile = false }: { mobile?: boolean }) {
   </div>;
 }
 
+const analysisUsd = (microusd: number) => `USD ${(microusd / 1_000_000).toFixed(2)}`;
+
 export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
-  const { processing, cancelAnalysis, inferring, notice, error } = useGraphState();
+  const { processing, cancelAnalysis, consent, inferring, notice, error } = useGraphState();
   const { active } = useProjects();
   const [setupProject, setSetupProject] = useState<string | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsId = useId();
   const t = useT();
   if (!eligible || !processing) return null;
-  const pending = processing.progress?.dirty_sources ?? 0;
-  const reviewOnly = processing.progress?.review_only_sources ?? 0;
-  const incomplete = Math.max(0, (processing.progress?.incomplete_sources ?? 0) - reviewOnly);
-  const incompleteClaims = processing.progress?.sources_without_complete_claims ?? 0;
-  const previousInterrupted = !processing.running && Boolean(processing.progress?.jobs.running);
-  const phase = processing.phase;
-  const spend = processing.spend;
-  const needKeys = processing.credentialsMissing;
-  return <div className="graph-analysis-consent" aria-live="polite">
-    {!inferring && !notice && !error && phase &&
-      <p role={processing.error ? "alert" : "status"} className="note">{graphStatus(processing)}</p>}
-    {needKeys && <p className="note">{graphKeysNeededMessage(processing.languageProvider)}</p>}
-    {active && !needKeys && !processing.embeddingReady && (
-      setupProject === active.id
+
+  const { phase, progress, running, spend } = processing;
+  const pending = progress?.dirty_sources ?? 0;
+  const reviewOnly = progress?.review_only_sources ?? 0;
+  const incomplete = Math.max(0, (progress?.incomplete_sources ?? 0) - reviewOnly);
+  const incompleteClaims = progress?.sources_without_complete_claims ?? 0;
+  const previousInterrupted = !running && Boolean(progress?.jobs.running) && phase !== "interrupted";
+  const cannotRetry = !processing.providerChanged && !running && incomplete > 0 && progress?.can_resume === false;
+  const keysMessage = processing.credentialsMissing ? graphKeysNeededMessage(processing) : null;
+  const setupNeeded = active && !keysMessage && !processing.embeddingReady;
+  const failure = error ?? (processing.error ? graphStatus(processing) : null);
+  const phaseMessage = phase ? graphStatus(processing) : null;
+  const status = failure ?? (running
+    ? t(phase === "cancelling" ? "Stopping analysis…" : "Analyzing connections…")
+    : notice ?? keysMessage ?? (inferring && !consent ? t("Starting analysis…") : phaseMessage));
+  const usage = spend && processing.enrolled ? spend.reportedAtConfiguredRatesMicrousd : null;
+  const unconfirmed = spend?.unresolvedUsageMicrousd ?? 0;
+  const reserved = (spend?.outstandingReservationsMicrousd ?? 0) + (spend?.priorUnsettledEnvelopesMicrousd ?? 0);
+  const summaries = [
+    pending > 0 && t("{count} queued", { count: pending }),
+    incomplete > 0 && t("{count} incomplete", { count: incomplete }),
+    reviewOnly > 0 && t("{count} awaiting review", { count: reviewOnly }),
+  ].filter((value): value is string => Boolean(value));
+  const notes = [
+    running && !failure && phaseMessage,
+    incompleteClaims > 0 && t("Claim extraction was incomplete for {count} of these sources.", { count: incompleteClaims }),
+    cannotRetry && status !== t("No work can be retried for these source revisions.") && t("No work can be retried for these source revisions."),
+    previousInterrupted && t("The previous analysis was interrupted. Connect All can resume the saved queue."),
+    processing.languageProvider === "opencode" && t("Graph language model: OpenCode Go / Muse Spark 1.3 Contributor."),
+    processing.budgetUnlimited && t("This project has no total monetary ceiling. Usage and unknown requests are still recorded."),
+  ].filter((value): value is string => Boolean(value));
+  const hasDetails = notes.length > 0 || usage !== null || unconfirmed > 0 || reserved > 0;
+  const showDetails = hasDetails && detailsOpen;
+  if (!status && !setupNeeded && !hasDetails && summaries.length === 0) return null;
+
+  return <div className="graph-analysis-panel">
+    {(status || summaries.length > 0 || usage !== null || hasDetails || running) && <div className="graph-analysis-bar">
+      <div className="graph-analysis-progress" role={failure ? "alert" : "status"}>
+        {status && <p className="graph-analysis-status">{status}</p>}
+        {summaries.length > 0 && <p className="graph-analysis-counts">
+          {summaries.map((summary) => <span key={summary}>{summary}</span>)}
+        </p>}
+      </div>
+      <div className="graph-analysis-actions">
+        {usage !== null && <p className="graph-analysis-cost">{t("Estimated cost")} <strong>{analysisUsd(usage)}</strong></p>}
+        {hasDetails && <button type="button" className="btn ghost" aria-label={t("Analysis details")}
+          aria-expanded={showDetails} aria-controls={detailsId} onClick={() => setDetailsOpen(!detailsOpen)}>{t("Details")}</button>}
+        {running && <button type="button" className="btn ghost" aria-label={t("Cancel analysis")}
+          disabled={phase === "cancelling"} onClick={() => void cancelAnalysis()}>{t("Cancel")}</button>}
+      </div>
+    </div>}
+    {keysMessage && keysMessage !== status && <p className="note graph-analysis-setup">{keysMessage}</p>}
+    {setupNeeded && <div className="graph-analysis-setup">
+      {setupProject === active.id
         ? <GraphEmbeddingSetup key={active.id} project={active} onClose={() => setSetupProject(null)} />
         : <>
-          <p className="note">{t("Open the project's Graph setup and allow cloud embeddings on this device.")}</p>
+          <p className="note">{processing.embeddingMode === "local"
+            ? t("Local embeddings are unavailable. Check the model in Graph setup.")
+            : t("Open the project's Graph setup and allow cloud embeddings on this device.")}</p>
           <button type="button" className="btn ghost" onClick={() => setSetupProject(active.id)}>{t("Open Graph setup")}</button>
-        </>
-    )}
-    {processing.languageProvider === "opencode" && <p className="note">{t("Graph language model: OpenCode Go / Muse Spark 1.3 Contributor.")}</p>}
-    {processing.budgetUnlimited && <p className="note">{t("This project has no total monetary ceiling. Usage and unknown requests are still recorded.")}</p>}
-    {pending > 0 && <p className="note">{t("{count} sources are queued.", { count: pending })}</p>}
-    {incomplete > 0 && <p className="note">{t("{count} sources finished with incomplete analysis.", { count: incomplete })}</p>}
-    {reviewOnly > 0 && <p className="note">{t("{count} sources have suggestions awaiting review.", { count: reviewOnly })}</p>}
-    {incompleteClaims > 0 && <p className="note">{t("Claim extraction was incomplete for {count} of these sources.", { count: incompleteClaims })}</p>}
-    {!processing.providerChanged && !processing.running && incomplete > 0 && processing.progress?.can_resume === false && !notice &&
-      <p className="note">{t("No work can be retried for these source revisions.")}</p>}
-    {previousInterrupted && phase !== "interrupted" && <p className="note">{t("The previous analysis was interrupted. Connect All can resume the saved queue.")}</p>}
-    {spend && processing.enrolled && <p className="note">{t("Reported usage at configured rates so far: USD {amount}.", {
-      amount: (spend.reportedAtConfiguredRatesMicrousd / 1_000_000).toFixed(6),
-    })}</p>}
-    {spend && spend.unresolvedUsageMicrousd > 0 && <p className="note">{t("Held for requests without confirmed usage: USD {amount}.", {
-      amount: (spend.unresolvedUsageMicrousd / 1_000_000).toFixed(6),
-    })}</p>}
-    {spend && spend.outstandingReservationsMicrousd + spend.priorUnsettledEnvelopesMicrousd > 0 &&
-      <p className="note">{t("Unsettled analysis reservations: USD {amount}.", {
-        amount: ((spend.outstandingReservationsMicrousd + spend.priorUnsettledEnvelopesMicrousd) / 1_000_000).toFixed(6),
-      })}</p>}
-    {processing.running && <button type="button" className="btn ghost" disabled={phase === "cancelling"}
-      onClick={() => void cancelAnalysis()}>{t("Cancel analysis")}</button>}
+        </>}
+    </div>}
+    {hasDetails && <div className="graph-analysis-details" id={detailsId} hidden={!showDetails}>
+      {showDetails && <>
+        {notes.map((note) => <p className="note" key={note}>{note}</p>)}
+        {usage !== null && <p className="note">{t("Estimate based on reported usage and configured rates.")}</p>}
+        {(unconfirmed > 0 || reserved > 0) && <dl>
+          {unconfirmed > 0 && <><dt>{t("Held for unconfirmed usage")}</dt><dd>{analysisUsd(unconfirmed)}</dd></>}
+          {reserved > 0 && <><dt>{t("Unsettled reservations")}</dt><dd>{analysisUsd(reserved)}</dd></>}
+        </dl>}
+      </>}
+    </div>}
   </div>;
 }
 

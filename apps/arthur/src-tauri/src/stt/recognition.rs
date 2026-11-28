@@ -13,7 +13,7 @@ pub struct Recognition {
     setting: ModeSetting,
     cloud: Arc<dyn Transcriber>,
     system: Arc<dyn SystemRecognizer>,
-    #[cfg(any(target_os = "android", target_os = "ios"))]
+    #[cfg(any(target_os = "android", target_os = "ios", target_os = "macos", windows))]
     local: super::local::LocalModel,
 }
 
@@ -24,6 +24,8 @@ pub struct RecognitionSettings {
     model_state: &'static str,
     received_bytes: u64,
     total_bytes: u64,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    model_bundled: bool,
 }
 
 impl Recognition {
@@ -32,9 +34,16 @@ impl Recognition {
             setting: ModeSetting::new(dir.join("speech-mode.json")),
             cloud,
             system,
-            #[cfg(any(target_os = "android", target_os = "ios"))]
+            #[cfg(any(target_os = "android", target_os = "ios", target_os = "macos", windows))]
             local: super::local::LocalModel::new(dir),
         }
+    }
+
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    pub fn with_bundled_model(mut self, resource_dir: &Path) -> Self {
+        self.local =
+            super::local::LocalModel::bundled(resource_dir.join("models/whisper-base-q5_1.bin"));
+        self
     }
 
     pub fn mode(&self) -> SpeechMode {
@@ -49,18 +58,25 @@ impl Recognition {
     }
 
     pub fn settings(&self) -> RecognitionSettings {
-        #[cfg(any(target_os = "android", target_os = "ios"))]
-        let (model_state, received_bytes, total_bytes) = {
+        #[cfg(any(target_os = "android", target_os = "ios", target_os = "macos", windows))]
+        let (model_state, received_bytes, total_bytes, model_bundled) = {
             let model = self.local.status();
-            (model.state, model.received_bytes, model.total_bytes)
+            (
+                model.state,
+                model.received_bytes,
+                model.total_bytes,
+                self.local.is_bundled(),
+            )
         };
-        #[cfg(not(any(target_os = "android", target_os = "ios")))]
-        let (model_state, received_bytes, total_bytes) = ("unavailable", 0, 0);
+        #[cfg(not(any(target_os = "android", target_os = "ios", target_os = "macos", windows)))]
+        let (model_state, received_bytes, total_bytes, model_bundled) =
+            ("unavailable", 0, 0, false);
         RecognitionSettings {
             mode: self.mode(),
             model_state,
             received_bytes,
             total_bytes,
+            model_bundled,
         }
     }
 
@@ -69,22 +85,22 @@ impl Recognition {
     }
 
     pub async fn download_model(&self) -> Result<RecognitionSettings, &'static str> {
-        #[cfg(any(target_os = "android", target_os = "ios"))]
+        #[cfg(any(target_os = "android", target_os = "ios", target_os = "macos", windows))]
         {
             self.local.download().await?;
             Ok(self.settings())
         }
-        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+        #[cfg(not(any(target_os = "android", target_os = "ios", target_os = "macos", windows)))]
         Err("The Whisper model is unavailable on this platform.")
     }
 
     pub fn delete_model(&self) -> Result<RecognitionSettings, &'static str> {
-        #[cfg(any(target_os = "android", target_os = "ios"))]
+        #[cfg(any(target_os = "android", target_os = "ios", target_os = "macos", windows))]
         {
             self.local.delete()?;
             Ok(self.settings())
         }
-        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+        #[cfg(not(any(target_os = "android", target_os = "ios", target_os = "macos", windows)))]
         Err("The Whisper model is unavailable on this platform.")
     }
 
@@ -93,11 +109,11 @@ impl Recognition {
         _audio: &[u8],
         _language: SpeechLanguage,
     ) -> Result<String, SttError> {
-        #[cfg(any(target_os = "android", target_os = "ios"))]
+        #[cfg(any(target_os = "android", target_os = "ios", target_os = "macos", windows))]
         {
             self.local.transcribe(_audio, _language).await
         }
-        #[cfg(not(any(target_os = "android", target_os = "ios")))]
+        #[cfg(not(any(target_os = "android", target_os = "ios", target_os = "macos", windows)))]
         Err(SttError::LocalModelMissing)
     }
 }

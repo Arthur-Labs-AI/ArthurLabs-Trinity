@@ -636,7 +636,11 @@ impl crate::graph_v2::reasoner::Reasoner for AppReasoner {
             request
                 .validate()
                 .map_err(|_| failure(Failure::Budget, None))?;
-            let instructions = r::system_prompt(self.1);
+            let mut instructions = r::system_prompt(self.1);
+            if request.partners.iter().any(|p| !p.retry_feedback.is_empty()) {
+                instructions.push('\n');
+                instructions.push_str(r::RETRY_INSTRUCTIONS);
+            }
             let body = super::graph_semantic::structured_body(
                 self.descriptor(),
                 &instructions,

@@ -1,6 +1,7 @@
-//! AVFoundation recorder implemented in the iOS app target.
+//! Bridge to AVFoundation microphone capture on Apple platforms.
 use std::ffi::{c_char, CString};
 use std::path::Path;
+#[cfg(target_os = "ios")]
 use std::sync::OnceLock;
 
 use tokio::sync::oneshot;
@@ -10,7 +11,7 @@ use crate::async_util::BoxFuture;
 use super::error::VoiceError;
 use super::recorder::{MicrophonePermission, Recorder, VoicePhase, VoiceStatus};
 
-pub struct IosRecorder;
+pub struct AppleRecorder;
 
 #[repr(i32)]
 enum Command {
@@ -26,10 +27,13 @@ type Reply = Result<(i32, u32, f32), VoiceError>;
 type ReplySender = oneshot::Sender<Reply>;
 type Completion = extern "C" fn(usize, i32, i32, u32, f32);
 
+#[cfg(target_os = "ios")]
 type Dispatch = extern "C" fn(i32, *const c_char, usize, Completion);
+#[cfg(target_os = "ios")]
 static DISPATCH: OnceLock<Dispatch> = OnceLock::new();
 
 // The iOS executable installs its Swift entry point before starting Tauri.
+#[cfg(target_os = "ios")]
 #[no_mangle]
 pub extern "C" fn arthur_install_ios_audio(dispatch: Dispatch) {
     let _ = DISPATCH.set(dispatch);
@@ -49,21 +53,28 @@ extern "C" fn complete(context: usize, code: i32, value: i32, elapsed_ms: u32, l
     let _ = sender.send(result);
 }
 
+#[cfg(target_os = "macos")]
+extern "C" {
+    fn arthur_macos_audio(command: i32, path: *const c_char, context: usize, done: Completion);
+}
+
 async fn call(command: Command, path: Option<CString>) -> Reply {
+    #[cfg(target_os = "ios")]
     let dispatch = DISPATCH.get().ok_or(VoiceError::Unavailable)?;
     let (sender, reply) = oneshot::channel();
     let context = Box::into_raw(Box::new(sender)) as usize;
-    // Swift copies the optional path synchronously before dispatching to the main queue.
-    dispatch(
-        command as i32,
-        path.as_ref().map_or(std::ptr::null(), |path| path.as_ptr()),
-        context,
-        complete,
-    );
+    let path = path.as_ref().map_or(std::ptr::null(), |path| path.as_ptr());
+    // Both bridges copy the optional path before dispatching to the main queue.
+    #[cfg(target_os = "ios")]
+    dispatch(command as i32, path, context, complete);
+    #[cfg(target_os = "macos")]
+    unsafe {
+        arthur_macos_audio(command as i32, path, context, complete);
+    }
     reply.await.map_err(|_| VoiceError::RecordingFailed)?
 }
 
-impl Recorder for IosRecorder {
+impl Recorder for AppleRecorder {
     fn start<'a>(&'a self, path: &'a Path) -> BoxFuture<'a, Result<(), VoiceError>> {
         Box::pin(async move {
             let path = path.to_str().ok_or(VoiceError::RecordingFailed)?;

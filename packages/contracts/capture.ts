@@ -160,6 +160,7 @@ export interface VoiceRecognitionSettings {
   modelState: "unavailable" | "missing" | "downloading" | "ready";
   receivedBytes: number;
   totalBytes: number;
+  modelBundled?: boolean;
 }
 
 export function isVoiceRecognitionSettings(value: unknown): value is VoiceRecognitionSettings {
@@ -167,7 +168,8 @@ export function isVoiceRecognitionSettings(value: unknown): value is VoiceRecogn
   const config = value as Record<string, unknown>;
   return ["system", "local", "cloud"].some((mode) => mode === config.mode) &&
     ["unavailable", "missing", "downloading", "ready"].some((state) => state === config.modelState) &&
-    [config.receivedBytes, config.totalBytes].every((count) => typeof count === "number" && Number.isSafeInteger(count) && count >= 0);
+    [config.receivedBytes, config.totalBytes].every((count) => typeof count === "number" && Number.isSafeInteger(count) && count >= 0) &&
+    (config.modelBundled === undefined || typeof config.modelBundled === "boolean");
 }
 
 export function isSystemSpeechStatus(value: unknown): value is SystemSpeechStatus {

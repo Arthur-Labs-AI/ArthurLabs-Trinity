@@ -1,6 +1,5 @@
 import type { ArthurClient } from "./arthur-client";
 import {
-  cancelVoiceCaptureOverIpc,
   createCaptureOverIpc,
   distillCaptureOverIpc,
   createRelationOverIpc,
@@ -35,20 +34,11 @@ import {
   getObjectNeighborsOverIpc,
   getObjectRelationsOverIpc,
   inferRelationsOverIpc,
-  finishVoiceCaptureOverIpc,
   listCapturesOverIpc,
   getKnowledgeSummariesOverIpc,
-  getMicrophonePermissionOverIpc,
-  getVoiceStatusOverIpc,
-  voiceRecognitionOverIpc,
-  checkSystemSpeechOverIpc,
   listKnowledgeObjectsOverIpc,
   listOrganizationStatesOverIpc,
-  openAppSettingsOverIpc,
-  retryVoiceTranscriptionOverIpc,
-  discardVoiceRecordingOverIpc,
   listRelationsOverIpc,
-  startVoiceCaptureOverIpc,
   archiveProjectOverIpc,
   createProjectOverIpc,
   listGraphEmbeddingOptionsOverIpc,
@@ -103,14 +93,15 @@ import {
   resolveUnresolvedClaimOverIpc,
   listObjectApprovalsOverIpc,
   restoreRevisionOverIpc,
+  voiceCaptureOverIpc,
   type Invoke,
 } from "./tauri-ipc";
 
 /**
  * Tauri-backed client for Android and iOS.
  * Captures are persisted by the native layer in the app's private SQLite database.
- * Voice capture records the microphone natively, transcribes in the cloud, and stores
- * only the transcript. BLE and the sync outbox will diverge from the desktop client here.
+ * The shared native voice service records the microphone, runs the selected
+ * recognizer, and stores the transcript.
  */
 export function createMobileClient(call?: Invoke, platform = import.meta.env.TAURI_ENV_PLATFORM): ArthurClient {
   return {
@@ -140,20 +131,7 @@ export function createMobileClient(call?: Invoke, platform = import.meta.env.TAU
     createCapture: (input) => createCaptureOverIpc(input, call),
     getCaptures: (captureIds) => getCapturesOverIpc(captureIds, call),
     listCaptures: (scope) => listCapturesOverIpc(scope, call),
-    startVoiceCapture: (projectId, language, expectedMode) => startVoiceCaptureOverIpc(projectId, call, language, expectedMode),
-    getVoiceRecognition: () => voiceRecognitionOverIpc("get_voice_recognition", {}, call),
-    setVoiceRecognitionMode: (mode) => voiceRecognitionOverIpc("set_voice_recognition_mode", { mode }, call),
-    checkSystemRecognition: (language) => checkSystemSpeechOverIpc(language, call),
-    downloadWhisperModel: () => voiceRecognitionOverIpc("download_whisper_model", {}, call),
-    deleteWhisperModel: () => voiceRecognitionOverIpc("delete_whisper_model", {}, call),
-    getVoiceStatus: () => getVoiceStatusOverIpc(call),
-    finishVoiceCapture: () => finishVoiceCaptureOverIpc(call),
-    cancelVoiceCapture: () => cancelVoiceCaptureOverIpc(call),
-    retryVoiceTranscription: () => retryVoiceTranscriptionOverIpc(call),
-    discardVoiceRecording: () => discardVoiceRecordingOverIpc(call),
-    getMicrophonePermission: () => getMicrophonePermissionOverIpc(call),
-    openAppSettings: () => openAppSettingsOverIpc(call),
-    distillCapture: (captureId) => distillCaptureOverIpc(captureId, call),
+    ...voiceCaptureOverIpc(call),    distillCapture: (captureId) => distillCaptureOverIpc(captureId, call),
     listKnowledgeObjects: (scope) => listKnowledgeObjectsOverIpc(scope, call),
     listOrganizationStates: (scope) => listOrganizationStatesOverIpc(scope, call),
     getKnowledgeSummaries: (objectIds, scope) => getKnowledgeSummariesOverIpc(objectIds, scope, call),

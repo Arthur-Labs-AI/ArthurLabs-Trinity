@@ -1,4 +1,4 @@
-import { useMemo, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import type { KnowledgeObjectKind } from "@arthur/contracts";
 import type { ConnectionKind, ConnectionRelation } from "./connection-relations";
 import { RelationMarkers } from "../../components/RelationArt";
@@ -93,6 +93,66 @@ export function GraphCanvas({
 }) {
   const mini = scale === "mini";
   const layout = useMemo(() => layoutGraph(objects, relations, scale), [objects, relations, scale]);
+  const svg = useRef<SVGSVGElement>(null);
+  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  const [viewport, setViewport] = useState<typeof layout.viewBox | null>(null);
+  const box = viewport ?? layout.viewBox;
+
+  // A new graph gets its own fitted view; filtering and selection do not move it.
+  useEffect(() => { setViewport(null); }, [layout]);
+
+  useEffect(() => {
+    const element = svg.current;
+    if (mini || !onSelect || !element) return;
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const matrix = element.getScreenCTM();
+      if (!matrix) return;
+      const point = element.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+      const anchor = point.matrixTransform(matrix.inverse());
+      setViewport((current) => {
+        const previous = current ?? layout.viewBox;
+        const zoom = layout.viewBox.width / previous.width;
+        const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaMode === 2 ? event.deltaY * 400 : event.deltaY;
+        const nextZoom = Math.min(5, Math.max(0.5, zoom * Math.exp(-delta * 0.0015)));
+        const ratio = zoom / nextZoom;
+        return { x: anchor.x - (anchor.x - previous.x) * ratio, y: anchor.y - (anchor.y - previous.y) * ratio, width: previous.width * ratio, height: previous.height * ratio };
+      });
+    };
+    element.addEventListener("wheel", wheel, { passive: false });
+    return () => element.removeEventListener("wheel", wheel);
+  }, [layout, mini, onSelect]);
+
+  function startPan(event: PointerEvent<SVGSVGElement>) {
+    if (mini || !onSelect || event.button !== 0 || event.target !== event.currentTarget) return;
+    drag.current = { x: event.clientX, y: event.clientY, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function movePan(event: PointerEvent<SVGSVGElement>) {
+    const current = drag.current;
+    const matrix = event.currentTarget.getScreenCTM();
+    if (!current || !matrix) return;
+    const inverse = matrix.inverse();
+    const dx = event.clientX - current.x;
+    const dy = event.clientY - current.y;
+    if (Math.abs(dx) + Math.abs(dy) > 0) current.moved = true;
+    current.x = event.clientX;
+    current.y = event.clientY;
+    setViewport((previous) => {
+      const view = previous ?? layout.viewBox;
+      return { ...view, x: view.x - (inverse.a * dx + inverse.c * dy), y: view.y - (inverse.b * dx + inverse.d * dy) };
+    });
+  }
+
+  function endPan() {
+    suppressClick.current = drag.current?.moved ?? false;
+    drag.current = null;
+  }
+
   const titles = useMemo(() => new Map(objects.map((object) => [object.id, object.title])), [objects]);
   const edgeLayout = useMemo(() => new Map(layout.edges.map((edge) => [edge.id, edge])), [layout]);
   const drawn = relations.filter((relation) => edgeLayout.has(relation.id) && (!enabledKinds || enabledKinds.has(relation.kind)) && (!isShown || isShown(relation)));
@@ -125,8 +185,14 @@ export function GraphCanvas({
   const { viewBox } = layout;
   return (
     <svg
+      ref={svg}
       className={mini ? "graph mini" : "graph"}
-      viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
+      viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
+      onPointerDown={startPan}
+      onPointerMove={movePan}
+      onPointerUp={endPan}
+      onPointerCancel={endPan}
+      onClickCapture={(event) => { if (suppressClick.current) { event.stopPropagation(); suppressClick.current = false; } }}
       role={mini ? "img" : "group"}
       aria-label={label}
       preserveAspectRatio="xMidYMid meet"

@@ -245,7 +245,7 @@ function Dashboard({ projectId, projectName, nexus }: {
   return (
     <div className="studio">
       <header className="studio-header">
-        <div><h1>{t("Arthur Studio")}</h1><p className="studio-project">{projectName}</p></div>
+        <div><h1>{t("Arthur Trinity")}</h1><p className="studio-project">{projectName}</p></div>
         <span className="studio-mode">{t("Engineering v2")}</span>
       </header>
       <div className="studio-board">

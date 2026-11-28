@@ -37,6 +37,29 @@ describe("mobile shell and navigation", () => {
     expect(await screen.findByRole("heading", { name: /Your thoughts, expanded/ })).toBeTruthy();
   });
 
+  it("keeps Trinity selected across the narrow layout and restores the Studio tab", async () => {
+    const client = createPreviewClient();
+    mobile({ ...client, nexusStudio: async () => ({
+      run: null, latestExport: null,
+      defaults: { nodePath: "/node", cliPath: "/nexus.cjs", projectsRoot: "/Projects", workspace: "", promptPath: "" },
+    }) }, "ideas");
+    await screen.findByRole("heading", { name: "Ideas", level: 1 });
+    fireEvent.click(screen.getByRole("button", { name: "Arthur Studio" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Switch workspace" })).getByRole("button", { name: /^Arthur Trinity/ }));
+    expect(await screen.findByRole("heading", { name: "Arthur Trinity", level: 1 })).toBeTruthy();
+    expect(screen.queryByRole("navigation", { name: "Primary" })).toBeNull();
+
+    act(() => phone.setWidth(1200));
+    expect(await screen.findByRole("complementary", { name: "Workspace controls" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Arthur Trinity", level: 1 })).toBeTruthy();
+    act(() => phone.setWidth(390));
+    await waitFor(() => expect(screen.queryByRole("complementary", { name: "Workspace controls" })).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "Arthur Trinity" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Switch workspace" })).getByRole("button", { name: /^Arthur Studio/ }));
+    expect(await screen.findByRole("heading", { name: "Ideas", level: 1 })).toBeTruthy();
+    expect(tab("Ideas").getAttribute("aria-current")).toBe("page");
+  });
+
   it("picks the layout from the width alone and keeps the user's place when the width crosses the breakpoint", async () => {
     mobile(createPreviewClient({ distillation: NOTHING }));
     fireEvent.click(tab("Ideas"));

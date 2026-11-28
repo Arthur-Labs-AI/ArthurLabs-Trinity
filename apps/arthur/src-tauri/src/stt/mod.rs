@@ -6,14 +6,16 @@
 //! endpoint, `gpt-4o-transcribe`, language left on auto, strictly parsed
 //! `{ text }` response.
 
-#[cfg(any(target_os = "android", target_os = "ios"))]
+#[cfg(any(target_os = "android", target_os = "ios", target_os = "macos", windows))]
 pub mod local;
 pub mod openai;
-#[cfg(any(target_os = "android", target_os = "ios"))]
+#[cfg(any(target_os = "android", target_os = "ios", target_os = "macos", windows))]
 pub(crate) mod pcm;
 pub mod recognition;
 pub mod selection;
 pub mod system;
+#[cfg(windows)]
+pub mod windows;
 
 use selection::RecognitionChoice;
 use serde::{Deserialize, Serialize};

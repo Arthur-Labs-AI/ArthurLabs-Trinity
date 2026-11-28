@@ -38,6 +38,22 @@ const open = async (client: ArthurClient) => {
 };
 
 describe("ConnectionsScreen", () => {
+  it("zooms the map around the pointer without changing the graph layout", async () => {
+    const { client } = await graph();
+    await open(client);
+    const canvas = map() as unknown as SVGSVGElement;
+    const before = canvas.getAttribute("viewBox")!.split(" ").map(Number);
+    const originalPositions = positions();
+    Object.defineProperty(canvas, "getScreenCTM", { configurable: true, value: () => ({ inverse: () => ({}) }) });
+    Object.defineProperty(canvas, "createSVGPoint", { configurable: true, value: () => ({ x: 0, y: 0, matrixTransform() { return { x: 0, y: 0 }; } }) });
+    fireEvent.wheel(canvas, { deltaY: -100, clientX: 20, clientY: 20 });
+    const after = canvas.getAttribute("viewBox")!.split(" ").map(Number);
+    expect(after[2]!).toBeLessThan(before[2]!);
+    expect(positions()).toEqual(originalPositions);
+    fireEvent.click(node("Faster capture"));
+    expect(node("Faster capture").getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("shows review-only suggestions without claiming inference is incomplete", async () => {
     const { client } = await graph();
     const availability = vi.spyOn(client, "graphAnalysisAvailable").mockReturnValue(true);
@@ -58,8 +74,8 @@ describe("ConnectionsScreen", () => {
         cloudConsent: true, availability: "available", initialization: "pendingIndex",
       }) });
       expect(await screen.findByText("Analysis finished with suggestions awaiting review.")).toBeTruthy();
-      expect(screen.getByText("2 sources have suggestions awaiting review.")).toBeTruthy();
-      expect(screen.queryByText(/sources finished with incomplete analysis/)).toBeNull();
+      expect(screen.getByText("2 awaiting review")).toBeTruthy();
+      expect(screen.queryByText(/^[0-9]+ incomplete$/)).toBeNull();
       const connectAll = screen.getByRole<HTMLButtonElement>("button", { name: "Connect All" });
       fireEvent.click(connectAll);
       await waitFor(() => expect(connectAll.disabled).toBe(false));
@@ -115,18 +131,30 @@ describe("ConnectionsScreen", () => {
 
       fireEvent.click(screen.getByRole("button", { name: "Connect All" }));
       fireEvent.click(await screen.findByRole("button", { name: "Run graph analysis" }));
-      expect(await screen.findByText("Generating claim embeddings…")).toBeTruthy();
+      expect(await screen.findByText("Analyzing connections…")).toBeTruthy();
+      expect(screen.getByText("2 queued")).toBeTruthy();
+      expect(screen.queryByText("Generating claim embeddings…")).toBeNull();
+      const details = screen.getByRole("button", { name: "Analysis details" });
+      expect(details.getAttribute("aria-expanded")).toBe("false");
+      fireEvent.click(details);
+      expect(screen.getByText("Generating claim embeddings…")).toBeTruthy();
+      fireEvent.click(details);
       expect(screen.queryByRole("group", { name: "Graph analysis consent" })).toBeNull();
       processing.mockResolvedValue({ ...ready, enrolled: true, phase: "paused",
         progress: { events: 15, dirty_sources: 0, incomplete_sources: 4, sources_without_complete_claims: 3, can_resume: false, jobs: {}, recent: [] },
         spend: { reportedAtConfiguredRatesMicrousd: 61980, unresolvedUsageMicrousd: 41784,
           outstandingReservationsMicrousd: 120000, priorUnsettledEnvelopesMicrousd: 20000, providerInvoiceMicrousd: null } });
       expect(await screen.findByText("Graph analysis ended with incomplete sources.")).toBeTruthy();
-      expect(screen.getByText("4 sources finished with incomplete analysis.")).toBeTruthy();
+      expect(screen.getByText("4 incomplete")).toBeTruthy();
+      expect(screen.queryByText("0 queued")).toBeNull();
+      expect(screen.getByText("USD 0.06")).toBeTruthy();
+      expect(screen.queryByText("Held for unconfirmed usage")).toBeNull();
+      fireEvent.click(details);
       expect(screen.getByText("Claim extraction was incomplete for 3 of these sources.")).toBeTruthy();
-      expect(screen.queryByText("0 sources are queued.")).toBeNull();
-      expect(screen.getByText("Held for requests without confirmed usage: USD 0.041784.")).toBeTruthy();
-      expect(screen.getByText("Unsettled analysis reservations: USD 0.140000.")).toBeTruthy();
+      expect(screen.getByText("Held for unconfirmed usage")).toBeTruthy();
+      expect(screen.getByText("USD 0.04")).toBeTruthy();
+      expect(screen.getByText("Unsettled reservations")).toBeTruthy();
+      expect(screen.getByText("USD 0.14")).toBeTruthy();
       const connectAll = screen.getByRole<HTMLButtonElement>("button", { name: "Connect All" });
       await waitFor(() => expect(connectAll.disabled).toBe(false));
       fireEvent.click(connectAll);

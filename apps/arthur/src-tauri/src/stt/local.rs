@@ -1,6 +1,7 @@
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Once;
 
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -12,6 +13,14 @@ use super::{pcm, selection::SpeechLanguage, SttError};
 const SIZE: u64 = 59_707_625;
 const CHECKSUM: &str = "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898";
 const URL: &str = "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base-q5_1.bin";
+static DISABLE_NATIVE_LOGS: Once = Once::new();
+
+unsafe extern "C" fn drop_log(
+    _: std::ffi::c_uint,
+    _: *const std::ffi::c_char,
+    _: *mut std::ffi::c_void,
+) {
+}
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -25,6 +34,7 @@ pub struct LocalModel {
     path: PathBuf,
     operation: Mutex<()>,
     progress: AtomicU64,
+    bundled: bool,
 }
 
 impl LocalModel {
@@ -35,7 +45,22 @@ impl LocalModel {
             path,
             operation: Mutex::new(()),
             progress: AtomicU64::new(0),
+            bundled: false,
         }
+    }
+
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    pub fn bundled(path: PathBuf) -> Self {
+        Self {
+            path,
+            operation: Mutex::new(()),
+            progress: AtomicU64::new(0),
+            bundled: true,
+        }
+    }
+
+    pub fn is_bundled(&self) -> bool {
+        self.bundled
     }
 
     pub fn installed(&self) -> bool {
@@ -49,6 +74,8 @@ impl LocalModel {
             ("downloading", self.progress.load(Ordering::Relaxed))
         } else if self.installed() {
             ("ready", SIZE)
+        } else if self.bundled {
+            ("unavailable", 0)
         } else {
             ("missing", 0)
         };
@@ -60,6 +87,9 @@ impl LocalModel {
     }
 
     pub fn delete(&self) -> Result<(), &'static str> {
+        if self.bundled {
+            return Err("The bundled Whisper model cannot be deleted.");
+        }
         let _operation = self
             .operation
             .try_lock()
@@ -72,6 +102,9 @@ impl LocalModel {
     }
 
     pub async fn download(&self) -> Result<(), &'static str> {
+        if self.bundled {
+            return Err("Reinstall Arthur Studio to restore the bundled Whisper model.");
+        }
         let _operation = self
             .operation
             .try_lock()
@@ -154,7 +187,11 @@ fn recognize(path: &Path, audio: Vec<u8>, language: SpeechLanguage) -> Result<St
     if format!("{:x}", digest.finalize()) != CHECKSUM {
         return Err(SttError::LocalModelMissing);
     }
-    let pcm = pcm::decode_m4a(audio)?;
+    let pcm = pcm::decode_recording(audio)?;
+    // Debug builds of whisper.cpp can log spoken tokens.
+    DISABLE_NATIVE_LOGS.call_once(|| unsafe {
+        whisper_rs::set_log_callback(Some(drop_log), std::ptr::null_mut());
+    });
     let mut context_params = WhisperContextParameters::default();
     context_params.use_gpu(false);
     let context = WhisperContext::new_with_params(path, context_params)

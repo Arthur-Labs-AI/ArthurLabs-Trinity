@@ -102,7 +102,7 @@ def respond(path, body):
                 "data": [{"index": i, "embedding": (cg25_vector(text) if CG25 else ([1.0, 0.0] if not PLAYGROUND or EN in text or BG in text else [0.0, 1.0]) + [0.0] * 1534)}
                          for i, text in enumerate(body["input"])]}
     if path == "/v1/systemone":
-        assert body["model"] == "drex-max-v1.1"
+        assert body["model"] == "drex-max-v1.2"
         answers = {}
         for key, question in body["questions"].items():
             pair = body["state"][key]

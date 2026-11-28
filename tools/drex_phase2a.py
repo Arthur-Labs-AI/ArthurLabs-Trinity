@@ -152,7 +152,9 @@ def score(rows, digest, journal_path):
                 raise ValueError("duplicate result")
             replies[reply["id"]] = reply
     plan = frozen["plan"]
-    if plan["corpus_sha256"] != digest or plan["descriptor"]["model"] != "drex-max-v1.1":
+    if plan["corpus_sha256"] != digest or plan["descriptor"]["model"] not in {
+        "drex-max-v1.1", "drex-max-v1.2",
+    }:
         raise ValueError("journal does not match the frozen Drex corpus")
     ids = [case for case, _ in plan["requests"]]
     primary_ids = {id for id, row in rows.items() if row["language"] in MAIN_LANGUAGES}
