@@ -10,6 +10,11 @@ export const ui: Record<string, string> = {
   Primary: "Основна",
   K: "K",
   "Arthur Studio": "Arthur Studio",
+  "Build, review, and deliver": "Разработвай, проверявай и предавай",
+  "Capture and connect ideas": "Записвай и свързвай идеи",
+  "Workspace controls": "Управление на работното пространство",
+  "Switch workspace": "Превключване на работното пространство",
+  "Arthur Trinity": "Arthur Trinity",
   Secondary: "Допълнителна",
   Settings: "Настройки",
   "Organizing…": "Организира се…",
@@ -318,7 +323,7 @@ export const ui: Record<string, string> = {
   "’s captures, ideas, revision history and connections within the project to": "– бележките, идеите, историята на ревизиите и връзките в проекта – към",
   "for synthesis. Arthur saves the Markdown file to Downloads.": "за синтез. Arthur запазва Markdown файла в Изтеглени.",
   "Saved to": "Запазен в",
-  "Open in Arthur Studio": "Отвори в Arthur Studio",
+  "Open in Arthur Trinity": "Отвори в Arthur Trinity",
   "Archived (": "Архивирани (",
 
   // Settings

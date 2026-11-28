@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigation, type Screen } from "../../app/navigation";
+import { WorkspaceSwitcher } from "../../app/WorkspaceSwitcher";
+import { useArthurClient } from "../../hooks/use-arthur-client";
+import { NexusStudio } from "../studio/NexusStudio";
 import { Icon, Mark, type IconName } from "../../components/icons";
 import { useAsk } from "../recall/ask-context";
 import { useCaptures } from "../capture/captures-context";
@@ -31,13 +34,13 @@ const RIGHT: { screen: Tab; label: string; icon: IconName }[] = [
 ];
 
 /** Settings lives at the top right of every tab, never in the bar. */
-export function SettingsButton() {
+export function SettingsButton({ showRefresh = true }: { showRefresh?: boolean }) {
   const t = useT();
   const { openSettings } = useMobileNav();
   return (
     <>
       <ProjectChip />
-      <RefreshButton variant="mobile" />
+      {showRefresh && <RefreshButton variant="mobile" />}
       <button type="button" className="m-iconbtn" aria-label={t("Settings")} onClick={openSettings}>
         <Icon name="settings" />
       </button>
@@ -47,6 +50,8 @@ export function SettingsButton() {
 
 export function MobileBrand() {
   const t = useT();
+  const { nexusStudio } = useArthurClient();
+  if (nexusStudio) return <span className="m-spacer" />;
   return (
     <div className="m-brandrow">
       <Mark size={24} />
@@ -156,7 +161,9 @@ function TabBar() {
 
 function Frame() {
   const t = useT();
-  const { screen } = useNavigation();
+  const { mode, screen } = useNavigation();
+  const { nexusStudio } = useArthurClient();
+  const trinity = mode === "trinity" && Boolean(nexusStudio);
   const { pages, typing, projectSheet, openAsk } = useMobileNav();
   const { requestFocus } = useAsk();
   const { voiceState, voiceFailure, discardVoice } = useCaptures();
@@ -166,12 +173,13 @@ function Frame() {
   const recording = voiceState === "recording" || voiceState === "starting";
   // The retry card lives on Home. Leaving Home (another tab, a page, Settings) leaves the retry flow, and the
   // recording kept for it is deleted: it is never held for a user who has gone elsewhere.
-  const retryOpenHere = voiceFailure?.code === "stt_retryable" && tab === "home" && top === undefined;
+  const retryOpenHere = !trinity && voiceFailure?.code === "stt_retryable" && tab === "home" && top === undefined;
   useEffect(() => {
     if (voiceFailure?.code === "stt_retryable" && !retryOpenHere && voiceState === "idle") void discardVoice();
   }, [voiceFailure, retryOpenHere, voiceState, discardVoice]);
   // A narrow desktop window gets this shell too, and its keyboard still reaches Ask Arthur.
   useEffect(() => {
+    if (trinity) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (!isAskShortcut(event)) return;
       event.preventDefault();
@@ -180,20 +188,26 @@ function Frame() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [openAsk, requestFocus]);
-  const hideBar = keyboardOpen || top !== undefined || (typing && tab === "home");
+  }, [trinity, openAsk, requestFocus]);
+  const hideBar = trinity || keyboardOpen || top !== undefined || (typing && tab === "home");
 
   return (
     <div className="m-app" style={height !== null ? { height } : undefined}>
       {pages.map((_, index) => (
         <MobileBackLayer key={index} />
       ))}
+      {nexusStudio && !top && <header className="m-workspace-bar">
+        <WorkspaceSwitcher />
+        {trinity && <SettingsButton showRefresh={false} />}
+      </header>}
       <div className="m-screen" aria-hidden={top ? true : undefined} inert={top ? true : undefined}>
-        {tab === "home" && <MobileHome />}
-        {tab === "ideas" && <MobileIdeas />}
-        {tab === "connections" && <MobileConnections />}
-        {tab === "evolution" && <MobileEvolution />}
-        {voiceState === "transcribing" && tab !== "home" && (
+        {trinity ? <div className="m-scroll"><NexusStudio /></div> : <>
+          {tab === "home" && <MobileHome />}
+          {tab === "ideas" && <MobileIdeas />}
+          {tab === "connections" && <MobileConnections />}
+          {tab === "evolution" && <MobileEvolution />}
+        </>}
+        {voiceState === "transcribing" && (trinity || tab !== "home") && (
           <p className="m-strip" role="status">
             {t("Transcribing…")}
           </p>
