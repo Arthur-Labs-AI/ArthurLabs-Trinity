@@ -148,7 +148,7 @@ impl Provider for BundledGraph {
             let model = self.model.clone();
             let texts = texts.to_vec();
             let dimensions = self.identity.dimensions as usize;
-            let (inputs, input_tokens) = tokio::task::spawn_blocking(move || {
+            let encoded = tokio::task::spawn_blocking(move || {
                 model.with_model(|backend, model| encode(backend, model, &texts, dimensions))
             })
             .await
@@ -157,11 +157,16 @@ impl Provider for BundledGraph {
                 provider: self.identity.provider.clone(),
                 model: self.identity.model.clone(),
                 model_revision: self.identity.revision.clone(),
-                inputs,
-                input_tokens: Some(input_tokens),
+                inputs: encoded.inputs,
+                input_tokens: Some(encoded.input_tokens),
             })
         })
     }
+}
+
+struct EncodedEmbeddings {
+    inputs: Vec<Option<Vec<f32>>>,
+    input_tokens: u64,
 }
 
 fn encode(
@@ -169,7 +174,7 @@ fn encode(
     model: &LlamaModel,
     texts: &[String],
     dimensions: usize,
-) -> Result<(Vec<Option<Vec<f32>>>, u64), Failure> {
+) -> Result<EncodedEmbeddings, Failure> {
     let vocabulary = model.vocab();
     let sequences: Vec<_> = texts
         .iter()
@@ -211,7 +216,10 @@ fn encode(
         vectors.push(Some(normalize(output.to_vec(), dimensions)?));
         tokens += sequence.len() as u64;
     }
-    Ok((vectors, tokens))
+    Ok(EncodedEmbeddings {
+        inputs: vectors,
+        input_tokens: tokens,
+    })
 }
 
 #[cfg(test)]
