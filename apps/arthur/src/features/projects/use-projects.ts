@@ -57,7 +57,7 @@ const messageOf = (error: unknown): string => (error instanceof Error ? error.me
 
 export function useProjectsState(): ProjectsState {
   const client = useArthurClient();
-  const namedProjects = useAiConfig().config?.defaultGraphEmbedding !== undefined;
+  const namedProjects = useAiConfig().config?.defaultGraphEmbedding != null;
   const [status, setStatus] = useState<ProjectsState["status"]>("loading");
   const [projects, setProjects] = useState<Project[]>([]);
   const [archived, setArchived] = useState<Project[]>([]);

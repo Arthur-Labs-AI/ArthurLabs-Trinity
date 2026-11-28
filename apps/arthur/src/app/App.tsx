@@ -43,7 +43,7 @@ export function App() {
   const ai = useAiConfig();
   const client = useArthurClient();
   const projects = useProjects();
-  const needsNamedProject = ai.config?.defaultGraphEmbedding !== undefined && projects.status === "ready" && !projects.projects.some((project) => !project.isInbox);
+  const needsNamedProject = ai.config?.defaultGraphEmbedding != null && projects.status === "ready" && !projects.projects.some((project) => !project.isInbox);
   // Wait for the native setup and project inventory before showing the workspace.
   if (ai.status === "loading" && client.kind !== "preview") return null;
   if (ai.status === "ready" && ai.config && !ai.config.setupCompleted) return <SetupFlow />;
