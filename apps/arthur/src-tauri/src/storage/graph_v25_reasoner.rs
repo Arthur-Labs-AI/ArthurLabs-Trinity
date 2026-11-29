@@ -148,9 +148,10 @@ fn owner_operation(c: &Connection, owner: &str) -> Result<Option<String>> {
         .optional()?)
 }
 
-/// True when a retired reasoner version resolved the pair. Its relation
-/// predicates have since changed, so the pair is judged again once.
-pub(super) fn resolved_by_retired_version(
+/// True when a retired reasoner version resolved the pair or failed to get an
+/// answer through validation. Its predicates or checks have since changed, so
+/// the pair is judged again once.
+pub(super) fn judged_by_retired_version(
     c: &Connection,
     project: &str,
     a: &reasoner::Endpoint,
@@ -159,7 +160,7 @@ pub(super) fn resolved_by_retired_version(
     let Some((state, owner)) = pair_state(c, project, a, b)? else {
         return Ok(false);
     };
-    Ok(state == "resolved"
+    Ok((state == "resolved" || state == "failed")
         && owner_operation(c, &owner)?.is_some_and(|op| {
             crate::providers::graph_app::RETIRED_REASONERS_V2.contains(&op.as_str())
         }))
@@ -452,7 +453,7 @@ impl CaptureStore {
                         match pair_state(c, project, &focus_end, &other)? {
                             None => {}
                             Some((state, _)) if state == "failed" => {}
-                            Some(_) if resolved_by_retired_version(c, project, &focus_end, &other)? => {}
+                            Some(_) if judged_by_retired_version(c, project, &focus_end, &other)? => {}
                             Some(_) => continue,
                         }
                         set_pair(c, project, &focus_end, &other, &id, "claimed")?;

@@ -590,19 +590,25 @@ impl Luna {
 
 pub(crate) const LUNA_REASONER: &str = "cg25.reasoner.luna.1";
 pub(crate) const MUSE_REASONER: &str = "cg25.reasoner.muse.1";
-pub(crate) const LUNA_REASONER_V2: &str = "cg25.reasoner.luna.2.prerequisite.4";
+pub(crate) const LUNA_REASONER_V2: &str = "cg25.reasoner.luna.2.prerequisite.6";
 pub(crate) const LUNA_REASONER_V2_EFFORT: &str = "low";
-pub(crate) const MUSE_REASONER_V2: &str = "cg25.reasoner.muse.2.2";
+pub(crate) const MUSE_REASONER_V2: &str = "cg25.reasoner.muse.2.4";
 /// V2 reasoner versions superseded by a changed predicate or procedure
 /// (ontology 2.0.2 widened `extends`; .3/.2.2 add the swapped second look and
-/// rule-versus-case contradictions; luna .4 the contradiction test). Pairs they resolved are judged again once.
-pub(crate) const RETIRED_REASONERS_V2: [&str; 6] = [
+/// rule-versus-case contradictions; luna .4 the contradiction test; luna .5-.6/muse .2.3-.2.4 accept a
+/// present description contradicting a rule). Pairs they resolved, or that failed
+/// validation under them, are judged again once.
+pub(crate) const RETIRED_REASONERS_V2: [&str; 10] = [
     "cg25.reasoner.luna.2",
     "cg25.reasoner.luna.2.prerequisite.1",
     "cg25.reasoner.luna.2.prerequisite.2",
     "cg25.reasoner.luna.2.prerequisite.3",
+    "cg25.reasoner.luna.2.prerequisite.4",
+    "cg25.reasoner.luna.2.prerequisite.5",
     "cg25.reasoner.muse.2",
     "cg25.reasoner.muse.2.1",
+    "cg25.reasoner.muse.2.2",
+    "cg25.reasoner.muse.2.3",
 ];
 const REASONER_OUTPUT: u32 = 6144;
 
