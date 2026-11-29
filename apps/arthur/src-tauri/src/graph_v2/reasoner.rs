@@ -814,7 +814,19 @@ pub fn status_compatible(
             if !(committed(source) && committed(target)) {
                 return Err("contradiction_needs_two_commitments_in_force");
             }
-            if source.kind != target.kind {
+            // A description of how something is now ("the novel is set in
+            // Lisbon") and a rule or plan for the same thing ("it must be set in
+            // the present day") cannot both hold. A historical observation is a
+            // past breach, not a standing conflict.
+            // A rule may be stated for the future ("must be set"); only a past
+            // side makes the conflict a matter of history.
+            let now = |s: &Status| s.time != Time::Historical;
+            let governs = |s: &Status| matches!(s.kind, RuleOrDecision | Plan);
+            let state_and_rule = (source.kind == ObservationOrResult && governs(target)
+                || target.kind == ObservationOrResult && governs(source))
+                && now(source)
+                && now(target);
+            if source.kind != target.kind && !state_and_rule {
                 return Err("contradiction_type_mismatch");
             }
             if matches!(
@@ -1472,6 +1484,42 @@ pub(crate) mod tests {
         assert_eq!((p.kind, p.source.object.as_str(), p.target.object.as_str()), (RelationKind::Extends, "pause", "box"));
         assert_eq!(p.scope, Scope::Broader, "scope is restated from the box's side");
         assert_eq!(o.unrelated, vec!["descale".to_string()]);
+    }
+
+    #[test]
+    fn a_current_description_contradicts_a_rule_for_the_same_thing() {
+        // Seen in the app: the capture "I've decided the novel is set in Lisbon"
+        // was stored as "The novel is set in Lisbon", which Luna read as a
+        // description, so the contradiction with the rule was rejected.
+        let req = request(
+            idea("setting", "Novel setting", "The novel is set in Lisbon in the 1920s."),
+            vec![idea("rule", "Set the novel in the present day", "The novel must be set in the present day.")],
+        );
+        let q = ((0, "set in Lisbon in the 1920s"), (0, "must be set in the present day"));
+        let judge = |described: Value, ruled: Value| {
+            v2(&req, vec![rel2("contradicts", "symmetric", q.0, q.1, "same_referent", "opposed_action", described, ruled)])
+        };
+        // Seen in the app: the retry typed the rule as future.
+        for (time_a, time_b) in [
+            ("current", "current"),
+            ("current", "unspecified"),
+            ("unspecified", "unspecified"),
+            ("current", "future"),
+            ("unspecified", "future"),
+        ] {
+            let o = judge(st("in_force", "observation_or_result", time_a), st("in_force", "rule_or_decision", time_b));
+            assert_eq!(o.proposals.len(), 1, "{time_a}/{time_b}");
+        }
+        assert_eq!(
+            judge(st("in_force", "observation_or_result", "current"), st("in_force", "plan", "current")).proposals.len(),
+            1
+        );
+        // A past observation is a breach, not a standing conflict.
+        let past = judge(st("in_force", "observation_or_result", "historical"), st("in_force", "rule_or_decision", "unspecified"));
+        assert_eq!(past.rejections[0].reason, "contradiction_type_mismatch");
+        // Other type pairs still need the same type.
+        let rationale = judge(st("in_force", "rationale", "current"), st("in_force", "rule_or_decision", "current"));
+        assert_eq!(rationale.rejections[0].reason, "contradiction_type_mismatch");
     }
 
     #[test]
