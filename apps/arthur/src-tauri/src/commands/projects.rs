@@ -36,11 +36,22 @@ pub async fn create_project(
     name: String,
     embedding_selection: Option<Selection>,
 ) -> Result<Project> {
-    let Some(selection) = embedding_selection else {
+    let Some(selection) = embedding_selection.or_else(|| ai.default_graph_embedding()) else {
         return store.create_project(&name);
     };
     let identity = validate_selection(ai.inner().as_ref(), &selection).await?;
     store.create_graph_project(&name, &identity, selection.cloud_consent)
+}
+
+#[tauri::command]
+pub async fn set_default_graph_embedding(
+    ai: State<'_, Arc<AiService>>,
+    selection: Selection,
+) -> Result<crate::providers::ai::AiConfig> {
+    validate_selection(ai.inner().as_ref(), &selection).await?;
+    ai.set_default_graph_embedding(selection)
+        .map_err(|_| ProjectError::Storage("could not save the default embedding model".into()))?;
+    Ok(ai.snapshot())
 }
 
 #[derive(serde::Serialize)]

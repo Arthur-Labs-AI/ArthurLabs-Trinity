@@ -329,17 +329,27 @@ impl CaptureStore {
             .optional()?)
     }
 
-    /// The active project. Falls back to the Inbox when none is stored or the stored one is archived or missing.
+    /// The active project. Prefers a named project when there is no stored open project.
     pub fn active_project_id(&self) -> Res<String> {
         let connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
         let stored: Option<String> = connection
             .query_row(
-                "SELECT a.project_id FROM active_project a JOIN projects p ON p.id = a.project_id WHERE p.archived_at IS NULL",
-                [],
+                "SELECT a.project_id FROM active_project a JOIN projects p ON p.id = a.project_id
+                 WHERE p.archived_at IS NULL AND (p.id <> ?1
+                   OR EXISTS (SELECT 1 FROM captures c WHERE c.project_id = p.id)
+                   OR EXISTS (SELECT 1 FROM knowledge_objects o WHERE o.project_id = p.id))",
+                [INBOX_PROJECT_ID],
                 |row| row.get(0),
             )
             .optional()?;
-        Ok(stored.unwrap_or_else(|| INBOX_PROJECT_ID.to_string()))
+        if let Some(id) = stored {
+            return Ok(id);
+        }
+        Ok(connection.query_row(
+            "SELECT id FROM projects WHERE archived_at IS NULL AND id <> ?1 ORDER BY seq LIMIT 1",
+            [INBOX_PROJECT_ID],
+            |row| row.get(0),
+        ).optional()?.unwrap_or_else(|| INBOX_PROJECT_ID.to_string()))
     }
 
     /// Persists the active project (durably: the store syncs on commit). Rejects a missing or archived project.

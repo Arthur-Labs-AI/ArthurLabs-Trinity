@@ -21,6 +21,18 @@ describe("App shell", () => {
     expect(await screen.findByLabelText("Thought")).toBeTruthy();
   });
 
+  it("opens an Inbox-only install whose native config reports no default embedding as null", async () => {
+    // The native layer serializes an unset default as `null`; the preview client omits the field.
+    const client = createPreviewClient({ distillation: NOTHING });
+    const read = client.getAiConfig;
+    client.getAiConfig = async () => ({ ...(await read()), defaultGraphEmbedding: null });
+    renderApp(client);
+
+    expect(await screen.findByLabelText("Thought")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Settings" })).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "Setup progress" })).toBeNull();
+  });
+
   it("shows Ask Arthur in the rail but not the long product name in everyday chrome", () => {
     renderApp(createPreviewClient());
     expect(within(nav()).getByRole("button", { name: /^Ask Arthur/ })).toBeTruthy();

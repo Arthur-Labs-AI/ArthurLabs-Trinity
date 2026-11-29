@@ -4611,6 +4611,90 @@ mod phase0b {
     }
 
     #[test]
+    fn pairs_resolved_by_a_retired_reasoner_are_judged_again_once() {
+        let track = Track::default();
+        let r = rig(&track, &IDEAS[2..4]);
+        let store = &r.lab.store;
+        let first = Arc::new(FixtureReasoner::default());
+        execute(&r, &reasoning(&first), native()).unwrap();
+        assert_eq!(first.calls.load(Ordering::SeqCst), 1);
+        // The current version owns every pair: nothing to judge again.
+        assert!(!store.reasoner_repair_available(&r.project).unwrap());
+
+        // The same pairs, resolved by a version whose predicates have changed.
+        store.execute_sql_for_test(
+            "UPDATE cg25_reasoner_requests SET operation='cg25.reasoner.luna.2.prerequisite.1'",
+        );
+        assert!(store.reasoner_repair_available(&r.project).unwrap());
+        let classifier_calls = track.calls("s1");
+        store
+            .resume_unrepaired_reasoner_sources(&r.project)
+            .unwrap();
+        let current = Arc::new(FixtureReasoner::default());
+        execute(&r, &reasoning(&current), native()).unwrap();
+        assert_eq!(
+            track.calls("s1"),
+            classifier_calls,
+            "Drex is not asked again"
+        );
+        assert_eq!(
+            current.calls.load(Ordering::SeqCst),
+            1,
+            "the pair reached the reasoner"
+        );
+        assert_eq!(
+            tiers(&r.lab, &r.titles),
+            vec!["contradicts|possible|Offline->Online|drex_disagrees".to_string()]
+        );
+        // Re-owned by the current version, so it is not offered again.
+        assert!(!store.reasoner_repair_available(&r.project).unwrap());
+        assert_eq!(
+            store
+                .query_i64_for_test("SELECT count(*) FROM cg25_idea_pairs WHERE state<>'resolved'"),
+            0
+        );
+    }
+
+    #[test]
+    fn pairs_a_retired_reasoner_failed_to_validate_are_judged_again_once() {
+        // Seen in the app: a correct contradiction was rejected by a native
+        // check twice (first answer and its repair), leaving the pair failed
+        // with no retry left. A later version with the fixed check gets one try.
+        let track = Track::default();
+        let r = rig(&track, &IDEAS[2..4]);
+        let store = &r.lab.store;
+        let first = Arc::new(FixtureReasoner::default());
+        execute(&r, &reasoning(&first), native()).unwrap();
+        store.execute_sql_for_test("UPDATE cg25_idea_pairs SET state='failed'");
+        // Not retryable under the current version: its repair was already sent.
+        store.execute_sql_for_test(
+            "UPDATE cg25_reasoner_requests SET partners=json_set(partners,'$[0].retry_feedback',json('[\"contradiction_type_mismatch\"]'))",
+        );
+        assert!(!store.reasoner_repair_available(&r.project).unwrap());
+
+        store.execute_sql_for_test(
+            "UPDATE cg25_reasoner_requests SET operation='cg25.reasoner.luna.2.prerequisite.4'",
+        );
+        assert!(store.reasoner_repair_available(&r.project).unwrap());
+        store
+            .resume_unrepaired_reasoner_sources(&r.project)
+            .unwrap();
+        let current = Arc::new(FixtureReasoner::default());
+        execute(&r, &reasoning(&current), native()).unwrap();
+        assert_eq!(
+            current.calls.load(Ordering::SeqCst),
+            1,
+            "the failed pair reached the reasoner"
+        );
+        assert_eq!(
+            store.query_i64_for_test("SELECT count(*) FROM cg25_idea_pairs WHERE state='resolved'"),
+            1,
+            "the new answer resolved it"
+        );
+        assert!(!store.reasoner_repair_available(&r.project).unwrap());
+    }
+
+    #[test]
     fn an_unknown_reasoner_attempt_is_never_resent() {
         let track = Track::default();
         let r = rig(&track, &IDEAS);

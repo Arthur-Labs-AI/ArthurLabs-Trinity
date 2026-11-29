@@ -44,7 +44,7 @@ const nav = (name: RegExp | string) => within(screen.getByRole("navigation", { n
 const row = (title: string) => within(screen.getByRole("list", { name: "Ideas" })).getByRole("button", { name: new RegExp(title) });
 
 describe("Desktop project selector", () => {
-  it("names the active project near the Arthur mark, and the Inbox is set apart quietly", async () => {
+  it("names the active project and keeps an existing Inbox read-only for project management", async () => {
     const { client } = await world();
     renderApp(client);
     expect((await within(rail()).findByRole("button", { name: "Project: Inbox" })).textContent).toContain("Inbox");
@@ -52,7 +52,6 @@ describe("Desktop project selector", () => {
     const menu = await openMenu();
     const items = within(within(menu).getByRole("list", { name: "Switch project" })).getAllByRole("listitem");
     expect(items.map((item) => item.textContent?.replace(/\d+$/, ""))).toEqual(["Inbox", "Nexus"]);
-    expect(items[0]!.className).toContain("proj-inbox");
     expect(within(items[0]!).getByRole("button").getAttribute("aria-current")).toBe("true");
     // The Inbox cannot be renamed or archived: those actions are not offered for it.
     expect(within(menu).queryByRole("button", { name: "Rename" })).toBeNull();
@@ -107,51 +106,38 @@ describe("Desktop project selector", () => {
     await waitFor(async () => expect((await client.listKnowledgeObjects({ projectId: empty.id })).length).toBeGreaterThan(0));
   });
 
-  it("creates a project from the menu, switches to it, and shows it in the list", async () => {
-    const client = createPreviewClient({ distillation: DISTILLATION });
+  it("creates a project from its name and inherits the default embedding model", async () => {
+    const { client } = await world();
+    await client.setDefaultGraphEmbedding({ optionId: "openai-small", confirmed: true, cloudConsent: true });
     renderApp(client);
     const menu = await openMenu();
     fireEvent.click(within(menu).getByRole("button", { name: "New project" }));
-    const form = screen.getByRole("form", { name: "New project" });
-    fireEvent.change(within(form).getByLabelText("Project name"), { target: { value: "A.R.T.H.U.R" } });
-    const createButton = within(form).getByRole<HTMLButtonElement>("button", { name: "Create" });
-    expect(createButton.disabled).toBe(true);
-    const models = await within(form).findByLabelText("Embedding model");
-    fireEvent.change(models, { target: { value: "qwen3-0.6b" } });
-    expect(within(form).getByText("This installation has no supported runtime for this model.")).toBeTruthy();
-    expect(createButton.disabled).toBe(true);
-    fireEvent.change(models, { target: { value: "openai-small" } });
-    fireEvent.click(within(form).getByLabelText("I understand this project’s embedding model cannot be changed"));
-    expect(createButton.disabled).toBe(true);
-    fireEvent.click(within(form).getByLabelText("Allow cloud embeddings for this project on this device"));
-    fireEvent.click(createButton);
-
-    expect(await within(rail()).findByRole("button", { name: "Project: A.R.T.H.U.R" })).toBeTruthy();
-    expect((await client.getActiveProject()).name).toBe("A.R.T.H.U.R");
-    expect(await screen.findByText(/Capture your first thought for A\.R\.T\.H\.U\.R\./)).toBeTruthy();
+    const form = within(screen.getByRole("form", { name: "New project" }));
+    fireEvent.change(form.getByLabelText("Project name"), { target: { value: "Arthur" } });
+    expect(form.queryByLabelText("Embedding model")).toBeNull();
+    fireEvent.click(form.getByRole("button", { name: "Create" }));
+    expect(await within(rail()).findByRole("button", { name: "Project: Arthur" })).toBeTruthy();
+    const project = await client.getActiveProject();
+    expect(await client.getGraphEmbedding(project.id)).toMatchObject({
+      cloudConsent: true, identity: { model: "text-embedding-3-small" },
+    });
   });
 
-  it("keeps Inbox usable until explicit Graph setup, then locks the model and lets consent be revoked", async () => {
+  it("allows cloud consent to be revoked on an existing project", async () => {
     const client = createPreviewClient();
+    const project = await client.createProject("Arthur", { optionId: "openai-small", confirmed: true, cloudConsent: true });
+    await client.setActiveProject(project.id);
     renderApp(client);
     const menu = await openMenu();
     fireEvent.click(within(menu).getByRole("button", { name: "Graph setup" }));
-    expect(await within(menu).findByText(/Inbox Graph setup is paused/)).toBeTruthy();
-    expect((await client.createCapture({ source: "text", content: "Still in Inbox" })).projectId).toBe(INBOX_PROJECT_ID);
-    const model = await within(menu).findByLabelText("Embedding model");
-    fireEvent.change(model, { target: { value: "openai-small" } });
-    fireEvent.click(within(menu).getByLabelText("Allow cloud embeddings for this project on this device"));
-    fireEvent.click(within(menu).getByLabelText("I understand this project’s embedding model cannot be changed"));
-    fireEvent.click(within(menu).getByRole("button", { name: "Lock Inbox model" }));
     fireEvent.click(await within(menu).findByRole("button", { name: "Revoke cloud embedding permission" }));
     expect(await within(menu).findByText("Graph setup is paused on this device.")).toBeTruthy();
-    expect(await client.getGraphEmbedding(INBOX_PROJECT_ID)).toMatchObject({
+    expect(await client.getGraphEmbedding(project.id)).toMatchObject({
       cloudConsent: false, identity: { model: "text-embedding-3-small" },
     });
-    expect(within(menu).queryByLabelText("Embedding model")).toBeNull();
   });
 
-  it("creates a local graph project with no cloud consent or key", async () => {
+  it("can inherit a local embedding model without a cloud key", async () => {
     const client = createPreviewClient({
       ai: { credentials: [] },
       graphEmbeddingOptions: [{
@@ -159,36 +145,27 @@ describe("Desktop project selector", () => {
         label: "Qwen3-Embedding-0.6B", revision: "fixture", dimensions: 1024, mode: "local", availability: "unchecked", bundled: true,
       }],
     });
+    const existing = await client.createProject("Current");
+    await client.setActiveProject(existing.id);
+    await client.setDefaultGraphEmbedding({ optionId: "qwen3-0.6b", confirmed: true, cloudConsent: false });
     renderApp(client);
     fireEvent.click(within(await openMenu()).getByRole("button", { name: "New project" }));
     const form = within(screen.getByRole("form", { name: "New project" }));
     fireEvent.change(form.getByLabelText("Project name"), { target: { value: "Local graph" } });
-    fireEvent.change(await form.findByLabelText("Embedding model"), { target: { value: "qwen3-0.6b" } });
-    expect(form.queryByLabelText("Allow cloud embeddings for this project on this device")).toBeNull();
-    fireEvent.click(form.getByLabelText("I understand this project’s embedding model cannot be changed"));
     fireEvent.click(form.getByRole("button", { name: "Create" }));
     await within(rail()).findByRole("button", { name: "Project: Local graph" });
     const active = await client.getActiveProject();
     expect(await client.getGraphEmbedding(active.id)).toMatchObject({ identity: { mode: "local" }, cloudConsent: false });
+    expect(await client.getGraphEmbedding(existing.id)).toBeNull();
   });
 
   it("refuses a duplicate name with the reason, and changes nothing", async () => {
     const { client } = await world();
+    await client.setDefaultGraphEmbedding({ optionId: "openai-small", confirmed: true, cloudConsent: true });
     renderApp(client);
-    fireEvent.click(await within(rail()).findByRole("button", { name: /^Project:/ }));
-    fireEvent.click(screen.getByRole("button", { name: "New project" }));
+    fireEvent.click(within(await openMenu()).getByRole("button", { name: "New project" }));
     fireEvent.change(screen.getByLabelText("Project name"), { target: { value: "nexus" } });
-    const createButton = screen.getByRole<HTMLButtonElement>("button", { name: "Create" });
-    expect(createButton.disabled).toBe(true);
-    const models = await screen.findByLabelText("Embedding model");
-    fireEvent.change(models, { target: { value: "qwen3-0.6b" } });
-    expect(screen.getByText("This installation has no supported runtime for this model.")).toBeTruthy();
-    expect(createButton.disabled).toBe(true);
-    fireEvent.change(models, { target: { value: "openai-small" } });
-    fireEvent.click(screen.getByLabelText("I understand this project’s embedding model cannot be changed"));
-    expect(createButton.disabled).toBe(true);
-    fireEvent.click(screen.getByLabelText("Allow cloud embeddings for this project on this device"));
-    fireEvent.click(createButton);
+    fireEvent.click(screen.getByRole("button", { name: "Create" }));
     expect((await screen.findByRole("alert")).textContent).toContain("Another project already has that name");
     expect((await client.listProjects()).map((p) => p.name)).toEqual(["Inbox", "Nexus"]);
   });

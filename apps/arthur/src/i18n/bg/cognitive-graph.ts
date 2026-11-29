@@ -72,7 +72,7 @@ export const cognitiveGraph = {
   "{count} queued": "{count} чакат",
   "{count} incomplete": "{count} незавършени",
   "{count} awaiting review": "{count} за преглед",
-  "Estimated cost": "Очакван разход",
+  "Estimated cost, all projects": "Очакван разход, всички проекти",
   "Details": "Детайли",
   "Analysis details": "Детайли за анализа",
   "Estimate based on reported usage and configured rates.": "Изчислено по отчетеното потребление и зададените тарифи.",

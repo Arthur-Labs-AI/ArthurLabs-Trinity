@@ -93,6 +93,7 @@ pub struct CapabilityView {
 #[serde(rename_all = "camelCase")]
 pub struct AiConfig {
     pub setup_completed: bool,
+    pub default_graph_embedding: Option<crate::graph_v2::project::Selection>,
     pub providers: Vec<ProviderView>,
     pub capabilities: Vec<CapabilityView>,
 }
@@ -273,6 +274,7 @@ impl AiService {
                     }
                 })
                 .collect(),
+            default_graph_embedding: file.default_graph_embedding,
         }
     }
 
@@ -318,6 +320,17 @@ impl AiService {
         self.store
             .delete(ProviderId::parse(provider).ok_or(AiError::UnknownProvider)?)?;
         Ok(self.snapshot())
+    }
+
+    pub(crate) fn default_graph_embedding(&self) -> Option<crate::graph_v2::project::Selection> {
+        self.config.read().default_graph_embedding
+    }
+
+    pub(crate) fn set_default_graph_embedding(
+        &self,
+        selection: crate::graph_v2::project::Selection,
+    ) -> std::io::Result<()> {
+        self.config.set_default_graph_embedding(selection)
     }
 
     pub fn complete_setup(&self) -> Result<AiConfig, AiError> {

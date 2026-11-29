@@ -323,6 +323,7 @@ pub fn run() {
             commands::ai::delete_provider_credential,
             commands::ai::test_provider,
             commands::ai::complete_setup,
+            commands::projects::set_default_graph_embedding,
             commands::speech::speak_text,
             commands::speech::test_voice,
             commands::speech::stop_speech,

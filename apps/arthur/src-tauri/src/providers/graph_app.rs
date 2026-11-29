@@ -590,8 +590,26 @@ impl Luna {
 
 pub(crate) const LUNA_REASONER: &str = "cg25.reasoner.luna.1";
 pub(crate) const MUSE_REASONER: &str = "cg25.reasoner.muse.1";
-pub(crate) const LUNA_REASONER_V2: &str = "cg25.reasoner.luna.2";
-pub(crate) const MUSE_REASONER_V2: &str = "cg25.reasoner.muse.2";
+pub(crate) const LUNA_REASONER_V2: &str = "cg25.reasoner.luna.2.prerequisite.6";
+pub(crate) const LUNA_REASONER_V2_EFFORT: &str = "low";
+pub(crate) const MUSE_REASONER_V2: &str = "cg25.reasoner.muse.2.4";
+/// V2 reasoner versions superseded by a changed predicate or procedure
+/// (ontology 2.0.2 widened `extends`; .3/.2.2 add the swapped second look and
+/// rule-versus-case contradictions; luna .4 the contradiction test; luna .5-.6/muse .2.3-.2.4 accept a
+/// present description contradicting a rule). Pairs they resolved, or that failed
+/// validation under them, are judged again once.
+pub(crate) const RETIRED_REASONERS_V2: [&str; 10] = [
+    "cg25.reasoner.luna.2",
+    "cg25.reasoner.luna.2.prerequisite.1",
+    "cg25.reasoner.luna.2.prerequisite.2",
+    "cg25.reasoner.luna.2.prerequisite.3",
+    "cg25.reasoner.luna.2.prerequisite.4",
+    "cg25.reasoner.luna.2.prerequisite.5",
+    "cg25.reasoner.muse.2",
+    "cg25.reasoner.muse.2.1",
+    "cg25.reasoner.muse.2.2",
+    "cg25.reasoner.muse.2.3",
+];
 const REASONER_OUTPUT: u32 = 6144;
 
 fn reasoner_descriptor(
@@ -620,6 +638,35 @@ fn reasoner_descriptor(
 /// instructions and strict schema come from `graph_v2::reasoner`; ontology
 /// definitions are appended exactly as for S2.
 pub(crate) struct AppReasoner(Luna, crate::graph_v2::reasoner::Contract);
+#[cfg(test)]
+impl AppReasoner {
+    pub(crate) fn luna_v2_for_qualification(
+        ai: &AiService,
+        usage: Arc<StepUsage>,
+        baseline: bool,
+    ) -> Result<Self, Failure> {
+        use crate::graph_v2::reasoner::Contract;
+        let credential = ai
+            .named_graph_credential("openai")
+            .ok_or(Failure::NotConfigured)?;
+        let mut descriptor = reasoner_descriptor(false, "openai", Contract::V2);
+        if baseline {
+            descriptor.capability_version = "cg25.reasoner.luna.2".into();
+        }
+        Ok(Self(
+            Luna::new(
+                descriptor,
+                credential,
+                uuid::Uuid::new_v4().to_string(),
+                Arc::new(AtomicBool::new(false)),
+                Arc::new(OnceLock::new()),
+                usage,
+            )?,
+            Contract::V2,
+        ))
+    }
+}
+
 impl crate::graph_v2::reasoner::Reasoner for AppReasoner {
     fn descriptor(&self) -> &Descriptor {
         self.0.descriptor()
@@ -633,10 +680,60 @@ impl crate::graph_v2::reasoner::Reasoner for AppReasoner {
     ) -> BoxFuture<'a, Result<Completion, ProviderFailure>> {
         Box::pin(async move {
             use crate::graph_v2::reasoner as r;
+            let mut completion = self.once(request).await?;
+            if self.1 != r::Contract::V2 {
+                return Ok(completion);
+            }
+            // Second look: whether a link is seen depends on which idea is the
+            // focus (labelled eval: 22 of 39 links were found from both sides,
+            // 33 from at least one). Ask once more, swapped, for each partner
+            // judged unrelated. Best effort: a failed second look keeps the
+            // first answer.
+            let Ok(mut output) = r::decode(&completion.bytes) else {
+                return Ok(completion);
+            };
+            let mut changed = false;
+            for index in r::unrelated_partners(request, &output) {
+                let Ok(second) = self.once(&r::swapped_request(request, index)).await else {
+                    continue;
+                };
+                add_usage(&mut completion, &second);
+                if let Ok(swapped) = r::decode(&second.bytes) {
+                    r::merge_swapped(&mut output, index, swapped);
+                    changed = true;
+                }
+            }
+            if changed {
+                completion.bytes =
+                    serde_json::to_vec(&output).map_err(|_| failure(Failure::Malformed, None))?;
+            }
+            Ok(completion)
+        })
+    }
+}
+
+fn add_usage(total: &mut Completion, more: &Completion) {
+    let sum = |a: Option<u64>, b: Option<u64>| a.zip(b).map(|(a, b)| a + b);
+    total.input_tokens = sum(total.input_tokens, more.input_tokens);
+    total.output_tokens = sum(total.output_tokens, more.output_tokens);
+}
+
+impl AppReasoner {
+    /// One reasoner request, exactly as dispatched to the provider.
+    async fn once(
+        &self,
+        request: &crate::graph_v2::reasoner::Request,
+    ) -> Result<Completion, ProviderFailure> {
+        {
+            use crate::graph_v2::reasoner::{self as r, Reasoner as _};
             request
                 .validate()
                 .map_err(|_| failure(Failure::Budget, None))?;
-            let mut instructions = r::system_prompt(self.1);
+            let mut instructions = if self.descriptor().capability_version == LUNA_REASONER_V2 {
+                r::luna_v2_system_prompt()
+            } else {
+                r::system_prompt(self.1)
+            };
             if request
                 .partners
                 .iter()
@@ -645,17 +742,23 @@ impl crate::graph_v2::reasoner::Reasoner for AppReasoner {
                 instructions.push('\n');
                 instructions.push_str(r::RETRY_INSTRUCTIONS);
             }
-            let body = super::graph_semantic::structured_body(
+            let mut body = super::graph_semantic::structured_body(
                 self.descriptor(),
                 &instructions,
                 &r::wire_input(request).to_string(),
                 "cg25_reasoner",
                 self.1.schema(),
             );
+            if self.descriptor().capability_version == LUNA_REASONER_V2 {
+                // Measured on the Coffee shop pairs: with no reasoning Luna
+                // abstains on real extensions; low reasoning finds them
+                // consistently without adding false relations.
+                body["reasoning_effort"] = json!(LUNA_REASONER_V2_EFFORT);
+            }
             self.0
                 .bounded(self.descriptor(), &body, &request.id, GENERAL_LIMIT)
                 .await
-        })
+        }
     }
 }
 

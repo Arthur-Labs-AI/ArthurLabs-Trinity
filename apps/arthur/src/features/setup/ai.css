@@ -232,3 +232,28 @@
 .ai-off p {
   margin: 0 0 8px;
 }
+
+.setup-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 0;
+  margin: 16px 0;
+  list-style: none;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.setup-progress [aria-current="step"] {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.setup-project {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.setup-project .field {
+  width: 100%;
+}
