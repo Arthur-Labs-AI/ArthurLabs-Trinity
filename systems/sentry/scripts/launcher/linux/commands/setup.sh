@@ -30,7 +30,7 @@ cmd_setup() {
   local version="$(sentry_product_version "$repo")"
   local sha="$(sentry_short_sha "$repo")"
   echo ""
-  echo "Sentry v1.0.2 Setup (product $version, CachyOS)"
+  echo "Sentry v2.0.5 Setup (product $version, CachyOS)"
   sentry_desktop_ensure_stopped "$repo" || return 1
 
   sentry_section "[1/12] CachyOS host validation"
@@ -154,6 +154,14 @@ cmd_setup() {
   local agents_out=""
   agents_out=$(sentry_provision_agents "$repo") || { printf '%s\n' "$agents_out"; return 1; }
   printf '%s\n' "$agents_out"
+  sentry_provision_browser "$repo"
+  # The Claude account sign-in runs under util-linux `script`; never gates readiness (the API key sign-in does not need it).
+  local term_out="$(bash "$linux_dir/check-terminal.sh")"
+  case "$term_out" in
+    TERMINAL_OK*) sentry_ok "Terminal tool for the Claude account sign-in (script)" ;;
+    TERMINAL_MISSING*) sentry_warn "The script tool (util-linux) is missing: the Claude account sign-in cannot run. The API key sign-in still works. Install util-linux and rerun sentry setup." ;;
+    *) sentry_warn "The script tool did not provide a terminal: the Claude account sign-in may not run. The API key sign-in still works. Run sentry doctor for details." ;;
+  esac
   local oc_ready="$(printf '%s\n' "$agents_out" | sed -n 's/^AGENTS_OPENCODE=//p' | head -n 1)"
   local ds_ready="$(printf '%s\n' "$agents_out" | sed -n 's/^AGENTS_DEEPSEEK=//p' | head -n 1)"
   local cc_ready="$(printf '%s\n' "$agents_out" | sed -n 's/^AGENTS_CLAUDE=//p' | head -n 1)"
@@ -168,7 +176,7 @@ cmd_setup() {
   local glm_ready=0
   if [ "$cc_ready" = "1" ] && [ "$sandbox_ready" = "1" ]; then glm_ready=1; fi
   echo ""
-  echo "Sentry v1.0.2 Setup (CachyOS)"
+  echo "Sentry v2.0.5 Setup (CachyOS)"
   echo "========================================"
   echo "Host"
   sentry_ok "CachyOS ($(sentry_os_pretty))"

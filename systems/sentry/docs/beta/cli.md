@@ -11,7 +11,9 @@ It is a frontend only: every command travels a local named pipe to the Desktop
 broker (named pipe on Windows, Unix socket on CachyOS), which dispatches through
 the shared router to the canonical WSL2 or native CachyOS runtime
 (`~/.local/share/sentry`). The CLI never opens the database, never
-owns leases, never instantiates harnesses, and never carries provider secrets.
+owns leases and never instantiates harnesses. It can read and change everything the app can (see
+[Full access](#full-access-providers-keys-accounts-runtime-and-system)); a stored provider key can be set and
+cleared but never read back.
 
 ```text
 Automation clients / humans
@@ -30,8 +32,8 @@ Desktop must be running first. While it runs, the Environment page shows
 `sentry cli` fails deterministically with `SENTRY_DESKTOP_NOT_RUNNING`
 (human text points at `sentry open`; `--json` mode returns the code).
 
-Provider credentials stay in Desktop Settings. Never export provider keys
-for the CLI; the CLI environment is ignored for secrets.
+Provider keys can be set from the CLI (`provider set`), but only from standard input or a named
+environment variable, never from a command argument. The CLI never prints a stored key.
 
 ## Machine contract
 
@@ -102,9 +104,184 @@ connection never cancels a run; cancel explicitly with `run cancel`.
 ```text
 capabilities [--json]
 project list/add/show/update/delete/revisions/doctor
-agent list | agent doctor opencode|deepseek|glm
+project findings | export-findings | profile | profile-build
+settings show | effort | run-limit | note-limit
+models list | update
+provider status | set | clear | forget-all | forget-file | persist | detect-binaries
+account status | login | logout | cancel | code
+runtime status | distros | select | reclaim-space
+system info | runs | environment | broker
+app language
+agent list | agent doctor opencode|deepseek|glm|chatgpt|claude
 run start/list/show/status/cancel/result/export
+toolchain status | install | remove | custom status|install|remove
 ```
+
+### Settings: reasoning effort, the run time limit and the note limit
+
+```text
+sentry cli settings show
+sentry cli settings effort <opencode|deepseek|glm|chatgpt|claude> <level|default>
+sentry cli settings run-limit <default|3h|6h|none|90m|12h>
+sentry cli settings note-limit <default|5k|20k|none|12000>
+```
+
+These read and change the same settings as Desktop (Settings → Providers → Reasoning effort and
+Settings → Application → Run time limit and Note length limit); a change made here shows up in Desktop at once and the other way
+round. `settings show` lists each agent's reasoning effort (`default` when none is saved) and the
+default run time limit with `isDefault`, and the note limit (`noteLimit`: `chars`, `isDefault`, `unlimited`).
+
+- `settings effort` takes the levels that agent's tool accepts: OpenCode and ChatGPT `low`, `medium`,
+  `high`; GLM `low`, `medium`, `high`, `xhigh`, `max`; DeepSeek `off`, `low`, `high`, `max`.
+  `default` removes the setting. Any other level is refused with `INVALID_ARGUMENT`.
+- `settings run-limit` takes `3h` (the default, same as `default`), `6h`, `none` (the longest window,
+  7 days) or a custom window from `10m` to `168h`, such as `90m` or `12h`.
+- `settings note-limit` sets how long a note for the agents may be (`run start --instructions` and
+  `--agent-note`, and the notes fields in Desktop): `default` or `5k` (5,000 characters, the default), `20k`,
+  `none` (no limit, up to one million characters) or a number from 500 to 200,000 such as `12000` or `12k`. A
+  note longer than the saved limit is refused when the run starts, with `INVALID_ARGUMENT`.
+- `settings` changes only these three settings. Models, provider modes, endpoints and keys are changed with
+  `provider set` (below).
+- `run list` and `run status` report each run's `depth` (`fast` or `full`) and `timeLimitMs`, and
+  `run list` and `project findings` mark fast runs with `FAST`.
+- `capabilities` reports `features.settings: true`, `features.models: true` and `features.runDepth: true`.
+
+### Full access: providers, keys, accounts, runtime and system
+
+The CLI can read and change everything Desktop can. These commands mirror Settings → Providers, the account
+sign-ins, Settings → Environment and the runtime.
+
+```text
+sentry cli provider status
+sentry cli provider set <NAME> (--value <text> | --stdin | --env <VARIABLE>)
+sentry cli provider clear <NAME>
+sentry cli provider forget-all | forget-file | persist | detect-binaries
+sentry cli account status|login|logout|cancel <openai|claude>
+sentry cli account code claude <code>
+sentry cli runtime status | distros | select <distro> | reclaim-space
+sentry cli system info | runs | environment | broker
+sentry cli app language <en|bg>
+sentry cli toolchain custom install <name> --command "<command>" [--path-entries a,b]
+```
+
+- **`provider status`** lists every setting Desktop manages and whether it is set. A plain preference (a model id,
+  a provider mode, an endpoint) shows its value; a key or token shows only that it is set.
+- **`provider set <NAME>`** saves a setting. `<NAME>` is a managed setting such as `SENTRY_GLM_MODEL`,
+  `SENTRY_OPENCODE_PROVIDER`, `SENTRY_ANTHROPIC_AUTH`, `ANTHROPIC_BASE_URL` or `DEEPSEEK_API_KEY`; Desktop refuses
+  any other name. A plain preference may be given with `--value`. **A key or token never goes on the command line**
+  (it would stay in shell history and process lists): pass it with `--stdin`
+  (`echo "<key>" | sentry cli provider set DEEPSEEK_API_KEY --stdin`) or `--env <VARIABLE>`
+  (`sentry cli provider set OPENAI_API_KEY --env MY_OPENAI_KEY`). The parser refuses `--value` for a secret.
+- **Write-only keys.** A key can be set, replaced and cleared, and `provider status` says only whether one is set.
+  No command returns a stored key, and Desktop never shows one either.
+- **`provider clear <NAME>`** removes one setting. `forget-all` removes every stored credential, `forget-file`
+  removes the credential file, `persist` saves the current session's credentials, and `detect-binaries` finds the
+  agent programs.
+- **`account`** drives the ChatGPT and Claude account sign-ins: `login` prints the sign-in link, and
+  `account code claude <code>` finishes the Claude sign-in with the code the page shows.
+- **`runtime`** shows the runtime, lists and selects the WSL distro, and starts disk reclamation (it asks Windows
+  for permission and refuses while runs are active). **`system`** shows application info, active runs, the
+  environment check and the CLI broker status. **`app language`** sets the interface language.
+- There is no extra confirmation: the commands run as typed, including `provider forget-all`. `project delete` and
+  `toolchain custom remove` keep their `--yes`.
+- Not available over the CLI: native Save As dialogs and folder pickers (use `--out` and `export-content`), and
+  switching the CLI broker itself off (it would cut the connection that asked).
+
+**Trust.** The named pipe has no password: any process running as your Windows user can connect. With full
+access, such a process can set, replace or clear your provider keys, install custom add-ons and start runs. The
+**Local CLI Broker** switch in Settings → Application is the control: leave it off when you are not scripting.
+
+### Models: the list the model picker uses
+
+```text
+sentry cli models list [--agent opencode|deepseek|glm|chatgpt|claude] [--json]
+sentry cli models update [--json]
+```
+
+`models list` prints the model list Desktop's model picker shows (Settings → Providers): for each provider the
+exact model ids, names, context size and release date. `--agent` keeps only that agent's provider. `models
+update` fetches the public model catalog (models.dev) now, stores it and reports the model ids that were not in
+the list before (`added`). The list is only a help for choosing: an id that is in no list can still be saved in
+Desktop as a custom model id, and a model is still chosen in Desktop, not from the command line.
+
+### Secrets check
+
+`run start ... --instructions "text"` sends one note to every agent, as the **Notes for the agents** box
+does in the app; `--agent-note opencode="text"` (repeatable, one per agent that is in `--agents`) gives a
+single agent a note of its own on top of it, and an agent never sees another agent's note. Up to 5000
+characters each. The notes are saved with the run and appear in findings exports as "User description /
+note". A re-test run takes none.
+
+`run start ... --no-secrets` turns off each agent's "Secrets in code" check for that run: no search
+is made, no secrets light is shown, and the run records `secretsCheck: false` in its safeguards.
+Left out, every ordinary production run includes the check (it adds about a minute or two per
+agent). It does not apply to `--retest` runs, which never have it. `--depth fast --no-secrets` is the
+shortest run.
+
+### Exporting findings
+
+```text
+sentry cli project export-findings proj_ID --format markdown --revision rev_ID --out report.md
+sentry cli project export-findings proj_ID --format json --run run_ID --out findings.json
+sentry cli project export-findings proj_ID --format text --findings run_ID:find_ID,... --out findings.txt
+```
+
+- Choose exactly one of `--findings <run-id>:<finding-id>,...` (up to 500), `--run <run-id>` or
+  `--revision <rev-id>,...` (up to 50; simulation runs are left out).
+- Every format writes one file to `--out`: `markdown` (.md, a readable report), `json` (.json,
+  structured data with every finding's severity, location, steps and evidence) or `text` (.txt,
+  plain text with no markup).
+- The files are built from what the agents reported, with no AI. The output is deterministic: the
+  same findings give the same files, ordered by severity. Review each one before acting on it.
+- `capabilities` reports `features.findingsExport: true`.
+
+### Target suggestions, toolchain needs and custom add-ons
+
+```text
+sentry cli project suggest-targets proj_ID
+sentry cli project toolchain-needs proj_ID
+sentry cli project toolchain-selection proj_ID
+sentry cli project toolchain-assess proj_ID [--agents opencode,deepseek,glm,chatgpt,claude]
+sentry cli toolchain custom status
+sentry cli toolchain custom remove NAME --yes
+```
+
+- `suggest-targets` lists the paths Sentry suggests for a targeted run (`run start --mode targeted --paths ...`).
+- `toolchain-needs` shows what the toolchain-needs analysis found, and `toolchain-selection` which toolchains a
+  run on the project would be given. Both only read.
+- `toolchain-assess` asks the agents which toolchains the project needs, like the **Setup** tab's button. It uses
+  provider budget, so it takes `--agents` like `profile-build`.
+- `toolchain custom status` lists the custom add-ons, and `toolchain custom remove` deletes one (`--yes` is
+  required). Installing a custom add-on is only possible in the app: it runs a shell command the caller
+  supplies, so Desktop does not accept it from the CLI.
+- `capabilities` reports `features.suggestTargets`, `toolchainNeeds`, `customAddons` and `runNotes`.
+
+### Re-testing earlier findings, profiles, toolchains
+
+```text
+sentry cli project findings proj_ID
+sentry cli run start proj_ID --retest run_ID:find_ID[,run_ID:find_ID...] [--retest-with reporter|all] [--agents ...] --wait
+sentry cli run start proj_ID --mode full --agents chatgpt --profile --tools
+sentry cli project profile proj_ID
+sentry cli project profile-build proj_ID [--agents opencode,glm]
+sentry cli toolchain status
+sentry cli toolchain install <pack-id> <version>
+```
+
+- `--retest` re-tests up to 12 findings from earlier runs on the **current**
+  revision. By default each finding goes to the agent that reported it
+  (`--retest-with all` gives every finding to every chosen agent). A retest
+  stores no findings of its own; `project findings` lists, per retest run, each
+  earlier finding as `PASSED (resolved)`, `NOT PASSED (still there)` or `COULD
+NOT COMPLETE`, with the agent's reason (`--json` carries `verdict`:
+  `no_longer_reproduces`, `still_reproduces`, `cannot_tell`).
+- Omitting `--agents` means all five agents: OpenCode, DeepSeek, GLM, ChatGPT
+  and Claude. ChatGPT works with an API key or a signed-in ChatGPT account,
+  Claude with an Anthropic API key or a signed-in Claude account.
+- `--profile` hands each agent its own project notes, `--tools` allows
+  toolchain downloads, `--revision <rev-id>` runs on a chosen revision.
+- A custom add-on is installed with `toolchain custom install <name> --command "<command>"`. It runs that
+  command in the Linux runtime, so treat it like running the command yourself.
 
 `project add` accepts normal Windows paths (`C:\Projects\SampleApp`); the
 Desktop service translates them to WSL paths. `project delete` keeps the
@@ -253,12 +430,31 @@ The CLI contract version stays 1; all new fields are additive and optional.
 
 ## Run timeouts
 
-`run start --timeout-ms <ms>` (integer, 1000–43200000) overrides the engine
-run timeout for that run and propagates canonically:
+`run start --timeout-ms <ms>` (integer, 1000–604800000) sets the run's time
+window for that run and propagates canonically:
 CLI parser → frontend → Desktop `runs:start` → WSL `runs.start` →
-RunCoordinator execution safeguards. Omitted keeps the 30-minute production
-default, so UI-started runs are unaffected. Out-of-range values fail with
+RunCoordinator execution safeguards. Omitted uses the default chosen in
+Settings → Application (3 hours, 6 hours, No limit or a custom value); with nothing
+chosen that is **3 hours**. The window is a ceiling, not a target: a run ends
+when its work is done. It also decides which extra passes still have time (a
+second pass needs 40% of the window left, deepening 50% and the hazard sweep
+30%), so a window shorter than about an hour quietly drops some of them.
+"No limit" is the longest window, 7 days. Out-of-range values fail with
 `INVALID_ARGUMENT` at the parser; nothing is silently ignored.
+
+## Run depth
+
+`run start --depth fast|full` chooses how many checks the agents plan. **Full**
+(the default, and what runs did before) plans about one check per 25 minutes of the
+time window, up to 8 (6 in the default 3-hour window); **fast** plans at most 2.
+Full also makes extra passes after its checks (second pass on undecided checks,
+deepening and hazard sweep). Fast skips the deepening round and the hazard sweep
+(its second pass still runs), so it is much shorter: in one measured fast run
+those two extras were about 55% of a 36-minute run. Every run also adds a
+"Secrets in code" check for each agent.
+The depth is recorded on the run and shown next to it in Desktop. `--depth`
+does not apply to `--retest` runs, which have their own fixed checks.
+`capabilities` reports `features.runDepth: true` when the broker supports it.
 
 ## Client identity
 
@@ -284,9 +480,12 @@ custom DACL that explicitly denies remote identities.
 
 The current trust boundary assumes the client and Sentry run under the
 same Windows user. Security additionally relies on the explicit command
-allowlist, strict payload validation, absence of credential-management
-commands from the external surface, and the fact that provider secrets
-are never transmitted through the CLI protocol.
+allowlist, strict payload validation, the Local CLI Broker switch, and the fact
+that no command returns a stored provider secret (keys are write-only through
+the CLI and are read from standard input or an environment variable, never from
+an argument). Because the CLI has full access, a same-user process that can reach
+the pipe can set, replace or clear provider keys; keep the broker off when you
+do not need it.
 
 Preserved facts: client names are informational identity, never
 authentication; the pipe scope hash is not authentication; same-user

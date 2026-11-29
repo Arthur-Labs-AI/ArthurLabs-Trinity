@@ -24,6 +24,18 @@ export const CLI_BROKER_COMMANDS: readonly string[] = [
   'projects:update',
   'projects:doctor',
   'projects:suggest-targets',
+  'projects:profile',
+  'projects:build-profile',
+  'projects:findings-by-revision',
+  'projects:toolchain-needs',
+  'projects:toolchain-selection',
+  'projects:assess-toolchains',
+  'projects:export-findings',
+  'toolchains:status',
+  'toolchains:install',
+  'toolchains:remove',
+  'toolchains:custom-status',
+  'toolchains:custom-remove',
   'runs:list',
   'runs:get',
   'runs:status',
@@ -35,6 +47,29 @@ export const CLI_BROKER_COMMANDS: readonly string[] = [
   'doctors:environment',
   'providers:status',
   'providers:detect-binaries',
+  'settings:set',
+  'models:catalog',
+  'models:refresh',
+  // Provider settings and keys are writable from the CLI: a key can be set, replaced and cleared but never read
+  // back (providers:status reports only whether one is set).
+  'providers:save',
+  'providers:clear',
+  'providers:persist',
+  'providers:forget-file',
+  'providers:forget-all',
+  'openai:account-status',
+  'openai:account-login',
+  'openai:account-cancel-login',
+  'openai:account-logout',
+  'claude:account-status',
+  'claude:account-login',
+  'claude:account-submit-code',
+  'claude:account-cancel-login',
+  'claude:account-logout',
+  'toolchains:custom-install',
+  'runtime:select-distro',
+  'runtime:reclaim-space',
+  'app:set-language',
   'production:readiness',
   'system:info',
   'system:active-runs',
@@ -175,7 +210,7 @@ export function parseRequestMessage(
 }
 
 const SECRET_SHAPE =
-  /(api[_-]?key|token|secret|password|authorization|bearer|anthropic_auth_token|openrouter_api_key|opencode_api_key|deepseek_api_key)/i;
+  /(api[_-]?key|token|secret|password|authorization|bearer|anthropic_auth_token|openrouter_api_key|opencode_api_key|openai_api_key|deepseek_api_key)/i;
 
 export function containsSecretShapedValue(value: string): boolean {
   return SECRET_SHAPE.test(value);

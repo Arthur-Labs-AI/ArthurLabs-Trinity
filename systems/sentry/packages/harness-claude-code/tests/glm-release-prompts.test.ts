@@ -3,6 +3,7 @@ import { mkdtempSync } from 'node:fs';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir as systemTmpdir } from 'node:os';
+import { setImmediate as realTick } from 'node:timers/promises';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 
 import { HarnessRunRequestSchema } from '@qa/schemas';
@@ -31,8 +32,12 @@ function hermeticUsersRoot(): string {
 }
 
 async function request(root: string) {
-  await mkdir(root, { recursive: true });
-  await writeFile(join(root, 'README.md'), '# Fixture\nimportant line\n');
+  // The adapter keeps its disposable home next to the workspace (<parent>/.sentry-claude-home). Put the workspace one
+  // level down so every test gets its own home: with the workspace directly in the system temp folder, all tests in
+  // every package shared one home and collided when the suites ran in parallel.
+  const workspace = join(root, 'workspace');
+  await mkdir(workspace, { recursive: true });
+  await writeFile(join(workspace, 'README.md'), '# Fixture\nimportant line\n');
   return HarnessRunRequestSchema.parse({
     schemaVersion: 1,
     agentRunId: createAgentRunId(),
@@ -40,7 +45,7 @@ async function request(root: string) {
     agentStackId: 'stack_glm_main',
     projectContextSnapshotId: createProjectContextSnapshotId(),
     workspace: {
-      runtimePath: root,
+      runtimePath: workspace,
       snapshotId: createSnapshotId(),
       writable: true,
       isolated: true,
@@ -203,10 +208,25 @@ describe('GLM ordered stage prompt behavior', () => {
         const running = (async () => {
           for await (const event of adapter.run(input)) events.push(event);
         })();
-        await blocked;
-        await vi.advanceTimersByTimeAsync(
-          mode === 'exhausted' ? 9000 : mode === 'report' ? 4050 : 6000,
+        // The clock is faked, so anything in the run that waits on a timer needs the test to move it. Step it in
+        // small amounts and let real file I/O finish between steps: a single jump can land before the adapter
+        // registers its deadline timer (or while it still waits on a start-up timer), and then nothing fires and the
+        // test hangs until its timeout.
+        let reachedBlock = false;
+        let settled = false;
+        void blocked.then(() => (reachedBlock = true));
+        void running.then(
+          () => (settled = true),
+          () => (settled = true),
         );
+        while (!reachedBlock && !settled) {
+          await realTick();
+          await vi.advanceTimersByTimeAsync(1);
+        }
+        while (!settled) {
+          await realTick();
+          await vi.advanceTimersByTimeAsync(50);
+        }
         await running;
         if (mode === 'exhausted') {
           expect(events.at(-1)).toMatchObject({
@@ -294,16 +314,18 @@ describe('GLM ordered stage prompt behavior', () => {
       const usageEvent = events.find((e) => e.type === 'usage.updated');
       // No self-challenge or refinement turn: plan, investigation, report.
       expect(usageEvent?.type === 'usage.updated' ? usageEvent.usage.turns : undefined).toBe(
-        depth === true ? 4 : 3,
+        depth === true ? 5 : 3,
       );
       expect(events.filter((e) => e.type === 'finding.submitted')).toHaveLength(1);
       if (depth)
         expect(events.some((e) => e.type === 'warning' && e.code === 'QA_CHALLENGE_NOT_RUN')).toBe(
           true,
         );
-      // Depth runs with most of the window unused add one deepening turn before the report.
+      // Depth runs with most of the window unused add one flow-exploration turn for the
+      // plan's critical flow and one deepening turn before the report.
       const deepened = depth === true;
-      expect(prompts).toHaveLength(deepened ? 4 : 3);
+      expect(prompts).toHaveLength(deepened ? 5 : 3);
+      expect(prompts.some((prompt) => prompt.includes('FLOW EXPLORATION'))).toBe(deepened);
       expect(prompts.some((prompt) => prompt.includes('DEEPENING PASS'))).toBe(deepened);
       expect(prompts.some((prompt) => prompt.includes('CHALLENGE YOUR OWN INVESTIGATION'))).toBe(
         false,
@@ -318,6 +340,9 @@ describe('GLM ordered stage prompt behavior', () => {
       expect(investigation).toContain('STAGE 2');
       expect(investigation).toContain('INVESTIGATE CHECK check_1');
       expect(investigation).toContain('Work ONLY on this check');
+      // Claude Code write-protects node_modules/.bin and lockfiles: installs go to .qa-tmp/deps
+      expect(investigation).toContain('Installs in this sandbox');
+      expect(investigation).toContain('.qa-tmp/deps');
       expect(investigation).toContain('counterexample');
       expect(investigation).toContain('Small fixture');
       expect(investigation).not.toContain(QA_SESSION_CONTRACT);
@@ -327,7 +352,7 @@ describe('GLM ordered stage prompt behavior', () => {
       expect(reporting).toContain('not product findings');
       expect(reporting).toContain('check_1');
       if (!deepened) expect(reporting).not.toContain(QA_SESSION_CONTRACT);
-      expect(prompts.join('\n').split(QA_SESSION_CONTRACT)).toHaveLength(depth === true ? 4 : 2);
+      expect(prompts.join('\n').split(QA_SESSION_CONTRACT)).toHaveLength(depth === true ? 5 : 2);
       expect(prompts.join('\n')).not.toContain('sentry-parity-secret-value');
     },
   );

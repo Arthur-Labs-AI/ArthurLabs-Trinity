@@ -15,7 +15,20 @@ export type OpenCodeHarnessErrorCode =
   | 'OPENCODE_SESSION_MISMATCH'
   | 'OPENCODE_PROTOCOL_INVALID'
   | 'OPENCODE_VERSION_MISMATCH'
-  | 'OPENCODE_UPSTREAM_FAILED';
+  | 'OPENCODE_UPSTREAM_FAILED'
+  | 'OPENCODE_PROVIDER_REFUSED';
+
+/**
+ * True when OpenCode reports that the model provider declined the content itself (a safety or
+ * policy filter), as opposed to an outage, a bad key or a limit. Worded after the providers' own
+ * messages, for example OpenAI's "flagged for possible cybersecurity risk".
+ */
+export function isProviderSafetyRefusal(cause: unknown): boolean {
+  const text = cause instanceof Error ? cause.message : typeof cause === 'string' ? cause : '';
+  return /flagged for possible (?:cyber)?security risk|cyber[- ]?permissive safeguards|content[_ ]filter|violates? (?:our|the) (?:usage )?polic/i.test(
+    text,
+  );
+}
 
 export class OpenCodeHarnessError extends Error {
   constructor(

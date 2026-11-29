@@ -12,7 +12,7 @@ afterEach(() => cleanup());
  * The advanced harness-binary section must exist with saveable fields:
  * without it the backend binary-override channel is unreachable from
  * Settings, and users cannot fix an unresolvable provider executable.
- * It lives collapsed under "Advanced runtime binaries"; the card itself
+ * It lives in the "Advanced runtime binaries" info box; the card itself
  * still renders every Linux-path executable field.
  */
 describe('Providers harness binary section', () => {
@@ -61,7 +61,8 @@ describe('Providers harness binary section', () => {
     expect(html).toContain('GLM');
     expect(html).toContain('OpenCode API key (Zen &amp; Go)');
     expect(html).toContain('OpenRouter API key (Pay-as-you-go)');
-    expect(html).toContain('<summary class="metadata">Explanation</summary>');
+    expect(html).toContain('aria-label="About OpenCode API key (Zen &amp; Go)"');
+    expect(html).toContain('aria-label="About OpenRouter API key (Pay-as-you-go)"');
     expect(html).toContain('API key');
     expect(html).toContain('Model');
     expect(html).toContain('Advanced runtime binaries');
@@ -69,8 +70,40 @@ describe('Providers harness binary section', () => {
     // Credential fields keep accessible labels so every value stays saveable.
     expect(html).toContain('Value for OPENCODE_API_KEY');
     expect(html).toContain('Value for OPENROUTER_API_KEY');
+    expect(html).toContain('OpenAI API key');
+    expect(html).toContain('Value for OPENAI_API_KEY');
+    expect(html).toContain('Value for SENTRY_CHATGPT_MODEL');
+    // The ChatGPT model is a picker of OpenAI models, like the other agents, with a button to update its list.
+    expect(html).toContain('aria-label="Value for SENTRY_CHATGPT_MODEL"');
+    expect(html).toContain('Update list');
+    expect(html).toContain('ChatGPT');
     expect(html).toContain('Value for DEEPSEEK_API_KEY');
     expect(html).toContain('Value for ANTHROPIC_AUTH_TOKEN');
+  });
+
+  it('offers a Claude card of its own, apart from the GLM token and endpoint', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(
+        QueryClientProvider,
+        { client: new QueryClient() },
+        React.createElement(MemoryRouter, null, React.createElement(Providers, null)),
+      ),
+    );
+    expect(html).toContain('Claude');
+    expect(html).toContain('Value for SENTRY_ANTHROPIC_MODEL');
+    expect(html).toContain('aria-label="Value for SENTRY_ANTHROPIC_MODEL"');
+    // Two ways to sign in, chosen with a switch like ChatGPT's: an Anthropic API key (shown by
+    // default) or a Claude account sign-in, never a pasted token field.
+    expect(html).toContain('Sign in with');
+    expect(html).toContain('Claude account');
+    expect(html).toContain('Value for ANTHROPIC_API_KEY');
+    expect(html).not.toContain('CLAUDE_CODE_OAUTH_TOKEN');
+    expect(html).toContain('Value for SENTRY_ANTHROPIC_REASONING');
+    // The effort setting appears once in the Claude card, not twice.
+    expect(html.split('Value for SENTRY_ANTHROPIC_REASONING').length - 1).toBe(1);
+    // The GLM agent keeps its own token and endpoint.
+    expect(html).toContain('Value for ANTHROPIC_AUTH_TOKEN');
+    expect(html).toContain('Value for ANTHROPIC_BASE_URL');
   });
 });
 

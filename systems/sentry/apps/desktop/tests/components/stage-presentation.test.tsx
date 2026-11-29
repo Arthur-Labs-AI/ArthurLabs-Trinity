@@ -37,6 +37,16 @@ function canvas(view?: ReturnType<typeof telemetry>, status = 'waiting') {
   );
 }
 
+/** Each stage row of the inspector as "label — state", read from the timeline. */
+function stageRows(): string[] {
+  return [...document.querySelectorAll('.stage-step')].map(
+    (row) =>
+      (row.querySelector('.stage-step-label')?.textContent ?? '') +
+      ' — ' +
+      (row.querySelector('.stage-step-state')?.textContent ?? ''),
+  );
+}
+
 describe('observed stage and activity presentation', () => {
   it('classifies generic output as Message and preserves content, time and agent attribution', () => {
     const event = {
@@ -64,13 +74,34 @@ describe('observed stage and activity presentation', () => {
       { type: 'agent.status', status: 'reporting', agentRunId: 'a', timestamp },
     ]);
     render(<AgentInspector data={{ view }} />);
-    expect(screen.getByText('Reporting — Active')).toBeTruthy();
-    expect(screen.getByText('Planning — Not observed')).toBeTruthy();
+    expect(stageRows()).toContain('Reporting — Active');
+    expect(stageRows()).toContain('Planning — No events');
     expect(view.currentStage).toBe('reporting');
     expect(view.stages.some((s) => s.state === 'completed')).toBe(false);
   });
 
-  it('a sparse historical completion displays missing milestones as Not observed', () => {
+  it('shows the stages as a timeline with how many were reached and a state on each step', () => {
+    const view = telemetry('completed', [
+      { type: 'file.read', relativePath: 'fixture.ts', agentRunId: 'a', timestamp },
+    ]);
+    render(<AgentInspector data={{ view }} />);
+    const timeline = screen.getByRole('region', { name: 'Stages' });
+    const steps = [...timeline.querySelectorAll('.stage-step')];
+    expect(steps).toHaveLength(view.stages.length);
+    expect(steps.map((step) => step.getAttribute('data-state'))).toEqual(
+      view.stages.map((stage) => stage.state),
+    );
+    // The count is the position of the furthest stage reached.
+    const furthest = view.stages.reduce(
+      (last, stage, index) => (stage.state === 'not_started' ? last : index),
+      -1,
+    );
+    expect(timeline.querySelector('.stage-timeline-count')?.textContent).toBe(
+      furthest + 1 + '/' + view.stages.length,
+    );
+  });
+
+  it('a sparse historical completion shows the milestones it passed as having no events', () => {
     const view = telemetry();
     render(<AgentInspector data={{ view }} />);
     for (const label of [
@@ -78,12 +109,12 @@ describe('observed stage and activity presentation', () => {
       'Planning',
       'Investigation',
       'Commands / Tests',
-      'Evidence',
       'Reporting',
+      'Evidence',
     ]) {
-      expect(screen.getByText(label + ' — Not observed')).toBeTruthy();
+      expect(stageRows()).toContain(label + ' — No events');
     }
-    expect(screen.getByText('Completed — Completed')).toBeTruthy();
+    expect(stageRows()).toContain('Completed — Completed');
     expect(screen.queryByText(/not_started|Not started/)).toBeNull();
     expect(view.stages.filter((s) => s.state === 'completed')).toHaveLength(1);
   });
@@ -93,11 +124,11 @@ describe('observed stage and activity presentation', () => {
       { type: 'file.read', relativePath: 'fixture.ts', agentRunId: 'a', timestamp },
     ]);
     render(<AgentInspector data={{ view }} />);
-    expect(screen.getByText('Investigation — Observed')).toBeTruthy();
+    expect(stageRows()).toContain('Investigation — Observed');
     cleanup();
     canvas(view);
     const stages = screen.getByRole('img', {
-      name: /Stage:.*Investigation Observed.*Commands \/ Tests Not observed/,
+      name: /Stage:.*Investigation Observed.*Commands \/ Tests No events/,
     });
     expect(stages.querySelector('[title="Investigation — Observed"]')?.className).toBe('observed');
     expect(screen.getByLabelText('OpenCode completed')).toBeTruthy();

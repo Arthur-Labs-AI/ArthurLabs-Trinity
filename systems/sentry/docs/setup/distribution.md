@@ -1,8 +1,8 @@
 # Installing a pinned Sentry Windows distribution
 
-The Windows patch release version is **1.0.2**, runtime protocol **1**, for
+The Windows release version is **2.0.5**, runtime protocol **1**, for
 **Windows 11 x64 + WSL2** (Ubuntu preferred). Packages remain unsigned ZIPs.
-See the [patch release notes](../releases/v1.0.2.md); the public Release page records
+See the [release notes](../releases/v2.0.5.md); the public Release page records
 availability, exact source identity and download checksums. Historical
 [v1.0.0 preparation evidence](https://github.com/Mert1026/Sentry/blob/v1.0.0/docs/releases/v1-phase-6-6-stable-readiness.md) retains
 its original source and scope.
@@ -33,10 +33,46 @@ setup/open does not require invoking disk reclamation. See the
 [Phase 6.5 correction handoff](https://github.com/Mert1026/Sentry/blob/v1.0.0/docs/releases/v1-phase-6-5-wsl-helper-hardening.md)
 for the original security fixtures; the stable handoff records integration checks.
 
+## Setup wizard (SentrySetup.exe)
+
+`SentrySetup-<version>-<sha12>-windows-x64.exe` is a click-through alternative to the
+steps below. It holds exactly the files of the matching ZIP and installs them in the same
+per-version folder (`%LOCALAPPDATA%\Sentry\distributions\<sha12>\…`). It then runs the
+archive's own setup one step at a time:
+
+1. check the PC (Windows 11 x64, hardware virtualization, WSL, disk space);
+2. install WSL2 (one administrator prompt; Windows usually needs one restart, after which
+   the wizard continues by itself at the next sign-in);
+3. install Ubuntu and create its Linux account, named after the Windows user, so Ubuntu's
+   first-run prompt never appears (the account has no password; set one with
+   `wsl -d Ubuntu -u root passwd <name>` if you need `sudo`);
+4. install Linux Node 22, pnpm, systemd, bubblewrap and socat as root inside WSL;
+5. run `sentry.ps1 setup`, then 6. `sentry.ps1 tools`.
+
+Every step is skipped when it is already done, so running the wizard again resumes after a
+failure. Its log is `%LOCALAPPDATA%\Sentry\logs\setup-wizard.log`. The wizard is unsigned:
+Windows SmartScreen may show "Windows protected your PC"; choose **More info → Run anyway**
+after checking the `.sha256` and attestation like the ZIP's.
+
+Uninstall it from **Settings → Apps → Installed apps → Sentry**. The uninstaller stops
+Sentry and removes the program folder, the shortcuts and the `sentry` command (when it
+starts this install). It then asks, every answer defaulting to **No**:
+
+- delete your Sentry data: `~/.local/share/sentry` in WSL (runtime, projects, runs,
+  findings, agent tools) and `%APPDATA%\@qa\desktop` (settings and saved provider keys),
+  shared by every Sentry version on the PC;
+- remove the Ubuntu that the wizard installed (`wsl --unregister`: everything inside it
+  is deleted);
+- remove WSL itself (`wsl --uninstall`, one administrator prompt), when the wizard
+  installed it and no other distribution is left.
+
+Ubuntu and WSL that were already on the PC are never offered for removal. Its log is
+`%LOCALAPPDATA%\Sentry\logs\uninstall.log`.
+
 ## Obtain, verify and extract
 
 The published Windows Stable archive is available on the
-[official Release page](https://github.com/Mert1026/Sentry/releases/tag/v1.0.2),
+[official Release page](https://github.com/Mert1026/Sentry/releases/tag/v2.0.5),
 including PowerShell commands that download both assets automatically.
 GitHub Actions artifacts are unsigned review candidates and expire after seven
 days; use those only when approved for testing. No GitHub token is embedded or
@@ -232,10 +268,10 @@ No AppImage/AUR/native package is promised.
 
 ## Explicit release upgrade, repair and source-beta migration
 
-For a published upgrade, use that new Release page's **Update an existing
-installation** PowerShell section. It must provide the real version, exact ZIP,
-source SHA and SHA256, automatic download/verification and a separate extraction
-directory; commands must work from any working directory. Stop the current
+For a published upgrade, download that release's update file
+(`sentry-<version>-<id>-windows-x64.zip`) and its `.sha256` file and run
+`sentry update <path-to-the-zip>`, as that version's release notes describe. It
+verifies the ZIP, extracts it into a separate directory and runs its setup. Stop the current
 installation and back up its actual data/profile first as described below.
 Run the new archive's setup/tools, open a new terminal, then verify `sentry version`,
 Environment's matching runtime, existing projects/history/provider settings and
@@ -243,7 +279,16 @@ Environment's matching runtime, existing projects/history/provider settings and
 stopped backup until acceptance. A new archive does not require deleting WSL or
 removing user data. Failed setup must preserve the prior active runtime.
 
-`sentry update` in an archive always refuses. It never follows origin/dev,
+`sentry update` in an archive installs only a ZIP you name: `sentry update <archive.zip>`. Download the ZIP
+and its `.sha256` file from the Release page into the same folder first. The command checks the checksum
+and, when the GitHub CLI (`gh`) is installed, the build attestation that shows the ZIP was built by this
+repository's workflow (without `gh` it warns that only the checksum was checked; a release built before attestations existed has none, so pass `-SkipAttestation` for it and accept a checksum-only check). It extracts the ZIP into
+`%LOCALAPPDATA%\Sentry\distributions\<id>`, validates it, and refuses the same or an older version, since
+an older program can corrupt data a newer one migrated. It asks before continuing (`-NonInteractive` skips the
+question), stops Desktop, saves a backup of the Desktop profile and the Linux data (database, accounts,
+projects; not the reinstallable tools) under `Documents\Sentry backups\<time>-before-<version>`, then
+runs the new archive's own `setup`. If setup fails, the previous install and runtime stay in place. The
+previous archive folder is kept until you delete it. The command never follows origin/dev,
 origin/main, or downloads another candidate. Source clones retain the development-only updater;
 pinned source-beta tags retain their existing refusal. Successful Windows v1.0.1 and later
 setup registers the per-user command for the chosen archive. Keep that directory

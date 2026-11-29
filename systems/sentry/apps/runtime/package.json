@@ -1,6 +1,6 @@
 {
   "name": "@qa/runtime",
-  "version": "1.0.2",
+  "version": "2.0.5",
   "private": true,
   "type": "module",
   "description": "Sentry WSL/Linux execution runtime host (stdio RPC server).",
@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@qa/domain": "workspace:*",
+    "@qa/harness-claude": "workspace:*",
     "@qa/harness-claude-code": "workspace:*",
     "@qa/harness-deepseek": "workspace:*",
     "@qa/harness-opencode": "workspace:*",

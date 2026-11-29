@@ -10,3 +10,8 @@ export * from './check-investigation.js';
 export * from './hazard-scan.js';
 export * from './context-budget.js';
 export * from './profile.js';
+export * from './toolchain-needs.js';
+export * from './retest.js';
+export * from './unreported.js';
+export * from './secrets-check.js';
+export * from './browser.js';

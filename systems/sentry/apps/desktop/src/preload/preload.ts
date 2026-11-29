@@ -22,7 +22,12 @@ async function pickDirectory(): Promise<string | null> {
   throw Object.assign(new Error('Directory picker failed'), { code: 'DIALOG_FAILED' });
 }
 
-const api: SentryDesktopApi & { dialogs: { pickDirectory(): Promise<string | null> } } = {
+const api: SentryDesktopApi & {
+  dialogs: {
+    pickDirectory(): Promise<string | null>;
+    pickTargets(projectId: string, kind: 'files' | 'folder'): Promise<string[]>;
+  };
+} = {
   projects: {
     list: () => invoke('projects:list', {}),
     add: (sourcePath: string) => invoke('projects:add', { sourcePath }),
@@ -42,6 +47,18 @@ const api: SentryDesktopApi & { dialogs: { pickDirectory(): Promise<string | nul
     buildProfile: (projectId: string, agentStackIds?: string[]) =>
       invoke(
         'projects:build-profile',
+        agentStackIds === undefined ? { projectId } : { projectId, agentStackIds },
+      ),
+    toolchainNeeds: (projectId: string) => invoke('projects:toolchain-needs', { projectId }),
+    toolchainSelection: (projectId: string) =>
+      invoke('projects:toolchain-selection', { projectId }),
+    findingsByRevision: (projectId: string) =>
+      invoke('projects:findings-by-revision', { projectId }),
+    saveFindingsExport: (projectId: string, request: import('@qa/schemas').FindingExportRequest) =>
+      invoke('projects:save-findings-export', { projectId, ...request }),
+    assessToolchains: (projectId: string, agentStackIds?: string[]) =>
+      invoke(
+        'projects:assess-toolchains',
         agentStackIds === undefined ? { projectId } : { projectId, agentStackIds },
       ),
   },
@@ -77,10 +94,31 @@ const api: SentryDesktopApi & { dialogs: { pickDirectory(): Promise<string | nul
         input?.agentStackIds === undefined ? {} : { agentStackIds: input.agentStackIds },
       ),
   },
+  models: {
+    catalog: () => invoke('models:catalog', {}),
+    refresh: () => invoke('models:refresh', {}),
+  },
   toolchains: {
     status: () => invoke('toolchains:status', {}),
     install: (packId: string, version: string) => invoke('toolchains:install', { packId, version }),
     remove: (packId: string, version: string) => invoke('toolchains:remove', { packId, version }),
+    customStatus: () => invoke('toolchains:custom-status', {}),
+    customInstall: (input: { name: string; command: string; pathEntries?: string[] }) =>
+      invoke('toolchains:custom-install', input),
+    customRemove: (name: string) => invoke('toolchains:custom-remove', { name }),
+  },
+  openai: {
+    accountStatus: () => invoke('openai:account-status', {}),
+    accountLogin: () => invoke('openai:account-login', {}),
+    accountCancelLogin: () => invoke('openai:account-cancel-login', {}),
+    accountLogout: () => invoke('openai:account-logout', {}),
+  },
+  claude: {
+    accountStatus: () => invoke('claude:account-status', {}),
+    accountLogin: () => invoke('claude:account-login', {}),
+    accountSubmitCode: (code: string) => invoke('claude:account-submit-code', { code }),
+    accountCancelLogin: () => invoke('claude:account-cancel-login', {}),
+    accountLogout: () => invoke('claude:account-logout', {}),
   },
   system: {
     info: () => invoke('system:info', {}),
@@ -92,6 +130,7 @@ const api: SentryDesktopApi & { dialogs: { pickDirectory(): Promise<string | nul
   },
   app: {
     setLanguage: (language: 'en' | 'bg') => invoke('app:set-language', { language }),
+    saveCliReference: () => invoke('app:save-cli-reference', {}),
   },
   runtime: {
     status: () => invoke('runtime:status', {}),
@@ -127,7 +166,10 @@ const api: SentryDesktopApi & { dialogs: { pickDirectory(): Promise<string | nul
       };
     },
   },
-  dialogs: { pickDirectory },
+  dialogs: {
+    pickDirectory,
+    pickTargets: (projectId, kind) => invoke('sentry:dialog:pick-targets', { projectId, kind }),
+  },
 };
 
 contextBridge.exposeInMainWorld('sentry', api);

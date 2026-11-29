@@ -9,6 +9,7 @@ import {
   type CheckInvestigationHooks,
   type HazardFile,
   type InvestigationTurn,
+  SECRETS_CHECK_NAME,
 } from '../src/index.js';
 import type { ObservedOperation } from '../src/pipeline.js';
 
@@ -54,6 +55,7 @@ function harness(
     plan: { plannedChecks: ['Check A', 'Check B'] },
     depth: undefined,
     operations: ops,
+    network: { webAccess: false },
     contextBudget: new ContextBudget(200_000),
     event: eventOf,
     streamTurn: (text) =>
@@ -105,6 +107,21 @@ describe('investigateChecks', () => {
     expect(prompts.filter((p) => p.includes('EXECUTION REQUIRED'))).toHaveLength(2);
     expect(codes(events).filter((c) => c === 'QA_EXECUTION_NUDGE')).toHaveLength(2);
     expect(value.unprovenChecks).toEqual(['Check A', 'Check B']);
+  });
+
+  it('never nudges or marks unproven the read-only Secrets check, while other checks still are', async () => {
+    const { hooks, prompts } = harness(
+      (_text, ops) => {
+        addOp(ops, 'bash', "grep -rInE 'AKIA' . || true", 0);
+        return { text: 'Searched the tree, nothing found.' };
+      },
+      { plan: { plannedChecks: ['Check A', SECRETS_CHECK_NAME] } },
+    );
+    const { events, value } = await drain(investigateChecks(hooks));
+    // Check A ran only a grep, so it is nudged and unproven; the Secrets check is neither.
+    expect(prompts.filter((p) => p.includes('EXECUTION REQUIRED'))).toHaveLength(1);
+    expect(codes(events).filter((c) => c === 'QA_EXECUTION_NUDGE')).toHaveLength(1);
+    expect(value.unprovenChecks).toEqual(['Check A']);
   });
 
   it('does not nudge a turn whose executed probe failed', async () => {
@@ -374,16 +391,35 @@ describe('investigateChecks second pass', () => {
     undecided: string[];
     clockPerTurnMin: number;
     depth?: boolean;
+    profile?: 'fast' | 'full';
     leadsOnFirstPass?: boolean;
     hazards?: HazardFile[];
+    browserLauncher?: string;
+    flows?: string[];
+    rootCauseOnFirstPass?: boolean;
+    /** A turn whose prompt contains this text reports a reproduced defect ("Root cause:"). */
+    defectIn?: string;
   }) {
     const start = Date.now();
     const clock = { t: start };
     const prompts: string[] = [];
     const reportContexts: string[] = [];
     const { hooks } = harness(() => ({ text: 'unused' }), {
-      plan: { plannedChecks: options.checks },
-      ...(options.depth === false ? {} : { depth: { deadlineAt: start + 172 * MIN } }),
+      plan: {
+        plannedChecks: options.checks,
+        ...(options.flows === undefined ? {} : { criticalFlows: options.flows }),
+      },
+      ...(options.browserLauncher === undefined
+        ? {}
+        : { network: { webAccess: false, browserLauncher: options.browserLauncher } }),
+      ...(options.depth === false
+        ? {}
+        : {
+            depth: {
+              deadlineAt: start + 172 * MIN,
+              ...(options.profile === undefined ? {} : { profile: options.profile }),
+            },
+          }),
       now: () => clock.t,
       ...(options.hazards === undefined ? {} : { hazardFiles: async () => options.hazards! }),
       startReportContext: async (conclusions: string) => {
@@ -402,24 +438,38 @@ describe('investigateChecks second pass', () => {
             deepen ||
             text.includes('LEAD FOLLOW-UP') ||
             text.includes('HAZARD SWEEP') ||
+            text.includes('FLOW EXPLORATION') ||
             !options.undecided.includes(name)
           )
             addOp(hooks.operations as Ops, 'bash', 'node probe-' + prompts.length + '.mjs', 0);
           else addOp(hooks.operations as Ops, 'read', 'src/' + prompts.length + '.ts');
           yield eventOf({ type: 'tool.completed' });
           const lead = text.includes('LEAD FOLLOW-UP');
+          const flow = text.includes('FLOW EXPLORATION');
           return {
             text:
-              (lead
-                ? 'lead looked at: '
-                : deepen
-                  ? 'deepened: '
-                  : second
-                    ? 'second pass: '
-                    : 'first pass: ') +
+              (flow
+                ? 'flow explored: '
+                : lead
+                  ? 'lead looked at: '
+                  : deepen
+                    ? 'deepened: '
+                    : second
+                      ? 'second pass: '
+                      : 'first pass: ') +
               name +
-              (options.leadsOnFirstPass && !deepen && !second && !lead && name === 'Check A'
+              (options.leadsOnFirstPass && !deepen && !second && !lead && name.endsWith('Check A')
                 ? '\nLeads: symlink import fails; cleanup removes the root'
+                : '') +
+              // a long first-pass note whose traced cause sits past its first 500 characters
+              (options.rootCauseOnFirstPass && !deepen && !second && !lead && !flow
+                ? '\n' +
+                  'x'.repeat(700) +
+                  '\nBreaks attempted: slice(-3) on an unknown-size Seq' +
+                  '\nRoot cause: src/Operations.js sliceFactory resolves NaN|0 to 0'
+                : '') +
+              (options.defectIn !== undefined && text.includes(options.defectIn)
+                ? '\nRoot cause: src/x.js f() returns the wrong slot'
                 : ''),
           };
         })(),
@@ -447,6 +497,47 @@ describe('investigateChecks second pass', () => {
     expect(reportContexts[0]).toContain('second pass: Check B');
   });
 
+  it('repeats the browser instructions in every follow-up pass, which starts a fresh session', async () => {
+    const launcher = '/home/u/.local/share/sentry/tools/browser/launch.mjs';
+    const withBrowser = scenario({
+      checks: ['Check A', 'Check B', 'Check C', 'Check D', 'Check E'],
+      undecided: ['Check B'],
+      clockPerTurnMin: 2,
+      browserLauncher: launcher,
+    });
+    await drain(investigateChecks(withBrowser.hooks));
+    const followUps = withBrowser.prompts.filter(
+      (p) => p.includes('SECOND PASS') || p.includes('DEEPENING PASS'),
+    );
+    expect(followUps.length).toBeGreaterThan(1);
+    for (const prompt of followUps) expect(prompt).toContain(JSON.stringify(launcher));
+    const without = scenario({
+      checks: ['Check A', 'Check B', 'Check C', 'Check D', 'Check E'],
+      undecided: ['Check B'],
+      clockPerTurnMin: 2,
+    });
+    await drain(investigateChecks(without.hooks));
+    expect(without.prompts.some((p) => p.includes('headless browser'))).toBe(false);
+  });
+
+  it("repeats the agent's sandbox notes in every follow-up pass and extra turn", async () => {
+    const note = 'Installs in this sandbox: use .qa-tmp/deps.';
+    const run = scenario({
+      checks: ['Check A', 'Check B', 'Check C'],
+      undecided: ['Check B'],
+      clockPerTurnMin: 2,
+      flows: ['Flow one'],
+    });
+    await drain(
+      investigateChecks({ ...run.hooks, network: { webAccess: false, sandboxNotes: [note] } }),
+    );
+    const followUps = run.prompts.filter((p) =>
+      /SECOND PASS|DEEPENING PASS|FLOW EXPLORATION/.test(p),
+    );
+    expect(followUps.length).toBeGreaterThan(2);
+    for (const prompt of followUps) expect(prompt).toContain(note);
+  });
+
   it('deepens the thinnest decided checks when most of the window is unused', async () => {
     const { hooks, prompts, reportContexts } = scenario({
       checks: ['Check A', 'Check B', 'Check C', 'Check D', 'Check E'],
@@ -468,6 +559,74 @@ describe('investigateChecks second pass', () => {
     expect(deepening[0]).toContain('NOT a result');
   });
 
+  it('keeps a first-pass root cause in the note when the check is deepened', async () => {
+    // run_01M88XS8P6: the deepened benchmark check lost its cause, the note kept only its first 500 characters
+    const { hooks, reportContexts } = scenario({
+      checks: ['Check A', 'Check B', 'Check C'],
+      undecided: [],
+      clockPerTurnMin: 2,
+      rootCauseOnFirstPass: true,
+    });
+    const { value } = await drain(investigateChecks(hooks));
+    expect(value.checkConclusions[0]).toContain('deepened: Check A');
+    expect(value.checkConclusions[0]).toContain(
+      'Root cause: src/Operations.js sliceFactory resolves NaN|0 to 0',
+    );
+    expect(reportContexts.at(-1)).toContain('sliceFactory resolves NaN|0 to 0');
+  });
+
+  it('exercises each critical flow end to end after the leads and before the deepening', async () => {
+    const { hooks, prompts, reportContexts } = scenario({
+      checks: ['Check A', 'Check B', 'Check C'],
+      undecided: [],
+      clockPerTurnMin: 2,
+      flows: [
+        'Seq chains: filter then slice (src/Operations.js)',
+        'Map insert and remove',
+        'fromJS and toJS',
+        'Hashing',
+        'Record defaults',
+        'Stack push and pop',
+      ],
+    });
+    const { events, value } = await drain(investigateChecks(hooks));
+    const deepen = events.find(
+      (event) => event.type === 'warning' && (event as { code?: string }).code === 'QA_DEEPEN_PASS',
+    ) as { message?: string } | undefined;
+    expect(deepen?.message).toContain('exercising 5 critical flow(s)');
+    // the status line names each extra turn instead of staying on the last check
+    const statuses = events
+      .filter((event) => event.type === 'agent.status')
+      .map((event) => (event as { message?: string }).message ?? '');
+    expect(statuses).toContain(
+      'Test is exploring critical flow 1/5: Seq chains: filter then slice (src/Operations.js)',
+    );
+    expect(statuses.some((s) => s.includes('is deepening check '))).toBe(true);
+    const lastCheck = statuses.findIndex((s) => s.includes('investigating check 3/3'));
+    const firstFlowStatus = statuses.findIndex((s) => s.includes('exploring critical flow 1/5'));
+    expect(firstFlowStatus).toBeGreaterThan(lastCheck);
+    const flowPrompts = prompts.filter((p) => p.includes('FLOW EXPLORATION'));
+    // at most five flows, in plan order (riskiest first), each in its own turn
+    expect(flowPrompts).toHaveLength(5);
+    expect(flowPrompts[0]).toContain('filter then slice');
+    expect(flowPrompts[4]).toContain('Record defaults');
+    expect(flowPrompts.some((p) => p.includes('Stack push and pop'))).toBe(false);
+    // the turn knows which probes already ran and is told to test what comments claim
+    expect(flowPrompts[0]).toContain('node probe-');
+    expect(flowPrompts[0]).toContain('comment says a case is handled');
+    // flows come before the deepening turns
+    const firstFlow = prompts.findIndex((p) => p.includes('FLOW EXPLORATION'));
+    const firstDeepen = prompts.findIndex((p) => p.includes('DEEPENING PASS'));
+    expect(firstFlow).toBeGreaterThan(-1);
+    expect(firstFlow).toBeLessThan(firstDeepen);
+    // each proved flow gets its own note after the planned checks; the checks keep theirs
+    expect(value.checkConclusions[3]).toContain('FLOW EXPLORATION of Seq chains');
+    expect(value.checkConclusions[3]).toContain('flow explored:');
+    expect(value.checkConclusions[5]).toContain('FLOW EXPLORATION of fromJS and toJS');
+    expect(value.checkConclusions[0]).not.toContain('flow explored');
+    expect(reportContexts.at(-1)).toContain('"check":"flow-exploration"');
+  });
+
   it('follows up off-check leads in their own turns before deepening', async () => {
     const { hooks, prompts, reportContexts } = scenario({
       checks: ['Check A', 'Check B', 'Check C'],
@@ -487,6 +646,90 @@ describe('investigateChecks second pass', () => {
     expect(value.checkConclusions[0]).toContain('LEAD (symlink import fails)');
     expect(value.checkConclusions[0]).toContain('lead looked at: Check A');
     expect(reportContexts.at(-1)).toContain('LEAD (cleanup removes the root)');
+  });
+
+  describe('stop extra rounds when idle (per-agent setting)', () => {
+    const flows = ['Flow one', 'Flow two', 'Flow three', 'Flow four'];
+    const hazards = [{ file: 'packages/wipe/src/index.ts', hazards: ['deletes files'], score: 4 }];
+    const extraTurns = (prompts: string[]) =>
+      prompts.filter((p) => /FLOW EXPLORATION|DEEPENING PASS|LEAD FOLLOW-UP|HAZARD SWEEP/.test(p));
+
+    it('is off by default: every extra turn runs', async () => {
+      const { hooks, prompts } = scenario({
+        checks: ['Check A', 'Check B', 'Check C'],
+        undecided: [],
+        clockPerTurnMin: 2,
+        flows,
+        hazards,
+      });
+      const { events } = await drain(investigateChecks(hooks));
+      expect(codes(events)).not.toContain('QA_EXTRA_ROUNDS_STOPPED');
+      // four flows, three deepening turns and one sweep file
+      expect(extraTurns(prompts)).toHaveLength(8);
+    });
+
+    it('stops after two extra turns with no new defect, skips the sweep, and still reports', async () => {
+      const { hooks, prompts, reportContexts } = scenario({
+        checks: ['Check A', 'Check B', 'Check C'],
+        undecided: [],
+        clockPerTurnMin: 2,
+        flows,
+        hazards,
+      });
+      const { events, value } = await drain(
+        investigateChecks({ ...hooks, stopExtraRoundsWhenIdle: true }),
+      );
+      expect(extraTurns(prompts)).toHaveLength(2);
+      expect(prompts.some((p) => p.includes('HAZARD SWEEP'))).toBe(false);
+      const stop = events.find(
+        (e) => e.type === 'warning' && (e as { code?: string }).code === 'QA_EXTRA_ROUNDS_STOPPED',
+      ) as { message?: string } | undefined;
+      expect(stop?.message).toContain('The last 2 extra turns reproduced no new defect');
+      expect(stop?.message).toContain('5 turn(s) left in this round');
+      expect(codes(events)).not.toContain('QA_HAZARD_SWEEP');
+      // the planned checks keep their notes and the report context is still written
+      expect(value.checkConclusions[0]).toContain('first pass: Check A');
+      expect(reportContexts.length).toBeGreaterThan(0);
+    });
+
+    it('keeps going while turns keep finding defects', async () => {
+      const { hooks, prompts } = scenario({
+        checks: ['Check A', 'Check B', 'Check C'],
+        undecided: [],
+        clockPerTurnMin: 2,
+        flows,
+        hazards,
+        // the second flow finds a defect, which resets the count
+        defectIn: 'Flow two',
+      });
+      const { events } = await drain(
+        investigateChecks({ ...hooks, stopExtraRoundsWhenIdle: true }),
+      );
+      // flow one (idle 1), flow two (defect, back to 0), flows three and four (idle 2): then stop
+      expect(extraTurns(prompts)).toHaveLength(4);
+      expect(codes(events)).toContain('QA_EXTRA_ROUNDS_STOPPED');
+    });
+
+    it('never cuts the second pass on undecided checks', async () => {
+      const { hooks, prompts } = scenario({
+        checks: ['Check A', 'Check B', 'Check C'],
+        undecided: ['Check B'],
+        clockPerTurnMin: 2,
+        flows,
+      });
+      await drain(investigateChecks({ ...hooks, stopExtraRoundsWhenIdle: true }));
+      expect(prompts.some((p) => p.includes('SECOND PASS'))).toBe(true);
+    });
+
+    it('reads the setting from the runtime value', async () => {
+      const { stopExtraRoundsWhenIdle, reportsDefect } = await import('../src/index.js');
+      expect(stopExtraRoundsWhenIdle('on')).toBe(true);
+      expect(stopExtraRoundsWhenIdle('1')).toBe(true);
+      expect(stopExtraRoundsWhenIdle(undefined)).toBe(false);
+      expect(stopExtraRoundsWhenIdle('off')).toBe(false);
+      expect(reportsDefect('done\nBreaks attempted: x\nRoot cause: not traced')).toBe(true);
+      expect(reportsDefect('done\nBreaks attempted: x\nLeads: none')).toBe(false);
+    });
   });
 
   it('sweeps host-flagged risky files, unreached ones first, and keeps the statement', async () => {
@@ -532,6 +775,77 @@ describe('investigateChecks second pass', () => {
     const context = reportContexts.at(-1) ?? '';
     for (const file of ['wipe', 'fresh', 'probed']) expect(context).toContain('packages/' + file);
     expect(context).toContain('hazard-sweep');
+  });
+
+  it('never follows leads, deepens or sweeps files in a retest, which only answers its own checks', async () => {
+    const hazards = [{ file: 'packages/wipe/src/index.ts', hazards: ['deletes files'], score: 4 }];
+    const retest = scenario({
+      checks: ['Retest #1: Check A', 'Retest #2: Check B', 'Retest #3: Check C'],
+      undecided: [],
+      clockPerTurnMin: 2,
+      leadsOnFirstPass: true,
+      hazards,
+    });
+    const { events } = await drain(investigateChecks(retest.hooks));
+    // One turn per finding and nothing after them, although time, leads and risky files remain.
+    expect(retest.prompts).toHaveLength(3);
+    const seen = codes(events);
+    for (const code of ['QA_DEEPEN_PASS', 'QA_HAZARD_SWEEP', 'QA_HAZARD_SWEEP_TURN'])
+      expect(seen).not.toContain(code);
+    // The very same situation with ordinary checks does all three.
+    const ordinary = scenario({
+      checks: ['Check A', 'Check B', 'Check C'],
+      undecided: [],
+      clockPerTurnMin: 2,
+      leadsOnFirstPass: true,
+      hazards,
+    });
+    const normal = codes((await drain(investigateChecks(ordinary.hooks))).events);
+    expect(normal).toContain('QA_DEEPEN_PASS');
+    expect(normal).toContain('QA_HAZARD_SWEEP');
+    expect(ordinary.prompts.length).toBeGreaterThan(3);
+  });
+
+  it('a Fast run stops after its checks: no deepening and no hazard sweep, where Full does both', async () => {
+    const situation = {
+      checks: ['Check A', 'Check B', 'Check C'],
+      undecided: [] as string[],
+      clockPerTurnMin: 2,
+      leadsOnFirstPass: true,
+      hazards: [{ file: 'packages/wipe/src/index.ts', hazards: ['deletes files'], score: 4 }],
+    };
+    const fast = scenario({ ...situation, profile: 'fast' });
+    const fastCodes = codes((await drain(investigateChecks(fast.hooks))).events);
+    for (const code of ['QA_DEEPEN_PASS', 'QA_HAZARD_SWEEP', 'QA_HAZARD_SWEEP_TURN'])
+      expect(fastCodes).not.toContain(code);
+    expect(fast.prompts).toHaveLength(3);
+    // The same situation as a Full run does both extras.
+    const full = scenario({ ...situation, profile: 'full' });
+    const fullCodes = codes((await drain(investigateChecks(full.hooks))).events);
+    expect(fullCodes).toContain('QA_DEEPEN_PASS');
+    expect(fullCodes).toContain('QA_HAZARD_SWEEP');
+  });
+
+  it('a Fast run still gives an undecided check its second pass', async () => {
+    const fast = scenario({
+      checks: ['Check A', 'Check B'],
+      undecided: ['Check B'],
+      clockPerTurnMin: 2,
+      profile: 'fast',
+    });
+    const { events } = await drain(investigateChecks(fast.hooks));
+    expect(codes(events)).toContain('QA_SECOND_PASS');
+  });
+
+  it('still gives an undecided retest check its second pass', async () => {
+    const retest = scenario({
+      checks: ['Retest #1: Check A', 'Retest #2: Check B'],
+      undecided: ['Retest #2: Check B'],
+      clockPerTurnMin: 2,
+    });
+    const { events } = await drain(investigateChecks(retest.hooks));
+    expect(codes(events)).toContain('QA_SECOND_PASS');
+    expect(retest.prompts.filter((p) => p.includes('SECOND PASS'))).toHaveLength(1);
   });
 
   it('skips the sweep when the adapter provides no hazard source', async () => {
@@ -612,6 +926,136 @@ describe('investigateChecks second pass', () => {
     );
     expect(prompts.filter((p) => p.includes('SECOND PASS')).length).toBeLessThanOrEqual(3);
     expect(value.checkConclusions).toHaveLength(5);
+  });
+});
+
+describe('investigateChecks reporting after an extension turn that died', () => {
+  const MIN = 60_000;
+
+  it('starts the report in a fresh context even though no extension turn finished', async () => {
+    const start = Date.now();
+    const clock = { t: start };
+    let dead = false;
+    let reportContexts = 0;
+    const { hooks } = harness(() => ({ text: 'unused' }), {
+      plan: { plannedChecks: ['Check A'] },
+      depth: { deadlineAt: start + 172 * MIN },
+      now: () => clock.t,
+      hazardFiles: async () => [
+        {
+          file: 'packages/risky/src/index.ts',
+          hazards: ['deletes files or directories'],
+          score: 5,
+        },
+      ],
+      stop: async () => {
+        dead = true;
+      },
+      freshSession: async () => {
+        dead = false;
+      },
+      startReportContext: async () => {
+        reportContexts += 1;
+        dead = false;
+      },
+      streamTurn: (text: string) =>
+        (async function* () {
+          clock.t += MIN;
+          if (dead) throw new Error('OpenCode session was aborted.');
+          if (text.includes('DEEPENING PASS') || text.includes('HAZARD SWEEP')) {
+            // The extension turn dies and its error is swallowed: extra work only.
+            dead = true;
+            yield* [];
+            throw new Error('OpenCode session was aborted.');
+          }
+          addOp(hooks.operations as Ops, 'bash', 'node probe.mjs', 0);
+          yield eventOf({ type: 'tool.completed' });
+          return { text: 'first pass ok' };
+        })(),
+    });
+    const { value } = await drain(investigateChecks(hooks));
+    expect(value.checkConclusions[0]).toBe('first pass ok');
+    // Before: the report was handed the dead session and the whole run failed at the last step.
+    expect(reportContexts).toBeGreaterThanOrEqual(1);
+    expect(dead).toBe(false);
+  }, 30_000);
+
+  it('also starts a fresh report context when the last main turn was stopped', async () => {
+    let dead = false;
+    let reportContexts = 0;
+    const { hooks } = harness(() => ({ text: 'unused' }), {
+      plan: { plannedChecks: ['Check A'] },
+      stop: async () => {
+        dead = true;
+      },
+      startReportContext: async () => {
+        reportContexts += 1;
+        dead = false;
+      },
+      streamTurn: () =>
+        (async function* () {
+          if (dead) throw new Error('OpenCode session was aborted.');
+          // The same command fails again and again until the watchdog stops the turn.
+          for (let i = 0; i < 6; i += 1) {
+            await new Promise((resolve) => setTimeout(resolve, 200));
+            addOp(hooks.operations as Ops, 'bash', 'vitest run a.test.ts', 1);
+            yield eventOf({ type: 'tool.completed' });
+          }
+          return { text: 'unreached' };
+        })(),
+    });
+    await drain(investigateChecks(hooks));
+    expect(reportContexts).toBeGreaterThanOrEqual(1);
+  }, 30_000);
+});
+
+describe('investigateChecks when the provider declines a check', () => {
+  it('reports that check inconclusive and carries on with the rest in a fresh session', async () => {
+    let fresh = 0;
+    const prompts: string[] = [];
+    const { hooks } = harness(() => ({ text: 'unused' }), {
+      plan: { plannedChecks: ['Check A', 'Check B', 'Check C'] },
+      freshSession: async () => {
+        fresh += 1;
+      },
+      isProviderRefusal: (cause: unknown) =>
+        cause instanceof Error && /flagged for possible cybersecurity risk/.test(cause.message),
+      streamTurn: (text: string) =>
+        (async function* () {
+          prompts.push(text);
+          const alias = /CHECK (check_\d)/.exec(text)?.[1] ?? '';
+          const name = 'Check ' + 'ABC'[Number(alias.replace('check_', '')) - 1];
+          if (name === 'Check B') {
+            yield* [];
+            throw new Error('This content was flagged for possible cybersecurity risk.');
+          }
+          addOp(hooks.operations as Ops, 'bash', 'node probe-' + prompts.length + '.mjs', 0);
+          yield eventOf({ type: 'tool.completed' });
+          return { text: 'ok ' + name };
+        })(),
+    });
+    const { events, value } = await drain(investigateChecks(hooks));
+    expect(codes(events)).toContain('QA_PROVIDER_REFUSED');
+    // The refused check is inconclusive; the checks before and after it are decided as usual.
+    expect(value.blockedChecks).toContain('Check B');
+    expect(value.checkConclusions[0]).toBe('ok Check A');
+    expect(value.checkConclusions[2]).toBe('ok Check C');
+    // The next check did not run inside the declined session.
+    expect(fresh).toBeGreaterThanOrEqual(1);
+  }, 30_000);
+
+  it('still fails the agent for a provider error that is not a safety refusal', async () => {
+    const { hooks } = harness(() => ({ text: 'unused' }), {
+      plan: { plannedChecks: ['Check A'] },
+      isProviderRefusal: (cause: unknown) =>
+        cause instanceof Error && /flagged for possible cybersecurity risk/.test(cause.message),
+      streamTurn: () =>
+        (async function* (): AsyncGenerator<HarnessEvent, InvestigationTurn> {
+          yield* [];
+          throw new Error('invalid api key');
+        })(),
+    });
+    await expect(drain(investigateChecks(hooks))).rejects.toThrow('invalid api key');
   });
 });
 

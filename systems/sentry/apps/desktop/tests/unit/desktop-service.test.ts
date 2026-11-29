@@ -87,6 +87,28 @@ async function harness() {
 }
 
 describe('desktop RPC adapter', () => {
+  it('forwards the notes for all agents and for single agents to the runtime', async () => {
+    const h = await harness();
+    const id = 'proj_01K7777777777777777777A8W1';
+    await h.service.startRun(id, {
+      mode: 'full',
+      instructions: 'Focus on login.',
+      agentInstructions: { stack_opencode_main: 'Check the parser.' },
+    });
+    const call = h.seen.filter((c) => c.method === 'runs.start').at(-1);
+    expect(call?.params).toMatchObject({
+      instructions: 'Focus on login.',
+      agentInstructions: { stack_opencode_main: 'Check the parser.' },
+    });
+    await h.service.startRun(id, { mode: 'full' });
+    const plain = h.seen.filter((c) => c.method === 'runs.start').at(-1);
+    expect(plain?.params).not.toHaveProperty('agentInstructions');
+    expect(plain?.params).not.toHaveProperty('instructions');
+    await expect(
+      h.service.startRun(id, { mode: 'full', agentInstructions: { stack_opencode_main: '' } }),
+    ).rejects.toThrow();
+  });
+
   it('forwards startRun without a simulation executionKind', async () => {
     const h = await harness();
     const operation = await h.service.startRun('proj_01K7777777777777777777A8W1', { mode: 'full' });
@@ -206,5 +228,132 @@ describe('desktop RPC adapter', () => {
     const gate = await h.service.preRunGate(['stack_deepseek_main']);
     expect(gate.ready).toBe(true);
     expect(h.seen.some((c) => c.method === 'production.preRunGate')).toBe(true);
+  });
+});
+
+describe('stop extra rounds when idle reaches the runtime for every agent', () => {
+  it('pushes true for each agent that has it on and false for the rest', async () => {
+    const h = await harness();
+    await h.service.providerSaveKey('SENTRY_ANTHROPIC_STOP_IDLE', 'on');
+    await h.service.providerSaveKey('SENTRY_DEEPSEEK_STOP_IDLE', 'on');
+    await h.service.pushRuntimeConfiguration();
+    const pushed = h.seen.filter((c) => c.method === 'runtime.configure').at(-1);
+    expect(pushed?.params).toMatchObject({
+      stopIdle: { claude: true, deepseek: true, opencode: false, chatgpt: false, glm: false },
+    });
+    await h.service.providerClearKey('SENTRY_ANTHROPIC_STOP_IDLE');
+    await h.service.pushRuntimeConfiguration();
+    const again = h.seen.filter((c) => c.method === 'runtime.configure').at(-1);
+    expect(again?.params).toMatchObject({ stopIdle: { claude: false, deepseek: true } });
+  });
+});
+
+describe('reasoning effort reaches the runtime for every agent', () => {
+  it('pushes each agent its own level and "default" for the rest', async () => {
+    const h = await harness();
+    await h.service.providerSaveKey('SENTRY_GLM_REASONING', 'xhigh');
+    await h.service.providerSaveKey('SENTRY_DEEPSEEK_REASONING', 'off');
+    await h.service.providerSaveKey('SENTRY_CHATGPT_REASONING', 'high');
+    await h.service.pushRuntimeConfiguration();
+    const pushed = h.seen.filter((c) => c.method === 'runtime.configure').at(-1);
+    expect(pushed?.params).toMatchObject({
+      reasoningEffort: { glm: 'xhigh', deepseek: 'off', chatgpt: 'high', opencode: 'default' },
+    });
+    // A level that agent's tool does not take is never passed on.
+    await h.service.providerSaveKey('SENTRY_DEEPSEEK_REASONING', 'medium');
+    await h.service.pushRuntimeConfiguration();
+    const again = h.seen.filter((c) => c.method === 'runtime.configure').at(-1);
+    expect(again?.params).toMatchObject({ reasoningEffort: { deepseek: 'default' } });
+  });
+});
+
+describe('run time limit and depth reach the runtime', () => {
+  it('gives a run the window chosen in Settings, and a run with its own window keeps it', async () => {
+    const h = await harness();
+    const id = 'proj_01K7777777777777777777A8W1';
+    const started = () => h.seen.filter((c) => c.method === 'runs.start').at(-1)?.params;
+    // Nothing chosen: no window is sent, so the runtime applies its 3 hour default.
+    await h.service.startRun(id, { mode: 'full' });
+    expect(started()).not.toHaveProperty('runTimeoutMs');
+    await h.service.providerSaveKey('SENTRY_RUN_TIME_LIMIT_MS', '21600000');
+    await h.service.startRun(id, { mode: 'full' });
+    expect(started()).toMatchObject({ runTimeoutMs: 21_600_000 });
+    await h.service.startRun(id, { mode: 'full', runTimeoutMs: 1_800_000 });
+    expect(started()).toMatchObject({ runTimeoutMs: 1_800_000 });
+    // A saved value that is out of range is ignored.
+    await h.service.providerSaveKey('SENTRY_RUN_TIME_LIMIT_MS', '1000');
+    await h.service.startRun(id, { mode: 'full' });
+    expect(started()).not.toHaveProperty('runTimeoutMs');
+  });
+
+  it('limits the notes to 5,000 characters unless Settings → Application allows more', async () => {
+    const h = await harness();
+    const id = 'proj_01K7777777777777777777A8W1';
+    const long = 'x'.repeat(6000);
+    await expect(h.service.startRun(id, { mode: 'full', instructions: long })).rejects.toThrow(
+      /at most 5000 characters/,
+    );
+    await expect(
+      h.service.startRun(id, { mode: 'full', agentInstructions: { stack_opencode_main: long } }),
+    ).rejects.toThrow(/at most 5000 characters/);
+    await h.service.providerSaveKey('SENTRY_NOTE_LIMIT_CHARS', '20000');
+    await h.service.startRun(id, { mode: 'full', instructions: long });
+    expect(h.seen.filter((c) => c.method === 'runs.start').at(-1)?.params).toMatchObject({
+      instructions: long,
+    });
+    // No limit takes a very long note, up to the outer bound.
+    await h.service.providerSaveKey('SENTRY_NOTE_LIMIT_CHARS', '1000000');
+    await h.service.startRun(id, { mode: 'full', instructions: 'y'.repeat(300_000) });
+    await expect(
+      h.service.startRun(id, { mode: 'full', instructions: 'z'.repeat(1_000_001) }),
+    ).rejects.toThrow();
+    // A saved value out of range is ignored: back to 5,000.
+    await h.service.providerSaveKey('SENTRY_NOTE_LIMIT_CHARS', '10');
+    await expect(h.service.startRun(id, { mode: 'full', instructions: long })).rejects.toThrow(
+      /at most 5000 characters/,
+    );
+  });
+
+  it('sets the note limit through settings, and refuses a value outside the range', async () => {
+    const h = await harness();
+    const note = (value: string) => h.service.setRunSetting({ setting: 'note-limit', value });
+    expect(await note('20000')).toEqual({ chars: 20000, isDefault: false, unlimited: false });
+    expect(h.credentials.getValue('SENTRY_NOTE_LIMIT_CHARS')).toBe('20000');
+    expect(await note('none')).toEqual({ chars: 1_000_000, isDefault: false, unlimited: true });
+    expect(h.credentials.getValue('SENTRY_NOTE_LIMIT_CHARS')).toBe('1000000');
+    expect(await note('default')).toEqual({ chars: 5000, isDefault: true, unlimited: false });
+    expect(h.credentials.getValue('SENTRY_NOTE_LIMIT_CHARS')).toBeUndefined();
+    for (const bad of ['499', '200001', '999999', 'x', '1e5'])
+      await expect(note(bad), bad).rejects.toThrow(/note limit must be/);
+  });
+
+  it('forwards the run depth', async () => {
+    const h = await harness();
+    const id = 'proj_01K7777777777777777777A8W1';
+    const started = () => h.seen.filter((c) => c.method === 'runs.start').at(-1)?.params;
+    await h.service.startRun(id, { mode: 'full', depth: 'fast' });
+    expect(started()).toMatchObject({ depth: 'fast' });
+    await h.service.startRun(id, { mode: 'full' });
+    expect(started()).not.toHaveProperty('depth');
+    await expect(h.service.startRun(id, { mode: 'full', depth: 'turbo' })).rejects.toThrow();
+  });
+});
+
+describe('findings export through the service', () => {
+  it('asks the runtime for the files and checks the request first', async () => {
+    const h = await harness();
+    const id = 'proj_01K7777777777777777777A8W1';
+    const selection = { runId: 'run_01K7777777777777777777A8W1' };
+    await h.service.exportFindings(id, { format: 'markdown', selection });
+    expect(h.seen.filter((c) => c.method === 'projects.exportFindings').at(-1)?.params).toEqual({
+      projectId: id,
+      format: 'markdown',
+      selection,
+    });
+    const before = h.seen.length;
+    await expect(h.service.exportFindings(id, { format: 'pdf', selection })).rejects.toThrow();
+    await expect(h.service.exportFindings('', { format: 'text', selection })).rejects.toThrow();
+    // Nothing reached the runtime for a request that was refused.
+    expect(h.seen).toHaveLength(before);
   });
 });

@@ -1,5 +1,5 @@
 import type { AgentUsage, HarnessEvent } from '@qa/schemas';
-import type { AgentNetworkPromptOptions, AgentRunId } from '@qa/shared';
+import { browserPromptLine, type AgentNetworkPromptOptions, type AgentRunId } from '@qa/shared';
 import type { ObservedOperation } from './pipeline.js';
 import type { ContextBudget } from './context-budget.js';
 import { estimatePromptTokens, isContextWindowExceeded } from './context-budget.js';
@@ -7,6 +7,10 @@ import {
   DEEPEN_MIN_REMAINING_FRACTION,
   MAX_APPROACH_ATTEMPTS,
   MAX_DEEPEN_CHECKS,
+  MAX_FLOW_TURNS,
+  EXTRA_ROUND_IDLE_LIMIT,
+  timeLeftClause,
+  reportsDefect,
   MAX_LEAD_TURNS,
   MAX_SECOND_PASS_CHECKS,
   MAX_SWEEP_TURNS,
@@ -27,6 +31,8 @@ import {
   type TurnStop,
 } from './depth.js';
 import { deletesData, hazardModuleKey, type HazardFile } from './hazard-scan.js';
+import { isRetestCheck } from './retest.js';
+import { isSecretsCheck } from './secrets-check.js';
 import {
   PhaseDeadlineReached,
   investigationDeadline,
@@ -39,7 +45,9 @@ import {
   buildBudgetWrapUpPrompt,
   buildDeepeningPrompt,
   buildExecutionNudgePrompt,
+  buildFlowExplorationPrompt,
   buildHazardPrompt,
+  FLOW_EXPLORATION_PREFIX,
   buildLeadPrompt,
   buildQaCheckInvestigationPrompt,
   buildSecondPassPrompt,
@@ -51,12 +59,30 @@ const CONCLUSION_CHARS = 1500;
 /** Closing characters kept of each hazard-sweep turn (its conclusion is at the end). */
 const SWEEP_STATEMENT_CHARS = 600;
 
+/** A clause as the start of a message: its first letter upper-case. */
+const sentenceStart = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** The traced "Root cause:" lines of a note (not "not traced"), bounded, one per line. */
+function earlierRootCauses(note: string): string {
+  return note
+    .split('\n')
+    .filter((line) => /^\s*root cause:/i.test(line) && !/not traced/i.test(line))
+    .map((line) => line.trim().slice(0, 300))
+    .slice(0, 3)
+    .join('\n');
+}
+
 /** What the shared loop needs from an adapter's collected turn. */
 export interface InvestigationTurn {
   readonly text: string;
   readonly usage?: AgentUsage | undefined;
   /** Provider steps in the turn; adapters without step counts omit it (one turn = one step). */
   readonly steps?: number;
+  /**
+   * How full the session got during the turn, when the adapter can tell (largest single-step
+   * prompt). Absent keeps the older estimate, the turn's summed input usage.
+   */
+  readonly contextTokens?: number | undefined;
 }
 
 /** Everything vendor-specific the host-driven check loop delegates to an adapter. */
@@ -64,9 +90,13 @@ export interface CheckInvestigationHooks<T extends InvestigationTurn> {
   /** Display name used in status messages, e.g. "OpenCode". */
   readonly agentLabel: string;
   readonly agentRunId: AgentRunId;
-  readonly plan: { readonly plannedChecks: readonly string[] };
+  readonly plan: {
+    readonly plannedChecks: readonly string[];
+    /** The planner's critical flows; the extension round exercises them end to end. */
+    readonly criticalFlows?: readonly string[] | undefined;
+  };
   /** Undefined outside depth-policy (legacy) runs: no deadline, no salvage. */
-  readonly depth: { readonly deadlineAt: number } | undefined;
+  readonly depth: { readonly deadlineAt: number; readonly profile?: 'fast' | 'full' } | undefined;
   /** The adapter's live frozen-ledger map; read after every event. */
   readonly operations: ReadonlyMap<string, ObservedOperation>;
   readonly contextBudget: ContextBudget;
@@ -89,6 +119,12 @@ export interface CheckInvestigationHooks<T extends InvestigationTurn> {
   readonly isTurnTimeout: (cause: unknown) => boolean;
   /** Infrastructure loss with banked work (spawn failure, mid-run sandbox death) that must not fail the run. */
   readonly isSalvageable?: (cause: unknown) => boolean;
+  /**
+   * The provider declined one check's content (a safety filter, not an outage). That check is
+   * reported inconclusive and the remaining checks continue in a fresh session, instead of the
+   * whole agent failing and discarding the checks already decided.
+   */
+  readonly isProviderRefusal?: (cause: unknown) => boolean;
   /** Events a failed turn never flushed, emitted before the failure is handled. */
   readonly partialEvents?: (cause: unknown) => Iterable<HarnessEvent>;
   /** Cleanup after the investigation was interrupted (before the report context starts). */
@@ -98,6 +134,12 @@ export interface CheckInvestigationHooks<T extends InvestigationTurn> {
    * has no readable project copy; the hazard sweep is then skipped.
    */
   readonly hazardFiles?: () => Promise<readonly HazardFile[]>;
+  /**
+   * End the extra rounds (leads, flows, deepening, hazard sweep) once EXTRA_ROUND_IDLE_LIMIT turns
+   * in a row reproduced no new defect, and go to the report. Off unless the person turned it on for
+   * this agent. The second pass on undecided checks always runs.
+   */
+  readonly stopExtraRoundsWhenIdle?: boolean;
   /** Clock; tests inject one. */
   readonly now?: () => number;
 }
@@ -139,6 +181,15 @@ export async function* investigateChecks<T extends InvestigationTurn>(
   hooks: CheckInvestigationHooks<T>,
 ): AsyncGenerator<HarnessEvent, CheckInvestigationResult> {
   const { plan, depth, operations, contextBudget } = hooks;
+  /**
+   * Follow-up passes start fresh sessions, so they need the browser instructions and the agent's own
+   * sandbox notes again (a deepening turn that is not told retries an install its sandbox forbids).
+   */
+  const browserHint =
+    (hooks.network.browserLauncher === undefined
+      ? ''
+      : '\n' + browserPromptLine(hooks.network.browserLauncher)) +
+    (hooks.network.sandboxNotes ?? []).map((note) => '\n' + note).join('');
   const blockedChecks: string[] = [];
   const unprovenChecks: string[] = [];
   const redRetryChecks: string[] = [];
@@ -151,6 +202,32 @@ export async function* investigateChecks<T extends InvestigationTurn>(
         leads.push({ index, text });
     }
   };
+  /** Next conclusion slot after the planned checks (flow exploration and hazard sweep notes). */
+  let extensionSlot = plan.plannedChecks.length;
+  // Extra-round turns in a row that reproduced no new defect, across the deepen round and the sweep.
+  let idleExtraTurns = 0;
+  let extraRoundsStopped = false;
+  const countExtraTurn = (statement: string | undefined): void => {
+    idleExtraTurns = statement !== undefined && reportsDefect(statement) ? 0 : idleExtraTurns + 1;
+  };
+  /** True (and says so once) when the idle stop is on and the last turns found nothing new. */
+  async function* extraRoundsIdle(remainingTurns: number): AsyncGenerator<HarnessEvent, boolean> {
+    if (extraRoundsStopped) return true;
+    if (hooks.stopExtraRoundsWhenIdle !== true || idleExtraTurns < EXTRA_ROUND_IDLE_LIMIT)
+      return false;
+    extraRoundsStopped = true;
+    yield hooks.event({
+      type: 'warning',
+      code: 'QA_EXTRA_ROUNDS_STOPPED',
+      message:
+        'The last ' +
+        idleExtraTurns +
+        ' extra turns reproduced no new defect; skipping the rest of the extra rounds (' +
+        remainingTurns +
+        ' turn(s) left in this round, and any later round) and writing the report. Stop extra rounds when idle is on for this agent.',
+    });
+    return true;
+  }
   let usage: AgentUsage | undefined;
   let steps = 0;
   let seed = '';
@@ -233,6 +310,14 @@ export async function* investigateChecks<T extends InvestigationTurn>(
    * several checks undecided. Spend part of what is left on the weakest ones
    * rather than reporting them inconclusive.
    */
+  /** The status line names the turn that is running, so a long extra round never looks stuck on the last check. */
+  const statusEvent = (text: string): HarnessEvent =>
+    hooks.event({
+      type: 'agent.status',
+      status: 'investigating',
+      message: hooks.agentLabel + ' is ' + text.replace(/\s+/g, ' ').slice(0, 200),
+    });
+
   async function* secondPass(): AsyncGenerator<HarnessEvent, void> {
     if (depth === undefined || interrupted()) return;
     const remaining = (): number => investigationDeadline(depth.deadlineAt, now()) - now();
@@ -252,9 +337,9 @@ export async function* investigateChecks<T extends InvestigationTurn>(
       code: 'QA_SECOND_PASS',
       message:
         weak.length +
-        ' check(s) stayed undecided and about ' +
-        Math.round(remaining() / 60_000) +
-        ' minutes of investigation time remain; giving them a second pass in fresh sessions.',
+        ' check(s) stayed undecided and ' +
+        timeLeftClause(remaining()) +
+        '; giving them a second pass in fresh sessions.',
     });
     let ran = false;
     try {
@@ -264,6 +349,16 @@ export async function* investigateChecks<T extends InvestigationTurn>(
         if (left < MIN_SOFT_BUDGET_MS || interrupted()) break;
         checkStartedAt = now();
         softAt = checkStartedAt + checkSoftBudgetMs(left, weak.length - n);
+        yield statusEvent(
+          'giving check ' +
+            (index + 1) +
+            ' a second pass (' +
+            (n + 1) +
+            '/' +
+            weak.length +
+            '): ' +
+            description(index).slice(0, 120),
+        );
         await rotate(plan.plannedChecks.length);
         const own = new Map(
           [...operations].filter(
@@ -279,11 +374,13 @@ export async function* investigateChecks<T extends InvestigationTurn>(
             index,
             checkConclusions[index] ?? '',
             failedCommandsSince(new Set(), own),
-          );
+          ) +
+          browserHint;
         seed = '';
         const before = new Set(operations.keys());
-        const outcome = yield* guarded(text, before);
+        // The session may be left dead if this turn throws, so a report context is needed either way.
         ran = true;
+        const outcome = yield* guarded(text, before);
         if (!outcome.stopped) {
           usage = sumAgentUsage(usage, outcome.value.usage ?? {});
           steps += outcome.value.steps ?? 1;
@@ -330,6 +427,7 @@ export async function* investigateChecks<T extends InvestigationTurn>(
         unprovenChecks.includes(name) ||
         blockedChecks.includes(name) ||
         redRetryChecks.includes(name) ||
+        isSecretsCheck(name) ||
         checkEndKeys[index] === undefined
           ? []
           : [{ index, proofs: ownOperations(index).filter(isExecutableProofOperation).length }],
@@ -339,20 +437,53 @@ export async function* investigateChecks<T extends InvestigationTurn>(
     // Off-check leads come first: something the agent already saw is a better
     // lead than a fresh angle on a check that passed.
     const leadTasks = leads.slice(0, MAX_LEAD_TURNS);
-    if (candidates.length === 0 && leadTasks.length === 0) return;
+    const flows = (plan.criticalFlows ?? [])
+      .map((flow) => flow.trim())
+      .filter((flow) => flow.length > 0)
+      .slice(0, MAX_FLOW_TURNS);
+    if (candidates.length === 0 && leadTasks.length === 0 && flows.length === 0) return;
+    const executedCommands = (): string[] =>
+      [...operations.values()]
+        .filter(isExecutableProofOperation)
+        .flatMap((op) =>
+          typeof op.commandText === 'string' && op.commandText.length > 0 ? [op.commandText] : [],
+        );
     interface ExtensionTask {
-      readonly index: number;
+      /** The planned check the note belongs to; undefined for a flow, which gets its own slot. */
+      readonly index: number | undefined;
       readonly label: string;
+      /** What the status line says while this turn runs. */
+      readonly status: string;
       readonly prompt: () => string;
     }
     const tasks: ExtensionTask[] = [
-      ...leadTasks.map((lead) => ({
+      ...leadTasks.map((lead, n) => ({
         index: lead.index,
         label: 'LEAD (' + lead.text + ')',
-        prompt: () => buildLeadPrompt(plan, lead.index, lead.text),
+        status:
+          'following up lead ' + (n + 1) + '/' + leadTasks.length + ': ' + lead.text.slice(0, 120),
+        prompt: () => buildLeadPrompt(plan, lead.index, lead.text) + browserHint,
       })),
-      ...candidates.map(({ index }) => ({
+      // New ground before new angles: a flow the checks never ran end to end can hide a
+      // defect the planner did not suspect.
+      ...flows.map((flow, n) => ({
+        index: undefined,
+        label: FLOW_EXPLORATION_PREFIX + flow.slice(0, 160),
+        status:
+          'exploring critical flow ' + (n + 1) + '/' + flows.length + ': ' + flow.slice(0, 120),
+        prompt: () => buildFlowExplorationPrompt(flow, executedCommands()) + browserHint,
+      })),
+      ...candidates.map(({ index }, n) => ({
         index,
+        status:
+          'deepening check ' +
+          (index + 1) +
+          ' (' +
+          (n + 1) +
+          '/' +
+          candidates.length +
+          '): ' +
+          description(index).slice(0, 120),
         label:
           'DEEPENING (extra angles; the first-pass verdict above stands unless this reproduced a defect)',
         prompt: () =>
@@ -365,18 +496,19 @@ export async function* investigateChecks<T extends InvestigationTurn>(
                 ? [op.commandText]
                 : [],
             ),
-          ),
+          ) + browserHint,
       })),
     ];
     yield hooks.event({
       type: 'warning',
       code: 'QA_DEEPEN_PASS',
       message:
-        'About ' +
-        Math.round(remaining() / 60_000) +
-        ' minutes of investigation time remain; following up ' +
+        sentenceStart(timeLeftClause(remaining())) +
+        '; following up ' +
         leadTasks.length +
-        ' lead(s) and attacking ' +
+        ' lead(s), exercising ' +
+        flows.length +
+        ' critical flow(s) end to end and attacking ' +
         candidates.length +
         ' decided check(s) from new angles in fresh sessions.' +
         (leadTasks.length === 0
@@ -393,26 +525,43 @@ export async function* investigateChecks<T extends InvestigationTurn>(
         const task = tasks[n] as ExtensionTask;
         const left = remaining();
         if (left < MIN_SOFT_BUDGET_MS || interrupted()) break;
+        if (yield* extraRoundsIdle(tasks.length - n)) break;
         checkStartedAt = now();
         softAt = checkStartedAt + checkSoftBudgetMs(left, tasks.length - n);
+        yield statusEvent(task.status);
         await rotate(plan.plannedChecks.length);
+        // From here the session may be left stopped or dead (a turn that threw is swallowed
+        // below), so the report must start in a fresh context whether or not the turn finished.
+        ran = true;
         const text = seed + task.prompt();
         seed = '';
         const before = new Set(operations.keys());
         const outcome = yield* guarded(text, before);
-        ran = true;
+        countExtraTurn(outcome.stopped ? undefined : outcome.value.text);
         if (!outcome.stopped) {
           usage = sumAgentUsage(usage, outcome.value.usage ?? {});
           steps += outcome.value.steps ?? 1;
           const statement = outcome.value.text.trim();
-          if (statement.length > 0 && turnProducedProof(before, operations))
+          if (statement.length === 0 || !turnProducedProof(before, operations)) continue;
+          if (task.index === undefined) {
+            // A flow note sits after the planned checks, like a hazard-sweep note.
+            checkConclusions[extensionSlot] =
+              task.label + ': ' + statement.slice(-SWEEP_STATEMENT_CHARS);
+            extensionSlot += 1;
+          } else {
+            const earlier = checkConclusions[task.index] ?? '';
+            // The earlier note keeps its opening (the verdict), and its traced causes go last so the
+            // trim to the note's end keeps them: a cause found in the first pass must reach the report.
+            const causes = earlierRootCauses(earlier.slice(500));
             checkConclusions[task.index] = (
-              (checkConclusions[task.index] ?? '').slice(0, 500) +
+              earlier.slice(0, 500) +
               '\n' +
               task.label +
               ': ' +
-              statement
+              statement +
+              (causes.length === 0 ? '' : '\n' + causes)
             ).slice(-CONCLUSION_CHARS);
+          }
         }
       }
     } catch (cause) {
@@ -454,14 +603,14 @@ export async function* investigateChecks<T extends InvestigationTurn>(
           b.file.score - a.file.score,
       )
       .slice(0, MAX_SWEEP_TURNS);
-    if (ranked.length === 0) return;
+    // The idle stop already ended the extra rounds in the deepen round: no sweep either.
+    if (ranked.length === 0 || extraRoundsStopped) return;
     yield hooks.event({
       type: 'warning',
       code: 'QA_HAZARD_SWEEP',
       message:
-        'About ' +
-        Math.round(remaining() / 60_000) +
-        ' minutes remain; probing up to ' +
+        sentenceStart(timeLeftClause(remaining())) +
+        '; probing up to ' +
         ranked.length +
         ' source file(s) flagged for risky operations: ' +
         ranked
@@ -482,14 +631,19 @@ export async function* investigateChecks<T extends InvestigationTurn>(
           idle >= SWEEP_IDLE_TURN_LIMIT
         )
           break;
+        if (yield* extraRoundsIdle(ranked.length - n)) break;
         checkStartedAt = now();
         softAt = checkStartedAt + checkSoftBudgetMs(left, ranked.length - n);
+        yield statusEvent(
+          'running the hazard sweep (' + (n + 1) + '/' + ranked.length + '): ' + file.file,
+        );
         await rotate(plan.plannedChecks.length);
-        const text = seed + buildHazardPrompt(file.file, file.hazards);
+        const text = seed + buildHazardPrompt(file.file, file.hazards) + browserHint;
         seed = '';
         const before = new Set(operations.keys());
-        const outcome = yield* guarded(text, before);
         ran = true;
+        const outcome = yield* guarded(text, before);
+        countExtraTurn(outcome.stopped ? undefined : outcome.value.text);
         if (outcome.stopped) {
           idle += 1;
           continue;
@@ -510,8 +664,9 @@ export async function* investigateChecks<T extends InvestigationTurn>(
           idle = 0;
           // One entry per file after the planned checks, so a later file never pushes an
           // earlier file's reproduced defect out of the report context.
-          checkConclusions[plan.plannedChecks.length + n] =
+          checkConclusions[extensionSlot] =
             'HAZARD SWEEP of ' + file.file + ': ' + statement.slice(-SWEEP_STATEMENT_CHARS);
+          extensionSlot += 1;
         } else {
           idle += 1;
         }
@@ -524,7 +679,7 @@ export async function* investigateChecks<T extends InvestigationTurn>(
   }
 
   try {
-    for (; currentCheck < plan.plannedChecks.length; currentCheck += 1) {
+    checkLoop: for (; currentCheck < plan.plannedChecks.length; currentCheck += 1) {
       yield hooks.event({
         type: 'agent.status',
         status: 'investigating',
@@ -583,6 +738,22 @@ export async function* investigateChecks<T extends InvestigationTurn>(
           else issued = outcome.value.steps ?? 1;
           turn = outcome.stopped ? ({ text: '' } as T) : outcome.value;
         } catch (cause) {
+          if ((hooks.isProviderRefusal?.(cause) ?? false) && !hooks.cancelled()) {
+            // The provider's safety filter declined this check. Skip it, keep what the earlier
+            // checks established, and give the next check a clean session: the declined turn
+            // is still part of this one.
+            yield hooks.event({
+              type: 'warning',
+              code: 'QA_PROVIDER_REFUSED',
+              message:
+                'The model provider declined this check (its safety filter flagged the content); it is reported inconclusive and the remaining checks continue in a fresh session.',
+            });
+            blockedChecks.push(description(currentCheck));
+            unprovenChecks.push(description(currentCheck));
+            checkEndKeys[currentCheck] = new Set(operations.keys());
+            await rotate(currentCheck);
+            continue checkLoop;
+          }
           // Reactive compaction: one fresh-session retry of THIS check.
           if (!isContextWindowExceeded(cause) || contextRetried || hooks.cancelled()) throw cause;
           contextRetried = true;
@@ -716,6 +887,8 @@ export async function* investigateChecks<T extends InvestigationTurn>(
       if (
         tripped === undefined &&
         !budgetEnded &&
+        // The Secrets check is a read-only search: there is nothing to reproduce, so no nudge to run one.
+        !isSecretsCheck(description(currentCheck)) &&
         !turnProducedProof(ledgerBeforeTurn, operations) &&
         !turnExecutedReproduction(ledgerBeforeTurn, operations) &&
         !interrupted()
@@ -737,6 +910,14 @@ export async function* investigateChecks<T extends InvestigationTurn>(
               ...turn,
               text: nudged.value.text,
               usage: sumAgentUsage(turn.usage, nudged.value.usage ?? {}),
+              ...(turn.contextTokens === undefined && nudged.value.contextTokens === undefined
+                ? {}
+                : {
+                    contextTokens: Math.max(
+                      turn.contextTokens ?? 0,
+                      nudged.value.contextTokens ?? 0,
+                    ),
+                  }),
             };
             issued += nudged.value.steps ?? 1;
           }
@@ -745,8 +926,11 @@ export async function* investigateChecks<T extends InvestigationTurn>(
           // Any other nudge failure keeps the original turn's banked work.
         }
       }
-      contextBudget.observeTurn(turn.usage);
-      if (!turnProducedProof(ledgerBeforeTurn, operations))
+      contextBudget.observeTurn(turn.usage, turn.contextTokens);
+      if (
+        !turnProducedProof(ledgerBeforeTurn, operations) &&
+        !isSecretsCheck(description(currentCheck))
+      )
         unprovenChecks.push(description(currentCheck));
       if (turnRepeatedRedProof(ledgerBeforeTurn, operations) && !closingTriagesFailures(turn.text))
         redRetryChecks.push(description(currentCheck));
@@ -758,8 +942,15 @@ export async function* investigateChecks<T extends InvestigationTurn>(
       checkEndKeys[currentCheck] = new Set(operations.keys());
     }
     yield* secondPass();
-    yield* deepenRound();
-    yield* sweepRound();
+    // A retest answers one question per finding. It never follows leads, deepens or sweeps files:
+    // that would spend budget on, and possibly report, problems nobody asked about.
+    const retestOnly = plan.plannedChecks.length > 0 && plan.plannedChecks.every(isRetestCheck);
+    // A Fast run stops after its checks and any second pass: deepening and the hazard sweep are
+    // what make a run long, and Fast is the choice to skip them.
+    if (!retestOnly && depth?.profile !== 'fast') {
+      yield* deepenRound();
+      yield* sweepRound();
+    }
   } catch (cause) {
     if (
       (depth === undefined && !recoverable(cause)) ||
@@ -770,12 +961,20 @@ export async function* investigateChecks<T extends InvestigationTurn>(
     blockedChecks.push(...plan.plannedChecks.slice(currentCheck));
     hooks.onInterrupted?.();
     await hooks.startReportContext(renderCheckConclusions(plan, checkConclusions));
+    sessionStopped = false;
     yield hooks.event({
       type: 'warning',
       code: 'QA_INVESTIGATION_INCOMPLETE',
       message:
         'Investigation turn ended early; remaining checks are inconclusive. Reporting only this agent’s observed facts in a fresh report-only context; analysis is partial.',
     });
+  }
+  // The report continues in whatever session is current. If the last turn left it stopped, that
+  // session is dead ("OpenCode session was aborted"), and the report would fail after the whole
+  // investigation was done. Start it fresh instead.
+  if (sessionStopped) {
+    await hooks.startReportContext(renderCheckConclusions(plan, checkConclusions));
+    sessionStopped = false;
   }
   return { blockedChecks, unprovenChecks, redRetryChecks, checkConclusions, usage, steps };
 }
