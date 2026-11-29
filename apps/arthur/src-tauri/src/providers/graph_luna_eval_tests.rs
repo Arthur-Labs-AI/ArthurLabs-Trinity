@@ -76,7 +76,11 @@ fn idea(id: &str, side: &str, text: &Text) -> Idea {
 fn correct(case: &Case) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
     if case.gold != "none" {
-        out.insert(format!("{}:{}", case.gold, case.source.as_deref().unwrap_or("sym")));
+        out.insert(format!(
+            "{}:{}",
+            case.gold,
+            case.source.as_deref().unwrap_or("sym")
+        ));
     }
     out.extend(case.accept.iter().cloned());
     out
@@ -91,27 +95,41 @@ fn luna_eval_cases_are_well_formed() {
     for c in &set.cases {
         assert!(ids.insert(c.id.as_str()), "duplicate id {}", c.id);
         assert!(!c.topic.is_empty(), "{}", c.id);
-        assert!(c.gold == "none" || KINDS.contains(&c.gold.as_str()), "{} gold {}", c.id, c.gold);
+        assert!(
+            c.gold == "none" || KINDS.contains(&c.gold.as_str()),
+            "{} gold {}",
+            c.id,
+            c.gold
+        );
         let symmetric = c.gold == "none" || SYMMETRIC.contains(&c.gold.as_str());
         assert_eq!(c.source.is_none(), symmetric, "{} source", c.id);
         if let Some(source) = &c.source {
             assert!(source == "a" || source == "b", "{} source {source}", c.id);
         }
         for alt in &c.accept {
-            let (kind, source) = alt.split_once(':').unwrap_or_else(|| panic!("{} accept {alt}", c.id));
+            let (kind, source) = alt
+                .split_once(':')
+                .unwrap_or_else(|| panic!("{} accept {alt}", c.id));
             assert!(KINDS.contains(&kind), "{} accept {alt}", c.id);
             assert!(["a", "b", "sym"].contains(&source), "{} accept {alt}", c.id);
         }
         for (side, text) in [("a", &c.a), ("b", &c.b)] {
             assert!(!text.title.trim().is_empty(), "{} {side} title", c.id);
-            assert!(!crate::graph_v2::segments::sentences(&text.body).is_empty(), "{} {side} body", c.id);
+            assert!(
+                !crate::graph_v2::segments::sentences(&text.body).is_empty(),
+                "{} {side} body",
+                c.id
+            );
         }
         assert_ne!(c.a.body, c.b.body, "{} compares an idea with itself", c.id);
         *per_kind.entry(c.gold.as_str()).or_default() += 1;
     }
     // Every kind is measured, and a large share are hard negatives.
     for kind in KINDS {
-        assert!(per_kind.get(kind).copied().unwrap_or(0) >= 2, "too few {kind} cases");
+        assert!(
+            per_kind.get(kind).copied().unwrap_or(0) >= 2,
+            "too few {kind} cases"
+        );
     }
     assert!(per_kind["none"] * 4 >= set.cases.len(), "too few negatives");
 }
@@ -132,7 +150,11 @@ async fn judge(
     input: &mut u64,
     output: &mut u64,
 ) -> Judged {
-    let failed = |error: String| Judged { answers: vec![], rejected: vec![], error: Some(error) };
+    let failed = |error: String| Judged {
+        answers: vec![],
+        rejected: vec![],
+        error: Some(error),
+    };
     let c = match reasoner.reason(request).await {
         Err(e) => return failed(format!("{:?}", e.reason)),
         Ok(c) => c,
@@ -177,13 +199,26 @@ struct Tally {
 #[test]
 #[ignore = "owner-approved Luna evaluation; dispatches paid requests"]
 fn luna_labelled_eval() {
-    assert_eq!(std::env::var("ARTHUR_LUNA_EVAL_APPROVED").as_deref(), Ok("YES"));
-    let root = std::path::PathBuf::from(std::env::var_os("ARTHUR_LUNA_EVAL_ROOT").expect("profile"));
-    let out_path = std::path::PathBuf::from(std::env::var_os("ARTHUR_LUNA_EVAL_OUT").expect("output"));
-    assert!(!out_path.exists(), "refusing to overwrite {}", out_path.display());
+    assert_eq!(
+        std::env::var("ARTHUR_LUNA_EVAL_APPROVED").as_deref(),
+        Ok("YES")
+    );
+    let root =
+        std::path::PathBuf::from(std::env::var_os("ARTHUR_LUNA_EVAL_ROOT").expect("profile"));
+    let out_path =
+        std::path::PathBuf::from(std::env::var_os("ARTHUR_LUNA_EVAL_OUT").expect("output"));
+    assert!(
+        !out_path.exists(),
+        "refusing to overwrite {}",
+        out_path.display()
+    );
     let only = std::env::var("ARTHUR_LUNA_EVAL_ONLY").unwrap_or_default();
     let set = set();
-    let cases: Vec<&Case> = set.cases.iter().filter(|c| c.id.starts_with(&only)).collect();
+    let cases: Vec<&Case> = set
+        .cases
+        .iter()
+        .filter(|c| c.id.starts_with(&only))
+        .collect();
     let planned = (cases.len() * 2) as u32;
     // Each orientation may add one swapped second look and one retry (which
     // may itself take a second look).
@@ -197,7 +232,10 @@ fn luna_labelled_eval() {
     let usage = Arc::new(StepUsage::new(2_000_000, request_cap));
     let reasoner = AppReasoner::luna_v2_for_qualification(&ai, usage, false).expect("OpenAI key");
     let version = reasoner.descriptor().capability_version.clone();
-    let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap();
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
 
     let mut lines = String::new();
     let mut by_kind: BTreeMap<String, Tally> = BTreeMap::new();
@@ -216,15 +254,24 @@ fn luna_labelled_eval() {
                     focus: focus.clone(),
                     partners: vec![Partner {
                         idea: partner.clone(),
-                        hints: vec![Hint { focus_segment: 0, partner_segment: 0, drex: None }],
+                        hints: vec![Hint {
+                            focus_segment: 0,
+                            partner_segment: 0,
+                            drex: None,
+                        }],
                         retry_feedback: vec![],
                     }],
                 };
                 // Like the app: a pair whose every relation was rejected is
                 // asked once more with the distinct rejection reasons (up to 3).
                 let mut retried = false;
-                let Judged { answers, rejected, error } = loop {
-                    let judged = judge(&reasoner, &request, &a.object, &mut input, &mut output).await;
+                let Judged {
+                    answers,
+                    rejected,
+                    error,
+                } = loop {
+                    let judged =
+                        judge(&reasoner, &request, &a.object, &mut input, &mut output).await;
                     if retried || !judged.answers.is_empty() || judged.rejected.is_empty() {
                         break judged;
                     }
@@ -282,12 +329,19 @@ fn luna_labelled_eval() {
 
     let found: usize = by_kind.values().map(|t| t.hit).sum();
     let positives: usize = by_kind.values().map(|t| t.total).sum();
-    println!("\nLUNA EVAL {version} on {} cases ({} requests)", cases.len(), planned);
+    println!(
+        "\nLUNA EVAL {version} on {} cases ({} requests)",
+        cases.len(),
+        planned
+    );
     for (kind, t) in &by_kind {
         println!("  {kind:13} found {}/{}", t.hit, t.total);
     }
     println!("  real links found  {found}/{positives}");
-    println!("  found from both sides  {both_orientations}/{}", cases.iter().filter(|c| c.gold != "none").count());
+    println!(
+        "  found from both sides  {both_orientations}/{}",
+        cases.iter().filter(|c| c.gold != "none").count()
+    );
     println!("  wrong kind        {wrong_kind}");
     println!("  false links       {false_links}/{negatives}");
     println!("  failed requests   {failures}");

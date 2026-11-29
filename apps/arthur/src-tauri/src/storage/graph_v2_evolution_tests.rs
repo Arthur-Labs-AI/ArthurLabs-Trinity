@@ -4632,8 +4632,16 @@ mod phase0b {
             .unwrap();
         let current = Arc::new(FixtureReasoner::default());
         execute(&r, &reasoning(&current), native()).unwrap();
-        assert_eq!(track.calls("s1"), classifier_calls, "Drex is not asked again");
-        assert_eq!(current.calls.load(Ordering::SeqCst), 1, "the pair reached the reasoner");
+        assert_eq!(
+            track.calls("s1"),
+            classifier_calls,
+            "Drex is not asked again"
+        );
+        assert_eq!(
+            current.calls.load(Ordering::SeqCst),
+            1,
+            "the pair reached the reasoner"
+        );
         assert_eq!(
             tiers(&r.lab, &r.titles),
             vec!["contradicts|possible|Offline->Online|drex_disagrees".to_string()]
@@ -4641,9 +4649,8 @@ mod phase0b {
         // Re-owned by the current version, so it is not offered again.
         assert!(!store.reasoner_repair_available(&r.project).unwrap());
         assert_eq!(
-            store.query_i64_for_test(
-                "SELECT count(*) FROM cg25_idea_pairs WHERE state<>'resolved'"
-            ),
+            store
+                .query_i64_for_test("SELECT count(*) FROM cg25_idea_pairs WHERE state<>'resolved'"),
             0
         );
     }
@@ -4674,11 +4681,13 @@ mod phase0b {
             .unwrap();
         let current = Arc::new(FixtureReasoner::default());
         execute(&r, &reasoning(&current), native()).unwrap();
-        assert_eq!(current.calls.load(Ordering::SeqCst), 1, "the failed pair reached the reasoner");
         assert_eq!(
-            store.query_i64_for_test(
-                "SELECT count(*) FROM cg25_idea_pairs WHERE state='resolved'"
-            ),
+            current.calls.load(Ordering::SeqCst),
+            1,
+            "the failed pair reached the reasoner"
+        );
+        assert_eq!(
+            store.query_i64_for_test("SELECT count(*) FROM cg25_idea_pairs WHERE state='resolved'"),
             1,
             "the new answer resolved it"
         );

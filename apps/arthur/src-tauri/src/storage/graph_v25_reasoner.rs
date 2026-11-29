@@ -139,13 +139,12 @@ fn pair_state(
 
 /// The reasoner operation (capability version) of the request that owns a pair.
 fn owner_operation(c: &Connection, owner: &str) -> Result<Option<String>> {
-    Ok(c
-        .query_row(
-            "SELECT operation FROM cg25_reasoner_requests WHERE id=?1",
-            params![owner],
-            |r| r.get(0),
-        )
-        .optional()?)
+    Ok(c.query_row(
+        "SELECT operation FROM cg25_reasoner_requests WHERE id=?1",
+        params![owner],
+        |r| r.get(0),
+    )
+    .optional()?)
 }
 
 /// True when a retired reasoner version resolved the pair or failed to get an

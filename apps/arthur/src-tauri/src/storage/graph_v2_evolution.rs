@@ -746,7 +746,10 @@ impl CaptureStore {
     pub(crate) fn reasoner_repair_available(&self, project: &str) -> Result<bool> {
         let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
         Ok(c.query_row(
-            &format!("SELECT EXISTS({UNREPAIRED_REASONER_SOURCES} UNION {})", outdated_reasoner_sources()),
+            &format!(
+                "SELECT EXISTS({UNREPAIRED_REASONER_SOURCES} UNION {})",
+                outdated_reasoner_sources()
+            ),
             [project],
             |row| row.get(0),
         )?)
@@ -2058,8 +2061,7 @@ impl CaptureStore {
                             revision: side.snapshot.key.revision.0.clone(),
                         };
                     let (a, b) = (endpoint(&o.input.a), endpoint(&o.input.b));
-                    if super::graph_v25_reasoner::retry_feedback(&c, &e.project, &a, &b)?
-                        .is_empty()
+                    if super::graph_v25_reasoner::retry_feedback(&c, &e.project, &a, &b)?.is_empty()
                         && !super::graph_v25_reasoner::judged_by_retired_version(
                             &c, &e.project, &a, &b,
                         )?

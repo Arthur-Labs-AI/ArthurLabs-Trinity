@@ -619,7 +619,11 @@ pub fn merge_swapped(output: &mut WireOutput, index: usize, swapped: WireOutput)
     if answer.relations.is_empty() {
         return;
     }
-    if let Some(entry) = output.partners.iter_mut().find(|p| p.partner == alias(index)) {
+    if let Some(entry) = output
+        .partners
+        .iter_mut()
+        .find(|p| p.partner == alias(index))
+    {
         entry.relations = answer.relations.into_iter().map(restated).collect();
         entry.abstain = answer.abstain;
     }
@@ -1381,7 +1385,8 @@ pub(crate) mod tests {
         assert!(supplement.contains("only helps, precedes it, or shares its subject"));
         // The contradiction test: decided future actions are in force, and an
         // exclusive rule shares scope with the case it excludes.
-        assert!(supplement.contains("a decision about a future action is in force once the text commits to it"));
+        assert!(supplement
+            .contains("a decision about a future action is in force once the text commits to it"));
         assert!(supplement.contains("never disjoint"));
         assert!(supplement.contains("alternatives that are only proposed"));
     }
@@ -1444,17 +1449,32 @@ pub(crate) mod tests {
         for refused in ["observation_or_result", "question"] {
             let o = extends(refused);
             assert!(o.proposals.is_empty(), "{refused}");
-            assert_eq!(o.rejections[0].reason, "extension_type_mismatch", "{refused}");
+            assert_eq!(
+                o.rejections[0].reason, "extension_type_mismatch",
+                "{refused}"
+            );
         }
     }
 
     #[test]
     fn a_swapped_second_look_is_restated_from_the_original_focus() {
         let req = request(
-            idea("box", "Subscription box", "Launch a monthly coffee subscription box."),
+            idea(
+                "box",
+                "Subscription box",
+                "Launch a monthly coffee subscription box.",
+            ),
             vec![
-                idea("pause", "Pause a month", "Subscribers can pause or skip a month."),
-                idea("descale", "Descaling", "Descale the espresso machine every two weeks."),
+                idea(
+                    "pause",
+                    "Pause a month",
+                    "Subscribers can pause or skip a month.",
+                ),
+                idea(
+                    "descale",
+                    "Descaling",
+                    "Descale the espresso machine every two weeks.",
+                ),
             ],
         );
         let first = out(json!([
@@ -1469,20 +1489,40 @@ pub(crate) mod tests {
         assert_ne!(swapped.id, req.id, "its own idempotency key");
 
         // From Pause's side: Pause (focus) extends the box (partner).
-        let mut second = rel("extends", "focus_to_partner",
-            (0, "Subscribers can pause or skip a month"), (0, "Launch a monthly coffee subscription box"),
-            "same_referent", "compatible_action");
+        let mut second = rel(
+            "extends",
+            "focus_to_partner",
+            (0, "Subscribers can pause or skip a month"),
+            (0, "Launch a monthly coffee subscription box"),
+            "same_referent",
+            "compatible_action",
+        );
         second["scope"] = json!("narrower");
         let mut merged = first.clone();
-        merge_swapped(&mut merged, 0, out(json!([{"partner":"P1","abstain":"none","relations":[second]}])));
+        merge_swapped(
+            &mut merged,
+            0,
+            out(json!([{"partner":"P1","abstain":"none","relations":[second]}])),
+        );
         // Nothing found for Descaling from its side either: stays unrelated.
-        merge_swapped(&mut merged, 1, out(json!([{"partner":"P1","abstain":"no_relation","relations":[]}])));
+        merge_swapped(
+            &mut merged,
+            1,
+            out(json!([{"partner":"P1","abstain":"no_relation","relations":[]}])),
+        );
 
         let o = validate(&req, &merged).unwrap();
         assert_eq!(o.proposals.len(), 1);
         let p = &o.proposals[0];
-        assert_eq!((p.kind, p.source.object.as_str(), p.target.object.as_str()), (RelationKind::Extends, "pause", "box"));
-        assert_eq!(p.scope, Scope::Broader, "scope is restated from the box's side");
+        assert_eq!(
+            (p.kind, p.source.object.as_str(), p.target.object.as_str()),
+            (RelationKind::Extends, "pause", "box")
+        );
+        assert_eq!(
+            p.scope,
+            Scope::Broader,
+            "scope is restated from the box's side"
+        );
         assert_eq!(o.unrelated, vec!["descale".to_string()]);
     }
 
@@ -1492,12 +1532,35 @@ pub(crate) mod tests {
         // was stored as "The novel is set in Lisbon", which Luna read as a
         // description, so the contradiction with the rule was rejected.
         let req = request(
-            idea("setting", "Novel setting", "The novel is set in Lisbon in the 1920s."),
-            vec![idea("rule", "Set the novel in the present day", "The novel must be set in the present day.")],
+            idea(
+                "setting",
+                "Novel setting",
+                "The novel is set in Lisbon in the 1920s.",
+            ),
+            vec![idea(
+                "rule",
+                "Set the novel in the present day",
+                "The novel must be set in the present day.",
+            )],
         );
-        let q = ((0, "set in Lisbon in the 1920s"), (0, "must be set in the present day"));
+        let q = (
+            (0, "set in Lisbon in the 1920s"),
+            (0, "must be set in the present day"),
+        );
         let judge = |described: Value, ruled: Value| {
-            v2(&req, vec![rel2("contradicts", "symmetric", q.0, q.1, "same_referent", "opposed_action", described, ruled)])
+            v2(
+                &req,
+                vec![rel2(
+                    "contradicts",
+                    "symmetric",
+                    q.0,
+                    q.1,
+                    "same_referent",
+                    "opposed_action",
+                    described,
+                    ruled,
+                )],
+            )
         };
         // Seen in the app: the retry typed the rule as future.
         for (time_a, time_b) in [
@@ -1507,39 +1570,84 @@ pub(crate) mod tests {
             ("current", "future"),
             ("unspecified", "future"),
         ] {
-            let o = judge(st("in_force", "observation_or_result", time_a), st("in_force", "rule_or_decision", time_b));
+            let o = judge(
+                st("in_force", "observation_or_result", time_a),
+                st("in_force", "rule_or_decision", time_b),
+            );
             assert_eq!(o.proposals.len(), 1, "{time_a}/{time_b}");
         }
         assert_eq!(
-            judge(st("in_force", "observation_or_result", "current"), st("in_force", "plan", "current")).proposals.len(),
+            judge(
+                st("in_force", "observation_or_result", "current"),
+                st("in_force", "plan", "current")
+            )
+            .proposals
+            .len(),
             1
         );
         // A past observation is a breach, not a standing conflict.
-        let past = judge(st("in_force", "observation_or_result", "historical"), st("in_force", "rule_or_decision", "unspecified"));
+        let past = judge(
+            st("in_force", "observation_or_result", "historical"),
+            st("in_force", "rule_or_decision", "unspecified"),
+        );
         assert_eq!(past.rejections[0].reason, "contradiction_type_mismatch");
         // Other type pairs still need the same type.
-        let rationale = judge(st("in_force", "rationale", "current"), st("in_force", "rule_or_decision", "current"));
-        assert_eq!(rationale.rejections[0].reason, "contradiction_type_mismatch");
+        let rationale = judge(
+            st("in_force", "rationale", "current"),
+            st("in_force", "rule_or_decision", "current"),
+        );
+        assert_eq!(
+            rationale.rejections[0].reason,
+            "contradiction_type_mismatch"
+        );
     }
 
     #[test]
     fn a_general_rule_contradicts_a_case_it_covers() {
         let req = request(
-            idea("rule", "No flights", "We have decided not to take any flights this year."),
-            vec![idea("case", "Fly to Tokyo", "We have decided to fly to Tokyo in April.")],
+            idea(
+                "rule",
+                "No flights",
+                "We have decided not to take any flights this year.",
+            ),
+            vec![idea(
+                "case",
+                "Fly to Tokyo",
+                "We have decided to fly to Tokyo in April.",
+            )],
         );
         let contradiction = |subject: &str, scope: &str| {
-            let mut r = rel("contradicts", "symmetric",
-                (0, "not to take any flights this year"), (0, "fly to Tokyo in April"),
-                subject, "opposed_action");
+            let mut r = rel(
+                "contradicts",
+                "symmetric",
+                (0, "not to take any flights this year"),
+                (0, "fly to Tokyo in April"),
+                subject,
+                "opposed_action",
+            );
             r["scope"] = json!(scope);
-            validate(&req, &out(json!([{"partner":"P1","abstain":"none","relations":[r]}]))).unwrap()
+            validate(
+                &req,
+                &out(json!([{"partner":"P1","abstain":"none","relations":[r]}])),
+            )
+            .unwrap()
         };
-        assert_eq!(contradiction("related_referent", "broader").proposals.len(), 1);
-        assert_eq!(contradiction("related_referent", "narrower").proposals.len(), 1);
+        assert_eq!(
+            contradiction("related_referent", "broader").proposals.len(),
+            1
+        );
+        assert_eq!(
+            contradiction("related_referent", "narrower")
+                .proposals
+                .len(),
+            1
+        );
         for scope in ["same", "overlapping"] {
             let o = contradiction("related_referent", scope);
-            assert_eq!(o.rejections[0].reason, "contradiction_needs_same_referent", "{scope}");
+            assert_eq!(
+                o.rejections[0].reason, "contradiction_needs_same_referent",
+                "{scope}"
+            );
         }
     }
 
