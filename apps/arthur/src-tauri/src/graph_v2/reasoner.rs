@@ -308,7 +308,19 @@ pub(crate) fn luna_v2_system_prompt() -> String {
 Identify the action or claim, its referenced entity and the purpose, scope or conditions the text commits to. Resolve a reference to the other idea only when the titles and body evidence support the same referent. If materially different referents remain plausible from the text, use ambiguous. \
 Then remove the candidate prerequisite while holding the setting fixed. Ask whether the dependent can still be performed or be valid as stated, including its stated purpose or scope. Do not substitute a different action or referent to make it possible. Ability to write a plan or draft a tool before the prerequisite exists does not establish ability to carry out the intended operation. \
 Accept a dependency when the quoted text establishes the constraint, including a requirement expressed through purpose or applicability. Cite that constraint and the matching prerequisite. If the action remains achievable as stated and the other idea only helps, precedes it, or shares its subject, it is not a dependency. Consider the other relation kinds on their own evidence before choosing no_relation. Emit only the required output schema.";
-    format!("{}\n\n{}", system_prompt(Contract::V2), PREREQUISITE_TEST)
+    // Measured on the labelled evaluation: Luna treated a decided future action
+    // as not in force, and an exclusive rule ("only", "no") and a case it
+    // excludes as disjoint scopes, so real contradictions were never proposed
+    // or were rejected by the native scope check.
+    const CONTRADICTION_TEST: &str = "When considering contradicts: a decision about a future action is in force once the text commits to it (decided, will, must), even though the action happens later; give it force in_force and time future. \
+An exclusive commitment (only, no, never, not any, adults only) covers everything it excludes, so a commitment to an excluded case shares its scope: report the scope as narrower, broader or overlapping, never disjoint. \
+Contradicts still requires that both commitments cannot be carried out together for the same subject; alternatives that are only proposed, or that apply under different conditions, do not contradict.";
+    format!(
+        "{}\n\n{}\n\n{}",
+        system_prompt(Contract::V2),
+        PREREQUISITE_TEST,
+        CONTRADICTION_TEST
+    )
 }
 
 /// v2 adds per-side semantic status to every relation.
@@ -1355,6 +1367,11 @@ pub(crate) mod tests {
         assert!(supplement.contains("use ambiguous"));
         assert!(supplement.contains("matching prerequisite"));
         assert!(supplement.contains("only helps, precedes it, or shares its subject"));
+        // The contradiction test: decided future actions are in force, and an
+        // exclusive rule shares scope with the case it excludes.
+        assert!(supplement.contains("a decision about a future action is in force once the text commits to it"));
+        assert!(supplement.contains("never disjoint"));
+        assert!(supplement.contains("alternatives that are only proposed"));
     }
 
     #[test]
