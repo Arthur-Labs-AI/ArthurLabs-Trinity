@@ -535,6 +535,85 @@ pub struct WireOutput {
 }
 
 // ----------------------------------------------------------------------------
+// Second look from the partner's side
+// ----------------------------------------------------------------------------
+
+/// Partners the reasoner judged unrelated (no relations, abstain no_relation).
+/// The judgement depends on which idea is the focus, so these pairs are worth
+/// one more request with the two ideas swapped.
+pub fn unrelated_partners(request: &Request, output: &WireOutput) -> Vec<usize> {
+    (0..request.partners.len())
+        .filter(|&i| {
+            output.partners.iter().any(|p| {
+                p.partner == alias(i) && p.relations.is_empty() && p.abstain == Abstain::NoRelation
+            })
+        })
+        .collect()
+}
+
+/// The same pair with focus and partner swapped, for one partner of `request`.
+pub fn swapped_request(request: &Request, index: usize) -> Request {
+    let partner = &request.partners[index];
+    Request {
+        id: format!("{}-swap{}", request.id, index + 1),
+        focus: partner.idea.clone(),
+        partners: vec![Partner {
+            idea: request.focus.clone(),
+            hints: partner
+                .hints
+                .iter()
+                .map(|h| Hint {
+                    focus_segment: h.partner_segment,
+                    partner_segment: h.focus_segment,
+                    drex: h.drex.as_ref().map(|v| DrexVote {
+                        kind: v.kind,
+                        focus_is_source: v.focus_is_source.map(|s| !s),
+                    }),
+                })
+                .collect(),
+            retry_feedback: partner.retry_feedback.clone(),
+        }],
+    }
+}
+
+/// A relation stated from the partner's side, restated from the focus's side.
+fn restated(r: WireRelation) -> WireRelation {
+    WireRelation {
+        direction: match r.direction {
+            WireDirection::FocusToPartner => WireDirection::PartnerToFocus,
+            WireDirection::PartnerToFocus => WireDirection::FocusToPartner,
+            WireDirection::Symmetric => WireDirection::Symmetric,
+        },
+        focus_quotes: r.partner_quotes,
+        partner_quotes: r.focus_quotes,
+        scope: match r.scope {
+            Scope::Narrower => Scope::Broader,
+            Scope::Broader => Scope::Narrower,
+            other => other,
+        },
+        focus_status: r.partner_status,
+        partner_status: r.focus_status,
+        ..r
+    }
+}
+
+/// Replaces partner `index`'s unrelated answer with the relations the swapped
+/// request found, restated from the original focus. An answer that still finds
+/// nothing, or does not answer for the single partner, leaves `output` as it was.
+pub fn merge_swapped(output: &mut WireOutput, index: usize, swapped: WireOutput) {
+    let Some(answer) = swapped.partners.into_iter().find(|p| p.partner == alias(0)) else {
+        return;
+    };
+    if answer.relations.is_empty() {
+        return;
+    }
+    if let Some(entry) = output.partners.iter_mut().find(|p| p.partner == alias(index)) {
+        entry.relations = answer.relations.into_iter().map(restated).collect();
+        entry.abstain = answer.abstain;
+    }
+}
+
+// ----------------------------------------------------------------------------
 // Validation
 // ----------------------------------------------------------------------------
 
@@ -655,7 +734,11 @@ pub fn safeguard(r: &WireRelation) -> Result<(), &'static str> {
     }
     match r.kind {
         RelationKind::Contradicts => {
-            if r.subject != Subject::SameReferent {
+            // A general rule and one case it covers ("no flights this year" and
+            // "fly to Tokyo in April") are related referents with nested scope.
+            let rule_and_case = r.subject == Subject::RelatedReferent
+                && matches!(r.scope, Scope::Narrower | Scope::Broader);
+            if r.subject != Subject::SameReferent && !rule_and_case {
                 return Err("contradiction_needs_same_referent");
             }
             if matches!(r.action, Action::DistinctAction | Action::Unclear) {
@@ -1333,6 +1416,65 @@ pub(crate) mod tests {
             let o = extends(refused);
             assert!(o.proposals.is_empty(), "{refused}");
             assert_eq!(o.rejections[0].reason, "extension_type_mismatch", "{refused}");
+        }
+    }
+
+    #[test]
+    fn a_swapped_second_look_is_restated_from_the_original_focus() {
+        let req = request(
+            idea("box", "Subscription box", "Launch a monthly coffee subscription box."),
+            vec![
+                idea("pause", "Pause a month", "Subscribers can pause or skip a month."),
+                idea("descale", "Descaling", "Descale the espresso machine every two weeks."),
+            ],
+        );
+        let first = out(json!([
+            {"partner":"P1","abstain":"no_relation","relations":[]},
+            {"partner":"P2","abstain":"no_relation","relations":[]}
+        ]));
+        assert_eq!(unrelated_partners(&req, &first), vec![0, 1]);
+
+        let swapped = swapped_request(&req, 0);
+        assert_eq!(swapped.focus.object, "pause");
+        assert_eq!(swapped.partners[0].idea.object, "box");
+        assert_ne!(swapped.id, req.id, "its own idempotency key");
+
+        // From Pause's side: Pause (focus) extends the box (partner).
+        let mut second = rel("extends", "focus_to_partner",
+            (0, "Subscribers can pause or skip a month"), (0, "Launch a monthly coffee subscription box"),
+            "same_referent", "compatible_action");
+        second["scope"] = json!("narrower");
+        let mut merged = first.clone();
+        merge_swapped(&mut merged, 0, out(json!([{"partner":"P1","abstain":"none","relations":[second]}])));
+        // Nothing found for Descaling from its side either: stays unrelated.
+        merge_swapped(&mut merged, 1, out(json!([{"partner":"P1","abstain":"no_relation","relations":[]}])));
+
+        let o = validate(&req, &merged).unwrap();
+        assert_eq!(o.proposals.len(), 1);
+        let p = &o.proposals[0];
+        assert_eq!((p.kind, p.source.object.as_str(), p.target.object.as_str()), (RelationKind::Extends, "pause", "box"));
+        assert_eq!(p.scope, Scope::Broader, "scope is restated from the box's side");
+        assert_eq!(o.unrelated, vec!["descale".to_string()]);
+    }
+
+    #[test]
+    fn a_general_rule_contradicts_a_case_it_covers() {
+        let req = request(
+            idea("rule", "No flights", "We have decided not to take any flights this year."),
+            vec![idea("case", "Fly to Tokyo", "We have decided to fly to Tokyo in April.")],
+        );
+        let contradiction = |subject: &str, scope: &str| {
+            let mut r = rel("contradicts", "symmetric",
+                (0, "not to take any flights this year"), (0, "fly to Tokyo in April"),
+                subject, "opposed_action");
+            r["scope"] = json!(scope);
+            validate(&req, &out(json!([{"partner":"P1","abstain":"none","relations":[r]}]))).unwrap()
+        };
+        assert_eq!(contradiction("related_referent", "broader").proposals.len(), 1);
+        assert_eq!(contradiction("related_referent", "narrower").proposals.len(), 1);
+        for scope in ["same", "overlapping"] {
+            let o = contradiction("related_referent", scope);
+            assert_eq!(o.rejections[0].reason, "contradiction_needs_same_referent", "{scope}");
         }
     }
 
