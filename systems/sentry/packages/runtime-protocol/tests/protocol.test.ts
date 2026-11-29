@@ -99,6 +99,34 @@ describe('runtime protocol framing', () => {
         openCodeProvider: 'opencode-go',
       }).openCodeProvider,
     ).toBe('opencode-go');
+    const openai = RuntimeConfigureParamsSchema.parse({
+      models: {},
+      providers: { openAiApiKey: 'sk-test-openai' },
+      openCodeProvider: 'openai',
+    });
+    expect(openai.providers.openAiApiKey).toBe('sk-test-openai');
+    expect(openai.openCodeProvider).toBe('openai');
+    expect(
+      RuntimeConfigureParamsSchema.parse({
+        models: {},
+        providers: {},
+        reasoningEffort: { chatgpt: 'high' },
+      }).reasoningEffort?.chatgpt,
+    ).toBe('high');
+    expect(() =>
+      RuntimeConfigureParamsSchema.parse({
+        models: {},
+        providers: {},
+        reasoningEffort: { chatgpt: 'ludicrous' },
+      }),
+    ).toThrow();
+    expect(
+      RuntimeConfigureParamsSchema.parse({ models: {}, providers: {}, openAiAuth: 'account' })
+        .openAiAuth,
+    ).toBe('account');
+    expect(() =>
+      RuntimeConfigureParamsSchema.parse({ models: {}, providers: {}, openAiAuth: 'other' }),
+    ).toThrow();
     expect(RUNTIME_PROTOCOL_VERSION).toBe(1);
   });
 
@@ -111,5 +139,25 @@ describe('runtime protocol framing', () => {
     const huge = buffer.push('x'.repeat(9 * 1024 * 1024) + '\n');
     expect(huge).toHaveLength(0);
     expect(buffer.droppedOversizeLines).toBeGreaterThan(0);
+  });
+});
+
+describe('reasoning effort per agent in runtime.configure', () => {
+  const parse = (reasoningEffort: unknown) =>
+    RuntimeConfigureParamsSchema.parse({ models: {}, providers: {}, reasoningEffort });
+
+  it('takes each agent its own levels', () => {
+    expect(
+      parse({ glm: 'max', deepseek: 'off', opencode: 'low', chatgpt: 'default' }),
+    ).toMatchObject({
+      reasoningEffort: { glm: 'max', deepseek: 'off', opencode: 'low', chatgpt: 'default' },
+    });
+  });
+
+  it('refuses a level the agent does not take', () => {
+    expect(() => parse({ deepseek: 'medium' })).toThrow();
+    expect(() => parse({ opencode: 'max' })).toThrow();
+    expect(() => parse({ glm: 'ludicrous' })).toThrow();
+    expect(() => parse({ unknown: 'low' })).toThrow();
   });
 });

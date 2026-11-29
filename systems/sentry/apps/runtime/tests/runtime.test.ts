@@ -155,6 +155,117 @@ describe('runtime host identity', () => {
     }
   });
 
+  it('reports the model each agent really uses, and follows a change, instead of the registered placeholder', async () => {
+    const dataRoot = await tempDataRoot();
+    const host = new SentryRuntimeHost(dataRoot, () => undefined);
+    const names = [
+      'SENTRY_DEEPSEEK_MODEL',
+      'SENTRY_GLM_MODEL',
+      'SENTRY_ANTHROPIC_MODEL',
+      'SENTRY_OPENCODE_MODEL',
+      'SENTRY_CHATGPT_MODEL',
+    ];
+    const saved = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+    try {
+      await host.recover();
+      const models = async () =>
+        Object.fromEntries(
+          (
+            (await host.dispatch('runtime.environment', {})) as {
+              agentStacks: Array<{ id: string; modelId?: string }>;
+            }
+          ).agentStacks.map((stack) => [stack.id, stack.modelId]),
+        );
+      for (const name of names) delete process.env[name];
+      // Nothing chosen yet: the placeholder stays.
+      expect((await models())['stack_claude_main']).toBe('unconfigured');
+      process.env['SENTRY_DEEPSEEK_MODEL'] = 'deepseek-v4-pro';
+      process.env['SENTRY_GLM_MODEL'] = 'glm-5.3';
+      process.env['SENTRY_ANTHROPIC_MODEL'] = 'claude-opus-5-5';
+      let shown = await models();
+      expect(shown['stack_deepseek_main']).toBe('deepseek-v4-pro');
+      expect(shown['stack_glm_main']).toBe('glm-5.3');
+      expect(shown['stack_claude_main']).toBe('claude-opus-5-5');
+      // A later change shows at once.
+      process.env['SENTRY_ANTHROPIC_MODEL'] = 'claude-sonnet-5-5';
+      shown = await models();
+      expect(shown['stack_claude_main']).toBe('claude-sonnet-5-5');
+    } finally {
+      for (const name of names) {
+        const value = saved[name];
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+      host.close();
+    }
+  });
+
+  it('reports the real execution path of EVERY agent, not a value baked in per agent', async () => {
+    const dataRoot = await tempDataRoot();
+    const host = new SentryRuntimeHost(dataRoot, () => undefined);
+    const saved = {
+      deepseek: process.env['SENTRY_DEEPSEEK_BINARY'],
+      claude: process.env['SENTRY_CLAUDE_BINARY'],
+      glm: process.env['SENTRY_GLM_BINARY'],
+    };
+    const restore = (name: string, value: string | undefined): void => {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    };
+    try {
+      await host.recover();
+      const ask = async () =>
+        (
+          (await host.dispatch('runtime.environment', {})) as {
+            agentStacks: Array<{ id: string; executionPath?: string; executableSource?: string }>;
+          }
+        ).agentStacks;
+      const byId = (stacks: Awaited<ReturnType<typeof ask>>, id: string) =>
+        stacks.find((stack) => stack.id === id);
+      delete process.env['SENTRY_DEEPSEEK_BINARY'];
+      delete process.env['SENTRY_CLAUDE_BINARY'];
+      delete process.env['SENTRY_GLM_BINARY'];
+      // No override: DeepSeek and GLM each point at their own managed install under the data root.
+      let stacks = await ask();
+      const deepseek = byId(stacks, 'stack_deepseek_main');
+      const glm = byId(stacks, 'stack_glm_main');
+      expect(deepseek?.executionPath?.replace(/\\/g, '/')).toBe(
+        dataRoot.replace(/\\/g, '/') + '/tools/deepseek/bin/dsh',
+      );
+      expect(deepseek?.executableSource).toBe('managed');
+      expect(glm?.executionPath?.replace(/\\/g, '/')).toBe(
+        dataRoot.replace(/\\/g, '/') + '/tools/claude-code/node_modules/.bin/claude',
+      );
+      expect(glm?.executableSource).toBe('managed');
+      // The ChatGPT and OpenCode agents report one too.
+      expect(byId(stacks, 'stack_opencode_main')?.executionPath).toBeTruthy();
+      expect(byId(stacks, 'stack_chatgpt_main')?.executionPath).toBeTruthy();
+      // The Claude agent shares the managed Claude Code binary with GLM but reports on its own.
+      const claude = byId(stacks, 'stack_claude_main');
+      expect(claude?.executionPath).toBe(glm?.executionPath);
+      expect(claude?.provider).toBe('anthropic');
+      // An override changes what is shown, and the source says it came from the environment.
+      process.env['SENTRY_DEEPSEEK_BINARY'] = '/custom/bin/dsh';
+      process.env['SENTRY_CLAUDE_BINARY'] = '/custom/bin/claude';
+      stacks = await ask();
+      expect(byId(stacks, 'stack_deepseek_main')).toMatchObject({
+        executionPath: '/custom/bin/dsh',
+        executableSource: 'environment',
+      });
+      expect(byId(stacks, 'stack_glm_main')).toMatchObject({
+        executionPath: '/custom/bin/claude',
+        executableSource: 'environment',
+      });
+      // A wrapper that is not the managed one is never described as "managed".
+      expect(JSON.stringify(byId(stacks, 'stack_deepseek_main'))).not.toContain('Managed wrapper');
+    } finally {
+      restore('SENTRY_DEEPSEEK_BINARY', saved.deepseek);
+      restore('SENTRY_CLAUDE_BINARY', saved.claude);
+      restore('SENTRY_GLM_BINARY', saved.glm);
+      host.close();
+    }
+  }, 60_000);
+
   it('rejects unknown methods with UNKNOWN_METHOD', async () => {
     const host = new SentryRuntimeHost(await tempDataRoot(), () => undefined);
     try {
@@ -305,6 +416,205 @@ describe('project profile methods', () => {
       expect(() => host.buildProfiles(unknown)).toThrow(/Project not found/);
     } finally {
       host.close();
+    }
+  });
+});
+
+describe('toolchain needs methods', () => {
+  it('reject unknown projects, and the new calls are part of the protocol', async () => {
+    const host = new SentryRuntimeHost(await tempDataRoot(), () => undefined);
+    try {
+      await host.recover();
+      const unknown = 'proj_01ARZ3NDEKTSV4RRFFQ69G5FAV';
+      await expect(host.toolchainNeedsStatus(unknown)).rejects.toMatchObject({
+        code: 'PROJECT_NOT_FOUND',
+      });
+      expect(() => host.assessToolchains(unknown)).toThrow(/Project not found/);
+      await expect(
+        host.dispatch('projects.toolchainNeeds', { projectId: unknown }),
+      ).rejects.toMatchObject({ code: 'PROJECT_NOT_FOUND' });
+    } finally {
+      host.close();
+    }
+  });
+});
+
+describe('findings by revision', () => {
+  it('rejects unknown projects through the method and the protocol', async () => {
+    const host = new SentryRuntimeHost(await tempDataRoot(), () => undefined);
+    try {
+      await host.recover();
+      const unknown = 'proj_01ARZ3NDEKTSV4RRFFQ69G5FAV';
+      expect(() => host.findingsByRevision(unknown)).toThrow(/Project not found/);
+      await expect(
+        host.dispatch('projects.findingsByRevision', { projectId: unknown }),
+      ).rejects.toMatchObject({ code: 'PROJECT_NOT_FOUND' });
+    } finally {
+      host.close();
+    }
+  });
+});
+
+describe('retest runs', () => {
+  it('refuses a malformed retest before anything starts', async () => {
+    const host = new SentryRuntimeHost(await tempDataRoot(), () => undefined);
+    try {
+      await host.recover();
+      const projectId = 'proj_01ARZ3NDEKTSV4RRFFQ69G5FAV';
+      const start = (retest: unknown) =>
+        host.dispatch('runs.start', { projectId, mode: 'full', retest });
+      await expect(start({ findings: [], who: 'reporter' })).rejects.toThrow();
+      await expect(
+        start({ findings: [{ runId: 'run_1', findingId: 'fnd_1' }], who: 'nobody' }),
+      ).rejects.toThrow();
+      await expect(
+        start({
+          findings: Array.from({ length: 13 }, () => ({ runId: 'run_1', findingId: 'fnd_1' })),
+          who: 'reporter',
+        }),
+      ).rejects.toThrow();
+    } finally {
+      host.close();
+    }
+  });
+});
+
+describe('custom add-on calls', () => {
+  it('list nothing at first and refuse bad input through the protocol', async () => {
+    const host = new SentryRuntimeHost(await tempDataRoot(), () => undefined);
+    try {
+      await host.recover();
+      expect(await host.dispatch('toolchains.customStatus', {})).toEqual([]);
+      await expect(
+        host.dispatch('toolchains.customInstall', { name: 'node', command: 'true' }),
+      ).rejects.toThrow(/listed toolchain/);
+      await expect(
+        host.dispatch('toolchains.customInstall', { name: 'ok', command: 'true', extra: 1 }),
+      ).rejects.toThrow();
+      await expect(host.dispatch('toolchains.customRemove', { name: '../x' })).rejects.toThrow();
+    } finally {
+      host.close();
+    }
+  });
+});
+
+describe('runtime reasoning effort', () => {
+  it('sets each agent its own variable and removes it for default', async () => {
+    const names = [
+      'SENTRY_CHATGPT_REASONING',
+      'SENTRY_OPENCODE_VARIANT',
+      'SENTRY_GLM_REASONING',
+      'SENTRY_ANTHROPIC_REASONING',
+      'SENTRY_DEEPSEEK_REASONING',
+    ];
+    const saved = names.map((name) => process.env[name]);
+    const host = new SentryRuntimeHost(await tempDataRoot(), () => undefined);
+    try {
+      await host.recover();
+      await host.configure({
+        models: {},
+        providers: {},
+        reasoningEffort: {
+          chatgpt: 'high',
+          opencode: 'low',
+          glm: 'max',
+          claude: 'xhigh',
+          deepseek: 'off',
+        },
+      });
+      // The Claude agent has its own variable; GLM's is separate.
+      expect(process.env['SENTRY_ANTHROPIC_REASONING']).toBe('xhigh');
+      expect(process.env['SENTRY_CHATGPT_REASONING']).toBe('high');
+      expect(process.env['SENTRY_OPENCODE_VARIANT']).toBe('low');
+      expect(process.env['SENTRY_GLM_REASONING']).toBe('max');
+      expect(process.env['SENTRY_DEEPSEEK_REASONING']).toBe('off');
+      await host.configure({
+        models: {},
+        providers: {},
+        reasoningEffort: { glm: 'default', deepseek: 'default' },
+      });
+      expect(process.env['SENTRY_GLM_REASONING']).toBeUndefined();
+      expect(process.env['SENTRY_DEEPSEEK_REASONING']).toBeUndefined();
+      // An agent not mentioned keeps what it had.
+      expect(process.env['SENTRY_CHATGPT_REASONING']).toBe('high');
+    } finally {
+      host.close();
+      names.forEach((name, index) => {
+        const value = saved[index];
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      });
+    }
+  });
+});
+
+describe('runtime stop extra rounds when idle', () => {
+  it('sets each agent its own variable when on and removes it when off', async () => {
+    const names = [
+      'SENTRY_OPENCODE_STOP_IDLE',
+      'SENTRY_CHATGPT_STOP_IDLE',
+      'SENTRY_GLM_STOP_IDLE',
+      'SENTRY_ANTHROPIC_STOP_IDLE',
+      'SENTRY_DEEPSEEK_STOP_IDLE',
+    ];
+    const saved = names.map((name) => process.env[name]);
+    const host = new SentryRuntimeHost(await tempDataRoot(), () => undefined);
+    try {
+      await host.recover();
+      await host.configure({
+        models: {},
+        providers: {},
+        stopIdle: { claude: true, opencode: true, glm: false, chatgpt: false, deepseek: false },
+      });
+      expect(process.env['SENTRY_ANTHROPIC_STOP_IDLE']).toBe('1');
+      expect(process.env['SENTRY_OPENCODE_STOP_IDLE']).toBe('1');
+      expect(process.env['SENTRY_GLM_STOP_IDLE']).toBeUndefined();
+      await host.configure({ models: {}, providers: {}, stopIdle: { claude: false } });
+      expect(process.env['SENTRY_ANTHROPIC_STOP_IDLE']).toBeUndefined();
+      // an agent not mentioned keeps what it had
+      expect(process.env['SENTRY_OPENCODE_STOP_IDLE']).toBe('1');
+    } finally {
+      host.close();
+      names.forEach((name, index) => {
+        const value = saved[index];
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      });
+    }
+  });
+});
+
+describe('runtime Claude agent settings', () => {
+  it('keeps the Claude agent credentials, model and effort apart from the GLM agent', async () => {
+    const names = [
+      'SENTRY_ANTHROPIC_MODEL',
+      'SENTRY_GLM_MODEL',
+      'ANTHROPIC_API_KEY',
+      'SENTRY_ANTHROPIC_AUTH',
+      'ANTHROPIC_AUTH_TOKEN',
+    ];
+    const saved = names.map((name) => process.env[name]);
+    const host = new SentryRuntimeHost(await tempDataRoot(), () => undefined);
+    try {
+      await host.recover();
+      await host.configure({
+        models: { claude: 'claude-sonnet-5-5' },
+        providers: { anthropicApiKey: 'sk-ant-test' },
+        claudeAuth: 'account',
+      });
+      expect(process.env['SENTRY_ANTHROPIC_MODEL']).toBe('claude-sonnet-5-5');
+      expect(process.env['ANTHROPIC_API_KEY']).toBe('sk-ant-test');
+      expect(process.env['SENTRY_ANTHROPIC_AUTH']).toBe('account');
+      // Nothing of GLM's changed.
+      expect(process.env['SENTRY_GLM_MODEL']).toBe(saved[1]);
+      expect(process.env['ANTHROPIC_AUTH_TOKEN']).toBe(saved[4]);
+    } finally {
+      host.close();
+      names.forEach((name, index) => {
+        const value = saved[index];
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      });
     }
   });
 });

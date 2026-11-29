@@ -1,4 +1,4 @@
-import { QA_SESSION_CONTRACT } from '@qa/evidence-pipeline';
+import { QA_SESSION_CONTRACT, retestContextEntry } from '@qa/evidence-pipeline';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -206,6 +206,163 @@ describe('DeepSeek QA prompt parity', () => {
       }
     },
   );
+  it('puts the installed toolchains on the worker PATH with their variables', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'sentry-ds-toolchains-'));
+    roots.push(root);
+    const input = await request(root);
+    const seen: NodeJS.ProcessEnv[] = [];
+    const asked: string[] = [];
+    let turns = 0;
+    const adapter = new DeepSeekHarnessAdapter({
+      executable: 'dsh-test',
+      modelId: 'deepseek-v4-flash',
+      environment: { PATH: '/usr/bin' },
+      toolchains: async (workspace) => {
+        asked.push(workspace);
+        return {
+          binds: ['/data/toolchains'],
+          path: ['/data/toolchains/go/1.24/go/bin'],
+          env: { GOROOT: '/data/toolchains/go/1.24/go' },
+        };
+      },
+      clientFactory: async (spec) => {
+        seen.push(spec.environment);
+        return {
+          start: async () => undefined,
+          startSession: async () => ({
+            runText: async () => {
+              turns += 1;
+              return {
+                sessionId: 's1',
+                finalResponse:
+                  turns === 1
+                    ? validPlan()
+                    : turns === 2
+                      ? 'Investigation complete.'
+                      : validReport(false),
+                events: turns === 2 ? PROBE_EVENTS : [],
+                notifications: [],
+              };
+            },
+          }),
+          close: async () => undefined,
+        };
+      },
+    });
+    for await (const event of adapter.run(input)) void event;
+    await adapter.dispose();
+    expect(asked).toEqual([root]);
+    expect(seen[0]?.['PATH']).toBe('/data/toolchains/go/1.24/go/bin:/usr/bin');
+    expect(seen[0]?.['GOROOT']).toBe('/data/toolchains/go/1.24/go');
+    // Every worker shell also gets the no-terminal settings (CI, DEBIAN_FRONTEND, UNZIP, ...).
+    expect(seen[0]?.['CI']).toBe('true');
+    expect(seen[0]?.['DEBIAN_FRONTEND']).toBe('noninteractive');
+    expect(seen[0]?.['UNZIP']).toBe('-o');
+  });
+  it('replaces the agent’s own plan with the host’s retest checks', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'sentry-ds-retest-'));
+    roots.push(root);
+    const base = await request(root);
+    const input = HarnessRunRequestSchema.parse({
+      ...base,
+      task: {
+        ...base.task,
+        context: {
+          retest: retestContextEntry([
+            {
+              n: 1,
+              findingId: 'fnd_1',
+              title: 'Admin check missing',
+              severity: 'high',
+              confidence: 'confirmed',
+              category: 'authorization',
+              locations: ['src/Admin.cs:42'],
+              description: 'A plain user reaches admin actions.',
+              reproductionSteps: ['POST /Admin/Ban as a User'],
+              reportedOnRevision: 'aaa...111',
+            },
+          ]),
+        },
+      },
+    });
+    const prompts: string[] = [];
+    const events = [];
+    const adapter = new DeepSeekHarnessAdapter({
+      executable: 'dsh-test',
+      modelId: 'deepseek-v4-flash',
+      environment: {},
+      clientFactory: async () => ({
+        start: async () => undefined,
+        startSession: async () => ({
+          runText: async (text: string) => {
+            prompts.push(text);
+            return {
+              sessionId: 's1',
+              // The agent plans something else entirely.
+              finalResponse: prompts.length === 1 ? validPlan() : 'Investigation complete.',
+              events: [],
+              notifications: [],
+            };
+          },
+        }),
+        close: async () => undefined,
+      }),
+    });
+    for await (const event of adapter.run(input)) events.push(event);
+    await adapter.dispose();
+    expect(prompts[0]).toContain('RETEST — you are not planning a QA run');
+    const plan = events.find((e) => e.type === 'investigation.plan.created');
+    expect(plan?.type === 'investigation.plan.created' ? plan.plan.plannedChecks : []).toEqual([
+      'Retest #1: Admin check missing; at src/Admin.cs:42; reproduce: POST /Admin/Ban as a User',
+    ]);
+    expect(prompts[1]).toContain('INVESTIGATE CHECK');
+    expect(prompts[1]).toContain('Retest #1: Admin check missing');
+    expect(prompts[1]).toContain('RETEST RULES');
+    expect(prompts[1]).not.toContain('Inspect README');
+  });
+  it.each([true, false])(
+    'tells the agent about SDK download hosts only when toolDownloads=%s',
+    async (toolDownloads) => {
+      const root = await mkdtemp(join(tmpdir(), 'sentry-ds-downloads-'));
+      roots.push(root);
+      const base = await request(root);
+      const input = HarnessRunRequestSchema.parse({
+        ...base,
+        executionSafeguards: { runTimeoutMs: 30_000, ...(toolDownloads ? { toolDownloads } : {}) },
+      });
+      const prompts: string[] = [];
+      const adapter = new DeepSeekHarnessAdapter({
+        executable: 'dsh-test',
+        modelId: 'deepseek-v4-flash',
+        environment: {},
+        clientFactory: async () => ({
+          start: async () => undefined,
+          startSession: async () => ({
+            runText: async (text: string) => {
+              prompts.push(text);
+              return {
+                sessionId: 's1',
+                finalResponse:
+                  prompts.length === 1
+                    ? validPlan()
+                    : prompts.length === 2
+                      ? 'Investigation complete.'
+                      : validReport(false),
+                events: prompts.length === 2 ? PROBE_EVENTS : [],
+                notifications: [],
+              };
+            },
+          }),
+          close: async () => undefined,
+        }),
+      });
+      for await (const event of adapter.run(input)) void event;
+      await adapter.dispose();
+      const investigation = prompts[1] ?? '';
+      expect(investigation.includes('official download hosts')).toBe(toolDownloads);
+      expect(investigation).toContain('Shell network access reaches');
+    },
+  );
   it.each([false, true, 'low-budget'])(
     'routes independent depth policy enabled=%s',
     async (depth) => {
@@ -269,16 +426,18 @@ describe('DeepSeek QA prompt parity', () => {
       const usageEvent = events.find((e) => e.type === 'usage.updated');
       // No self-challenge or refinement turn: plan, investigation, report.
       expect(usageEvent?.type === 'usage.updated' ? usageEvent.usage.turns : undefined).toBe(
-        depth === true ? 4 : 3,
+        depth === true ? 5 : 3,
       );
       expect(events.filter((e) => e.type === 'finding.submitted')).toHaveLength(1);
       if (depth)
         expect(events.some((e) => e.type === 'warning' && e.code === 'QA_CHALLENGE_NOT_RUN')).toBe(
           true,
         );
-      // Depth runs with most of the window unused add one deepening turn before the report.
+      // Depth runs with most of the window unused add one flow-exploration turn for the
+      // plan's critical flow and one deepening turn before the report.
       const deepened = depth === true;
-      expect(prompts).toHaveLength(deepened ? 4 : 3);
+      expect(prompts).toHaveLength(deepened ? 5 : 3);
+      expect(prompts.some((prompt) => prompt.includes('FLOW EXPLORATION'))).toBe(deepened);
       expect(prompts.some((prompt) => prompt.includes('DEEPENING PASS'))).toBe(deepened);
       expect(prompts.some((prompt) => prompt.includes('CHALLENGE YOUR OWN INVESTIGATION'))).toBe(
         false,
@@ -302,7 +461,7 @@ describe('DeepSeek QA prompt parity', () => {
       expect(reporting).toContain('not product findings');
       expect(reporting).toContain('check_1');
       if (!deepened) expect(reporting).not.toContain(QA_SESSION_CONTRACT);
-      expect(prompts.join('\n').split(QA_SESSION_CONTRACT)).toHaveLength(depth === true ? 4 : 2);
+      expect(prompts.join('\n').split(QA_SESSION_CONTRACT)).toHaveLength(depth === true ? 5 : 2);
       expect(prompts.join('\n')).not.toContain('sentry-parity-secret-value');
     },
   );

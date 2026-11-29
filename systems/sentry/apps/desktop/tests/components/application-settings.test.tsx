@@ -29,7 +29,7 @@ function mountSettings(initialEntry = '/settings', setEnabled = vi.fn()) {
       system: {
         info: vi
           .fn()
-          .mockResolvedValue({ dataRoot: '/data/sentry', versions: { runtime: '1.0.2' } }),
+          .mockResolvedValue({ dataRoot: '/data/sentry', versions: { runtime: '2.0.5' } }),
       },
       cli: {
         status: vi.fn().mockResolvedValue({
@@ -55,6 +55,49 @@ function mountSettings(initialEntry = '/settings', setEnabled = vi.fn()) {
 }
 
 describe('Application settings & localization', () => {
+  it('keeps setting help separate from navigation and switches', async () => {
+    mountSettings();
+    const help = screen.getByRole('button', { name: 'About Application' });
+    expect(help.closest('a')).toBeNull();
+    fireEvent.click(help);
+    expect(screen.getByRole('link', { name: 'Application' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: 'Application' }));
+    const toggle = await screen.findByRole('switch', { name: 'Developer mode' });
+    const before = toggle.getAttribute('aria-checked');
+    fireEvent.click(screen.getByRole('button', { name: 'About Developer mode' }));
+    expect(toggle.getAttribute('aria-checked')).toBe(before);
+  });
+
+  it('downloads the CLI command reference from a button, and says where it was saved', async () => {
+    const saveCliReference = vi
+      .fn()
+      .mockResolvedValueOnce({ status: 'cancelled' })
+      .mockResolvedValueOnce({ status: 'saved', path: '/home/me/sentry-cli-commands.md' });
+    mountSettings('/settings/application');
+    (window as unknown as { sentry: { app: unknown } }).sentry.app = { saveCliReference };
+    const button = await screen.findByRole('button', { name: /Download CLI commands \(\.md\)/ });
+    fireEvent.click(button);
+    await waitFor(() => expect(saveCliReference).toHaveBeenCalledTimes(1));
+    // A cancelled dialog is silent.
+    expect(screen.queryByText(/Saved to/)).toBeNull();
+    fireEvent.click(button);
+    expect(await screen.findByText('Saved to /home/me/sentry-cli-commands.md')).toBeTruthy();
+  });
+
+  it('shows a failed save as an error', async () => {
+    const saveCliReference = vi.fn().mockRejectedValue(new Error('disk full'));
+    mountSettings('/settings/application');
+    (window as unknown as { sentry: { app: unknown } }).sentry.app = { saveCliReference };
+    fireEvent.click(await screen.findByRole('button', { name: /Download CLI commands/ }));
+    expect((await screen.findByRole('alert')).textContent).toContain('disk full');
+  });
+
+  it('holds the run time limit and the note length limit', async () => {
+    mountSettings('/settings/application');
+    expect(await screen.findByRole('group', { name: 'Run time limit' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Note length limit' })).toBeTruthy();
+  });
+
   it('defaults to English and translates static and dynamic UI strings to Bulgarian', () => {
     expect(translateText('Dashboard')).toBe('Dashboard');
     expect(translateText('Dashboard', 'bg')).toBe('Табло');
@@ -299,6 +342,14 @@ describe('Application settings & localization', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
 
     const motionSwitch = screen.getByRole('switch', { name: 'Workspace Motion & Animations' });
+    // Animations are on by default, so the switch starts ON; turning it OFF reduces motion.
+    expect(motionSwitch.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(motionSwitch);
+    expect(motionSwitch.getAttribute('aria-checked')).toBe('false');
+    expect(document.documentElement.getAttribute('data-reduced-motion')).toBe('true');
+    fireEvent.click(motionSwitch);
+    expect(motionSwitch.getAttribute('aria-checked')).toBe('true');
+    expect(document.documentElement.getAttribute('data-reduced-motion')).toBeNull();
     fireEvent.click(motionSwitch);
     expect(document.documentElement.getAttribute('data-reduced-motion')).toBe('true');
 

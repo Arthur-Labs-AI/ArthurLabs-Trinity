@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { accessSync, constants, statSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 import { z } from 'zod';
-import { INITIAL_AGENT_STACKS } from '@qa/domain';
+import { AGENT_STACKS } from '@qa/domain';
 import {
   SentryDatabase,
   SentryRepository,
@@ -22,8 +22,16 @@ import {
   resolveSentryDataRoot,
 } from '@qa/persistence';
 import { ProjectManager } from '@qa/project-manager';
-import { RunCoordinator, SystemdSandboxBackend, sandboxStagingParent } from '@qa/run-engine';
 import {
+  RunCoordinator,
+  SystemdSandboxBackend,
+  exportFindings as buildFindingsExport,
+  findingsByRevision,
+  sandboxStagingParent,
+} from '@qa/run-engine';
+import {
+  createChatGptRegistration,
+  chatGptEnvironment,
   createOpenCodeRegistration,
   credentialEnvForProvider,
   managedOpenCodeExecutable,
@@ -49,8 +57,21 @@ import {
   CLAUDE_CODE_TESTED_VERSION,
   type ClaudeExecutableIdentity,
 } from '@qa/harness-claude-code';
+import {
+  createClaudeRegistration,
+  claudeCredentialKind,
+  resolveClaudeRuntime,
+} from '@qa/harness-claude';
 import { HarnessAdapterRegistry } from '@qa/harness-protocol';
-import { RUN_TIMEOUT_MS_MAX, RUN_TIMEOUT_MS_MIN, createQARunId } from '@qa/shared';
+import {
+  AGENT_STOP_IDLE_SETTING,
+  NOTE_LIMIT_UNLIMITED,
+  RUN_TIMEOUT_MS_MAX,
+  RUN_TIMEOUT_MS_MIN,
+  createQARunId,
+  nowIsoTimestamp,
+} from '@qa/shared';
+import { FindingExportRequestSchema } from '@qa/schemas';
 import {
   RUNTIME_EXPORT_MAX_RAW_BYTES,
   RUNTIME_PROTOCOL_VERSION,
@@ -65,9 +86,12 @@ import {
 } from '@qa/runtime-protocol';
 
 import { runtimeReleaseIdentity } from './distribution.js';
+import { ModelCatalogStore } from './model-catalog.js';
 import { ToolchainManager } from './toolchains.js';
+import { OpenAiAccount } from './openai-account.js';
+import { ClaudeAccount } from './claude-account.js';
 const releaseIdentity = runtimeReleaseIdentity();
-export const RUNTIME_VERSION = releaseIdentity?.version ?? '1.0.2';
+export const RUNTIME_VERSION = releaseIdentity?.version ?? '2.0.5';
 
 const ProjectIdInput = z.string().min(1).max(200);
 const RunIdInput = z.string().regex(/^run_[0-9A-HJKMNP-TV-Z]{26}$/);
@@ -129,15 +153,59 @@ export function assertExportTransportSize(sizeBytes: number, runId: string): voi
   );
 }
 
+interface ExportContentLike {
+  readonly format: 'log' | 'json';
+  readonly sizeBytes: number;
+  readonly contentBase64: string;
+}
+
+/**
+ * Export content travels as base64, which the string redactor cannot see into. Decode it, apply
+ * the same redaction every other runtime response gets, and re-encode. JSON stays valid JSON
+ * because it is redacted as a parsed value, not as text.
+ */
+export function sanitizeExportContent<T extends ExportContentLike>(content: T): T {
+  const text = Buffer.from(content.contentBase64, 'base64').toString('utf8');
+  let redacted: string;
+  if (content.format === 'json') {
+    try {
+      redacted =
+        JSON.stringify(sanitize(JSON.parse(text)), null, 2) + (text.endsWith('\n') ? '\n' : '');
+    } catch {
+      redacted = sanitize(text) as string;
+    }
+  } else {
+    redacted = sanitize(text) as string;
+  }
+  if (redacted === text) return content;
+  const bytes = Buffer.from(redacted, 'utf8');
+  return { ...content, sizeBytes: bytes.byteLength, contentBase64: bytes.toString('base64') };
+}
+
 function sanitize(value: unknown): unknown {
   // Defense in depth: never let KEY/TOKEN/SECRET-looking values reach stdout.
   if (typeof value === 'string') {
-    return value
-      .replace(/\b(Bearer)\s+\S+/gi, '$1 [REDACTED]')
-      .replace(
-        /\b([A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD))\s*[:=]\s*([^\s,;]+)/gi,
-        '$1=[REDACTED]',
-      );
+    return value.replace(/\b(Bearer)\s+\S+/gi, '$1 [REDACTED]').replace(
+      // Optional quotes around the name and a quoted or bare value, so JSON such as
+      // {"authToken":"abc"} is masked like authToken=abc.
+      /(["']?)\b([A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD))\1(\s*[:=]\s*)(?:"([^"]*)"|'([^']*)'|([^\s,;"'}]+))/gi,
+      // Keep the author's spacing, separator and quotes, and leave an already redacted value as
+      // it is, so redaction never rewrites text that held no secret (for example a stored excerpt).
+      (
+        match,
+        quote: string,
+        name: string,
+        separator: string,
+        doubleQuoted: string | undefined,
+        singleQuoted: string | undefined,
+        bare: string | undefined,
+      ) => {
+        const secret = doubleQuoted ?? singleQuoted ?? bare ?? '';
+        if (secret === '[REDACTED]') return match;
+        const valueQuote = doubleQuoted !== undefined ? '"' : singleQuoted !== undefined ? "'" : '';
+        return quote + name + quote + separator + valueQuote + '[REDACTED]' + valueQuote;
+      },
+    );
   }
   if (Array.isArray(value)) return value.map((entry) => sanitize(entry));
   if (typeof value === 'object' && value !== null) {
@@ -258,6 +326,37 @@ export function deepseekManagedWrapperPath(dataRoot: string): string {
   return join(dataRoot, 'tools', 'deepseek', 'bin', 'dsh');
 }
 
+/** Sentry-managed Claude Code executable (the GLM agent's harness) inside the Linux data root. */
+export function claudeManagedExecutablePath(dataRoot: string): string {
+  return join(dataRoot, 'tools', 'claude-code', 'node_modules', '.bin', 'claude');
+}
+
+/**
+ * The executable an agent will actually launch, and where that choice came from: an explicit
+ * override from the environment wins, otherwise the Sentry-managed install. Used for every agent
+ * so the Environment page reports the real path instead of a value baked in per agent.
+ */
+export function resolveAgentExecutable(input: {
+  readonly override: string | undefined;
+  readonly managed: string;
+}): {
+  readonly path: string;
+  readonly source: 'environment' | 'managed';
+  readonly present: boolean;
+} {
+  const override = input.override?.trim();
+  const path = override !== undefined && override.length > 0 ? override : input.managed;
+  let present = false;
+  try {
+    accessSync(path, constants.X_OK);
+    present = true;
+  } catch {
+    present = false;
+  }
+  const fromEnvironment = override !== undefined && override.length > 0;
+  return { path, source: fromEnvironment ? 'environment' : 'managed', present };
+}
+
 /**
  * GLM-specific environment extras: when the fail-closed sandbox cannot be
  * established, readiness is downgraded (never upgraded) with a specific
@@ -306,6 +405,8 @@ export interface DeepseekGateInput {
 }
 
 export interface GlmGateInput {
+  /** Which agent the verdict names in its reasons (default GLM); the Claude agent reuses this gate. */
+  readonly agentLabel?: string;
   readonly credential: boolean;
   readonly model: boolean;
   readonly endpointValid: boolean;
@@ -405,8 +506,9 @@ export function evaluateDeepseekGate(input: DeepseekGateInput): GateVerdict {
 export function evaluateGlmGate(input: GlmGateInput): GateVerdict {
   const reasons: string[] = [];
   const warnings: string[] = [];
-  if (!input.credential) reasons.push('GLM credential missing');
-  if (!input.model) reasons.push('GLM model not set');
+  const label = input.agentLabel ?? 'GLM';
+  if (!input.credential) reasons.push(label + ' credential missing');
+  if (!input.model) reasons.push(label + ' model not set');
   if (!input.endpointValid) reasons.push(input.endpointReason);
   if (input.executable === undefined) reasons.push('Claude Code executable not found');
   else {
@@ -445,11 +547,23 @@ export class SentryRuntimeHost {
   /** Profile builds in flight and the last failure per project and agent (memory only). */
   private readonly profileBuilds = new Map<string, AbortController>();
   private readonly profileErrors = new Map<string, string>();
+  /** Toolchain assessments in flight and the last failure per project and agent (memory only). */
+  private readonly needsBuilds = new Map<string, AbortController>();
+  private readonly needsErrors = new Map<string, string>();
   private readonly toolchains: ToolchainManager;
+  private readonly modelCatalog: ModelCatalogStore;
+  private readonly openAiAccount: OpenAiAccount;
+  private readonly claudeAccount: ClaudeAccount;
   private readonly activeImports = new Set<AbortController>();
   private readonly activeUpdates = new Set<AbortController>();
   private readonly notify: (event: string, payload?: unknown) => void;
-  private configuredModels: { opencode?: string; deepseek?: string; glm?: string } = {};
+  private configuredModels: {
+    opencode?: string;
+    deepseek?: string;
+    glm?: string;
+    chatgpt?: string;
+    claude?: string;
+  } = {};
   private closed = false;
   private shutdownRequested = false;
 
@@ -460,6 +574,16 @@ export class SentryRuntimeHost {
     this.notify = notify;
     this.dataRoot = dataRootOverride ?? defaultLinuxDataRoot();
     this.toolchains = new ToolchainManager(this.dataRoot);
+    this.modelCatalog = new ModelCatalogStore(this.dataRoot);
+    this.openAiAccount = new OpenAiAccount({ dataRoot: this.dataRoot });
+    void this.refreshOpenAiAccountReady();
+    this.claudeAccount = new ClaudeAccount({
+      dataRoot: this.dataRoot,
+      // The same managed Claude Code binary the agents run; an explicit override wins.
+      executable: () =>
+        process.env['SENTRY_CLAUDE_BINARY']?.trim() || claudeManagedExecutablePath(this.dataRoot),
+    });
+    void this.refreshClaudeAccountToken();
     this.database = new SentryDatabase({ dataRoot: this.dataRoot });
     this.repository = new SentryRepository(this.database);
     this.lease = new RuntimeInstanceLease(this.repository);
@@ -472,10 +596,25 @@ export class SentryRuntimeHost {
         createOpenCodeRegistration({
           managedExecutable: managedOpenCodeExecutable(this.dataRoot),
           toolchains: (workspace) => this.toolchains.setup(workspace),
+          openAiAccountBridge: () => this.openAiAccount.ensureBridge(),
         }),
       )
-      .register(createDeepSeekRegistration())
-      .register(createGlmRegistration());
+      .register(
+        createChatGptRegistration({
+          managedExecutable: managedOpenCodeExecutable(this.dataRoot),
+          toolchains: (workspace) => this.toolchains.setup(workspace),
+          openAiAccountBridge: () => this.openAiAccount.ensureBridge(),
+        }),
+      )
+      .register(
+        createDeepSeekRegistration({ toolchains: (workspace) => this.toolchains.setup(workspace) }),
+      )
+      .register(
+        createGlmRegistration({ toolchains: (workspace) => this.toolchains.setup(workspace) }),
+      )
+      .register(
+        createClaudeRegistration({ toolchains: (workspace) => this.toolchains.setup(workspace) }),
+      );
     this.coordinator = new RunCoordinator(
       this.dataRoot,
       this.repository,
@@ -529,7 +668,10 @@ export class SentryRuntimeHost {
     if (this.closed) return;
     this.closed = true;
     for (const build of this.profileBuilds.values()) build.abort();
+    for (const build of this.needsBuilds.values()) build.abort();
     this.cancelAddProject();
+    this.openAiAccount.dispose();
+    this.claudeAccount.dispose();
     this.lease.release();
     this.database.close();
   }
@@ -557,11 +699,59 @@ export class SentryRuntimeHost {
     });
   }
 
+  /** Mirror "a ChatGPT sign-in is stored" into the env flag the OpenCode credential check reads. */
+  private async refreshOpenAiAccountReady(): Promise<void> {
+    process.env['SENTRY_OPENAI_ACCOUNT_READY'] = (await this.openAiAccount.signedIn()) ? '1' : '';
+  }
+
+  /**
+   * Hand the stored Claude account token to the Claude agent's process (CLAUDE_CODE_OAUTH_TOKEN), or
+   * take it away after a sign-out. The token only ever lives in this runtime's memory and a private file.
+   */
+  private async refreshClaudeAccountToken(): Promise<void> {
+    const token = await this.claudeAccount.token();
+    if (token === undefined) delete process.env['CLAUDE_CODE_OAUTH_TOKEN'];
+    else process.env['CLAUDE_CODE_OAUTH_TOKEN'] = token;
+  }
+
   configure(params: unknown): unknown {
     const parsed = RuntimeConfigureParamsSchema.parse(params ?? {});
+    // Each agent has its own reasoning effort; "default" removes it so the provider decides.
+    // (The OpenCode agent's effort reaches its harness as SENTRY_OPENCODE_VARIANT.)
+    const effortVariables = {
+      chatgpt: 'SENTRY_CHATGPT_REASONING',
+      opencode: 'SENTRY_OPENCODE_VARIANT',
+      glm: 'SENTRY_GLM_REASONING',
+      claude: 'SENTRY_ANTHROPIC_REASONING',
+      deepseek: 'SENTRY_DEEPSEEK_REASONING',
+    } as const;
+    for (const [agent, variable] of Object.entries(effortVariables)) {
+      const level = parsed.reasoningEffort?.[agent as keyof typeof effortVariables];
+      if (level === undefined) continue;
+      if (level === 'default') delete process.env[variable];
+      else process.env[variable] = level;
+    }
+    // Each agent's "stop extra rounds when idle" choice reaches its harness under the setting's name.
+    for (const [agent, on] of Object.entries(parsed.stopIdle ?? {})) {
+      const variable = AGENT_STOP_IDLE_SETTING[agent as keyof typeof AGENT_STOP_IDLE_SETTING];
+      if (variable === undefined) continue;
+      if (on) process.env[variable] = '1';
+      else delete process.env[variable];
+    }
+    if (parsed.claudeAuth !== undefined) {
+      process.env['SENTRY_ANTHROPIC_AUTH'] = parsed.claudeAuth;
+    }
+    if (parsed.openAiAuth !== undefined) {
+      process.env['SENTRY_OPENAI_AUTH'] = parsed.openAiAuth;
+      void this.refreshOpenAiAccountReady();
+    }
     if (parsed.models.opencode !== undefined) {
       process.env['SENTRY_OPENCODE_MODEL'] = parsed.models.opencode;
       this.configuredModels = { ...this.configuredModels, opencode: parsed.models.opencode };
+    }
+    if (parsed.models.chatgpt !== undefined) {
+      process.env['SENTRY_CHATGPT_MODEL'] = parsed.models.chatgpt;
+      this.configuredModels = { ...this.configuredModels, chatgpt: parsed.models.chatgpt };
     }
     if (parsed.models.deepseek !== undefined) {
       process.env['SENTRY_DEEPSEEK_MODEL'] = parsed.models.deepseek;
@@ -571,6 +761,10 @@ export class SentryRuntimeHost {
       process.env['SENTRY_GLM_MODEL'] = parsed.models.glm;
       this.configuredModels = { ...this.configuredModels, glm: parsed.models.glm };
     }
+    if (parsed.models.claude !== undefined) {
+      process.env['SENTRY_ANTHROPIC_MODEL'] = parsed.models.claude;
+      this.configuredModels = { ...this.configuredModels, claude: parsed.models.claude };
+    }
     // Secrets live in runtime process memory only: never persisted to
     // SQLite, events, artifacts, or logs (sanitized at the RPC boundary).
     if (parsed.providers.openRouterApiKey !== undefined) {
@@ -578,6 +772,9 @@ export class SentryRuntimeHost {
     }
     if (parsed.providers.openCodeApiKey !== undefined) {
       process.env['OPENCODE_API_KEY'] = parsed.providers.openCodeApiKey;
+    }
+    if (parsed.providers.openAiApiKey !== undefined) {
+      process.env['OPENAI_API_KEY'] = parsed.providers.openAiApiKey;
     }
     if (parsed.openCodeProvider !== undefined) {
       process.env['SENTRY_OPENCODE_PROVIDER'] = parsed.openCodeProvider;
@@ -591,6 +788,10 @@ export class SentryRuntimeHost {
     if (parsed.providers.anthropicBaseUrl !== undefined) {
       process.env['ANTHROPIC_BASE_URL'] = parsed.providers.anthropicBaseUrl;
     }
+    if (parsed.providers.anthropicApiKey !== undefined) {
+      process.env['ANTHROPIC_API_KEY'] = parsed.providers.anthropicApiKey;
+    }
+
     // Full-state binary overrides: the desktop always pushes its complete
     // current set, so a present block with an absent key clears a stale
     // override (Clear button works without restart). A missing block
@@ -747,6 +948,59 @@ export class SentryRuntimeHost {
     return { projectId: id, started };
   }
 
+  /** What every agent says it would need from the Toolchains library, plus runs in flight and failures. */
+  async toolchainNeedsStatus(projectId: string): Promise<unknown> {
+    const id = ProjectIdInput.parse(projectId);
+    try {
+      const agents = await this.coordinator.profiles.needsStatus(id as never);
+      return {
+        projectId: id,
+        agents: agents.map((agent) => {
+          const key = id + ':' + agent.agentStackId;
+          const error = this.needsErrors.get(key);
+          return {
+            ...agent,
+            assessing: this.needsBuilds.has(key),
+            ...(error === undefined ? {} : { error }),
+          };
+        }),
+      };
+    } catch (error) {
+      const sanitized = toError(error);
+      throw rpcError(sanitized.code, sanitized.message);
+    }
+  }
+
+  /** Asks the agents what they need and returns at once; progress arrives as toolchainNeeds.updated. */
+  assessToolchains(projectId: string, agentStackIds?: string[]): unknown {
+    const id = ProjectIdInput.parse(projectId);
+    if (this.projects.getProject(id as never) === undefined)
+      throw rpcError('PROJECT_NOT_FOUND', 'Project not found: ' + id);
+    const wanted = agentStackIds ?? this.registry.list().map((item) => item.stack.id as string);
+    const started: string[] = [];
+    for (const stackId of wanted) {
+      if (this.registry.resolve(stackId as never) === undefined)
+        throw rpcError('AGENT_STACK_NOT_FOUND', 'Agent stack not found: ' + stackId);
+      const key = id + ':' + stackId;
+      if (this.needsBuilds.has(key)) continue;
+      const controller = new AbortController();
+      this.needsBuilds.set(key, controller);
+      this.needsErrors.delete(key);
+      started.push(stackId);
+      void this.coordinator.profiles
+        .assessToolchains(id as never, stackId as never, controller.signal)
+        .catch((error: unknown) => {
+          this.needsErrors.set(key, toError(error).message.slice(0, 500));
+        })
+        .finally(() => {
+          this.needsBuilds.delete(key);
+          if (!this.closed)
+            this.notify('toolchainNeeds.updated', { projectId: id, agentStackId: stackId });
+        });
+    }
+    return { projectId: id, started };
+  }
+
   async updateProject(projectId: string, sourcePath?: string): Promise<unknown> {
     const id = ProjectIdInput.parse(projectId);
     // Salvage pass: a previous update killed mid-flight (client timeout,
@@ -825,6 +1079,47 @@ export class SentryRuntimeHost {
       detectedEcosystem: ecosystem,
       warnings:
         ecosystem.length === 0 ? ['No known ecosystem markers at the working-copy root.'] : [],
+    };
+  }
+
+  /** What the project's own files ask for, per toolchain, against what is installed. */
+  async toolchainSelection(projectId: string): Promise<unknown> {
+    const id = ProjectIdInput.parse(projectId);
+    const record = this.projects.getProject(id as never);
+    if (record === undefined) throw rpcError('PROJECT_NOT_FOUND', 'Project not found: ' + id);
+    const { projectDataPaths } = await import('@qa/persistence');
+    return {
+      projectId: id,
+      items: await this.toolchains.selection(
+        projectDataPaths(this.dataRoot, id as never).workingCopy,
+      ),
+    };
+  }
+
+  /**
+   * Selected findings as files (a Markdown report, GitHub issue bodies or SARIF). Built from what the
+   * agents reported, with no model involved; nothing is written anywhere by this call.
+   */
+  exportFindings(projectId: string, params: unknown): unknown {
+    const id = ProjectIdInput.parse(projectId);
+    const parsed = FindingExportRequestSchema.parse(params ?? {});
+    return buildFindingsExport(this.repository, id, {
+      format: parsed.format,
+      selection: parsed.selection,
+      toolVersion: RUNTIME_VERSION,
+      generatedAt: nowIsoTimestamp(),
+    });
+  }
+
+  /** Every revision with runs, newest first, with each agent's runs and findings kept apart. */
+  findingsByRevision(projectId: string): unknown {
+    const id = ProjectIdInput.parse(projectId);
+    const record = this.projects.getProject(id as never);
+    if (record === undefined) throw rpcError('PROJECT_NOT_FOUND', 'Project not found: ' + id);
+    return {
+      projectId: id,
+      currentRevisionId: record.revision.id,
+      revisions: findingsByRevision(this.repository, id as never),
     };
   }
 
@@ -908,14 +1203,27 @@ export class SentryRuntimeHost {
         ? {}
         : { target: { includePaths: [...parsed.includePaths] } }),
       ...(parsed.instructions === undefined ? {} : { instructions: parsed.instructions }),
+      ...(parsed.agentInstructions === undefined
+        ? {}
+        : { agentInstructions: parsed.agentInstructions }),
       ...(parsed.agentStackIds === undefined
         ? {}
         : { agentStackIds: [...parsed.agentStackIds] as never }),
       ...(parsed.runTimeoutMs === undefined ? {} : { runTimeoutMs: parsed.runTimeoutMs }),
       ...(parsed.webAccess === true ? { webAccess: true } : {}),
       ...(parsed.toolDownloads === true ? { toolDownloads: true } : {}),
+      ...(parsed.secretsCheck === false ? { secretsCheck: false } : {}),
+      ...(parsed.depth === undefined ? {} : { depth: parsed.depth }),
       ...(parsed.revisionId === undefined ? {} : { revisionId: parsed.revisionId }),
       ...(parsed.useProfile === true ? { useProfile: true } : {}),
+      ...(parsed.retest === undefined
+        ? {}
+        : {
+            retest: {
+              findings: parsed.retest.findings.map((ref) => ({ ...ref })),
+              who: parsed.retest.who,
+            },
+          }),
     });
     const settled = runPromise.then(
       (details) => {
@@ -986,7 +1294,11 @@ export class SentryRuntimeHost {
       }
       if (sizeBytes >= 0) assertExportTransportSize(sizeBytes, id);
     }
-    return this.coordinator.exportContent(id as never, parsed);
+    const content = (await this.coordinator.exportContent(
+      id as never,
+      parsed,
+    )) as ExportContentLike;
+    return sanitizeExportContent(content);
   }
 
   exportRun(runId: string, format: string): Promise<unknown> {
@@ -997,21 +1309,28 @@ export class SentryRuntimeHost {
 
   // ---- doctors / system (all inside the Linux runtime) ----
   async environmentDoctors(): Promise<unknown> {
-    const [{ doctorOpenCode }, { doctorDeepSeek }, { doctorGlm }] = await Promise.all([
-      import('@qa/harness-opencode'),
-      import('@qa/harness-deepseek'),
-      import('@qa/harness-claude-code'),
-    ]);
+    const [{ doctorOpenCode }, { doctorDeepSeek }, { doctorGlm }, { doctorClaude }] =
+      await Promise.all([
+        import('@qa/harness-opencode'),
+        import('@qa/harness-deepseek'),
+        import('@qa/harness-claude-code'),
+        import('@qa/harness-claude'),
+      ]);
     // Sandbox prerequisites for the fail-closed GLM sandbox, probed here
     // (not in harness code): presence + versions + a minimal no-model
     // bubblewrap init smoke. Never throws; unknown means unverified.
     const sandboxDeps = probeSandboxDeps();
-    const [opencode, deepseek, glm] = await Promise.all([
+    const [opencode, chatgpt, deepseek, glm, claude] = await Promise.all([
       doctorOpenCode({
         managedExecutable: managedOpenCodeExecutable(this.dataRoot),
       }).catch(() => undefined),
+      doctorOpenCode({
+        managedExecutable: managedOpenCodeExecutable(this.dataRoot),
+        environment: chatGptEnvironment(),
+      }).catch(() => undefined),
       doctorDeepSeek().catch(() => undefined),
       doctorGlm().catch(() => undefined),
+      doctorClaude().catch(() => undefined),
     ]);
     const stackStatus = (
       stackId: string,
@@ -1049,8 +1368,8 @@ export class SentryRuntimeHost {
         reason: error instanceof Error ? error.message.slice(0, 300) : 'probe failed',
       };
     }
-    const stacks = INITIAL_AGENT_STACKS.map((s) => {
-      const opencodeDoctor = opencode as
+    const stacks = AGENT_STACKS.map((s) => {
+      const opencodeDoctor = (s.id === 'stack_chatgpt_main' ? chatgpt : opencode) as
         | {
             executable?: string;
             executableSource?: string;
@@ -1065,9 +1384,9 @@ export class SentryRuntimeHost {
         .slice(0, 3)
         .join('; ');
       const base =
-        s.id === 'stack_opencode_main'
+        s.id === 'stack_opencode_main' || s.id === 'stack_chatgpt_main'
           ? {
-              ...stackStatus(s.id, opencode as never),
+              ...stackStatus(s.id, (s.id === 'stack_chatgpt_main' ? chatgpt : opencode) as never),
               ...(opencodeDoctor?.modelId === undefined ? {} : { modelId: opencodeDoctor.modelId }),
               ...(opencodeDoctor?.provider === undefined
                 ? {}
@@ -1079,21 +1398,54 @@ export class SentryRuntimeHost {
               ...(opencodeNote.length === 0 ? {} : { note: opencodeNote }),
             }
           : s.id === 'stack_deepseek_main'
-            ? {
-                ...stackStatus(s.id, deepseek as never),
-                executionPath: deepseekManagedWrapperPath(this.dataRoot),
-                wrapperNote:
-                  'Managed wrapper available; production SDK runtime resolves separately at startup.',
-              }
-            : {
-                ...stackStatus(s.id, glm as never),
-                ...glmSandboxStatus(sandboxDeps),
-              };
+            ? (() => {
+                const resolved = resolveAgentExecutable({
+                  override: process.env['SENTRY_DEEPSEEK_BINARY'],
+                  managed: deepseekManagedWrapperPath(this.dataRoot),
+                });
+                return {
+                  ...stackStatus(s.id, deepseek as never),
+                  executionPath: resolved.path,
+                  executableSource: resolved.source,
+                  // Only claim a managed wrapper when it is the one in use and it exists.
+                  ...(resolved.source === 'managed' && resolved.present
+                    ? {
+                        wrapperNote:
+                          'Managed wrapper available; production SDK runtime resolves separately at startup.',
+                      }
+                    : {}),
+                };
+              })()
+            : (() => {
+                const resolved = resolveAgentExecutable({
+                  override: process.env['SENTRY_CLAUDE_BINARY'] ?? process.env['SENTRY_GLM_BINARY'],
+                  managed: claudeManagedExecutablePath(this.dataRoot),
+                });
+                return {
+                  // The Claude agent and the GLM agent share the managed Claude Code binary but
+                  // nothing else: each reports its own doctor.
+                  ...stackStatus(s.id, (s.id === 'stack_claude_main' ? claude : glm) as never),
+                  executionPath: resolved.path,
+                  executableSource: resolved.source,
+                  ...glmSandboxStatus(sandboxDeps),
+                };
+              })();
+      // The model each agent really uses comes from its own doctor; the stack definition only holds the
+      // placeholder it was registered with ('unconfigured'), which must never reach the screen once a model is set.
+      const doctorFor = (
+        {
+          stack_opencode_main: opencode,
+          stack_chatgpt_main: chatgpt,
+          stack_deepseek_main: deepseek,
+          stack_glm_main: glm,
+          stack_claude_main: claude,
+        } as Record<string, { modelId?: string; provider?: string } | undefined>
+      )[s.id];
       return {
         id: s.id,
         displayName: s.displayName,
-        modelId: s.model.modelId,
-        provider: s.model.provider,
+        modelId: doctorFor?.modelId ?? s.model.modelId,
+        provider: doctorFor?.provider ?? s.model.provider,
         ...base,
       };
     });
@@ -1251,16 +1603,21 @@ export class SentryRuntimeHost {
     };
     // Sandbox/isolation probes run per requested provider that needs them —
     // never defaulted to true for unprobed providers.
-    if (wants('stack_opencode_main')) {
+    // OpenCode and ChatGPT share the harness; ChatGPT sees its own provider/model.
+    for (const [openStackId, openEnv] of [
+      ['stack_opencode_main', env],
+      ['stack_chatgpt_main', chatGptEnvironment(env)],
+    ] as const) {
+      if (!wants(openStackId)) continue;
       const provider = normalizeOpenCodeProvider(
-        env['SENTRY_OPENCODE_PROVIDER'],
-        env['SENTRY_OPENCODE_MODEL'],
+        openEnv['SENTRY_OPENCODE_PROVIDER'],
+        openEnv['SENTRY_OPENCODE_MODEL'],
       );
       // Shared resolution+probe: the exact executable production execution
       // would launch, probed with the spawn-based helper (PATH-aware — the
       // same effective runtime environment production uses).
       const probed = await SentryRuntimeHost.probeOpencodeResolved(
-        env,
+        openEnv,
         managedOpenCodeExecutable(this.dataRoot),
       );
       const version = probed.available ? probed.version : undefined;
@@ -1279,11 +1636,11 @@ export class SentryRuntimeHost {
       // complete (transient unit launch, bwrap smoke, masking primitive).
       const sandbox = linux ? await SentryRuntimeHost.probeOpencodeSandbox(env) : undefined;
       pushVerdict(
-        'stack_opencode_main',
+        openStackId,
         evaluateOpencodeGate({
           credential: openCodeCredentialPresent(provider, env),
-          credentialName: credentialEnvForProvider(provider),
-          model: (env['SENTRY_OPENCODE_MODEL'] ?? '').length > 0,
+          credentialName: credentialEnvForProvider(provider, openEnv),
+          model: (openEnv['SENTRY_OPENCODE_MODEL'] ?? '').length > 0,
           executable: probed.executable,
           exists: probed.available,
           version,
@@ -1295,8 +1652,10 @@ export class SentryRuntimeHost {
       );
     }
     if (wants('stack_deepseek_main')) {
-      const wrapperPath =
-        env['SENTRY_DEEPSEEK_BINARY']?.trim() || deepseekManagedWrapperPath(this.dataRoot);
+      const wrapperPath = resolveAgentExecutable({
+        override: env['SENTRY_DEEPSEEK_BINARY'],
+        managed: deepseekManagedWrapperPath(this.dataRoot),
+      }).path;
       const probed = SentryRuntimeHost.probeLocalExecutable(wrapperPath);
       const dshPackage = SentryRuntimeHost.resolveDshPackage();
       const verdict = evaluateDeepseekGate({
@@ -1340,6 +1699,40 @@ export class SentryRuntimeHost {
           sandboxInitOk: glmSandbox.initOk,
           sandboxDetail: glmSandbox.initDetail,
           systemdOk: glmSystemd,
+        }),
+      );
+    }
+    if (wants('stack_claude_main')) {
+      const claudeSandbox = SentryRuntimeHost.probeSandbox();
+      const claudeSystemd = SentryRuntimeHost.systemdUserReady();
+      let claudeRuntime: { executable: string };
+      try {
+        claudeRuntime = resolveClaudeRuntime({ environment: env });
+      } catch {
+        claudeRuntime = { executable: env['SENTRY_CLAUDE_BINARY']?.trim() || 'claude' };
+      }
+      const probed = await SentryRuntimeHost.probeClaudeIdentity(claudeRuntime.executable, env);
+      const version = probed.identity?.version;
+      pushVerdict(
+        'stack_claude_main',
+        evaluateGlmGate({
+          agentLabel: 'Claude',
+          // An API key or a Claude Code OAuth token; the GLM agent's Z.AI token never counts.
+          credential: claudeCredentialKind(env) !== undefined,
+          model: (env['SENTRY_ANTHROPIC_MODEL'] ?? '').length > 0,
+          // Fixed route to Anthropic: nothing to validate.
+          endpointValid: true,
+          endpointReason: '',
+          executable: probed.identity === undefined ? undefined : probed.identity.resolved,
+          windowsMounted: probed.windowsMounted,
+          version,
+          versionPolicy: version === undefined ? 'unverified' : classifyClaudeCodeVersion(version),
+          testedVersion: CLAUDE_CODE_TESTED_VERSION,
+          socat: claudeSandbox.socat,
+          bwrap: claudeSandbox.bwrap,
+          sandboxInitOk: claudeSandbox.initOk,
+          sandboxDetail: claudeSandbox.initDetail,
+          systemdOk: claudeSystemd,
         }),
       );
     }
@@ -1400,6 +1793,10 @@ export class SentryRuntimeHost {
         return this.projectDoctor(requireString(params, 'projectId'));
       case 'projects.suggestTargets':
         return this.suggestTargets(requireString(params, 'projectId'));
+      case 'models.catalog':
+        return (await this.modelCatalog.read()) ?? null;
+      case 'models.refresh':
+        return this.modelCatalog.refresh();
       case 'toolchains.status':
         return this.toolchains.status();
       case 'toolchains.install':
@@ -1411,6 +1808,56 @@ export class SentryRuntimeHost {
         return this.toolchains
           .remove(requireString(params, 'packId'), requireString(params, 'version'))
           .then(() => ({ removed: true }));
+      case 'openai.accountStatus':
+        return this.refreshOpenAiAccountReady().then(() => this.openAiAccount.status());
+      case 'openai.accountLogin':
+        return this.openAiAccount.startLogin();
+      case 'openai.accountCancelLogin':
+        this.openAiAccount.cancelLogin();
+        return { cancelled: true };
+      case 'openai.accountLogout':
+        return this.openAiAccount.logout().then(async () => {
+          await this.refreshOpenAiAccountReady();
+          return { signedOut: true };
+        });
+      case 'claude.accountStatus':
+        return this.refreshClaudeAccountToken().then(() => this.claudeAccount.status());
+      case 'claude.accountLogin':
+        return this.claudeAccount.startLogin();
+      case 'claude.accountSubmitCode':
+        return this.claudeAccount.submitCode(requireString(params, 'code')).then(async () => {
+          await this.refreshClaudeAccountToken();
+          return { signedIn: true };
+        });
+      case 'claude.accountCancelLogin':
+        this.claudeAccount.cancelLogin();
+        return { cancelled: true };
+      case 'claude.accountLogout':
+        return this.claudeAccount.logout().then(async () => {
+          await this.refreshClaudeAccountToken();
+          return { signedOut: true };
+        });
+      case 'toolchains.customStatus':
+        return this.toolchains.custom.list();
+      case 'toolchains.customInstall': {
+        const input = z
+          .object({
+            name: z.string().min(1).max(60),
+            command: z.string().min(1).max(5000),
+            pathEntries: z.array(z.string().min(1).max(120)).max(10).optional(),
+          })
+          .strict()
+          .parse(params);
+        return this.toolchains.custom.install({
+          name: input.name,
+          command: input.command,
+          ...(input.pathEntries === undefined ? {} : { pathEntries: input.pathEntries }),
+        });
+      }
+      case 'toolchains.customRemove':
+        return this.toolchains.custom
+          .remove(requireString(params, 'name'))
+          .then(() => ({ removed: true }));
       case 'projects.profile':
         return this.profileStatus(requireString(params, 'projectId'));
       case 'projects.buildProfile': {
@@ -1419,6 +1866,24 @@ export class SentryRuntimeHost {
           requireString(params, 'projectId'),
           ids === undefined ? undefined : z.array(z.string().min(1).max(200)).max(10).parse(ids),
         );
+      }
+      case 'projects.toolchainNeeds':
+        return this.toolchainNeedsStatus(requireString(params, 'projectId'));
+      case 'projects.assessToolchains': {
+        const ids = params['agentStackIds'];
+        return this.assessToolchains(
+          requireString(params, 'projectId'),
+          ids === undefined ? undefined : z.array(z.string().min(1).max(200)).max(10).parse(ids),
+        );
+      }
+      case 'projects.toolchainSelection':
+        return this.toolchainSelection(requireString(params, 'projectId'));
+      case 'projects.findingsByRevision':
+        return this.findingsByRevision(requireString(params, 'projectId'));
+      case 'projects.exportFindings': {
+        const { projectId: _projectId, ...rest } = params;
+        void _projectId;
+        return this.exportFindings(requireString(params, 'projectId'), rest);
       }
       case 'runs.list':
         return this.listRuns(requireString(params, 'projectId'));
@@ -1463,12 +1928,34 @@ const StartRunParamsSchema = z
       .regex(/^rev_[0-9A-HJKMNP-TV-Z]{26}$/)
       .optional(),
     includePaths: z.array(z.string().min(1).max(500)).max(100).optional(),
-    instructions: z.string().min(1).max(5000).optional(),
+    instructions: z.string().min(1).max(NOTE_LIMIT_UNLIMITED).optional(),
+    agentInstructions: z
+      .record(z.string().min(1).max(200), z.string().min(1).max(NOTE_LIMIT_UNLIMITED))
+      .optional(),
     agentStackIds: z.array(z.string().min(1).max(200)).min(1).max(10).optional(),
     runTimeoutMs: z.number().int().min(RUN_TIMEOUT_MS_MIN).max(RUN_TIMEOUT_MS_MAX).optional(),
     webAccess: z.boolean().optional(),
     toolDownloads: z.boolean().optional(),
+    secretsCheck: z.boolean().optional(),
+    depth: z.enum(['fast', 'full']).optional(),
     useProfile: z.boolean().optional(),
+    retest: z
+      .object({
+        findings: z
+          .array(
+            z
+              .object({
+                runId: z.string().min(1).max(100),
+                findingId: z.string().min(1).max(100),
+              })
+              .strict(),
+          )
+          .min(1)
+          .max(12),
+        who: z.enum(['reporter', 'all']),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 

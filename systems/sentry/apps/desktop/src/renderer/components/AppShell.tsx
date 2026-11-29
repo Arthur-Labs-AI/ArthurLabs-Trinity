@@ -2,8 +2,6 @@ import React from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  ChevronsLeft,
-  ChevronsRight,
   FolderKanban,
   LayoutDashboard,
   ServerCog,
@@ -139,7 +137,6 @@ export function AppShell(): React.JSX.Element {
           </span>
           {collapsed ? null : <span className="brand-text">SENTRY</span>}
         </div>
-        {collapsed ? null : <div className="nav-group">Overview</div>}
         <nav aria-label="Primary navigation">
           <NavLink
             key="/"
@@ -152,7 +149,6 @@ export function AppShell(): React.JSX.Element {
             {NAV[0]?.icon}
             {collapsed ? null : <span className="nav-label">{NAV[0]?.label}</span>}
           </NavLink>
-          {collapsed ? null : <div className="nav-group">Workspace</div>}
           <NavLink
             key="/projects"
             to="/projects"
@@ -163,7 +159,6 @@ export function AppShell(): React.JSX.Element {
             {NAV[1]?.icon}
             {collapsed ? null : <span className="nav-label">{NAV[1]?.label}</span>}
           </NavLink>
-          {collapsed ? null : <div className="nav-group">System</div>}
           {NAV.slice(2).map((item) =>
             item.end === true ? (
               <NavLink
@@ -192,12 +187,13 @@ export function AppShell(): React.JSX.Element {
           )}
         </nav>
         <button
-          className="icon-btn ghost collapse-btn"
+          type="button"
+          className="sidebar-handle"
           onClick={toggleSidebar}
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
-          {collapsed ? <ChevronsRight size={16} /> : <ChevronsLeft size={16} />}
+          <span className="sidebar-handle-grip" aria-hidden="true" />
         </button>
         <div className="active-strip" aria-live="polite">
           {count > 0 ? (

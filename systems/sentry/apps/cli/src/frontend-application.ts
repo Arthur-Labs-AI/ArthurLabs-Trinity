@@ -4,7 +4,8 @@
 // runtime. This module owns NO database, NO leases, NO harnesses, and NO
 // provider secrets: it maps CLI arguments to broker commands and adapts
 // broker payloads into the stable CLI machine envelope.
-import { writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 import {
   CLI_CONTRACT_VERSION,
   CliErrorCodeSchema,
@@ -13,8 +14,20 @@ import {
   type CliErrorEnvelope,
   type CliSuccessEnvelope,
 } from '@qa/schemas';
-import { CLI_IPC_PROTOCOL_VERSION } from '@qa/shared';
-import type { ParsedCliCommand } from './arguments.js';
+import {
+  AGENT_EFFORT_SETTING,
+  CLI_IPC_PROTOCOL_VERSION,
+  EFFORT_AGENTS,
+  NOTE_LIMIT_DEFAULT,
+  NOTE_LIMIT_SETTING,
+  NOTE_LIMIT_UNLIMITED,
+  RUN_TIME_LIMIT_DEFAULT_MS,
+  RUN_TIME_LIMIT_SETTING,
+  parseAgentEffort,
+  parseNoteLimit,
+  parseRunTimeLimit,
+} from '@qa/shared';
+import type { ParsedCliCommand, ProviderValueSource } from './arguments.js';
 import { CliUsageError } from './arguments.js';
 import { summarizeRunStartAgents } from './run-summary.js';
 import {
@@ -26,19 +39,126 @@ import {
 export interface FrontendOptions {
   readonly onDiagnostic?: (message: string) => void;
   readonly createClient?: () => SentryDesktopClient;
+  /** Where `--stdin` values are read from (the process's standard input unless a test supplies one). */
+  readonly stdin?: AsyncIterable<Uint8Array | string> & { readonly isTTY?: boolean };
+  /** Where `--env` values are read from (the process environment unless a test supplies one). */
+  readonly environment?: Readonly<Record<string, string | undefined>>;
+}
+
+/** The longest provider value Desktop takes. */
+const PROVIDER_VALUE_MAX_CHARS = 5000;
+
+/**
+ * The value for `provider set`, from the command line, standard input or an environment variable. Secrets never
+ * come from the command line (the parser refuses that), and this never prints or returns the value anywhere but to
+ * Desktop.
+ */
+async function resolveProviderValue(
+  source: ProviderValueSource,
+  options: FrontendOptions,
+): Promise<string> {
+  if (source.kind === 'inline') return source.text;
+  if (source.kind === 'env') {
+    const value = (options.environment ?? process.env)[source.name];
+    if (value === undefined || value.trim().length === 0)
+      throw new CliUsageError(
+        'The environment variable ' + source.name + ' is not set or is empty',
+        {
+          argument: '--env',
+        },
+      );
+    return value.trim();
+  }
+  const input = options.stdin ?? process.stdin;
+  if (input.isTTY === true)
+    throw new CliUsageError(
+      'Nothing is piped in: give the value on standard input, for example  echo "<value>" | sentry cli provider set <NAME> --stdin',
+      { argument: '--stdin' },
+    );
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of input) {
+    const bytes = typeof chunk === 'string' ? Buffer.from(chunk, 'utf8') : Buffer.from(chunk);
+    size += bytes.length;
+    if (size > PROVIDER_VALUE_MAX_CHARS * 4)
+      throw new CliUsageError('The value on standard input is too long', { argument: '--stdin' });
+    chunks.push(bytes);
+  }
+  const text = Buffer.concat(chunks).toString('utf8').trim();
+  if (text.length === 0)
+    throw new CliUsageError('Standard input was empty', { argument: '--stdin' });
+  if (text.length > PROVIDER_VALUE_MAX_CHARS)
+    throw new CliUsageError(
+      'The value is longer than ' + PROVIDER_VALUE_MAX_CHARS + ' characters',
+      {
+        argument: '--stdin',
+      },
+    );
+  return text;
+}
+
+/** The Desktop channel each account command uses. */
+const ACCOUNT_CHANNELS = {
+  openai: {
+    status: 'openai:account-status',
+    login: 'openai:account-login',
+    logout: 'openai:account-logout',
+    cancel: 'openai:account-cancel-login',
+  },
+  claude: {
+    status: 'claude:account-status',
+    login: 'claude:account-login',
+    logout: 'claude:account-logout',
+    cancel: 'claude:account-cancel-login',
+  },
+} as const;
+
+/** The models each agent's provider offers, as the catalog names them. */
+const AGENT_CATALOG_PROVIDERS: Readonly<Record<string, readonly string[]>> = {
+  opencode: ['opencode-go', 'opencode'],
+  deepseek: ['deepseek'],
+  glm: ['zai', 'zai-coding-plan'],
+  chatgpt: ['openai'],
+  claude: ['anthropic'],
+};
+interface ModelCatalogData {
+  readonly fetchedAt: string;
+  readonly source: string;
+  readonly providers: Record<string, ReadonlyArray<Record<string, unknown>>>;
+}
+function filterCatalog(catalog: ModelCatalogData, agent: string | undefined): ModelCatalogData {
+  if (agent === undefined) return catalog;
+  const wanted = new Set(AGENT_CATALOG_PROVIDERS[agent] ?? []);
+  return {
+    ...catalog,
+    providers: Object.fromEntries(
+      Object.entries(catalog.providers).filter(([key]) => wanted.has(key)),
+    ),
+  };
+}
+function noteLimitResult(chars: number): { chars: number; isDefault: boolean; unlimited: boolean } {
+  return {
+    chars,
+    isDefault: chars === NOTE_LIMIT_DEFAULT,
+    unlimited: chars === NOTE_LIMIT_UNLIMITED,
+  };
 }
 
 const TERMINAL_RUN = new Set(['completed', 'partial', 'failed', 'cancelled']);
-const AGENT_NAMES = ['opencode', 'deepseek', 'glm'] as const;
+const AGENT_NAMES = ['opencode', 'deepseek', 'glm', 'chatgpt', 'claude'] as const;
 const MODEL_ENV: Record<string, string> = {
   opencode: 'SENTRY_OPENCODE_MODEL',
   deepseek: 'SENTRY_DEEPSEEK_MODEL',
   glm: 'SENTRY_GLM_MODEL',
+  chatgpt: 'SENTRY_CHATGPT_MODEL',
+  claude: 'SENTRY_ANTHROPIC_MODEL',
 };
 const HARNESS_NAME: Record<string, string> = {
   opencode: 'opencode',
   deepseek: 'deepseek-harness',
   glm: 'claude-code',
+  chatgpt: 'opencode',
+  claude: 'claude',
 };
 
 function success(command: CliSuccessEnvelope['command'], data: unknown): CliSuccessEnvelope {
@@ -90,6 +210,9 @@ export function frontendErrorEnvelope(
 }
 
 function brokerError(code: string, message: string): { code: string; message: string } {
+  // The engine says INVALID_TARGET for a retest naming a finding that does not exist; to a CLI
+  // caller that is a bad argument, and the message says which one.
+  if (code === 'INVALID_TARGET') return { code: 'INVALID_ARGUMENT', message: bounded(message) };
   if (CliErrorCodeSchema.safeParse(code).success) {
     return { code, message: bounded(message) };
   }
@@ -173,6 +296,19 @@ function adaptRunListItem(row: Record<string, unknown>): Record<string, unknown>
     mode: row['mode'],
     status: row['status'],
     createdAt: row['createdAt'],
+    depth:
+      (row['configuration'] as { executionSafeguards?: { depth?: string } } | undefined)
+        ?.executionSafeguards?.depth === 'fast'
+        ? 'fast'
+        : 'full',
+    ...(typeof (
+      row['configuration'] as { executionSafeguards?: { runTimeoutMs?: number } } | undefined
+    )?.executionSafeguards?.runTimeoutMs === 'number'
+      ? {
+          timeLimitMs: (row['configuration'] as { executionSafeguards: { runTimeoutMs: number } })
+            .executionSafeguards.runTimeoutMs,
+        }
+      : {}),
     ...(row['startedAt'] === undefined ? {} : { startedAt: row['startedAt'] }),
     ...(row['completedAt'] === undefined ? {} : { completedAt: row['completedAt'] }),
   };
@@ -278,11 +414,26 @@ export async function executeFrontendCommand(
           realAgentExecution: true,
           runCancellation: true,
           targetedExecution: true,
+          retest: true,
+          runDepth: true,
+          settings: true,
+          models: true,
+          fullAccess: true,
+          findingsByRevision: true,
+          findingsExport: true,
+          projectProfile: true,
+          toolchains: true,
+          suggestTargets: true,
+          toolchainNeeds: true,
+          customAddons: true,
+          runNotes: true,
         },
         agentStacks: [
           { id: 'opencode', displayName: 'OpenCode QA Agent', harness: 'opencode' },
           { id: 'deepseek', displayName: 'DeepSeek QA Agent', harness: 'deepseek-harness' },
           { id: 'glm', displayName: 'GLM QA Agent', harness: 'claude-code' },
+          { id: 'chatgpt', displayName: 'ChatGPT QA Agent', harness: 'opencode' },
+          { id: 'claude', displayName: 'Claude QA Agent', harness: 'claude' },
         ],
         runResultExport: true,
         asyncRunStart: true,
@@ -381,6 +532,278 @@ export async function executeFrontendCommand(
         })),
       });
     }
+    if (input.command === 'project.findings') {
+      const found = (await broker.request('projects:findings-by-revision', {
+        projectId: input.projectId,
+      })) as { currentRevisionId?: string; revisions?: unknown[] } | undefined;
+      return success(input.command, {
+        projectId: input.projectId,
+        ...(found?.currentRevisionId === undefined
+          ? {}
+          : { currentRevisionId: found.currentRevisionId }),
+        revisions: Array.isArray(found?.revisions) ? found.revisions : [],
+      });
+    }
+    if (input.command === 'project.export-findings') {
+      const exported = (await broker.request('projects:export-findings', {
+        projectId: input.projectId,
+        format: input.format,
+        selection: input.selection,
+      })) as {
+        files?: Array<{ path?: unknown; content?: unknown }>;
+        findingCount?: number;
+      };
+      const files = Array.isArray(exported.files) ? exported.files : [];
+      if (
+        files.length === 0 ||
+        files.some((f) => typeof f.path !== 'string' || typeof f.content !== 'string')
+      )
+        throw new DesktopProtocolError('DESKTOP_ERROR', 'Desktop returned no export files');
+      const written = await writeFindingsExport(
+        input.out,
+        files as Array<{ path: string; content: string }>,
+      );
+      return success(input.command, {
+        projectId: input.projectId,
+        format: input.format,
+        findingCount: exported.findingCount ?? 0,
+        out: input.out,
+        files: written,
+      });
+    }
+    if (input.command === 'project.profile') {
+      return success(input.command, {
+        projectId: input.projectId,
+        profile: await broker.request('projects:profile', { projectId: input.projectId }),
+      });
+    }
+    if (input.command === 'project.profile-build') {
+      return success(input.command, {
+        projectId: input.projectId,
+        profile: await broker.request('projects:build-profile', {
+          projectId: input.projectId,
+          ...(input.agents === undefined
+            ? {}
+            : { agentStackIds: input.agents.map((name) => stackIdForAgent(name)) }),
+        }),
+      });
+    }
+    if (input.command === 'project.suggest-targets') {
+      return success(input.command, {
+        projectId: input.projectId,
+        suggestions: await broker.request('projects:suggest-targets', {
+          projectId: input.projectId,
+        }),
+      });
+    }
+    if (input.command === 'project.toolchain-needs') {
+      return success(input.command, {
+        projectId: input.projectId,
+        needs: await broker.request('projects:toolchain-needs', { projectId: input.projectId }),
+      });
+    }
+    if (input.command === 'project.toolchain-selection') {
+      return success(input.command, {
+        projectId: input.projectId,
+        selection: await broker.request('projects:toolchain-selection', {
+          projectId: input.projectId,
+        }),
+      });
+    }
+    if (input.command === 'project.toolchain-assess') {
+      return success(input.command, {
+        projectId: input.projectId,
+        assessment: await broker.request('projects:assess-toolchains', {
+          projectId: input.projectId,
+          ...(input.agents === undefined
+            ? {}
+            : { agentStackIds: input.agents.map((name) => stackIdForAgent(name)) }),
+        }),
+      });
+    }
+    if (input.command === 'toolchain.custom-status') {
+      return success(input.command, {
+        addons: await broker.request('toolchains:custom-status', {}),
+      });
+    }
+    if (input.command === 'toolchain.custom-remove') {
+      return success(input.command, {
+        name: input.name,
+        result: await broker.request('toolchains:custom-remove', { name: input.name }),
+      });
+    }
+    if (input.command === 'settings.show') {
+      const rows = (await broker.request('providers:status', {})) as ReadonlyArray<{
+        name?: string;
+        configured?: boolean;
+        hint?: string;
+      }>;
+      const saved = (name: string): string | undefined => {
+        const row = Array.isArray(rows) ? rows.find((item) => item.name === name) : undefined;
+        return row?.configured === true ? row.hint : undefined;
+      };
+      const effort = Object.fromEntries(
+        EFFORT_AGENTS.map((agent) => [
+          agent,
+          parseAgentEffort(agent, saved(AGENT_EFFORT_SETTING[agent])) ?? 'default',
+        ]),
+      ) as Record<(typeof EFFORT_AGENTS)[number], string>;
+      const ms = parseRunTimeLimit(saved(RUN_TIME_LIMIT_SETTING));
+      return success(input.command, {
+        reasoningEffort: effort,
+        runTimeLimit: {
+          ms: ms ?? RUN_TIME_LIMIT_DEFAULT_MS,
+          isDefault: ms === undefined || ms === RUN_TIME_LIMIT_DEFAULT_MS,
+        },
+        noteLimit: noteLimitResult(parseNoteLimit(saved(NOTE_LIMIT_SETTING))),
+      });
+    }
+    if (input.command === 'settings.set-effort') {
+      const result = (await broker.request('settings:set', {
+        setting: 'reasoning-effort',
+        agent: input.agent,
+        value: input.value,
+      })) as { agent?: string; reasoningEffort?: string };
+      return success(input.command, {
+        agent: input.agent,
+        reasoningEffort: result.reasoningEffort ?? input.value,
+      });
+    }
+    if (input.command === 'settings.set-run-limit') {
+      const result = (await broker.request('settings:set', {
+        setting: 'run-time-limit',
+        value: input.value,
+      })) as { ms?: number; isDefault?: boolean };
+      return success(input.command, {
+        ms: result.ms ?? RUN_TIME_LIMIT_DEFAULT_MS,
+        isDefault: result.isDefault === true,
+      });
+    }
+    if (input.command === 'settings.set-note-limit') {
+      const result = (await broker.request('settings:set', {
+        setting: 'note-limit',
+        value: input.value,
+      })) as { chars?: number };
+      return success(
+        input.command,
+        noteLimitResult(
+          typeof result.chars === 'number' ? result.chars : parseNoteLimit(input.value),
+        ),
+      );
+    }
+    if (input.command === 'models.list') {
+      const catalog = (await broker.request('models:catalog', {})) as ModelCatalogData;
+      return success(input.command, filterCatalog(catalog, input.agent));
+    }
+    if (input.command === 'models.update') {
+      const result = (await broker.request('models:refresh', {})) as {
+        catalog: ModelCatalogData;
+        added?: Record<string, string[]>;
+      };
+      return success(input.command, { catalog: result.catalog, added: result.added ?? {} });
+    }
+    if (input.command === 'provider.status') {
+      return success(input.command, { providers: await broker.request('providers:status', {}) });
+    }
+    if (input.command === 'provider.set') {
+      const value = await resolveProviderValue(input.value, options);
+      // Desktop answers with whether the setting is set, never with a secret.
+      const result = await broker.request('providers:save', { name: input.name, value });
+      return success(input.command, { name: input.name, result });
+    }
+    if (input.command === 'provider.clear') {
+      return success(input.command, {
+        name: input.name,
+        result: await broker.request('providers:clear', { name: input.name }),
+      });
+    }
+    if (
+      input.command === 'provider.forget-all' ||
+      input.command === 'provider.forget-file' ||
+      input.command === 'provider.persist' ||
+      input.command === 'provider.detect-binaries'
+    ) {
+      const channel = {
+        'provider.forget-all': 'providers:forget-all',
+        'provider.forget-file': 'providers:forget-file',
+        'provider.persist': 'providers:persist',
+        'provider.detect-binaries': 'providers:detect-binaries',
+      }[input.command];
+      return success(input.command, { result: await broker.request(channel, {}) });
+    }
+    if (
+      input.command === 'account.status' ||
+      input.command === 'account.login' ||
+      input.command === 'account.logout' ||
+      input.command === 'account.cancel'
+    ) {
+      const action = input.command.slice('account.'.length) as
+        'status' | 'login' | 'logout' | 'cancel';
+      return success(input.command, {
+        provider: input.provider,
+        result: await broker.request(ACCOUNT_CHANNELS[input.provider][action], {}),
+      });
+    }
+    if (input.command === 'account.code') {
+      return success(input.command, {
+        provider: input.provider,
+        result: await broker.request('claude:account-submit-code', { code: input.code }),
+      });
+    }
+    if (
+      input.command === 'runtime.status' ||
+      input.command === 'runtime.distros' ||
+      input.command === 'runtime.reclaim-space' ||
+      input.command === 'system.info' ||
+      input.command === 'system.runs' ||
+      input.command === 'system.environment' ||
+      input.command === 'system.broker'
+    ) {
+      const channel = {
+        'runtime.status': 'runtime:status',
+        'runtime.distros': 'runtime:distros',
+        'runtime.reclaim-space': 'runtime:reclaim-space',
+        'system.info': 'system:info',
+        'system.runs': 'system:active-runs',
+        'system.environment': 'doctors:environment',
+        'system.broker': 'cli:status',
+      }[input.command];
+      return success(input.command, { result: await broker.request(channel, {}) });
+    }
+    if (input.command === 'runtime.select') {
+      return success(input.command, {
+        result: await broker.request('runtime:select-distro', { distro: input.distro }),
+      });
+    }
+    if (input.command === 'app.language') {
+      return success(input.command, {
+        language: input.language,
+        result: await broker.request('app:set-language', { language: input.language }),
+      });
+    }
+    if (input.command === 'toolchain.custom-install') {
+      return success(input.command, {
+        name: input.name,
+        result: await broker.request('toolchains:custom-install', {
+          name: input.name,
+          command: input.shellCommand,
+          ...(input.pathEntries === undefined ? {} : { pathEntries: [...input.pathEntries] }),
+        }),
+      });
+    }
+    if (input.command === 'toolchain.status') {
+      return success(input.command, { toolchains: await broker.request('toolchains:status', {}) });
+    }
+    if (input.command === 'toolchain.install' || input.command === 'toolchain.remove') {
+      return success(input.command, {
+        packId: input.packId,
+        version: input.version,
+        result: await broker.request(
+          input.command === 'toolchain.install' ? 'toolchains:install' : 'toolchains:remove',
+          { packId: input.packId, version: input.version },
+        ),
+      });
+    }
     if (input.command === 'project.doctor') {
       const report = (await broker.request('projects:doctor', {
         projectId: input.projectId,
@@ -424,9 +847,28 @@ export async function executeFrontendCommand(
                 .filter((value) => value.length > 0),
             }),
         ...(input.instructions === undefined ? {} : { instructions: input.instructions }),
-        agentStackIds: input.agents.map((name) => stackIdForAgent(name)),
+        ...(input.agentNotes === undefined
+          ? {}
+          : {
+              agentInstructions: Object.fromEntries(
+                Object.entries(input.agentNotes).map(([name, note]) => [
+                  stackIdForAgent(name),
+                  note,
+                ]),
+              ),
+            }),
+        // A retest that leaves the agents to the findings sends none.
+        ...(input.agents.length === 0
+          ? {}
+          : { agentStackIds: input.agents.map((name) => stackIdForAgent(name)) }),
         ...(input.runTimeoutMs === undefined ? {} : { runTimeoutMs: input.runTimeoutMs }),
         ...(input.webAccess === true ? { webAccess: true } : {}),
+        ...(input.toolDownloads === true ? { toolDownloads: true } : {}),
+        ...(input.secretsCheck === false ? { secretsCheck: false } : {}),
+        ...(input.useProfile === true ? { useProfile: true } : {}),
+        ...(input.depth === undefined ? {} : { depth: input.depth }),
+        ...(input.revisionId === undefined ? {} : { revisionId: input.revisionId }),
+        ...(input.retest === undefined ? {} : { retest: input.retest }),
       })) as { operationId?: string; runId?: string; status?: string } & Record<string, unknown>;
       if (typeof started.runId !== 'string') {
         throw new DesktopProtocolError(
@@ -558,4 +1000,17 @@ export async function executeFrontendCommand(
     }
     devOnly(input.command);
   });
+}
+
+/** The export is one file: it goes to `out` exactly as built. */
+async function writeFindingsExport(
+  out: string,
+  files: ReadonlyArray<{ path: string; content: string }>,
+): Promise<string[]> {
+  const only = files[0];
+  if (files.length !== 1 || only === undefined)
+    throw new DesktopProtocolError('DESKTOP_ERROR', 'Desktop returned more than one export file');
+  await mkdir(dirname(resolve(out)), { recursive: true });
+  await writeFile(out, only.content, 'utf8');
+  return [out];
 }

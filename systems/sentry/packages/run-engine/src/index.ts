@@ -1,4 +1,13 @@
-import { depthPolicy, profileContextEntry, PROFILE_CONTEXT_KEY } from '@qa/evidence-pipeline';
+import {
+  depthPolicy,
+  profileContextEntry,
+  PROFILE_CONTEXT_KEY,
+  RETEST_CONTEXT_KEY,
+  retestContextEntry,
+  SECRETS_CHECK_CONTEXT_KEY,
+  type RetestItem,
+} from '@qa/evidence-pipeline';
+import { redactEventSecrets } from './secret-redaction.js';
 import { ProjectProfileBuilder, profileState } from './profile-builder.js';
 import {
   createWorkspacePreparer,
@@ -23,7 +32,10 @@ import {
   AgentRunSchema,
   HarnessRunRequestSchema,
   QARunSchema,
+  RETEST_MAX_FINDINGS,
+  RUN_NOTE_MAX_CHARS,
   RunActivitySchema,
+  RunRetestSchema,
   TargetSpecSchema,
   type AgentRun,
   type ProjectRevision,
@@ -34,6 +46,7 @@ import {
   type HarnessWorkspace,
   type QARun,
   type RunProfileUsage,
+  type RunRetest,
   type TargetSpec,
 } from '@qa/schemas';
 import {
@@ -71,15 +84,48 @@ export interface TargetedScope {
   readonly userInstructions?: string;
 }
 
+/**
+ * What one agent is told as the user's instructions: the run-wide text (the user's note for everyone,
+ * plus any scope text), then that agent's own note. `null` when there is nothing to say. An agent only
+ * ever gets its own note, never another agent's.
+ */
+export function instructionsForAgent(
+  configuration: QARun['configuration'],
+  agentStackId: string,
+  createdAt: string,
+): { message: string; createdAt: string } | null {
+  const shared = configuration.instructions;
+  const own = (configuration.userNotes?.agents as Record<string, string> | undefined)?.[
+    agentStackId
+  ];
+  if (own === undefined) return shared ?? null;
+  const message =
+    (shared === undefined ? '' : shared.message + ' ') + 'USER NOTE FOR THIS AGENT: ' + own;
+  return {
+    message,
+    createdAt: shared?.createdAt ?? configuration.userNotes?.createdAt ?? createdAt,
+  };
+}
+
 export interface RunOptions {
   readonly agentStackIds?: readonly AgentStackId[];
   readonly executionKind: 'simulation' | 'production';
+  /** One note for every agent of the run. */
   readonly instructions?: string;
+  /**
+   * A note for single agents, by agent stack id. An agent with its own note gets the run-wide one
+   * first and then its own; an agent never sees another agent's note.
+   */
+  readonly agentInstructions?: Readonly<Record<string, string>>;
   readonly runTimeoutMs?: number;
   /** Opt in to general web access for agents; package installs are always allowed. Omitted means off. */
   readonly webAccess?: boolean;
   /** Opt in to the official download hosts of language toolchains and SDKs. Omitted means off. */
   readonly toolDownloads?: boolean;
+  /** false turns off the per-agent "Secrets in code" check; omitted or true keeps it. */
+  readonly secretsCheck?: boolean;
+  /** How deep the run investigates: "fast" plans fewer checks, "full" (or omitted) is the usual depth. */
+  readonly depth?: 'fast' | 'full';
   /** Phase 7 (§8-§13): TARGETED QA. Same independent agent architecture
    *  and FULL-strength responsibility class, focused on a narrower scope.
    *  Omitted (or mode 'full') preserves FULL semantics unchanged (§7). */
@@ -95,6 +141,15 @@ export interface RunOptions {
   readonly revisionId?: string;
   /** Hand every agent that has a fresh profile of this revision its own orientation notes. Omitted means off. */
   readonly useProfile?: boolean;
+  /**
+   * Re-test findings reported on earlier revisions against the revision this run uses. Every finding
+   * becomes one fixed check; 'reporter' gives each finding to the agent that reported it, 'all'
+   * gives every finding to every selected agent. Replaces the agents' own planning.
+   */
+  readonly retest?: {
+    readonly findings: ReadonlyArray<{ readonly runId: string; readonly findingId: string }>;
+    readonly who: 'reporter' | 'all';
+  };
   readonly onHarnessRequest?: (request: HarnessRunRequest) => void;
   /** Signals this request's identity immediately after the initial row is saved. */
   readonly onRunCreated?: (run: QARun) => void;
@@ -135,6 +190,10 @@ export interface RunStatus {
   readonly createdAt: string;
   readonly startedAt?: string;
   readonly completedAt: string | null;
+  /** "fast" or "full" (a run that recorded no depth is full). */
+  readonly depth: 'fast' | 'full';
+  /** The time window the run was given, in milliseconds, when it recorded one. */
+  readonly timeLimitMs?: number;
   readonly agents: {
     readonly configured: number;
     readonly queued: number;
@@ -157,15 +216,40 @@ export interface RunStatus {
   };
 }
 
-class RunTimeoutError extends Error {}
+class RunTimeoutError extends Error {
+  /** 'stall': the agent went silent. 'budget': a configured deadline or cap was reached. */
+  constructor(
+    message: string,
+    readonly kind: 'stall' | 'budget' = 'budget',
+  ) {
+    super(message);
+  }
+}
 
 /** Stall watchdog: an agent that emits no event for this long is wedged,
  *  however generous the run fuse is. Deliberately independent of
  *  runTimeoutMs — raising the fuse must never raise the silence window. */
 export const STALL_SILENCE_MS = 900_000;
 
-export function silenceWindowMs(runTimeoutMs: number): number {
-  return Math.min(runTimeoutMs, STALL_SILENCE_MS);
+/**
+ * Once every other agent of the run has finished, a silent agent is the only thing the run is waiting
+ * for, so it gets a third of the usual silence window (5 minutes instead of 15). One wedged agent
+ * then cannot hold a run that is otherwise done for a quarter of an hour or more.
+ */
+export const STALL_TAIL_DIVISOR = 3;
+
+export function silenceWindowMs(runTimeoutMs: number, onlyAgentLeft = false): number {
+  const window = Math.min(runTimeoutMs, STALL_SILENCE_MS);
+  return onlyAgentLeft ? Math.max(1, Math.round(window / STALL_TAIL_DIVISOR)) : window;
+}
+
+/** "no events for 5 minutes", "no events for 90 s": the silence in words a person reads. */
+function describeSilence(ms: number): string {
+  return ms >= 120_000
+    ? Math.round(ms / 60_000) + ' minutes'
+    : ms >= 10_000
+      ? Math.round(ms / 1000) + ' s'
+      : ms + ' ms';
 }
 
 export const CANCELLATION_POLL_INTERVAL_MS = 500;
@@ -195,6 +279,8 @@ export class RunCoordinator {
    *  instance only. Never persisted; the DB cancellation request bridges
    *  processes to this map. */
   private readonly activeAdapters = new Map<AgentRunId, HarnessAdapter>();
+  /** How many agents each running run has and how many have finished (used for the silence window). */
+  private readonly agentProgress = new Map<QARunId, { total: number; settled: number }>();
 
   constructor(
     private readonly dataRoot: string,
@@ -240,7 +326,14 @@ export class RunCoordinator {
     const project = this.projects.getProject(projectId);
     if (project === undefined)
       throw new RunEngineError('PROJECT_NOT_FOUND', 'Project not found: ' + projectId);
-    const selectedIds = options.agentStackIds ?? this.registry.list().map((item) => item.stack.id);
+    const retest =
+      options.retest === undefined
+        ? undefined
+        : this.prepareRetest(projectId, options.retest, options);
+    const selectedIds =
+      retest?.agentStackIds ??
+      options.agentStackIds ??
+      this.registry.list().map((item) => item.stack.id);
     const selected = selectedIds.map((id) => {
       const registration = this.registry.resolve(id);
       if (registration === undefined)
@@ -248,6 +341,26 @@ export class RunCoordinator {
       return registration;
     });
     if (selected.length === 0) throw new Error('At least one agent stack must be selected');
+    const agentNotes = Object.entries(options.agentInstructions ?? {}).filter(
+      ([, text]) => text.trim().length > 0,
+    );
+    for (const [stackId, text] of agentNotes) {
+      if (!selected.some((item) => item.stack.id === stackId))
+        throw new RunEngineError(
+          'INVALID_TARGET',
+          'A note was written for ' + stackId + ', which is not one of the selected agents.',
+        );
+      if (text.length > RUN_NOTE_MAX_CHARS)
+        throw new RunEngineError(
+          'INVALID_TARGET',
+          'The note for ' + stackId + ' is longer than ' + RUN_NOTE_MAX_CHARS + ' characters.',
+        );
+    }
+    if (retest !== undefined && (options.instructions !== undefined || agentNotes.length > 0))
+      throw new RunEngineError(
+        'INVALID_TARGET',
+        'A re-test takes no notes: it only re-checks the findings you chose.',
+      );
     // Phase 7 TARGETED validation (before any mutation): mode/target must
     // agree, and target paths must be project-relative (TargetSpecSchema
     // rejects absolute/.. entries; snapshot existence is checked after
@@ -315,7 +428,14 @@ export class RunCoordinator {
         sourceRoot = material;
         expectedSnapshotHash = await this.projects.expectedRetainedHash(projectId, stored);
       }
-      const context = project.context ?? this.repository.getContextForRevision(revision.id);
+      // The project's own context describes its CURRENT revision. A run on an older retained
+      // revision must use that revision's context, so its bytes are never judged against
+      // instructions written for different code. Only a revision with no context of its own falls
+      // back to the project's.
+      const context =
+        revision.id === currentId
+          ? (project.context ?? this.repository.getContextForRevision(revision.id))
+          : (this.repository.getContextForRevision(revision.id) ?? project.context);
       if (context === undefined) throw new Error('PROJECT_CONTEXT_NOT_FOUND: ' + revision.id);
       const snapshot = await this.snapshots.createSnapshot({
         projectId,
@@ -326,7 +446,10 @@ export class RunCoordinator {
         // exclusions; the snapshot must hash the same tree or excluded
         // noise (installed dependencies, logs) reports phantom drift.
         ...(revision.hashVersion === 2
-          ? { exclude: (relativePath: string) => matchImportExclusion(relativePath) }
+          ? {
+              exclude: (relativePath: string, entryType?: 'file' | 'directory' | 'symlink') =>
+                matchImportExclusion(relativePath, undefined, entryType),
+            }
           : {}),
       });
       if (snapshot.contentHash !== (expectedSnapshotHash ?? revision.contentHash))
@@ -356,6 +479,15 @@ export class RunCoordinator {
           ...(options.instructions === undefined
             ? {}
             : { instructions: { message: options.instructions, createdAt } }),
+          ...(options.instructions === undefined && agentNotes.length === 0
+            ? {}
+            : {
+                userNotes: {
+                  createdAt,
+                  ...(options.instructions === undefined ? {} : { shared: options.instructions }),
+                  ...(agentNotes.length === 0 ? {} : { agents: Object.fromEntries(agentNotes) }),
+                },
+              }),
           policy: { id: 'qa-standard', version: 1 },
           executionSafeguards: {
             runTimeoutMs:
@@ -365,8 +497,14 @@ export class RunCoordinator {
                 : SENTRY_SIMULATION_RUN_TIMEOUT_MS),
             ...(options.webAccess === true ? { webAccess: true } : {}),
             ...(options.toolDownloads === true ? { toolDownloads: true } : {}),
+            ...(options.secretsCheck === false ? { secretsCheck: false as const } : {}),
+            // A retest has its own fixed checks, so depth does not apply to it.
+            ...(options.depth === undefined || retest !== undefined
+              ? {}
+              : { depth: options.depth }),
           },
           profileUsage,
+          ...(retest === undefined ? {} : { retest: retest.spec }),
         },
         createdAt,
         startedAt: createdAt,
@@ -377,6 +515,7 @@ export class RunCoordinator {
       // Frozen manifest file set: the immutable source of truth for scope
       // validation (never the mutable working copy).
       const frozenBaseline = await this.snapshots.baselineFileHashes(snapshot.id);
+      const frozenPaths = await this.snapshots.manifestPaths(snapshot.id);
       const effectiveMode = mode;
       const effectiveIncludePaths: readonly string[] | undefined =
         options.target?.includePaths === undefined ? undefined : [...options.target.includePaths];
@@ -410,6 +549,7 @@ export class RunCoordinator {
         };
         const unknown = scope.includePaths.filter(
           (candidate) =>
+            !frozenPaths.has(candidate) &&
             !frozenBaseline.has(candidate) &&
             ![...frozenBaseline.keys()].some((file) => file.startsWith(candidate + '/')),
         );
@@ -441,10 +581,16 @@ export class RunCoordinator {
             (targetSpec.userInstructions === undefined
               ? ''
               : 'Target instructions: ' + targetSpec.userInstructions + ' ');
+      const retestPreamble =
+        retest === undefined
+          ? ''
+          : 'RETEST RUN. Do not run a general QA. Re-test only the findings listed in the mission context under "retest", one check each, against the current code. ';
       const instructionMessage =
-        targetSpec === undefined && options.instructions === undefined
+        targetSpec === undefined && options.instructions === undefined && retest === undefined
           ? undefined
-          : targetedPreamble + (options.instructions ?? 'No additional user instructions.');
+          : targetedPreamble +
+            retestPreamble +
+            (options.instructions ?? 'No additional user instructions.');
       // Micro-patch §8: the hook may flip targeted→full (explicit fallback).
       // Update the SAME persisted row before agents begin — configuration
       // preparation has not started execution, so no second QARun is created.
@@ -461,6 +607,10 @@ export class RunCoordinator {
             ? {}
             : { executionSafeguards: run.configuration.executionSafeguards }),
           profileUsage,
+          ...(run.configuration.retest === undefined ? {} : { retest: run.configuration.retest }),
+          ...(run.configuration.userNotes === undefined
+            ? {}
+            : { userNotes: run.configuration.userNotes }),
           ...(instructionMessage === undefined
             ? {}
             : { instructions: { message: instructionMessage, createdAt } }),
@@ -510,6 +660,7 @@ export class RunCoordinator {
       }
       // Final micro-fix §14: execution starts at first worker launch.
       executionStarted = true;
+      this.agentProgress.set(runId, { total: selected.length, settled: 0 });
       const workers =
         preAgentCancel !== undefined && preAgentCancel.completedAt === undefined
           ? []
@@ -542,8 +693,25 @@ export class RunCoordinator {
                   },
                   snapshot,
                   projectContext: context,
-                  runInstructions: run.configuration.instructions ?? null,
+                  runInstructions: instructionsForAgent(
+                    run.configuration,
+                    registration.stack.id,
+                    createdAt,
+                  ),
                   qaPolicy: run.configuration.policy,
+                  ...(retest === undefined
+                    ? {}
+                    : {
+                        [RETEST_CONTEXT_KEY]: retestContextEntry(
+                          retest.itemsFor(registration.stack.id),
+                        ),
+                      }),
+                  // Every agent of an ordinary production QA run also checks for hard-coded secrets.
+                  ...(options.executionKind === 'production' &&
+                  retest === undefined &&
+                  options.secretsCheck !== false
+                    ? { [SECRETS_CHECK_CONTEXT_KEY]: true }
+                    : {}),
                 },
                 ...(options.onHarnessRequest === undefined
                   ? {}
@@ -554,6 +722,7 @@ export class RunCoordinator {
               }),
             );
       await Promise.allSettled(workers);
+      this.agentProgress.delete(runId);
       // Owner-driven finalization: after workers settle, reconcile the durable
       // cancellation request. Requested-or-cancelled terminalizes the parent as
       // cancelled, never via the normal aggregate outcome.
@@ -611,7 +780,15 @@ export class RunCoordinator {
       if (outcome === 'cancelled') {
         const pending = this.repository.getRunControlRequest(runId);
         if (pending !== undefined && pending.completedAt === undefined) {
-          this.repository.saveRunControlRequest({ ...pending, completedAt: nowIsoTimestamp() });
+          // A request that arrived as the last worker settled may never have been acknowledged
+          // by the worker loop; the owner settling the run is that acknowledgement. Without it
+          // the record shows "completed" with nobody having acknowledged it.
+          const settledAt = nowIsoTimestamp();
+          this.repository.saveRunControlRequest({
+            ...pending,
+            acknowledgedAt: pending.acknowledgedAt ?? settledAt,
+            completedAt: settledAt,
+          });
         }
       }
       await this.exporter.export(runId, 'log');
@@ -671,6 +848,105 @@ export class RunCoordinator {
       else usage.missingAgentStackIds.push(stack.id);
     }
     return { usage, texts };
+  }
+
+  /**
+   * Resolves the findings a retest run takes on: each must be a stored finding of this project. Returns
+   * the spec saved on the run, the agents that take part and each agent's numbered items.
+   */
+  private prepareRetest(
+    projectId: ProjectId,
+    request: NonNullable<RunOptions['retest']>,
+    options: RunOptions,
+  ): {
+    spec: RunRetest;
+    agentStackIds: AgentStackId[];
+    itemsFor: (agentStackId: string) => RetestItem[];
+  } {
+    if (request.findings.length === 0 || request.findings.length > RETEST_MAX_FINDINGS)
+      throw new RunEngineError(
+        'INVALID_TARGET',
+        'A retest takes between 1 and ' + RETEST_MAX_FINDINGS + ' findings.',
+      );
+    const registered = this.registry.list().map((item) => item.stack.id as AgentStackId);
+    const found = request.findings.map((ref, index) => {
+      const sourceRun = this.repository.getRun(ref.runId as QARunId);
+      if (sourceRun === undefined || sourceRun.projectId !== projectId)
+        throw new RunEngineError(
+          'INVALID_TARGET',
+          'Run ' + ref.runId + ' is not part of this project',
+        );
+      const finding = this.repository
+        .listFindings(sourceRun.id)
+        .find((candidate) => candidate.id === ref.findingId);
+      if (finding === undefined)
+        throw new RunEngineError('INVALID_TARGET', 'Finding ' + ref.findingId + ' was not found');
+      const revisionId = this.repository.getSnapshot(sourceRun.snapshotId)?.projectRevisionId;
+      const hash =
+        (revisionId === undefined
+          ? undefined
+          : this.repository.getRevision(revisionId)?.contentHash) ?? '';
+      const digits = hash.replace(/^sha256:/, '');
+      return {
+        n: index + 1,
+        finding,
+        sourceRun,
+        revision: digits.length <= 6 ? digits : digits.slice(0, 3) + '...' + digits.slice(-3),
+      };
+    });
+    if (new Set(found.map((item) => item.finding.id)).size !== found.length)
+      throw new RunEngineError('INVALID_TARGET', 'The same finding was listed twice.');
+    const everyone =
+      options.agentStackIds === undefined
+        ? registered
+        : (options.agentStackIds as readonly AgentStackId[]);
+    const reporters = [...new Set(found.map((item) => item.finding.sourceAgentStackId))];
+    const agentStackIds = request.who === 'reporter' ? reporters : [...everyone];
+    for (const id of agentStackIds)
+      if (!registered.includes(id))
+        throw new RunEngineError('AGENT_STACK_NOT_FOUND', 'Agent stack not found: ' + id);
+    const assigned = (item: (typeof found)[number]): AgentStackId[] =>
+      request.who === 'reporter' ? [item.finding.sourceAgentStackId] : agentStackIds;
+    return {
+      spec: RunRetestSchema.parse({
+        who: request.who,
+        items: found.map((item) => ({
+          n: item.n,
+          findingId: item.finding.id,
+          sourceRunId: item.sourceRun.id,
+          sourceAgentStackId: item.finding.sourceAgentStackId,
+          title: item.finding.title,
+          assignedAgentStackIds: assigned(item),
+        })),
+      }),
+      agentStackIds,
+      itemsFor: (agentStackId) =>
+        found
+          .filter((item) => assigned(item).includes(agentStackId as AgentStackId))
+          .map(({ n, finding, revision }) => ({
+            n,
+            findingId: finding.id,
+            title: finding.title,
+            severity: finding.severity,
+            confidence: finding.confidence,
+            category: finding.category,
+            locations: finding.locations.map(
+              (place) =>
+                place.relativePath + (place.startLine === undefined ? '' : ':' + place.startLine),
+            ),
+            description: finding.description.slice(0, 2000),
+            ...(finding.expectedBehavior === undefined
+              ? {}
+              : { expectedBehavior: finding.expectedBehavior.slice(0, 1000) }),
+            ...(finding.actualBehavior === undefined
+              ? {}
+              : { actualBehavior: finding.actualBehavior.slice(0, 1000) }),
+            reproductionSteps: finding.reproductionSteps
+              .map((step) => step.slice(0, 500))
+              .slice(0, 10),
+            reportedOnRevision: revision,
+          })),
+    };
   }
 
   private async runAgent(input: {
@@ -833,7 +1109,8 @@ export class RunCoordinator {
             (input.run.executionKind === 'simulation'
               ? 'SIMULATED QA. '
               : 'REAL QA. Independently inspect the supplied snapshot. ') +
-            (input.run.configuration.instructions?.message ?? 'No additional user instructions.'),
+            (instructionsForAgent(input.run.configuration, stack.id, '')?.message ??
+              'No additional user instructions.'),
           policyId: input.run.configuration.policy.id,
           policyVersion: input.run.configuration.policy.version,
           context: {
@@ -843,7 +1120,16 @@ export class RunCoordinator {
               : { [PROFILE_CONTEXT_KEY]: profileContextEntry(input.profileText) }),
             ...(input.preparationPolicy === undefined
               ? {}
-              : { qaDepth: { version: 1, deadlineAt }, workspacePreparation }),
+              : {
+                  qaDepth: {
+                    version: 1,
+                    deadlineAt,
+                    ...(input.run.configuration.executionSafeguards?.depth === 'fast'
+                      ? { profile: 'fast' }
+                      : {}),
+                  },
+                  workspacePreparation,
+                }),
             agentStack: stack,
           },
         },
@@ -855,7 +1141,9 @@ export class RunCoordinator {
         adapter,
         request,
         timeoutMs,
-        async (event) => {
+        async (rawEvent) => {
+          // Known secret formats an agent wrote by mistake are replaced before anything is stored.
+          const event = redactEventSecrets(rawEvent);
           handlingEvent = event.type;
           this.requireRuntimeLease();
           validator.accept(event);
@@ -865,9 +1153,14 @@ export class RunCoordinator {
             if (event.type === 'investigation.plan.created') this.repository.savePlan(event.plan);
             else if (event.type === 'investigation.hypothesis.discovered')
               this.repository.saveHypothesis(event.hypothesis);
-            else if (event.type === 'finding.submitted') this.repository.saveFinding(event.finding);
-            else if (event.type === 'evidence.submitted')
+            else if (event.type === 'finding.submitted') {
+              // A retest answers "is it fixed, and if not why"; it never adds findings of its own.
+              if (input.run.configuration.retest === undefined)
+                this.repository.saveFinding(event.finding);
+            } else if (event.type === 'evidence.submitted') {
+              this.assertEvidenceArtifactsExist(event.evidence, input.run.id);
               this.repository.saveEvidence(event.evidence);
+            }
             agentRun = this.projectAgentRunEvent(agentRun, event);
           });
           input.onHarnessEventPersisted?.(event, agentRun);
@@ -946,7 +1239,9 @@ export class RunCoordinator {
                 ? typed.code
                 : 'WORKER_DISCONNECTED',
           message: timedOut
-            ? 'Agent exceeded run budget (' + cause.message + ').'
+            ? cause.kind === 'stall'
+              ? 'Agent stopped responding (' + cause.message + ').'
+              : 'Agent exceeded run budget (' + cause.message + ').'
             : zodFailure
               ? summarizeValidationFailure(cause, handlingEvent)
               : protocolViolation
@@ -989,6 +1284,9 @@ export class RunCoordinator {
       }
     } finally {
       this.activeAdapters.delete(agentRunId);
+      // This agent is done producing events: the others' silence window may shorten (see silenceWindowMs).
+      const progress = this.agentProgress.get(input.run.id);
+      if (progress !== undefined) progress.settled += 1;
       try {
         try {
           await adapter?.dispose();
@@ -1165,9 +1463,18 @@ export class RunCoordinator {
     // A run emitting real work never trips; a wedged transport does.
     const startedAt = Date.now();
     const absoluteMaxMs = timeoutMs * 3;
-    const silenceMs = silenceWindowMs(timeoutMs);
     const hardDeadline = depthPolicy(request.task.context)?.deadlineAt;
     let lastEventAt = startedAt;
+    // How long until the next look. With peers it is at most 5 s, so an agent notices soon after the
+    // last of them finishes that its own window has become the shorter one.
+    const nextDelayMs = (): number => {
+      const progress = this.agentProgress.get(request.qaRunId);
+      const cap = progress !== undefined && progress.total > 1 ? 5_000 : 30_000;
+      return Math.max(
+        1,
+        Math.min(cap, timeoutMs, hardDeadline === undefined ? Infinity : hardDeadline - Date.now()),
+      );
+    };
     const timeout = new Promise<never>((_resolve, reject) => {
       const check = (): void => {
         const now = Date.now();
@@ -1184,34 +1491,26 @@ export class RunCoordinator {
           );
           return;
         }
+        // Every other agent finished: this one is all the run is waiting for, so it gets less patience.
+        const progress = this.agentProgress.get(request.qaRunId);
+        const onlyAgentLeft =
+          progress !== undefined && progress.total > 1 && progress.settled >= progress.total - 1;
+        const silenceMs = silenceWindowMs(timeoutMs, onlyAgentLeft);
         if (now - lastEventAt >= silenceMs) {
-          reject(new RunTimeoutError('no events for ' + String(silenceMs) + ' ms'));
+          reject(
+            new RunTimeoutError(
+              'no events for ' +
+                describeSilence(silenceMs) +
+                (onlyAgentLeft ? ', and every other agent had already finished' : ''),
+              'stall',
+            ),
+          );
           return;
         }
-        timer = setTimeout(
-          check,
-          Math.max(
-            1,
-            Math.min(
-              30_000,
-              timeoutMs,
-              hardDeadline === undefined ? Infinity : hardDeadline - Date.now(),
-            ),
-          ),
-        );
+        timer = setTimeout(check, nextDelayMs());
         (timer as unknown as { unref: () => void }).unref?.();
       };
-      timer = setTimeout(
-        check,
-        Math.max(
-          1,
-          Math.min(
-            30_000,
-            timeoutMs,
-            hardDeadline === undefined ? Infinity : hardDeadline - Date.now(),
-          ),
-        ),
-      );
+      timer = setTimeout(check, nextDelayMs());
       (timer as unknown as { unref: () => void }).unref?.();
     });
     try {
@@ -1313,6 +1612,10 @@ export class RunCoordinator {
       createdAt: run.createdAt,
       ...(run.startedAt === undefined ? {} : { startedAt: run.startedAt }),
       completedAt: run.completedAt ?? null,
+      depth: run.configuration.executionSafeguards?.depth === 'fast' ? 'fast' : 'full',
+      ...(run.configuration.executionSafeguards?.runTimeoutMs === undefined
+        ? {}
+        : { timeLimitMs: run.configuration.executionSafeguards.runTimeoutMs }),
       agents: {
         configured: run.configuration.agentStackIds.length,
         queued: counts.get('queued') ?? 0,
@@ -1574,7 +1877,8 @@ export class RunCoordinator {
     }
     if (checkpoint === undefined) return;
     for (const evidence of checkpoint.evidence) this.repository.saveEvidence(evidence);
-    for (const finding of checkpoint.findings) this.repository.saveFinding(finding);
+    if (this.repository.getRun(qaRunId)?.configuration.retest === undefined)
+      for (const finding of checkpoint.findings) this.repository.saveFinding(finding);
   }
 
   async recover(): Promise<void> {
@@ -1664,6 +1968,18 @@ export class RunCoordinator {
       });
       this.projects.recoverAbandonedRunLock(run.projectId, run.id);
     }
+    // Runs terminalized just above may still carry a request that was kept open because the
+    // requesting runtime (this one) is alive. Close those now, so one recovery pass leaves the
+    // run and its control request in agreement instead of needing a second pass.
+    for (const pending of this.repository.listPendingRunControlRequests()) {
+      const run = this.repository.getRun(pending.qaRunId as QARunId);
+      if (
+        run !== undefined &&
+        ['completed', 'partial', 'failed', 'cancelled'].includes(run.status)
+      ) {
+        this.repository.saveRunControlRequest({ ...pending, completedAt: timestamp });
+      }
+    }
     for (const copy of this.repository.listManagedCopiesByState(['locked_for_run'])) {
       if (copy.lockedByQARunId !== undefined) {
         if (copy.runtimeInstanceId !== undefined && lease.isFresh(copy.runtimeInstanceId)) continue;
@@ -1676,6 +1992,39 @@ export class RunCoordinator {
         }
       }
     }
+  }
+
+  /**
+   * Evidence that points at an artifact must point at one that exists for this run. Adapters
+   * normally embed their output instead, so this only refuses references that cannot be followed.
+   */
+  private assertEvidenceArtifactsExist(evidence: unknown, runId: QARunId): void {
+    const requireArtifact = (id: string): void => {
+      const artifact = this.repository.getArtifact(id as never);
+      if (
+        artifact === undefined ||
+        (artifact.qaRunId !== undefined && artifact.qaRunId !== runId)
+      ) {
+        throw new HarnessProtocolError(
+          'INVALID_EVENT_SEQUENCE',
+          'Evidence references artifact ' + id + ' that does not exist for this run',
+        );
+      }
+    };
+    const visit = (value: unknown): void => {
+      if (Array.isArray(value)) {
+        for (const entry of value) visit(entry);
+        return;
+      }
+      if (typeof value !== 'object' || value === null) return;
+      for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+        if (/ArtifactId$/.test(key) && typeof entry === 'string') requireArtifact(entry);
+        else if (/^artifactIds$/i.test(key) && Array.isArray(entry)) {
+          for (const id of entry) if (typeof id === 'string') requireArtifact(id);
+        } else visit(entry);
+      }
+    };
+    visit(evidence);
   }
 
   private requireRuntimeLease(): RuntimeInstanceLease {
@@ -1697,3 +2046,8 @@ export * from './activity-projector.js';
 export * from './exporters.js';
 export * from './sandbox.js';
 export * from './simulation.js';
+export * from './findings-by-revision.js';
+
+export * from './secret-redaction.js';
+
+export * from './finding-export.js';

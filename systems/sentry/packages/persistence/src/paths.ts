@@ -1,5 +1,6 @@
-import { realpath } from 'node:fs/promises';
-import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
+import { lstatSync } from 'node:fs';
+import { lstat, realpath } from 'node:fs/promises';
+import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import type { AgentRunId, ProjectId, QARunId } from '@qa/shared';
 
 export interface ProjectDataPaths {
@@ -22,7 +23,11 @@ export interface RunDataPaths {
 }
 
 export function projectDataPaths(dataRoot: string, projectId: ProjectId): ProjectDataPaths {
-  const root = resolve(dataRoot, 'projects', projectId);
+  // The id names one folder under projects/. An absolute path, "..", "." or an empty id would point
+  // somewhere else, so it is refused here whatever the caller checked.
+  const projects = resolve(dataRoot, 'projects');
+  const root = resolveInside(projects, projectId);
+  if (root === projects) throw new Error('PATH_ESCAPE: project id does not name a project folder');
   return {
     root,
     workingCopy: resolve(root, 'working-copy'),
@@ -72,14 +77,19 @@ export function isPathInside(parent: string, child: string): boolean {
 
 export async function canonicalizePath(value: string): Promise<string> {
   const resolved = resolve(value);
-  try {
-    return await realpath(resolved);
-  } catch {
+  // Resolve the part that exists, however many components at the end are still missing, and put the
+  // missing ones back: a link in the existing part must be followed even when two or more folders are new.
+  const missing: string[] = [];
+  let current = resolved;
+  for (;;) {
     try {
-      const parent = await realpath(dirname(resolved));
-      return resolve(parent, resolved.slice(dirname(resolved).length + 1));
+      const real = await realpath(current);
+      return missing.length === 0 ? real : resolve(real, ...missing.reverse());
     } catch {
-      return resolved;
+      const parent = dirname(current);
+      if (parent === current) return resolved;
+      missing.push(basename(current));
+      current = parent;
     }
   }
 }
@@ -94,6 +104,69 @@ export async function assertNoPathOverlap(source: string, destinationRoot: strin
     throw new Error(
       'PROJECT_PATH_OVERLAP: source and Sentry destination must not contain each other',
     );
+  }
+}
+
+function componentsBelow(root: string, target: string): string[] {
+  const parts = relative(resolve(root), resolve(target))
+    .split(sep)
+    .filter((part) => part !== '');
+  const found: string[] = [];
+  let current = resolve(root);
+  for (const part of parts) {
+    current = resolve(current, part);
+    found.push(current);
+  }
+  return found;
+}
+
+function symlinkEscape(path: string): Error {
+  return new Error(
+    'PATH_ESCAPE: a symbolic link inside the Sentry data root points elsewhere: ' + path,
+  );
+}
+
+/**
+ * Refuses a path that passes through a symbolic link below `root`. `resolveInside` only checks the
+ * text of a path, so a link planted inside the data root would otherwise let reads, writes and
+ * deletes land outside it. Components that do not exist yet are fine; the root itself may be
+ * reached through a link (only what lies below it is checked). `includeLeaf: false` lets the final
+ * component be a link, which is safe when the operation replaces or removes the link itself.
+ */
+export async function assertNoSymlinkBelow(
+  root: string,
+  target: string,
+  options: { readonly includeLeaf?: boolean } = {},
+): Promise<void> {
+  const components = componentsBelow(root, target);
+  const last = components.length - 1;
+  for (const [index, component] of components.entries()) {
+    if (index === last && options.includeLeaf === false) return;
+    try {
+      if ((await lstat(component)).isSymbolicLink()) throw symlinkEscape(component);
+    } catch (cause) {
+      if ((cause as NodeJS.ErrnoException).code === 'ENOENT') return;
+      throw cause;
+    }
+  }
+}
+
+/** Synchronous twin of `assertNoSymlinkBelow` for APIs that must return a stream directly. */
+export function assertNoSymlinkBelowSync(
+  root: string,
+  target: string,
+  options: { readonly includeLeaf?: boolean } = {},
+): void {
+  const components = componentsBelow(root, target);
+  const last = components.length - 1;
+  for (const [index, component] of components.entries()) {
+    if (index === last && options.includeLeaf === false) return;
+    try {
+      if (lstatSync(component).isSymbolicLink()) throw symlinkEscape(component);
+    } catch (cause) {
+      if ((cause as NodeJS.ErrnoException).code === 'ENOENT') return;
+      throw cause;
+    }
   }
 }
 

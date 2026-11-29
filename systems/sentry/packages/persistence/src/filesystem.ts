@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { SnapshotFileEntrySchema, type SnapshotFileEntry } from '@qa/schemas';
-import { isPathInside } from './paths.js';
+import { assertNoSymlinkBelow, isPathInside } from './paths.js';
 
 export interface CopyProgress {
   readonly filesProcessed: number;
@@ -27,7 +27,10 @@ export interface CopyProgress {
 export interface CopyTreeOptions {
   readonly concurrency?: number;
   readonly signal?: AbortSignal;
-  readonly exclude?: (relativePath: string) => boolean;
+  readonly exclude?: (
+    relativePath: string,
+    entryType?: 'file' | 'directory' | 'symlink',
+  ) => boolean;
   readonly preferReflink?: boolean;
   readonly onProgress?: (progress: CopyProgress) => void;
   readonly symlinkPolicy?: 'preserve' | 'inert-unsafe';
@@ -69,10 +72,26 @@ async function sortedNames(directory: string): Promise<string[]> {
 export interface WalkTreeOptions {
   readonly signal?: AbortSignal;
   /** Skip entries whose relative path matches; excluded directories are pruned (never descended). */
-  readonly exclude?: (relativePath: string) => boolean;
+  readonly exclude?: (
+    relativePath: string,
+    entryType?: 'file' | 'directory' | 'symlink',
+  ) => boolean;
 }
 
 /** Deterministic lstat traversal. Symlinks are yielded and never followed. */
+/**
+ * A symlink target as Sentry stores, copies and hashes it. On Windows a backslash is a path
+ * separator, so it becomes "/" and the same project hashes the same on every platform. On POSIX a
+ * backslash is an ordinary character of a name: rewriting it would point the copy at a different
+ * file, so the target stays exactly as it is.
+ */
+export function normalizeLinkTarget(
+  target: string,
+  platform: NodeJS.Platform = process.platform,
+): string {
+  return platform === 'win32' ? target.replaceAll('\\', '/') : target;
+}
+
 export async function* walkTree(
   root: string,
   signalOrOptions?: AbortSignal | WalkTreeOptions,
@@ -103,14 +122,11 @@ export async function* walkTree(
         process.platform === 'win32' ? canonicalTarget.toLowerCase() : canonicalTarget,
       );
       return {
-        linkTarget: linkTarget.replaceAll('\\', '/'),
+        linkTarget: normalizeLinkTarget(linkTarget),
         linkScope: internal ? 'internal' : 'external',
         ...(internal
           ? {
-              linkTargetRelativePath: relative(canonicalRoot, canonicalTarget).replaceAll(
-                '\\',
-                '/',
-              ),
+              linkTargetRelativePath: normalizeLinkTarget(relative(canonicalRoot, canonicalTarget)),
             }
           : {}),
         ...(targetStat.isDirectory()
@@ -120,7 +136,7 @@ export async function* walkTree(
             : {}),
       };
     } catch {
-      return { linkTarget: linkTarget.replaceAll('\\', '/'), linkScope: 'broken' };
+      return { linkTarget: normalizeLinkTarget(linkTarget), linkScope: 'broken' };
     }
   };
 
@@ -131,7 +147,20 @@ export async function* walkTree(
       const absolutePath = join(directory, name);
       const stats = await lstat(absolutePath);
       const relativePath = relative(absoluteRoot, absolutePath).replaceAll('\\', '/');
-      if (exclude?.(relativePath) === true) continue;
+      const entryType = stats.isSymbolicLink()
+        ? 'symlink'
+        : stats.isDirectory()
+          ? 'directory'
+          : 'file';
+      if (exclude?.(relativePath, entryType) === true) continue;
+      // Snapshot paths use forward slashes only. On POSIX a backslash is a legal file name
+      // character, and turning it into a separator would rewrite the name (or, for `..\x`, climb
+      // out of the destination), so such entries are refused instead of silently altered.
+      if (name.includes('\\')) {
+        throw new Error(
+          'UNSUPPORTED_FILESYSTEM_ENTRY: file name contains a backslash: ' + relativePath,
+        );
+      }
       if (stats.isSymbolicLink()) {
         yield {
           absolutePath,
@@ -182,7 +211,7 @@ export async function snapshotEntry(
   if (entry.type === 'file') {
     sha256 = await hashFile(entry.absolutePath, signal);
   } else if (entry.type === 'symlink') {
-    const target = entry.linkTarget ?? (await readlink(entry.absolutePath)).replaceAll('\\', '/');
+    const target = entry.linkTarget ?? normalizeLinkTarget(await readlink(entry.absolutePath));
     sha256 = createHash('sha256')
       .update((entry.linkScope ?? 'broken') + '\0' + target, 'utf8')
       .digest('hex');
@@ -214,7 +243,7 @@ async function copySymlink(
   blockedLinkMetadataRoot?: string,
 ): Promise<void> {
   const scope = entry.linkScope ?? 'broken';
-  const target = entry.linkTarget ?? (await readlink(entry.absolutePath)).replaceAll('\\', '/');
+  const target = entry.linkTarget ?? normalizeLinkTarget(await readlink(entry.absolutePath));
   await mkdir(dirname(destination), { recursive: true });
   if (scope !== 'internal' && policy === 'inert-unsafe') {
     if (blockedLinkMetadataRoot === undefined) {
@@ -270,7 +299,12 @@ export interface ScanTreeResult extends TreeStats {
 export async function estimateTree(
   root: string,
   signal?: AbortSignal,
-  options: { readonly exclude?: (relativePath: string) => boolean } = {},
+  options: {
+    readonly exclude?: (
+      relativePath: string,
+      entryType?: 'file' | 'directory' | 'symlink',
+    ) => boolean;
+  } = {},
 ): Promise<TreeStats> {
   let fileCount = 0;
   let directoryCount = 0;
@@ -294,7 +328,10 @@ export async function scanTree(
   options: {
     readonly signal?: AbortSignal;
     readonly onEntry?: (entry: SnapshotFileEntry, canonicalLine: string) => void | Promise<void>;
-    readonly exclude?: (relativePath: string) => boolean;
+    readonly exclude?: (
+      relativePath: string,
+      entryType?: 'file' | 'directory' | 'symlink',
+    ) => boolean;
   } = {},
 ): Promise<ScanTreeResult> {
   const aggregate = createHash('sha256');
@@ -379,6 +416,8 @@ export async function copyTree(
     })) {
       throwIfAborted(options.signal);
       const destination = destinationForRelative(destinationRoot, entry.relativePath);
+      // A link already present in the destination must not redirect writes outside it.
+      await assertNoSymlinkBelow(destinationRoot, destination, { includeLeaf: false });
       if (entry.type === 'directory') {
         await mkdir(destination, { recursive: true });
         directoryCount += 1;
@@ -394,6 +433,13 @@ export async function copyTree(
         );
         symlinkCount += 1;
         continue;
+      }
+      // A symbolic link already sitting where this file goes must be replaced, never written
+      // through: createWriteStream follows it and would overwrite whatever it points at.
+      try {
+        if ((await lstat(destination)).isSymbolicLink()) await rm(destination, { force: true });
+      } catch (cause) {
+        if ((cause as NodeJS.ErrnoException).code !== 'ENOENT') throw cause;
       }
       await schedule(async () => {
         await copyRegularFile(

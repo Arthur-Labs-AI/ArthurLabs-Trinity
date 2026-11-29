@@ -1638,3 +1638,512 @@ receipts remain attributed; no new model-quality or live-runtime claims.
 Documentation formatting and referenced repository-path checks PASS. Product
 code/settings/prompts untouched; no provider run/deployment/commit performed.
 shux contract attempted, unavailable on PATH; protocol maintained directly.
+
+## 2026-11-06 - Recent dev work review (complete)
+
+Owner requested review of recent Sentry work. Reviewed today's ten commits,
+e7a1208..18af477, covering toolchain expansion/custom add-ons, assessments,
+revision findings and retest integration. No product code changed.
+
+Findings:
+
+- Blocker: ProjectDetail.tsx:174 passes effectiveRevisionId into retest, so choosing
+  an older Run revision launches retest against that old code while the confirmation
+  promises the current revision. Rendered temporary regression probe confirmed the
+  outbound runs.start payload. Use the project's current revision for retest.
+- Important: evidence-pipeline stage-prompts.ts:426-431 omits immutable mission
+  context during investigation compaction. Full retest descriptions, expected/actual
+  behavior and reproduction steps exist only in that context; the frozen check name
+  is truncated at 480 chars. Rotation/alternative approaches/second passes lose the
+  original reproduction. Temporary probe confirmed description/expected behavior
+  present at planning but absent after rotation. Carry retest items into fresh contexts.
+- Important: evidence-pipeline check-investigation.ts:760-762 still schedules
+  off-check lead follow-ups and hazard sweeps for retest plans in production depth
+  runs. Temporary probe with applyRetestPlan and the real investigateChecks loop
+  confirmed both LEAD FOLLOW-UP and HAZARD SWEEP turns for a single fixed retest.
+  Disable unrelated extension work for retests and preserve retest rules in retries.
+
+Verified: 162 existing tests passed, 4 skipped, across targeted evidence-pipeline,
+run-engine, runtime, desktop, Claude/DeepSeek adapters, shared and persistence tests.
+Three additional temporary probes reproduced the findings; removed after execution.
+Typecheck passed for evidence-pipeline, run-engine, harness-claude-code,
+harness-deepseek, harness-opencode, runtime and desktop (main/preload/renderer).
+No live provider calls, end-to-end SDK downloads, full CI or UI screenshot review.
+No separate data-loss/security defect established within this scope.
+shux contract attempted before review; shux is unavailable on PATH. Task status,
+ledger and handoff maintained directly. Follow-up is implementation of these fixes;
+no fixes, deployment, commit or branch change authorized/performed in this review.
+
+## 2026-11-06 - Retest fixes follow-up review (complete)
+
+Reviewed commit e728d12 against all three earlier findings. Current-revision launch
+is fixed: ProjectDetail calls retestStartOptions, which omits revisionId. Unrelated
+lead/deepening/hazard work is disabled for all-retest plans, with ordinary QA retained.
+One important (P2) finding remains: stage-prompts.ts:432 slices retest items by
+completedChecks, but check-investigation.ts:268 starts every second-pass retry with
+rotate(plan.plannedChecks.length). The new session therefore receives an empty list,
+losing the very finding it is retrying (full description/expected behavior/steps).
+Preserve full details of retried checks, e.g. include all assigned findings or pass
+explicit active-check indices. Do not count all first-pass checks as resolved.
+
+Verified: 74 existing targeted tests passed: evidence-pipeline retest (8), investigation
+(28), stage-prompts (14); desktop retest options (3), revision findings (8), project
+update (7); run-engine revision findings/retest (6). An additional temporary probe
+using the real investigateChecks loop and buildInvestigationCompactionContext proved
+that second-pass context contains an empty findings array and lacks the original
+full description/expected behavior. Probe removed after execution. Evidence-pipeline
+and desktop main/preload/renderer typechecks passed. No new separate security or
+data-loss defect established; no live paid provider run or full CI executed.
+Product code unchanged. Existing protocol notes preserved and these review results
+appended to task-status/ledger/handoff. shux contract attempted; shux still unavailable.
+
+## 2026-11-06 - Final retest retry fix review (complete)
+
+Reviewed 721daf8 (two-file diff) against the remaining second-pass finding.
+The compaction seed now includes all assigned findings when completedChecks is
+at least the plan length, so rotate(plan.plannedChecks.length) preserves the
+full description, expected behavior and reproduction steps for retries.
+No remaining actionable finding identified in this scoped fix; no separate
+security/data-loss issue found. Earlier current-revision and scope guards unchanged.
+Verified: evidence-pipeline retest (8), investigation (28), stage-prompts (14)
+tests passed, plus a temporary actual-loop second-pass regression probe (1):
+51 tests total. Evidence-pipeline typecheck passed. Probe removed after execution.
+No live provider run or full CI performed. Product code unchanged; only protocol
+records appended. shux contract attempted and remains unavailable on PATH.
+
+## 2026-11-06 - UI improvement branch (complete)
+
+Owner requested a new branch for upcoming UI improvements. Inspected clean working
+tree on dev at 277c2f99ffba8454f9dfa1cfb265c1ef58b0d53a, then created and switched
+to codex/ui-improvements at that same commit. No product edits, commit or push.
+Only protocol records appended; UI implementation scope awaits owner's next request.
+shux contract attempted; shux remains unavailable on PATH.
+
+## 2026-11-06 - UI branch renamed (complete)
+
+Owner explicitly requested removing the codex prefix. Renamed the current branch
+from codex/ui-improvements to ui-improvements, preserving HEAD and all working-tree
+changes. No product edit, commit or push. Previous shux contract attempts established
+that shux is unavailable; task status, ledger and handoff updated directly.
+
+## 2026-11-06 - UI branch category naming (complete)
+
+Owner requested a conventional fix/chore-style branch name. Renamed the current
+ui-improvements branch to chore/ui-improvements, preserving HEAD and existing
+working-tree changes. No product edit, commit or push. Protocol records updated.
+
+## 2026-11-06 - Project detail page inspection (complete)
+
+Owner requested inspection of the page opened for a selected project before UI
+changes. Read ProjectDetail.tsx, its panel composition, desktop launch README and
+renderer API boundary. Current order: header/update/remove, Overview, Project
+profile, Toolchain needs, Findings by revision, Run QA, Recent runs, Revisions.
+Run QA includes full/targeted mode, revision, access/download/profile controls,
+agent selection and start confirmation. Preparatory panels precede primary QA
+controls in a single vertical page. Computer-use app/window inventory found no
+running Sentry window, so live visual inspection was unavailable; conclusions
+are source-based. No UI code changed, no app launched, no provider run or tests.
+shux contract attempted and unavailable; protocol records updated directly.
+
+## 2026-11-06 - Organize project detail UI (complete)
+
+Owner requested closing Sentry first, then improving the selected-project page.
+Computer-use window inventory confirmed Sentry was already closed. It stayed closed;
+visual validation used a headless browser and synthetic bridge, not a real runtime.
+Implemented on chore/ui-improvements: compact persistent project summary, Run QA /
+Findings / Setup / Activity sections, default Run QA view, numbered Scope/Agents/
+Run options groups, responsive option cards, and clear launch footer. Supporting
+profiles/toolchain needs are under Setup; recent runs and revisions under Activity.
+All panels remain mounted to retain form values and finding selections. Keyboard
+navigation supports arrows/Home/End with tab/panel IDs and roving focus.
+
+Verified: 32 targeted desktop tests pass (project-update including two new interaction
+checks, project-removal, revision-findings-panel, toolchain-needs-panel, retest-options).
+Desktop main/preload/renderer typechecks pass. Renderer production build passes,
+with the existing >500kB bundle warning. Scoped ESLint, Prettier and git diff --check
+pass. Playwright browser checks confirm all sections, preserved access option and
+targeted paths, no page errors and no horizontal overflow at 960px width. Eight
+screenshots generated; wide/narrow, populated/empty/loading and Activity/Setup/
+Findings states inspected. Composition/hierarchy/spacing/density and existing-theme
+colors verified on rendered output; no approved reference mockup was supplied.
+Artifacts: C:/Users/merte/.codex/visualizations/2026/11/06/01a1b1fc-9622-7f12-b9f6-cf96b49c01b6/project-detail/.
+
+Not verified: native Electron/WSL/provider execution, which was unchanged. No paid
+provider calls, deployment, commit or push. Product changes are ProjectDetail.tsx,
+new ProjectSections.tsx and project-detail.css, plus project-update interaction tests.
+Existing protocol changes preserved. shux contract attempted; unavailable on PATH.
+
+## 2026-11-06 - Modular project cards and icon toggles (complete)
+
+Owner clarified that the upper board should become four separate summary cards
+(state, readiness, revision, run count). Replaced the joined board with independent
+cards, staggered entrance/hover lift, icon headings, larger values and status text.
+Motion respects OS/app reduced-motion preferences. Configure QA now has separate
+Scope and Agents boxes beside each other, a full-width Run options module, and a
+separate launch bar. Responsive grids prevent horizontal overflow.
+New RunOptionToggle uses native keyboard-accessible checkbox switches: web/book/
+download icons, purpose below, gray off / Sentry green on, explicit On/Off or
+Unavailable text, focus outline and disabled behavior. Agent statuses use badges.
+
+Verified: 33 targeted desktop tests passed, including icon-tile choices reaching
+the QA request and disabled profiles, section preservation/navigation, project
+update/removal, findings, toolchain needs and retest options. Main/preload/renderer
+typechecks, renderer production build, scoped ESLint, Prettier and diff whitespace
+check passed. Existing >500kB bundle warning remains. Browser fixture verification
+passed for mouse/Space toggles and distinct icon colors, preserved options/target
+paths, reduced-motion animation suppression, no JS errors and no horizontal overflow
+at 960px. Eleven screenshots captured; wide/narrow/targeted/loading views and the
+narrow options module visually inspected. Artifacts are in the previous project-detail
+artifact folder under modular/; script is modular-preview.mjs. No live provider,
+native Electron or WSL run; Sentry not launched. No commit or push. Existing branch
+and prior uncommitted work preserved. shux contract still unavailable on PATH.
+
+## 2026-11-06 - GitAscii profile refresh (completed)
+
+Scope: owner's GitHub profile repository Mert1026/Mert1026, unrelated to Sentry product changes. shux contract attempted; executable unavailable on PATH.
+Inspected README, main/gitascii branch heads, latest GitAscii configuration and SVGs, publisher workflow and latest job log. Latest editor publish: 2c7e6b1, 2026-11-06 18:47:58 UTC. README already referenced gitascii correctly. Public raw SVG cache lifetime is 300 seconds; current dark/light SVGs contain latest 800x696 layout. Scheduled publisher was green but skipped due to enforced 1440-minute interval.
+Implemented: remote README image URLs now use ?v=2c7e6b1 to refresh image cache. Commit 98be5bad656f47d86b01f3af4752022c9b802021. Preserves branch-based URLs for future updates.
+Verified: README reread matches replacement; fresh public GitHub profile HTML contains all versioned image URLs; dark/light URLs return HTTP 200 and latest layout. Browser/user-visible appearance remains unverified. No regression suite added: README-only cache refresh at external rendering boundary; HTTP/content checks executed instead. User asked to identify specific missing edit; reply pending at receipt time.
+No Sentry product files changed. Existing uncommitted Sentry work and prior protocol receipts preserved; appended this receipt to task status, ledger and handoff.
+
+## 2026-11-06 - Run option sizing, information popovers and padding (complete)
+
+Owner requested larger option icons/text, removal of power glyphs beside On/Off,
+help text hidden until an info button is pressed, and proper summary badge/main
+workspace padding. Implemented: 40px option glyphs in 72px icon tiles, 16px labels
+(14px on narrow windows), text-only On/Off, independent info triggers for every
+option plus package/toolchain guidance. New InfoPopover uses native top-layer
+popovers with close buttons, Escape/light dismissal, accurate expanded/hidden
+accessibility state and distinct dialog names. Help buttons are siblings of toggle
+labels, so requesting help never toggles a switch, including disabled profiles.
+Added rounded/padded summary status badges and a padded framed main workspace.
+
+Verified: 33 targeted desktop tests pass; main/preload/renderer typechecks,
+renderer production build, scoped ESLint, Prettier and git diff --check pass.
+Existing >500kB renderer bundle warning remains. Native popover browser checks
+cover all four help buttons, unchanged switch states on opening help, Close/Escape/
+outside dismissal, and the toolchain link. Existing mouse/Space toggle, state
+preservation, reduced-motion and 960px no-overflow checks pass. Twelve screenshots
+captured under project-detail/refined/ in the existing visualization artifact root;
+wide page, info message and narrow options layout inspected. No provider/WSL/native
+Electron execution, commit or push. Sentry not launched. Existing product and
+protocol changes, including unrelated newer receipts, preserved. shux unavailable.
+
+## 2026-11-06 - Collapsed findings and option motion (complete)
+
+Agent findings sections now default closed, reset on revision change, and use
+separate framed disclosures with improved spacing and run separators. Run option
+icons briefly lift on activation and honor system/app reduced-motion preferences.
+Removed 01/02/03 from all QA configuration headings. Verified 19 targeted tests,
+desktop typechecks, renderer build, scoped ESLint, and fixture browser interaction/
+responsive checks. Rendered findings screenshot inspected. No live provider run.
+shux contract unavailable; protocol updated directly. Existing changes preserved.
+
+## 2026-11-06 - Full revision IDs and visible toggle motion (complete)
+
+Scope revision options display full IDs alongside their date and current marker.
+Run option icons now replay a stronger lift/scale/rotation on every user toggle,
+including turning off and rapid successive toggles; no startup animation. System
+and app reduced-motion settings still disable it. Verified 10 component tests,
+renderer typecheck, scoped lint, plus a browser probe confirming complete option
+labels, four successive active animations, keyboard access and 960px overflow.
+No native Electron or provider run. shux contract unavailable on PATH.
+
+## 2026-11-06 - Project page descriptions in information boxes (complete)
+
+Moved explanatory copy for summary cards, QA configuration/options and targeted
+scope, findings/retesting, project setup/profiles and toolchain requirements into
+info popovers, with expanded descriptions. Agent assessment summaries and reasons
+also open in info boxes. Statuses, findings, errors, budget notices and other live
+operational information remain visible. Reused accessible native popover behavior.
+Verified 24 focused tests, desktop typechecks, renderer build, scoped lint and
+browser fixture checks across sections, popover opening/dismissal, option/target
+preservation and 960px overflow. Screenshot inspected. No live provider run.
+shux contract unavailable; protocol updated directly; existing changes preserved.
+
+## 2026-11-06 - Project descriptions follow-up audit (complete)
+
+Owner repeated the request to show descriptions only through info buttons. Audited
+all project detail sections and moved remaining retest result details and the update
+progress explanation into info popovers. Expanded profile and toolchain descriptions
+with provider-budget details. A concise budget indicator remains visible so users
+can see cost before invoking those actions; operational statuses, errors, findings,
+confirmation details and agent notes remain accessible as data, not generic copy.
+
+Verified 24 focused tests, desktop typechecks, scoped ESLint and renderer build.
+Browser fixture checks passed across the project sections and specifically verified
+opening/dismissing the update info inside the progress dialog, plus previous option,
+keyboard and 960px layout checks. No paid calls or native Electron run. Sentry was
+not launched. shux unavailable; previous work and protocol records preserved.
+
+## 2026-11-06 - Targeted QA project file picker (complete)
+
+Added separate native Browse files and Browse folder controls in targeted scope.
+Main process gets the trusted project source through the desktop service, maps
+Linux/WSL source paths to host paths, opens the native picker, checks that selected
+paths are inside the project, and returns project-relative paths through preload.
+Multiple files, folder selection, cancellation, duplicate removal and manual entry
+are supported. Selected snapshot validation remains in the run engine; the picker
+browses the original current source, so an older revision may differ.
+
+Boundary review: runtime project record and frozen snapshot remain canonical; main
+owns dialog and renderer owns transient selection; dependency is renderer -> preload
+-> main -> existing service/host. IPC accepts project ID and files/folder, returns
+relative strings only; invalid requests, out-of-project choices and unavailable
+sources fail visibly. The OS owns dialog lifecycle; cancel returns empty list.
+Pure path functions and injected renderer bridge provide test seams. No schema/data
+migration: existing manually entered scopes and run validation are unchanged;
+rollback removes picker UI and channel. Errors are visible in the scope control.
+Containment is checked before paths are returned and snapshot validation still runs.
+
+Verified 13 focused tests, desktop typechecks, scoped lint, formatting and full
+desktop build. Browser fixture verified selection, preserved paths and 960px layout;
+rendered target scope inspected. Native Electron/WSL file dialog was not exercised;
+Sentry remained closed. Build retains existing >500kB warning. No commit/push.
+shux contract unavailable; existing changes and protocol records preserved.
+
+## 2026-11-06 - Settings and page descriptions in info boxes
+
+Implemented shared info popovers for page descriptions, settings navigation cards,
+application preferences, provider cards, toolchains, custom add-ons, runtime and
+health explanations. Kept operational status, warnings and confirmation details
+visible. Project source paths remain visible. Shared popover styles moved out of
+project-only CSS. Existing work remains uncommitted; Sentry was not launched.
+Verified 38 focused component tests, desktop typechecks, renderer build, scoped
+ESLint and browser fixture checks for navigation, help, switches, Escape and 960px
+layout. Build has existing bundle-size warning. No native Electron/provider run.
+shux contract was unavailable on PATH; records updated directly.
+
+## 2026-11-06 - Agent selection icon and section entrance motion
+
+Reused the ready-state circled check for selected QA agents. Added brief staggered
+upward entrance animations to section cards, modules, metrics, and workspace panels;
+the existing reduced-motion preference and OS preference suppress these effects,
+including the existing project summary animations. Updated the setting help in
+English and Bulgarian. Verified 15 focused component tests, desktop typechecks,
+renderer production build, scoped ESLint, formatting, and browser fixture checks
+for selection, entrance styles, persistent preference and system reduced motion.
+Sentry/native Electron was not launched. Existing work remains uncommitted.
+shux contract unavailable on PATH; protocol updated directly.
+
+## 2026-11-06 - Toolchains library research
+
+Researched the existing 23-pack catalog, installation recipes, project pin detection,
+version fallback, agent needs parsing, and survey/vendor documentation. Recommended
+browser testing, package managers, build and quality tools, local data services,
+cloud/IaC tools, and later mobile/language extensions. Important gaps: pin fallback
+may select a different version, Node recipe does not verify the advertised Corepack,
+and service/browser/mobile support requires runtime integration rather than a binary
+alone. No tools installed and no product code changed. Research was not an installer
+feasibility test. shux contract unavailable on PATH.
+
+## 2026-11-06 - Info buttons and larger project text
+
+Converted provider Explanation/Advanced details and advanced settings, environment,
+and project path sections to info popovers, retaining operational forms and data.
+Increased info-box and project summary/agent typography and protected summary header
+layout at narrow widths. Verified 41 focused component tests, desktop typechecks,
+renderer build, scoped ESLint, formatting, and browser fixture checks for nested
+help, binary input, manual path entry, Escape and 960px layout. Sentry/native
+Electron was not launched. shux contract unavailable; protocol updated directly.
+
+## 2026-11-06 - Information button placement
+
+Aligned help triggers with the right edge of Environment status/agent cards,
+application settings controls, provider fields, project section headings, toolchain
+disclosures and custom add-on fields. Preserved independent controls and popover
+behavior. Verified 50 focused component tests, desktop typechecks, renderer build,
+scoped lint, and browser fixture interactions/screenshots on Environment, settings,
+providers and toolchains, including 960px. Application settings retested after its
+final responsive adjustment. Sentry/native Electron not launched. shux unavailable.
+
+## 2026-11-06 - Sidebar and text spacing
+
+Removed sidebar group headings and the selected navigation dot while preserving
+active highlight, navigation and collapse. Improved spacing for provider budget notes
+and shared info text/paragraphs, including developer mode. Verified 24 focused tests,
+desktop typechecks, renderer build, scoped lint, formatting and browser checks for
+sidebar navigation/collapse, no active dot, text spacing and 960px layout. Native
+Electron not launched. shux contract unavailable on PATH; protocol updated directly.
+
+## 2026-11-06 - Larger app typography and alignment
+
+Increased shared body, metadata, control, badge, table, canvas and project typography,
+including inline inspector details. Improved icon/text alignment and allowed badges to
+wrap in constrained spaces. Verified 53 focused component tests, desktop typechecks,
+renderer build, scoped lint, formatting, and browser fixtures across Bulgarian
+project, Environment, application settings and workspace at 1280px, project at 960px,
+and project/Environment/settings/providers at 700px. Verified help does not toggle
+run options. Native Electron not launched. shux contract unavailable on PATH.
+
+## 2026-11-07 - Profile option guidance and centered loading overlays
+
+Added a Setup action to profile help and per-selected-agent availability when the
+option is on. Current revision uses reported fresh/stale/missing state; for older
+revisions, compatibility remains explicitly unknown until the run engine checks it.
+Older runs can request stored profiles rather than being disabled solely because a
+profile is stale against the current revision. Profile cache invalidates on update.
+
+Portaled import/update and generic loading overlays outside animated page containers;
+locked/inerted background content with restoration and reference-counted locks.
+Closing or failing operations restores the prior state. Added a regression test
+that failed before the fix. Verified 31 focused tests, desktop typechecks, renderer
+build, scoped lint, formatting, browser profile/Setup/old-revision checks, and long-
+and short-page viewport centering plus scroll lock/cancel restoration. Native Electron
+not launched. Existing work remains uncommitted. shux unavailable on PATH.
+
+## 2026-11-07 - Bulgarian translation repair
+
+Added approximately 270 missing Bulgarian UI translations covering project run/setup,
+info boxes, settings, toolchains, provider configuration, run workspace and warnings.
+Localized relevant dynamic counts, accessibility labels and native confirmations;
+project identifiers and generated agent content remain unchanged. Fixed the DOM
+translation observer to track changes to placeholder, title and aria-label and restore
+updated source values when switching back to English. Scoped pipeline kind translation
+explicitly to avoid modifying user names. Regression test failed before fix and passes.
+Verified 56 focused tests, desktop typechecks, renderer build, scoped lint, formatting,
+and Bulgarian browser audit plus info/Setup/toolchain/English-switch interactions.
+Native Electron not run. Existing work remains uncommitted; shux unavailable on PATH.
+
+## 2026-11-07 - Translation message-box follow-up
+
+Audited info boxes across project Run QA/Setup/Findings, settings, providers,
+toolchains, application, Environment and runtime using Bulgarian browser fixtures.
+Translated remaining advanced provider explanation, confirmation and status copy,
+and provider warnings. Paid-run confirmation now translates its heading, budget,
+revision label and options without translating IDs/paths. Localized dynamic toolchain
+counts and retest/assessment info labels. Added a regression test which failed before
+the fix. Verified 36 focused tests, desktop typechecks, renderer build, scoped lint,
+formatting and browser audits of popovers, paid-run confirmation and provider warning.
+Native Electron not run; existing work uncommitted. shux unavailable on PATH.
+
+## 2026-11-07 - Commit UI improvements in separate changes
+
+Owner requested committing all current work separately. Created da4a49b for the
+native scope-picker bridge, 73aaf9d for Bulgarian translations, ba2aec3 for shared
+UI/loading layouts, and a68de3c for project QA/profile workflows. The full desktop
+suite initially exposed an SSR portal issue; fixed by deferring portal creation until
+the client layout effect. Reran suite: 76 files passed, 1 skipped; 574 tests passed,
+3 skipped. Desktop typechecks, renderer build, scoped lint and browser checks for
+loading centering, profile/setup flow and Bulgarian confirmation passed. Native
+Electron and real provider runs not exercised. Protocol records committed separately.
+shux contract attempted but unavailable on PATH. No push performed.
+
+## 2026-11-11 - Sentry silent promotional presentation (in progress)
+
+Owner requested a five-minute Bulgarian promotional presentation using the provided
+screen recording and script. Explicit follow-up: exclude the final failed-agent
+segment. Existing blank sentry-video scaffold reused; 21 editable scenes authored,
+original product logo used, actual UI footage interleaved with explanatory cards.
+Safe source ends at 244s with audio removed; used source ranges end before 232s.
+TypeScript and ESLint passed. Bundled Remotion browser download initially stalled;
+retrying the same official binary in ranged requests before render/visual QA.
+shux contract attempted; command unavailable on PATH. No app behavior changed.
+
+## 2026-11-11 - Silent promotional video completed (owner-revised v2)
+
+Implemented: sentry-video/src/FilmV2.tsx and active Root registration. Owner requested
+more actual footage, fewer authored graphics, corrected agent visibility, faster
+pacing and varied motion. Final is 180s with 24 scenes; 169s are unobstructed screen
+recording, with 5s opening and 6s closing over actual footage. Full application view
+removes only the 40px OS bar. Graph camera includes both agent cards; selection
+stays wide to preserve all four agents while scrolling. Earlier 300s draft remains
+in src/Film.tsx but is not registered. Original logo used. Final failed-agent ending
+excluded; max used source timestamp 243.64s, before the failed ending. Original
+recording unchanged. Safe source is video-only and ends at 244.066667s.
+
+Verified: npm run lint passed (ESLint + TypeScript, no warnings); 20 review frames
+rendered/inspected and agent-selection, provider and application shots corrected;
+timeline validation: 24 contiguous scenes, 180s, source bounds valid. Final export
+out/Sentry-Presentation-BG.mp4: H.264, 1920x1080, 30fps, 5400 frames, 180.000s,
+48,373,725 bytes, video stream only (no audio). ffmpeg -v error -xerror decoded the
+complete output successfully (exit 0). Actual output frame at 97s confirms both
+agent cards fully visible. Cover: out/Sentry-cover.jpg. Studio stays available at
+http://localhost:3000. Browser UI automation was blocked by environment URL
+verification; visual checks used exported frames instead. Official Remotion bundled
+browser installed and archive CRC checked after initial download stalled.
+
+shux contract was attempted and unavailable on PATH. No application behavior changed,
+no commit/push, branch dev. Media project was already an untracked blank scaffold;
+remains uncommitted. Only protocol records and sentry-video were changed by this task.
+Existing untracked .agents and skills-lock.json were preserved. Generated footage,
+review and output are ignored within the media project. Next edits should target
+FilmV2.tsx, not the inactive first draft.
+
+## 2026-11-11 - Promotional video v3 revision (render in progress)
+
+Owner requested precise source changes: dashboard-to-project entry, uncropped scope,
+remove redundant finding-detail scene, extend/zoom report details, faster start click,
+Environment final page visit only, actual Evidence panel, and removal of OBS opening.
+Implemented in sentry-video/src/FilmV2.tsx. Transfer removed 7s to Details (14s total),
+keeping 180s timeline. Sources: intro 3.2+, project 6.5-12.5, report 75.3-80.2,
+start 136.4-147.6 at 1.6x, Environment 166-173, Evidence 99.5-103.1. Scope wide.
+21 exported frames visually inspected. npm run lint passed. Timeline validated
+23 contiguous scenes / 180s / safe bounds. Exporting out/Sentry-Presentation-BG-v3.mp4;
+prior v2 MP4 preserved. shux contract attempted and unavailable. No app code changed.
+
+## 2026-11-11 - Promotional video v3 completed (all owner revisions)
+
+Implemented in sentry-video/src/FilmV2.tsx and README.md. OBS removed from intro
+(background begins at source 3.2s); project shot now shows dashboard entry (6.5-12.5s).
+Scope is wide with both sides visible. Removed redundant finding-detail caption/scene;
+its 7s extend the Details report shot to 14s (65-79s), with a right-panel zoom.
+Start begins just before the click (136.4s, 1.6x). Environment uses final visit only
+(166-173s). Evidence caption uses actual Evidence interaction (99.5-103.1s).
+
+Latest owner steering included: replace scope title with Конфигуриране на QA проверката.;
+merge agent choice and permissions with it. All three are now one continuous 22s
+scene (20-42s output, source 13-30.6s at 0.8x), full wide view, one persistent heading
+and note Обхват, дълбочина, агенти и разрешения. Both separate captions removed.
+
+Verified: npm run lint passed; timeline validates 21 contiguous scenes / 180s, all
+source bounds valid, removed captions absent. 21 revised review frames inspected,
+plus three frames across merged configuration and eight frames from actual final MP4.
+Title/merge arrived during export; exact 660-frame Remotion insert replaced frames
+600-1259 in the original v3 render, followed by H.264 CRF16 encoding. Original base
+is review/v3-before-title.mp4; current code produces the same edit with a full render.
+Final out/Sentry-Presentation-BG-v3.mp4 is 49,249,687 bytes, 1920x1080 H.264,
+30 fps, 5400 frames, 180.000s, one video stream and no audio. ffmpeg -xerror fully
+decoded the output with exit 0. Actual final frames confirm no OBS, project entry,
+continuous configuration caption at 23/30/38s, Details, Environment and Evidence.
+The failed-agent ending remains excluded (latest source timestamp 243.64s).
+
+No commit/push or app behavior changes. Prior v2 output preserved. Changes remain
+in the already untracked media project and protocol records; pre-existing .agents/
+and skills-lock.json are untouched. shux contract was attempted and unavailable.
+Studio remains running at localhost:3000; active video code is src/FilmV2.tsx.
+
+## 2026-11-11 - Promotional video v4: merge agent stages
+
+Owner requested merging Следиш етапите на всеки агент into Един проект.
+Независими проучвания. Implemented one continuous 15s scene at 93-108s in
+sentry-video/src/FilmV2.tsx, source 144-155.25s at 0.75x, shared heading and camera.
+Removed separate stage scene/title, preserved total duration 180s and prior edits.
+README updated; current output out/Sentry-Presentation-BG-v4.mp4. v3 preserved.
+
+Verified npm run lint (ESLint + TS); timeline checks 20 contiguous scenes / 180s,
+per-scene fade duration, source bounds, removed caption absent. 450-frame Remotion
+insert rendered; three frames inspected in insert and three from actual final output:
+both agents visible and common title persists across the former boundary. Final
+assembled from original v3 base plus approved config and agent inserts, avoiding
+additional encoding generations from v3 final. H.264 1920x1080 30fps, 5400 frames,
+180.000s, 47,087,605 bytes, video only. Full ffmpeg -xerror decode passed exit 0.
+No app code changes, commits or pushes. Existing untracked files preserved.
+shux contract attempted and unavailable on PATH. Active code remains FilmV2.tsx.
+
+## 2026-11-11 - Promotional video v5: remove independent-research scene
+
+Owner requested removing the entire Един проект. Независими проучвания. segment
+and explicitly released the three-minute duration constraint. Removed the full 15s
+scene (v4 93-108s) from FilmV2.tsx; shifted every later start 15s earlier. Root now
+4950 frames / 165s. Progress uses actual composition duration. No filler or retiming
+of other scenes. Start now cuts directly to Environment at 93s. README updated.
+
+Verified npm run lint (ESLint + TS), 19 contiguous scenes / 165s with matching fade
+durations, safe source bounds, removed title absent and Root duration 4950. Export
+out/Sentry-Presentation-BG-v5.mp4 rebuilt from original base and approved config
+insert, omitting 93-108s and redrawing progress for 165s. Previous versions retained.
+ffprobe: H.264 1920x1080 30fps, 4950 frames, 165.000s, 43,570,768 bytes, video only
+(no audio). Full ffmpeg -xerror decode passed. Four actual output frames inspected:
+start-to-Environment join is closed, no removed segment, ending and progress intact.
+No app changes, commits or pushes. shux contract attempted and unavailable on PATH.

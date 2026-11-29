@@ -1,6 +1,10 @@
 import type { AgentUsage } from '@qa/schemas';
 import { StringDecoder } from 'node:string_decoder';
-import { OpenCodeHarnessError, type OpenCodeHarnessErrorCode } from './errors.js';
+import {
+  OpenCodeHarnessError,
+  isProviderSafetyRefusal,
+  type OpenCodeHarnessErrorCode,
+} from './errors.js';
 import {
   DirectOpenCodeProcessLauncher,
   probeSystemdUser,
@@ -48,6 +52,8 @@ export interface OpenCodePromptResult {
   readonly usage?: AgentUsage | undefined;
   /** Model steps observed (step-finish count). */
   readonly steps: number;
+  /** Largest single-step prompt of the turn: how full the session got. */
+  readonly peakContextTokens?: number | undefined;
   /** OpenCode-owned session id captured from this turn's envelopes. */
   readonly sessionId?: string | undefined;
   readonly envelopes: number;
@@ -108,6 +114,25 @@ export function classifyOpenCodeTurnFailure(input: {
     return {
       code: 'OPENCODE_START_FAILED',
       message: 'OpenCode proxy rejected the request: ' + detail.slice(0, 300),
+      retryable: false,
+    };
+  }
+  // The provider's own safety filter declined the content: not an outage, a bad key or a limit, so
+  // a retry fails the same way and the generic "failed to start" wording would send the user to the
+  // wrong place. Keep the provider's own explanation, which can name its permissive-access program.
+  if (isProviderSafetyRefusal(detail)) {
+    const said = /"message":"([^"]{1,600})/.exec(detail)?.[1];
+    return {
+      code: 'OPENCODE_PROVIDER_REFUSED',
+      message:
+        'The model provider declined this request (' +
+        input.provider +
+        ' ' +
+        input.model +
+        '): its safety filter said the content was flagged for possible cybersecurity risk. ' +
+        'This is not an outage or a credential problem and retrying does not help. ' +
+        (said === undefined ? '' : 'The provider said: ' + said + ' ') +
+        'For authorized security testing, follow the provider’s instructions for permissive access, or run this project with another agent.',
       retryable: false,
     };
   }
@@ -209,6 +234,8 @@ export type OpenCodeClientFactory = (input: {
   readonly cwd: string;
   readonly environment: NodeJS.ProcessEnv;
   readonly modelId: string;
+  /** Reasoning-effort variant (`--variant`); absent keeps the provider default. */
+  readonly variant?: string;
   readonly shutdownTimeoutMs: number;
   readonly launcher?: OpenCodeProcessLauncher;
 }) => Promise<OpenCodeClientView>;
@@ -274,6 +301,7 @@ class ProductionSession implements OpenCodeSessionView {
     private readonly environment: NodeJS.ProcessEnv,
     private readonly modelId: string,
     private readonly launcher: OpenCodeProcessLauncher,
+    private readonly variant?: string,
   ) {}
 
   private stopPromise: Promise<boolean> | undefined;
@@ -314,6 +342,7 @@ class ProductionSession implements OpenCodeSessionView {
         OPENCODE_PURE_FLAG,
         OPENCODE_MODEL_FLAG,
         this.modelId,
+        ...(this.variant === undefined ? [] : ['--variant', this.variant]),
         OPENCODE_JSON_FORMAT_FLAG,
         'json',
         ...(options.sessionId === undefined ? [] : [OPENCODE_SESSION_FLAG, options.sessionId]),
@@ -516,6 +545,7 @@ class ProductionSession implements OpenCodeSessionView {
             toolCalls: parsed.tools,
             usage: parsed.usage,
             steps: parsed.steps,
+            peakContextTokens: parsed.peakContextTokens,
             sessionId: parsed.sessionId,
             envelopes: parsed.envelopes,
           });
@@ -540,6 +570,7 @@ export const createProductionOpenCodeClient: OpenCodeClientFactory = async (inpu
         input.environment,
         input.modelId,
         launcher,
+        input.variant,
       );
       sessions.add(session);
       return session;

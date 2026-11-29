@@ -48,6 +48,47 @@ export const CLI_COMMANDS = [
   'doctor.cleanup',
   'doctor.config',
   'project.doctor',
+  'project.findings',
+  'project.export-findings',
+  'project.profile',
+  'project.profile-build',
+  'toolchain.status',
+  'toolchain.install',
+  'toolchain.remove',
+  'toolchain.custom-status',
+  'toolchain.custom-remove',
+  'project.suggest-targets',
+  'project.toolchain-needs',
+  'project.toolchain-selection',
+  'project.toolchain-assess',
+  'settings.show',
+  'settings.set-effort',
+  'settings.set-run-limit',
+  'settings.set-note-limit',
+  'models.list',
+  'models.update',
+  'provider.status',
+  'provider.set',
+  'provider.clear',
+  'provider.forget-all',
+  'provider.forget-file',
+  'provider.persist',
+  'provider.detect-binaries',
+  'account.status',
+  'account.login',
+  'account.logout',
+  'account.cancel',
+  'account.code',
+  'runtime.status',
+  'runtime.distros',
+  'runtime.select',
+  'runtime.reclaim-space',
+  'system.info',
+  'system.runs',
+  'system.environment',
+  'system.broker',
+  'app.language',
+  'toolchain.custom-install',
 ] as const;
 export const CliCommandSchema = z.enum(CLI_COMMANDS);
 export type CliCommand = z.infer<typeof CliCommandSchema>;
@@ -92,6 +133,7 @@ export const CLI_ERROR_CODES = [
   'OPENCODE_PROTOCOL_INVALID',
   'OPENCODE_VERSION_MISMATCH',
   'OPENCODE_UPSTREAM_FAILED',
+  'OPENCODE_PROVIDER_REFUSED',
   'MUSE_BINARY_NOT_FOUND',
   'MUSE_STACK_UNAVAILABLE',
   'MUSE_MODEL_NOT_CONFIGURED',
@@ -225,6 +267,9 @@ export const RunListItemSchema = z
     createdAt: IsoTimestampSchema,
     startedAt: IsoTimestampSchema.optional(),
     completedAt: IsoTimestampSchema.optional(),
+    // Additive: how deep the run was and the window it was given.
+    depth: z.enum(['fast', 'full']).optional(),
+    timeLimitMs: NonNegativeIntSchema.optional(),
   })
   .strict();
 export const RunListResultSchema = z.object({ runs: z.array(RunListItemSchema) }).strict();
@@ -283,6 +328,8 @@ export const RunStatusResultSchema = z
     createdAt: IsoTimestampSchema,
     startedAt: IsoTimestampSchema.optional(),
     completedAt: IsoTimestampSchema.nullable(),
+    depth: z.enum(['fast', 'full']).optional(),
+    timeLimitMs: NonNegativeIntSchema.optional(),
     agents: RunAgentStatusCountsSchema,
     findings: z.object({ total: NonNegativeIntSchema }).strict(),
     tokens: RunTokenTotalsSchema.optional(),
@@ -373,7 +420,7 @@ export type AgentListResult = z.infer<typeof AgentListResultSchema>;
 export const AgentDoctorResultSchema = z
   .object({
     // 'muse' retained historically: old envelopes still validate.
-    agent: z.enum(['muse', 'opencode', 'deepseek', 'glm']),
+    agent: z.enum(['muse', 'opencode', 'deepseek', 'glm', 'chatgpt', 'claude']),
     status: z.enum(['healthy', 'degraded', 'unavailable']),
     checks: z.array(
       z
@@ -542,6 +589,20 @@ export const CapabilitiesResultSchema = z
         realAgentExecution: z.literal(true),
         runCancellation: z.literal(true),
         targetedExecution: z.literal(true),
+        // Additive: present when the broker serves these (older consumers ignore them).
+        retest: z.literal(true).optional(),
+        findingsByRevision: z.literal(true).optional(),
+        findingsExport: z.literal(true).optional(),
+        runDepth: z.literal(true).optional(),
+        settings: z.literal(true).optional(),
+        models: z.literal(true).optional(),
+        fullAccess: z.literal(true).optional(),
+        projectProfile: z.literal(true).optional(),
+        toolchains: z.literal(true).optional(),
+        suggestTargets: z.literal(true).optional(),
+        toolchainNeeds: z.literal(true).optional(),
+        customAddons: z.literal(true).optional(),
+        runNotes: z.literal(true).optional(),
       })
       .strict(),
     // Additive Phase 4 extension: stable stack identities with their
@@ -581,6 +642,130 @@ export const CapabilitiesResultSchema = z
   .strict();
 export type CapabilitiesResult = z.infer<typeof CapabilitiesResultSchema>;
 
+/** Findings of every revision, with each retest run's verdict per earlier finding. */
+export const ProjectFindingsResultSchema = z
+  .object({
+    projectId: z.string().min(1).max(200),
+    currentRevisionId: z.string().min(1).max(100).optional(),
+    revisions: z.array(z.unknown()),
+  })
+  .strict();
+/** What `project export-findings` wrote: one file, or a folder of files. */
+export const ProjectExportFindingsResultSchema = z
+  .object({
+    projectId: z.string().min(1).max(200),
+    format: z.enum(['markdown', 'json', 'text']),
+    findingCount: z.number().int().min(0),
+    out: z.string().min(1).max(2000),
+    files: z.array(z.string().min(1).max(2000)).max(1000),
+  })
+  .strict();
+/** Per-agent project profile state (none / fresh / stale) and notes. */
+export const ProjectProfileResultSchema = z
+  .object({ projectId: z.string().min(1).max(200), profile: z.unknown() })
+  .strict();
+export const ToolchainStatusResultSchema = z.object({ toolchains: z.unknown() }).strict();
+/** Paths Sentry suggests for a targeted run. */
+export const ProjectSuggestTargetsResultSchema = z
+  .object({ projectId: z.string().min(1).max(200), suggestions: z.unknown() })
+  .strict();
+/** What the project's toolchain-needs analysis found so far. */
+export const ProjectToolchainNeedsResultSchema = z
+  .object({ projectId: z.string().min(1).max(200), needs: z.unknown() })
+  .strict();
+/** Which toolchains a run on this project would be given. */
+export const ProjectToolchainSelectionResultSchema = z
+  .object({ projectId: z.string().min(1).max(200), selection: z.unknown() })
+  .strict();
+/** The agents' answer to "which toolchains does this project need?" (uses provider budget). */
+export const ProjectToolchainAssessResultSchema = z
+  .object({ projectId: z.string().min(1).max(200), assessment: z.unknown() })
+  .strict();
+/** The custom add-ons (programs installed with the person's own shell command). */
+export const ToolchainCustomStatusResultSchema = z.object({ addons: z.unknown() }).strict();
+export const ToolchainCustomRemoveResultSchema = z
+  .object({ name: z.string().min(1).max(60), result: z.unknown() })
+  .strict();
+export const ToolchainChangeResultSchema = z
+  .object({
+    packId: z.string().min(1).max(40),
+    version: z.string().min(1).max(40),
+    result: z.unknown(),
+  })
+  .strict();
+
+/** The reasoning effort chosen for each agent and the default run time limit. */
+const NoteLimitSchema = z
+  .object({ chars: NonNegativeIntSchema, isDefault: z.boolean(), unlimited: z.boolean() })
+  .strict();
+export const SettingsShowResultSchema = z
+  .object({
+    reasoningEffort: z
+      .object({
+        opencode: z.string().min(1).max(20),
+        deepseek: z.string().min(1).max(20),
+        glm: z.string().min(1).max(20),
+        chatgpt: z.string().min(1).max(20),
+        claude: z.string().min(1).max(20),
+      })
+      .strict(),
+    runTimeLimit: z.object({ ms: NonNegativeIntSchema, isDefault: z.boolean() }).strict(),
+    noteLimit: NoteLimitSchema.optional(),
+  })
+  .strict();
+export const SettingsSetEffortResultSchema = z
+  .object({
+    agent: z.enum(['opencode', 'deepseek', 'glm', 'chatgpt', 'claude']),
+    reasoningEffort: z.string().min(1).max(20),
+  })
+  .strict();
+export const SettingsSetRunLimitResultSchema = z
+  .object({ ms: NonNegativeIntSchema, isDefault: z.boolean() })
+  .strict();
+
+export const SettingsSetNoteLimitResultSchema = NoteLimitSchema;
+
+const CatalogModelSchema = z
+  .object({
+    id: z.string().min(1).max(300),
+    name: z.string().min(1).max(300),
+    releasedAt: z.string().max(40).optional(),
+    context: NonNegativeIntSchema.optional(),
+    deprecated: z.boolean().optional(),
+  })
+  .strict();
+const ModelCatalogSchema = z
+  .object({
+    fetchedAt: z.string().max(40),
+    source: z.string().max(300),
+    providers: z.record(z.string().max(100), z.array(CatalogModelSchema)),
+  })
+  .strict();
+export const ModelsListResultSchema = ModelCatalogSchema;
+export const ModelsUpdateResultSchema = z
+  .object({
+    catalog: ModelCatalogSchema,
+    added: z.record(z.string().max(100), z.array(z.string().max(300))),
+  })
+  .strict();
+
+/**
+ * What the CLI reports for the commands that mirror Desktop's own screens (providers, accounts, runtime, system).
+ * The result is whatever Desktop answered. It never holds a stored secret: Desktop reports only whether a key is
+ * set (and, for plain preferences such as a model id, the value).
+ */
+export const ProviderStatusResultSchema = z.object({ providers: z.unknown() }).strict();
+export const ProviderChangeResultSchema = z
+  .object({ name: z.string().min(1).max(200), result: z.unknown() })
+  .strict();
+export const GenericDesktopResultSchema = z.object({ result: z.unknown() }).strict();
+export const AccountResultSchema = z
+  .object({ provider: z.enum(['openai', 'claude']), result: z.unknown() })
+  .strict();
+export const AppLanguageResultSchema = z
+  .object({ language: z.enum(['en', 'bg']), result: z.unknown() })
+  .strict();
+
 export const CliResultSchemas = {
   capabilities: CapabilitiesResultSchema,
   'agent.list': AgentListResultSchema,
@@ -603,6 +788,47 @@ export const CliResultSchemas = {
   'doctor.cleanup': DoctorCleanupResultSchema,
   'doctor.config': DoctorConfigResultSchema,
   'project.doctor': ProjectDoctorResultSchema,
+  'project.findings': ProjectFindingsResultSchema,
+  'project.export-findings': ProjectExportFindingsResultSchema,
+  'project.profile': ProjectProfileResultSchema,
+  'project.profile-build': ProjectProfileResultSchema,
+  'toolchain.status': ToolchainStatusResultSchema,
+  'toolchain.install': ToolchainChangeResultSchema,
+  'toolchain.remove': ToolchainChangeResultSchema,
+  'toolchain.custom-status': ToolchainCustomStatusResultSchema,
+  'toolchain.custom-remove': ToolchainCustomRemoveResultSchema,
+  'project.suggest-targets': ProjectSuggestTargetsResultSchema,
+  'project.toolchain-needs': ProjectToolchainNeedsResultSchema,
+  'project.toolchain-selection': ProjectToolchainSelectionResultSchema,
+  'project.toolchain-assess': ProjectToolchainAssessResultSchema,
+  'settings.show': SettingsShowResultSchema,
+  'settings.set-effort': SettingsSetEffortResultSchema,
+  'settings.set-run-limit': SettingsSetRunLimitResultSchema,
+  'settings.set-note-limit': SettingsSetNoteLimitResultSchema,
+  'models.list': ModelsListResultSchema,
+  'models.update': ModelsUpdateResultSchema,
+  'provider.status': ProviderStatusResultSchema,
+  'provider.set': ProviderChangeResultSchema,
+  'provider.clear': ProviderChangeResultSchema,
+  'provider.forget-all': GenericDesktopResultSchema,
+  'provider.forget-file': GenericDesktopResultSchema,
+  'provider.persist': GenericDesktopResultSchema,
+  'provider.detect-binaries': GenericDesktopResultSchema,
+  'account.status': AccountResultSchema,
+  'account.login': AccountResultSchema,
+  'account.logout': AccountResultSchema,
+  'account.cancel': AccountResultSchema,
+  'account.code': AccountResultSchema,
+  'runtime.status': GenericDesktopResultSchema,
+  'runtime.distros': GenericDesktopResultSchema,
+  'runtime.select': GenericDesktopResultSchema,
+  'runtime.reclaim-space': GenericDesktopResultSchema,
+  'system.info': GenericDesktopResultSchema,
+  'system.runs': GenericDesktopResultSchema,
+  'system.environment': GenericDesktopResultSchema,
+  'system.broker': GenericDesktopResultSchema,
+  'app.language': AppLanguageResultSchema,
+  'toolchain.custom-install': ProviderChangeResultSchema,
 } as const;
 
 function successEnvelope<C extends CliCommand>(
