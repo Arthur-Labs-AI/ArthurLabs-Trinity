@@ -116,6 +116,58 @@ fn luna_eval_cases_are_well_formed() {
     assert!(per_kind["none"] * 4 >= set.cases.len(), "too few negatives");
 }
 
+struct Judged {
+    /// Accepted relations as `kind:source`, source `a`, `b` or `sym`.
+    answers: Vec<String>,
+    /// Rejected relations as `kind:reason`.
+    rejected: Vec<String>,
+    error: Option<String>,
+}
+
+/// One reasoner answer, validated exactly as the app validates it.
+async fn judge(
+    reasoner: &AppReasoner,
+    request: &Request,
+    a_object: &str,
+    input: &mut u64,
+    output: &mut u64,
+) -> Judged {
+    let failed = |error: String| Judged { answers: vec![], rejected: vec![], error: Some(error) };
+    let c = match reasoner.reason(request).await {
+        Err(e) => return failed(format!("{:?}", e.reason)),
+        Ok(c) => c,
+    };
+    *input += c.input_tokens.unwrap_or(0);
+    *output += c.output_tokens.unwrap_or(0);
+    let Some(o) = rsn::decode(&c.bytes)
+        .ok()
+        .and_then(|w| rsn::validate_with(Contract::V2, request, &w).ok())
+    else {
+        return failed("invalid_output".into());
+    };
+    let side = |object: &str| if object == a_object { "a" } else { "b" };
+    Judged {
+        answers: o
+            .proposals
+            .iter()
+            .map(|p| {
+                let kind = rsn::kind_name(p.kind);
+                if p.symmetric {
+                    format!("{kind}:sym")
+                } else {
+                    format!("{kind}:{}", side(&p.source.object))
+                }
+            })
+            .collect(),
+        rejected: o
+            .rejections
+            .iter()
+            .map(|r| format!("{}:{}", r.kind.map(rsn::kind_name).unwrap_or("-"), r.reason))
+            .collect(),
+        error: None,
+    }
+}
+
 #[derive(Default)]
 struct Tally {
     hit: usize,
@@ -133,8 +185,9 @@ fn luna_labelled_eval() {
     let set = set();
     let cases: Vec<&Case> = set.cases.iter().filter(|c| c.id.starts_with(&only)).collect();
     let planned = (cases.len() * 2) as u32;
-    // Each orientation may add one swapped second look per unrelated partner.
-    let request_cap = planned * 2;
+    // Each orientation may add one swapped second look and one retry (which
+    // may itself take a second look).
+    let request_cap = planned * 4;
 
     let ai = AiService::new(
         AiConfigStore::new(root.join("ai/config.json")),
@@ -158,7 +211,7 @@ fn luna_labelled_eval() {
             let want = correct(case);
             let mut hits = 0;
             for (focus, partner) in [(&a, &b), (&b, &a)] {
-                let request = Request {
+                let mut request = Request {
                     id: uuid::Uuid::new_v4().to_string(),
                     focus: focus.clone(),
                     partners: vec![Partner {
@@ -167,37 +220,25 @@ fn luna_labelled_eval() {
                         retry_feedback: vec![],
                     }],
                 };
-                let side = |object: &str| if object == a.object { "a" } else { "b" };
-                let (answers, rejected, error) = match reasoner.reason(&request).await {
-                    Err(e) => (vec![], vec![], Some(format!("{:?}", e.reason))),
-                    Ok(c) => {
-                        input += c.input_tokens.unwrap_or(0);
-                        output += c.output_tokens.unwrap_or(0);
-                        match rsn::decode(&c.bytes)
-                            .ok()
-                            .and_then(|w| rsn::validate_with(Contract::V2, &request, &w).ok())
-                        {
-                            None => (vec![], vec![], Some("invalid_output".into())),
-                            Some(o) => (
-                                o.proposals
-                                    .iter()
-                                    .map(|p| {
-                                        let kind = rsn::kind_name(p.kind);
-                                        if p.symmetric {
-                                            format!("{kind}:sym")
-                                        } else {
-                                            format!("{kind}:{}", side(&p.source.object))
-                                        }
-                                    })
-                                    .collect::<Vec<_>>(),
-                                o.rejections
-                                    .iter()
-                                    .map(|r| format!("{}:{}", r.kind.map(rsn::kind_name).unwrap_or("-"), r.reason))
-                                    .collect::<Vec<_>>(),
-                                None,
-                            ),
-                        }
+                // Like the app: a pair whose every relation was rejected is
+                // asked once more with the distinct rejection reasons (up to 3).
+                let mut retried = false;
+                let Judged { answers, rejected, error } = loop {
+                    let judged = judge(&reasoner, &request, &a.object, &mut input, &mut output).await;
+                    if retried || !judged.answers.is_empty() || judged.rejected.is_empty() {
+                        break judged;
                     }
+                    let mut reasons: Vec<String> = judged
+                        .rejected
+                        .iter()
+                        .filter_map(|r| r.split_once(':').map(|(_, why)| why.to_string()))
+                        .collect();
+                    reasons.sort();
+                    reasons.dedup();
+                    reasons.truncate(3);
+                    request.id = uuid::Uuid::new_v4().to_string();
+                    request.partners[0].retry_feedback = reasons;
+                    retried = true;
                 };
                 let verdict = if error.is_some() {
                     failures += 1;
@@ -225,8 +266,9 @@ fn luna_labelled_eval() {
                     }
                 };
                 let line = json!({"id": case.id, "topic": case.topic, "gold": case.gold,
-                    "focus": side(&focus.object), "verdict": verdict, "answers": answers,
-                    "rejected": rejected, "error": error, "version": version});
+                    "focus": if focus.object == a.object { "a" } else { "b" }, "verdict": verdict,
+                    "answers": answers, "rejected": rejected, "retried": retried,
+                    "error": error, "version": version});
                 println!("{line}");
                 lines.push_str(&line.to_string());
                 lines.push('\n');
