@@ -42,4 +42,6 @@ mod graph_verifier_wire;
 #[cfg(test)]
 mod graph_cg25_qual_tests;
 #[cfg(test)]
+mod graph_luna_eval_tests;
+#[cfg(test)]
 mod graph_phase0c_tests;
