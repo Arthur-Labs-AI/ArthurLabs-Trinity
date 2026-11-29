@@ -138,7 +138,18 @@ export function GraphAnalysisConsent({ mobile = false }: { mobile?: boolean }) {
   </div>;
 }
 
-const analysisUsd = (microusd: number) => `USD ${(microusd / 1_000_000).toFixed(2)}`;
+/**
+ * A cost in micro-USD for display. Rounding to cents showed a real spend of a
+ * fraction of a cent as "USD 0.00", which reads as free: amounts under a cent
+ * keep four decimals, and anything smaller still is shown as under USD 0.0001.
+ * Only nothing at all is USD 0.00.
+ */
+export const analysisUsd = (microusd: number) => {
+  if (microusd <= 0) return "USD 0.00";
+  if (microusd < 100) return "< USD 0.0001";
+  const usd = microusd / 1_000_000;
+  return `USD ${usd < 0.01 ? usd.toFixed(4) : usd.toFixed(2)}`;
+};
 
 export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
   const { processing, cancelAnalysis, consent, inferring, notice, error } = useGraphState();
@@ -192,7 +203,7 @@ export function GraphAnalysisState({ eligible }: { eligible: boolean }) {
         </p>}
       </div>
       <div className="graph-analysis-actions">
-        {usage !== null && <p className="graph-analysis-cost">{t("Estimated cost")} <strong>{analysisUsd(usage)}</strong></p>}
+        {usage !== null && <p className="graph-analysis-cost">{t("Estimated cost, all projects")} <strong>{analysisUsd(usage)}</strong></p>}
         {hasDetails && <button type="button" className="btn ghost" aria-label={t("Analysis details")}
           aria-expanded={showDetails} aria-controls={detailsId} onClick={() => setDetailsOpen(!detailsOpen)}>{t("Details")}</button>}
         {running && <button type="button" className="btn ghost" aria-label={t("Cancel analysis")}
