@@ -187,8 +187,6 @@ Never commit provider keys, `auth.json`, `.env` files, logs, or session captures
 
 ## License
 
-Licenses are per project:
+This repository is licensed under the [MIT License](LICENSE).
 
-- **Sentry:** MIT, see [`systems/sentry/LICENSE`](systems/sentry/LICENSE).
-- **A.R.T.H.U.R.:** `UNLICENSED` in its `package.json` (proprietary, no open-source license).
-- **Nexus and website:** no license file yet. Until one is added, all rights are reserved by the authors.
+Third-party components retain their respective licenses and copyright notices.
