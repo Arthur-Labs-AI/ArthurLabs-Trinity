@@ -64,8 +64,8 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        CFBundleShortVersionString: 0.1.0
-        CFBundleVersion: "3"
+        CFBundleShortVersionString: 0.2.0
+        CFBundleVersion: "4"
     entitlements:
       path: arthur_iOS/arthur_iOS.entitlements
     scheme:
