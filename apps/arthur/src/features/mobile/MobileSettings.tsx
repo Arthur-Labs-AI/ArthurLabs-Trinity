@@ -1,3 +1,4 @@
+import { useArthurClient } from "../../hooks/use-arthur-client";
 import { AppearanceSettings } from "../settings/AppearanceSettings";
 import { Icon } from "../../components/icons";
 import { AiVoiceSettings } from "../setup/AiVoiceSettings";
@@ -9,6 +10,7 @@ import { useT } from "../../i18n";
 
 export function MobileSettings() {
   const t = useT();
+  const captureOnly = useArthurClient().kind === "mobile";
   const { closePage, openReview } = useMobileNav();
 
   return (
@@ -26,14 +28,18 @@ export function MobileSettings() {
           <h2 id="m-set-voice">{t("Voice recording")}</h2>
           <AiVoiceSettings variant="mobile" />
         </section>
-        <section className="m-set" aria-labelledby="m-set-recall">
-          <h2 id="m-set-recall">{t("Semantic Recall")}</h2>
-          <SemanticRecallSettings variant="mobile" />
-        </section>
-        <section className="m-set" aria-labelledby="m-set-evolution">
-          <h2 id="m-set-evolution">{t("Thought Evolution")}</h2>
-          <EvolutionSettings variant="mobile" onOpenReview={openReview} />
-        </section>
+        {!captureOnly && (
+          <>
+            <section className="m-set" aria-labelledby="m-set-recall">
+              <h2 id="m-set-recall">{t("Semantic Recall")}</h2>
+              <SemanticRecallSettings variant="mobile" />
+            </section>
+            <section className="m-set" aria-labelledby="m-set-evolution">
+              <h2 id="m-set-evolution">{t("Thought Evolution")}</h2>
+              <EvolutionSettings variant="mobile" onOpenReview={openReview} />
+            </section>
+          </>
+        )}
         <section className="m-set" aria-labelledby="m-set-sync">
           <h2 id="m-set-sync">{t("Sync")}</h2>
           <SyncSettings variant="mobile" />

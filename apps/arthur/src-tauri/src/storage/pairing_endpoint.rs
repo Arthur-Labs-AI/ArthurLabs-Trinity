@@ -560,7 +560,7 @@ impl PairingHost {
                 // Only the admin device invites (delegation is a later, separate decision).
                 return Err(E::Trust);
             }
-            let boot = registry.startup()?;
+            let boot = runtime.pairing_boot()?;
             let mut challenge = registry.issue(boot, now())?;
             let listener = std::net::TcpListener::bind((std::net::Ipv4Addr::UNSPECIFIED, 0))
                 .map_err(|_| E::State)
@@ -698,12 +698,13 @@ fn end(
     challenge: &mut crate::native_security::enrollment::Challenge,
     outcome: HostOutcome,
 ) -> HostOutcome {
-    if challenge.code.is_some() {
-        if let Ok(registry) = NetworkRegistry::candidate(runtime.store()) {
-            let _ = registry.cancel(challenge);
-        }
-        challenge.erase();
+    // Always close the row: once a proof is recorded the secret is already gone but the enrollment
+    // still waits for approval, and an abandoned one would block every later code. `cancel` only
+    // touches unfinished enrollments, so a completed pairing is left as it is.
+    if let Ok(registry) = NetworkRegistry::candidate(runtime.store()) {
+        let _ = registry.cancel(challenge);
     }
+    challenge.erase();
     outcome
 }
 async fn serve_one(
@@ -763,5 +764,78 @@ async fn stop(cancel: &Notify, deadline: tokio::time::Instant) -> HostOutcome {
     match race(cancel.notified(), tokio::time::sleep_until(deadline)).await {
         Race::First(()) => HostOutcome::Cancelled,
         Race::Second(()) => HostOutcome::Expired,
+    }
+}
+
+#[cfg(all(test, any(windows, target_os = "macos")))]
+mod abandoned_approval_tests {
+    use super::*;
+    use crate::storage::{
+        device_identity_store::OwnedDeviceIdentity, pairing_ceremony::PendingDevice,
+    };
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    /// A person who has been asked but has not answered yet.
+    struct Undecided(Arc<AtomicBool>);
+    impl Approver for Undecided {
+        fn decide<'a>(&'a self, _: PendingDevice) -> BoxFuture<'a, bool> {
+            self.0.store(true, Ordering::SeqCst);
+            Box::pin(std::future::pending())
+        }
+    }
+
+    struct Device(Arc<NativeRuntime>, tempfile::TempDir);
+    impl Device {
+        fn new() -> Self {
+            let dir = tempfile::tempdir().unwrap();
+            Self(NativeRuntime::acquire(dir.path()).unwrap(), dir)
+        }
+    }
+    impl Drop for Device {
+        fn drop(&mut self) {
+            if let Ok(identity) = OwnedDeviceIdentity::reopen(self.0.store()) {
+                let _ = identity.invalidate_identity();
+            }
+        }
+    }
+
+    #[test]
+    fn cancelling_while_a_device_awaits_approval_still_allows_a_new_code() {
+        let (admin, joiner) = (Device::new(), Device::new());
+        let loopback = [IpAddr::from([127, 0, 0, 1])];
+        let asked = Arc::new(AtomicBool::new(false));
+        let (host, invitation) = PairingHost::start(
+            admin.0.clone(),
+            Arc::new(Undecided(asked.clone())),
+            &loopback,
+        )
+        .unwrap();
+        let joining = {
+            let runtime = joiner.0.clone();
+            std::thread::spawn(move || {
+                tauri::async_runtime::block_on(join(&runtime, &invitation, "Pixel phone"))
+            })
+        };
+        for _ in 0..200 {
+            if asked.load(Ordering::SeqCst) {
+                break;
+            }
+            std::thread::sleep(Duration::from_millis(50));
+        }
+        assert!(asked.load(Ordering::SeqCst), "the joiner reached approval");
+        host.cancel();
+        assert_eq!(host.finish(), HostOutcome::Cancelled);
+        let _ = joining.join().unwrap();
+        // The abandoned invitation must not occupy the single active slot.
+        let again = PairingHost::start(
+            admin.0.clone(),
+            Arc::new(Undecided(Arc::new(AtomicBool::new(false)))),
+            &loopback,
+        );
+        assert!(
+            again.is_ok(),
+            "a new code could not be created: {:?}",
+            again.err()
+        );
     }
 }

@@ -7,6 +7,7 @@ import { MobileApp } from "../features/mobile/MobileApp";
 import { AskScreen } from "../features/recall/AskScreen";
 import { ReviewScreen } from "../features/review/ReviewScreen";
 import { useProjects } from "../features/projects/projects-context";
+import { MobileSetupFlow } from "../features/setup/MobileSetupFlow";
 import { SetupFlow } from "../features/setup/SetupFlow";
 import { useAiConfig } from "../features/setup/ai-config-context";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
@@ -35,19 +36,21 @@ function DesktopApp() {
 }
 
 /**
- * One application, two presentations. Both read the same client, hooks, contracts and navigation state, so resizing
- * a window across the breakpoint keeps the user's place; only the presentation changes.
+ * Mobile clients capture and sync without the processing setup. Desktop keeps both responsive presentations;
+ * resizing its window across the breakpoint keeps the user's place and processing tools.
  */
 export function App() {
-  const mobile = useLayoutMode() === "mobile";
+  const narrow = useLayoutMode() === "mobile";
   const ai = useAiConfig();
   const client = useArthurClient();
   const projects = useProjects();
+  const captureOnly = client.kind === "mobile";
+  const mobile = captureOnly || narrow;
   const needsNamedProject = ai.config?.defaultGraphEmbedding != null && projects.status === "ready" && !projects.projects.some((project) => !project.isInbox);
-  // Wait for the native setup and project inventory before showing the workspace.
+  // Capture devices need the project inventory, but never wait for processing-provider setup.
   if (ai.status === "loading" && client.kind !== "preview") return null;
-  if (ai.status === "ready" && ai.config && !ai.config.setupCompleted) return <SetupFlow />;
+  if (ai.status === "ready" && ai.config && !ai.config.setupCompleted) return captureOnly ? <MobileSetupFlow /> : <SetupFlow />;
   if (projects.status === "loading" && client.kind !== "preview") return null;
-  if (needsNamedProject) return <SetupFlow />;
+  if (!captureOnly && needsNamedProject) return <SetupFlow />;
   return mobile ? <MobileApp /> : <DesktopApp />;
 }

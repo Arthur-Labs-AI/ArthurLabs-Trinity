@@ -17,7 +17,7 @@ import { PROVIDER_SETTINGS_COPY } from "../../i18n/provider-settings-text";
 type Variant = "desktop" | "mobile";
 
 /**
- * Desktop groups providers by role. Mobile lists every provider key, and the speech row in Cloud mode.
+ * Desktop groups providers by role. Capture devices show only the speech provider key in Cloud mode.
  * Credential controls act on the provider account and show only whether its key is saved.
  */
 export function AiVoiceSettings({ variant }: { variant: Variant }) {
@@ -34,6 +34,7 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
   const testGeneration = useRef(0);
   const [tests, setTests] = useState<Partial<Record<AiCapability, ProviderTestResult | "running" | "failed">>>({});
   const mobile = variant === "mobile";
+  const captureOnly = client.kind === "mobile";
   const btn = mobile ? "m-pbtn" : "btn";
 
   if (ai.status === "loading") return <p role="status">{t("Reading the AI settings…")}</p>;
@@ -49,7 +50,7 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
   // Voice Capture only exists where the device can record; do not show a row that can never work here.
   const rows = config.capabilities.filter((row) => {
     if (row.capability === "stt") return client.capabilities.voiceCapture && ai.recognition?.mode === "cloud";
-    return !mobile && (row.capability !== "tts" || client.capabilities.speechOutput);
+    return !captureOnly && !mobile && (row.capability !== "tts" || client.capabilities.speechOutput);
   });
     const language = rows.find((row) => row.capability === "llm");
   const providerOf = (row: AiCapabilityStatus): AiProviderStatus | undefined => config.providers.find((p) => p.id === row.provider);
@@ -97,7 +98,7 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
   };
 
   const renderProvider = (provider: AiProviderStatus, textOption = false) => {
-    const sharing = (mobile ? config.capabilities : rows).filter((row) => row.provider === provider.id);
+    const sharing = (mobile && !captureOnly ? config.capabilities : rows).filter((row) => row.provider === provider.id);
     const open = editing === provider.id;
     const active = textOption && language?.provider === provider.id;
     const showLanguageTest = active && provider.hasCredential;
@@ -204,7 +205,7 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
   return (
     <div className="ai" data-variant={variant}>
       {client.capabilities.voiceCapture && <VoiceRecognitionPanel buttonClass={btn} />}
-      {mobile ? config.providers.map((provider) => renderProvider(provider)) : (
+      {mobile ? config.providers.filter((provider) => !captureOnly || rows.some((row) => row.provider === provider.id)).map((provider) => renderProvider(provider)) : (
         <>
           <section className="ai-provider-group" aria-labelledby="ai-system-two">
             <h4 id="ai-system-two">{t("System Two")} <span>{t("Text generation")}</span></h4>
@@ -228,7 +229,7 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
         ))}
       </ul>}
 
-      <DefaultGraphEmbedding />
+      {!captureOnly && <DefaultGraphEmbedding />}
       {!mobile && <AutomaticConnectionsSetting variant={variant} />}
     </div>
   );

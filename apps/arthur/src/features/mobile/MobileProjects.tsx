@@ -1,3 +1,4 @@
+import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useState, type FormEvent } from "react";
 import type { Project } from "@arthur/contracts";
 import { Icon } from "../../components/icons";
@@ -32,6 +33,7 @@ type Draft = { kind: "new" } | { kind: "rename"; project: Project } | null;
 /** Choose a project, create one, and (secondarily) rename, archive or restore. A sheet, so every target is touch-sized. */
 export function ProjectSheet() {
   const t = useT();
+  const captureOnly = useArthurClient().kind === "mobile";
   const { projects, archived, active, error, clearError, switchTo, create, rename, archive, restore, openArchived } = useProjects();
   const { closeProjectSheet, openAsk, openSettings } = useMobileNav();
   const hasDefaultEmbedding = Boolean(useAiConfig().config?.defaultGraphEmbedding);
@@ -130,7 +132,7 @@ export function ProjectSheet() {
         {graphSetup && active && (
           <GraphEmbeddingSetup key={active.id} project={active} onClose={() => setGraphSetup(false)} />
         )}
-        {!graphSetup && (draft?.kind === "new" ? (
+        {!captureOnly && !graphSetup && (draft?.kind === "new" ? (
           <form onSubmit={submit} aria-label={t("New project")}>
             <label className="m-field">
               <span>{t("Project name")}</span>
@@ -162,6 +164,7 @@ export function ProjectSheet() {
           </div>
         ))}
 
+        {captureOnly && <p className="m-sheet-note">{t("Create and configure projects on your computer. Capture into the Inbox or a synced project here.")}</p>}
         {archived.length > 0 && (
           <>
             <h3 className="m-sec-t">
@@ -173,7 +176,7 @@ export function ProjectSheet() {
                   <span className="m-prow archived">
                     <span className="m-prow-name">{project.name}</span>
                   </span>
-                  <button
+                  {!captureOnly && <button
                     type="button"
                     className="m-tlink"
                     aria-label={translate("Open {name} read-only", { name: project.name })}
@@ -185,7 +188,7 @@ export function ProjectSheet() {
                     }}
                   >
                     {t("Open read-only")}
-                  </button>
+                  </button>}
                   <button type="button" className="m-tlink" aria-label={translate("Restore {name}", { name: project.name })} onClick={() => void restore(project.id)}>
                     {t("Restore")}
                   </button>

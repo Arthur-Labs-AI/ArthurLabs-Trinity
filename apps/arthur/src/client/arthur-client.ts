@@ -315,6 +315,10 @@ export interface ArthurClient {
   cancelJoin(): Promise<JoinView>;
   /** The devices this one is paired with (this device first) and whether it is listening for them. Read-only. */
   listPairedDevices(): Promise<PairedDevicesView>;
+  /** Disconnects a peer locally, keeping already received content. */
+  removePairedDevice(fingerprint: string): Promise<void>;
+  /** Undoes a removal made on this device: sync with that device may resume. Nothing new is trusted. */
+  reconnectPairedDevice(fingerprint: string): Promise<void>;
   /** Connects to one paired device and checks that it answers as that device. Moves no user data. */
   testConnection(fingerprint: string): Promise<ConnectionTest>;
   /** Saves the network address a person typed for a paired device (only a private one, and only for a paired device). */

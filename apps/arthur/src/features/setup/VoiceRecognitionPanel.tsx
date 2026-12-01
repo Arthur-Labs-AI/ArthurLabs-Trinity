@@ -5,7 +5,7 @@ import { getLanguage, useT } from "../../i18n";
 import { voiceRecognitionText } from "../../i18n/voice-recognition-text";
 import { useAiConfig } from "./ai-config-context";
 
-export function VoiceRecognitionPanel({ buttonClass, onContinue }: { buttonClass: string; onContinue?: () => void }) {
+export function VoiceRecognitionPanel({ buttonClass, onContinue, onModeSavingChange }: { buttonClass: string; onContinue?: () => void; onModeSavingChange?: (saving: boolean) => void }) {
   const t = useT();
   const client = useArthurClient();
   const { recognition, setRecognition, isUnavailable } = useAiConfig();
@@ -16,6 +16,8 @@ export function VoiceRecognitionPanel({ buttonClass, onContinue }: { buttonClass
   const [confirmCloud, setConfirmCloud] = useState(false);
   const mode = recognition?.mode;
   const downloading = busy === "download" || recognition?.modelState === "downloading";
+
+  useEffect(() => { onModeSavingChange?.(busy === "selection"); }, [busy, onModeSavingChange]);
 
   useEffect(() => {
     if (mode !== "system") return;

@@ -67,6 +67,7 @@ function pad(n: number): string {
 /** A recording is a moment, not a state of a form: it takes the whole screen and hides the bar. */
 function Recording() {
   const t = useT();
+  const captureOnly = useArthurClient().kind === "mobile";
   const { voiceState, voiceMode, voiceSample, stopVoice, cancelVoice } = useCaptures();
   const { go } = useNavigation();
   const seconds = Math.floor(voiceSample.elapsedMs / 1000);
@@ -95,7 +96,7 @@ function Recording() {
         <div className="m-rec-clock" role="timer" aria-label={translate("{p0} minutes {p1} seconds", { p0: Math.floor(seconds / 60), p1: seconds % 60 })}>
           {Math.floor(seconds / 60)}:{pad(seconds % 60)}
         </div>
-        <p className="m-rec-cue">{t("Say it however it comes. Arthur organizes it after.")}</p>
+        <p className="m-rec-cue">{captureOnly ? t("Capture now. Organize on your computer after syncing.") : t("Say it however it comes. Arthur organizes it after.")}</p>
       </div>
       <div className="m-rec-bottom">
         <button
@@ -140,17 +141,18 @@ function Tab({ item }: { item: { screen: Tab; label: string; icon: IconName } })
 
 function TabBar() {
   const t = useT();
+  const captureOnly = useArthurClient().kind === "mobile";
   const { capture } = useMobileNav();
   return (
-    <nav className="m-tabbar" aria-label={t("Primary")}>
-      {LEFT.map((item) => (
+    <nav className={captureOnly ? "m-tabbar m-tabbar-capture-only" : "m-tabbar"} aria-label={t("Primary")}>
+      {!captureOnly && LEFT.map((item) => (
         <Tab key={item.screen} item={item} />
       ))}
       <button type="button" className="m-tab m-tab-cap" aria-label={t("Capture")} onClick={capture}>
         <Icon name="mic" />
         <span>{t("Capture")}</span>
       </button>
-      {RIGHT.map((item) => (
+      {!captureOnly && RIGHT.map((item) => (
         <Tab key={item.screen} item={item} />
       ))}
     </nav>
@@ -160,14 +162,16 @@ function TabBar() {
 function Frame() {
   const t = useT();
   const { mode, screen } = useNavigation();
-  const { nexusStudio } = useArthurClient();
+  const client = useArthurClient();
+  const { nexusStudio } = client;
+  const captureOnly = client.kind === "mobile";
   const trinity = mode === "trinity" && Boolean(nexusStudio);
   const { pages, typing, projectSheet, openAsk } = useMobileNav();
   const { requestFocus } = useAsk();
   const { voiceState, voiceFailure, discardVoice } = useCaptures();
   const { height, keyboardOpen } = useViewport();
   const top = pages.at(-1);
-  const tab: Tab = screen === "settings" || screen === "review" || screen === "studio" ? "home" : screen;
+  const tab: Tab = captureOnly || screen === "settings" || screen === "review" || screen === "studio" ? "home" : screen;
   const recording = voiceState === "recording" || voiceState === "ready" || voiceState === "starting" || voiceState === "requesting_permission" ||
     voiceState === "finalizing" || (voiceState === "cancelling" && voiceFailure?.code !== "stt_retryable");
   // The retry card lives on Home. Leaving Home (another tab, a page, Settings) leaves the retry flow, and the
@@ -178,7 +182,7 @@ function Frame() {
   }, [voiceFailure, retryOpenHere, voiceState, discardVoice]);
   // A narrow desktop window gets this shell too, and its keyboard still reaches Ask Arthur.
   useEffect(() => {
-    if (trinity) return;
+    if (trinity || captureOnly) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (!isAskShortcut(event)) return;
       event.preventDefault();
@@ -187,7 +191,7 @@ function Frame() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [trinity, openAsk, requestFocus]);
+  }, [trinity, captureOnly, openAsk, requestFocus]);
   const hideBar = trinity || keyboardOpen || top !== undefined || (typing && tab === "home");
 
   return (

@@ -503,7 +503,7 @@ pub(super) fn populated(c: &Connection) {
 
 #[test]
 fn steps_one_to_nine_carry_no_sync_schema_and_step_ten_is_the_journal_schema() {
-    assert_eq!(migrations::SCHEMA_VERSION, 20);
+    assert_eq!(migrations::SCHEMA_VERSION, 21);
     assert_eq!(
         migrations::STEPS.iter().map(|s| s.0).collect::<Vec<_>>(),
         (1..=migrations::SCHEMA_VERSION).collect::<Vec<_>>()
@@ -1583,13 +1583,15 @@ fn steps_eleven_through_seventeen_add_the_pairing_import_and_graph_tables_and_ke
         .chain(migrations::SCHEMA_V18.lines())
         .chain(migrations::SCHEMA_V19.lines())
         .chain(migrations::SCHEMA_V20.lines())
+        .chain(migrations::SCHEMA_V21.lines())
     {
         if let Some(rest) = line.strip_prefix("CREATE TABLE ") {
             expected.insert(rest.split('(').next().unwrap().trim().to_string());
         }
     }
     // + 5 CGv2.5 core tables (schema 20); schema 19 creates none.
-    assert_eq!(expected.len(), 12 + 21 + 22 + 5);
+    // + the one local disconnection table (schema 21).
+    assert_eq!(expected.len(), 12 + 21 + 22 + 5 + 1);
     assert_eq!(added, expected);
     // Fresh tables are empty (no identity, no network, no invitation, nothing received) except the
     // one fixed G3 policy row.

@@ -30,6 +30,7 @@ pub(crate) struct NativeRuntime {
     data_root: PathBuf,
     store: CaptureStore,
     transport: lan_candidate::Coordinator,
+    pairing_boot: Mutex<Option<uuid::Uuid>>,
 }
 
 #[derive(Debug)]
@@ -138,6 +139,7 @@ impl NativeRuntime {
             data_root: root.clone(),
             store,
             transport: lan_candidate::Coordinator::new(&TransportOwner(())),
+            pairing_boot: Mutex::new(None),
         });
         runtime
             .transport
@@ -151,6 +153,22 @@ impl NativeRuntime {
             reservation.published = true;
         }
         Ok(runtime)
+    }
+
+    /// One invitation budget for this owner lifetime, shared by every pairing host.
+    /// A failed initialization can be retried; successful initialization never resets on a new code.
+    pub(crate) fn pairing_boot(&self) -> crate::sync_api::security::Result<uuid::Uuid> {
+        let mut boot = self
+            .pairing_boot
+            .lock()
+            .map_err(|_| crate::sync_api::security::SecurityError::State)?;
+        if let Some(boot) = *boot {
+            return Ok(boot);
+        }
+        let next =
+            crate::storage::enrollment_store::NetworkRegistry::candidate(&self.store)?.startup()?;
+        *boot = Some(next);
+        Ok(next)
     }
 
     pub(crate) fn transport_candidate(&self) -> &lan_candidate::Coordinator {

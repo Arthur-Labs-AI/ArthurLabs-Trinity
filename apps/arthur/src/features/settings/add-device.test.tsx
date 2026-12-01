@@ -91,6 +91,19 @@ describe("Add a device (desktop Settings)", () => {
     expect(within(add).getByRole("button", { name: "Add a device" })).toBeTruthy();
   });
 
+  it.each([
+    ["invitation_limit", "Eight pairing codes have been created since Arthur started. Restart Arthur to create another code."],
+    ["locked", "Pairing is locked after too many unsuccessful connection attempts."],
+  ] as const)("explains %s without hiding the retry action", async (code, message) => {
+    const c = client(ready);
+    c.startPairing = () => Promise.reject(new PairingError(code, message));
+    renderApp(c, "settings");
+    const add = await section();
+    fireEvent.click(within(add).getByRole("button", { name: "Add a device" }));
+    expect((await within(add).findByRole("alert")).textContent).toBe(message);
+    expect(within(add).getByRole("button", { name: "Add a device" })).toBeTruthy();
+  });
+
   it("formats the countdown as minutes and seconds", () => {
     expect([clock(300), clock(65), clock(9), clock(0)]).toEqual(["5:00", "1:05", "0:09", "0:00"]);
   });

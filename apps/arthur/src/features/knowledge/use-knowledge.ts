@@ -181,6 +181,7 @@ export function useKnowledgeState(): KnowledgeState {
 
   const distill = useCallback(
     (captureId: string): Promise<void> => {
+      if (client.kind === "mobile") return Promise.resolve();
       const existing = jobsRef.current.get(captureId);
       if (existing && (existing.status === "queued" || existing.status === "organizing")) return current.current;
       queue.current.push(captureId);
@@ -191,7 +192,7 @@ export function useKnowledgeState(): KnowledgeState {
       }
       return current.current;
     },
-    [drain, setJob],
+    [client, drain, setJob],
   );
 
   const refresh = useCallback(async () => {

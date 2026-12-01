@@ -11,6 +11,12 @@ export interface PairedDevicesControl {
   /** The fingerprint being tested right now, if any. */
   testing: string | null;
   problem: string | null;
+  removing: string | null;
+  remove(fingerprint: string): Promise<boolean>;
+  /** The removed device being reconnected right now, and why the last attempt failed. */
+  reconnecting: string | null;
+  reconnectProblem: string | null;
+  reconnect(fingerprint: string): Promise<boolean>;
   test(fingerprint: string): Promise<void>;
   /** The device the latest sync was started for, and how it is going or ended. */
   syncFor: string | null;
@@ -37,6 +43,9 @@ export function usePairedDevices(refreshKey: number, onSynced?: () => void): Pai
   const [view, setView] = useState<PairedDevicesView | null>(null);
   const [results, setResults] = useState<Record<string, ConnectionTest | undefined>>({});
   const [testing, setTesting] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [reconnecting, setReconnecting] = useState<string | null>(null);
+  const [reconnectProblem, setReconnectProblem] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
@@ -126,5 +135,47 @@ export function usePairedDevices(refreshKey: number, onSynced?: () => void): Pai
     [client],
   );
 
-  return { view, results, testing, problem, test, saveAddress, syncFor, run, syncing, sync };
+  const remove = useCallback(async (fingerprint: string): Promise<boolean> => {
+    setRemoving(fingerprint);
+    setProblem(null);
+    try {
+      await client.removePairedDevice(fingerprint);
+      setView((previous) => {
+        if (previous === null) return null;
+        const gone = previous.devices.find((device) => device.fingerprint === fingerprint);
+        return {
+          ...previous,
+          devices: previous.devices.filter((device) => device.fingerprint !== fingerprint),
+          removed: gone === undefined ? previous.removed : [...(previous.removed ?? []), { fingerprint, ...(gone.name !== undefined ? { name: gone.name } : {}) }],
+        };
+      });
+      setReconnectProblem(null);
+      setResults((previous) => ({ ...previous, [fingerprint]: undefined }));
+      setRun(null);
+      setSyncFor(null);
+      return true;
+    } catch (error: unknown) {
+      setProblem(translate(error instanceof Error ? error.message : String(error)));
+      return false;
+    } finally {
+      setRemoving(null);
+    }
+  }, [client]);
+
+  const reconnect = useCallback(async (fingerprint: string): Promise<boolean> => {
+    setReconnecting(fingerprint);
+    setReconnectProblem(null);
+    try {
+      await client.reconnectPairedDevice(fingerprint);
+      setView(await client.listPairedDevices());
+      return true;
+    } catch (error: unknown) {
+      setReconnectProblem(translate(error instanceof Error ? error.message : String(error)));
+      return false;
+    } finally {
+      setReconnecting(null);
+    }
+  }, [client]);
+
+  return { removing, remove, reconnecting, reconnectProblem, reconnect, view, results, testing, problem, test, saveAddress, syncFor, run, syncing, sync };
 }

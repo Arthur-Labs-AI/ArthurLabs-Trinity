@@ -116,6 +116,9 @@
 }
 
 /* ---------------------------------------------------------------- tab bar: the notebook edge */
+.m-tabbar.m-tabbar-capture-only {
+  grid-template-columns: 1fr;
+}
 .m-tabbar {
   flex: none;
   height: calc(var(--m-bar) + var(--m-safe-b));
@@ -2086,6 +2089,12 @@
   gap: 12px;
   padding: 0;
   list-style: none;
+}
+.m-sync-peers .sync-peer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
 }
 .m-sync-peers .m-pbtn.primary {
   width: 100%;

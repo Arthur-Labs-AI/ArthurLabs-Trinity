@@ -10,7 +10,7 @@ export function AiOffNotice({ variant, context = "home", onOpenSettings }: { var
   const t = useT();
   const client = useArthurClient();
   const ai = useAiConfig();
-  const llmOff = ai.isUnavailable("llm");
+  const llmOff = client.kind !== "mobile" && ai.isUnavailable("llm");
   const voiceOff = context === "home" && client.capabilities.voiceCapture && (ai.recognition?.mode ?? (client.kind === "mobile" ? "system" : "cloud")) === "cloud" && ai.isUnavailable("stt");
   if (!llmOff && !voiceOff) return null;
 
@@ -26,7 +26,7 @@ export function AiOffNotice({ variant, context = "home", onOpenSettings }: { var
         <p key={String(line)}>{line}</p>
       ))}
       <button type="button" className={variant === "mobile" ? "m-pbtn sm" : "btn"} onClick={onOpenSettings}>
-        {t("Connect AI")}
+        {client.kind === "mobile" ? t("Configure cloud speech recognition") : t("Connect AI")}
       </button>
     </div>
   );

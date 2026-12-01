@@ -34,6 +34,14 @@ impl PairingError {
         code: "nothing_to_approve",
         message: "No device is waiting for approval.",
     };
+    const INVITATION_LIMIT: Self = Self {
+        code: "invitation_limit",
+        message: "Eight pairing codes have been created since Arthur started. Restart Arthur to create another code.",
+    };
+    const LOCKED: Self = Self {
+        code: "locked",
+        message: "Pairing is locked after too many unsuccessful connection attempts.",
+    };
     const FAILED: Self = Self {
         code: "failed",
         message: "Adding a device could not be started.",
@@ -271,6 +279,8 @@ mod imp {
             )
             .map_err(|error| match error {
                 SecurityError::Trust => PairingError::NOT_ADMIN,
+                SecurityError::Limit => PairingError::INVITATION_LIMIT,
+                SecurityError::Locked => PairingError::LOCKED,
                 _ => PairingError::FAILED,
             })?;
             let code = invitation.encode().map_err(|_| PairingError::FAILED)?;

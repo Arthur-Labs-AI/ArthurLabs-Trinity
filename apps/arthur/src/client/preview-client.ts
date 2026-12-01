@@ -247,6 +247,7 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
   let run: SyncRun = { state: "idle" };
   let runEnds: SyncRun | null = null;
   // The pretend paired device (its address can be changed by hand).
+  let removedPeer = false;
   let linkPeer: { name?: string; fingerprint: string; address?: string } = options.link?.peer ?? { name: "Pixel phone", fingerprint: "1111 2222 3333 4444", address: "192.168.1.7" };
   const newId = options.newId ?? (() => globalThis.crypto.randomUUID());
   const now = options.now ?? (() => new Date());
@@ -864,7 +865,24 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
         syncStatus.pairedDevices > 0
           ? { listening: syncStatus.enabled ? "on" : "off", devices: [{ fingerprint: "AB12 CD34 EF56 7890", thisDevice: true, address: "192.168.1.5" }, { ...linkPeer, thisDevice: false }], receivedUsed: options.sync?.receivedUsed ?? 12, receivedLimit: 2000 }
           : { listening: "off", devices: [], receivedUsed: 0, receivedLimit: 2000 };
+      if (removedPeer) view.removed = [{ fingerprint: linkPeer.fingerprint, ...(linkPeer.name !== undefined ? { name: linkPeer.name } : {}) }];
       return Promise.resolve(view);
+    },
+    removePairedDevice: (fingerprint) => {
+      if (syncStatus.pairedDevices === 0 || fingerprint.replace(/\s/g, "").toLowerCase() !== linkPeer.fingerprint.replace(/\s/g, "").toLowerCase()) {
+        return Promise.reject(new Error("Could not remove the device. Try again."));
+      }
+      syncStatus = { ...syncStatus, pairedDevices: 0 };
+      removedPeer = true;
+      return Promise.resolve();
+    },
+    reconnectPairedDevice: (fingerprint) => {
+      if (!removedPeer || fingerprint.replace(/\s/g, "").toLowerCase() !== linkPeer.fingerprint.replace(/\s/g, "").toLowerCase()) {
+        return Promise.reject(new Error("Could not reconnect the device. Try again."));
+      }
+      removedPeer = false;
+      syncStatus = { ...syncStatus, pairedDevices: 1 };
+      return Promise.resolve();
     },
     setPeerAddress: (fingerprint, address) => {
       const ok = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)\d{1,3}\.\d{1,3}(\.\d{1,3})?$/.test(address.trim()) || address.trim() === "127.0.0.1";

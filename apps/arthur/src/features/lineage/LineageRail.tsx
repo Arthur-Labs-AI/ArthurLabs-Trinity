@@ -83,7 +83,7 @@ export function LineageRail({
                 {node.label}
               </text>
               <text className="l-tag" y={-REVISION_HEIGHT / 2 - 9} textAnchor="middle">
-                {current ? "current" : (tags?.get(revision.id) ?? ORIGIN_TAGS[revision.origin])}
+                {current ? translate("current") : (tags?.get(revision.id) ?? ORIGIN_TAGS[revision.origin])}
               </text>
               <text className="l-cap" y={REVISION_HEIGHT / 2 + 19} textAnchor="middle">
                 {captionFor(revision, byId, labelOf)}

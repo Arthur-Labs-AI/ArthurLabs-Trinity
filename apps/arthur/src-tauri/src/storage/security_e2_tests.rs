@@ -1159,7 +1159,7 @@ fn e2_19_20_lost_receipt_and_consumption_survive_real_owner_reopen() {
         owner
             .store()
             .query_i64_for_test("SELECT issued FROM e_abuse"),
-        1
+        0
     );
     assert_eq!(
         owner

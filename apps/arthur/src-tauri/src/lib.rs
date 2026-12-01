@@ -313,6 +313,8 @@ pub fn run() {
             commands::link::list_paired_devices,
             commands::link::test_connection,
             commands::link::set_peer_address,
+            commands::link::remove_paired_device,
+            commands::link::reconnect_paired_device,
             commands::sync_run::start_sync,
             commands::sync_run::get_sync_run,
             commands::sync_run::clear_sync_run,

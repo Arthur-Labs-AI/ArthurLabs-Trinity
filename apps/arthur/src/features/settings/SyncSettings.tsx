@@ -55,9 +55,11 @@ function Detail({ sync, variant, control }: { sync: SyncStatus; variant: "deskto
       {mobile && ready && (sync.pairedDevices === 0 || joinedHere) && (
         <JoinDevice onPaired={() => { setJoinedHere(true); control.refresh(); }} />
       )}
-      {ready && sync.pairedDevices > 0 && (
+      {ready && (
         <>
           <PairedDevices
+            onRemoved={control.refresh}
+            onReconnected={control.refresh}
             variant={variant}
             refreshKey={sync.pairedDevices}
             onSynced={() => {
@@ -65,10 +67,12 @@ function Detail({ sync, variant, control }: { sync: SyncStatus; variant: "deskto
               void reloadAll();
             }}
           />
-          <dl className={mobile ? "m-kv" : "sync-last"}>
-            <dt>{t("Last sync")}</dt>
-            <dd>{sync.lastSyncAt === null ? t("Never") : day(sync.lastSyncAt)}</dd>
-          </dl>
+          {sync.pairedDevices > 0 && (
+            <dl className={mobile ? "m-kv" : "sync-last"}>
+              <dt>{t("Last sync")}</dt>
+              <dd>{sync.lastSyncAt === null ? t("Never") : day(sync.lastSyncAt)}</dd>
+            </dl>
+          )}
         </>
       )}
     </div>

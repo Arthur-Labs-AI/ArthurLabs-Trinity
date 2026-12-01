@@ -86,11 +86,12 @@ describe("first-run Setup", () => {
     expect((await client.getSemanticRecallStatus()).enabled).toBe(false);
   });
 
-  it("offers the same first step on mobile", async () => {
-    mobileFresh();
-    expect(await screen.findByRole("heading", { name: "System One" })).toBeTruthy();
-    expect(screen.getByLabelText("Drex API key")).toBeTruthy();
-    expect(screen.queryByRole("navigation")).toBeNull();
+  it("offers only speech recognition setup on a fresh mobile install", async () => {
+    const client = mobileFresh();
+    expect(await screen.findByRole("heading", { name: "Choose speech recognition" })).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "Setup progress" })).toBeNull();
+    expect(screen.queryByLabelText("Drex API key")).toBeNull();
+    expect((await client.getAiConfig()).setupCompleted).toBe(false);
   });
 
   it("clears a rejected credential without echoing it", async () => {
@@ -286,7 +287,7 @@ describe("Settings → AI & Voice", () => {
     expect(await client.getVoiceRecognition()).toMatchObject({ mode: "local", modelState: "missing" });
   });
 
-  it("offers every provider key on a phone, whatever the speech mode", async () => {
+  it("retains provider controls in the narrow desktop preview, whatever the speech mode", async () => {
     phone.start();
     renderMobile(createPreviewClient({ distillation: NOTHING, ai: { credentials: [] } }));
     fireEvent.click(await screen.findByRole("button", { name: "Settings" }));

@@ -95,8 +95,8 @@ function History({ objectId }: { objectId: string }) {
     <>
       <p className="m-evo-sum">
         {revisions.length} {revisions.length === 1 ? translate("revision") : translate("revisions")}
-        {layout.branches > 0 && ` · ${layout.branches} ${layout.branches === 1 ? "branch" : "branches"}`}
-        {layout.merges > 0 && ` · ${layout.merges} ${layout.merges === 1 ? "merge" : "merges"}`} · <b>{labelOf(current.id)} {t("is current")}</b>
+        {layout.branches > 0 && ` · ${layout.branches} ${layout.branches === 1 ? translate("branch") : translate("branches")}`}
+        {layout.merges > 0 && ` · ${layout.merges} ${layout.merges === 1 ? translate("merge") : translate("merges")}`} · <b>{labelOf(current.id)} {t("is current")}</b>
       </p>
       <p className="m-evo-help">{t("Every edit keeps the old version. Branch to try another direction, merge to bring them back together.")}</p>
       <div className="m-evo-acts">

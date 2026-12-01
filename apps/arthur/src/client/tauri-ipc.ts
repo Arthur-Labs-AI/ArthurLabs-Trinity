@@ -199,6 +199,12 @@ export async function listPairedDevicesOverIpc(call: Invoke = invoke): Promise<P
   if (!isPairedDevicesView(payload)) throw new Error("Native layer returned an invalid paired devices payload");
   return payload;
 }
+export async function removePairedDeviceOverIpc(fingerprint: string, call: Invoke = invoke): Promise<void> {
+  await invokeWith(call, "remove_paired_device", { fingerprint });
+}
+export async function reconnectPairedDeviceOverIpc(fingerprint: string, call: Invoke = invoke): Promise<void> {
+  await invokeWith(call, "reconnect_paired_device", { fingerprint });
+}
 export async function setPeerAddressOverIpc(fingerprint: string, address: string, call: Invoke = invoke): Promise<AddressSaved> {
   const payload = await invokeWith(call, "set_peer_address", { fingerprint, address });
   if (!isAddressSaved(payload)) throw new Error("Native layer returned an invalid address payload");

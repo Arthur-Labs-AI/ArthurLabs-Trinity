@@ -1,5 +1,5 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { SyncStatus } from "@arthur/contracts";
 import { createPreviewClient, type PreviewLinkOptions, type PreviewSyncOptions } from "../../client/preview-client";
 import { NOTHING, renderApp, renderMobile } from "../../test/render";
@@ -232,5 +232,94 @@ describe("Sync now (desktop Settings)", () => {
     const list = await section();
     await within(list).findAllByRole("listitem");
     expect(within(list).queryByText(SYNC_RUNNING)).toBeNull();
+  });
+});
+
+
+describe("Remove paired device", () => {
+  it.each(["desktop", "mobile"] as const)("confirms removal and refreshes the paired count on %s", async (variant) => {
+    const c = client(paired);
+    const remove = vi.spyOn(c, "removePairedDevice");
+    if (variant === "mobile") {
+      phone.start();
+      renderMobile(c, "home");
+      fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
+    } else renderApp(c, "settings");
+    const list = await section();
+    fireEvent.click(within(list).getByRole("button", { name: "Remove device" }));
+    expect(remove).not.toHaveBeenCalled();
+    expect(within(list).getByText(/Already received items will stay/).textContent).toContain("Pixel phone");
+    fireEvent.click(within(list).getByRole("button", { name: "Cancel" }));
+    expect(remove).not.toHaveBeenCalled();
+    expect(within(list).queryByRole("button", { name: "Confirm removal" })).toBeNull();
+    fireEvent.click(within(list).getByRole("button", { name: "Remove device" }));
+    fireEvent.click(within(list).getByRole("button", { name: "Confirm removal" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Paired devices" })).toBeNull());
+    expect(remove).toHaveBeenCalledExactlyOnceWith("1111 2222 3333 4444");
+    expect((await c.getSyncStatus()).pairedDevices).toBe(0);
+  });
+
+  it("keeps the device and allows retry when removal fails", async () => {
+    const c = client(paired);
+    const remove = vi.spyOn(c, "removePairedDevice").mockRejectedValueOnce(new Error("Could not remove the device. Try again."));
+    renderApp(c, "settings");
+    const list = await section();
+    fireEvent.click(within(list).getByRole("button", { name: "Remove device" }));
+    fireEvent.click(within(list).getByRole("button", { name: "Confirm removal" }));
+    expect((await within(list).findByRole("alert")).textContent).toContain("Could not remove");
+    expect(within(list).getByText("Pixel phone")).toBeTruthy();
+    fireEvent.click(within(list).getByRole("button", { name: "Confirm removal" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Paired devices" })).toBeNull());
+    expect(remove).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("Reconnect a removed device", () => {
+  it.each(["desktop", "mobile"] as const)("lists the removed device and brings it back on %s", async (variant) => {
+    const c = client(paired);
+    const reconnect = vi.spyOn(c, "reconnectPairedDevice");
+    if (variant === "mobile") {
+      phone.start();
+      renderMobile(c, "home");
+      fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
+    } else renderApp(c, "settings");
+    const list = await section();
+    fireEvent.click(within(list).getByRole("button", { name: "Remove device" }));
+    fireEvent.click(within(list).getByRole("button", { name: "Confirm removal" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Paired devices" })).toBeNull());
+    const removed = await screen.findByRole("region", { name: "Removed devices" });
+    expect(within(removed).getByText("Pixel phone")).toBeTruthy();
+    expect(within(removed).queryByRole("button", { name: "Sync now" })).toBeNull();
+    expect(reconnect).not.toHaveBeenCalled();
+    fireEvent.click(within(removed).getByRole("button", { name: "Reconnect" }));
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Removed devices" })).toBeNull());
+    const back = await section();
+    expect(within(back).getByText("Pixel phone")).toBeTruthy();
+    expect(within(back).getByRole("button", { name: "Sync now" })).toBeTruthy();
+    expect(reconnect).toHaveBeenCalledExactlyOnceWith("1111 2222 3333 4444");
+    expect((await c.getSyncStatus()).pairedDevices).toBe(1);
+  });
+
+  it("keeps the device listed as removed and allows a retry when reconnecting fails", async () => {
+    const c = client(paired);
+    const reconnect = vi.spyOn(c, "reconnectPairedDevice").mockRejectedValueOnce(new Error("Could not reconnect the device. Try again."));
+    renderApp(c, "settings");
+    const list = await section();
+    fireEvent.click(within(list).getByRole("button", { name: "Remove device" }));
+    fireEvent.click(within(list).getByRole("button", { name: "Confirm removal" }));
+    const removed = await screen.findByRole("region", { name: "Removed devices" });
+    fireEvent.click(within(removed).getByRole("button", { name: "Reconnect" }));
+    expect((await within(removed).findByRole("alert")).textContent).toContain("Could not reconnect");
+    expect(within(removed).getByText("Pixel phone")).toBeTruthy();
+    fireEvent.click(within(removed).getByRole("button", { name: "Reconnect" }));
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Removed devices" })).toBeNull());
+    expect(reconnect).toHaveBeenCalledTimes(2);
+  });
+
+  it("tells the person that removing can be undone", async () => {
+    renderApp(client(paired), "settings");
+    const list = await section();
+    fireEvent.click(within(list).getByRole("button", { name: "Remove device" }));
+    expect(within(list).getByText(/You can reconnect it later/).textContent).toContain("Pixel phone");
   });
 });

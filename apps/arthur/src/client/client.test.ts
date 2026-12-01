@@ -591,6 +591,31 @@ describe("paired devices", () => {
     expect(call).toHaveBeenLastCalledWith("test_connection", { fingerprint: "1111 2222 3333 4444" });
   });
 
+  it.each(["windows", "macos", "android"])("removes a paired device over IPC on %s", async (tauriPlatform) => {
+    const call = vi.fn<Invoke>().mockResolvedValue(null);
+    const client = createArthurClient({ isTauri: true, tauriPlatform }, call);
+    await expect(client.removePairedDevice("1111 2222 3333 4444")).resolves.toBeUndefined();
+    expect(call).toHaveBeenLastCalledWith("remove_paired_device", { fingerprint: "1111 2222 3333 4444" });
+  });
+
+  it.each(["windows", "macos", "android"])("reconnects a removed device over IPC on %s", async (tauriPlatform) => {
+    const call = vi.fn<Invoke>().mockResolvedValue(null);
+    const client = createArthurClient({ isTauri: true, tauriPlatform }, call);
+    await expect(client.reconnectPairedDevice("1111 2222 3333 4444")).resolves.toBeUndefined();
+    expect(call).toHaveBeenLastCalledWith("reconnect_paired_device", { fingerprint: "1111 2222 3333 4444" });
+  });
+
+  it("understands removed devices and refuses a malformed list of them", async () => {
+    const removed = [{ fingerprint: "5555 6666 7777 8888", name: "Old tablet" }, { fingerprint: "9999 aaaa bbbb cccc" }];
+    const call = vi.fn<Invoke>().mockResolvedValue({ ...list, removed });
+    const client = createArthurClient(env, call);
+    await expect(client.listPairedDevices()).resolves.toEqual({ ...list, removed });
+    call.mockResolvedValue({ ...list, removed: [{ name: "No fingerprint" }] });
+    await expect(client.listPairedDevices()).rejects.toThrow(/invalid paired devices/);
+    call.mockResolvedValue({ ...list, removed: "none" });
+    await expect(client.listPairedDevices()).rejects.toThrow(/invalid paired devices/);
+  });
+
   it("sends a typed address and understands the answer", async () => {
     const call = vi.fn<Invoke>().mockResolvedValue({ saved: true });
     const client = createArthurClient(env, call);

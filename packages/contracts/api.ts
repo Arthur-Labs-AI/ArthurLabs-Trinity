@@ -115,9 +115,17 @@ export interface PairedDevice {
   address?: string;
 }
 
+/** A device this one removed. Its membership was not changed, so it can be reconnected. */
+export interface RemovedDevice {
+  fingerprint: string;
+  name?: string;
+}
+
 export interface PairedDevicesView {
   listening: ListenState;
   devices: PairedDevice[];
+  /** Devices removed on this one; absent when there are none. */
+  removed?: RemovedDevice[];
   /** Received items this device keeps, and how many it can keep in all (a device that reaches it can no longer receive). */
   receivedUsed: number;
   receivedLimit: number;
@@ -184,6 +192,11 @@ export function isPairedDevicesView(value: unknown): value is PairedDevicesView 
   const c = value as Record<string, unknown>;
   if (!(LISTEN_STATES as readonly unknown[]).includes(c.listening) || !Array.isArray(c.devices)) return false;
   if (!Number.isInteger(c.receivedUsed) || (c.receivedUsed as number) < 0 || !Number.isInteger(c.receivedLimit) || (c.receivedLimit as number) < 0) return false;
+  if (c.removed !== undefined && !(Array.isArray(c.removed) && c.removed.every((d: unknown) => {
+    if (typeof d !== "object" || d === null) return false;
+    const e = d as Record<string, unknown>;
+    return typeof e.fingerprint === "string" && e.fingerprint.length > 0 && (e.name === undefined || typeof e.name === "string");
+  }))) return false;
   return c.devices.every((d: unknown) => {
     if (typeof d !== "object" || d === null) return false;
     const e = d as Record<string, unknown>;
@@ -205,7 +218,7 @@ export function isConnectionTest(value: unknown): value is ConnectionTest {
   return false;
 }
 
-export const PAIRING_ERROR_CODES = ["sync_off", "no_address", "already_running", "not_admin", "nothing_to_approve", "failed", "unavailable", "invalid_code", "name_needed", "already_paired", "journal_off"] as const;
+export const PAIRING_ERROR_CODES = ["sync_off", "no_address", "already_running", "not_admin", "nothing_to_approve", "failed", "unavailable", "invalid_code", "name_needed", "already_paired", "journal_off", "invitation_limit", "locked"] as const;
 export type PairingErrorCode = (typeof PAIRING_ERROR_CODES)[number];
 
 /** The native layer rejects with `{ code, message }`; `message` is safe to show. */
