@@ -12,7 +12,7 @@
       "store-notices/": "notices/"
     },
     "macOS": {
-      "bundleVersion": "2",
+      "bundleVersion": "3",
       "entitlements": "AppStore.entitlements"
     }
   }
