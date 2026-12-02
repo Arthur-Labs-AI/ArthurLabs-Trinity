@@ -193,7 +193,8 @@ export function useGraph(): GraphState {
   }, [client, refresh]);
 
   const infer = useCallback(async (objectIds?: string[]) => {
-    if (inferring) return;
+    // Phones view connections; asking a model for new ones happens on the computer.
+    if (client.kind === "mobile" || inferring) return;
     setInferring(true);
     setError(null);
     setNotice(null);

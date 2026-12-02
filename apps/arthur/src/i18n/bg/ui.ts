@@ -679,6 +679,8 @@ export const ui: Record<string, string> = {
   "Choose Local, System or Cloud for voice capture. You can change this later in Settings.": "Избери Local, System или Cloud за гласовите записи. Можеш да промениш избора по-късно в Настройки.",
   "Use typing for now": "Засега само с писане",
   "Cloud speech recognition is configured.": "Облачното разпознаване на реч е настроено.",
+  "Ideas and connections organized on your computer appear here after syncing.": "Идеите и връзките, обработени на компютъра, се показват тук след синхронизация.",
+  "No connections yet. Find them on your computer, then sync.": "Още няма връзки. Намери ги на компютъра и синхронизирай.",
   branches: "разклонения",
   merges: "сливания",
   current: "текуща",

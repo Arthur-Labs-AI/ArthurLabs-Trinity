@@ -4,6 +4,7 @@ import { useNavigation } from "../../app/navigation";
 import { Icon, KIND_LABELS, KindGlyph } from "../../components/icons";
 import { RelationSwatch } from "../../components/RelationArt";
 import { relativeAge } from "../../components/format";
+import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useGraphState } from "../graph/graph-context";
 import { CONNECTION_KINDS, matchesStatus, useConnectionRelations, type ConnectionKind, type ConnectionRelation, type ConnectionStatus } from "../graph/connection-relations";
 import { GraphAnalysisConsent, GraphAnalysisState, VerificationFilter, verificationLabel } from "../graph/ConnectionEvidence";
@@ -78,7 +79,9 @@ export function MobileConnections() {
   const { status, inferring, processing, notice, error, infer } = useGraphState();
   const { byObject } = useLineageSummaries();
   const index = useConnectionRelations();
-  const showAnalysis = index.eligible && processing !== null;
+  // Phones show connections; they are found and verified on the computer.
+  const viewOnly = useArthurClient().kind === "mobile";
+  const showAnalysis = !viewOnly && index.eligible && processing !== null;
   const busy = inferring || processing?.running;
   const analysisLabel = index.eligible ? t("Connect All") : t("Find connections");
   const { focusId, focus } = useNavigation();
@@ -167,13 +170,13 @@ export function MobileConnections() {
             {objects.length} {objects.length === 1 ? translate("idea") : translate("ideas")} · {index.usable.length} {index.usable.length === 1 ? translate("link") : translate("links")}
           </p>
         </div>
-        <button type="button" className="m-iconbtn" aria-label={analysisLabel} title={t("Asks the model to propose links between your ideas")} onClick={() => void infer()} disabled={busy || objects.length < 2}>
+        {!viewOnly && <button type="button" className="m-iconbtn" aria-label={analysisLabel} title={t("Asks the model to propose links between your ideas")} onClick={() => void infer()} disabled={busy || objects.length < 2}>
           <Icon name="wand" />
-        </button>
+        </button>}
         <SettingsButton />
       </header>
-      <GraphAnalysisConsent mobile />
-      <GraphAnalysisState eligible={index.eligible} />
+      {!viewOnly && <GraphAnalysisConsent mobile />}
+      {!viewOnly && <GraphAnalysisState eligible={index.eligible} />}
       {index.eligible && <VerificationFilter value={verification} choose={(value) => {
         setVerification(value);
         const selected = selection?.type === "edge" ? index.inspect(selection.id) : undefined;
@@ -211,7 +214,7 @@ export function MobileConnections() {
       {empty ? (
         <div className="m-state">
           <h2>{t("Nothing to connect yet")}</h2>
-          <p>{t("Capture a thought. Once Arthur has organized it into ideas, they appear here.")}</p>
+          <p>{viewOnly ? t("Ideas and connections organized on your computer appear here after syncing.") : t("Capture a thought. Once Arthur has organized it into ideas, they appear here.")}</p>
         </div>
       ) : view === "map" ? (
         <div className="m-mapframe">
@@ -220,7 +223,7 @@ export function MobileConnections() {
       ) : (
         <div className="m-scroll m-list-scroll" id="m-conn-list">
           {hubs.length === 0 ? (
-            <p className="m-footnote">{index.usable.length === 0 ? translate("No connections yet. Use “Find connections”, or open an idea to see what it could link to.") : translate("No connections match this filter.")}</p>
+            <p className="m-footnote">{index.usable.length === 0 ? viewOnly ? translate("No connections yet. Find them on your computer, then sync.") : translate("No connections yet. Use “Find connections”, or open an idea to see what it could link to.") : translate("No connections match this filter.")}</p>
           ) : (
             <ul aria-label={t("Connections")}>
               {hubs.map(({ object, edges }) => {

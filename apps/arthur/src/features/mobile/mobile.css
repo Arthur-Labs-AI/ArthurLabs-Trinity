@@ -116,9 +116,6 @@
 }
 
 /* ---------------------------------------------------------------- tab bar: the notebook edge */
-.m-tabbar.m-tabbar-capture-only {
-  grid-template-columns: 1fr;
-}
 .m-tabbar {
   flex: none;
   height: calc(var(--m-bar) + var(--m-safe-b));

@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { createPreviewClient, type PreviewClientOptions } from "../../client/preview-client";
-import { renderMobile, TWO_OBJECTS } from "../../test/render";
+import { renderMobile, TEXT, TWO_OBJECTS } from "../../test/render";
 import { usePhoneViewport } from "../../test/viewport";
 
 const phone = usePhoneViewport(390);
@@ -25,7 +25,7 @@ describe("Mobile capture device", () => {
     expect(await screen.findByRole("heading", { name: "Capture your thoughts." })).toBeTruthy();
     expect(screen.queryByRole("list", { name: "Setup progress" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Connect AI" })).toBeNull();
-    expect(within(screen.getByRole("navigation", { name: "Primary" })).getAllByRole("button")).toHaveLength(1);
+    expect(within(screen.getByRole("navigation", { name: "Primary" })).getAllByRole("button")).toHaveLength(5);
     fireEvent.click(screen.getByRole("button", { name: "Type a thought" }));
     fireEvent.change(screen.getByLabelText("Thought"), { target: { value: "A capture to process on my computer" } });
     fireEvent.submit(screen.getByRole("form", { name: "Capture a thought" }));
@@ -89,5 +89,47 @@ describe("Mobile capture device", () => {
     const projects = await screen.findByRole("dialog", { name: "Projects" });
     expect(within(projects).queryByRole("button", { name: "Graph setup" })).toBeNull();
     expect(within(projects).queryByRole("button", { name: "New project" })).toBeNull();
+  });
+
+  it("shows ideas and connections made on the computer, with no way to generate them", async () => {
+    phone.start();
+    const client = await captureClient();
+    const capture = await client.createCapture({ source: "text", content: TEXT });
+    const [first, second] = await client.distillCapture(capture.id).then(() => client.listKnowledgeObjects());
+    await client.createRelation({ kind: "depends_on", sourceObjectId: first!.id, targetObjectId: second!.id });
+    const distill = vi.spyOn(client, "distillCapture");
+    const infer = vi.spyOn(client, "inferRelations");
+    renderMobile(client);
+    const tabs = () => within(screen.getByRole("navigation", { name: "Primary" }));
+    expect((await screen.findAllByText("Improve capture screen")).length).toBeGreaterThan(0);
+
+    fireEvent.click(tabs().getByRole("button", { name: "Ideas" }));
+    const ideas = await screen.findByRole("list", { name: "Ideas" });
+    expect(within(ideas).getByText("Email Ignatov")).toBeTruthy();
+
+    fireEvent.click(tabs().getByRole("button", { name: "Connections" }));
+    expect(await screen.findByRole("list", { name: "Connections" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Find connections|Connect All/ })).toBeNull();
+
+    fireEvent.click(tabs().getByRole("button", { name: "Ideas" }));
+    fireEvent.click(within(await screen.findByRole("list", { name: "Ideas" })).getByText("Email Ignatov"));
+    expect(await screen.findByRole("heading", { name: "Connections" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Find connections/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Organize/ })).toBeNull();
+
+    expect(distill).not.toHaveBeenCalled();
+    expect(infer).not.toHaveBeenCalled();
+  });
+
+  it("keeps the evolution tab and keeps asking and AI settings off the phone", async () => {
+    phone.start();
+    const client = await captureClient();
+    renderMobile(client);
+    const tabs = within(await screen.findByRole("navigation", { name: "Primary" }));
+    fireEvent.click(tabs.getByRole("button", { name: "Evolution" }));
+    expect(await screen.findByRole("heading", { name: "Evolution" })).toBeTruthy();
+    fireEvent.click(tabs.getByRole("button", { name: "Connections" }));
+    expect(await screen.findByText(/organized on your computer/i)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Ask / })).toBeNull();
   });
 });

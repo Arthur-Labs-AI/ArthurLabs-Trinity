@@ -359,7 +359,7 @@ function Stream() {
   const [shownLimit, setShownLimit] = useState(RECENT);
   useEffect(() => setShownLimit(RECENT), [active?.id]);
   const shown = captures.slice(0, captureOnly ? shownLimit : RECENT);
-  const objectsOf = (captureId: string) => captureOnly ? [] : objects.filter((object) => object.provenance.captureId === captureId);
+  const objectsOf = (captureId: string) => objects.filter((object) => object.provenance.captureId === captureId);
   const justOrganized = useJustOrganized(jobs, objectsOf);
 
   const groups = useMemo(() => {
@@ -376,7 +376,7 @@ function Stream() {
   return (
     <section className="m-stream" aria-label={t("Recent captures")}>
       {status === "loading" && <p role="status">{t("Loading captures…")}</p>}
-      {!captureOnly && knowledgeStatus === "error" && knowledgeError && <p role="alert">{knowledgeError}</p>}
+      {knowledgeStatus === "error" && knowledgeError && <p role="alert">{knowledgeError}</p>}
       {status === "ready" && captures.length === 0 && (
         <div className="m-state">
           <h2>{t("Nothing captured yet")}</h2>
@@ -428,14 +428,14 @@ function Stream() {
                     ))}
                   </div>
                 )}
-                {captureOnly ? <p className="m-fine-left">{t("Saved on this device. Sync with your computer to organize it.")}</p> : <Outcome capture={capture} objects={mine} job={job} ready={knowledgeStatus === "ready" && organizationLoaded} onRetry={() => void distill(capture.id)} organized={drawn} organizedElsewhere={organized.has(capture.id)} held={review.heldFor(capture.id)} onReview={openReview} />}
+                {captureOnly ? (mine.length === 0 && !organized.has(capture.id) ? <p className="m-fine-left">{t("Saved on this device. Sync with your computer to organize it.")}</p> : null) : <Outcome capture={capture} objects={mine} job={job} ready={knowledgeStatus === "ready" && organizationLoaded} onRetry={() => void distill(capture.id)} organized={drawn} organizedElsewhere={organized.has(capture.id)} held={review.heldFor(capture.id)} onReview={openReview} />}
               </article>
             );
           })}
         </div>
       ))}
       {captureOnly && captures.length > shownLimit && <button type="button" className="m-pbtn" onClick={() => setShownLimit((limit) => limit + RECENT)}>{t("Show more captures")}</button>}
-      {!captureOnly && objects.length > 0 && <AllIdeas count={objects.length} />}
+      {objects.length > 0 && <AllIdeas count={objects.length} />}
     </section>
   );
 }

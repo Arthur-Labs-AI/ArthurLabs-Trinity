@@ -141,18 +141,17 @@ function Tab({ item }: { item: { screen: Tab; label: string; icon: IconName } })
 
 function TabBar() {
   const t = useT();
-  const captureOnly = useArthurClient().kind === "mobile";
   const { capture } = useMobileNav();
   return (
-    <nav className={captureOnly ? "m-tabbar m-tabbar-capture-only" : "m-tabbar"} aria-label={t("Primary")}>
-      {!captureOnly && LEFT.map((item) => (
+    <nav className="m-tabbar" aria-label={t("Primary")}>
+      {LEFT.map((item) => (
         <Tab key={item.screen} item={item} />
       ))}
       <button type="button" className="m-tab m-tab-cap" aria-label={t("Capture")} onClick={capture}>
         <Icon name="mic" />
         <span>{t("Capture")}</span>
       </button>
-      {!captureOnly && RIGHT.map((item) => (
+      {RIGHT.map((item) => (
         <Tab key={item.screen} item={item} />
       ))}
     </nav>
@@ -171,7 +170,7 @@ function Frame() {
   const { voiceState, voiceFailure, discardVoice } = useCaptures();
   const { height, keyboardOpen } = useViewport();
   const top = pages.at(-1);
-  const tab: Tab = captureOnly || screen === "settings" || screen === "review" || screen === "studio" ? "home" : screen;
+  const tab: Tab = screen === "settings" || screen === "review" || screen === "studio" ? "home" : screen;
   const recording = voiceState === "recording" || voiceState === "ready" || voiceState === "starting" || voiceState === "requesting_permission" ||
     voiceState === "finalizing" || (voiceState === "cancelling" && voiceFailure?.code !== "stt_retryable");
   // The retry card lives on Home. Leaving Home (another tab, a page, Settings) leaves the retry flow, and the
