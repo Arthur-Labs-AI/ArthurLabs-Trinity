@@ -187,6 +187,8 @@ Never commit provider keys, `auth.json`, `.env` files, logs, or session captures
 
 ## License
 
-This repository is licensed under the [MIT License](LICENSE).
+Copyright (c) 2026 ArthurLabs contributors.
+
+This repository is licensed under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-only).
 
 Third-party components retain their respective licenses and copyright notices.
