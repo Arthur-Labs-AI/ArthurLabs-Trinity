@@ -66,7 +66,10 @@ llama-cpp-2 = { version = "=0.1.161", default-features = false, optional = true 
 
 [features]
 cg2-ui-fixture = []
-mac-app-store = ["dep:llama-cpp-2"]
+# The Qwen and Whisper weights ship inside the Mac app and run in-process.
+bundled-models = ["dep:llama-cpp-2"]
+# Bundled models, minus what the App Store sandbox cannot offer.
+mac-app-store = ["bundled-models"]
 # Explicit debug instrumentation harness; rejected in release builds.
 android-identity-tests = ["tokio/net", "tokio/io-util", "tokio/rt"]
 
