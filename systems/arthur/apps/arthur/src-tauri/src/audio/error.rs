@@ -22,6 +22,7 @@ pub enum VoiceError {
     RecordingInterrupted,
     SttNotConfigured,
     SttFailed(SttError),
+    OnDevice(SttError),
     /// A transcription failed in a way that may pass (no connection, a busy provider). The recording is kept, for a
     /// limited time and only inside this process, so it can be transcribed again without speaking again.
     SttRetryable(SttError),
@@ -42,6 +43,7 @@ impl VoiceError {
             VoiceError::RecordingInterrupted => "recording_interrupted",
             VoiceError::SttNotConfigured => "stt_not_configured",
             VoiceError::SttFailed(_) => "stt_failed",
+            VoiceError::OnDevice(_) => "stt_on_device",
             VoiceError::SttRetryable(_) => "stt_retryable",
             VoiceError::NoRetainedRecording => "no_retained_recording",
             VoiceError::EmptyTranscript => "empty_transcript",
@@ -59,10 +61,10 @@ impl VoiceError {
             VoiceError::NotRecording => "There is no recording in progress.".into(),
             VoiceError::RecordingFailed => "Recording failed. Nothing was saved.".into(),
             VoiceError::RecordingInterrupted => {
-                "Recording was interrupted because Arthur left the foreground. Nothing was saved.".into()
+                "Recording was interrupted. Nothing was saved.".into()
             }
             VoiceError::SttNotConfigured => "Speech-to-text is not configured on this device.".into(),
-            VoiceError::SttFailed(cause) => stt_cause_message(cause),
+            VoiceError::SttFailed(cause) | VoiceError::OnDevice(cause) => stt_cause_message(cause),
             VoiceError::SttRetryable(cause) => format!("{} {}", stt_cause_message(cause), super::voice_capture::retry_note()),
             VoiceError::NoRetainedRecording => "That recording is no longer kept. Record it again, or type it.".into(),
             VoiceError::EmptyTranscript => "No speech was recognised. Nothing was saved.".into(),
@@ -75,6 +77,10 @@ impl From<SttError> for VoiceError {
     fn from(error: SttError) -> Self {
         match error {
             SttError::NotConfigured => VoiceError::SttNotConfigured,
+            local @ (SttError::System(_)
+            | SttError::LocalModelMissing
+            | SttError::OnDeviceFailed
+            | SttError::SelectionChanged) => VoiceError::OnDevice(local),
             other => VoiceError::SttFailed(other),
         }
     }
@@ -101,6 +107,28 @@ impl Serialize for VoiceError {
 /// What went wrong with the speech service, in words that are safe to show.
 fn stt_cause_message(cause: &SttError) -> String {
     match cause {
+        SttError::System(status) => match status {
+            crate::stt::SystemStatus::UnsupportedLanguage => {
+                "System recognition does not support this language on this device."
+            }
+            crate::stt::SystemStatus::LanguageNotInstalled => {
+                "Install offline recognition for this language in your device settings."
+            }
+            crate::stt::SystemStatus::PermissionDenied => {
+                "Allow speech recognition for Arthur in your device settings."
+            }
+            _ => "On-device system recognition is unavailable. Choose another mode in AI & Voice.",
+        }
+        .into(),
+        SttError::LocalModelMissing => {
+            "Download the Whisper Base model in AI & Voice before recording.".into()
+        }
+        SttError::SelectionChanged => {
+            "The speech recognition mode changed. Tap Speak again.".into()
+        }
+        SttError::OnDeviceFailed => {
+            "On-device speech recognition could not transcribe this recording.".into()
+        }
         SttError::Network => {
             "Could not reach the speech service. Check the connection and try again.".into()
         }

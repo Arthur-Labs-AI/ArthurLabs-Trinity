@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Arthur Studio — User Guide</title>
+<link rel="stylesheet" href="guide.css" />
+<link rel="stylesheet" href="guide.en.css" />
+</head>
+<body>
+<section class="cover">
+  <div class="brand"><img src="img/arthur-icon.png" alt="" /><span>A.R.T.H.U.R.</span></div>
+  <h1>User<br /><em>Guide</em></h1>
+  <p class="lead">How to install Arthur Studio, capture your thoughts, connect and evolve your ideas, and understand what every feature does — and what it sends where.</p>
+  <svg class="grid" viewBox="0 0 400 240" aria-hidden="true"><g fill="none" stroke="#8fb8a0" stroke-opacity="0.55" stroke-width="1.4"><path d="M60 60 C120 20 170 130 200 110"/><path d="M200 110 C240 90 300 40 340 70"/><path d="M200 110 C210 160 130 180 100 190"/><path d="M200 110 C260 140 280 190 320 190" stroke="#8fb8a0"/><circle cx="60" cy="60" r="16"/><circle cx="200" cy="110" r="24"/><rect x="326" y="56" width="28" height="28" rx="4"/><path d="M100 174 116 190 100 206 84 190z"/><circle cx="320" cy="190" r="16"/></g></svg>
+  <div class="meta">
+    <div><b>Version 0.1.0</b>Windows 11 · x64</div>
+    <div><b>November 2026</b>English edition</div>
+    <div><b>Arthur Studio</b>Your thoughts, expanded</div>
+  </div>
+</section>
+<section class="toc"><h2>Contents</h2><ol>
+<li><div><b>What Arthur is and why we use it</b><span>The problem it solves and how it works in short</span></div></li>
+<li><div><b>Installing</b><span>Requirements, the setup program, where data lives, uninstalling</span></div></li>
+<li><div><b>The first start</b><span>The setup steps and connecting AI</span></div></li>
+<li><div><b>A first look at the app</b><span>Home, the sidebar, shortcuts, themes</span></div></li>
+<li><div><b>Capturing thoughts</b><span>Typing, the capture window, voice, organizing and the kinds of ideas</span></div></li>
+<li><div><b>Projects</b><span>Switching, creating, moving ideas, graph setup, the master document</span></div></li>
+<li><div><b>Ideas</b><span>Search, filters, details, source, revising</span></div></li>
+<li><div><b>Connections</b><span>Map, list, adding links, finding them, the Cognitive Graph</span></div></li>
+<li><div><b>Evolution — the history of an idea</b><span>Revisions, branches, merging, comparing</span></div></li>
+<li><div><b>Review — suggestions from Arthur</b><span>Turning it on, reading a suggestion, your five choices</span></div></li>
+<li><div><b>Ask Arthur</b><span>Questions, citations, searching without AI, Semantic Recall</span></div></li>
+<li><div><b>Arthur Trinity</b><span>Switching workspaces, sending a task, following the run</span></div></li>
+<li><div><b>Settings</b><span>Appearance, language, keys, providers and what they receive</span></div></li>
+<li><div><b>Sync with your phone</b><span>Pairing, approving, syncing, limits</span></div></li>
+<li><div><b>The phone app</b><span>Tabs, voice, ideas, settings, joining from the phone</span></div></li>
+<li><div><b>Your data and privacy</b><span>What is sent, when and to whom</span></div></li>
+<li><div><b>When something goes wrong</b><span>Common problems and their fixes</span></div></li>
+<li><div><b>Glossary</b><span>The app’s terms in one place</span></div></li>
+</ol></section>
+<section class="chapter" id="ch-purpose">
+<header class="chapter-head"><div class="num">01</div><div><h2>What Arthur is and why we use it</h2><p>One page, so you know what the app does before you press the first button.</p></div></header>
+<p class="lede">A.R.T.H.U.R. (the app is called <strong>Arthur Studio</strong>) is a place for your thoughts. You type or say something; Arthur keeps your exact words, turns them into small, named <strong>ideas</strong>, links the ideas to each other and remembers how each one changed.</p>
+    <div class="cards">
+      <div class="card"><h4>Your words are kept</h4><p>Every idea points back at the exact sentence it came from. Arthur never overwrites what you wrote.</p></div>
+      <div class="card"><h4>Local first</h4><p>Captures, ideas, links and history live in a database on your computer. AI is optional and used only for the requests this guide names.</p></div>
+      <div class="card"><h4>You decide</h4><p>When Arthur suggests a new version of an idea, nothing changes until you approve it.</p></div>
+    </div>
+    <h3>How it works, in short</h3>
+    <figure class="diagram"><svg viewBox="0 0 760 150" font-family="Segoe UI" font-size="12">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6b52"/></marker></defs>
+      <g fill="#fbfbf9" stroke="#dcdfd8"><rect x="4" y="40" width="130" height="66" rx="10"/><rect x="160" y="40" width="130" height="66" rx="10"/><rect x="316" y="40" width="130" height="66" rx="10"/></g>
+      <g fill="#0e1110"><rect x="472" y="6" width="130" height="40" rx="10"/><rect x="472" y="54" width="130" height="40" rx="10"/><rect x="472" y="102" width="130" height="40" rx="10"/></g>
+      <rect x="628" y="40" width="128" height="66" rx="10" fill="#eceee9" stroke="#2f6b52" stroke-width="1.5"/>
+      <g fill="none" stroke="#2f6b52" stroke-width="1.8" marker-end="url(#a)"><path d="M134 73h24"/><path d="M290 73h24"/><path d="M446 73 C460 73 456 26 470 26"/><path d="M446 73h24"/><path d="M446 73 C460 73 456 122 470 122"/><path d="M602 74h24"/></g>
+      <g fill="#141a17" font-weight="700" text-anchor="middle"><text x="69" y="70">Capture</text><text x="225" y="70">Organize</text><text x="381" y="70">Ideas</text><text x="692" y="70">Ask Arthur</text></g>
+      <g fill="#5f6a64" text-anchor="middle" font-size="10.5"><text x="69" y="89">typed or spoken</text><text x="225" y="89">AI, optional</text><text x="381" y="89">point to your words</text><text x="692" y="89">answers with proof</text></g>
+      <g fill="#e3e9e5" font-weight="700" text-anchor="middle"><text x="537" y="31">Connections</text><text x="537" y="79">Evolution</text><text x="537" y="127">Review</text></g>
+    </svg><figcaption><b>The path of one thought.</b> Typing, projects, manual links and history work without any AI key.</figcaption></figure>
+    <h3>What works without an AI key</h3>
+    <table class="grid"><tr><th>Feature</th><th>Without a key</th><th>What a key adds</th></tr><tr><td>Typing captures, projects, search</td><td><span class="yes">yes</span></td><td>—</td></tr><tr><td>Organizing into ideas</td><td><span class="no">no</span></td><td>OpenAI or OpenCode Go key</td></tr><tr><td>Manual connections, revisions, merge</td><td><span class="yes">yes</span></td><td>—</td></tr><tr><td>Finding connections</td><td><span class="no">no</span></td><td>Text provider key (graph analysis also Drex)</td></tr><tr><td>Voice</td><td><span class="part">on device</span></td><td>Cloud transcription (OpenAI)</td></tr><tr><td>Ask Arthur</td><td><span class="part">search only</span></td><td>Written answers with citations</td></tr></table>
+</section>
+<section class="chapter" id="ch-install">
+<header class="chapter-head"><div class="num">02</div><div><h2>Installing</h2><p>One setup file. No administrator rights are needed for the app itself.</p></div></header>
+<h3>What you need</h3>
+    <table class="grid"><tr><th>Requirement</th><th>Why</th></tr><tr><td>Windows 11 or 10, 64-bit</td><td>The setup program is built for x64.</td></tr><tr><td>Microsoft Edge WebView2</td><td>Draws the app’s window. Windows 11 normally has it.</td></tr><tr><td>Microsoft Visual C++ Redistributable (x64)</td><td>Needed by the speech engine. Install it if the app reports a missing <code>MSVCP140.dll</code>.</td></tr><tr><td>Internet and an API key (optional)</td><td>Only for the AI features.</td></tr><tr><td>Ollama (optional)</td><td>Only for local embeddings in the Cognitive Graph.</td></tr></table>
+    <div class="cols" style="grid-template-columns: 78mm 1fr">
+      <figure class="shot"><div class="frame" data-src="img/setup-welcome.png"></div><figcaption><b>The setup program.</b> It is in English.</figcaption></figure>
+      <div><ol class="steps"><li><b>Run the file</b>Double-click <code>Arthur Studio_0.1.0_x64-setup.exe</code>.</li><li><b>Click Next</b>Keep the suggested folder, <code>%LOCALAPPDATA%\Arthur Studio</code>, or choose another.</li><li><b>Finish</b>Start Arthur Studio from the Start menu or the shortcut.</li></ol></div>
+    </div>
+    <div class="note warn"><b>Windows SmartScreen</b><p>The setup file is not signed with a publisher certificate. If Windows shows “Windows protected your PC”, click <strong>More info</strong> and then <strong>Run anyway</strong> — only if you got the file from a source you trust.</p></div>
+    <h3>Where your data lives</h3>
+    <p>Everything is in <code>%APPDATA%\dev.kaloyan.arthur</code>: the database <code>arthur.db</code>, settings and saved keys. To back up Arthur, close it and copy this whole folder.</p>
+    <div class="note warn"><b>Before you update</b><p>A newer version may upgrade the database so that an older version can no longer open it. Copy the data folder first.</p></div>
+    <h3>Uninstalling</h3>
+    <p>Open <strong>Settings → Apps → Installed apps → Arthur Studio → Uninstall</strong>. If the uninstaller offers to delete the application data, leave that unticked to keep your captures and keys.</p>
+</section>
+<section class="chapter" id="ch-setup">
+<header class="chapter-head"><div class="num">03</div><div><h2>The first start</h2><p>Four short steps. Every one can be skipped and changed later.</p></div></header>
+<div class="cols"><figure class="shot "><div class="frame" data-src="img/en/setup-1.jpg" data-crop="28,22,44,56" data-ratio="0.625"><i class="pin" data-x="35.75" data-y="66.33" data-dx="0" data-dy="6.1">1</i></div><figcaption><b>1 · Welcome.</b></figcaption></figure><figure class="shot "><div class="frame" data-src="img/en/setup-2.jpg" data-crop="28,22,44,56" data-ratio="0.625"><i class="pin" data-x="51.65" data-y="56.6" data-dx="4.31" data-dy="4.31">2</i><i class="pin" data-x="43.47" data-y="60.25" data-dx="6.1" data-dy="0">3</i><i class="pin" data-x="39.57" data-y="72.5" data-dx="6.1" data-dy="0">4</i></div><figcaption><b>2 · Connect AI.</b></figcaption></figure></div>
+    <div class="cols"><figure class="shot "><div class="frame" data-src="img/en/setup-3.jpg" data-crop="28,22,44,56" data-ratio="0.625"><i class="pin" data-x="38.67" data-y="60.2" data-dx="6.1" data-dy="0">5</i></div><figcaption><b>3 · Test.</b></figcaption></figure><figure class="shot "><div class="frame" data-src="img/en/setup-4.jpg" data-crop="28,22,44,56" data-ratio="0.625"><i class="pin" data-x="40.37" data-y="69.5" data-dx="6.1" data-dy="0">6</i></div><figcaption><b>4 · Done.</b></figcaption></figure></div>
+    <ol class="legend two"><li><b>Connect AI</b> goes to the key step; <b>Set up later</b> opens the app right away.</li><li><b>API key</b> — paste your OpenAI key. It is never shown again.</li><li><b>Save and continue</b> stores the key.</li><li><b>Skip for now</b> — typing still works.</li><li><b>Test</b> checks a saved key without spending tokens.</li><li><b>Open Arthur</b> — the summary says what works and what does not yet.</li></ol>
+    <div class="note warn"><b>Where keys are stored on Windows</b><p>The app calls it secure storage. On Windows it is a plain file in the <code>credentials</code> folder inside your data folder, protected only by your Windows account. Do not share that folder.</p></div>
+</section>
+<section class="chapter" id="ch-tour">
+<header class="chapter-head"><div class="num">04</div><div><h2>A first look at the app</h2><p>Home is the first screen. The sidebar takes you everywhere.</p></div></header>
+<h3>The sidebar</h3>
+    <div class="cols" style="grid-template-columns: 63mm 1fr; gap: 5mm">
+      <figure class="shot pad"><div class="frame" data-src="img/en/home.jpg" data-crop="0,0,19,100" data-ratio="0.625"><i class="pin" data-x="15.9" data-y="4.5" data-dx="13.56" data-dy="0">1</i><i class="pin" data-x="15.9" data-y="12.5" data-dx="13.56" data-dy="0">2</i><i class="pin" data-x="15.9" data-y="18.6" data-dx="13.56" data-dy="0">3</i><i class="pin" data-x="15.9" data-y="25.2" data-dx="13.56" data-dy="0">4</i><i class="pin" data-x="15.9" data-y="29.3" data-dx="13.56" data-dy="0">5</i><i class="pin" data-x="15.9" data-y="33.4" data-dx="13.56" data-dy="0">6</i><i class="pin" data-x="15.9" data-y="37.5" data-dx="13.56" data-dy="0">7</i><i class="pin" data-x="15.9" data-y="41.7" data-dx="13.56" data-dy="0">8</i><i class="pin" data-x="15.9" data-y="45.8" data-dx="13.56" data-dy="0">9</i><i class="pin" data-x="15.9" data-y="89.5" data-dx="13.56" data-dy="0">10</i></div></figure>
+      <ol class="legend"><li><b>Workspace switcher</b> — Arthur Studio or Arthur Trinity (chapter 12).</li><li><b>Project</b> — everything you see belongs to it.</li><li><b>Capture</b> (<kbd>Ctrl</kbd>+<kbd>N</kbd>) — from any screen.</li><li><b>Home</b>.</li><li><b>Ideas</b>, with their count.</li><li><b>Connections</b>.</li><li><b>Evolution</b>.</li><li><b>Review</b> — suggestions waiting for you.</li><li><b>Ask Arthur</b> (<kbd>Ctrl</kbd>+<kbd>K</kbd>).</li><li><b>Settings</b>; <b>Refresh</b> above it re-reads the data.</li></ol>
+    </div>
+    <h3>The main area</h3>
+    <figure class="shot "><div class="frame" data-src="img/en/home.jpg" ><i class="pin" data-x="59.48" data-y="15.05" data-dx="1.58" data-dy="-5.89">11</i><i class="pin" data-x="37.09" data-y="47.6" data-dx="6.1" data-dy="0">12</i></div><figcaption><b>Home</b> with a demo project. All screenshots use made-up data.</figcaption></figure>
+    <ol class="legend two" style="counter-reset: legend 10"><li><b>Composer</b> — write a thought here.</li><li><b>Project master document</b> (chapter 6).</li></ol>
+    <div class="cols">
+      <figure class="shot "><div class="frame" data-src="img/en/home-list.jpg" ></div><figcaption><b>Further down Home:</b> today’s captures with the ideas made from each, a preview of the connections and ideas that changed recently.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/en/home-light.jpg" ></div><figcaption><b>Light theme.</b> Dark, Light or follow Windows: Settings → Appearance.</figcaption></figure>
+    </div>
+    <h3>Keyboard shortcuts</h3>
+    <table class="grid"><tr><th>Keys</th><th>Action</th></tr><tr><td><kbd>Ctrl</kbd>+<kbd>N</kbd></td><td>New capture window</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Save what is in the composer</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Ask Arthur, cursor in the question</td></tr><tr><td><kbd>/</kbd></td><td>Search on the Ideas screen</td></tr><tr><td><kbd>Esc</kbd></td><td>Close the open window or menu</td></tr></table>
+</section>
+<section class="chapter" id="ch-capture">
+<header class="chapter-head"><div class="num">05</div><div><h2>Capturing thoughts</h2><p>Type or speak. Your words are saved first; organizing comes after.</p></div></header>
+<h3>The capture window</h3>
+    <figure class="shot "><div class="frame" data-src="img/en/capture.jpg" data-crop="20,9,60,42" data-ratio="0.625"><i class="pin" data-x="30.85" data-y="26.78" data-dx="0" data-dy="6.1">1</i><i class="pin" data-x="62.5" data-y="38.52" data-dx="0" data-dy="-6.1">2</i><i class="pin" data-x="69.4" data-y="38.52" data-dx="0" data-dy="-6.1">3</i><i class="pin" data-x="72.83" data-y="17.7" data-dx="-6.1" data-dy="0">4</i></div><figcaption><b>Ctrl+N</b> from any screen.</figcaption></figure>
+    <ol class="legend two"><li><b>Text</b> — up to 20,000 characters. Write full sentences: one-word notes usually produce no idea.</li><li><b>Microphone</b> — speak instead.</li><li><b>Capture</b> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd>) — saves it into the shown project.</li><li><b>Close</b> — also <kbd>Esc</kbd>.</li></ol>
+    <h3>Voice</h3>
+    <figure class="shot "><div class="frame" data-src="img/en/recording.jpg" data-crop="17,0,83,45" data-ratio="0.625"><i class="pin" data-x="40.44" data-y="27.35" data-dx="6.1" data-dy="0">1</i><i class="pin" data-x="71.5" data-y="31.92" data-dx="0" data-dy="-6.1">2</i><i class="pin" data-x="80.8" data-y="30.92" data-dx="0" data-dy="-6.1">3</i></div><figcaption><b>Recording:</b> time, level meter, Discard and Stop.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/en/recording-pill.jpg" data-crop="0,0,55,40" data-ratio="0.625"><i class="pin" data-x="7.76" data-y="26.42" data-dx="3.35" data-dy="5.8">4</i></div><figcaption><b>On another screen</b> the sidebar keeps showing the recording.</figcaption></figure>
+    <ol class="legend two"><li><b>Time and level</b> — proof that the microphone hears you.</li><li><b>Discard recording</b> — deletes the audio; nothing is saved.</li><li><b>Stop</b> — transcribes and saves the text as a capture.</li><li><b>Sidebar indicator</b> with Stop. A recording is limited to 120 seconds.</li></ol>
+    <div class="note warn"><b>Leaving the window</b><p>Recording only runs in the foreground. If you minimize Arthur while recording, the audio is discarded and Arthur tells you.</p></div>
+    <p>Choose how speech becomes text in <strong>Settings → AI & Voice → Speech recognition</strong>:</p>
+    <table class="grid"><tr><th>Mode</th><th>How it works</th><th>Needs</th></tr><tr><td>System</td><td>Windows’ own offline recognition. On Windows it covers English; Bulgarian is not available.</td><td>A Windows speech engine for the app language</td></tr><tr><td>Offline (Whisper)</td><td>A Whisper model on your computer, in the app’s language. Works with Bulgarian.</td><td>One download of about 60 MB</td></tr><tr><td>Cloud</td><td>The finished clip is sent to OpenAI. The language is detected automatically.</td><td>OpenAI key and internet</td></tr></table>
+    <p>The audio is deleted after transcription. If a cloud request fails in a way that may pass, Arthur keeps the clip for up to 15 minutes and offers <strong>Retry transcription</strong>.</p>
+    <h3>Organizing</h3>
+    <p>With a text provider connected, each new capture is organized by itself, one at a time. It may become up to 12 ideas, or none. Under a capture you may see:</p>
+    <table class="grid"><tr><th>Message</th><th>Meaning</th></tr><tr><td>Arthur is organizing…</td><td>The request is running.</td></tr><tr><td>Couldn’t organize this capture. Your words are saved.</td><td>Press <b>Try again</b>. Check the key and the internet.</td></tr><tr><td>Nothing to structure in this capture.</td><td>It was organized and held no idea — often too short.</td></tr><tr><td>Not organized yet.</td><td>Older captures are not organized automatically; press <b>Organize</b>.</td></tr></table>
+    <table class="grid"><tr><th>Kind</th><th>What it is</th></tr><tr><td>Idea</td><td>A thought or proposal</td></tr><tr><td>Task</td><td>Something to do</td></tr><tr><td>Decision</td><td>A choice that was made</td></tr><tr><td>Question</td><td>Something still open</td></tr><tr><td>Note</td><td>Information to keep</td></tr></table>
+</section>
+<section class="chapter" id="ch-projects">
+<header class="chapter-head"><div class="num">06</div><div><h2>Projects</h2><p>A project keeps one topic’s captures, ideas and links together.</p></div></header>
+<div class="cols" style="grid-template-columns: 1fr 52mm">
+      <figure class="shot pad"><div class="frame" data-src="img/en/projects-menu.jpg" data-crop="0,5,48,56" data-ratio="0.625"><i class="pin" data-x="19.6" data-y="29.3" data-dx="12.94" data-dy="0">1</i><i class="pin" data-x="19.5" data-y="41.6" data-dx="13.18" data-dy="0">2</i><i class="pin" data-x="2.2" data-y="46.4" data-dx="-8.5" data-dy="0">3</i><i class="pin" data-x="16.8" data-y="46.4" data-dx="19.65" data-dy="0">4</i><i class="pin" data-x="7.4" data-y="51.2" data-dx="42.17" data-dy="0">5</i><i class="pin" data-x="7.6" data-y="56.1" data-dx="41.69" data-dy="0">6</i></div><figcaption><b>The project menu.</b></figcaption></figure>
+      <ol class="legend"><li><b>Your projects</b> with the number of ideas. <b>Inbox</b> always exists.</li><li><b>New project</b> — name up to 80 characters.</li><li><b>Graph setup</b> — embedding model for the Cognitive Graph.</li><li><b>Rename</b> (not the Inbox).</li><li><b>Archive</b> — hides the project; it can be restored and asked about.</li><li><b>Archived</b> projects.</li></ol>
+    </div>
+    <div class="cols">
+      <figure class="shot "><div class="frame" data-src="img/en/project-new.jpg" data-crop="28,23,44,54" data-ratio="0.625"></div><figcaption><b>New project.</b> The embedding model is optional and is locked once chosen.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/en/graph-setup.jpg" data-crop="0,0,48,36" data-ratio="0.625"></div><figcaption><b>Graph setup</b> for a project that already uses the original graph.</figcaption></figure>
+    </div>
+    <table class="grid"><tr><th>Embedding model</th><th>Runs</th><th>Note</th></tr><tr><td>Qwen3-Embedding-0.6B</td><td>On your computer through Ollama</td><td>Install Ollama, then run <code>ollama pull qwen3-embedding:0.6b</code>.</td></tr><tr><td>OpenAI text-embedding-3-small</td><td>In the cloud</td><td>Needs your permission on this device; may cost money.</td></tr></table>
+    <h3>Moving an idea</h3>
+    <p>On an idea, next to <strong>Project</strong>, press <strong>Move…</strong>. Its words, source and history stay as they are. Connections you added by hand to ideas that stay behind block the move; Arthur lists them so you can decide.</p>
+    <h3>Project master document</h3>
+    <p><strong>Generate master Markdown</strong> on Home sends the project’s captures, ideas, revision history and internal connections to your text provider, which writes one summary document. Arthur saves it to <strong>Downloads</strong>. From there it can be sent to Arthur Trinity (chapter 12).</p>
+    <div class="note warn"><b>This sends a lot</b><p>The whole project’s text leaves your computer, and the request costs provider money.</p></div>
+</section>
+<section class="chapter" id="ch-ideas">
+<header class="chapter-head"><div class="num">07</div><div><h2>Ideas</h2><p>Every idea, searchable, with everything known about it.</p></div></header>
+<figure class="shot "><div class="frame" data-src="img/en/ideas.jpg" ><i class="pin" data-x="46.6" data-y="14.3" data-dx="7" data-dy="0">1</i><i class="pin" data-x="49.5" data-y="20.4" data-dx="7" data-dy="0">2</i><i class="pin" data-x="51.35" data-y="26.88" data-dx="13.43" data-dy="-3.6">3</i><i class="pin" data-x="74.89" data-y="22.35" data-dx="6.1" data-dy="0">4</i><i class="pin" data-x="82.39" data-y="32.7" data-dx="6.1" data-dy="0">5</i><i class="pin" data-x="84.76" data-y="44.47" data-dx="6.32" data-dy="-3.65">6</i><i class="pin" data-x="80.42" data-y="57.33" data-dx="-4.74" data-dy="4.74">7</i><i class="pin" data-x="68.21" data-y="90.7" data-dx="-7.3" data-dy="0">8</i></div><figcaption><b>Ideas:</b> the list on the left, the selected idea on the right.</figcaption></figure>
+    <ol class="legend two"><li><b>Search</b> (<kbd>/</kbd>).</li><li><b>Filters by kind</b>, with counts.</li><li><b>A row:</b> source (typed or voice), number of connections, revision number, age.</li><li><b>Revise</b> — write a new version.</li><li><b>Project</b> and <b>Move…</b></li><li><b>Source</b> — the capture, with the words the idea came from highlighted.</li><li><b>Connections</b> — a small map and <b>Open in Connections</b>.</li><li><b>Revisions</b> and <b>Open in Evolution</b>.</li></ol>
+    <figure class="shot "><div class="frame" data-src="img/en/idea-revise.jpg" ></div><figcaption><b>Revising.</b> Change kind, title or text and press <b>Save revision</b>. The old version stays; the new text is marked as written by you.</figcaption></figure>
+</section>
+<section class="chapter" id="ch-connections">
+<header class="chapter-head"><div class="num">08</div><div><h2>Connections</h2><p>How your ideas relate — drawn by you or proposed by Arthur.</p></div></header>
+<figure class="shot "><div class="frame" data-src="img/en/connections-map.jpg" ><i class="pin" data-x="42.57" data-y="10.1" data-dx="8.45" data-dy="14.64">1</i><i class="pin" data-x="58.12" data-y="10.15" data-dx="1.73" data-dy="6.47">2</i><i class="pin" data-x="25.7" data-y="17.46" data-dx="0" data-dy="6.7">3</i><i class="pin" data-x="50.98" data-y="59.39" data-dx="5.89" data-dy="1.58">4</i><i class="pin" data-x="59.29" data-y="94" data-dx="21.7" data-dy="0">5</i><i class="pin" data-x="85" data-y="13.46" data-dx="0" data-dy="6.1">6</i></div><figcaption><b>The map.</b> Scroll to zoom, drag the background to move.</figcaption></figure>
+    <ol class="legend two"><li><b>Map / List</b>.</li><li><b>Find connections</b> — asks the AI to propose links. <b>Refresh</b> re-reads.</li><li><b>All links / Yours / Arthur’s</b> — filter by who made them.</li><li><b>Ideas and links.</b> The shape shows the kind of idea.</li><li><b>Legend</b> — click a type to show or hide it.</li><li><b>Details panel</b> for whatever you select.</li></ol>
+    <table class="grid"><tr><th>Link type</th><th>Direction</th><th>Meaning</th></tr><tr><td>related to</td><td>—</td><td>A general link of meaning</td></tr><tr><td>extends</td><td>A → B</td><td>A adds to B</td></tr><tr><td>depends on</td><td>A → B</td><td>A needs B</td></tr><tr><td>contradicts</td><td>—</td><td>The two conflict</td></tr><tr><td>derived from</td><td>A → B</td><td>A grew out of B</td></tr><tr><td>duplicates</td><td>—</td><td>The same thing twice</td></tr><tr><td>supersedes</td><td>A → B</td><td>A replaces B</td></tr></table>
+    <figure class="shot "><div class="frame" data-src="img/en/connections-node.jpg" data-crop="17,0,83,92" data-ratio="0.625"><i class="pin" data-x="80.01" data-y="20.3" data-dx="7.05" data-dy="-1.89">1</i><i class="pin" data-x="90.16" data-y="30.25" data-dx="-6.1" data-dy="0">2</i><i class="pin" data-x="85.24" data-y="60.33" data-dx="1.58" data-dy="-5.89">3</i><i class="pin" data-x="85.23" data-y="73.77" data-dx="2.36" data-dy="8.79">4</i><i class="pin" data-x="76.3" data-y="83.08" data-dx="0" data-dy="6.1">5</i></div><figcaption><b>An idea selected:</b> its links and the form to add one.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/en/connections-edge.jpg" data-crop="17,0,83,92" data-ratio="0.625"></div><figcaption><b>A link selected:</b> what it means, who made it and when.</figcaption></figure>
+    <ol class="legend two"><li><b>Open idea</b>.</li><li><b>Find for this idea</b> — AI proposals for this one only.</li><li><b>Relation</b> — choose the type.</li><li><b>To</b> — the other idea (it may be in another project).</li><li><b>Add connection</b> — works without any AI.</li></ol>
+    <figure class="shot "><div class="frame" data-src="img/en/connections-list.jpg" ></div><figcaption><b>List view:</b> each link as a sentence, marked “Created by you” or “Proposed by Arthur”.</figcaption></figure>
+    <h3>Automatic Connections</h3>
+    <p>Off by default (Settings → AI & Voice). When on, new ideas and meaningful changes are connected in the background with your AI provider; ideas you already have are not scanned. It is experimental: check important links yourself. Turning it off keeps every link.</p>
+    <h3>The Cognitive Graph (Connect All)</h3>
+    <p>A project with an embedding model uses a deeper analysis, and the button reads <strong>Connect All</strong>. Arthur indexes the ideas, finds likely pairs, classifies them (Drex) and has a language model reason about the evidence. It needs a text provider key, a <strong>Drex</strong> key and, for cloud embeddings, an OpenAI key. It always asks for your consent first and shows the estimated cost; <strong>Details</strong> and <strong>Cancel</strong> are available while it runs.</p>
+    <table class="grid"><tr><th>Label</th><th>What it tells you</th></tr><tr><td>Related</td><td>Similar by meaning; no type is claimed.</td></tr><tr><td>Possible</td><td>A proposed link with exact source evidence, not independently agreed.</td></tr><tr><td>Agreed</td><td>Independent signals agree and every check passed. Agreement is not proof.</td></tr><tr><td>Confirmed</td><td>You accepted it for these exact versions.</td></tr><tr><td>Stale</td><td>A source changed since the link was made.</td></tr></table>
+    <p>Open a link to read the quoted evidence, then <strong>Confirm relationship</strong> or <strong>Reject</strong>.</p>
+</section>
+<section class="chapter" id="ch-evolution">
+<header class="chapter-head"><div class="num">09</div><div><h2>Evolution — the history of an idea</h2><p>Nothing is overwritten. Every change is a new revision you can compare, branch and merge.</p></div></header>
+<figure class="shot "><div class="frame" data-src="img/en/evolution.jpg" ><i class="pin" data-x="16.71" data-y="26.65" data-dx="-7.9" data-dy="0">1</i><i class="pin" data-x="82.2" data-y="10.26" data-dx="0" data-dy="6.1">2</i><i class="pin" data-x="74.09" data-y="29" data-dx="7.3" data-dy="0">3</i><i class="pin" data-x="42.91" data-y="54.9" data-dx="-8.5" data-dy="0">4</i><i class="pin" data-x="58.31" data-y="67.67" data-dx="6.32" data-dy="-3.65">5</i><i class="pin" data-x="83" data-y="48.94" data-dx="0" data-dy="-6.7">6</i></div><figcaption><b>One idea with a branch and a merge.</b></figcaption></figure>
+    <ol class="legend two"><li><b>Ideas with history</b>; the small drawing shows the shape of each.</li><li><b>Revise</b>, <b>Branch from</b> and <b>Merge…</b></li><li><b>The rail:</b> R1 is the first capture; later boxes are edits and merges. Click one to read it.</li><li><b>Compare with</b> — pick which parent to compare against.</li><li><b>Changes:</b> green was added, red struck through was removed.</li><li><b>Where the text came from</b> — a capture, your edit or a merge.</li></ol>
+    <ol class="steps"><li><b>Revise</b>Saves a new revision after the current one and makes it current.</li><li><b>Branch from</b>Starts a second line of thought from the selected revision. The current one stays current.</li><li><b>Merge…</b>Select two or more revisions on the rail and write the merged text yourself.</li><li><b>Undo to</b>Makes an earlier wording current again, without deleting anything.</li></ol>
+    <figure class="shot "><div class="frame" data-src="img/en/evolution-merge.jpg" ></div><figcaption><b>Merge mode.</b> Pick the revisions on the rail.</figcaption></figure>
+</section>
+<section class="chapter" id="ch-review">
+<header class="chapter-head"><div class="num">10</div><div><h2>Review — suggestions from Arthur</h2><p>Thought Evolution: when a new note changes an old idea, Arthur may suggest a new version.</p></div></header>
+<div class="cols">
+      <figure class="shot "><div class="frame" data-src="img/en/review-empty.jpg" data-crop="17,0,55,52" data-ratio="0.625"></div><figcaption><b>Nothing waiting.</b> The feature is off until you turn it on.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/en/evolution-consent.jpg" data-crop="17,8,55,80" data-ratio="0.625"></div><figcaption><b>Each permission</b> shows what is sent before you allow it.</figcaption></figure>
+    </div>
+    <p>To turn it on, open <strong>Settings → Thought Evolution</strong>. You need a Drex key and a text provider key, and three separate permissions: <em>match notes to ideas</em> (Drex), <em>write suggestions</em> and <em>check suggestions</em>. Then switch on <strong>Suggest new versions of my ideas</strong>.</p>
+    <figure class="shot "><div class="frame" data-src="img/en/review.jpg" ><i class="pin" data-x="32.2" data-y="21.46" data-dx="0" data-dy="6.1">1</i><i class="pin" data-x="70.79" data-y="30.5" data-dx="6.1" data-dy="0">2</i><i class="pin" data-x="92.79" data-y="46.3" data-dx="6.1" data-dy="0">3</i><i class="pin" data-x="75.99" data-y="62.85" data-dx="6.1" data-dy="0">4</i><i class="pin" data-x="61.49" data-y="72.55" data-dx="6.1" data-dy="0">5</i></div><figcaption>This screenshot was taken in Arthur’s built-in preview mode with stand-in data, because it needs an AI key or a second device.</figcaption></figure>
+    <ol class="legend two"><li><b>Waiting suggestions</b>.</li><li><b>The idea now.</b></li><li><b>Suggested version</b> with the changes marked.</li><li><b>Why you are asked.</b></li><li><b>The new note</b> that caused it.</li></ol>
+    <figure class="shot "><div class="frame" data-src="img/en/review-2.jpg" ></div><figcaption><b>How it was checked</b> and the decision buttons.</figcaption></figure>
+    <table class="grid"><tr><th>Choice</th><th>Result</th></tr><tr><td>Approve</td><td>Applied. The earlier text stays in history.</td></tr><tr><td>Edit & approve</td><td>You change the text first; it is marked as yours.</td></tr><tr><td>Reject</td><td>The suggestion is dropped; your note is kept.</td></tr><tr><td>Keep as separate idea</td><td>The note becomes its own idea.</td></tr><tr><td>Decide later</td><td>Moves to Later.</td></tr></table>
+    <div class="note warn"><b>A self-check is not a review</b><p>The suggestion is checked by the same model family that wrote it. Read it before approving.</p></div>
+</section>
+<section class="chapter" id="ch-ask">
+<header class="chapter-head"><div class="num">11</div><div><h2>Ask Arthur</h2><p>Ask about a project; answers come only from what you captured there.</p></div></header>
+<figure class="shot "><div class="frame" data-src="img/en/ask-off.jpg" data-crop="17,0,66,62" data-ratio="0.625"><i class="pin" data-x="35.59" data-y="9.55" data-dx="6.1" data-dy="0">1</i><i class="pin" data-x="79.19" data-y="39.75" data-dx="6.1" data-dy="0">2</i><i class="pin" data-x="79.19" data-y="47.8" data-dx="6.1" data-dy="0">3</i></div><figcaption><b>Without a key:</b> Arthur still finds ideas by your words.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/en/ask-evidence.jpg" data-crop="17,0,66,62" data-ratio="0.625"></div><figcaption><b>Not enough evidence:</b> Arthur says so instead of guessing.</figcaption></figure>
+    <ol class="legend two"><li><b>Which project</b> is asked.</li><li><b>Your question.</b></li><li><b>Ask.</b></li></ol>
+    <figure class="shot "><div class="frame" data-src="img/en/ask-answer.jpg" ><i class="pin" data-x="23.2" data-y="36.04" data-dx="0" data-dy="-7.3">1</i><i class="pin" data-x="59.92" data-y="40.96" data-dx="-5.89" data-dy="-1.58">2</i><i class="pin" data-x="69.21" data-y="37.55" data-dx="-6.1" data-dy="0">3</i><i class="pin" data-x="81.25" data-y="56.96" data-dx="0" data-dy="6.1">4</i></div><figcaption>This screenshot was taken in Arthur’s built-in preview mode with stand-in data, because it needs an AI key or a second device.</figcaption></figure>
+    <ol class="legend two"><li><b>The answer</b>, one statement per line.</li><li><b>Citations</b> (E1, E2…) show the idea behind each statement.</li><li><b>Based on</b> — the ideas used.</li><li><b>Details:</b> current and earlier wording, and the original capture.</li></ol>
+    <p>The answer also lists what your notes do <em>not</em> cover. With speech output you can press <strong>Listen</strong>; the answer’s text is then sent to OpenAI to be spoken (playback is available on Android).</p>
+    <figure class="shot "><div class="frame" data-src="img/en/recall-settings.jpg" data-crop="17,0,62,66" data-ratio="0.625"></div><figcaption><b>Semantic Recall</b> (Settings) also finds ideas that mean the same in other words. Off until you turn it on; it sends idea and question text to the embedding service. <b>Delete semantic index</b> removes the local index.</figcaption></figure>
+</section>
+<section class="chapter" id="ch-trinity">
+<header class="chapter-head"><div class="num">12</div><div><h2>Arthur Trinity</h2><p>A second workspace that hands a project brief to Nexus to build and to Sentry to check.</p></div></header>
+<div class="cols" style="grid-template-columns: 1fr 52mm">
+      <figure class="shot "><div class="frame" data-src="img/en/workspaces.jpg" data-crop="0,0,42,36" data-ratio="0.625"><i class="pin" data-x="15.56" data-y="8.05" data-dx="8.92" data-dy="-5.15">1</i><i class="pin" data-x="10.83" data-y="21.45" data-dx="-3.05" data-dy="5.28">2</i></div><figcaption><b>The workspace switcher.</b> Both share the selected project.</figcaption></figure>
+      <ol class="legend"><li><b>Arthur Studio</b> — capture and connect ideas.</li><li><b>Arthur Trinity</b> — build, review and deliver.</li></ol>
+    </div>
+    <div class="note warn"><b>Separate tools are required</b><p>Trinity drives <strong>Nexus</strong> and <strong>Sentry</strong>, which are not part of Arthur’s setup program. Without a working Nexus installation you can look at the screen but not run a task.</p></div>
+    <figure class="shot "><div class="frame" data-src="img/en/trinity.jpg" ><i class="pin" data-x="86.79" data-y="42" data-dx="13.9" data-dy="0">1</i><i class="pin" data-x="49.4" data-y="56.96" data-dx="0" data-dy="6.7">2</i><i class="pin" data-x="5.1" data-y="73.4" data-dx="-5.5" data-dy="0">3</i><i class="pin" data-x="5.1" data-y="82.3" data-dx="-5.5" data-dy="0">4</i><i class="pin" data-x="5.1" data-y="91.7" data-dx="-5.5" data-dy="0">5</i></div><figcaption><b>Ready to build.</b></figcaption></figure>
+    <ol class="legend two"><li><b>Four stages:</b> project brief → Nexus build → Sentry QA → result.</li><li><b>Repair and recheck</b> — findings go back to Nexus if needed.</li><li><b>Master Markdown</b> — the full path of the brief (chapter 6).</li><li><b>Projects folder</b> — Arthur creates a folder there and initializes Git.</li><li><b>Nexus installation</b> — Node executable and Nexus CLI script. Then press <b>Send to Nexus</b>.</li></ol>
+    <p>While a task runs you see its state (queued, working, in verification, waiting for your input, completed, failed), the agents assigned, Sentry’s findings and the final reply. You can <strong>Cancel run</strong>, <strong>Reconnect</strong>, <strong>Refresh status</strong> or <strong>Retry submission</strong>. The result is code in the Git folder — inspect it before using it.</p>
+</section>
+<section class="chapter" id="ch-settings">
+<header class="chapter-head"><div class="num">13</div><div><h2>Settings</h2><p>One page with sections: Sync, Appearance, AI & Voice, Semantic Recall, Thought Evolution, About.</p></div></header>
+<figure class="shot "><div class="frame" data-src="img/en/settings-1.jpg" ><i class="pin" data-x="59.89" data-y="8.8" data-dx="6.1" data-dy="0">1</i><i class="pin" data-x="44.6" data-y="21.54" data-dx="0" data-dy="-6.1">2</i><i class="pin" data-x="30.89" data-y="41.4" data-dx="6.1" data-dy="0">3</i><i class="pin" data-x="30.09" data-y="47.8" data-dx="12.1" data-dy="0">4</i><i class="pin" data-x="19.32" data-y="63.29" data-dx="-8.21" data-dy="2.2">5</i></div><figcaption><b>The top of Settings.</b></figcaption></figure>
+    <ol class="legend two"><li><b>Section links</b>.</li><li><b>Sync</b> (chapter 14).</li><li><b>Theme:</b> Dark, Light, System.</li><li><b>Language:</b> English or Български.</li><li><b>Speech recognition</b> mode (chapter 5).</li></ol>
+    <div class="cols">
+      <figure class="shot "><div class="frame" data-src="img/en/ai-keys.jpg" data-crop="17,0,53,92" data-ratio="0.625"></div><figcaption><b>Providers.</b> Saved keys show only as saved.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/en/ai-key-form.jpg" data-crop="17,0,53,92" data-ratio="0.625"></div><figcaption><b>Adding OpenCode Go</b> requires ticking its data-use notice.</figcaption></figure>
+    </div>
+    <table class="grid"><tr><th>Provider</th><th>Used for</th><th>Receives</th></tr><tr><td>OpenAI</td><td>Organizing, Ask, embeddings, cloud voice, speech output</td><td>The text or audio of the request</td></tr><tr><td>OpenCode Go</td><td>Text generation only, as an alternative to OpenAI</td><td>Text; Meta may use it and the answers for training</td></tr><tr><td>Drex</td><td>Cognitive Graph classification, matching notes to ideas</td><td>The idea and note text being compared</td></tr></table>
+    <p>Each provider card has <strong>Add key / Change key</strong>, <strong>Test</strong>, <strong>Remove key</strong> and, when two text providers have keys, <strong>Use …</strong> to switch. Restart Arthur after switching so Thought Evolution uses the new one.</p>
+    <div class="cols">
+      <figure class="shot "><div class="frame" data-src="img/en/settings-3.jpg" data-crop="17,0,57,100" data-ratio="0.625"></div><figcaption><b>Automatic Connections, Semantic Recall, Thought Evolution</b> — each off until you turn it on.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/en/settings-5.jpg" data-crop="17,0,57,100" data-ratio="0.625"></div><figcaption><b>About:</b> client, platform and app version.</figcaption></figure>
+    </div>
+</section>
+<section class="chapter" id="ch-sync">
+<header class="chapter-head"><div class="num">14</div><div><h2>Sync with your phone</h2><p>Direct between your devices on the same Wi-Fi — no cloud account.</p></div></header>
+<div class="cols">
+      <figure class="shot "><div class="frame" data-src="img/en/sync-on.jpg" data-crop="17,0,57,60" data-ratio="0.625"></div><figcaption><b>1.</b> Tick <b>Prepare this device for sync</b>, then <b>Add a device</b>.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/en/sync-code.jpg" data-crop="17,0,57,60" data-ratio="0.625"></div><figcaption><b>2.</b> Scan the QR code on the phone, or use the text code.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/en/sync-approve.jpg" data-crop="17,0,57,60" data-ratio="0.625"></div><figcaption><b>3.</b> Approve only if the fingerprint matches the phone’s.</figcaption></figure>
+      <figure class="shot "><div class="frame" data-src="img/en/sync-paired.jpg" data-crop="17,0,57,60" data-ratio="0.625"></div><figcaption><b>4.</b> Press <b>Sync now</b> with both apps open.</figcaption></figure>
+    </div>
+    <p>These four screenshots were taken in Arthur’s built-in preview mode with stand-in data.</p>
+    <table class="grid"><tr><th>Rule</th><th>Detail</th></tr><tr><td>The code</td><td>Works once and for five minutes. Too many wrong tries close it.</td></tr><tr><td>What moves</td><td>Only new items: captures, ideas and connections. A change to an item both already have stays where you made it; nothing is overwritten.</td></tr><tr><td>When</td><td>Only when you press Sync now.</td></tr><tr><td>Limit</td><td>A device keeps up to 2,000 received items.</td></tr><tr><td>Connection details</td><td>Key fingerprint, last address, <b>Test connection</b> and setting the address by hand.</td></tr></table>
+    <div class="note "><b>Windows Firewall</b><p>If Windows asks, allow Arthur on <strong>private</strong> networks. Without that the phone cannot reach the computer.</p></div>
+</section>
+<section class="chapter" id="ch-phone">
+<header class="chapter-head"><div class="num">15</div><div><h2>The phone app</h2><p>Android and iOS builds share the same features in a one-hand layout. The Windows setup program does not install them.</p></div></header>
+<p>These screenshots come from the preview mode at phone size, with stand-in data.</p>
+    <div class="phones"><figure class="shot "><div class="frame" data-src="img/en/m-home.jpg" ></div><figcaption><b>Home:</b> Speak, type, ask.</figcaption></figure><figure class="shot "><div class="frame" data-src="img/en/m-recording.jpg" ></div><figcaption><b>Recording</b> takes the whole screen.</figcaption></figure><figure class="shot "><div class="frame" data-src="img/en/m-home-captured.jpg" ></div><figcaption><b>After saving.</b></figcaption></figure><figure class="shot "><div class="frame" data-src="img/en/m-ideas.jpg" ></div><figcaption><b>Ideas</b> with search and filters.</figcaption></figure></div>
+    <div class="phones"><figure class="shot "><div class="frame" data-src="img/en/m-idea.jpg" ></div><figcaption><b>An idea:</b> source, links, Revise, Branch.</figcaption></figure><figure class="shot "><div class="frame" data-src="img/en/m-connections.jpg" ></div><figcaption><b>Connections:</b> list or map.</figcaption></figure><figure class="shot "><div class="frame" data-src="img/en/m-evolution.jpg" ></div><figcaption><b>Evolution.</b></figcaption></figure><figure class="shot "><div class="frame" data-src="img/en/m-settings.jpg" ></div><figcaption><b>Settings:</b> voice and keys.</figcaption></figure></div>
+    <div class="cols" style="grid-template-columns: 42mm 1fr">
+      <figure class="shot "><div class="frame" data-src="img/en/m-join.jpg" ></div><figcaption><b>Joining a computer.</b></figcaption></figure>
+      <div><ol class="steps"><li><b>On the phone</b>Settings → Sync → turn it on.</li><li><b>Scan or paste the code</b>From the computer’s <b>Add a device</b> screen. Give the phone a name and press <b>Join</b>.</li><li><b>Approve on the computer</b>Compare the fingerprints first.</li></ol>
+      <div class="note "><b>Phone speech</b><p>On Android, System recognition needs Android 13 or later and an offline language pack.</p></div></div>
+    </div>
+</section>
+<section class="chapter" id="ch-privacy">
+<header class="chapter-head"><div class="num">16</div><div><h2>Your data and privacy</h2><p>What stays on the computer and what leaves it.</p></div></header>
+<table class="grid"><tr><th>Action</th><th>Leaves your computer?</th></tr><tr><td>Typing, browsing, manual links, revisions</td><td><span class="yes">no</span></td></tr><tr><td>Voice: System or Whisper</td><td><span class="yes">no</span></td></tr><tr><td>Voice: Cloud</td><td><span class="part">audio</span></td></tr><tr><td>Organizing a capture</td><td><span class="part">its text</span></td></tr><tr><td>Finding connections</td><td><span class="part">idea text</span></td></tr><tr><td>Ask Arthur with a key</td><td><span class="part">question + evidence</span></td></tr><tr><td>Master document</td><td><span class="part">the whole project</span></td></tr><tr><td>Sync</td><td><span class="part">to your paired device</span></td></tr></table>
+    <div class="note danger"><b>Think before you send</b><p>Do not put passwords or secrets into captures. Anything sent to a provider is handled under that provider’s terms, and its requests may cost money.</p></div>
+</section>
+<section class="chapter" id="ch-trouble">
+<header class="chapter-head"><div class="num">17</div><div><h2>When something goes wrong</h2><p>The most common problems and what to do.</p></div></header>
+<table class="grid"><tr><th>Problem</th><th>What to do</th></tr><tr><td>The app does not start; a DLL is missing</td><td>Install the Microsoft Visual C++ Redistributable (x64).</td></tr><tr><td>A capture produced no ideas</td><td>Write one or two full sentences as a new capture. An organized capture is not organized again.</td></tr><tr><td>“Organizing … off until you connect AI”</td><td>Add a key in Settings → AI & Voice.</td></tr><tr><td>Find connections is greyed out</td><td>You need at least two ideas.</td></tr><tr><td>No microphone button</td><td>In Cloud mode an OpenAI key is required; or pick another mode.</td></tr><tr><td>Microphone denied</td><td>Windows Settings → Privacy → Microphone → allow desktop apps; <b>Open system settings</b> takes you there.</td></tr><tr><td>System speech is not supported</td><td>Use Offline (Whisper), especially for Bulgarian.</td></tr><tr><td>Local embeddings unavailable</td><td>Start Ollama, pull the model, press <b>Check again</b>.</td></tr><tr><td>Connect All left sources incomplete after cancelling</td><td>A known limitation of this version.</td></tr><tr><td>The phone cannot reach the computer</td><td>Same Wi-Fi, both apps open, firewall allows Arthur; try Test connection or set the address by hand.</td></tr></table>
+</section>
+<section class="chapter" id="ch-glossary">
+<header class="chapter-head"><div class="num">18</div><div><h2>Glossary</h2><p>The app’s terms in one place.</p></div></header>
+<dl class="glossary"><dt>Capture</dt><dd>Your raw words, typed or spoken. Never changed.</dd><dt>Organize</dt><dd>Turning a capture into ideas with AI.</dd><dt>Idea</dt><dd>A named item made from a capture (idea, task, decision, question, note).</dd><dt>Source</dt><dd>The exact words an idea points back to.</dd><dt>Connection</dt><dd>A typed link between two ideas.</dd><dt>Revision</dt><dd>One version of an idea.</dd><dt>Branch / Merge</dt><dd>A side line of thought; joining lines again.</dd><dt>Suggestion</dt><dd>A new version written by Arthur, waiting for your decision.</dd><dt>Embedding</dt><dd>Numbers that stand for meaning, used to find similar ideas.</dd><dt>Cognitive Graph</dt><dd>The evidence-based analysis behind Connect All.</dd><dt>Semantic Recall</dt><dd>Finding ideas by meaning, not only words.</dd><dt>Workspace</dt><dd>Arthur Studio or Arthur Trinity.</dd></dl>
+</section>
+<script src="annotate.js"></script>
+<script src="layout.js"></script>
+</body>
+</html>

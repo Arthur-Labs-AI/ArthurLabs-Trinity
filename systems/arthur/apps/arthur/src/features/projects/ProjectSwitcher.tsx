@@ -1,11 +1,13 @@
+import { createPortal } from "react-dom";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { INBOX_PROJECT_ID } from "@arthur/contracts";
 import { Icon } from "../../components/icons";
 import { useNavigation } from "../../app/navigation";
 import { useProjects } from "./projects-context";
-import "./projects.css";
+import { useAiConfig } from "../setup/ai-config-context";
+import { GraphEmbeddingSetup } from "./GraphEmbeddingSetup";
+import { useT, translate } from "../../i18n";
 
-type Mode = "list" | "new" | "rename";
+type Mode = "list" | "new" | "rename" | "graph";
 
 /**
  * Marginalia Desktop's project selector: a quiet line under the Arthur mark that names the active project and opens a
@@ -13,14 +15,19 @@ type Mode = "list" | "new" | "rename";
  * changes shape. The Inbox is first and set apart by a hairline, not by colour.
  */
 export function ProjectSwitcher() {
+  const t = useT();
   const { projects, archived, active, error, clearError, switchTo, create, rename, archive, restore, refresh, openArchived } = useProjects();
   const { go } = useNavigation();
+  const hasDefaultEmbedding = Boolean(useAiConfig().config?.defaultGraphEmbedding);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("list");
   const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const menuId = useId();
 
   const close = () => {
@@ -35,7 +42,7 @@ export function ProjectSwitcher() {
     if (!open) return;
     void refresh(); // the counts shown are read when the list opens
     const onPointerDown = (event: PointerEvent) => {
-      if (root.current && !root.current.contains(event.target as Node)) close();
+      if (root.current && !root.current.contains(event.target as Node) && !dialog.current?.contains(event.target as Node)) close();
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -56,28 +63,44 @@ export function ProjectSwitcher() {
     if (mode !== "list") field.current?.focus();
   }, [mode]);
 
+  useEffect(() => {
+    if (mode !== "new") return;
+    const onTab = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || !dialog.current) return;
+      const items = Array.from(dialog.current.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])'));
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!first || !last) return;
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onTab);
+    return () => { document.removeEventListener("keydown", onTab); trigger.current?.focus(); };
+  }, [mode]);
+
   if (!active) return <div className="proj" aria-hidden="true" />;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!active) return;
-    const done = mode === "new" ? (await create(draft)) !== null : await rename(active.id, draft);
-    if (done) close();
+    if (!active || saving) return;
+    if (mode === "new" && !hasDefaultEmbedding) return;
+    setSaving(true);
+    try {
+      const done = mode === "new" ? (await create(draft)) !== null : await rename(active.id, draft);
+      if (done) close();
+    } finally {
+      setSaving(false);
+    }
   }
 
-  return (
-    <div className="proj" ref={root}>
-      <button type="button" className="proj-btn" aria-haspopup="true" aria-expanded={open} aria-controls={open ? menuId : undefined} aria-label={`Project: ${active.name}`} onClick={() => (open ? close() : setOpen(true))}>
-        <span className={active.isInbox ? "proj-name inbox" : "proj-name"}>{active.name}</span>
-        <span className="proj-caret" aria-hidden="true">
-          <Icon name="chev" small />
-        </span>
-      </button>
-      {open && (
-        <div className="proj-menu" id={menuId} role="group" aria-label="Projects">
-          <ul className="proj-list" aria-label="Switch project">
+  const menu = open && (
+        <div className={mode === "new" ? "proj-dialog" : mode === "graph" ? "proj-menu proj-menu--setup" : "proj-menu"} ref={mode === "new" ? dialog : undefined} id={menuId} role={mode === "new" ? "dialog" : "group"} aria-modal={mode === "new" ? true : undefined} aria-label={mode === "new" ? t("New project") : t("Projects")}>
+          {mode === "new" && <h2 className="proj-dialog-title">{t("New project")}</h2>}
+          {mode === "list" && <div className="proj-menu-heading">{t("Projects")}</div>}
+          {mode === "list" && <ul className="proj-list" aria-label={t("Switch project")}>
             {projects.map((project) => (
-              <li key={project.id} className={project.id === INBOX_PROJECT_ID ? "proj-inbox" : undefined}>
+              <li key={project.id}>
                 <button
                   type="button"
                   aria-current={project.id === active.id ? "true" : undefined}
@@ -86,61 +109,72 @@ export function ProjectSwitcher() {
                   }}
                 >
                   <span className="proj-item-name">{project.name}</span>
-                  <span className="proj-count" aria-label={`${project.objectCount} ${project.objectCount === 1 ? "idea" : "ideas"}`}>
+                  {project.id === active.id && <span className="proj-current" aria-hidden="true"><Icon name="check" small /></span>}
+                  <span className="proj-count" aria-label={`${project.objectCount} ${project.objectCount === 1 ? translate("idea") : translate("ideas")}`}>
                     {project.objectCount}
                   </span>
                 </button>
               </li>
             ))}
-          </ul>
+          </ul>}
 
           {mode === "list" ? (
             <div className="proj-actions">
-              <button type="button" className="link" onClick={() => { clearError(); setDraft(""); setMode("new"); }}>
-                New project
+              <button type="button" className="proj-action proj-action--new" onClick={() => { clearError(); setDraft(""); setMode("new"); }}>
+                <Icon name="plus" small /> {t("New project")}
+              </button>
+              <button type="button" className="proj-action" onClick={() => { clearError(); setMode("graph"); }}>
+                <Icon name="graph" small /> {t("Graph setup")}
               </button>
               {!active.isInbox && (
                 <>
-                  <button type="button" className="link" onClick={() => { clearError(); setDraft(active.name); setMode("rename"); }}>
-                    Rename
+                  <button type="button" className="proj-action" onClick={() => { clearError(); setDraft(active.name); setMode("rename"); }}>
+                    <Icon name="edit" small /> {t("Rename")}
                   </button>
-                  <button type="button" className="link" onClick={async () => { if (await archive(active.id)) close(); }}>
-                    Archive
+                  <button type="button" className="proj-action" onClick={async () => { if (await archive(active.id)) close(); }}>
+                    <span className="proj-action-icon" aria-hidden="true">−</span> {t("Archive")}
                   </button>
                 </>
               )}
             </div>
+          ) : mode === "graph" ? (
+            <GraphEmbeddingSetup key={active.id} project={active} onClose={() => setMode("list")} />
           ) : (
-            <form className="proj-form" onSubmit={submit} aria-label={mode === "new" ? "New project" : "Rename project"}>
+            <form className="proj-form" onSubmit={submit} aria-label={mode === "new" ? translate("New project") : translate("Rename project")}>
               <label className="field">
-                {mode === "new" ? "Project name" : "New name"}
+                {mode === "new" ? translate("Project name") : translate("New name")}
                 <input ref={field} value={draft} maxLength={80} onChange={(event) => setDraft(event.target.value)} autoComplete="off" />
               </label>
+              {mode === "new" && !hasDefaultEmbedding && (
+                <button type="button" className="btn ghost" onClick={() => { close(); go("settings"); }}>
+                  {t("Choose the default embedding model in Settings")}
+                </button>
+              )}
               <div className="proj-form-actions">
-                <button type="submit" className="btn" disabled={draft.trim() === ""}>
-                  {mode === "new" ? "Create" : "Rename"}
+                <button type="submit" className="btn" disabled={draft.trim() === "" || saving || (mode === "new" && !hasDefaultEmbedding)}>
+                  {mode === "new" ? translate("Create") : translate("Rename")}
                 </button>
                 <button type="button" className="btn ghost" onClick={() => { clearError(); setMode("list"); }}>
-                  Cancel
+                  {t("Cancel")}
                 </button>
               </div>
             </form>
           )}
 
-          {archived.length > 0 && (
+          {mode === "list" && archived.length > 0 && (
             <div className="proj-archived">
               <button type="button" className="link" aria-expanded={showArchived} onClick={() => setShowArchived((now) => !now)}>
-                Archived ({archived.length})
+                {t("Archived (")}{archived.length})
               </button>
               {showArchived && (
-                <ul aria-label="Archived projects">
+                <ul aria-label={t("Archived projects")}>
                   {archived.map((project) => (
                     <li key={project.id}>
                       <span className="proj-item-name">{project.name}</span>
                       <button
                         type="button"
                         className="link"
-                        aria-label={`Open ${project.name} read-only`}
+                        aria-label={translate("Open {name} read-only", { name: project.name })}
                         onClick={() => {
                           if (openArchived(project.id)) {
                             close();
@@ -148,10 +182,10 @@ export function ProjectSwitcher() {
                           }
                         }}
                       >
-                        Open read-only
+                        {t("Open read-only")}
                       </button>
-                      <button type="button" className="link" aria-label={`Restore ${project.name}`} onClick={() => void restore(project.id)}>
-                        Restore
+                      <button type="button" className="link" aria-label={translate("Restore {name}", { name: project.name })} onClick={() => void restore(project.id)}>
+                        {t("Restore")}
                       </button>
                     </li>
                   ))}
@@ -165,7 +199,16 @@ export function ProjectSwitcher() {
             </p>
           )}
         </div>
-      )}
+  );
+
+  return (
+    <div className="proj" ref={root}>
+      <div className="proj-label">{t("Projects")}</div>
+      <button ref={trigger} type="button" className="proj-btn" aria-haspopup="true" aria-expanded={open} aria-controls={open ? menuId : undefined} aria-label={translate("Project: {name}", { name: active.name })} onClick={() => (open ? close() : setOpen(true))}>
+        <span className={active.isInbox ? "proj-name inbox" : "proj-name"}>{active.name}</span>
+        <span className="proj-caret" aria-hidden="true"><Icon name="chev" small /></span>
+      </button>
+      {mode === "new" && open ? createPortal(<div className="proj-backdrop">{menu}</div>, document.body) : menu}
     </div>
   );
 }

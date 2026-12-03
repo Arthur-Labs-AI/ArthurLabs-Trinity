@@ -12,9 +12,11 @@ import { RecallDebug } from "./RecallDebug";
 import { evidenceDomId, type EvidenceIndex, type Marker } from "./evidence-model";
 import { useEvidenceNav, type EvidenceTarget } from "./use-evidence-nav";
 import "./recall.css";
+import { useT, translate } from "../../i18n";
 
 /** The shared question box. Enter asks, Shift+Enter breaks the line. */
 export function QuestionBox({ placeholder, rows = 2 }: { placeholder: string; rows?: number }) {
+  const t = useT();
   const { draft, setDraft, ask, canAsk, state, focusTick } = useAsk();
   const ref = useRef<HTMLTextAreaElement>(null);
   const length = [...draft.trim()].length;
@@ -31,7 +33,7 @@ export function QuestionBox({ placeholder, rows = 2 }: { placeholder: string; ro
       }}
     >
       <label className="visually-hidden" htmlFor="ask-input">
-        Your question
+        {t("Your question")}
       </label>
       <textarea
         id="ask-input"
@@ -56,7 +58,7 @@ export function QuestionBox({ placeholder, rows = 2 }: { placeholder: string; ro
         )}
         <span className="spacer" />
         <button type="submit" className="btn primary" disabled={!canAsk || state.status === "loading"}>
-          Ask
+          {t("Ask")}
         </button>
       </div>
     </form>
@@ -65,34 +67,37 @@ export function QuestionBox({ placeholder, rows = 2 }: { placeholder: string; ro
 
 /** One calm state. The backend reports no stages, so none are invented, and there is no percentage. */
 export function Asking({ project, onCancel }: { project: string; onCancel: () => void }) {
+  const t = useT();
   return (
     <div className="ask-loading" role="status" aria-live="polite">
       <i className="ask-thread" aria-hidden="true" />
-      <p>Looking through {project}…</p>
+      <p>{t("Looking through")} {project}…</p>
       <button type="button" className="ev-link" onClick={onCancel}>
-        Cancel
+        {t("Cancel")}
       </button>
     </div>
   );
 }
 
 export function AskFailure({ message, onRetry }: { message: string; onRetry: () => void }) {
+  const t = useT();
   return (
     <div className="ans notice" role="alert">
-      <h2>That couldn’t be asked</h2>
+      <h2>{t("That couldn’t be asked")}</h2>
       <p className="ans-lead">{message}</p>
       <button type="button" className="btn" onClick={onRetry}>
-        Try again
+        {t("Try again")}
       </button>
     </div>
   );
 }
 
 export function ProjectLine({ name, archived }: { name: string; archived: boolean }) {
+  const t = useT();
   return (
     <p className="ask-project">
-      Active project: <b>{name}</b>
-      {archived && <span className="ev-chip" data-state="archived">Archived</span>}
+      {t("Active project:")} <b>{name}</b>
+      {archived && <span className="ev-chip" data-state="archived">{t("Archived")}</span>}
     </p>
   );
 }
@@ -150,10 +155,10 @@ function EvidenceList({
                 type="button"
                 className="ev-link ev-toggle"
                 aria-expanded={expanded}
-                aria-label={`${expanded ? "Hide" : "Show"} details for ${entry.handle}, ${entry.title}`}
+                aria-label={expanded ? translate("Hide details for {handle}, {title}", { handle: entry.handle, title: entry.title }) : translate("Show details for {handle}, {title}", { handle: entry.handle, title: entry.title })}
                 onClick={() => onToggle(entry.handle, !expanded)}
               >
-                {expanded ? "Hide details" : "Show details"}
+                {expanded ? translate("Hide details") : translate("Show details")}
               </button>
               {expanded && <EvidenceDetail entry={entry} index={index} onOpen={onOpen} />}
             </li>
@@ -166,6 +171,7 @@ function EvidenceList({
 
 /** Marginalia Desktop: the question, the grounded answer, and its evidence in the margin beside it. */
 export function AskScreen() {
+  const t = useT();
   const { state, reset, ask, project: asked, readOnly } = useAsk();
   const { go } = useNavigation();
   const { active, closeArchived } = useProjects();
@@ -237,24 +243,24 @@ export function AskScreen() {
   return (
     <section className="ask" aria-labelledby="ask-title">
       <header className="ask-head">
-        <h1 id="ask-title">Ask Arthur</h1>
-        {project ? <ProjectLine name={project.name} archived={project.archivedAt !== null} /> : <p className="ask-project">Loading projects…</p>}
+        <h1 id="ask-title">{t("Ask Arthur")}</h1>
+        {project ? <ProjectLine name={project.name} archived={project.archivedAt !== null} /> : <p className="ask-project">{t("Loading projects…")}</p>}
         <AiOffNotice variant="desktop" context="ask" onOpenSettings={() => go("settings")} />
         {readOnly && (
           <p className="ask-note ask-readonly">
-            Read-only: you opened this archived project to ask about it. Nothing here can be changed.{" "}
+            {t("Read-only: you opened this archived project to ask about it. Nothing here can be changed.")}{" "}
             <button type="button" className="ev-link" onClick={closeArchived}>
-              Back to {active?.name ?? "your project"}
+              {t("Back to")} {active?.name ?? translate("your project")}
             </button>
           </p>
         )}
-        <p className="ask-note">Answers come only from what you’ve captured here, and each one shows where it came from.</p>
+        <p className="ask-note">{t("Answers come only from what you’ve captured here, and each one shows where it came from.")}</p>
       </header>
-      <QuestionBox placeholder={project ? `Ask about ${project.name}…` : "Ask about this project…"} />
+      <QuestionBox placeholder={project ? translate("Ask about {name}…", { name: project.name }) : translate("Ask about this project…")} />
       <div className="ask-result" aria-live="polite" aria-busy={state.status === "loading"}>
         {state.status === "idle" && (
           <p className="ask-empty">
-            Ask a question and Arthur will look for the answer in <b>{project?.name ?? "this project"}</b>. <kbd>{modLabel()} K</kbd> brings you back here from anywhere.
+            {t("Ask a question and Arthur will look for the answer in")} <b>{project?.name ?? translate("this project")}</b>. <kbd>{modLabel()} {t("K")}</kbd> {t("brings you back here from anywhere.")}
           </p>
         )}
         {state.status === "loading" && <Asking project={state.project.name} onCancel={reset} />}
@@ -263,7 +269,7 @@ export function AskScreen() {
           <>
             {state.answer.scope.archived && (
               <p className="ask-note">
-                <Icon name="warn" small /> {state.answer.scope.projectName} is archived. This answer reads it as it was.
+                <Icon name="warn" small /> {state.answer.scope.projectName} {t("is archived. This answer reads it as it was.")}
               </p>
             )}
             <div className="ask-grid" data-outcome={state.answer.outcome}>

@@ -20,10 +20,10 @@ use crate::sync_api::{
 };
 use std::collections::BTreeSet;
 use uuid::Uuid;
+#[path = "signed_baseline_tests.rs"]
+mod baseline_snapshot;
 #[path = "signed_profile_fault_tests.rs"]
 mod faults;
-#[path = "signed_history_tests.rs"]
-mod history;
 
 struct Clock;
 impl SyncClock for Clock {
@@ -123,7 +123,7 @@ impl Lab {
             )],
         )
         .unwrap();
-        f::install_g3(owner.store());
+        f::install_import(owner.store());
         SignedImportStore::install_qualification(owner.store()).unwrap();
         sync_store::grant_test_origins(owner.store(), self.b.public.peer_id(), &self.origins);
         owner
@@ -229,11 +229,7 @@ impl Lab {
                 &[(remote.public.peer_id(), 3)],
             )
             .unwrap();
-            f::install_g3(owner.store());
-            if review {
-                f::install_history(owner.store());
-                f::install_d4(owner.store());
-            }
+            f::install_import(owner.store());
             SignedImportStore::install_qualification(owner.store()).unwrap();
             sync_store::grant_test_origins(owner.store(), remote.public.peer_id(), &origins);
             owner

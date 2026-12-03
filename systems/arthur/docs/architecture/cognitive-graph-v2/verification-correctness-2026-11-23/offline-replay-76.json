@@ -1,0 +1,1425 @@
+{
+  "deferred_without_assessment": 5,
+  "grounded_after": 7,
+  "grounded_before": 13,
+  "records": 76,
+  "results": [
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "proof_unavailable",
+        "refinement_projection_incompatible"
+      ],
+      "id": "47894a2b6da268eb07ce7a27ad190c3c839648da491e519f31d543d6a2322092",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "proof_unavailable"
+      ],
+      "id": "7f440d056ac16cbb6982a43fd69c92ec37034e973a85ab99db7d9dcaf3801096",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "290e81debb75172f2728c52469d7c7569f1f8d8d7a8a4d030cbba6406f235586",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established"
+      ],
+      "id": "a7b4855e30d5ce96c581219996b50305a6a2a9c385e7115b2fcb7421bb3f95ff",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:Supports"
+      ],
+      "id": "b91a8f219b787b751fe01a2288b1f83d2df375f3dbb27cdda28fd96b786a8122",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "9573f847e9071c5d6efbe640c8d65a1d45d2378c7716a2980b188ac6bb691956",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:Duplicates",
+        "rival_unresolved:DerivedFrom",
+        "rival_unresolved:Supports"
+      ],
+      "id": "1389247a6ffc01c2a9f4c58584ca6fa188df796fea5de97e569dfcd8922e3ceb",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:DerivedFrom",
+        "rival_unresolved:Supports"
+      ],
+      "id": "9076abe0fdfe790229416b5afe0bd480958d839349a371218981bfb727eac507",
+      "kind": "depends_on",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [],
+      "id": "18854bc3a0b61544a0f338f0ec9993ed845e5c3f69ca6af2b943bd93d06e2cf4",
+      "kind": "supports",
+      "new": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "old": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "58f7bc39cc3153d7bf4370f8836aa4222b1e175bf78bd368562db2af53a82475",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [],
+      "id": "7cc6f0b110264690bc8aa02d59ece90c555414386df2649accb16ad98f6c1ab7",
+      "kind": "supports",
+      "new": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "old": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "553a95e9bbd6d0733164dfc3150a2a0cd6c6b093faaeaa23d2d179877ee71a40",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_not_established"
+      ],
+      "id": "644eeb09a2c6bde8122c40b8cb4a016bc5f040a15099dec4701b7152e9d523cc",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "id": "84a1de6bc400cb57954b77fc5e6475b06d756628cf98fbc7e5c79208296f390a",
+      "new_reason": "no_saved_assessment",
+      "old_reason": "invalid_citation",
+      "status_preserved": "deferred"
+    },
+    {
+      "diagnostics": [
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "0ecf9698b2c50ad2c1c7cf6d0eb688a4e4cbd5b463f41547fa4400115f9d96e4",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [],
+      "id": "b4c9e0ea5ba1d543e186fc792a26ab1db2dd282cc42a60152de6e22cb6d0f4a3",
+      "kind": "supports",
+      "new": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "old": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "266c0335a0e25f71c5c189323a0ce086d7ce96b167292402ace2dedac97df7c9",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "refinement_projection_incompatible"
+      ],
+      "id": "4e673f375b0772b9da7ae34e4d5fc1131bfd6ea1782a907ed70feb7e70b46276",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:Extends",
+        "rival_unresolved:Supports",
+        "refinement_projection_incompatible"
+      ],
+      "id": "dcbf452dd3c35fec75e0e2240021ddaca0cd02343e03d6a628ea34aac044ed35",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "c39ef28a7a73934ed8658543399edc44f97ed9c1d7bd3b13f3dd0ec577e46f8d",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:Extends",
+        "rival_unresolved:Supports"
+      ],
+      "id": "5d068d89555f83baeac76921ac5f9a9f9ea56f6b972537a989fef959ffcab611",
+      "kind": "duplicates",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:DerivedFrom",
+        "rival_unresolved:Supports"
+      ],
+      "id": "f6673299ebb1bcabefda3fa5521987f641e10337a82bdd0e30a23c7ff29e0313",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [],
+      "id": "2d3b2ca317395401b6b716b23232126ae2656c38e0f4b00ae8b3e4c6629d6728",
+      "kind": "supports",
+      "new": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "old": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "9fc542f61b048f05e5ffaec2965007566c198a60ec6705688945e391dfb24029",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:DerivedFrom",
+        "rival_unresolved:Supports"
+      ],
+      "id": "1532841b8a8e8b6162474cf4c6f64c590d6c51df2d0d58170c704c962d28338b",
+      "kind": "depends_on",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "ae5eaa8fa801b43e2c39f6568c34654ecf81207c5cb978fbbbab21963f7ef06a",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:Extends",
+        "rival_unresolved:DependsOn",
+        "rival_unresolved:DerivedFrom"
+      ],
+      "id": "c0f8ad67c7dfc21f4430c2076233811b9af18f047571d8cbf2baa7704e4c2143",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "91b3c865644e5433d7aedc046600df123a899c7974d447b6ff7bdd58b93531d6",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "proof_unavailable"
+      ],
+      "id": "a8256a394c6ef4706ff36805cdacb35da1bc5cae6e32595022a64546fd45a8f4",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "refinement_projection_incompatible"
+      ],
+      "id": "93182df510cbad9ff8d5aa25bd3ce567aa848bff8046ce65801181a07613004d",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:DerivedFrom",
+        "rival_unresolved:Supports"
+      ],
+      "id": "b003f5220d52b0a352b2639136d17487a73af727ca32b2d4179110edf398bc0c",
+      "kind": "depends_on",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [],
+      "id": "2df2b6972220c6db52e15c6c2f7bc44cf4341d8e6b9b97f74bde70592b7945cf",
+      "kind": "supports",
+      "new": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "old": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "3c0650c201e59002e7aa4422fba825f3f009f2798dcd6ade8e0ce1ef321462c9",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "semantic_proof_obligation_failed",
+        "refinement_projection_incompatible"
+      ],
+      "id": "92fd717d2259eab989e3f8295ee462d065068292c01eaa7fba2aeebc3ab9b31e",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "refinement_projection_incompatible"
+      ],
+      "id": "1a26af30d73607b19580adc41a19b8543dd9ca7e9e6a5da4562820499312d24f",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "8842873f5f71576cf68902742f85f7dca4194a13a4090dd79de3ced9e691a843",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:DerivedFrom",
+        "rival_unresolved:Supports",
+        "refinement_projection_incompatible"
+      ],
+      "id": "e5b8e3dc1e225aef9dc8bef014763759697a700f4864e2708c11d2295d7f0920",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:Duplicates",
+        "rival_unresolved:DerivedFrom",
+        "rival_unresolved:Supports",
+        "refinement_projection_incompatible"
+      ],
+      "id": "0a82f95853d76106e4026c645832f81a68a9b1140d13a7b322a9b91d41a74de7",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "refinement_projection_incompatible"
+      ],
+      "id": "d1524fe347562ee7d12fd85861b19c997ff592a854dbc11eda0eb9ff8171509f",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "refinement_projection_incompatible"
+      ],
+      "id": "7a44ce99b8fd34175950b10019ba4ad929645e2fa412568d03d5d0316e5d4911",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "proof_unavailable",
+        "refinement_projection_incompatible"
+      ],
+      "id": "a6765543b4ba9f8d0681eb61ff5586cfa5ce8ae7cf10b98b7dbb1f6a5fd4a631",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "refinement_projection_incompatible"
+      ],
+      "id": "5c2ea1bf2053a9f6668ce3a749e7b333f9ccb2ad17181fa30170b6e16c830870",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:Supports",
+        "refinement_projection_incompatible"
+      ],
+      "id": "eab009bba0acb5f687da002636bb87f2759b5b91a8611993c2c3fc7b719376e4",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established"
+      ],
+      "id": "59e612d4a82f4db873a27515caa452e58a573f94b465dd64e9453bc2bad1422f",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [],
+      "id": "7356c8ee3dbe3c3ce557b263328caf6279e127ab984c42b87cd78e71a6c1c57e",
+      "kind": "supports",
+      "new": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "old": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "selected_proposition_proof_missing"
+      ],
+      "id": "492888265367e0401308170fbf2e68f93ef4882acd1091b53793310add2df970",
+      "kind": "contradicts",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "selected_proposition_proof_missing"
+      ],
+      "id": "7d9813975e649389044f0da265ef25193a5733c8b30fff30bd7460d3ece86f92",
+      "kind": "contradicts",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "id": "3e4480a3ae7f6e66bc5e9fdba088a1dd42a29f5ac7568e9ab9154d658c0a9298",
+      "new_reason": "no_saved_assessment",
+      "old_reason": "invalid_citation",
+      "status_preserved": "deferred"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:Supersedes",
+        "contradiction_subject_identity_not_established",
+        "selected_proposition_proof_missing"
+      ],
+      "id": "3072e5f1cc9a50936501693b6fe188012d77a8ed4db269ecd68ffaa49d60776c",
+      "kind": "contradicts",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "selected_proposition_proof_missing"
+      ],
+      "id": "5829d38792a8b293f8e08a77f63dcf7df7b73a8ec47db18c1cdefafe1bb30117",
+      "kind": "contradicts",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "proof_unavailable"
+      ],
+      "id": "339724e2e8be4887087382dc4f6af725a6b2be9574481f6bfeace3343de8992d",
+      "kind": "depends_on",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:DerivedFrom",
+        "rival_unresolved:Supports",
+        "refinement_projection_incompatible"
+      ],
+      "id": "f172af6616f65fca08d936e24ed264cb8b25eb10701e83870459ae0ef07311a1",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "semantic_proof_obligation_failed",
+        "refinement_projection_incompatible"
+      ],
+      "id": "0f057d8288fa2b6bd1a6bdcc0216048a4991627e77075cdeb25fc9bc3365d4eb",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "cae356048e9494ff4f75635c55c367026c093025eb802863080dccc8a9458ae6",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "selected_proposition_proof_missing"
+      ],
+      "id": "0e0fbd17ddb64745d074edabaff84ded1c9d5865d912ca4e0dfc4e40d962e8bb",
+      "kind": "supersedes",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "selected_proposition_proof_missing"
+      ],
+      "id": "981955dbd614e4d8bcce06038d5bcc76c9d831c8f343b39659031679fa8d7348",
+      "kind": "supersedes",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "selected_proposition_proof_missing"
+      ],
+      "id": "29883e5ddbf217a6fa40eab0cc0aaf4c4db4008480fdf867d7aaacd46d326a3b",
+      "kind": "supersedes",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:Supports"
+      ],
+      "id": "98c1ed2820e544fbd8fa3f3b3d2a1a4f1ab97303dea7999abe38cb38a1cf4773",
+      "kind": "depends_on",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:DerivedFrom",
+        "rival_unresolved:Supports"
+      ],
+      "id": "3481702033bae2a7a1e52dea91d2378aa308e26fc7258c415a59b2fe78ab005b",
+      "kind": "depends_on",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "1ad46574cc5d8ef24fd43e40b09b8a99f96dbe5958b614d53a89257b2841dc15",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "proof_unavailable",
+        "refinement_projection_incompatible"
+      ],
+      "id": "46c03efd730789a0ba422ea0b683105661637e6d6fe7d395e682533b0b522625",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "2e6ed6b9da80b999a0ea995bf2d338ee3a88783153415a46da254b7979c7e163",
+      "kind": "supports",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:Extends",
+        "rival_unresolved:Supports"
+      ],
+      "id": "f616a6e0feea50a640a086ea2d48daa5fefa410be0db52e591d09015ab117b93",
+      "kind": "duplicates",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "id": "c7890d8b87cca9b517b2b13d3a20d8bc8aa4ecabf8ae0f368b5da52b93e6708c",
+      "new_reason": "no_saved_assessment",
+      "old_reason": "invalid_citation",
+      "status_preserved": "deferred"
+    },
+    {
+      "diagnostics": [],
+      "id": "e7be5356cfbcaa9b4d5b43dfac6900462f1e87d707908a2a3734359aa574549e",
+      "kind": "duplicates",
+      "new": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "old": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "proof_unavailable",
+        "refinement_projection_incompatible"
+      ],
+      "id": "cb7cb461e2641c351b49787814d94fefa401291f56383b6973e72bfe2a4c2f10",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "proof_unavailable",
+        "refinement_projection_incompatible"
+      ],
+      "id": "2339f06a336486aabb6fa0ec30bd378c55c99ac235317e03dc8d1fc29a43e722",
+      "kind": "extends",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "id": "309bed9376444230cdfefb97245c060498b1f6673f3e9dace7ce663d96cc5b54",
+      "new_reason": "no_saved_assessment",
+      "old_reason": "truncated",
+      "status_preserved": "deferred"
+    },
+    {
+      "id": "b206c0fc34392927475f20c839cea0a563a96097170e87dd64da6d5d956f7d2b",
+      "new_reason": "no_saved_assessment",
+      "old_reason": "invalid_citation",
+      "status_preserved": "deferred"
+    },
+    {
+      "diagnostics": [
+        "predicate_not_established",
+        "primary_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed",
+        "rival_unresolved:Extends"
+      ],
+      "id": "a0d083c79900e647dda1390e6006c4f2c20b8bd1bb51d87ba417f383391855cd",
+      "kind": "duplicates",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "subject_link_not_established",
+        "semantic_proof_obligation_failed"
+      ],
+      "id": "f388d8bcf6753718d210d6d77a95aeeb5bdad5b90a56177559196c79180c2639",
+      "kind": "depends_on",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "proof_unavailable",
+        "selected_proposition_proof_missing"
+      ],
+      "id": "d27284c3280e6e701f5ec0e73a7330affc5546173d21d32444f42ed3bbb471f0",
+      "kind": "supersedes",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "selected_proposition_proof_missing"
+      ],
+      "id": "7f50d3ba79ce13156660182088ed69b101f23bb1af1d4d974138ccd26425b37b",
+      "kind": "supersedes",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "selected_proposition_proof_missing"
+      ],
+      "id": "a88ca3dd1333577172cf4d9f34cdd290ca2bd950e7a5ee3561d6f7313bf0a0a9",
+      "kind": "supersedes",
+      "new": {
+        "admission": "suggested",
+        "reason": "ambiguous_primary"
+      },
+      "old": {
+        "admission": "verified",
+        "reason": "grounded"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "proof_unavailable",
+        "selected_proposition_proof_missing"
+      ],
+      "id": "cf473cac274c1506c9bbbc1dab5815a60f7f93162f96e9fabf328a4f22a8adc4",
+      "kind": "supersedes",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    },
+    {
+      "diagnostics": [
+        "primary_kind_or_direction_disagreement",
+        "independent_reading_disagreement",
+        "predicate_not_established",
+        "primary_not_established",
+        "directional_roles_not_established",
+        "proof_unavailable",
+        "selected_proposition_proof_missing"
+      ],
+      "id": "8ce950eb9383f9616937eb309f181ad26153f6e227e39d73d12ddee868e85478",
+      "kind": "supersedes",
+      "new": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "old": {
+        "admission": "suggested",
+        "reason": "semantic_interpretation_mismatch"
+      },
+      "diagnostic_publication": "suggested"
+    }
+  ],
+  "saved_assessments": 71,
+  "admission_note": "Verified is the pure native evidence-assessment return value. Muse diagnostic publication is capped to Suggested by storage. This replay persists no records and dispatches no providers."
+}

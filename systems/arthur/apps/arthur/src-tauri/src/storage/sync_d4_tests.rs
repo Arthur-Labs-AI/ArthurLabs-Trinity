@@ -2,7 +2,6 @@
 use super::*;
 fn peer(id: Uuid, other: Uuid) -> Peer {
     let p = bare(id, other);
-    f::install_d4(&p.store);
     p
 }
 fn transfer(a: &Peer, b: &Peer) {
@@ -241,9 +240,7 @@ fn d4_10_empty_origin_is_not_implicit_disclosure_authority() {
 #[test]
 fn d4_10_unattributed_legacy_knowledge_cannot_escape_an_empty_scope() {
     let a = Peer::graph(A, B);
-    f::install_g3(&a.store);
-    f::install_history(&a.store);
-    f::install_d4(&a.store);
+    f::install_import(&a.store);
     assert_eq!(a.count("sync_origins"), 0);
     assert!(a.count("knowledge_objects") > 0);
     let s = context(&a, &BTreeSet::new());
@@ -374,7 +371,7 @@ fn d4_12_13_supported_snapshot_merges_existing_knowledge_and_foreign_provenance(
     f::open_proposal(&a.store);
     let (snapshot, _, s) = capture(&a, &b, 4012);
     let image = decode(&snapshot.bytes).unwrap();
-    assert_eq!(image.profile, BOOTSTRAP_D4_PROFILE);
+    assert_eq!(image.profile, BOOTSTRAP_PROFILE);
     assert!(image.origin_metadata.iter().any(|m| m["kind"] == "facet"));
     assert!(image
         .origin_metadata

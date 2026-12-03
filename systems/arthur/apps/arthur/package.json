@@ -1,6 +1,6 @@
 {
   "name": "@arthur/app",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A.R.T.H.U.R. product application: one Tauri v2 + React shell for Linux, Windows and (later) Android.",
   "license": "UNLICENSED",
@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.1",
+    "qrcode-generator": "2.0.4",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

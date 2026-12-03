@@ -6,12 +6,16 @@ import { EvolutionScreen } from "../features/lineage/EvolutionScreen";
 import { MobileApp } from "../features/mobile/MobileApp";
 import { AskScreen } from "../features/recall/AskScreen";
 import { ReviewScreen } from "../features/review/ReviewScreen";
+import { useProjects } from "../features/projects/projects-context";
+import { MobileSetupFlow } from "../features/setup/MobileSetupFlow";
 import { SetupFlow } from "../features/setup/SetupFlow";
 import { useAiConfig } from "../features/setup/ai-config-context";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
 import { useArthurClient } from "../hooks/use-arthur-client";
 import { useLayoutMode } from "./layout-mode";
 import { useNavigation } from "./navigation";
+import { NexusStudio } from "../features/studio/NexusStudio";
+import { SentrySetup } from "../features/studio/SentrySetup";
 import { Shell } from "./Shell";
 
 /** Marginalia Desktop: the rail and the three-region screens. Unchanged by the mobile shell. */
@@ -26,23 +30,29 @@ function DesktopApp() {
       {screen === "review" && <ReviewScreen />}
       {screen === "ask" && <AskScreen />}
       {screen === "settings" && <SettingsScreen />}
+      {screen === "studio" && <NexusStudio />}
+      {screen === "sentry" && <SentrySetup />}
       <CaptureDialog />
     </Shell>
   );
 }
 
 /**
- * One application, two presentations. Both read the same client, hooks, contracts and navigation state, so resizing
- * a window across the breakpoint keeps the user's place; only the presentation changes.
+ * Mobile clients capture and sync without the processing setup. Desktop keeps both responsive presentations;
+ * resizing its window across the breakpoint keeps the user's place and processing tools.
  */
 export function App() {
-  const mobile = useLayoutMode() === "mobile";
+  const narrow = useLayoutMode() === "mobile";
   const ai = useAiConfig();
   const client = useArthurClient();
-  // First run: Setup comes before anything else. While the native configuration is still being read nothing is drawn, so the app
-  // never flashes before Setup. (The in-memory preview client answers in the same tick, so it draws straight away.) If the
-  // configuration cannot be read at all, Arthur opens normally and every capability reports its own state.
+  const projects = useProjects();
+  const captureOnly = client.kind === "mobile";
+  const mobile = captureOnly || narrow;
+  const needsNamedProject = ai.config?.defaultGraphEmbedding != null && projects.status === "ready" && !projects.projects.some((project) => !project.isInbox);
+  // Capture devices need the project inventory, but never wait for processing-provider setup.
   if (ai.status === "loading" && client.kind !== "preview") return null;
-  if (ai.status === "ready" && ai.config && !ai.config.setupCompleted) return <SetupFlow />;
+  if (ai.status === "ready" && ai.config && !ai.config.setupCompleted) return captureOnly ? <MobileSetupFlow /> : <SetupFlow />;
+  if (projects.status === "loading" && client.kind !== "preview") return null;
+  if (!captureOnly && needsNamedProject) return <SetupFlow />;
   return mobile ? <MobileApp /> : <DesktopApp />;
 }

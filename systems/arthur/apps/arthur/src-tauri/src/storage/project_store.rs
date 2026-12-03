@@ -20,6 +20,8 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde::ser::SerializeStruct;
 use serde::{Serialize, Serializer};
 
+use crate::graph_v2::project::Availability;
+
 use super::capture_store::{now_rfc3339, Capture, CaptureStore, StoreError};
 use super::knowledge_store::{get_object_in, KnowledgeObject};
 use super::migrations::INBOX_PROJECT_ID;
@@ -65,6 +67,16 @@ pub struct ProjectGraph {
     pub external_objects: Vec<ExternalObject>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MoveConflict {
+    pub relation_id: String,
+    pub kind: String,
+    pub other_object_id: String,
+    pub other_title: String,
+    pub other_project_id: String,
+}
+
 /// Why a project operation failed. `code()` mirrors `PROJECT_ERROR_CODES` in `packages/contracts/projects.ts`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProjectError {
@@ -75,6 +87,11 @@ pub enum ProjectError {
     NameTaken,
     ProjectArchived,
     InboxProtected,
+    EmbeddingSelectionRequired,
+    EmbeddingUnavailable(Availability),
+    EmbeddingLocked,
+    GraphPaused,
+    ManualEdgeConflict(Vec<MoveConflict>),
     Storage(String),
 }
 
@@ -88,6 +105,11 @@ impl ProjectError {
             ProjectError::NameTaken => "project_name_taken",
             ProjectError::ProjectArchived => "project_archived",
             ProjectError::InboxProtected => "inbox_protected",
+            ProjectError::EmbeddingSelectionRequired => "graph_embedding_selection_required",
+            ProjectError::EmbeddingUnavailable(_) => "graph_embedding_unavailable",
+            ProjectError::EmbeddingLocked => "graph_embedding_locked",
+            ProjectError::GraphPaused => "graph_paused",
+            ProjectError::ManualEdgeConflict(_) => "manual_edge_move_conflict",
             ProjectError::Storage(_) => "storage_failed",
         }
     }
@@ -103,6 +125,17 @@ impl ProjectError {
             ProjectError::NameTaken => "Another project already has that name.".into(),
             ProjectError::ProjectArchived => "That project is archived. Restore it first.".into(),
             ProjectError::InboxProtected => "The Inbox cannot be renamed or archived.".into(),
+            ProjectError::EmbeddingSelectionRequired => "Choose an embedding model and confirm the locked selection and any required cloud permission.".into(),
+            ProjectError::EmbeddingUnavailable(status) => match status {
+                Availability::Unsupported => "This installation has no supported local embedding runtime for that model.",
+                Availability::NotConfigured => "Add the provider credential in AI settings, then retry.",
+                Availability::InvalidCredential => "The provider rejected the credential. Update it in AI settings, then retry.",
+                Availability::Unreachable => "The provider could not be reached. Check your connection and retry.",
+                _ => "The embedding model is currently unavailable for this account.",
+            }.into(),
+            ProjectError::EmbeddingLocked => "The embedding model is already locked for this project.".into(),
+            ProjectError::GraphPaused => "Cognitive Graph setup is paused for this project.".into(),
+            ProjectError::ManualEdgeConflict(_) => "This move would leave manual relations across projects. Review the listed relations or choose a destination shared by their ideas.".into(),
             ProjectError::Storage(reason) => format!("The project could not be saved: {reason}"),
         }
     }
@@ -119,9 +152,24 @@ impl std::error::Error for ProjectError {}
 /// Serialized as `{ code, message }`, matching `ProjectErrorPayload`.
 impl Serialize for ProjectError {
     fn serialize<S: Serializer>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error> {
-        let mut state = serializer.serialize_struct("ProjectError", 2)?;
+        let mut state = serializer.serialize_struct(
+            "ProjectError",
+            if matches!(
+                self,
+                Self::EmbeddingUnavailable(_) | Self::ManualEdgeConflict(_)
+            ) {
+                3
+            } else {
+                2
+            },
+        )?;
         state.serialize_field("code", self.code())?;
         state.serialize_field("message", &self.message())?;
+        match self {
+            Self::EmbeddingUnavailable(status) => state.serialize_field("availability", status)?,
+            Self::ManualEdgeConflict(relations) => state.serialize_field("relations", relations)?,
+            _ => {}
+        }
         state.end()
     }
 }
@@ -171,7 +219,7 @@ fn project_in(connection: &Connection, id: &str) -> Res<Project> {
 }
 
 /// A project that exists and accepts new rows.
-fn open_project_in(connection: &Connection, id: &str) -> Res<Project> {
+pub(super) fn open_project_in(connection: &Connection, id: &str) -> Res<Project> {
     let project = project_in(connection, id)?;
     if project.archived_at.is_some() {
         return Err(ProjectError::ProjectArchived);
@@ -236,55 +284,37 @@ impl CaptureStore {
 
     pub fn create_project(&self, name: &str) -> Res<Project> {
         let name = clean_name(name)?;
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let result = create_project_in(&transaction, &name)?;
-        transaction.commit()?;
-        Ok(result)
+        self.journaled_write(|w| w.domain(|c| create_project_in(c, &name)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     pub fn rename_project(&self, id: &str, name: &str) -> Res<Project> {
         let name = clean_name(name)?;
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let result = rename_project_in(&transaction, id, &name)?;
-        transaction.commit()?;
-        Ok(result)
+        self.journaled_write(|w| w.domain(|c| rename_project_in(c, id, &name)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Archives a project. Idempotent. If it was the active project the active project becomes the Inbox.
     pub fn archive_project(&self, id: &str) -> Res<Project> {
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let result = archive_project_in(&transaction, id)?;
-        transaction.commit()?;
-        Ok(result)
+        self.journaled_write(|w| w.domain(|c| archive_project_in(c, id)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     pub fn restore_project(&self, id: &str) -> Res<Project> {
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let result = restore_project_in(&transaction, id)?;
-        transaction.commit()?;
-        Ok(result)
+        self.journaled_write(|w| w.domain(|c| restore_project_in(c, id)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Moves a capture. Its content, source and time are untouched, and so are the objects already distilled from it.
     pub fn move_capture(&self, capture_id: &str, project_id: &str) -> Res<Capture> {
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let result = move_capture_in(&transaction, capture_id, project_id)?;
-        transaction.commit()?;
-        Ok(result)
+        self.journaled_write(|w| w.domain(|c| move_capture_in(c, capture_id, project_id)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Moves a knowledge object. One column changes: no revision, no provenance rewrite, no copy, same id.
     pub fn move_knowledge_object(&self, object_id: &str, project_id: &str) -> Res<KnowledgeObject> {
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let result = move_knowledge_object_in(&transaction, object_id, project_id)?;
-        transaction.commit()?;
-        Ok(result)
+        self.journaled_write(|w| w.domain(|c| move_knowledge_object_in(c, object_id, project_id)))
+            .map_err(super::journal::JournaledError::flatten)
     }
 
     /// The project of an object, or `None` when the object does not exist.
@@ -299,17 +329,27 @@ impl CaptureStore {
             .optional()?)
     }
 
-    /// The active project. Falls back to the Inbox when none is stored or the stored one is archived or missing.
+    /// The active project. Prefers a named project when there is no stored open project.
     pub fn active_project_id(&self) -> Res<String> {
         let connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
         let stored: Option<String> = connection
             .query_row(
-                "SELECT a.project_id FROM active_project a JOIN projects p ON p.id = a.project_id WHERE p.archived_at IS NULL",
-                [],
+                "SELECT a.project_id FROM active_project a JOIN projects p ON p.id = a.project_id
+                 WHERE p.archived_at IS NULL AND (p.id <> ?1
+                   OR EXISTS (SELECT 1 FROM captures c WHERE c.project_id = p.id)
+                   OR EXISTS (SELECT 1 FROM knowledge_objects o WHERE o.project_id = p.id))",
+                [INBOX_PROJECT_ID],
                 |row| row.get(0),
             )
             .optional()?;
-        Ok(stored.unwrap_or_else(|| INBOX_PROJECT_ID.to_string()))
+        if let Some(id) = stored {
+            return Ok(id);
+        }
+        Ok(connection.query_row(
+            "SELECT id FROM projects WHERE archived_at IS NULL AND id <> ?1 ORDER BY seq LIMIT 1",
+            [INBOX_PROJECT_ID],
+            |row| row.get(0),
+        ).optional()?.unwrap_or_else(|| INBOX_PROJECT_ID.to_string()))
     }
 
     /// Persists the active project (durably: the store syncs on commit). Rejects a missing or archived project.
@@ -376,14 +416,29 @@ impl CaptureStore {
 
 /// Shared domain body; the caller owns transaction and commit.
 pub(super) fn create_project_in(connection: &Connection, name: &str) -> Res<Project> {
+    create_project_row(connection, name, None)
+}
+
+pub(super) fn create_project_row(
+    connection: &Connection,
+    name: &str,
+    embedding: Option<&str>,
+) -> Res<Project> {
     let name = clean_name(name)?;
     ensure_name_free(connection, &name, None)?;
     let id = uuid::Uuid::new_v4().to_string();
     let now = now_rfc3339()?;
-    connection.execute(
-        "INSERT INTO projects (id, name, created_at, updated_at) VALUES (?1, ?2, ?3, ?3)",
-        params![id, name, now],
-    )?;
+    if let Some(embedding) = embedding {
+        connection.execute(
+            "INSERT INTO projects (id, name, created_at, updated_at, graph_embedding) VALUES (?1, ?2, ?3, ?3, ?4)",
+            params![id, name, now, embedding],
+        )?;
+    } else {
+        connection.execute(
+            "INSERT INTO projects (id, name, created_at, updated_at) VALUES (?1, ?2, ?3, ?3)",
+            params![id, name, now],
+        )?;
+    }
     let project = project_in(connection, &id)?;
     Ok(project)
 }
@@ -474,6 +529,10 @@ pub(super) fn move_knowledge_object_in(
     project_id: &str,
 ) -> Res<KnowledgeObject> {
     open_project_in(connection, project_id)?;
+    let object = get_object_in(connection, object_id)?.ok_or(ProjectError::ObjectNotFound)?;
+    if object.project_id != project_id {
+        super::graph_v2_store::guard_manual_move(connection, &object, project_id)?;
+    }
     let moved = connection.execute(
         "UPDATE knowledge_objects SET project_id = ?2 WHERE id = ?1",
         params![object_id, project_id],
@@ -504,7 +563,7 @@ mod tests {
     use crate::storage::relation_store::NewRelation;
 
     fn store() -> CaptureStore {
-        CaptureStore::open_in_memory().unwrap()
+        CaptureStore::open_v9_in_memory().unwrap()
     }
 
     fn capture_in(store: &CaptureStore, project: Option<&str>, text: &str) -> Capture {
@@ -708,12 +767,12 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("arthur.db");
         let nexus = {
-            let store = CaptureStore::open(&path).unwrap();
+            let store = CaptureStore::open_v9(&path).unwrap();
             let nexus = store.create_project("Nexus").unwrap();
             assert_eq!(store.set_active_project(&nexus.id).unwrap(), nexus.id);
             nexus
         };
-        let reopened = CaptureStore::open(&path).unwrap();
+        let reopened = CaptureStore::open_v9(&path).unwrap();
         assert_eq!(
             reopened.active_project_id().unwrap(),
             nexus.id,

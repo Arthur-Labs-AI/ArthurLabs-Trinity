@@ -1,0 +1,10 @@
+0 AXWindow | Arthur Studio — Remediation Review | 
+5 AXGroup | Welcome to Arthur | 
+6 AXStaticText |  | Arthur Studio
+7 AXHeading | Welcome to Arthur | 1
+8 AXStaticText |  | Welcome to Arthur
+10 AXStaticText |  | Your knowledge stays locally on this device.
+12 AXStaticText |  | Arthur can connect to an AI provider to organize what you capture, understand your voice and answer questions from your own ideas. None of that is required to start: you can capture by typing right away.
+13 AXButton | Connect AI | 
+14 AXButton | Set up later | 
+20 AXStaticText |  | Arthur Studio — Remediation Review

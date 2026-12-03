@@ -37,6 +37,29 @@ describe("mobile shell and navigation", () => {
     expect(await screen.findByRole("heading", { name: /Your thoughts, expanded/ })).toBeTruthy();
   });
 
+  it("keeps Trinity selected across the narrow layout and restores the Studio tab", async () => {
+    const client = createPreviewClient();
+    mobile({ ...client, nexusStudio: async () => ({
+      run: null, latestExport: null,
+      defaults: { nodePath: "/node", cliPath: "/nexus.cjs", projectsRoot: "/Projects", workspace: "", promptPath: "" },
+    }) }, "ideas");
+    await screen.findByRole("heading", { name: "Ideas", level: 1 });
+    fireEvent.click(screen.getByRole("button", { name: "Arthur Studio" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Switch workspace" })).getByRole("button", { name: /^Arthur Trinity/ }));
+    expect(await screen.findByRole("heading", { name: "Arthur Trinity", level: 1 })).toBeTruthy();
+    expect(screen.queryByRole("navigation", { name: "Primary" })).toBeNull();
+
+    act(() => phone.setWidth(1200));
+    expect(await screen.findByRole("complementary", { name: "Sidebar" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Arthur Trinity", level: 1 })).toBeTruthy();
+    act(() => phone.setWidth(390));
+    await waitFor(() => expect(screen.queryByRole("complementary", { name: "Sidebar" })).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "Arthur Trinity" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Switch workspace" })).getByRole("button", { name: /^Arthur Studio/ }));
+    expect(await screen.findByRole("heading", { name: "Ideas", level: 1 })).toBeTruthy();
+    expect(tab("Ideas").getAttribute("aria-current")).toBe("page");
+  });
+
   it("picks the layout from the width alone and keeps the user's place when the width crosses the breakpoint", async () => {
     mobile(createPreviewClient({ distillation: NOTHING }));
     fireEvent.click(tab("Ideas"));
@@ -147,7 +170,7 @@ describe("Home capture states", () => {
     expect(screen.getByRole("timer")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Stop and save/ }));
     expect(await screen.findByText("Transcribing…")).toBeTruthy();
-    expect(screen.getByText(/It isn’t kept/)).toBeTruthy();
+    expect(screen.getByText(/The audio is deleted after transcription unless a retry is available/)).toBeTruthy();
     await act(async () => transcript.resolve(undefined as never));
     expect(await screen.findByText(/waiting to organize|Arthur is organizing/)).toBeTruthy();
     await act(async () => organize.resolve(undefined as never));
@@ -525,14 +548,13 @@ describe("Evolution", () => {
 });
 
 describe("Settings", () => {
-  it("opens from the top-right control, says only what is true, and Back returns", async () => {
+  it("keeps voice, recall, evolution, sync, and appearance in the phone settings", async () => {
     mobile(createPreviewClient({ distillation: NOTHING, info: { appVersion: "1.2.3", platform: "linux" } }));
     fireEvent.click(await screen.findByRole("button", { name: "Settings" }));
     const page = await screen.findByRole("region", { name: "Settings" });
-    expect(page.textContent).toContain("Knowledge stored locally");
+    expect(within(page).getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(["Voice recording", "Semantic Recall", "Thought Evolution", "Sync", "Appearance"]);
     expect(page.textContent).toContain("Speech is transcribed by a cloud speech service");
-    expect(page.textContent).toContain("send the text of your captures and ideas to a cloud model");
-    await waitFor(() => expect(page.textContent).toContain("1.2.3"));
+    expect(page.textContent).not.toContain("1.2.3");
     expect(page.textContent).not.toMatch(/never leaves|no data leaves|fully local|on-device ai|home node|sync(ed|ing)? (is|with)/i);
     fireEvent.click(within(page).getByRole("button", { name: "Back" }));
     await waitFor(() => expect(screen.queryByRole("region", { name: "Settings" })).toBeNull());

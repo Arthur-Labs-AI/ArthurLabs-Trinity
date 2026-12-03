@@ -1,0 +1,23 @@
+{
+  "cg2.semantic.scr.muse.1": {
+    "requests": 493,
+    "input_tokens": 856021,
+    "output_tokens": 208057,
+    "provider_reported_cost": 0,
+    "go_allowance_consumed": 0.07957892999999998
+  },
+  "cg2.verification.scr.muse-diagnostic.2": {
+    "requests": 78,
+    "input_tokens": 115498,
+    "output_tokens": 66119,
+    "provider_reported_cost": 0,
+    "go_allowance_consumed": 0.020678019999999984
+  },
+  "additional_native_configured_microusd": 182926,
+  "additional_unresolved_microusd": 0,
+  "outstanding_reserved_microusd": 0,
+  "historical_unresolved_microusd_preserved": 201957,
+  "drex_configured_microusd": 30677,
+  "muse_s2_configured_microusd": 127439,
+  "muse_p4_configured_microusd": 24810
+}

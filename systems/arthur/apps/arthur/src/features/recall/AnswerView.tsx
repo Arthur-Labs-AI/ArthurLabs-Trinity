@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { AnswerParagraph, CognitiveAnswer } from "@arthur/contracts";
 import { Icon } from "../../components/icons";
 import { TEMPORAL_NOTES, markersFor, type EvidenceIndex, type Marker } from "./evidence-model";
+import { useT, translate } from "../../i18n";
 
 /**
  * The paragraphs of an answer, each with the evidence it rests on shown as small margin references (E1, E3 · earlier). A reference
@@ -23,6 +24,7 @@ export function AnswerParagraphs({
   onHover: (handle: string | null) => void;
   muted?: boolean;
 }): ReactNode {
+  const t = useT();
   return (
     <div className={muted ? "ans-body muted" : "ans-body"}>
       {paragraphs.map((paragraph, at) => {
@@ -34,7 +36,7 @@ export function AnswerParagraphs({
             <p className="ans-text">{paragraph.text}</p>
             <div className="ans-margin">
               {markers.length > 0 && (
-                <ul className="ans-refs" aria-label="Based on">
+                <ul className="ans-refs" aria-label={t("Based on")}>
                   {markers.map((marker) => (
                     <li key={marker.handle}>
                       <button
@@ -42,7 +44,7 @@ export function AnswerParagraphs({
                         className="ans-ref"
                         data-historical={marker.historical || undefined}
                         data-active={activeHandle === marker.entry || undefined}
-                        aria-label={`Evidence ${marker.handle}: ${marker.description}`}
+                        aria-label={translate("Evidence {handle}: {description}", { handle: marker.handle, description: marker.description })}
                         onClick={(event) => onMark(marker, event.currentTarget)}
                         onMouseEnter={() => onHover(marker.entry)}
                         onMouseLeave={() => onHover(null)}
@@ -70,11 +72,12 @@ export function AnswerParagraphs({
 }
 
 export function Gaps({ answer }: { answer: CognitiveAnswer }) {
+  const t = useT();
   const gaps = answer.answer?.gaps ?? [];
   if (gaps.length === 0) return null;
   return (
     <div className="ans-gaps">
-      <b>Not covered by what you’ve written</b>
+      <b>{t("Not covered by what you’ve written")}</b>
       <ul>
         {gaps.map((gap, at) => (
           <li key={at}>{gap}</li>

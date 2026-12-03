@@ -1,0 +1,114 @@
+{
+  "source_supported_references": 14,
+  "source_supported_selected": 8,
+  "reference_idea_pairs": 9,
+  "scenarios": {
+    "default": {
+      "unique_claim_pairs": 744,
+      "idea_pairs": 282,
+      "selected_slots": 1622,
+      "object_slots": 561,
+      "source_supported_reference_selected": [
+        "R01",
+        "R05",
+        "R06",
+        "R10"
+      ]
+    },
+    "claim_slots": {
+      "unique_claim_pairs": 1083,
+      "idea_pairs": 356,
+      "selected_slots": 1622,
+      "object_slots": 0,
+      "source_supported_reference_selected": [
+        "R01",
+        "R05",
+        "R06",
+        "R09",
+        "R10"
+      ]
+    },
+    "budget60": {
+      "unique_claim_pairs": 1126,
+      "idea_pairs": 360,
+      "selected_slots": 2400,
+      "object_slots": 707,
+      "source_supported_reference_selected": [
+        "R01",
+        "R05",
+        "R06",
+        "R09",
+        "R10"
+      ]
+    },
+    "budget80": {
+      "unique_claim_pairs": 1553,
+      "idea_pairs": 412,
+      "selected_slots": 3200,
+      "object_slots": 766,
+      "source_supported_reference_selected": [
+        "R01",
+        "R05",
+        "R06",
+        "R09",
+        "R10",
+        "R13"
+      ]
+    },
+    "budget120": {
+      "unique_claim_pairs": 2347,
+      "idea_pairs": 480,
+      "selected_slots": 4800,
+      "object_slots": 884,
+      "source_supported_reference_selected": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R09",
+        "R10",
+        "R13",
+        "R14"
+      ]
+    }
+  },
+  "s1": {
+    "{'outcome': 'no_relation'}": 784,
+    "{'outcome': 'relation', 'kind': 'extends', 'direction': 'b_to_a'}": 1,
+    "{'outcome': 'relation', 'kind': 'duplicates', 'direction': 'symmetric'}": 3,
+    "{'outcome': 'relation', 'kind': 'contradicts', 'direction': 'symmetric'}": 1,
+    "{'outcome': 'relation', 'kind': 'supports', 'direction': 'b_to_a'}": 3,
+    "{'outcome': 'relation', 'kind': 'supports', 'direction': 'a_to_b'}": 4
+  },
+  "s2": {
+    "{'outcome': 'no_relation'}": 764,
+    "{'outcome': 'relation', 'kind': 'duplicates', 'direction': 'symmetric'}": 1,
+    "{'outcome': 'relation', 'kind': 'depends_on', 'direction': 'a_to_b'}": 3,
+    "{'outcome': 'relation', 'kind': 'supports', 'direction': 'b_to_a'}": 9,
+    "{'outcome': 'relation', 'kind': 'extends', 'direction': 'b_to_a'}": 4,
+    "{'outcome': 'relation', 'kind': 'extends', 'direction': 'a_to_b'}": 2,
+    "{'outcome': 'abstain'}": 1,
+    "{'outcome': 'relation', 'kind': 'supports', 'direction': 'a_to_b'}": 11,
+    "{'outcome': 'relation', 'kind': 'derived_from', 'direction': 'b_to_a'}": 1
+  },
+  "language": {
+    "en/en": {
+      "selected": 400,
+      "s1_positive": 2,
+      "s2_positive": 12
+    },
+    "bg/bg": {
+      "selected": 334,
+      "s1_positive": 0,
+      "s2_positive": 3
+    },
+    "bg/en": {
+      "selected": 62,
+      "s1_positive": 10,
+      "s2_positive": 16
+    }
+  }
+}

@@ -1,4 +1,4 @@
-//! The provider boundary of the identity core: a trait with no implementation here. Phase 2 may adapt a live classifier (JEV or other)
+//! The provider boundary of the identity core: a trait with no implementation here. Phase 2 may adapt a live classifier
 //! behind it; tests use `fake`. Synchronous on purpose: the pure core never awaits. An async adapter runs the call first and hands the
 //! finished `ClassifierOutput` (or failure) to the core.
 

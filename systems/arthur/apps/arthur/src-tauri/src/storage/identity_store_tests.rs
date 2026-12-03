@@ -33,6 +33,11 @@ pub(super) fn fx() -> Fx {
     fx_in(CaptureStore::open_in_memory().unwrap())
 }
 
+/// A v9 store (no journal): for tests that seed rows by raw SQL or use legacy two-step flows.
+pub(super) fn fx_v9() -> Fx {
+    fx_in(CaptureStore::open_v9_in_memory().unwrap())
+}
+
 pub(super) fn fx_in(store: CaptureStore) -> Fx {
     let a = store
         .create(CreateCaptureInput {
@@ -337,7 +342,7 @@ fn a_decision_needs_a_distillation_run_and_existing_references() {
 
 #[test]
 fn the_audit_can_only_hold_ids_scores_and_known_names_never_text() {
-    let fx = fx();
+    let fx = fx_v9();
     let try_audit = |audit: DecisionAudit, vetoes: Vec<&str>| {
         fx.store.record_identity_decision(&IdentityDecisionInput {
             audit,
@@ -829,7 +834,7 @@ fn due_claims_are_reported_never_resolved_hidden_or_dropped() {
 
 #[test]
 fn invalid_state_changes_are_refused_by_the_schema() {
-    let fx = fx();
+    let fx = fx_v9();
     let pending = staged(&fx);
     let update = |set: &str| {
         sql(
@@ -1492,7 +1497,7 @@ fn the_future_pipeline_can_compose_everything_in_one_commit_and_an_interruption_
 
 #[test]
 fn a_revise_decision_cannot_describe_a_revision_that_does_not_exist_or_has_no_evidence() {
-    let fx = fx();
+    let fx = fx_v9();
     let r1 = current(&fx.store, &fx.mobile);
     let base = |result: &str| IdentityDecisionInput {
         capture_id: fx.b.id.clone(),

@@ -1,0 +1,208 @@
+{
+  "label": "measured (live run)",
+  "pressed_at": "2026-11-25T08:27:48.873885+00:00",
+  "bounded_completion_at": "2026-11-25T08:39:53.145544+00:00",
+  "bounded_completion_s": 724.3,
+  "time_to_first_typed_relation_s": 88.4,
+  "corpus": {
+    "ideas": 40,
+    "claims_complete_sources": 40,
+    "vectors": 150
+  },
+  "providers": {
+    "drex": {
+      "requests": 611,
+      "p50_s": 1.553,
+      "p95_s": 2.1,
+      "max_s": 3.317,
+      "busy_s": 944.7,
+      "peak_in_flight": 3,
+      "first_dispatch_s": 12.1,
+      "last_response_s": 684.1
+    },
+    "openai": {
+      "requests": 40,
+      "p50_s": 0.303,
+      "p95_s": 1.321,
+      "max_s": 1.734,
+      "busy_s": 17.6,
+      "peak_in_flight": 2,
+      "first_dispatch_s": 9.1,
+      "last_response_s": 135.0
+    },
+    "p1": {
+      "requests": 40,
+      "p50_s": 12.359,
+      "p95_s": 18.99,
+      "max_s": 33.024,
+      "busy_s": 523.9,
+      "peak_in_flight": 8,
+      "first_dispatch_s": 0.1,
+      "last_response_s": 130.7
+    },
+    "p4": {
+      "requests": 141,
+      "p50_s": 8.553,
+      "p95_s": 14.116,
+      "max_s": 17.93,
+      "busy_s": 1212.2,
+      "peak_in_flight": 6,
+      "first_dispatch_s": 69.8,
+      "last_response_s": 719.5
+    },
+    "s2": {
+      "requests": 397,
+      "p50_s": 5.417,
+      "p95_s": 9.874,
+      "max_s": 17.713,
+      "busy_s": 2320.9,
+      "peak_in_flight": 8,
+      "first_dispatch_s": 30.4,
+      "last_response_s": 705.6
+    }
+  },
+  "provider_families": {
+    "opencode": {
+      "peak_in_flight": 8,
+      "ceiling": 8,
+      "utilization_of_ceiling": 0.7
+    },
+    "drex": {
+      "peak_in_flight": 3,
+      "ceiling": 3,
+      "utilization_of_ceiling": 0.435
+    },
+    "openai": {
+      "peak_in_flight": 2,
+      "ceiling": 4,
+      "utilization_of_ceiling": 0.006
+    }
+  },
+  "max_concurrent_requests_all_providers": 12,
+  "unanswered_dispatches": {
+    "muse": 0,
+    "drex_openai": 0
+  },
+  "duplicate_dispatch_ids": {
+    "muse": 0,
+    "drex_openai": 0
+  },
+  "usage": {
+    "go_allowance": 0.130423,
+    "muse_tokens": {
+      "p1_in": 46521,
+      "p1_out": 68106,
+      "s2_in": 702249,
+      "s2_out": 196571,
+      "p4_in": 226625,
+      "p4_out": 128123
+    },
+    "drex_input_tokens": 3064338,
+    "drex_usd_at_0.03_per_M": 0.09193,
+    "embedding_input_tokens": 9233,
+    "drex_failures": {}
+  },
+  "native_ledger": {
+    "semantic_requests": {
+      "one:finished": 611,
+      "two:finished": 397
+    },
+    "request_failures": {
+      "one:None": 611,
+      "two:None": 395,
+      "two:invalid_source": 1,
+      "two:invalid_citation": 1
+    },
+    "estimated_usage_requests": 0,
+    "charged_microusd_configured": 201933,
+    "verification_attempts": {
+      "finished": 77
+    },
+    "duplicate_unordered_pair_classifications": 0,
+    "duplicate_attempt_rows": 0,
+    "duplicate_verification_attempts": 0
+  },
+  "reconciliation": {
+    "s2_audit_vs_db": [
+      397,
+      397
+    ],
+    "drex_timing_vs_db": [
+      611,
+      611
+    ]
+  },
+  "jobs": {
+    "stale": 58,
+    "partial": 40
+  },
+  "job_reasons": {
+    "claim_projection_published": 40,
+    "claims_incomplete": 40,
+    "source_or_lease_changed": 40,
+    "claim_index_prepared": 40,
+    "discovery_claims_incomplete": 32,
+    "semantic_retrieval_incomplete": 36,
+    "candidate_coverage_bounded": 128,
+    "shared_pair_pending_or_requires_review": 3,
+    "partner_awaiting_index": 12,
+    "verification_Truncated": 3,
+    "classification_InvalidSource": 3,
+    "classification_unresolved": 8,
+    "classification_InvalidCitation": 3
+  },
+  "discovery_deltas": 18,
+  "worker_steps": {
+    "Stale": 40,
+    "Pending": 40,
+    "Partial": 134,
+    "no_lease": 89
+  },
+  "relations": {
+    "total": 77,
+    "status": {
+      "suggested:ambiguous_primary": 40,
+      "suggested:semantic_interpretation_mismatch": 32,
+      "suggested:grounded": 4,
+      "deferred:truncated": 1
+    },
+    "kind": {
+      "supports": 35,
+      "extends": 15,
+      "duplicates": 6,
+      "depends_on": 14,
+      "supersedes": 7
+    }
+  },
+  "routing": {
+    "observations": 1463,
+    "closed_negatives": 1066,
+    "escalated": 397,
+    "no_s1_answer": 0,
+    "audit_sampled": 113,
+    "audit_s2_positive": 4,
+    "closed_strata": {
+      "routine": 771,
+      "single_channel": 60,
+      "mixed_language": 165,
+      "near_threshold": 70
+    },
+    "escalation_reasons": {
+      "negative_audit": 113,
+      "low_confidence": 142,
+      "high_consequence": 126,
+      "missing_evidence": 29,
+      "competing_kinds": 8,
+      "explicit_prerequisite": 1
+    }
+  },
+  "spend_ledger": {
+    "step_holds": 303,
+    "step_reserved_microusd": 36360000,
+    "settled_steps": 303,
+    "settled_reported_microusd": 268782,
+    "settled_unresolved_microusd": 0,
+    "unsettled_step_holds": 0
+  },
+  "timeline_points": 880
+}

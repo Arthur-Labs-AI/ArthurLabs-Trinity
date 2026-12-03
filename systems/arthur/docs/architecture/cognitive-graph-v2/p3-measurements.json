@@ -1,0 +1,3521 @@
+{
+  "schema": "cg2.p3.measurements.1",
+  "mode": "scripted",
+  "production_qualification": "NOT_RUN",
+  "source": {
+    "base_revision": "b2e54ca418f4d3894cd1813a212d4b3ed8f546f9",
+    "p3_overlay": true,
+    "note": "P0 nested metadata records the base SHA; the P3 overlay is the implementation commit identified in p3.md.",
+    "implementation_commit": "b7f447ea81e3875c15e70fc327d6f390a6c0c428"
+  },
+  "live": {
+    "classification": "NOT_RUN",
+    "calibration": "NOT_RUN",
+    "provider_capability_acceptance": "NOT_RUN",
+    "extraction": "NOT_RUN",
+    "embeddings": "NOT_RUN",
+    "billable_usd": 0
+  },
+  "splits": [
+    {
+      "audit": {
+        "eligible": 11,
+        "estimated_false_negative_fraction": 0.6363636363636364,
+        "estimated_positive_total": 7.0,
+        "raw_recovery_rate": 0.6363636363636364,
+        "recovered": 7,
+        "reviewed": 11,
+        "sampled": 11
+      },
+      "billable_usd": 0,
+      "budget_exhaustion_rate": 0,
+      "combined": {
+        "candidate_claim": {
+          "status": "NOT_RUN"
+        },
+        "candidate_contradiction": {
+          "status": "NOT_RUN"
+        },
+        "candidate_object": {
+          "status": "NOT_RUN"
+        },
+        "classification": {
+          "result": {
+            "admissible_accuracy": 1.0,
+            "confusion": {
+              "contradicts": {
+                "contradicts": 1
+              },
+              "depends_on": {
+                "depends_on": 1
+              },
+              "derived_from": {
+                "derived_from": 1
+              },
+              "duplicates": {
+                "duplicates": 1
+              },
+              "extends": {
+                "extends": 1
+              },
+              "no_relation": {
+                "no_relation": 4
+              },
+              "supersedes": {
+                "supersedes": 1
+              },
+              "supports": {
+                "supports": 1
+              }
+            },
+            "direction_accuracy": 1.0,
+            "direction_correct": 5,
+            "direction_eligible": 5,
+            "macro_f1": 1.0,
+            "micro_relation_f1": 1.0,
+            "micro_relation_precision": 1.0,
+            "micro_relation_recall": 1.0,
+            "per_class": {
+              "contradicts": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "depends_on": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "derived_from": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "duplicates": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "extends": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "no_relation": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 7,
+                  "tp": 4
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "supersedes": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "supports": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              }
+            },
+            "strict_accuracy": 1.0
+          },
+          "status": "SCORED"
+        },
+        "classification_by_language": {
+          "result": {
+            "bg": {
+              "admissible_accuracy": 1.0,
+              "confusion": {
+                "contradicts": {
+                  "contradicts": 1
+                },
+                "no_relation": {
+                  "no_relation": 2
+                },
+                "supersedes": {
+                  "supersedes": 1
+                }
+              },
+              "direction_accuracy": 1.0,
+              "direction_correct": 1,
+              "direction_eligible": 1,
+              "macro_f1": 1.0,
+              "micro_relation_f1": 1.0,
+              "micro_relation_precision": 1.0,
+              "micro_relation_recall": 1.0,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 3,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 2,
+                    "tp": 2
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 3,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 1.0
+            },
+            "en": {
+              "admissible_accuracy": 1.0,
+              "confusion": {
+                "depends_on": {
+                  "depends_on": 1
+                },
+                "derived_from": {
+                  "derived_from": 1
+                },
+                "duplicates": {
+                  "duplicates": 1
+                },
+                "no_relation": {
+                  "no_relation": 2
+                },
+                "supports": {
+                  "supports": 1
+                }
+              },
+              "direction_accuracy": 1.0,
+              "direction_correct": 3,
+              "direction_eligible": 3,
+              "macro_f1": 1.0,
+              "micro_relation_f1": 1.0,
+              "micro_relation_precision": 1.0,
+              "micro_relation_recall": 1.0,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 6,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 5,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 5,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 5,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 6,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 2
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 6,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 5,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                }
+              },
+              "strict_accuracy": 1.0
+            },
+            "mixed": {
+              "admissible_accuracy": 1.0,
+              "confusion": {
+                "extends": {
+                  "extends": 1
+                }
+              },
+              "direction_accuracy": 1.0,
+              "direction_correct": 1,
+              "direction_eligible": 1,
+              "macro_f1": 1.0,
+              "micro_relation_f1": 1.0,
+              "micro_relation_precision": 1.0,
+              "micro_relation_recall": 1.0,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 0,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": null,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 1.0
+            }
+          },
+          "status": "SCORED"
+        },
+        "extraction": {
+          "status": "NOT_RUN"
+        },
+        "graph": {
+          "status": "NOT_RUN"
+        },
+        "metadata": {
+          "corpus_sha256": "f3a59e3d780544056933a2598e41ba2a0aeebb88204661daa1d8b88974903e08",
+          "corpus_version": "cg2-seed-train-1.0.0",
+          "mode": "scripted",
+          "repository_revision": "b2e54ca418f4d3894cd1813a212d4b3ed8f546f9",
+          "run_id": "scripted-p3",
+          "seed": 19,
+          "stages": {
+            "fixture": {
+              "config_sha256": "1674f88f7b3ce94fae9cf47e15fb56d3400c5cd57b891a96381cb8ff1be986d0",
+              "model": "fixed-gold",
+              "model_revision": "1",
+              "prompt_sha256": "1f85bd18a0547b642060cdf0b3904143d8959f970ed1afe1a9177fa68d919362",
+              "provider": "fixture"
+            }
+          },
+          "track": "v2_seven"
+        },
+        "schema": "cg2.report.1",
+        "split": "train",
+        "total_cost_microusd": 0
+      },
+      "corpus": "cg2-seed-train-1.0.0",
+      "cost_per_correct_usd": 0,
+      "cost_per_pair_usd": 0,
+      "escalations": 11,
+      "failure_rate": 0,
+      "mode": "scripted",
+      "observations": 11,
+      "reasons": {
+        "ComplexConditions": 10,
+        "HighConsequence": 5,
+        "NegativeAudit": 11
+      },
+      "requests": 22,
+      "s1": {
+        "candidate_claim": {
+          "status": "NOT_RUN"
+        },
+        "candidate_contradiction": {
+          "status": "NOT_RUN"
+        },
+        "candidate_object": {
+          "status": "NOT_RUN"
+        },
+        "classification": {
+          "result": {
+            "admissible_accuracy": 0.36363636363636365,
+            "confusion": {
+              "contradicts": {
+                "no_relation": 1
+              },
+              "depends_on": {
+                "no_relation": 1
+              },
+              "derived_from": {
+                "no_relation": 1
+              },
+              "duplicates": {
+                "no_relation": 1
+              },
+              "extends": {
+                "no_relation": 1
+              },
+              "no_relation": {
+                "no_relation": 4
+              },
+              "supersedes": {
+                "no_relation": 1
+              },
+              "supports": {
+                "no_relation": 1
+              }
+            },
+            "direction_accuracy": null,
+            "direction_correct": 0,
+            "direction_eligible": 0,
+            "macro_f1": 0.06666666666666667,
+            "micro_relation_f1": 0.0,
+            "micro_relation_precision": null,
+            "micro_relation_recall": 0.0,
+            "per_class": {
+              "contradicts": {
+                "counts": {
+                  "fn_": 1,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 0
+                },
+                "f1": 0.0,
+                "false_negative_rate": 1.0,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": 0.0
+              },
+              "depends_on": {
+                "counts": {
+                  "fn_": 1,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 0
+                },
+                "f1": 0.0,
+                "false_negative_rate": 1.0,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": 0.0
+              },
+              "derived_from": {
+                "counts": {
+                  "fn_": 1,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 0
+                },
+                "f1": 0.0,
+                "false_negative_rate": 1.0,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": 0.0
+              },
+              "duplicates": {
+                "counts": {
+                  "fn_": 1,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 0
+                },
+                "f1": 0.0,
+                "false_negative_rate": 1.0,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": 0.0
+              },
+              "extends": {
+                "counts": {
+                  "fn_": 1,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 0
+                },
+                "f1": 0.0,
+                "false_negative_rate": 1.0,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": 0.0
+              },
+              "no_relation": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 7,
+                  "tn": 0,
+                  "tp": 4
+                },
+                "f1": 0.5333333333333333,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 1.0,
+                "precision": 0.36363636363636365,
+                "recall": 1.0
+              },
+              "supersedes": {
+                "counts": {
+                  "fn_": 1,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 0
+                },
+                "f1": 0.0,
+                "false_negative_rate": 1.0,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": 0.0
+              },
+              "supports": {
+                "counts": {
+                  "fn_": 1,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 0
+                },
+                "f1": 0.0,
+                "false_negative_rate": 1.0,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": 0.0
+              }
+            },
+            "strict_accuracy": 0.36363636363636365
+          },
+          "status": "SCORED"
+        },
+        "classification_by_language": {
+          "result": {
+            "bg": {
+              "admissible_accuracy": 0.5,
+              "confusion": {
+                "contradicts": {
+                  "no_relation": 1
+                },
+                "no_relation": {
+                  "no_relation": 2
+                },
+                "supersedes": {
+                  "no_relation": 1
+                }
+              },
+              "direction_accuracy": null,
+              "direction_correct": 0,
+              "direction_eligible": 0,
+              "macro_f1": 0.2222222222222222,
+              "micro_relation_f1": 0.0,
+              "micro_relation_precision": null,
+              "micro_relation_recall": 0.0,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 1,
+                    "fp": 0,
+                    "tn": 3,
+                    "tp": 0
+                  },
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": 0.0
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 2,
+                    "tn": 0,
+                    "tp": 2
+                  },
+                  "f1": 0.6666666666666666,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 1.0,
+                  "precision": 0.5,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 1,
+                    "fp": 0,
+                    "tn": 3,
+                    "tp": 0
+                  },
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": 0.0
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 0.5
+            },
+            "en": {
+              "admissible_accuracy": 0.3333333333333333,
+              "confusion": {
+                "depends_on": {
+                  "no_relation": 1
+                },
+                "derived_from": {
+                  "no_relation": 1
+                },
+                "duplicates": {
+                  "no_relation": 1
+                },
+                "no_relation": {
+                  "no_relation": 2
+                },
+                "supports": {
+                  "no_relation": 1
+                }
+              },
+              "direction_accuracy": null,
+              "direction_correct": 0,
+              "direction_eligible": 0,
+              "macro_f1": 0.1,
+              "micro_relation_f1": 0.0,
+              "micro_relation_precision": null,
+              "micro_relation_recall": 0.0,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 6,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 1,
+                    "fp": 0,
+                    "tn": 5,
+                    "tp": 0
+                  },
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": 0.0
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 1,
+                    "fp": 0,
+                    "tn": 5,
+                    "tp": 0
+                  },
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": 0.0
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 1,
+                    "fp": 0,
+                    "tn": 5,
+                    "tp": 0
+                  },
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": 0.0
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 6,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 4,
+                    "tn": 0,
+                    "tp": 2
+                  },
+                  "f1": 0.5,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 1.0,
+                  "precision": 0.3333333333333333,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 6,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 1,
+                    "fp": 0,
+                    "tn": 5,
+                    "tp": 0
+                  },
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": 0.0
+                }
+              },
+              "strict_accuracy": 0.3333333333333333
+            },
+            "mixed": {
+              "admissible_accuracy": 0.0,
+              "confusion": {
+                "extends": {
+                  "no_relation": 1
+                }
+              },
+              "direction_accuracy": null,
+              "direction_correct": 0,
+              "direction_eligible": 0,
+              "macro_f1": 0.0,
+              "micro_relation_f1": 0.0,
+              "micro_relation_precision": null,
+              "micro_relation_recall": 0.0,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 1,
+                    "fp": 0,
+                    "tn": 0,
+                    "tp": 0
+                  },
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0,
+                  "false_positive_rate": null,
+                  "precision": null,
+                  "recall": 0.0
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 1,
+                    "tn": 0,
+                    "tp": 0
+                  },
+                  "f1": 0.0,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 1.0,
+                  "precision": 0.0,
+                  "recall": null
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 0.0
+            }
+          },
+          "status": "SCORED"
+        },
+        "extraction": {
+          "status": "NOT_RUN"
+        },
+        "graph": {
+          "status": "NOT_RUN"
+        },
+        "metadata": {
+          "corpus_sha256": "f3a59e3d780544056933a2598e41ba2a0aeebb88204661daa1d8b88974903e08",
+          "corpus_version": "cg2-seed-train-1.0.0",
+          "mode": "scripted",
+          "repository_revision": "b2e54ca418f4d3894cd1813a212d4b3ed8f546f9",
+          "run_id": "scripted-p3",
+          "seed": 19,
+          "stages": {
+            "fixture": {
+              "config_sha256": "1674f88f7b3ce94fae9cf47e15fb56d3400c5cd57b891a96381cb8ff1be986d0",
+              "model": "fixed-gold",
+              "model_revision": "1",
+              "prompt_sha256": "1f85bd18a0547b642060cdf0b3904143d8959f970ed1afe1a9177fa68d919362",
+              "provider": "fixture"
+            }
+          },
+          "track": "v2_seven"
+        },
+        "schema": "cg2.report.1",
+        "split": "train",
+        "total_cost_microusd": 0
+      },
+      "s2": {
+        "candidate_claim": {
+          "status": "NOT_RUN"
+        },
+        "candidate_contradiction": {
+          "status": "NOT_RUN"
+        },
+        "candidate_object": {
+          "status": "NOT_RUN"
+        },
+        "classification": {
+          "result": {
+            "admissible_accuracy": 1.0,
+            "confusion": {
+              "contradicts": {
+                "contradicts": 1
+              },
+              "depends_on": {
+                "depends_on": 1
+              },
+              "derived_from": {
+                "derived_from": 1
+              },
+              "duplicates": {
+                "duplicates": 1
+              },
+              "extends": {
+                "extends": 1
+              },
+              "no_relation": {
+                "no_relation": 4
+              },
+              "supersedes": {
+                "supersedes": 1
+              },
+              "supports": {
+                "supports": 1
+              }
+            },
+            "direction_accuracy": 1.0,
+            "direction_correct": 5,
+            "direction_eligible": 5,
+            "macro_f1": 1.0,
+            "micro_relation_f1": 1.0,
+            "micro_relation_precision": 1.0,
+            "micro_relation_recall": 1.0,
+            "per_class": {
+              "contradicts": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "depends_on": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "derived_from": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "duplicates": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "extends": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "no_relation": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 7,
+                  "tp": 4
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "supersedes": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "supports": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 10,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              }
+            },
+            "strict_accuracy": 1.0
+          },
+          "status": "SCORED"
+        },
+        "classification_by_language": {
+          "result": {
+            "bg": {
+              "admissible_accuracy": 1.0,
+              "confusion": {
+                "contradicts": {
+                  "contradicts": 1
+                },
+                "no_relation": {
+                  "no_relation": 2
+                },
+                "supersedes": {
+                  "supersedes": 1
+                }
+              },
+              "direction_accuracy": 1.0,
+              "direction_correct": 1,
+              "direction_eligible": 1,
+              "macro_f1": 1.0,
+              "micro_relation_f1": 1.0,
+              "micro_relation_precision": 1.0,
+              "micro_relation_recall": 1.0,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 3,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 2,
+                    "tp": 2
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 3,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 1.0
+            },
+            "en": {
+              "admissible_accuracy": 1.0,
+              "confusion": {
+                "depends_on": {
+                  "depends_on": 1
+                },
+                "derived_from": {
+                  "derived_from": 1
+                },
+                "duplicates": {
+                  "duplicates": 1
+                },
+                "no_relation": {
+                  "no_relation": 2
+                },
+                "supports": {
+                  "supports": 1
+                }
+              },
+              "direction_accuracy": 1.0,
+              "direction_correct": 3,
+              "direction_eligible": 3,
+              "macro_f1": 1.0,
+              "micro_relation_f1": 1.0,
+              "micro_relation_precision": 1.0,
+              "micro_relation_recall": 1.0,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 6,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 5,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 5,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 5,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 6,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 4,
+                    "tp": 2
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 6,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 5,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                }
+              },
+              "strict_accuracy": 1.0
+            },
+            "mixed": {
+              "admissible_accuracy": 1.0,
+              "confusion": {
+                "extends": {
+                  "extends": 1
+                }
+              },
+              "direction_accuracy": 1.0,
+              "direction_correct": 1,
+              "direction_eligible": 1,
+              "macro_f1": 1.0,
+              "micro_relation_f1": 1.0,
+              "micro_relation_precision": 1.0,
+              "micro_relation_recall": 1.0,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 0,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": null,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 1.0
+            }
+          },
+          "status": "SCORED"
+        },
+        "extraction": {
+          "status": "NOT_RUN"
+        },
+        "graph": {
+          "status": "NOT_RUN"
+        },
+        "metadata": {
+          "corpus_sha256": "f3a59e3d780544056933a2598e41ba2a0aeebb88204661daa1d8b88974903e08",
+          "corpus_version": "cg2-seed-train-1.0.0",
+          "mode": "scripted",
+          "repository_revision": "b2e54ca418f4d3894cd1813a212d4b3ed8f546f9",
+          "run_id": "scripted-p3",
+          "seed": 19,
+          "stages": {
+            "fixture": {
+              "config_sha256": "1674f88f7b3ce94fae9cf47e15fb56d3400c5cd57b891a96381cb8ff1be986d0",
+              "model": "fixed-gold",
+              "model_revision": "1",
+              "prompt_sha256": "1f85bd18a0547b642060cdf0b3904143d8959f970ed1afe1a9177fa68d919362",
+              "provider": "fixture"
+            }
+          },
+          "track": "v2_seven"
+        },
+        "schema": "cg2.report.1",
+        "split": "train",
+        "total_cost_microusd": 0
+      },
+      "sha256": "f3a59e3d780544056933a2598e41ba2a0aeebb88204661daa1d8b88974903e08",
+      "synthetic_accounting_microusd": 22
+    },
+    {
+      "audit": {
+        "eligible": 15,
+        "estimated_false_negative_fraction": 0.3333333333333333,
+        "estimated_positive_total": 5.0,
+        "raw_recovery_rate": 0.3333333333333333,
+        "recovered": 5,
+        "reviewed": 15,
+        "sampled": 15
+      },
+      "billable_usd": 0,
+      "budget_exhaustion_rate": 0,
+      "combined": {
+        "candidate_claim": {
+          "status": "NOT_RUN"
+        },
+        "candidate_contradiction": {
+          "status": "NOT_RUN"
+        },
+        "candidate_object": {
+          "status": "NOT_RUN"
+        },
+        "classification": {
+          "result": {
+            "admissible_accuracy": 1.0,
+            "confusion": {
+              "contradicts": {
+                "contradicts": 1
+              },
+              "depends_on": {
+                "depends_on": 1
+              },
+              "duplicates": {
+                "duplicates": 1
+              },
+              "extends": {
+                "extends": 1
+              },
+              "no_relation": {
+                "no_relation": 10
+              },
+              "supersedes": {
+                "supersedes": 1
+              }
+            },
+            "direction_accuracy": 1.0,
+            "direction_correct": 3,
+            "direction_eligible": 3,
+            "macro_f1": 1.0,
+            "micro_relation_f1": 1.0,
+            "micro_relation_precision": 1.0,
+            "micro_relation_recall": 1.0,
+            "per_class": {
+              "contradicts": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "depends_on": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "derived_from": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 15,
+                  "tp": 0
+                },
+                "f1": null,
+                "false_negative_rate": null,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": null
+              },
+              "duplicates": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "extends": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "no_relation": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 5,
+                  "tp": 10
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "supersedes": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "supports": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 15,
+                  "tp": 0
+                },
+                "f1": null,
+                "false_negative_rate": null,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": null
+              }
+            },
+            "strict_accuracy": 1.0
+          },
+          "status": "SCORED"
+        },
+        "classification_by_language": {
+          "result": {
+            "bg": {
+              "admissible_accuracy": 1.0,
+              "confusion": {
+                "no_relation": {
+                  "no_relation": 1
+                }
+              },
+              "direction_accuracy": null,
+              "direction_correct": 0,
+              "direction_eligible": 0,
+              "macro_f1": 1.0,
+              "micro_relation_f1": null,
+              "micro_relation_precision": null,
+              "micro_relation_recall": null,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 0,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": null,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 1.0
+            },
+            "en": {
+              "admissible_accuracy": 1.0,
+              "confusion": {
+                "contradicts": {
+                  "contradicts": 1
+                },
+                "depends_on": {
+                  "depends_on": 1
+                },
+                "duplicates": {
+                  "duplicates": 1
+                },
+                "extends": {
+                  "extends": 1
+                },
+                "no_relation": {
+                  "no_relation": 8
+                },
+                "supersedes": {
+                  "supersedes": 1
+                }
+              },
+              "direction_accuracy": 1.0,
+              "direction_correct": 3,
+              "direction_eligible": 3,
+              "macro_f1": 1.0,
+              "micro_relation_f1": 1.0,
+              "micro_relation_precision": 1.0,
+              "micro_relation_recall": 1.0,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 13,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 5,
+                    "tp": 8
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 13,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 1.0
+            },
+            "mixed": {
+              "admissible_accuracy": 1.0,
+              "confusion": {
+                "no_relation": {
+                  "no_relation": 1
+                }
+              },
+              "direction_accuracy": null,
+              "direction_correct": 0,
+              "direction_eligible": 0,
+              "macro_f1": 1.0,
+              "micro_relation_f1": null,
+              "micro_relation_precision": null,
+              "micro_relation_recall": null,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 0,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": null,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 1.0
+            }
+          },
+          "status": "SCORED"
+        },
+        "extraction": {
+          "status": "NOT_RUN"
+        },
+        "graph": {
+          "status": "NOT_RUN"
+        },
+        "metadata": {
+          "corpus_sha256": "5b43a2fbb1a16f36d63990322ee680b71f0d14cc8f22c200ba06ef989d8a2cc1",
+          "corpus_version": "cg2-seed-development-1.0.0",
+          "mode": "scripted",
+          "repository_revision": "b2e54ca418f4d3894cd1813a212d4b3ed8f546f9",
+          "run_id": "scripted-p3",
+          "seed": 19,
+          "stages": {
+            "fixture": {
+              "config_sha256": "1674f88f7b3ce94fae9cf47e15fb56d3400c5cd57b891a96381cb8ff1be986d0",
+              "model": "fixed-gold",
+              "model_revision": "1",
+              "prompt_sha256": "1f85bd18a0547b642060cdf0b3904143d8959f970ed1afe1a9177fa68d919362",
+              "provider": "fixture"
+            }
+          },
+          "track": "v2_seven"
+        },
+        "schema": "cg2.report.1",
+        "split": "development",
+        "total_cost_microusd": 0
+      },
+      "corpus": "cg2-seed-development-1.0.0",
+      "cost_per_correct_usd": 0,
+      "cost_per_pair_usd": 0,
+      "escalations": 15,
+      "failure_rate": 0,
+      "mode": "scripted",
+      "observations": 15,
+      "reasons": {
+        "ComplexConditions": 15,
+        "HighConsequence": 4,
+        "NegativeAudit": 15
+      },
+      "requests": 30,
+      "s1": {
+        "candidate_claim": {
+          "status": "NOT_RUN"
+        },
+        "candidate_contradiction": {
+          "status": "NOT_RUN"
+        },
+        "candidate_object": {
+          "status": "NOT_RUN"
+        },
+        "classification": {
+          "result": {
+            "admissible_accuracy": 0.6666666666666666,
+            "confusion": {
+              "contradicts": {
+                "no_relation": 1
+              },
+              "depends_on": {
+                "no_relation": 1
+              },
+              "duplicates": {
+                "no_relation": 1
+              },
+              "extends": {
+                "no_relation": 1
+              },
+              "no_relation": {
+                "no_relation": 10
+              },
+              "supersedes": {
+                "no_relation": 1
+              }
+            },
+            "direction_accuracy": null,
+            "direction_correct": 0,
+            "direction_eligible": 0,
+            "macro_f1": 0.13333333333333333,
+            "micro_relation_f1": 0.0,
+            "micro_relation_precision": null,
+            "micro_relation_recall": 0.0,
+            "per_class": {
+              "contradicts": {
+                "counts": {
+                  "fn_": 1,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 0
+                },
+                "f1": 0.0,
+                "false_negative_rate": 1.0,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": 0.0
+              },
+              "depends_on": {
+                "counts": {
+                  "fn_": 1,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 0
+                },
+                "f1": 0.0,
+                "false_negative_rate": 1.0,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": 0.0
+              },
+              "derived_from": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 15,
+                  "tp": 0
+                },
+                "f1": null,
+                "false_negative_rate": null,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": null
+              },
+              "duplicates": {
+                "counts": {
+                  "fn_": 1,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 0
+                },
+                "f1": 0.0,
+                "false_negative_rate": 1.0,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": 0.0
+              },
+              "extends": {
+                "counts": {
+                  "fn_": 1,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 0
+                },
+                "f1": 0.0,
+                "false_negative_rate": 1.0,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": 0.0
+              },
+              "no_relation": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 5,
+                  "tn": 0,
+                  "tp": 10
+                },
+                "f1": 0.8,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 1.0,
+                "precision": 0.6666666666666666,
+                "recall": 1.0
+              },
+              "supersedes": {
+                "counts": {
+                  "fn_": 1,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 0
+                },
+                "f1": 0.0,
+                "false_negative_rate": 1.0,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": 0.0
+              },
+              "supports": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 15,
+                  "tp": 0
+                },
+                "f1": null,
+                "false_negative_rate": null,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": null
+              }
+            },
+            "strict_accuracy": 0.6666666666666666
+          },
+          "status": "SCORED"
+        },
+        "classification_by_language": {
+          "result": {
+            "bg": {
+              "admissible_accuracy": 1.0,
+              "confusion": {
+                "no_relation": {
+                  "no_relation": 1
+                }
+              },
+              "direction_accuracy": null,
+              "direction_correct": 0,
+              "direction_eligible": 0,
+              "macro_f1": 1.0,
+              "micro_relation_f1": null,
+              "micro_relation_precision": null,
+              "micro_relation_recall": null,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 0,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": null,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 1.0
+            },
+            "en": {
+              "admissible_accuracy": 0.6153846153846154,
+              "confusion": {
+                "contradicts": {
+                  "no_relation": 1
+                },
+                "depends_on": {
+                  "no_relation": 1
+                },
+                "duplicates": {
+                  "no_relation": 1
+                },
+                "extends": {
+                  "no_relation": 1
+                },
+                "no_relation": {
+                  "no_relation": 8
+                },
+                "supersedes": {
+                  "no_relation": 1
+                }
+              },
+              "direction_accuracy": null,
+              "direction_correct": 0,
+              "direction_eligible": 0,
+              "macro_f1": 0.12698412698412698,
+              "micro_relation_f1": 0.0,
+              "micro_relation_precision": null,
+              "micro_relation_recall": 0.0,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 1,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 0
+                  },
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": 0.0
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 1,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 0
+                  },
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": 0.0
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 13,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 1,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 0
+                  },
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": 0.0
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 1,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 0
+                  },
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": 0.0
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 5,
+                    "tn": 0,
+                    "tp": 8
+                  },
+                  "f1": 0.7619047619047619,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 1.0,
+                  "precision": 0.6153846153846154,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 1,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 0
+                  },
+                  "f1": 0.0,
+                  "false_negative_rate": 1.0,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": 0.0
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 13,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 0.6153846153846154
+            },
+            "mixed": {
+              "admissible_accuracy": 1.0,
+              "confusion": {
+                "no_relation": {
+                  "no_relation": 1
+                }
+              },
+              "direction_accuracy": null,
+              "direction_correct": 0,
+              "direction_eligible": 0,
+              "macro_f1": 1.0,
+              "micro_relation_f1": null,
+              "micro_relation_precision": null,
+              "micro_relation_recall": null,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 0,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": null,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 1.0
+            }
+          },
+          "status": "SCORED"
+        },
+        "extraction": {
+          "status": "NOT_RUN"
+        },
+        "graph": {
+          "status": "NOT_RUN"
+        },
+        "metadata": {
+          "corpus_sha256": "5b43a2fbb1a16f36d63990322ee680b71f0d14cc8f22c200ba06ef989d8a2cc1",
+          "corpus_version": "cg2-seed-development-1.0.0",
+          "mode": "scripted",
+          "repository_revision": "b2e54ca418f4d3894cd1813a212d4b3ed8f546f9",
+          "run_id": "scripted-p3",
+          "seed": 19,
+          "stages": {
+            "fixture": {
+              "config_sha256": "1674f88f7b3ce94fae9cf47e15fb56d3400c5cd57b891a96381cb8ff1be986d0",
+              "model": "fixed-gold",
+              "model_revision": "1",
+              "prompt_sha256": "1f85bd18a0547b642060cdf0b3904143d8959f970ed1afe1a9177fa68d919362",
+              "provider": "fixture"
+            }
+          },
+          "track": "v2_seven"
+        },
+        "schema": "cg2.report.1",
+        "split": "development",
+        "total_cost_microusd": 0
+      },
+      "s2": {
+        "candidate_claim": {
+          "status": "NOT_RUN"
+        },
+        "candidate_contradiction": {
+          "status": "NOT_RUN"
+        },
+        "candidate_object": {
+          "status": "NOT_RUN"
+        },
+        "classification": {
+          "result": {
+            "admissible_accuracy": 1.0,
+            "confusion": {
+              "contradicts": {
+                "contradicts": 1
+              },
+              "depends_on": {
+                "depends_on": 1
+              },
+              "duplicates": {
+                "duplicates": 1
+              },
+              "extends": {
+                "extends": 1
+              },
+              "no_relation": {
+                "no_relation": 10
+              },
+              "supersedes": {
+                "supersedes": 1
+              }
+            },
+            "direction_accuracy": 1.0,
+            "direction_correct": 3,
+            "direction_eligible": 3,
+            "macro_f1": 1.0,
+            "micro_relation_f1": 1.0,
+            "micro_relation_precision": 1.0,
+            "micro_relation_recall": 1.0,
+            "per_class": {
+              "contradicts": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "depends_on": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "derived_from": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 15,
+                  "tp": 0
+                },
+                "f1": null,
+                "false_negative_rate": null,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": null
+              },
+              "duplicates": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "extends": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "no_relation": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 5,
+                  "tp": 10
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "supersedes": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 14,
+                  "tp": 1
+                },
+                "f1": 1.0,
+                "false_negative_rate": 0.0,
+                "false_positive_rate": 0.0,
+                "precision": 1.0,
+                "recall": 1.0
+              },
+              "supports": {
+                "counts": {
+                  "fn_": 0,
+                  "fp": 0,
+                  "tn": 15,
+                  "tp": 0
+                },
+                "f1": null,
+                "false_negative_rate": null,
+                "false_positive_rate": 0.0,
+                "precision": null,
+                "recall": null
+              }
+            },
+            "strict_accuracy": 1.0
+          },
+          "status": "SCORED"
+        },
+        "classification_by_language": {
+          "result": {
+            "bg": {
+              "admissible_accuracy": 1.0,
+              "confusion": {
+                "no_relation": {
+                  "no_relation": 1
+                }
+              },
+              "direction_accuracy": null,
+              "direction_correct": 0,
+              "direction_eligible": 0,
+              "macro_f1": 1.0,
+              "micro_relation_f1": null,
+              "micro_relation_precision": null,
+              "micro_relation_recall": null,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 0,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": null,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 1.0
+            },
+            "en": {
+              "admissible_accuracy": 1.0,
+              "confusion": {
+                "contradicts": {
+                  "contradicts": 1
+                },
+                "depends_on": {
+                  "depends_on": 1
+                },
+                "duplicates": {
+                  "duplicates": 1
+                },
+                "extends": {
+                  "extends": 1
+                },
+                "no_relation": {
+                  "no_relation": 8
+                },
+                "supersedes": {
+                  "supersedes": 1
+                }
+              },
+              "direction_accuracy": 1.0,
+              "direction_correct": 3,
+              "direction_eligible": 3,
+              "macro_f1": 1.0,
+              "micro_relation_f1": 1.0,
+              "micro_relation_precision": 1.0,
+              "micro_relation_recall": 1.0,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 13,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 5,
+                    "tp": 8
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 12,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": 0.0,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 13,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 1.0
+            },
+            "mixed": {
+              "admissible_accuracy": 1.0,
+              "confusion": {
+                "no_relation": {
+                  "no_relation": 1
+                }
+              },
+              "direction_accuracy": null,
+              "direction_correct": 0,
+              "direction_eligible": 0,
+              "macro_f1": 1.0,
+              "micro_relation_f1": null,
+              "micro_relation_precision": null,
+              "micro_relation_recall": null,
+              "per_class": {
+                "contradicts": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "depends_on": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "derived_from": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "duplicates": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "extends": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "no_relation": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 0,
+                    "tp": 1
+                  },
+                  "f1": 1.0,
+                  "false_negative_rate": 0.0,
+                  "false_positive_rate": null,
+                  "precision": 1.0,
+                  "recall": 1.0
+                },
+                "supersedes": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                },
+                "supports": {
+                  "counts": {
+                    "fn_": 0,
+                    "fp": 0,
+                    "tn": 1,
+                    "tp": 0
+                  },
+                  "f1": null,
+                  "false_negative_rate": null,
+                  "false_positive_rate": 0.0,
+                  "precision": null,
+                  "recall": null
+                }
+              },
+              "strict_accuracy": 1.0
+            }
+          },
+          "status": "SCORED"
+        },
+        "extraction": {
+          "status": "NOT_RUN"
+        },
+        "graph": {
+          "status": "NOT_RUN"
+        },
+        "metadata": {
+          "corpus_sha256": "5b43a2fbb1a16f36d63990322ee680b71f0d14cc8f22c200ba06ef989d8a2cc1",
+          "corpus_version": "cg2-seed-development-1.0.0",
+          "mode": "scripted",
+          "repository_revision": "b2e54ca418f4d3894cd1813a212d4b3ed8f546f9",
+          "run_id": "scripted-p3",
+          "seed": 19,
+          "stages": {
+            "fixture": {
+              "config_sha256": "1674f88f7b3ce94fae9cf47e15fb56d3400c5cd57b891a96381cb8ff1be986d0",
+              "model": "fixed-gold",
+              "model_revision": "1",
+              "prompt_sha256": "1f85bd18a0547b642060cdf0b3904143d8959f970ed1afe1a9177fa68d919362",
+              "provider": "fixture"
+            }
+          },
+          "track": "v2_seven"
+        },
+        "schema": "cg2.report.1",
+        "split": "development",
+        "total_cost_microusd": 0
+      },
+      "sha256": "5b43a2fbb1a16f36d63990322ee680b71f0d14cc8f22c200ba06ef989d8a2cc1",
+      "synthetic_accounting_microusd": 30
+    }
+  ],
+  "audit_fraction_denominator": "Eligible confident S1 no_relation classifications among retrieved pairs: a false-omission fraction, not FNR among all true positives.",
+  "verification": {
+    "native_broad": {
+      "passed": 1033,
+      "failed": 0,
+      "ignored": 26
+    },
+    "p3_focused_final": {
+      "passed": 20,
+      "failed": 0,
+      "ignored": 1
+    },
+    "standalone": {
+      "passed": 16,
+      "failed": 0,
+      "ignored": 0
+    },
+    "studio_rerun": {
+      "passed": 648,
+      "failed": 0,
+      "ignored": 0,
+      "build": "PASS"
+    },
+    "architecture": {
+      "passed": 88,
+      "failed": 0
+    },
+    "memory": {
+      "passed": 82,
+      "failed": 0
+    },
+    "note": "Focused tests overlap the broad suite. The first Studio run had one existing loading-state timing failure; unchanged rerun passed."
+  }
+}

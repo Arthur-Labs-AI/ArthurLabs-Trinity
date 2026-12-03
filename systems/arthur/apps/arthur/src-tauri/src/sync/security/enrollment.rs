@@ -1,9 +1,9 @@
-//! Public signed metadata only. No PAKE implementation or live pairing producer.
+//! Public signed metadata only. No live pairing producer.
 use super::{canonical, identity::*, Result, SecurityError as E};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
-use zeroize::{Zeroize, Zeroizing};
+use zeroize::Zeroizing;
 #[derive(Clone)]
 pub(crate) struct Root {
     pub network: Uuid,
@@ -40,6 +40,12 @@ pub(crate) enum Action {
     },
     Revoke {
         device: PublicIdentity,
+    },
+    /// The admin registers journal origins for an existing member, so the events that device writes
+    /// under them can be told apart from anyone else's.
+    Origins {
+        device: PublicIdentity,
+        origins: Vec<Uuid>,
     },
 }
 #[derive(Clone, Serialize, Deserialize)]
@@ -94,6 +100,20 @@ impl Update {
                 }
             }
             Action::Revoke { device } => verify_identity(device)?,
+            Action::Origins { device, origins } => {
+                verify_identity(device)?;
+                if origins.is_empty()
+                    || origins.len() > 64
+                    || origins.iter().any(Uuid::is_nil)
+                    || origins
+                        .iter()
+                        .collect::<std::collections::BTreeSet<_>>()
+                        .len()
+                        != origins.len()
+                {
+                    return Err(E::Invalid);
+                }
+            }
         }
         Ok(())
     }
@@ -134,36 +154,39 @@ impl SignedUpdate {
         Ok(value)
     }
 }
-// No Debug, Clone, Serialize, string formatting or code hash. Six bytes are
-// erased on Drop; this is not a guarantee against privileged crash/swap access.
-pub(crate) struct SecretCode(Zeroizing<[u8; 6]>);
-impl SecretCode {
+/// 128-bit one-use pairing secret carried only inside the QR code (see
+/// m05-pairing-design-DRAFT.md, Mode A). No Debug, Clone, Serialize, string
+/// formatting or hash. Sixteen bytes are erased on Drop; this is not a guarantee
+/// against privileged crash/swap access.
+pub(crate) struct PairingSecret(Zeroizing<[u8; 16]>);
+impl PairingSecret {
     pub fn generate() -> Result<Self> {
         Self::with_random(|out| getrandom::fill(out).map_err(|_| E::KeyUnavailable))
     }
+    /// A secret decoded from a scanned invitation. The all-zero value is never valid.
+    pub(super) fn from_bytes(bytes: [u8; 16]) -> Result<Self> {
+        let secret = Zeroizing::new(bytes);
+        if *secret == [0; 16] {
+            return Err(E::Invalid);
+        }
+        Ok(Self(secret))
+    }
     pub(super) fn with_random(mut random: impl FnMut(&mut [u8]) -> Result<()>) -> Result<Self> {
-        const LIMIT: u64 = ((u32::MAX as u64 + 1) / 1_000_000) * 1_000_000;
-        for _ in 0..128 {
-            let mut bytes = Zeroizing::new([0u8; 4]);
+        for _ in 0..8 {
+            let mut bytes = Zeroizing::new([0u8; 16]);
             random(bytes.as_mut())?;
-            let mut n = u32::from_le_bytes(*bytes);
-            if n as u64 >= LIMIT {
-                n.zeroize();
-                continue;
+            if *bytes != [0; 16] {
+                return Ok(Self(bytes));
             }
-            n %= 1_000_000;
-            let mut digits = Zeroizing::new([b'0'; 6]);
-            for digit in digits.iter_mut().rev() {
-                *digit += (n % 10) as u8;
-                n /= 10;
-            }
-            n.zeroize();
-            return Ok(Self(digits));
         }
         Err(E::KeyUnavailable)
     }
+    /// Only the invitation encoder and the proof derivation read the bytes.
+    pub(super) fn expose(&self) -> &[u8; 16] {
+        &self.0
+    }
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
-    pub fn inspect(&self) -> &[u8; 6] {
+    pub fn inspect(&self) -> &[u8; 16] {
         &self.0
     }
 }
@@ -222,7 +245,7 @@ pub(crate) struct Challenge {
     pub id: Uuid,
     pub(crate) started: u64,
     pub(crate) boot: Uuid,
-    pub(crate) code: Option<SecretCode>,
+    pub(crate) code: Option<PairingSecret>,
 }
 impl Challenge {
     pub fn erase(&mut self) {

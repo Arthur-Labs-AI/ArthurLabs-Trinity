@@ -1,208 +1,149 @@
-import { useEffect, useState } from "react";
-import { type AiCapability, type ProviderTestResult } from "@arthur/contracts";
+import { useState, type FormEvent } from "react";
+import { SETUP_PROVIDER, type GraphEmbeddingSelection, type LanguageProviderId } from "@arthur/contracts";
 import { Mark } from "../../components/icons";
 import { useArthurClient } from "../../hooks/use-arthur-client";
+import { useT } from "../../i18n";
+import { GraphEmbeddingFields } from "../projects/GraphEmbeddingSetup";
+import { useProjects } from "../projects/projects-context";
 import { useAiConfig } from "./ai-config-context";
-import { CAPABILITY_FALLBACK, CAPABILITY_LABEL } from "./ai-copy";
-import { TestResult } from "./AiVoiceSettings";
 import { KeyForm } from "./KeyForm";
 import "./ai.css";
 
-type Step = "welcome" | "connect" | "speech" | "test" | "done";
+const STEPS = ["System One", "System Two", "Embeddings", "First project"] as const;
 
-/**
- * First-run Setup. Nothing in it is mandatory: every step can be skipped, and the closing summary says plainly what works and
- * what does not yet. Finishing (or skipping) records only that Setup was seen; it stores no secret and no consent. Semantic Recall
- * is never switched on here, whatever was connected.
- */
 export function SetupFlow() {
+  const t = useT();
   const client = useArthurClient();
   const ai = useAiConfig();
-  const [step, setStep] = useState<Step>("welcome");
+  const projects = useProjects();
+  const currentLanguage = ai.config?.capabilities.find((item) => item.capability === "llm")?.provider;
+  const [language, setLanguage] = useState<LanguageProviderId>(currentLanguage === "opencode" ? "opencode" : SETUP_PROVIDER);
+  const [contributorConsent, setContributorConsent] = useState(false);
+  const [step, setStep] = useState(ai.config?.setupCompleted && ai.config.defaultGraphEmbedding ? 3 : 0);
+  const [embedding, setEmbedding] = useState<GraphEmbeddingSelection | null>(ai.config?.defaultGraphEmbedding ?? null);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [createdId, setCreatedId] = useState<string | null>(null);
   const mobile = client.kind === "mobile";
   const variant = mobile ? "mobile" : "desktop";
   const btn = mobile ? "m-pbtn" : "btn";
-  const voice = client.capabilities.voiceCapture;
-  const config = ai.config;
-  const provider = config?.providers[0];
-  const connected = provider?.hasCredential ?? false;
-  const steps: Step[] = voice ? ["welcome", "connect", "speech", "test", "done"] : ["welcome", "connect", "test", "done"];
-  const next = () => setStep(steps[Math.min(steps.indexOf(step) + 1, steps.length - 1)] ?? "done");
+  const provider = (id: string) => ai.config?.providers.find((item) => item.id === id);
+  const configured = (id: string) => provider(id)?.hasCredential;
+  const next = () => setStep((value) => value + 1);
+  const restorable = projects.archived.filter((project) => !project.isInbox);
 
-  const finish = async () => {
+  async function perform(action: () => Promise<void>) {
+    if (busy) return;
+    setBusy(true);
     setError(null);
     try {
-      await ai.completeSetup();
+      await action();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Setup could not be saved.");
+      setError(failure instanceof Error ? failure.message : t("Setup could not be saved."));
+    } finally {
+      setBusy(false);
     }
-  };
+  }
+
+  async function openProject(id: string) {
+    await client.setActiveProject(id);
+    await projects.reloadAll();
+    await ai.completeSetup();
+  }
+
+  function finish(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!name.trim()) return;
+    void perform(async () => {
+      const id = createdId ?? (await client.createProject(name)).id;
+      setCreatedId(id);
+      await openProject(id);
+    });
+  }
 
   return (
     <main className={`setup${mobile ? " setup-mobile" : ""}`} aria-labelledby="setup-h" data-step={step}>
       <div className="setup-card">
-        <div className="setup-brand">
-          <Mark size={28} />
-          <b>Arthur</b>
-        </div>
-        <p className="setup-step" aria-hidden="true">
-          {steps.indexOf(step) + 1} of {steps.length}
-        </p>
+        <div className="setup-brand"><Mark size={28} /><b>{t("Arthur Studio")}</b></div>
+        <ol className="setup-progress" aria-label={t("Setup progress")}>
+          {STEPS.map((label, index) => <li key={label} aria-current={step === index ? "step" : undefined}>{t(label)}</li>)}
+        </ol>
+        <h1 id="setup-h">{t(STEPS[step]!)}</h1>
 
-        {step === "welcome" && (
+        {step === 0 && (
           <>
-            <h1 id="setup-h">Welcome to Arthur</h1>
-            <p className="setup-lead">Your knowledge stays locally on this device.</p>
-            <p>Arthur can connect to an AI provider to organize what you capture, understand your voice and answer questions from your own ideas. None of that is required to start: you can capture by typing right away.</p>
-            <div className="ai-actions">
-              <button type="button" className={`${btn} primary`} onClick={next}>
-                Connect AI
-              </button>
-              <button type="button" className={`${btn} ghost`} onClick={() => void finish()}>
-                Set up later
-              </button>
-            </div>
+            <p>{t("Connect Drex to classify possible connections between ideas.")}</p>
+            {configured("drex")
+              ? <button type="button" className={`${btn} primary`} onClick={next}>{t("Continue")}</button>
+              : <KeyForm provider="drex" providerName="Drex" variant={variant} submitLabel={t("Save and continue")} onSaved={next} />}
           </>
         )}
 
-        {step === "connect" && provider && (
+        {step === 1 && (
           <>
-            <h1 id="setup-h">Connect AI</h1>
-            {connected ? (
-              <p className="setup-ok" role="status">
-                {provider.name} key •••••••• configured
-              </p>
-            ) : (
-              <>
-                <p>
-                  One {provider.name} key is enough: it serves organizing, Ask Arthur{voice ? ", voice" : ""} and Semantic Recall if you ever turn it on. It is kept in this device’s secure storage and never shown again.
-                </p>
-                <KeyForm provider={provider.id} providerName={provider.name} variant={variant} submitLabel="Save and continue" onSaved={next} />
-              </>
+            <p>{t("Choose the provider that evaluates evidence for connections.")}</p>
+            <label className="field">
+              {t("System Two provider")}
+              <select value={language} disabled={busy} onChange={(event) => setLanguage(event.target.value === "opencode" ? "opencode" : SETUP_PROVIDER)}>
+                <option value={SETUP_PROVIDER}>{provider(SETUP_PROVIDER)?.name}</option>
+                <option value="opencode">OpenCode Go</option>
+              </select>
+            </label>
+            {configured(language) && language === "opencode" && currentLanguage !== language && (
+              <label className="cg2-check"><input type="checkbox" checked={contributorConsent}
+                onChange={(event) => setContributorConsent(event.target.checked)} />
+                <span>{t("Switch Arthur’s text generation to Muse Spark 1.3 Contributor. Meta may use submitted text and generated outputs to train its models.")}</span>
+              </label>
             )}
-            <div className="ai-actions">
-              {connected && (
-                <button type="button" className={`${btn} primary`} onClick={next}>
-                  Continue
-                </button>
-              )}
-              {!connected && (
-                <button type="button" className={`${btn} ghost`} onClick={next}>
-                  Skip for now
-                </button>
-              )}
-            </div>
+            {configured(language)
+              ? <button type="button" className={`${btn} primary`} disabled={busy || (language === "opencode" && currentLanguage !== language && !contributorConsent)} onClick={() => void perform(async () => {
+                if (currentLanguage !== language) await ai.selectLanguageProvider(language, contributorConsent);
+                next();
+              })}>{t("Continue")}</button>
+              : <KeyForm key={language} provider={language} providerName={provider(language)?.name ?? language}
+                variant={variant} submitLabel={t("Save key")} />}
           </>
         )}
 
-        {step === "speech" && (
+        {step === 2 && (
           <>
-            <h1 id="setup-h">Configure speech</h1>
-            <CapabilityLine capability="stt" />
-            <p>Voice Capture records, sends the audio for transcription, and keeps only the text. The recording is deleted afterwards.</p>
-            <div className="ai-actions">
-              <button type="button" className={`${btn} primary`} onClick={next}>
-                Continue
-              </button>
-              {!connected && (
-                <button type="button" className={`${btn} ghost`} onClick={() => setStep("connect")}>
-                  Back to Connect AI
-                </button>
-              )}
-            </div>
+            <p>{t("Choose the embedding model Arthur will use for new projects.")}</p>
+            {!configured(SETUP_PROVIDER) && <KeyForm provider={SETUP_PROVIDER} providerName={provider(SETUP_PROVIDER)?.name ?? ""} variant={variant} onSaved={() => setEmbedding(null)} />}
+            <GraphEmbeddingFields key={String(configured(SETUP_PROVIDER))} onChange={setEmbedding} initialSelection={embedding} disabled={busy} />
+            <button type="button" className={`${btn} primary`} disabled={!embedding || busy} onClick={() => {
+              if (embedding) void perform(async () => { await ai.setDefaultGraphEmbedding(embedding); next(); });
+            }}>{t("Continue")}</button>
           </>
         )}
 
-        {step === "test" && (
+        {step === 3 && (
           <>
-            <h1 id="setup-h">Test</h1>
-            <SetupTests voice={voice} variant={variant} />
-            <div className="ai-actions">
-              <button type="button" className={`${btn} primary`} onClick={next}>
-                Continue
-              </button>
-            </div>
-          </>
-        )}
-
-        {step === "done" && (
-          <>
-            <h1 id="setup-h">Done</h1>
-            <ul className="setup-summary">
-              <li>Typed Capture is ready.</li>
-              <li>
-                <CapabilityLine capability="llm" inline />
-              </li>
-              {voice && (
-                <li>
-                  <CapabilityLine capability="stt" inline />
-                </li>
-              )}
-              <li>Semantic Recall is off. Turn it on in Settings whenever you want; Recall works by words without it.</li>
-            </ul>
-            <p className="ai-fine">You can change any of this later in Settings → AI & Voice.</p>
-            {error && (
-              <p role="alert" className={mobile ? "m-note-block err" : "alert"}>
-                {error}
-              </p>
+            <form className="setup-project" onSubmit={finish}>
+              <label className="field">
+                {t("Project name")}
+                <input value={name} onChange={(event) => setName(event.target.value)} maxLength={80} disabled={busy || createdId !== null} autoComplete="off" autoFocus />
+              </label>
+              <button type="submit" className={`${btn} primary`} disabled={!name.trim() || busy}>{t("Create project")}</button>
+            </form>
+            {restorable.length > 0 && (
+              <div className="ai-actions">
+                {restorable.map(({ id, name }) => (
+                  <button key={id} type="button" className={`${btn} ghost`} disabled={busy} onClick={() => void perform(async () => {
+                    await client.restoreProject(id);
+                    await openProject(id);
+                  })}>{t("Restore")} {name}</button>
+                ))}
+              </div>
             )}
-            <div className="ai-actions">
-              <button type="button" className={`${btn} primary`} onClick={() => void finish()}>
-                Open Arthur
-              </button>
-            </div>
           </>
         )}
+        {step > 0 && !createdId && <button type="button" className={`${btn} ghost`} disabled={busy} onClick={() => {
+          setError(null);
+          setStep((value) => value - 1);
+        }}>{t("Back")}</button>}
+        {error && <p role="alert" className="alert">{error}</p>}
       </div>
     </main>
-  );
-}
-
-/** One capability in one sentence: what it is, and if it has no key, what that costs. */
-function CapabilityLine({ capability, inline = false }: { capability: AiCapability; inline?: boolean }) {
-  const ai = useAiConfig();
-  const row = ai.config?.capabilities.find((c) => c.capability === capability);
-  if (!row) return null;
-  const ready = row.status === "ready";
-  const text = ready ? `${CAPABILITY_LABEL[capability]} is ready (${row.models[0]}).` : `${CAPABILITY_LABEL[capability]} needs a key. ${CAPABILITY_FALLBACK[capability]}`;
-  return inline ? <>{text}</> : <p className={ready ? "setup-ok" : "setup-off"}>{text}</p>;
-}
-
-/** Runs the free provider checks for what is connected. Nothing is sent that costs tokens or audio. */
-function SetupTests({ voice, variant }: { voice: boolean; variant: "desktop" | "mobile" }) {
-  const ai = useAiConfig();
-  const [results, setResults] = useState<Partial<Record<AiCapability, ProviderTestResult | "running" | "failed">>>({});
-  const targets: AiCapability[] = voice ? ["llm", "stt"] : ["llm"];
-  const readyTargets = targets.filter((capability) => ai.isReady(capability));
-
-  useEffect(() => {
-    let cancelled = false;
-    setResults(Object.fromEntries(readyTargets.map((capability) => [capability, "running" as const])));
-    for (const capability of readyTargets) {
-      ai.testProvider(capability).then(
-        (result) => !cancelled && setResults((current) => ({ ...current, [capability]: result })),
-        () => !cancelled && setResults((current) => ({ ...current, [capability]: "failed" })),
-      );
-    }
-    return () => {
-      cancelled = true;
-    };
-    // The checks run once when the step opens.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  if (readyTargets.length === 0) {
-    return <p>There’s nothing to test yet because no key is connected. You can add one later in Settings → AI & Voice.</p>;
-  }
-  return (
-    <ul className="setup-tests">
-      {readyTargets.map((capability) => (
-        <li key={capability}>
-          <b>{CAPABILITY_LABEL[capability]}</b>
-          {results[capability] === "running" || results[capability] === undefined ? <p role="status">Checking…</p> : <TestResult result={results[capability]} variant={variant} />}
-        </li>
-      ))}
-    </ul>
   );
 }

@@ -1,0 +1,2337 @@
+[
+  {
+    "job_id": "995ac1bef7d2485de57d3945d46855640bcd7a0663966ceb024a1a0a45bd1659",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:82ac4f90f6210beaee9701911ef7a8fec42e6363c036ad93eca6399c1264a52c",
+          "new": "cg2:82ac4f90f6210beaee9701911ef7a8fec42e6363c036ad93eca6399c1264a52c",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:b49ffb64e191f3246b27355781504c7f0bb642da4609f5e3ba07abfd12475f17",
+          "new": "cg2:b49ffb64e191f3246b27355781504c7f0bb642da4609f5e3ba07abfd12475f17",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:c04c0c9891f1592fa7cada9afc3850fb0336be1d013c6c6ede6452102ef71eaf",
+          "new": "cg2:c04c0c9891f1592fa7cada9afc3850fb0336be1d013c6c6ede6452102ef71eaf",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 0,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 29,
+      "verified": 0,
+      "review_required": 0,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 12,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "52b9d3086fe4703cee81951959f99874d44d7b1a664c6fab12ca536228de59a6",
+      "stage_requests": 18,
+      "estimated_cost_microusd": 3716,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "fd613730ae27cb2dcc830387db7c5d4a25f7d50efd7cbfbd8367bc1f3b79d048",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:4480ae7e3084539cc1a5ab87a48a4387128e0b0428182cae8ec3978c09529e95",
+          "new": "cg2:4480ae7e3084539cc1a5ab87a48a4387128e0b0428182cae8ec3978c09529e95",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:df977738bfeeea6060ccb2d4c34edaa33f5bc017b10dd4affc99167ef9812718",
+          "new": "cg2:df977738bfeeea6060ccb2d4c34edaa33f5bc017b10dd4affc99167ef9812718",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:771041727344b56ed124346716d1495e68794a1f395f079c30a201b7041283ef",
+          "new": "cg2:771041727344b56ed124346716d1495e68794a1f395f079c30a201b7041283ef",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:8c9b68c6c38e122231eb90f353c3a06417b281deb8c1bdb92d99fad590830ce6",
+          "new": "cg2:8c9b68c6c38e122231eb90f353c3a06417b281deb8c1bdb92d99fad590830ce6",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 1,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 34,
+      "verified": 0,
+      "review_required": 1,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 16,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "64c8502d9f5a4d5c6b209790ec9f8d131014c0bde03111a7cd6654d8515f5f2e",
+      "stage_requests": 22,
+      "estimated_cost_microusd": 4757,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "4ade8ba5c1c6adc15f029f82ed0077c80bec3f7dc0f255cde0a71437651221f3",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:989cf2603c314ff6da6c90c8cbd1e29ba77a4041b4d5ffd5223b12aa70f992c2",
+          "new": "cg2:989cf2603c314ff6da6c90c8cbd1e29ba77a4041b4d5ffd5223b12aa70f992c2",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:59973273e15abd6d5a722b5516769b167a971b75de0cf88cb005f6080446940e",
+          "new": "cg2:59973273e15abd6d5a722b5516769b167a971b75de0cf88cb005f6080446940e",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 9,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 37,
+      "verified": 0,
+      "review_required": 9,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 9,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "d0a99c3e8877f3e3aa44fefe9805d440d67bc36415002d53b5515137f25179d1",
+      "stage_requests": 12,
+      "estimated_cost_microusd": 2753,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "df4eedb8d330ffe2481a2909b7e6baf6c4b6e6e9079fce3691d61a63687a8382",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded",
+        "classification_InvalidCitation",
+        "classification_unresolved"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:bb18cf548bc2687cc10d661a3f4cefbd3da0aa4ed84e1c1e7960be6da27b65a6",
+          "new": "cg2:bb18cf548bc2687cc10d661a3f4cefbd3da0aa4ed84e1c1e7960be6da27b65a6",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:c8f64aa4dd7a0af195bfee5e0fd495ebc727f79e3434a1da66db88f53133826c",
+          "new": "cg2:c8f64aa4dd7a0af195bfee5e0fd495ebc727f79e3434a1da66db88f53133826c",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 0,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 24,
+      "verified": 0,
+      "review_required": 0,
+      "rejected": 0,
+      "deferred": 1,
+      "no_relation": 14,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "4ab3798cfc2ee6c66700003400547511290f42d203d57acdff7e9f85f5aaa7f3",
+      "stage_requests": 20,
+      "estimated_cost_microusd": 4386,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "2417b4d36732d2840bd6a1ec734826c2f294b9f8c9daf905776dfdffcdff2e46",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded",
+        "verification_InvalidCitation"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:3d578e1e2183c1e1894107eaace5ae4eeaa4d1cd180e6f7edca6cfa5d1255dbc",
+          "new": "cg2:3d578e1e2183c1e1894107eaace5ae4eeaa4d1cd180e6f7edca6cfa5d1255dbc",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:2af394b378f59a097c7e1680abcee09d031939e27ace453723f65bba2ab54e76",
+          "new": "cg2:2af394b378f59a097c7e1680abcee09d031939e27ace453723f65bba2ab54e76",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:fce8752f8c1c90411dbd13aeb52a464de501165c212af3aa7167ad42ff2fa397",
+          "new": "cg2:fce8752f8c1c90411dbd13aeb52a464de501165c212af3aa7167ad42ff2fa397",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 9,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 28,
+      "verified": 0,
+      "review_required": 8,
+      "rejected": 0,
+      "deferred": 1,
+      "no_relation": 11,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "294759a283c9c33670d0da49ffb3214d5eff01ff31adb0481975a79b34faecca",
+      "stage_requests": 15,
+      "estimated_cost_microusd": 3340,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "c4813dbaeedb1c20c1690d9d92fa0f8dda8a18765ff5ab610cc734bdab97fd6c",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded",
+        "shared_pair_pending_or_requires_review"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:e92c206f448de4984559f0f3a01bbae3e8dac94daac38c79b6ae511121e44a09",
+          "new": "cg2:e92c206f448de4984559f0f3a01bbae3e8dac94daac38c79b6ae511121e44a09",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:836f3f1258afec3b30255a1350a57a9da618085627d0108f4880a29cfc24ac8a",
+          "new": "cg2:836f3f1258afec3b30255a1350a57a9da618085627d0108f4880a29cfc24ac8a",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:f69d9638bbacbd7ae5dbae6a8e8ffe4519ae37cd8e50fbfd424012853fb2591f",
+          "new": "cg2:f69d9638bbacbd7ae5dbae6a8e8ffe4519ae37cd8e50fbfd424012853fb2591f",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 1,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 1,
+      "negative_cached": 33,
+      "verified": 0,
+      "review_required": 1,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 7,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "d10004b5d6ef0435a663987e0095229e428392ef383acb848fdf78977f3ae392",
+      "stage_requests": 10,
+      "estimated_cost_microusd": 2196,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "4e1cab9a874ab421e6b7bb253dd19fef0e0bba77145154cfa058bc48fdd41698",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded",
+        "verification_InvalidCitation"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:a2790ec94ba48d2089f0a5d404152638636724c2f0a0d7b9ab32da66290cb7e8",
+          "new": "cg2:a2790ec94ba48d2089f0a5d404152638636724c2f0a0d7b9ab32da66290cb7e8",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:4fe08ebe7c3ca934ef8e80226c0e16101c4618efaf568de308e647530d4a260b",
+          "new": "cg2:4fe08ebe7c3ca934ef8e80226c0e16101c4618efaf568de308e647530d4a260b",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:b96589036c4321346f4995725f2773088f81281b9ec0194066b1f2608389b0d4",
+          "new": "cg2:b96589036c4321346f4995725f2773088f81281b9ec0194066b1f2608389b0d4",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 12,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 33,
+      "verified": 0,
+      "review_required": 11,
+      "rejected": 0,
+      "deferred": 1,
+      "no_relation": 5,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "98d2814ee7b1206f4a0c48d5f9fafe4f5be253c1349139f05b100ab2d8b59ef6",
+      "stage_requests": 8,
+      "estimated_cost_microusd": 1615,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "5433d3817ebee253451909fe6e393783421324621e31df112b4c44dd018b86cb",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:d1c19fdf9b95ad392420b33323742bbf09077ab8f07c804a76b41de82e36d6d5",
+          "new": "cg2:d1c19fdf9b95ad392420b33323742bbf09077ab8f07c804a76b41de82e36d6d5",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:8fd020d0da4db7cbdac4471d991fd0fd6475813c381eab30914ea905d4ab9497",
+          "new": "cg2:8fd020d0da4db7cbdac4471d991fd0fd6475813c381eab30914ea905d4ab9497",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:4db8054ba3f175a67a8519b26fcfb2c2237ccf99782792b086fe759cb738e0e3",
+          "new": "cg2:4db8054ba3f175a67a8519b26fcfb2c2237ccf99782792b086fe759cb738e0e3",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 2,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 26,
+      "verified": 0,
+      "review_required": 2,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 15,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "4461d15759240543e9aca993866e5310dd4096c78529c0224612852736eafcbe",
+      "stage_requests": 22,
+      "estimated_cost_microusd": 4585,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "1fd5b2e673a7ed4db52cd2e955f12fad2e97b3bd0986dcb4a4e90f8f696ecaba",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:003aebe4a8018d4072dbcef7ebbf90da89b333d88bc0deacb3dc6905365e37d7",
+          "new": "cg2:003aebe4a8018d4072dbcef7ebbf90da89b333d88bc0deacb3dc6905365e37d7",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:82477964676ba92eafce2c268af521c6e80079c3c0ab3298abd9c6c81035d649",
+          "new": "cg2:82477964676ba92eafce2c268af521c6e80079c3c0ab3298abd9c6c81035d649",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 0,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 28,
+      "verified": 0,
+      "review_required": 0,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 11,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "4fa72b03ba3546d848c2165e8ba3759703c91fa93aeeb2cddc30a147b63f906b",
+      "stage_requests": 15,
+      "estimated_cost_microusd": 3277,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "d3c697958ef52955a32992991c931646fd1dc0325df0da8660f5ccb6f82757b4",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:8df230caa572f542f7c5dd18f6a71256819dc28f2be0ffafb6cf626d511fafd8",
+          "new": "cg2:8df230caa572f542f7c5dd18f6a71256819dc28f2be0ffafb6cf626d511fafd8",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:7910abcdde161790a37ad59bee60843bbb264156a264b281c1136de61aa01196",
+          "new": "cg2:7910abcdde161790a37ad59bee60843bbb264156a264b281c1136de61aa01196",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 0,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 26,
+      "verified": 0,
+      "review_required": 0,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 13,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "cc3b6e7dede91d6f1266c73f06752d24b44148d96aae6c5b2ba64cb92930b677",
+      "stage_requests": 20,
+      "estimated_cost_microusd": 4101,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "402519c6f818e2e169e0fd2507090199b0bb03d754ab61a9c1125c6aa7400dfe",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded",
+        "shared_pair_pending_or_requires_review"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:52e5ee96b7d9e0bf31741e843ea15f333158ff008b8661cacf54d47c5ca37347",
+          "new": "cg2:52e5ee96b7d9e0bf31741e843ea15f333158ff008b8661cacf54d47c5ca37347",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:d62aa9a95ef18d842706370c514faa019a1816a8bb29d863bb97dc310fed7e5e",
+          "new": "cg2:d62aa9a95ef18d842706370c514faa019a1816a8bb29d863bb97dc310fed7e5e",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:cdc77c98416b1bcff4f17fe11e67617573f3678e68a1df76ea60967c2cfad5fb",
+          "new": "cg2:cdc77c98416b1bcff4f17fe11e67617573f3678e68a1df76ea60967c2cfad5fb",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 4,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 1,
+      "negative_cached": 26,
+      "verified": 0,
+      "review_required": 4,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 16,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "5746cb397f2791f928d3af04ba0090090777a3133793d90da22769b8224249fe",
+      "stage_requests": 29,
+      "estimated_cost_microusd": 8119,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "b7b4de35aba4a07c396f448f4149b11f4c5f2585edbd22a08c0ff5c4f69a1e13",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:a69bc159c7f01486947828682169111d31b780d501047fa1e3b9eeaf61b1b10e",
+          "new": "cg2:a69bc159c7f01486947828682169111d31b780d501047fa1e3b9eeaf61b1b10e",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:1495e99fb0de730ef5399897238acd842d4addc5039a0a199b0937d8c2ecc777",
+          "new": "cg2:1495e99fb0de730ef5399897238acd842d4addc5039a0a199b0937d8c2ecc777",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 1,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 30,
+      "verified": 0,
+      "review_required": 1,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 12,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "7b42c39e513d39fd8ac9ce2e03415e0579cc6425e5a57547e795e5869b858b6d",
+      "stage_requests": 18,
+      "estimated_cost_microusd": 3889,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "70fc269d76c4f4316ed930bc783d1950076c1c856a2d5de7371a2b1085468be7",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded",
+        "shared_pair_pending_or_requires_review"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:fc2b88ba3a2d97fe3e075b746672483cc41d8dccbea2e952a3fe7f6b5ddcf321",
+          "new": "cg2:fc2b88ba3a2d97fe3e075b746672483cc41d8dccbea2e952a3fe7f6b5ddcf321",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:213cc4f19fcfdb76abbf748dad0db794e7b256c34bd5741e6e51f4a2e577e617",
+          "new": "cg2:213cc4f19fcfdb76abbf748dad0db794e7b256c34bd5741e6e51f4a2e577e617",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:1a347bac955c10e5cd9ec0c77032b9d08f21c88625a8bcdbb2b0c38f7ea883a3",
+          "new": "cg2:1a347bac955c10e5cd9ec0c77032b9d08f21c88625a8bcdbb2b0c38f7ea883a3",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:e24b7250d44ddb793dbe36981f56b16981b5847ccebee06a534681ad588c81ca",
+          "new": "cg2:e24b7250d44ddb793dbe36981f56b16981b5847ccebee06a534681ad588c81ca",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 0,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 1,
+      "negative_cached": 18,
+      "verified": 0,
+      "review_required": 0,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 24,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "c2fb959ab560da8f120516d664c3bfdc1afee599e29a0ebf1ef2e4f3a075ed99",
+      "stage_requests": 36,
+      "estimated_cost_microusd": 7490,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "3511025c96ea0ca4f0cd818e55ee17b1dac70251e4b7c45480564b29a92aebdf",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:3e8a147994e2a0bdddc09c12e23f3ace1f5d8d6a2c7f37c1af7dc9067f7b376c",
+          "new": "cg2:3e8a147994e2a0bdddc09c12e23f3ace1f5d8d6a2c7f37c1af7dc9067f7b376c",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:50bfa4591e61a3e02b56183646de095d925089fb69e0d0374a3a4038cc005477",
+          "new": "cg2:50bfa4591e61a3e02b56183646de095d925089fb69e0d0374a3a4038cc005477",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:2b436c1a81097391d1606cddc48f259135e1382e4930875942d61d8b2b6b0397",
+          "new": "cg2:2b436c1a81097391d1606cddc48f259135e1382e4930875942d61d8b2b6b0397",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 3,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 27,
+      "verified": 0,
+      "review_required": 3,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 17,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "af2717a2b9d168256baf8b2ad5718c018ccfeb0ec6c423e238e6384548db4ca9",
+      "stage_requests": 25,
+      "estimated_cost_microusd": 6510,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "6c181924285c28119d10355b76cbf8d3f952ef2ac6ca1c6d77fe247868fc137f",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:ab3162e003accd99e10c555745b4a45820fb8c1f0f14101830730f4ba3c0d4d0",
+          "new": "cg2:ab3162e003accd99e10c555745b4a45820fb8c1f0f14101830730f4ba3c0d4d0",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:311022007270623c335246a97f6b67aa441639855b6dc13b441eb9258906b5e0",
+          "new": "cg2:311022007270623c335246a97f6b67aa441639855b6dc13b441eb9258906b5e0",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 0,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 25,
+      "verified": 0,
+      "review_required": 0,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 14,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "39040b5d6856fafa101005f48d3088cb57a4b3bf811f6dba555f077665eea691",
+      "stage_requests": 19,
+      "estimated_cost_microusd": 4249,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "d965a0282262fd1b3ba810fedbbbb0bef81ed8a244047418095b5e29359a7c91",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:d64d6c041812c6ac407911c43a2073ecb62d86e9813f91302d72809a2f2bb4e4",
+          "new": "cg2:d64d6c041812c6ac407911c43a2073ecb62d86e9813f91302d72809a2f2bb4e4",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:57e178ab7fec0e35abee278135281d732ae9e8120f2421a94ee0bb65d398eef7",
+          "new": "cg2:57e178ab7fec0e35abee278135281d732ae9e8120f2421a94ee0bb65d398eef7",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:23fe29f3c74c9eda4cacca81a4bc06b2c02328de9a5c668230971930796fbf60",
+          "new": "cg2:23fe29f3c74c9eda4cacca81a4bc06b2c02328de9a5c668230971930796fbf60",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 0,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 33,
+      "verified": 0,
+      "review_required": 0,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 8,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "32659c7c9ae227b8bad86d48b48eef2f6ce1f25344d5bad86edf0a52e7d8e978",
+      "stage_requests": 11,
+      "estimated_cost_microusd": 2517,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "626e4f3abe94bdb63756d6ad9d5dffd670845eff0aa0c57acfefa477e1eede38",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:67c5af0c589bec83eff08b846281d3bd468d50ca905d2aaa3434200d70555afc",
+          "new": "cg2:67c5af0c589bec83eff08b846281d3bd468d50ca905d2aaa3434200d70555afc",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:d4551afad91d1a6e7e57b40908564e61ecd3cd67525813ecd943ea2ae028cb60",
+          "new": "cg2:d4551afad91d1a6e7e57b40908564e61ecd3cd67525813ecd943ea2ae028cb60",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:a25725710cb2abb139400aad2e3e1d16a3046b3c3b24a69a405057edc0add371",
+          "new": "cg2:a25725710cb2abb139400aad2e3e1d16a3046b3c3b24a69a405057edc0add371",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 8,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 31,
+      "verified": 0,
+      "review_required": 8,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 9,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "c2c4005f0ee0d339317f0ff7c09e171beef80486e59ae37a35d2ad245a24ebfc",
+      "stage_requests": 27,
+      "estimated_cost_microusd": 8834,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "4f0720ca95c67a4095eb8e6b2a35ba8135dfe6e8cb8d804e64a1de2a50b4fab0",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:24fe79b90ef19c9c21afbff27980ab002354c3734276d9754b279e233c235a71",
+          "new": "cg2:24fe79b90ef19c9c21afbff27980ab002354c3734276d9754b279e233c235a71",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:b04e4000b800485cf95f7f0d1bc3e5f1a1cb5f34031c22bf397d83e386fc64f2",
+          "new": "cg2:b04e4000b800485cf95f7f0d1bc3e5f1a1cb5f34031c22bf397d83e386fc64f2",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:c90545df96d27ddf3625554abf4964d7aac9846bb005fe178fb352a9d749c88f",
+          "new": "cg2:c90545df96d27ddf3625554abf4964d7aac9846bb005fe178fb352a9d749c88f",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 0,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 26,
+      "verified": 0,
+      "review_required": 0,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 15,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "04535f3929739259a4f08236192fc92e19885d66cb7cbfbc1927dfad05fe15c5",
+      "stage_requests": 23,
+      "estimated_cost_microusd": 4624,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "e386e544e1f41c3465731ef688faa8b7a0467e5e58312859ef050c04a50be939",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded",
+        "shared_pair_pending_or_requires_review"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:2dfdb09c951fc6762205a9c58a8a8de7f57edd4a81e3b1a12959b745b8297e77",
+          "new": "cg2:2dfdb09c951fc6762205a9c58a8a8de7f57edd4a81e3b1a12959b745b8297e77",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:863128a91394b0fd9fdc65113c77a87531e11d0879b247875098fb9cbe5f547a",
+          "new": "cg2:863128a91394b0fd9fdc65113c77a87531e11d0879b247875098fb9cbe5f547a",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:3da776fe1e07e2656aecd21568221a12d1a2380df16b52c41cd430c001c749e9",
+          "new": "cg2:3da776fe1e07e2656aecd21568221a12d1a2380df16b52c41cd430c001c749e9",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 0,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 1,
+      "negative_cached": 23,
+      "verified": 0,
+      "review_required": 0,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 17,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "3914379cbdb5c4ed401d196e7531d84afbc6cc1677a222bb2af93cde6b181083",
+      "stage_requests": 26,
+      "estimated_cost_microusd": 5467,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "9c3185940ddec0f6189e85a87b2bc71ec077809d248fa003343fc6ea954a4df8",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded",
+        "classification_InvalidCitation",
+        "classification_unresolved"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:54a66994e3d3600db7e49c747b5771e8763690879e97a36cce2570d6c6be31b0",
+          "new": "cg2:54a66994e3d3600db7e49c747b5771e8763690879e97a36cce2570d6c6be31b0",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:803531e70dee83739e19715a3d69ba61709c4f624c99019829a16e5ed34ce29e",
+          "new": "cg2:803531e70dee83739e19715a3d69ba61709c4f624c99019829a16e5ed34ce29e",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:0d2d122523f077e50e6a272a0d502bd26e190abf24485129f635d817b24f22cb",
+          "new": "cg2:0d2d122523f077e50e6a272a0d502bd26e190abf24485129f635d817b24f22cb",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 3,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 25,
+      "verified": 0,
+      "review_required": 3,
+      "rejected": 0,
+      "deferred": 1,
+      "no_relation": 12,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "e42eeb3d9ecb33d6eb4166922ba4f921c9ba332f45fc3a65ec0554be8ad3ea47",
+      "stage_requests": 25,
+      "estimated_cost_microusd": 7431,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "c4551e9b957d533eb22e6b652c25cf0643a059ff5c81a44396fdd5362abbd7b4",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:9dc06fd617a2789cf1164fbdf3fb91c2d5c0cd464b83c6085e32180fd59287c8",
+          "new": "cg2:9dc06fd617a2789cf1164fbdf3fb91c2d5c0cd464b83c6085e32180fd59287c8",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+          "new": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+          "new": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 2,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 26,
+      "verified": 0,
+      "review_required": 2,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 13,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "06e8918f6438e808778c2e88c551472db709bcc4738cbff824c095abdc5ea340",
+      "stage_requests": 24,
+      "estimated_cost_microusd": 5874,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "95b36dc25e14be37e8ce13c5d534d10d0dbd81e6f1bac39329847f1f76d4fe07",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:021a61c2629c5e66b76beec0d1798c51928b20d3896beb09fab9f143a4aec967",
+          "new": "cg2:021a61c2629c5e66b76beec0d1798c51928b20d3896beb09fab9f143a4aec967",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:8091a08091a4edc6ae89e313e10ed7114e475570179f8c13aecc659c161fc4b3",
+          "new": "cg2:8091a08091a4edc6ae89e313e10ed7114e475570179f8c13aecc659c161fc4b3",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 1,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 30,
+      "verified": 0,
+      "review_required": 1,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 10,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "e4abe5601342b5d70bd5c3e34a135ad92a7b185ab16a709500087c9975242a26",
+      "stage_requests": 15,
+      "estimated_cost_microusd": 3135,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "daef11989efd5d7291c817fc377b942d736203c5873138b1a0912a10f570d666",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:c2a04f8373e22ddb62f8c5f6135c6d80f5a36dd10717984b08b89560adc1bbb0",
+          "new": "cg2:c2a04f8373e22ddb62f8c5f6135c6d80f5a36dd10717984b08b89560adc1bbb0",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:5a2efa7e04777a59c5980782f7ab08fb2ee29a23f1ce872eda2694da18d52501",
+          "new": "cg2:5a2efa7e04777a59c5980782f7ab08fb2ee29a23f1ce872eda2694da18d52501",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:023c6d90762227bc165b4ebb8617f123fa6a11e9aac4189c58c6466bae6879d4",
+          "new": "cg2:023c6d90762227bc165b4ebb8617f123fa6a11e9aac4189c58c6466bae6879d4",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 1,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 31,
+      "verified": 0,
+      "review_required": 1,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 12,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "fdf0384f6d7d6e054b4a30d08997775a762c94f3a41050191b368613dc8ba8d0",
+      "stage_requests": 16,
+      "estimated_cost_microusd": 3737,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "3a57b921d583ab7fa436c8f4d4ffcd0fe7b2d5f74e7b6861ad84359612f32bb3",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded",
+        "classification_InvalidCitation",
+        "classification_unresolved",
+        "verification_InvalidCitation"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:451a9ca683376e5e5069f90bf48ca366a967871b2ad024e07dbaf68f14aa1af2",
+          "new": "cg2:451a9ca683376e5e5069f90bf48ca366a967871b2ad024e07dbaf68f14aa1af2",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:4e4854293e68b9f165f566b763086f02ee6553df5a2bc3b7fa00b9ce4c71cc27",
+          "new": "cg2:4e4854293e68b9f165f566b763086f02ee6553df5a2bc3b7fa00b9ce4c71cc27",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:426ca9c82c7c3a99212f4de5158bda201be16150b89082a404dd8570a14b4cdb",
+          "new": "cg2:426ca9c82c7c3a99212f4de5158bda201be16150b89082a404dd8570a14b4cdb",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:0ab3a121749ec42c586c83924d343347fc182f553bab99676d7808b9b95f0367",
+          "new": "cg2:0ab3a121749ec42c586c83924d343347fc182f553bab99676d7808b9b95f0367",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 6,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 27,
+      "verified": 0,
+      "review_required": 5,
+      "rejected": 0,
+      "deferred": 2,
+      "no_relation": 13,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "4c6608f8006076d9bba333191891960a2dc9cf2cf9b9250cde43bd68f962074d",
+      "stage_requests": 32,
+      "estimated_cost_microusd": 9107,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "fe2050a19a37a998a43a7918b7c3b58f6e7e4c3eb753c48663e7d90f7b866c44",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:1d6a99295bfadee5e65ae7f56014b7251ac9dc9ed90734f7647ee550ae198b72",
+          "new": "cg2:1d6a99295bfadee5e65ae7f56014b7251ac9dc9ed90734f7647ee550ae198b72",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:0a2417f99c6965b45fd41951a993e467ad0ba7f026bf4e29db4d5ee99bb2f1e5",
+          "new": "cg2:0a2417f99c6965b45fd41951a993e467ad0ba7f026bf4e29db4d5ee99bb2f1e5",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 1,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 31,
+      "verified": 0,
+      "review_required": 1,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 8,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "a84703f1e49901d092d6120ac59e9fcc3a2febfaa67f6c2c47397471bcc5f166",
+      "stage_requests": 12,
+      "estimated_cost_microusd": 2708,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "2b7ef53a21926cc8fe67a3761911286df5939617a40b0674f803475ddcdb3a0a",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:ca609fce8faa78d4f2263d43eb89460c9854ca901a6c8e1e7759b90168b63938",
+          "new": "cg2:ca609fce8faa78d4f2263d43eb89460c9854ca901a6c8e1e7759b90168b63938",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:f6d17c7bcf927afec52423c153f13698002c33fd7e2c08df336f0834db1f5a92",
+          "new": "cg2:f6d17c7bcf927afec52423c153f13698002c33fd7e2c08df336f0834db1f5a92",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:4578a5a6e77963e44e8fc669d315c604c4a455bc2c0a903886990e7f7d5febc6",
+          "new": "cg2:4578a5a6e77963e44e8fc669d315c604c4a455bc2c0a903886990e7f7d5febc6",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:aaa9e2e1668ba376a727490eb14b5e0000c22f1c435349f5925d13ce1376b437",
+          "new": "cg2:aaa9e2e1668ba376a727490eb14b5e0000c22f1c435349f5925d13ce1376b437",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 0,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 29,
+      "verified": 0,
+      "review_required": 0,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 14,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "a856e9f873b8eb3e556c256c67762e13708903502c4f486110fef121a6b3ea75",
+      "stage_requests": 20,
+      "estimated_cost_microusd": 4211,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "c28e7dd34f2c14b81799a3f0de2e149b05510ffec43d14b1b1a1ee2161458cc8",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+          "new": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+          "new": "cg2:5df0eea1ad006ff09b036b10277ac729f39a877aaa94d9c3bf6f9b0e6fd384fa",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 4,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 30,
+      "verified": 0,
+      "review_required": 4,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 5,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "424f1c57ac62fe17b20cbb6afe6a2dcdb701d56b7b7aaa2b99c804c55ecf2bae",
+      "stage_requests": 17,
+      "estimated_cost_microusd": 5224,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "cc327f5e696727e59d979e53226febf6f9d2236ac60fdedea749f44dc9a0f19b",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+          "new": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+          "new": "cg2:0a7eafb1ffad83d30784a37bfbc665e93d2efb9d895b281e815733ccfd656f2f",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+          "new": "cg2:8eba8a4a1ec81059dedc9bb197cf4ba4c30711e97872e677ccec6486826da16b",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 3,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 24,
+      "verified": 0,
+      "review_required": 3,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 14,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "39944e665994ad91afaf13392948194304ba753c049e4ff672f3650f56bd70ae",
+      "stage_requests": 26,
+      "estimated_cost_microusd": 6797,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "ae6a25f7b5383973d02fe1420dcbed81f1897f5d6302b060108525bb5b59d47d",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:1c44e898dd9d0f3cd3657d2fdc91f2a693d344329502cacbe4bb215220df8e47",
+          "new": "cg2:1c44e898dd9d0f3cd3657d2fdc91f2a693d344329502cacbe4bb215220df8e47",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:32faf2c1c732f82cb1c912a8a87817a264e31c41ac573df24324b56444672623",
+          "new": "cg2:32faf2c1c732f82cb1c912a8a87817a264e31c41ac573df24324b56444672623",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 0,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 29,
+      "verified": 0,
+      "review_required": 0,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 10,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "d607bbbaba97975259ffa78b5681e4be0e1127763fa75c5fdf13e62a920e96e4",
+      "stage_requests": 15,
+      "estimated_cost_microusd": 3088,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "e877b42353b51e71d07c51c475fd116eb59b477bb9efea5a4e3fb928f045149d",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:bf8b3698ca8f3f99363fbfc01787837f61e8ca564d8e2637b8308d7f7b49c99a",
+          "new": "cg2:bf8b3698ca8f3f99363fbfc01787837f61e8ca564d8e2637b8308d7f7b49c99a",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:e0dd156a30b43eb05aa6829649873506ef62d0ca68c1be9ad546e40aae6aa7ae",
+          "new": "cg2:e0dd156a30b43eb05aa6829649873506ef62d0ca68c1be9ad546e40aae6aa7ae",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 8,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 30,
+      "verified": 0,
+      "review_required": 8,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 5,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "7e35a4064e432d8d2e9cfee18c0ed7a2f23dba534cb5cfb1af24f2675b1bbcb1",
+      "stage_requests": 12,
+      "estimated_cost_microusd": 3635,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "2db4d7731713778af01caada06548110537205b1873b4ca3a885dd3b7e018455",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:138bb4b430e7c7e2392f9ceb249944faf9672d1eeaf60c3b15fd82b0b9f283c9",
+          "new": "cg2:138bb4b430e7c7e2392f9ceb249944faf9672d1eeaf60c3b15fd82b0b9f283c9",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:2abb16fa42369cc46ad4f5b3d6708fd37b199f6eb71806d48ed6252d0e353461",
+          "new": "cg2:2abb16fa42369cc46ad4f5b3d6708fd37b199f6eb71806d48ed6252d0e353461",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:ad745f347bb422423928fb3343defc6942810fed5b199e7225c5f7f73f01ca7d",
+          "new": "cg2:ad745f347bb422423928fb3343defc6942810fed5b199e7225c5f7f73f01ca7d",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 0,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 38,
+      "verified": 0,
+      "review_required": 0,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 3,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "c127d2313dd3e8f50e463cd071f39051fd946fbbfaa1844b4909a11cff317c22",
+      "stage_requests": 4,
+      "estimated_cost_microusd": 943,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "4c00892a0903c94fb147c09c3d590b9a831cf1fe131892d9dd8d7c835db1705e",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded",
+        "shared_pair_pending_or_requires_review",
+        "verification_InvalidCitation"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:7b08a179d3b8bdb972c67c6be9c568aa2e863bd691f8dbb95f587fde201710cc",
+          "new": "cg2:7b08a179d3b8bdb972c67c6be9c568aa2e863bd691f8dbb95f587fde201710cc",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:bc9c7dbf8266f2041269f92b23c67fa4d63e75d0e6eb81adbdf741beea14463e",
+          "new": "cg2:bc9c7dbf8266f2041269f92b23c67fa4d63e75d0e6eb81adbdf741beea14463e",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 6,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 1,
+      "negative_cached": 37,
+      "verified": 0,
+      "review_required": 5,
+      "rejected": 0,
+      "deferred": 1,
+      "no_relation": 1,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "7b2f0dac36c9445bd247e3efc6181e92fe6d85e9c2a2f749e7c7ce39d8ecfdb0",
+      "stage_requests": 2,
+      "estimated_cost_microusd": 319,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "6d5fd30d03851f8fc4eba2e7737a575990d2876475ebad6dd2d0541f1a4c634e",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded",
+        "shared_pair_pending_or_requires_review"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+          "new": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+          "new": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:7b018e8f8596269e45d2bc839b2733cc41a24f414a876cf07be48d920b941098",
+          "new": "cg2:7b018e8f8596269e45d2bc839b2733cc41a24f414a876cf07be48d920b941098",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 5,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 1,
+      "negative_cached": 26,
+      "verified": 0,
+      "review_required": 5,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 15,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "fa35e64f67e8b16525dfa291f7f2f2bd21367ca14fea2d1d07a0625618ca8f96",
+      "stage_requests": 27,
+      "estimated_cost_microusd": 7863,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "02251729b9bb1818fb0add8776f1129c6f97a6dc80bb1c0083745e535162e9d9",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:6756e9a6a97fde05f3938ffe2d71be413d273220d04771b1864109810f358b85",
+          "new": "cg2:6756e9a6a97fde05f3938ffe2d71be413d273220d04771b1864109810f358b85",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:bbf3eaed1f7e7105b896ddb01d7ac39e304b44484062803f0467e4be036e3165",
+          "new": "cg2:bbf3eaed1f7e7105b896ddb01d7ac39e304b44484062803f0467e4be036e3165",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:9e9c0a1136a970cc9ffe281fa2df8702e3e5127676ecde6202ec24af2d260ea4",
+          "new": "cg2:9e9c0a1136a970cc9ffe281fa2df8702e3e5127676ecde6202ec24af2d260ea4",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 0,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 30,
+      "verified": 0,
+      "review_required": 0,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 11,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "de1a0b61ca63ee84e4047130662d8168e49262c3cdeebfad9fdfb39efe237a97",
+      "stage_requests": 15,
+      "estimated_cost_microusd": 3370,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "c87d43fbc051109a3dc233e9feb9b22f5383c77a1e7424e724777b7a2b152906",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:ce131cb7b3d50a637cdd481f55fe9c39fe710ef0d4968d3167c1f5bc0f4999f4",
+          "new": "cg2:ce131cb7b3d50a637cdd481f55fe9c39fe710ef0d4968d3167c1f5bc0f4999f4",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:220455478cb2b5c54962760e307f5fbf94c2d08871b6c75cc054f52ed02063cf",
+          "new": "cg2:220455478cb2b5c54962760e307f5fbf94c2d08871b6c75cc054f52ed02063cf",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:d6c0b901a72a31d88c496894f5f3c8a3e24d3ba01016735aeb7f2b850318fefa",
+          "new": "cg2:d6c0b901a72a31d88c496894f5f3c8a3e24d3ba01016735aeb7f2b850318fefa",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 0,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 33,
+      "verified": 0,
+      "review_required": 0,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 8,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "0033900e4f89af37abad4be7abfa51350105634a1af4a5e86408580dacaf62b5",
+      "stage_requests": 11,
+      "estimated_cost_microusd": 2367,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "662256d61ce45efb412ea0a4020270c8f52a79d5928b371f77b8105d6f9ebfee",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:928dc794f256271eb3312a82cea28ffae5316ace607b0bffe01346ae4c7efd86",
+          "new": "cg2:928dc794f256271eb3312a82cea28ffae5316ace607b0bffe01346ae4c7efd86",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:5637913fa0b4db0ed17d29426a7f4a0ff4515448394b8c3cdec7cd9fe1789f3c",
+          "new": "cg2:5637913fa0b4db0ed17d29426a7f4a0ff4515448394b8c3cdec7cd9fe1789f3c",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 4,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 32,
+      "verified": 0,
+      "review_required": 4,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 8,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "8ac4edc4524cb6542c58f4fb89c74f9b7495e4583ae914e33aa94daa64ff4837",
+      "stage_requests": 11,
+      "estimated_cost_microusd": 2370,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "928850bd19b4fe76cf48589c496f0c1515f60157e38b7deadd2bbafbe8e0832c",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded",
+        "verification_InvalidCitation"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+          "new": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:e397d16850a55a1e87b3d91218afdb7625834f44aa18e05240107058e7f3c6cd",
+          "new": "cg2:e397d16850a55a1e87b3d91218afdb7625834f44aa18e05240107058e7f3c6cd",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:1bc64f6f4e074838e9189bc593a12881d9dfd25e0b711cda5c89050bedf1add0",
+          "new": "cg2:1bc64f6f4e074838e9189bc593a12881d9dfd25e0b711cda5c89050bedf1add0",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 3,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 29,
+      "verified": 0,
+      "review_required": 2,
+      "rejected": 0,
+      "deferred": 1,
+      "no_relation": 9,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "8e571f6360e4542ec4e19118f5f4f917e79e45d19df405ce4fd465dea0e9ff86",
+      "stage_requests": 20,
+      "estimated_cost_microusd": 5336,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "a155935a060077af0bc1eb5e1998d9bd09bd67c15300e5f089785277817be9a1",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded",
+        "shared_pair_pending_or_requires_review"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:c51c8530ae1085522227212486e04419da9fa47e6c787e7aa62d4e9ed5c9569c",
+          "new": "cg2:c51c8530ae1085522227212486e04419da9fa47e6c787e7aa62d4e9ed5c9569c",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:f1aff0101824555ad6984790a95d2f4c56ff4f69f4f46f7051ce106de29686ae",
+          "new": "cg2:f1aff0101824555ad6984790a95d2f4c56ff4f69f4f46f7051ce106de29686ae",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+          "new": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 10,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 1,
+      "negative_cached": 35,
+      "verified": 0,
+      "review_required": 10,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 9,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "e519d723849a90d0e9c4f41d2f7042daaf21d46083c6c5e38ff994be5a54bcf9",
+      "stage_requests": 12,
+      "estimated_cost_microusd": 2777,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "99fcb56231fa761d0ffc6d74200f271faac74c63d88ff2a7fa2f819479a3b9e5",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded",
+        "verification_InvalidCitation",
+        "verification_Truncated"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+          "new": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+          "new": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:7c4ffe257791cc40dbbe691a3e1c21e6f640f3cb4164e2933bcd682338855324",
+          "new": "cg2:7c4ffe257791cc40dbbe691a3e1c21e6f640f3cb4164e2933bcd682338855324",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 11,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 33,
+      "verified": 0,
+      "review_required": 8,
+      "rejected": 0,
+      "deferred": 3,
+      "no_relation": 8,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "e5e81e3ab509b505213aee38de926410b9134891a32ba7c31e0cdc86285cb339",
+      "stage_requests": 27,
+      "estimated_cost_microusd": 8631,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  },
+  {
+    "job_id": "9a5f05ef6255728e6a31f957b24dc5d9f87192b807afe31f0f2b484339ddcd54",
+    "diagnostic": {
+      "reasons": [
+        "candidate_coverage_bounded"
+      ],
+      "alignment": [
+        {
+          "old": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+          "new": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+          "new": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+          "change": "unchanged"
+        },
+        {
+          "old": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+          "new": "cg2:3ba6f3e54a7f97eae63e04c6a1e55a43da5c0110337859d19ac479c157c407d8",
+          "change": "unchanged"
+        }
+      ],
+      "affected": 11,
+      "stale": 0,
+      "human_preserved": 0,
+      "superseded": 0,
+      "retained": 0,
+      "provider_pairs_cached": 0,
+      "human_rejections_cached": 0,
+      "shared_deferred": 0,
+      "negative_cached": 32,
+      "verified": 0,
+      "review_required": 11,
+      "rejected": 0,
+      "deferred": 0,
+      "no_relation": 12,
+      "coverage": {
+        "partial_budget": true,
+        "partial_claims": false,
+        "missing_vectors": 0,
+        "graph_truncated": false,
+        "object_only_pairs": 0
+      },
+      "classification_run": "8b54229e9e28c15e4b8d87488784816e242e33a72517232bb11bc71a8708a92d",
+      "stage_requests": 30,
+      "estimated_cost_microusd": 7559,
+      "negative_audit": {
+        "eligible": 0,
+        "estimated_false_negative_fraction": null,
+        "estimated_positive_total": null,
+        "raw_recovery_rate": null,
+        "recovered": 0,
+        "reviewed": 0,
+        "sampled": 0
+      },
+      "index": null
+    }
+  }
+]

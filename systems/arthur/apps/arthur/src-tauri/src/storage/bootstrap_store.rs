@@ -73,7 +73,7 @@ pub(crate) fn maintain(
     x: &Cancellation,
 ) -> Result<()> {
     store.write(s, clock, x, |c| {
-        if !super::journal::g3::d4_installed(c)? {
+        if !super::journal::g3::installed(c)? {
             return Err(Error::ActivationPending);
         }
         let direction: String = c
@@ -120,22 +120,18 @@ fn row(r: &SnapshotRow) -> Result<(EntityKind, RowImage)> {
     }
     let fields = r.image.as_object().ok_or(Error::Integrity)?;
     let mut out = RowImage::new();
-    if fields.len() != e.all_fields().len() {
-        return Err(Error::Integrity);
-    }
-    for f in e.all_fields() {
-        let v = fields.get(*f).ok_or(Error::Integrity)?;
+    for (f, v) in fields {
         let field = if v.is_null() {
             FieldValue::Null
         } else {
             let s = v.as_str().ok_or(Error::Integrity)?.to_owned();
-            if e.int_fields().contains(f) {
+            if e.int_fields().contains(&f.as_str()) {
                 FieldValue::Decimal(s)
             } else {
                 FieldValue::Text(s)
             }
         };
-        out.insert((*f).into(), field);
+        out.insert(f.clone(), field);
     }
     codec::validate_row_image(e, &out).map_err(|_| Error::Integrity)?;
     super::journal::g3::disclosure_row(e, &out)?;
@@ -249,18 +245,12 @@ pub(super) fn capture(
     clock: &dyn SyncClock,
     x: &Cancellation,
 ) -> Result<SnapshotExport> {
-    store.write(s, clock, x, |c| {
-        if signed_unit(c, id)? {
-            return Err(Error::Protocol);
-        }
-        capture_in(c, s, id)
-    })
+    store.write(s, clock, x, |c| capture_in(c, s, id))
 }
 pub(super) fn capture_in(c: &Connection, s: &VerifiedSession, id: Uuid) -> Result<SnapshotExport> {
     capture_validated_in(c, s, id).map(|captured| captured.export)
 }
 // Only this capture path constructs the context, under the caller's transaction.
-// Signed history reuses its fully checked cores instead of decoding them again.
 pub(super) struct Captured {
     pub export: SnapshotExport,
     pub image: SnapshotImage,
@@ -342,12 +332,7 @@ fn capture_traced(
     }
     trace.phase("cores")?;
     let mut image = SnapshotImage {
-        profile: if super::journal::g3::d4_installed(c)? {
-            BOOTSTRAP_D4_PROFILE
-        } else {
-            BOOTSTRAP_PROFILE
-        }
-        .into(),
+        profile: BOOTSTRAP_PROFILE.into(),
         version: 1,
         id: id.to_string(),
         network: s.binding().network.to_string(),
@@ -393,12 +378,11 @@ fn capture_traced(
     let mut creations = BTreeSet::new();
     for (index, event) in events.iter().enumerate() {
         let validated = &checked[index];
-        if image.profile == BOOTSTRAP_D4_PROFILE
-            && validated
-                .core()
-                .operations
-                .iter()
-                .any(|op| matches!(op,Operation::FacetUpdate(u) if u.review_proof.is_some()))
+        if validated
+            .core()
+            .operations
+            .iter()
+            .any(|op| matches!(op,Operation::FacetUpdate(u) if u.review_proof.is_some()))
         {
             image.origin_metadata.push(serde_json::json!({"kind":"review_attestation","event":event.identity.event.to_string(),"provenance":"legacy_attested"}));
         }
@@ -416,7 +400,7 @@ fn capture_traced(
         } else {
             "legacy_attested"
         };
-        if image.profile == BOOTSTRAP_D4_PROFILE {
+        {
             for f in codec::facets_of(entity) {
                 let (hash, event) = import_view::facet(c, entity, &key, f.name, &record)?;
                 if let Some(event) = event {
@@ -447,7 +431,7 @@ fn capture_traced(
             "sealed": r.get::<_,Option<String>>(6).map_err(sql)?
         }));
     }
-    if image.profile == BOOTSTRAP_D4_PROFILE {
+    {
         let mut q = c
             .prepare("SELECT event FROM import_d4_commits ORDER BY event LIMIT 65")
             .map_err(sql)?;
@@ -546,17 +530,9 @@ pub(super) fn stage_offer(
     clock: &dyn SyncClock,
     x: &Cancellation,
 ) -> Result<()> {
-    store.write(s, clock, x, |c| stage_offer_in(c, s, o, false))
+    store.write(s, clock, x, |c| stage_offer_in(c, s, o))
 }
-pub(super) fn stage_offer_in(
-    c: &Connection,
-    s: &VerifiedSession,
-    o: &SnapshotOffer,
-    signed: bool,
-) -> Result<()> {
-    if !signed && signed_unit(c, o.id)? {
-        return Err(Error::Protocol);
-    }
+pub(super) fn stage_offer_in(c: &Connection, s: &VerifiedSession, o: &SnapshotOffer) -> Result<()> {
     if !installed(c)? {
         return Err(Error::ActivationPending);
     }
@@ -569,7 +545,7 @@ pub(super) fn stage_offer_in(
         .map_err(sql)?;
     if exists {
         unit(c, s, o, "in")?;
-        if super::journal::g3::d4_installed(c)? {
+        if super::journal::g3::installed(c)? {
             c.execute("UPDATE bootstrap_lifecycle SET state='receiving' WHERE id=?1 AND state IN('interrupted','expired')",[o.id.to_string()]).map_err(sql)?;
         }
         Ok(())
@@ -584,17 +560,13 @@ pub(super) fn stage_chunk(
     clock: &dyn SyncClock,
     x: &Cancellation,
 ) -> Result<()> {
-    store.write(s, clock, x, |c| stage_chunk_in(c, s, ch, false))
+    store.write(s, clock, x, |c| stage_chunk_in(c, s, ch))
 }
 pub(super) fn stage_chunk_in(
     c: &Connection,
     s: &VerifiedSession,
     ch: &SnapshotChunk,
-    signed: bool,
 ) -> Result<()> {
-    if !signed && signed_unit(c, ch.offer.id)? {
-        return Err(Error::Protocol);
-    }
     ch.offer.validate()?;
     if ch.index >= ch.offer.chunks
         || ch.bytes.len() != (ch.offer.bytes - ch.index * CHUNK).min(CHUNK)
@@ -794,9 +766,6 @@ fn metadata(
                 format!("origin:{origin}:{inc}")
             }
             "materialization" | "d4_materialization" => {
-                if kind == "d4_materialization" && image.profile != BOOTSTRAP_D4_PROFILE {
-                    return Err(Error::Integrity);
-                }
                 if fields.len() != 3 || text("version")? != "1" {
                     return Err(Error::Integrity);
                 }
@@ -809,7 +778,7 @@ fn metadata(
                 format!("{kind}:{id}")
             }
             "facet" => {
-                if image.profile != BOOTSTRAP_D4_PROFILE || fields.len() != 6 {
+                if fields.len() != 6 {
                     return Err(Error::Integrity);
                 }
                 let entity = EntityKind::from_str(text("entity")?).map_err(|_| Error::Integrity)?;
@@ -871,10 +840,7 @@ fn metadata(
                 )
             }
             "review_attestation" => {
-                if image.profile != BOOTSTRAP_D4_PROFILE
-                    || fields.len() != 3
-                    || text("provenance")? != "legacy_attested"
-                {
+                if fields.len() != 3 || text("provenance")? != "legacy_attested" {
                     return Err(Error::Integrity);
                 }
                 let id = text("event")?;
@@ -939,7 +905,7 @@ fn metadata(
             return Err(Error::Integrity);
         }
     }
-    if image.profile == BOOTSTRAP_D4_PROFILE {
+    {
         for v in validated {
             if v.core()
                 .operations
@@ -1015,13 +981,8 @@ pub(super) struct VerifiedImage {
     events: Vec<ValidatedEvent>,
     order: Vec<usize>,
     offer: SnapshotOffer,
-    signed: bool,
 }
 impl VerifiedImage {
-    pub(super) fn with_signed_provenance(mut self) -> Self {
-        self.signed = true;
-        self
-    }
     pub fn image(&self) -> &SnapshotImage {
         &self.image
     }
@@ -1116,7 +1077,6 @@ pub(super) fn verify(
         events: checked,
         order,
         offer: o.clone(),
-        signed: false,
     })
 }
 pub(super) fn publish(
@@ -1127,7 +1087,7 @@ pub(super) fn publish(
     x: &Cancellation,
 ) -> Result<SnapshotReceipt> {
     store.write(s, clock, x, |c| {
-        publish_in(c, s, o, clock, x, false, |c, e| {
+        publish_in(c, s, o, clock, x, |c, e| {
             sync_store::retain_in(c, s, e, clock, x)
         })
     })
@@ -1138,23 +1098,10 @@ pub(super) fn publish_in(
     o: &SnapshotOffer,
     clock: &dyn SyncClock,
     x: &Cancellation,
-    signed: bool,
     retain: impl FnMut(&Connection, &ValidatedEvent) -> Result<Receipt>,
 ) -> Result<SnapshotReceipt> {
     let verified = verify(c, s, o)?;
-    publish_verified(
-        c,
-        s,
-        o,
-        clock,
-        x,
-        if signed {
-            verified.with_signed_provenance()
-        } else {
-            verified
-        },
-        retain,
-    )
+    publish_verified(c, s, o, clock, x, verified, retain)
 }
 pub(super) fn publish_verified(
     c: &Connection,
@@ -1168,7 +1115,6 @@ pub(super) fn publish_verified(
     if verified.offer != *o {
         return Err(Error::Integrity);
     }
-    let signed = verified.signed;
     let VerifiedImage {
         image,
         events,
@@ -1176,9 +1122,6 @@ pub(super) fn publish_verified(
         ..
     } = verified;
     let mut trace = super::bootstrap_trace::Capture::new();
-    if !signed && signed_unit(c, o.id)? {
-        return Err(Error::Protocol);
-    }
     trace.report.phase = "publish_verify";
     trace.report.image_bytes = o.bytes;
     let result = (|| {
@@ -1194,7 +1137,7 @@ pub(super) fn publish_verified(
             });
         }
         let mut outcome = Outcome::CleanlyApplied;
-        if image.profile == BOOTSTRAP_D4_PROFILE && !super::journal::g3::d4_installed(c)? {
+        if !super::journal::g3::installed(c)? {
             outcome = Outcome::UnsupportedImportPolicy;
         }
         if !image.conflicts.is_empty() || image.cores.iter().any(|c| c.outcome == "conflict") {
@@ -1220,9 +1163,6 @@ pub(super) fn publish_verified(
             c.execute_batch("SAVEPOINT bootstrap_publish")
                 .map_err(sql)?;
             for i in order {
-                // Five-second budget per retained event; the event count is
-                // capped, so total work stays bounded.
-                trace.restart_budget();
                 sync_store::authorize(c, s, clock, x)?;
                 let r = retain(c, &events[i])?;
                 if r.outcome == Outcome::RejectedIntegrity {
@@ -1235,7 +1175,6 @@ pub(super) fn publish_verified(
                 }
                 trace.check()?;
             }
-            trace.restart_budget();
             trace.phase("publish_projection")?;
             if outcome == Outcome::CleanlyApplied {
                 for r in &image.rows {
@@ -1256,6 +1195,7 @@ pub(super) fn publish_verified(
             params![o.id.to_string(), outcome.code()],
         )
         .map_err(sql)?;
+        trace.check()?;
         Ok(SnapshotReceipt {
             offer: o.clone(),
             outcome,
@@ -1271,17 +1211,9 @@ pub(super) fn receipt(
     clock: &dyn SyncClock,
     x: &Cancellation,
 ) -> Result<()> {
-    store.write(s, clock, x, |c| receipt_in(c, s, r, false))
+    store.write(s, clock, x, |c| receipt_in(c, s, r))
 }
-pub(super) fn receipt_in(
-    c: &Connection,
-    s: &VerifiedSession,
-    r: &SnapshotReceipt,
-    signed: bool,
-) -> Result<()> {
-    if !signed && signed_unit(c, r.offer.id)? {
-        return Err(Error::Protocol);
-    }
+pub(super) fn receipt_in(c: &Connection, s: &VerifiedSession, r: &SnapshotReceipt) -> Result<()> {
     let prior = unit(c, s, &r.offer, "out")?;
     let session: String = c
         .query_row(
@@ -1302,38 +1234,4 @@ pub(super) fn receipt_in(
     )
     .map_err(sql)?;
     Ok(())
-}
-#[cfg(any(
-    test,
-    all(
-        target_os = "android",
-        feature = "android-identity-tests",
-        debug_assertions
-    )
-))]
-pub(crate) fn install(store: &super::capture_store::CaptureStore) -> Result<()> {
-    let mut c = store.connection.lock().map_err(|_| Error::Storage)?;
-    let tx = c.transaction().map_err(sql)?;
-    tx.execute_batch(include_str!("import_bootstrap.sql"))
-        .map_err(sql)?;
-    tx.commit().map_err(sql)
-}
-
-pub(super) fn signed_unit(c: &Connection, id: Uuid) -> Result<bool> {
-    let exists: bool = c
-        .query_row(
-            "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name='r9_bootstrap_evidence')",
-            [],
-            |r| r.get(0),
-        )
-        .map_err(sql)?;
-    if !exists {
-        return Ok(false);
-    }
-    c.query_row(
-        "SELECT EXISTS(SELECT 1 FROM r9_bootstrap_evidence WHERE id=?1)",
-        [id.to_string()],
-        |r| r.get(0),
-    )
-    .map_err(sql)
 }

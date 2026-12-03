@@ -8,7 +8,7 @@
 //! 7. Seams: memory-only rustls mutual RPK lab and real disposable CNG/Keystore identities.
 //! 8. Migration: none; E2B domains/formats and all production migrations stay frozen.
 //! 9. Observation: categorical errors; keys/transcripts/OS exception text never Debug/logged.
-//! 10. Security: native possession is not PAKE/membership; no release session constructor.
+//! 10. Security: native key possession is not membership; no release session constructor.
 use super::{identity::PublicIdentity, Result, SecurityError as E};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -60,14 +60,15 @@ pub(crate) fn verify(
         .map_err(|_| E::Signature)
 }
 pub(crate) fn spki(public: &PublicIdentity) -> Vec<u8> {
-    // RFC5480 id-ecPublicKey + prime256v1 + uncompressed SEC1 BIT STRING.
-    let mut encoded = vec![
-        0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, 0x06, 0x08,
-        0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00,
-    ];
+    let mut encoded = SPKI_PREFIX.to_vec();
     encoded.extend_from_slice(public.sec1());
     encoded
 }
+// RFC5480 id-ecPublicKey + prime256v1 + uncompressed SEC1 BIT STRING, up to the key bytes.
+pub(crate) const SPKI_PREFIX: [u8; 26] = [
+    0x30, 0x59, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, 0x06, 0x08, 0x2a,
+    0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, 0x03, 0x42, 0x00,
+];
 pub(crate) fn p1363_to_der(signature: &[u8]) -> Result<Vec<u8>> {
     const ORDER: [u8; 32] = [
         0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,

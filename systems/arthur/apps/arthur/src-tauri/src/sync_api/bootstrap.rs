@@ -4,71 +4,12 @@ use super::codec;
 use super::*;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-pub(crate) const BOOTSTRAP_PROFILE: &str = "m05-bootstrap-immutable-v1";
-pub(crate) const BOOTSTRAP_D4_PROFILE: &str = "m05-bootstrap-history-d4-v1";
+pub(crate) const BOOTSTRAP_PROFILE: &str = "m05-bootstrap-history-d4-v1";
 pub(crate) const BOOTSTRAP_BYTES: usize = 4 * 1024 * 1024;
 pub(crate) const BOOTSTRAP_EVENTS: usize = 64;
 pub(crate) const BOOTSTRAP_ROWS: usize = 2048;
-// Original 4 MiB image budget is untouched. Signature evidence is separately
-// staged and bounded: 64 originals * 16 KiB, plus 64 KiB manifest/prefix overhead.
-pub(crate) const SIGNED_EVIDENCE_BYTES: usize = BOOTSTRAP_EVENTS * MAX_SIGNED_METADATA + 64 * 1024;
-#[derive(Clone, PartialEq, Eq)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(Serialize, Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
-pub(crate) struct SignedSnapshotOffer {
-    pub image: SnapshotOffer,
-    pub evidence: SnapshotOffer,
-}
-impl SignedSnapshotOffer {
-    pub fn validate(&self) -> Result<()> {
-        self.image.validate()?;
-        self.evidence.validate()?;
-        if self.image.id != self.evidence.id || self.evidence.bytes > SIGNED_EVIDENCE_BYTES {
-            return Err(Error::Limit);
-        }
-        Ok(())
-    }
-}
-pub(crate) struct SignedSnapshotExport {
-    pub image: SnapshotExport,
-    pub evidence: SnapshotExport,
-}
-impl SignedSnapshotExport {
-    pub fn offer(&self) -> SignedSnapshotOffer {
-        SignedSnapshotOffer {
-            image: self.image.offer.clone(),
-            evidence: self.evidence.offer.clone(),
-        }
-    }
-}
-#[derive(Clone)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(Serialize, Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
-pub(crate) struct SignedSnapshotReceipt {
-    pub offer: SignedSnapshotOffer,
-    pub outcome: Outcome,
-}
-#[derive(Clone, PartialEq, Eq)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(Serialize, Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct SnapshotOffer {
     pub id: Uuid,
     pub hash: [u8; 32],
@@ -87,30 +28,16 @@ impl SnapshotOffer {
         Ok(())
     }
 }
-#[derive(Clone)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(Serialize, Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct SnapshotChunk {
     pub offer: SnapshotOffer,
     pub index: usize,
     pub hash: [u8; 32],
     pub bytes: Vec<u8>,
 }
-#[derive(Clone)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    derive(Serialize, Deserialize)
-)]
-#[cfg_attr(
-    any(test, all(target_os = "android", feature = "android-identity-tests")),
-    serde(deny_unknown_fields)
-)]
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct SnapshotReceipt {
     pub offer: SnapshotOffer,
     pub outcome: Outcome,
@@ -265,16 +192,11 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<SnapshotImage> {
     if image.row_count != image.rows.len()
         || image.core_count != image.cores.len()
         || image.version != 1
-        || ![BOOTSTRAP_PROFILE, BOOTSTRAP_D4_PROFILE].contains(&image.profile.as_str())
+        || image.profile != BOOTSTRAP_PROFILE
         || image.cores.len() > BOOTSTRAP_EVENTS
         || image.rows.len() > BOOTSTRAP_ROWS
         || image.high_water.len() > BOOTSTRAP_EVENTS
-        || image.origin_metadata.len()
-            > if image.profile == BOOTSTRAP_D4_PROFILE {
-                BOOTSTRAP_ROWS * 4 + BOOTSTRAP_EVENTS * 3
-            } else {
-                BOOTSTRAP_ROWS + BOOTSTRAP_EVENTS * 2
-            }
+        || image.origin_metadata.len() > BOOTSTRAP_ROWS * 4 + BOOTSTRAP_EVENTS * 3
         || image.conflicts.len() > 64
         || canonical(&image)? != bytes
     {

@@ -1,0 +1,122 @@
+{
+ "version": "cg25.remediation.batching.1",
+ "groups": [
+  {
+   "id": "cycle2",
+   "focus": {
+    "title": "Quiet hours for release notifications",
+    "body": "For the beta, send release notifications in the workspace’s local business hours. An urgent incident page follows the on-call schedule, which is a separate notification policy. Release notifications never include source text or secrets; they carry only the run identifier, stage name and failure category.",
+    "corpus": 40,
+    "revision": "edit-cycle-2"
+   },
+   "partners": [
+    {
+     "title": "User-facing service notice",
+     "body": "When the status page is delayed, place a plain notice in the app that shows the last confirmed update. The notice needs a timestamp and wording that distinguishes an outage from an unknown state.",
+     "corpus": 38
+    },
+    {
+     "title": "Read-only reviewer role",
+     "body": "A reviewer agent can comment on a proposed patch and request a check. Only the owner agent writes to the working branch after the required checks, so review and execution leave different entries in the run ledger.",
+     "corpus": 31
+    },
+    {
+     "title": "Redacted traces for team support",
+     "body": "Support staff need run identifiers, stage names, usage totals, and failure categories. They do not need source text or secrets in trace events. If an example is needed, the workspace owner prepares a separate redacted capture.",
+     "corpus": 23
+    }
+   ]
+  },
+  {
+   "id": "cycle4",
+   "focus": {
+    "title": "Нов маршрут за преглед",
+    "body": "Чернова за обсъждане, която още не е одобрена. Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел. Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение. Докато черновата не бъде приета, августовският маршрут остава в сила.",
+    "corpus": 19,
+    "revision": "edit-cycle-4"
+   },
+   "partners": [
+    {
+     "title": "Граница на съгласието при облачна заявка",
+     "body": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове. Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача.",
+     "corpus": 17
+    },
+    {
+     "title": "Отказ при незавършено предаване",
+     "body": "Ако работникът загуби връзка преди запис на контролната точка, новият работник чака възстановяването на журнала. Не приемаме последното съобщение в чата за доказателство, че стъпката е приключила.",
+     "corpus": 32
+    },
+    {
+     "title": "Локален модел за кратки обобщения",
+     "body": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет. При няколко дълги файла показваме, че контекстът е ограничен, и запазваме черновата за по-късна обработка.",
+     "corpus": 14
+    },
+    {
+     "title": "Old default review path",
+     "body": "The August design sent every code review through the larger cloud model. That gave us a uniform baseline, but it made small formatting changes cost as much to initiate as changes to the release logic.",
+     "corpus": 18
+    }
+   ]
+  },
+  {
+   "id": "isolation",
+   "focus": {
+    "title": "Isolation test with a moved source",
+    "body": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace. The run kept its earlier trace, and the owner could still inspect why the original tool request was denied.",
+    "corpus": 25
+   },
+   "partners": [
+    {
+     "title": "Source boundaries for agent tools",
+     "body": "An agent may read a source only while the project still owns it and the workspace permission remains active. Cached search results do not carry permission forward after a document is moved or access is revoked.",
+     "corpus": 21
+    },
+    {
+     "title": "Смяна на достъпа по време на работа",
+     "body": "Преди агентът да използва кеширана препратка, проверяваме дали документът все още е в същия проект и дали достъпът е разрешен. Преместен файл не се отваря от стария работен процес.",
+     "corpus": 22
+    },
+    {
+     "title": "Memory entries with provenance",
+     "body": "Long-term team memory should record a source revision and the workspace that owns it. When a cited document changes, keep the old entry for history and remove it from the default context given to agents.",
+     "corpus": 6
+    },
+    {
+     "title": "Redacted traces for team support",
+     "body": "Support staff need run identifiers, stage names, usage totals, and failure categories. They do not need source text or secrets in trace events. If an example is needed, the workspace owner prepares a separate redacted capture.",
+     "corpus": 23
+    }
+   ]
+  },
+  {
+   "id": "restart",
+   "focus": {
+    "title": "Restart during provider response",
+    "body": "If the application stops after dispatch, preserve the attempt identifier and reservation. On restart, mark the result uncertain until a response or an operator can reconcile it, leaving unrelated completed steps intact.",
+    "corpus": 33
+   },
+   "partners": [
+    {
+     "title": "Тест на възстановяването след прекъсване",
+     "body": "При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката. Другите завършени стъпки останаха видими, което подкрепя отделното състояние „неизвестен резултат“.",
+     "corpus": 34
+    },
+    {
+     "title": "Резерв при прекъсната заявка",
+     "body": "При прекъсване след изпращане държим резерва до изясняване на потреблението. Ако доставчикът върне надеждни данни, освобождаваме само неизползваната част и пазим отделно сумата по конфигурираната тарифа.",
+     "corpus": 20
+    },
+    {
+     "title": "Handing a run to another worker",
+     "body": "A worker may hand a run to a replacement only after the run ledger contains a committed checkpoint. The replacement takes over from the checkpoint and writes the handoff with both worker identifiers and the last completed step.",
+     "corpus": 3
+    },
+    {
+     "title": "Отказ при незавършено предаване",
+     "body": "Ако работникът загуби връзка преди запис на контролната точка, новият работник чака възстановяването на журнала. Не приемаме последното съобщение в чата за доказателство, че стъпката е приключила.",
+     "corpus": 32
+    }
+   ]
+  }
+ ]
+}

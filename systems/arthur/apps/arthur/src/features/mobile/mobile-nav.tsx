@@ -1,3 +1,4 @@
+import { isVoiceBusy } from "../capture/use-captures";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { useNavigation } from "../../app/navigation";
 import { useCaptures } from "../capture/captures-context";
@@ -39,7 +40,7 @@ export interface MobileNav {
 const Context = createContext<MobileNav | null>(null);
 
 export function MobileNavProvider({ children }: { children: ReactNode }) {
-  const { go } = useNavigation();
+  const { go, mode } = useNavigation();
   const voiceAvailable = useVoiceAvailable();
   const { micKnownGranted, voiceState, startVoice } = useCaptures();
   const [pages, setPages] = useState<readonly Page[]>([]);
@@ -63,7 +64,7 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Typing mode is one Back step. Each pushed page is another (see <BackLayer> in MobileApp).
-  useBackLayer(typing && pages.length === 0, () => setTypingState(false));
+  useBackLayer(mode === "knowledge" && typing && pages.length === 0, () => setTypingState(false));
 
   const capture = useCallback(() => {
     setPages([]);
@@ -73,7 +74,7 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
       return;
     }
     setTypingState(false);
-    if (micKnownGranted && voiceState === "idle") {
+    if (micKnownGranted && !isVoiceBusy(voiceState)) {
       setMicHint(false);
       void startVoice();
     } else {

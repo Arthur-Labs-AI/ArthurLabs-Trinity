@@ -1,0 +1,11 @@
+cg2.extraction.source-preserving.muse.5 39 p50 11.8 p95 18.1 max 20.8 busy_s 483
+cg2.semantic.scr.muse.1 373 p50 4.7 p95 7.6 max 12.9 busy_s 1849
+cg2.verification.scr.muse-diagnostic.3 1 p50 2.6 p95 2.6 max 2.6 busy_s 3
+cg2.verification.scr.muse-diagnostic.4 35 p50 7.9 p95 12.4 max 14.7 busy_s 277
+first 2026-11-24 11:35:29.329221 +00:00:00 last 2026-11-24 12:34:27.786892 +00:00:00
+max concurrency 1 time at concurrency {0: 927, 1: 2612}
+cg2.extraction.source-preserving.muse.5 2026-11-24 11:35:29.329221 2026-11-24 11:44:18.610599
+cg2.semantic.scr.muse.1 2026-11-24 11:44:49.904647 2026-11-24 12:34:27.753477
+cg2.verification.scr.muse-diagnostic.3 2026-11-24 11:48:46.102698 2026-11-24 11:48:48.699708
+cg2.verification.scr.muse-diagnostic.4 2026-11-24 11:53:32.153455 2026-11-24 12:33:41.897378
+idle seconds (no muse request in flight) 927

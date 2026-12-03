@@ -1,26 +1,27 @@
 import { diffRevisionContent, type RevisionDiff, type RevisionOrigin, type ThoughtRevision } from "@arthur/contracts";
+import { translate, msg, lazyMessages } from "../../i18n";
 
 /**
  * Revisions carry no commit message, so none is ever invented. A caption is derived from the deterministic diff
  * against the parent: how many words were added and removed, and whether the title changed.
  */
 
-export const ORIGIN_LABELS: Record<RevisionOrigin, string> = {
-  initial: "First capture",
-  user_edit: "Your edit",
-  distillation: "From a new capture",
-  merge: "Merge",
-  system: "Created by Arthur",
-};
+export const ORIGIN_LABELS: Record<RevisionOrigin, string> = lazyMessages({
+  initial: msg("First capture"),
+  user_edit: msg("Your edit"),
+  distillation: msg("From a new capture"),
+  merge: msg("Merge"),
+  system: msg("Created by Arthur"),
+});
 
 /** The short tag above a revision on the rail. */
-export const ORIGIN_TAGS: Record<RevisionOrigin, string> = {
-  initial: "capture",
-  user_edit: "edit",
-  distillation: "from capture",
-  merge: "merge",
-  system: "system",
-};
+export const ORIGIN_TAGS: Record<RevisionOrigin, string> = lazyMessages({
+  initial: msg("capture"),
+  user_edit: msg("edit"),
+  distillation: msg("from capture"),
+  merge: msg("merge"),
+  system: msg("system"),
+});
 
 const WORD = /[\p{Alphabetic}\p{N}]+/gu;
 export const countWords = (text: string): number => text.match(WORD)?.length ?? 0;
@@ -51,11 +52,11 @@ export function statsFromDiff(diff: RevisionDiff): ChangeStats {
 
 /** "First captured", "Merged R2 + R3", or "+15 −0 words · title". `labelOf` maps a revision id to its R-number. */
 export function captionFor(revision: ThoughtRevision, byId: ReadonlyMap<string, ThoughtRevision>, labelOf: (id: string) => string): string {
-  if (revision.origin === "initial" || revision.parentRevisionIds.length === 0) return "First captured";
-  if (revision.parentRevisionIds.length > 1) return `Merged ${revision.parentRevisionIds.map(labelOf).join(" + ")}`;
+  if (revision.origin === "initial" || revision.parentRevisionIds.length === 0) return translate("First captured");
+  if (revision.parentRevisionIds.length > 1) return translate("Merged {revisions}", { revisions: revision.parentRevisionIds.map(labelOf).join(" + ") });
   const parent = byId.get(revision.parentRevisionIds[0] as string);
   if (!parent) return ORIGIN_LABELS[revision.origin];
   const stats = changeStats(parent, revision);
-  const extras = [stats.titleChanged ? "title" : null, stats.kindChanged ? "kind" : null].filter((part): part is string => part !== null);
-  return `+${stats.added} −${stats.removed} words${extras.length > 0 ? ` · ${extras.join(", ")}` : ""}`;
+  const extras = [stats.titleChanged ? translate("title") : null, stats.kindChanged ? translate("kind") : null].filter((part): part is string => part !== null);
+  return translate("+{added} −{removed} words{extras}", { added: stats.added, removed: stats.removed, extras: extras.length > 0 ? ` · ${extras.join(", ")}` : "" });
 }

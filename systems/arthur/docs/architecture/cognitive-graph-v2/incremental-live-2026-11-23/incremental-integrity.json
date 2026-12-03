@@ -1,0 +1,22 @@
+{
+  "historical_pair_count": 796,
+  "new_pair_count": 493,
+  "overlap": 0,
+  "stage_coverage": {
+    "one": {
+      "candidate_instances": 493,
+      "unique_candidates": 493,
+      "max_multiplicity": 1
+    },
+    "two": {
+      "candidate_instances": 493,
+      "unique_candidates": 493,
+      "max_multiplicity": 1
+    }
+  },
+  "source_count": 40,
+  "claim_count": 111,
+  "vector_rows": 151,
+  "new_observations_no_duplicates": true,
+  "new_run_count": 40
+}

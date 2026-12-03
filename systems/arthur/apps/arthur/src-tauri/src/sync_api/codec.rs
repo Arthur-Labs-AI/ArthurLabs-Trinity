@@ -685,12 +685,16 @@ fn validate_state_value(entity: EntityKind, value: &str) -> Result<(), CodecErro
 /// Complete catalog row image: every catalog field present, nulls explicit.
 pub type RowImage = BTreeMap<String, FieldValue>;
 
+/// Project extensions are omitted from pre-v13 images and from projects without a selection.
+pub const PROJECT_EMBEDDING_FIELD: &str = "graph_embedding";
+
+pub fn optional_project_field(entity: EntityKind, name: &str) -> bool {
+    entity == EntityKind::Projects && name == PROJECT_EMBEDDING_FIELD
+}
+
 /// Validate a complete, correctly typed row image for `entity`.
 pub fn validate_row_image(entity: EntityKind, image: &RowImage) -> Result<(), CodecError> {
     let fields = entity.all_fields();
-    if image.len() != fields.len() {
-        return Err(CodecError::IncompleteImage(entity.as_str()));
-    }
     for name in fields {
         let value = image
             .get(*name)
@@ -698,7 +702,15 @@ pub fn validate_row_image(entity: EntityKind, image: &RowImage) -> Result<(), Co
         validate_field_value(entity, name, value)?;
     }
     for name in image.keys() {
-        if !fields.contains(&name.as_str()) {
+        if optional_project_field(entity, name) {
+            let valid = matches!(image.get(name), Some(FieldValue::Text(raw))
+                if crate::graph_v2::project::EmbeddingIdentity::decode(raw).is_ok())
+                && !matches!(image.get("id"), Some(FieldValue::Text(id))
+                    if id == "00000000-0000-4000-8000-000000000001");
+            if !valid {
+                return Err(CodecError::IncompleteImage("project embedding identity"));
+            }
+        } else if !fields.contains(&name.as_str()) {
             return Err(CodecError::UnexpectedImageField(name.clone()));
         }
     }
@@ -779,9 +791,10 @@ fn validate_field_value(
 }
 
 fn validate_text_field(entity: EntityKind, field: &str, text: &str) -> Result<(), CodecError> {
-    // Id and reference columns.
+    // Id and reference columns. `model_id` is a free-form model label (production writes
+    // "drex-max-v1.2"), not a reference, even though its name ends in `_id`.
     if field == "id"
-        || field.ends_with("_id")
+        || (field.ends_with("_id") && field != "model_id")
         || field.ends_with("_ordinal")
         || field == "capture_id"
         || field == "object_id"
@@ -1375,6 +1388,13 @@ fn validate_facet_transition(update: &FacetUpdate) -> Result<(), CodecError> {
     let accompanies_project_change = update.entity == EntityKind::Projects
         && !changed.is_empty()
         && update.before.get("updated_at") != update.after.get("updated_at");
+    if update.entity == EntityKind::Projects
+        && update.before.get(PROJECT_EMBEDDING_FIELD) != update.after.get(PROJECT_EMBEDDING_FIELD)
+    {
+        return Err(CodecError::ImmutableFieldChanged {
+            field: PROJECT_EMBEDDING_FIELD,
+        });
+    }
     // Immutable fields: every catalog field outside all facets must be equal.
     for field in update.entity.all_fields() {
         let in_facet = facets.iter().any(|f| f.fields.contains(field));
@@ -1940,12 +1960,10 @@ fn image_from_json(entity: EntityKind, value: &Value) -> Result<RowImage, CodecE
     let map = get_object(value, "image")?;
     let mut image = RowImage::new();
     for (name, item) in map {
-        let field = entity
-            .all_fields()
-            .iter()
-            .find(|f| **f == name.as_str())
-            .ok_or_else(|| CodecError::UnexpectedImageField(name.clone()))?;
-        let stored = if entity.int_fields().contains(field) {
+        if !entity.all_fields().contains(&name.as_str()) && !optional_project_field(entity, name) {
+            return Err(CodecError::UnexpectedImageField(name.clone()));
+        }
+        let stored = if entity.int_fields().contains(&name.as_str()) {
             match item {
                 Value::Null => FieldValue::Null,
                 Value::String(s) => FieldValue::Decimal(s.clone()),

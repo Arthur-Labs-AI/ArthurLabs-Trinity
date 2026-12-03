@@ -87,6 +87,7 @@ export const VOICE_CAPTURE_ERROR_CODES = [
   "recording_interrupted",
   "stt_not_configured",
   "stt_failed",
+  "stt_on_device",
   "stt_retryable",
   "no_retained_recording",
   "empty_transcript",
@@ -126,4 +127,51 @@ export type MicrophonePermissionState = (typeof MICROPHONE_PERMISSION_STATES)[nu
 
 export function isMicrophonePermissionState(value: unknown): value is MicrophonePermissionState {
   return typeof value === "string" && (MICROPHONE_PERMISSION_STATES as readonly string[]).includes(value);
+}
+
+export const VOICE_CAPTURE_PHASES = [
+  "idle", "requesting_permission", "starting", "recording", "ready", "finalizing",
+  "transcribing", "cancelling", "cancelled", "interrupted", "failed", "retryable", "saved",
+] as const;
+
+export type VoiceCapturePhase = (typeof VOICE_CAPTURE_PHASES)[number];
+
+/** A snapshot contains only native elapsed time and normalized peak amplitude. */
+export interface VoiceCaptureStatus {
+  phase: VoiceCapturePhase;
+  elapsedMs: number;
+  level: number;
+}
+
+export function isVoiceCaptureStatus(value: unknown): value is VoiceCaptureStatus {
+  if (typeof value !== "object" || value === null) return false;
+  const { phase, elapsedMs, level } = value as Record<string, unknown>;
+  return typeof phase === "string" && (VOICE_CAPTURE_PHASES as readonly string[]).includes(phase) &&
+    typeof elapsedMs === "number" && Number.isSafeInteger(elapsedMs) && elapsedMs >= 0 &&
+    typeof level === "number" && Number.isFinite(level) && level >= 0 && level <= 1;
+}
+
+export type SpeechRecognitionMode = "system" | "local" | "cloud";
+export type SpeechRecognitionLanguage = "en" | "bg";
+export type SystemSpeechStatus = "ready" | "unavailable" | "unsupported_language" | "language_not_installed" | "permission_denied";
+
+export interface VoiceRecognitionSettings {
+  mode: SpeechRecognitionMode;
+  modelState: "unavailable" | "missing" | "downloading" | "ready";
+  receivedBytes: number;
+  totalBytes: number;
+  modelBundled?: boolean;
+}
+
+export function isVoiceRecognitionSettings(value: unknown): value is VoiceRecognitionSettings {
+  if (typeof value !== "object" || value === null) return false;
+  const config = value as Record<string, unknown>;
+  return ["system", "local", "cloud"].some((mode) => mode === config.mode) &&
+    ["unavailable", "missing", "downloading", "ready"].some((state) => state === config.modelState) &&
+    [config.receivedBytes, config.totalBytes].every((count) => typeof count === "number" && Number.isSafeInteger(count) && count >= 0) &&
+    (config.modelBundled === undefined || typeof config.modelBundled === "boolean");
+}
+
+export function isSystemSpeechStatus(value: unknown): value is SystemSpeechStatus {
+  return ["ready", "unavailable", "unsupported_language", "language_not_installed", "permission_denied"].some((status) => status === value);
 }

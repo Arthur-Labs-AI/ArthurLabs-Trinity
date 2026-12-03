@@ -1,0 +1,12 @@
+{
+  "dev.kaloyan.arthur.arthurlabs": {
+    "graph-generation-6e434e5e-8c40-4d3b-90f3-7661ee12f677.jsonl": true,
+    "graph-diagnostic-spend.sqlite": true,
+    "arthur.db": true
+  },
+  "dev.kaloyan.arthur.remediation-review-final": {
+    "graph-generation-6e434e5e-8c40-4d3b-90f3-7661ee12f677.jsonl": true,
+    "graph-diagnostic-spend.sqlite": true,
+    "arthur.db": true
+  }
+}

@@ -163,6 +163,22 @@ pub(super) fn verified(c: &Connection) -> Result<Registry> {
                 }
                 member.enabled = false;
             }
+            Action::Origins { device, origins } => {
+                let id = device.peer_id().to_string();
+                let member = view.members.get(&id).ok_or(E::Trust)?;
+                if member.key != *device || !member.enabled {
+                    return Err(E::Trust);
+                }
+                for origin in origins {
+                    if view
+                        .origins
+                        .insert(origin.to_string(), id.clone())
+                        .is_some()
+                    {
+                        return Err(E::Trust);
+                    }
+                }
+            }
         }
         previous = update.body.hash()?;
     }

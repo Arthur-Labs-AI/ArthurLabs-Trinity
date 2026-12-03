@@ -1,0 +1,165 @@
+[
+  {
+    "id": "R27",
+    "claims": [
+      "35.1",
+      "39.1"
+    ],
+    "historical_classification": {
+      "state": "classified",
+      "detail": {
+        "outcome": "no_relation"
+      }
+    },
+    "historical_disposition": null,
+    "new_native": null,
+    "grounded_regression": false
+  },
+  {
+    "id": "R28",
+    "claims": [
+      "36.1",
+      "40.1"
+    ],
+    "historical_classification": {
+      "state": "classified",
+      "detail": {
+        "outcome": "no_relation"
+      }
+    },
+    "historical_disposition": null,
+    "new_native": null,
+    "grounded_regression": false
+  },
+  {
+    "id": "R29",
+    "claims": [
+      "23.2",
+      "24.1"
+    ],
+    "historical_classification": null,
+    "historical_disposition": null,
+    "new_native": null,
+    "grounded_regression": false
+  },
+  {
+    "id": "R30",
+    "claims": [
+      "8.4",
+      "26.1"
+    ],
+    "historical_classification": {
+      "state": "classified",
+      "detail": {
+        "outcome": "relation",
+        "kind": "extends",
+        "direction": "b_to_a"
+      }
+    },
+    "historical_disposition": {
+      "status": "suggested",
+      "reason": "semantic_interpretation_mismatch"
+    },
+    "new_native": {
+      "admission": "suggested",
+      "reason": "semantic_interpretation_mismatch"
+    },
+    "grounded_regression": false
+  },
+  {
+    "id": "R31",
+    "claims": [
+      "25.2",
+      "21.1"
+    ],
+    "historical_classification": {
+      "state": "classified",
+      "detail": {
+        "outcome": "relation",
+        "kind": "supports",
+        "direction": "a_to_b"
+      }
+    },
+    "historical_disposition": {
+      "status": "suggested",
+      "reason": "semantic_interpretation_mismatch"
+    },
+    "new_native": {
+      "admission": "suggested",
+      "reason": "semantic_interpretation_mismatch"
+    },
+    "grounded_regression": false
+  },
+  {
+    "id": "R32",
+    "claims": [
+      "9.2",
+      "7.1"
+    ],
+    "historical_classification": {
+      "state": "classified",
+      "detail": {
+        "outcome": "relation",
+        "kind": "duplicates",
+        "direction": "symmetric"
+      }
+    },
+    "historical_disposition": {
+      "status": "suggested",
+      "reason": "ambiguous_primary"
+    },
+    "new_native": {
+      "admission": "suggested",
+      "reason": "ambiguous_primary"
+    },
+    "grounded_regression": false
+  },
+  {
+    "id": "R33",
+    "claims": [
+      "19.3",
+      "17.1"
+    ],
+    "historical_classification": {
+      "state": "classified",
+      "detail": {
+        "outcome": "relation",
+        "kind": "extends",
+        "direction": "b_to_a"
+      }
+    },
+    "historical_disposition": {
+      "status": "suggested",
+      "reason": "ambiguous_primary"
+    },
+    "new_native": {
+      "admission": "suggested",
+      "reason": "ambiguous_primary"
+    },
+    "grounded_regression": false
+  },
+  {
+    "id": "R34",
+    "claims": [
+      "26.2",
+      "5.1"
+    ],
+    "historical_classification": {
+      "state": "classified",
+      "detail": {
+        "outcome": "relation",
+        "kind": "supports",
+        "direction": "b_to_a"
+      }
+    },
+    "historical_disposition": {
+      "status": "suggested",
+      "reason": "semantic_interpretation_mismatch"
+    },
+    "new_native": {
+      "admission": "suggested",
+      "reason": "semantic_interpretation_mismatch"
+    },
+    "grounded_regression": false
+  }
+]

@@ -1,3 +1,5 @@
+> **2026-11-06: the physical admission layer described in this document (owned VFS, capacity providers, admission sessions, Profile A) was removed in commit `c242bf8`. This file is kept as history. See `m05-current-state.md`.**
+
 # M05 Task 14B — G4 physical-disk quota and reserve decision
 
 Status: **G4 — OWNER APPROVAL REQUIRED / NOT ACTIVATED.** Prepared 2026-10-23.

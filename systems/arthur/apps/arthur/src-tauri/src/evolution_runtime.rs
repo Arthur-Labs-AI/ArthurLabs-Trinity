@@ -1,7 +1,7 @@
 //! The production composition of Automatic Thought Evolution (M04.7B Phase 5): REVIEW-FIRST, and nothing else.
 //!
 //! ```text
-//! identity     TypeSafe JEV 1.13        (own consent, own native credential slot)
+//! identity     Drex Max 1.2           (own consent, shared Drex credential)
 //! synthesis    OpenAI GPT-6 Luna        (own authorization; the person's OpenAI key)
 //! verification OpenAI GPT-6 Luna        (own authorization; SameFamilyReview: a self-check, never independent)
 //! deterministic IdentityResolver + draft validation + compare-and-set
@@ -24,10 +24,8 @@ use crate::distillation::evolution::{
     ClassifierBackend, DraftFailure, DraftRequest, EvolutionLimits, EvolutionPipeline,
     EvolutionSettings, RevisionDraft, RevisionDrafter,
 };
-use crate::jev::{self, JevClient, JevConsent, JevIdentityProvider, ReqwestTransport, RetryPolicy};
-use crate::providers::credentials::{ApiKey, CredentialSource};
-use crate::providers::registry::ProviderId;
-use crate::providers::secrets::SecretStore;
+use crate::drex_identity::{self, DrexClient, DrexIdentityProvider, ReqwestTransport, RetryPolicy};
+use crate::providers::credentials::CredentialSource;
 use crate::synthesis::authorization::{ProviderAuthorization, Purpose};
 use crate::synthesis::disclosure::{
     SYNTHESIS_DISCLOSURE, SYNTHESIS_DISCLOSURE_VERSION, VERIFICATION_DISCLOSURE,
@@ -40,9 +38,9 @@ use crate::synthesis::stage::{StageLimits, SynthesisStage};
 /// The one supported mode. There is no automatic-apply mode to select.
 pub const MODE: &str = "review_first";
 
-/// Requests TypeSafe may be sent per day across all captures (a hard stop on top of the per-capture budget).
-const JEV_DAILY_REQUESTS: u64 = 600;
-const JEV_TIMEOUT: Duration = Duration::from_secs(20);
+/// Requests Drex may be sent per day across all captures (a hard stop on top of the per-capture budget).
+const DREX_DAILY_REQUESTS: u64 = 600;
+const DREX_TIMEOUT: Duration = Duration::from_secs(20);
 const SYNTHESIS_TIMEOUT: Duration = Duration::from_secs(60);
 const VERIFICATION_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -58,7 +56,7 @@ impl RevisionDrafter for NoHandwrittenDrafts {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ConsentKind {
-    Typesafe,
+    Identity,
     Synthesis,
     Verification,
 }
@@ -85,9 +83,9 @@ pub struct EvolutionStatus {
     pub ready: bool,
     /// Switched on AND ready: new suggestions can be produced.
     pub active: bool,
-    /// What is missing, as stable codes: `typesafe_consent`, `typesafe_credential`, `llm_credential`, `synthesis_authorization`, `verification_authorization`.
+    /// What is missing, as stable codes: `drex_identity_consent`, `drex_credential`, `llm_credential`, `synthesis_authorization`, `verification_authorization`.
     pub blockers: Vec<&'static str>,
-    pub typesafe: ProviderStatus,
+    pub identity: ProviderStatus,
     pub synthesis: ProviderStatus,
     pub verification: ProviderStatus,
     /// The verification is the same model family as the suggestion (a self-check). Always true in this build.
@@ -112,10 +110,10 @@ impl RuntimeError {
 /// Every handle the settings screen needs, and nothing that can send anything.
 pub struct EvolutionRuntime {
     settings: Arc<EvolutionSettings>,
-    consent: Arc<JevConsent>,
+    consent: Arc<ProviderAuthorization>,
     synthesis_authorization: Arc<ProviderAuthorization>,
     verification_authorization: Arc<ProviderAuthorization>,
-    secrets: Arc<dyn SecretStore>,
+    drex: Arc<dyn CredentialSource>,
     llm: Arc<dyn CredentialSource>,
 }
 
@@ -127,36 +125,51 @@ pub struct Built {
 /// Builds the review-first pipeline and the runtime that controls it from the same shared handles.
 pub fn build(
     dir: &Path,
-    secrets: Arc<dyn SecretStore>,
+    drex: Arc<dyn CredentialSource>,
     llm: Arc<dyn CredentialSource>,
 ) -> Result<Built, String> {
     std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     let settings = Arc::new(EvolutionSettings::new(dir.join("settings.json")));
-    let consent = Arc::new(JevConsent::new(dir.join("typesafe-consent.json")));
+    let consent = Arc::new(ProviderAuthorization::new(
+        dir.join("drex-identity.json"),
+        "drex",
+        Purpose::Identity,
+        drex_identity::DISCLOSURE_VERSION,
+    ));
+    let muse = llm.uses_opencode();
+    let provider = if muse { "opencode" } else { "openai" };
     let synthesis_authorization = Arc::new(ProviderAuthorization::new(
-        dir.join("openai-synthesis.json"),
-        "openai",
+        dir.join(format!("{provider}-synthesis.json")),
+        provider,
         Purpose::Synthesis,
-        SYNTHESIS_DISCLOSURE_VERSION,
+        if muse {
+            "opencode-muse-synthesis-1"
+        } else {
+            SYNTHESIS_DISCLOSURE_VERSION
+        },
     ));
     let verification_authorization = Arc::new(ProviderAuthorization::new(
-        dir.join("openai-verification.json"),
-        "openai",
+        dir.join(format!("{provider}-verification.json")),
+        provider,
         Purpose::Verification,
-        VERIFICATION_DISCLOSURE_VERSION,
+        if muse {
+            "opencode-muse-verification-1"
+        } else {
+            VERIFICATION_DISCLOSURE_VERSION
+        },
     ));
 
     let transport = ReqwestTransport::production().map_err(|e| e.to_string())?;
-    let client = JevClient::new(
+    let client = DrexClient::new(
         Arc::new(transport),
         RetryPolicy::default(),
-        JEV_TIMEOUT,
+        DREX_TIMEOUT,
         2,
-        JEV_DAILY_REQUESTS,
+        DREX_DAILY_REQUESTS,
     );
-    let identity = Arc::new(JevIdentityProvider::new(
+    let identity = Arc::new(DrexIdentityProvider::new(
         client,
-        Arc::new(jev::provider::TypeSafeCredential::new(secrets.clone())),
+        drex.clone(),
         consent.clone(),
         settings.clone(),
     ));
@@ -193,7 +206,7 @@ pub fn build(
         still_allowed: Some(identity.gate()),
         drafter: Arc::new(NoHandwrittenDrafts),
         synthesis: Some(stage),
-        policy: jev::resolver_policy(),
+        policy: drex_identity::resolver_policy(),
         limits: EvolutionLimits::default(),
     };
     debug_assert!(pipeline.review_first());
@@ -203,7 +216,7 @@ pub fn build(
             consent,
             synthesis_authorization,
             verification_authorization,
-            secrets,
+            drex,
             llm,
         },
         pipeline,
@@ -214,10 +227,10 @@ impl EvolutionRuntime {
     fn blockers(&self) -> Vec<&'static str> {
         let mut blockers = Vec::new();
         if !self.consent.granted() {
-            blockers.push("typesafe_consent");
+            blockers.push("drex_identity_consent");
         }
-        if !self.secrets.has(ProviderId::TypeSafe) {
-            blockers.push("typesafe_credential");
+        if self.drex.api_key().is_none() {
+            blockers.push("drex_credential");
         }
         if self.llm.api_key().is_none() {
             blockers.push("llm_credential");
@@ -236,38 +249,47 @@ impl EvolutionRuntime {
         let ready = blockers.is_empty();
         let enabled = self.settings.enabled();
         let openai = self.llm.api_key().is_some();
+        let muse = self.synthesis_authorization.provider() == "opencode";
+        let display = if muse { "OpenCode Go" } else { "OpenAI" };
+        let disclosure = |points: &[&str]| {
+            let mut lines: Vec<String> = points
+                .iter()
+                .map(|point| point.replace("OpenAI", display))
+                .collect();
+            if muse {
+                lines.push("Muse Spark 1.3 Contributor may use submitted text and model output to train Meta models.".into());
+            }
+            lines
+        };
         EvolutionStatus {
             enabled,
             mode: MODE,
             ready,
             active: enabled && ready,
             blockers,
-            typesafe: ProviderStatus {
-                provider: "TypeSafe",
+            identity: ProviderStatus {
+                provider: "Drex",
                 consented: self.consent.granted(),
-                has_credential: self.secrets.has(ProviderId::TypeSafe),
-                disclosure_version: jev::DISCLOSURE_VERSION.into(),
-                disclosure: jev::DISCLOSURE_POINTS
+                has_credential: self.drex.api_key().is_some(),
+                disclosure_version: drex_identity::DISCLOSURE_VERSION.into(),
+                disclosure: drex_identity::DISCLOSURE_POINTS
                     .iter()
                     .map(|s| s.to_string())
                     .collect(),
             },
             synthesis: ProviderStatus {
-                provider: "OpenAI",
+                provider: display,
                 consented: self.synthesis_authorization.granted(),
                 has_credential: openai,
-                disclosure_version: SYNTHESIS_DISCLOSURE_VERSION.into(),
-                disclosure: SYNTHESIS_DISCLOSURE.iter().map(|s| s.to_string()).collect(),
+                disclosure_version: self.synthesis_authorization.disclosure_version().into(),
+                disclosure: disclosure(&SYNTHESIS_DISCLOSURE),
             },
             verification: ProviderStatus {
-                provider: "OpenAI",
+                provider: display,
                 consented: self.verification_authorization.granted(),
                 has_credential: openai,
-                disclosure_version: VERIFICATION_DISCLOSURE_VERSION.into(),
-                disclosure: VERIFICATION_DISCLOSURE
-                    .iter()
-                    .map(|s| s.to_string())
-                    .collect(),
+                disclosure_version: self.verification_authorization.disclosure_version().into(),
+                disclosure: disclosure(&VERIFICATION_DISCLOSURE),
             },
             same_family_verification: true,
         }
@@ -301,9 +323,9 @@ impl EvolutionRuntime {
         disclosure_version: Option<&str>,
     ) -> Result<EvolutionStatus, RuntimeError> {
         let current = match kind {
-            ConsentKind::Typesafe => jev::DISCLOSURE_VERSION,
-            ConsentKind::Synthesis => SYNTHESIS_DISCLOSURE_VERSION,
-            ConsentKind::Verification => VERIFICATION_DISCLOSURE_VERSION,
+            ConsentKind::Identity => drex_identity::DISCLOSURE_VERSION,
+            ConsentKind::Synthesis => self.synthesis_authorization.disclosure_version(),
+            ConsentKind::Verification => self.verification_authorization.disclosure_version(),
         };
         if granted && disclosure_version != Some(current) {
             return Err(RuntimeError::new(
@@ -312,8 +334,8 @@ impl EvolutionRuntime {
             ));
         }
         let saved = match (kind, granted) {
-            (ConsentKind::Typesafe, true) => self.consent.grant(),
-            (ConsentKind::Typesafe, false) => self.consent.revoke(),
+            (ConsentKind::Identity, true) => self.consent.grant(),
+            (ConsentKind::Identity, false) => self.consent.revoke(),
             (ConsentKind::Synthesis, true) => self.synthesis_authorization.grant(),
             (ConsentKind::Synthesis, false) => self.synthesis_authorization.revoke(),
             (ConsentKind::Verification, true) => self.verification_authorization.grant(),
@@ -327,27 +349,6 @@ impl EvolutionRuntime {
         })?;
         Ok(self.status())
     }
-
-    /// Write-only. The key goes straight into the native credential store under the dedicated TypeSafe slot and is never returned.
-    pub fn set_typesafe_credential(&self, secret: &str) -> Result<EvolutionStatus, RuntimeError> {
-        let key = ApiKey::parse(secret).ok_or_else(|| {
-            RuntimeError::new("invalid_credential", "That does not look like an API key.")
-        })?;
-        self.secrets.set(ProviderId::TypeSafe, &key).map_err(|_| {
-            RuntimeError::new(
-                "credential_not_saved",
-                "The key could not be saved securely on this device.",
-            )
-        })?;
-        Ok(self.status())
-    }
-
-    pub fn delete_typesafe_credential(&self) -> Result<EvolutionStatus, RuntimeError> {
-        self.secrets.delete(ProviderId::TypeSafe).map_err(|_| {
-            RuntimeError::new("credential_not_removed", "The key could not be removed.")
-        })?;
-        Ok(self.status())
-    }
 }
 
 #[cfg(test)]
@@ -356,7 +357,9 @@ mod tests {
     use std::sync::Mutex;
 
     use super::*;
-    use crate::providers::secrets::SecretError;
+    use crate::providers::credentials::ApiKey;
+    use crate::providers::registry::ProviderId;
+    use crate::providers::secrets::{SecretError, SecretStore};
 
     #[derive(Default)]
     struct Memory(Mutex<HashMap<&'static str, String>>);
@@ -386,19 +389,24 @@ mod tests {
     }
 
     /// The OpenAI credential, as the app resolves it per request.
-    struct Llm(Arc<Memory>);
-    impl CredentialSource for Llm {
+    struct Credential(Arc<Memory>, ProviderId);
+    impl CredentialSource for Credential {
         fn api_key(&self) -> Option<ApiKey> {
-            self.0.get(ProviderId::OpenAi)
+            self.0.get(self.1)
         }
     }
 
-    const TYPESAFE_SECRET: &str = "ts-SECRET-must-never-be-echoed-9f2";
+    const DREX_SECRET: &str = "drex-SECRET-must-never-be-echoed-9f2";
     const OPENAI_SECRET: &str = "sk-OPENAI-SECRET-must-never-be-echoed-41";
 
     fn rig(dir: &Path) -> (Built, Arc<Memory>) {
         let secrets = Arc::new(Memory::default());
-        let built = build(dir, secrets.clone(), Arc::new(Llm(secrets.clone()))).unwrap();
+        let built = build(
+            dir,
+            Arc::new(Credential(secrets.clone(), ProviderId::Drex)),
+            Arc::new(Credential(secrets.clone(), ProviderId::OpenAi)),
+        )
+        .unwrap();
         (built, secrets)
     }
 
@@ -406,9 +414,15 @@ mod tests {
         secrets
             .set(ProviderId::OpenAi, &ApiKey::parse(OPENAI_SECRET).unwrap())
             .unwrap();
-        runtime.set_typesafe_credential(TYPESAFE_SECRET).unwrap();
+        secrets
+            .set(ProviderId::Drex, &ApiKey::parse(DREX_SECRET).unwrap())
+            .unwrap();
         runtime
-            .set_consent(ConsentKind::Typesafe, true, Some(jev::DISCLOSURE_VERSION))
+            .set_consent(
+                ConsentKind::Identity,
+                true,
+                Some(drex_identity::DISCLOSURE_VERSION),
+            )
             .unwrap();
         runtime
             .set_consent(
@@ -436,8 +450,8 @@ mod tests {
         assert_eq!(
             status.blockers,
             vec![
-                "typesafe_consent",
-                "typesafe_credential",
+                "drex_identity_consent",
+                "drex_credential",
                 "llm_credential",
                 "synthesis_authorization",
                 "verification_authorization"
@@ -466,7 +480,7 @@ mod tests {
         assert!(built.pipeline.enabled());
         // revoking any single permission stops new provider work AT ONCE, without the switch being touched
         for (kind, version) in [
-            (ConsentKind::Typesafe, jev::DISCLOSURE_VERSION),
+            (ConsentKind::Identity, drex_identity::DISCLOSURE_VERSION),
             (ConsentKind::Synthesis, SYNTHESIS_DISCLOSURE_VERSION),
             (ConsentKind::Verification, VERIFICATION_DISCLOSURE_VERSION),
         ] {
@@ -483,11 +497,8 @@ mod tests {
         assert!(!off.enabled && !built.pipeline.allowed());
         // removing a credential makes it not ready again
         runtime.set_enabled(true).unwrap();
-        assert!(runtime
-            .delete_typesafe_credential()
-            .unwrap()
-            .blockers
-            .contains(&"typesafe_credential"));
+        secrets.delete(ProviderId::Drex).unwrap();
+        assert!(runtime.status().blockers.contains(&"drex_credential"));
         assert_eq!(runtime.set_enabled(true).unwrap_err().code, "not_ready");
     }
 
@@ -496,7 +507,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let (built, _) = rig(dir.path());
         for (kind, current) in [
-            (ConsentKind::Typesafe, jev::DISCLOSURE_VERSION),
+            (ConsentKind::Identity, drex_identity::DISCLOSURE_VERSION),
             (ConsentKind::Synthesis, SYNTHESIS_DISCLOSURE_VERSION),
             (ConsentKind::Verification, VERIFICATION_DISCLOSURE_VERSION),
         ] {
@@ -545,8 +556,8 @@ mod tests {
         assert!(
             status.synthesis.consented
                 && !status.verification.consented
-                && !status.typesafe.consented,
-            "synthesis consent does not authorize verification or TypeSafe"
+                && !status.identity.consented,
+            "synthesis consent does not authorize verification or Drex"
         );
         assert!(status.synthesis.disclosure_version != status.verification.disclosure_version);
         assert!(status
@@ -560,31 +571,16 @@ mod tests {
     fn credentials_are_write_only_and_never_appear_in_any_status() {
         let dir = tempfile::tempdir().unwrap();
         let (built, secrets) = rig(dir.path());
-        assert_eq!(
-            built
-                .runtime
-                .set_typesafe_credential("two words")
-                .unwrap_err()
-                .code,
-            "invalid_credential"
-        );
-        assert_eq!(
-            built.runtime.set_typesafe_credential("").unwrap_err().code,
-            "invalid_credential"
-        );
         grant_everything(&built.runtime, &secrets);
         let status = built.runtime.status();
         let rendered = format!("{}{:?}", serde_json::to_string(&status).unwrap(), status);
         assert!(
-            !rendered.contains(TYPESAFE_SECRET) && !rendered.contains(OPENAI_SECRET),
+            !rendered.contains(DREX_SECRET) && !rendered.contains(OPENAI_SECRET),
             "no key is ever rendered"
         );
-        assert!(status.typesafe.has_credential && status.synthesis.has_credential);
-        // the TypeSafe key sits in its own slot: the OpenAI slot is untouched by it, and neither is copied to the other
-        assert_eq!(
-            secrets.get(ProviderId::TypeSafe).unwrap().expose(),
-            TYPESAFE_SECRET
-        );
+        assert!(status.identity.has_credential && status.synthesis.has_credential);
+        // the Drex key sits in its own slot: the OpenAI slot is untouched by it, and neither is copied to the other
+        assert_eq!(secrets.get(ProviderId::Drex).unwrap().expose(), DREX_SECRET);
         assert_eq!(
             secrets.get(ProviderId::OpenAi).unwrap().expose(),
             OPENAI_SECRET
@@ -598,12 +594,12 @@ mod tests {
         for name in &files {
             let text = std::fs::read_to_string(dir.path().join(name)).unwrap();
             assert!(
-                !text.contains(TYPESAFE_SECRET) && !text.contains(OPENAI_SECRET),
+                !text.contains(DREX_SECRET) && !text.contains(OPENAI_SECRET),
                 "{name}"
             );
         }
-        built.runtime.delete_typesafe_credential().unwrap();
-        assert!(!built.runtime.status().typesafe.has_credential);
+        secrets.delete(ProviderId::Drex).unwrap();
+        assert!(!built.runtime.status().identity.has_credential);
     }
 
     #[test]
@@ -621,7 +617,7 @@ mod tests {
         let (again, secrets) = rig(dir.path());
         let status = again.runtime.status();
         assert!(
-            status.enabled && status.typesafe.consented && status.synthesis.consented,
+            status.enabled && status.identity.consented && status.synthesis.consented,
             "saved choices are back"
         );
         assert!(
@@ -629,7 +625,7 @@ mod tests {
             "a revocation is durable too"
         );
         assert!(
-            secrets.get(ProviderId::TypeSafe).is_none(),
+            secrets.get(ProviderId::Drex).is_none(),
             "credentials live in the secret store, not in these files"
         );
         // a record written for an OLDER disclosure is not consent
@@ -639,14 +635,14 @@ mod tests {
         // damaged files mean OFF, never ON
         for file in [
             "settings.json",
-            "typesafe-consent.json",
+            "drex-identity.json",
             "openai-verification.json",
         ] {
             std::fs::write(dir.path().join(file), "{ not json").unwrap();
         }
         let (damaged, _) = rig(dir.path());
         let status = damaged.runtime.status();
-        assert!(!status.enabled && !status.typesafe.consented && !status.verification.consented);
+        assert!(!status.enabled && !status.identity.consented && !status.verification.consented);
     }
 
     #[test]

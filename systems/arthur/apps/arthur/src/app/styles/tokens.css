@@ -54,6 +54,7 @@
   --rel-derived_from: #c79677;
   --rel-contradicts: #d9806a;
   --rel-duplicates: #b5bab4;
+  --rel-supports: var(--accent);
   --rel-supersedes: #b3a0cf;
 
   --add: #8fc79b;
@@ -115,6 +116,7 @@
   --rel-derived_from: #a05a36;
   --rel-contradicts: #b3452f;
   --rel-duplicates: #5d6862;
+  --rel-supports: var(--accent);
   --rel-supersedes: #6a4fa0;
 
   --add: #2f6b52;

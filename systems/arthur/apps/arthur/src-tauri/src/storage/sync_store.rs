@@ -15,29 +15,36 @@ use uuid::Uuid;
 pub(crate) struct CandidateSyncStore<'a> {
     store: &'a CaptureStore,
     usable: AtomicBool,
-    physical: Option<super::journal::PhysicalAdmission>,
 }
 impl<'a> CandidateSyncStore<'a> {
-    pub fn production(_store: &'a CaptureStore) -> Result<Self> {
-        Err(Error::ActivationPending)
+    /// The store a real sync session uses. It exists from schema 12, once the journal is running; a
+    /// database from before the import ledger (or without the G3 policy) still refuses.
+    pub fn production(store: &'a CaptureStore) -> Result<Self> {
+        let c = store.connection.lock().map_err(|_| Error::Storage)?;
+        let tables: bool = c
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='import_candidate')",
+                [],
+                |r| r.get(0),
+            )
+            .map_err(sql)?;
+        if !tables
+            || !g3::installed(&c).map_err(|_| Error::ActivationPending)?
+            || import_view::ready(&c).is_err()
+        {
+            return Err(Error::ActivationPending);
+        }
+        drop(c);
+        Ok(Self {
+            store,
+            usable: AtomicBool::new(true),
+        })
     }
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
     pub fn synthetic(store: &'a CaptureStore) -> Self {
         Self {
             store,
             usable: AtomicBool::new(true),
-            physical: None,
-        }
-    }
-    #[cfg(test)]
-    pub(in crate::storage) fn admitted_for_test(
-        store: &'a CaptureStore,
-        physical: super::journal::PhysicalAdmission,
-    ) -> Self {
-        Self {
-            store,
-            usable: AtomicBool::new(true),
-            physical: Some(physical),
         }
     }
     /// Bounded resumable policy work, on the same owner/transaction as receive.
@@ -85,26 +92,6 @@ impl<'a> CandidateSyncStore<'a> {
         let tx = c
             .transaction_with_behavior(TransactionBehavior::Immediate)
             .map_err(sql)?;
-        // Reuse the journal's volume-bound claim and VFS/pager budget. Retain
-        // it through COMMIT/rollback and restore configuration before a receipt.
-        let mut budget = match self
-            .physical
-            .as_ref()
-            .map(|p| p.prepare(&tx, super::journal::StorageOperation::ImportTransaction))
-            .transpose()
-        {
-            Ok(b) => b,
-            Err(e) => {
-                if tx.rollback().is_err()
-                    || e == super::journal::PhysicalAdmissionError::RecoveryRequired
-                {
-                    self.usable.store(false, Ordering::SeqCst);
-                    let _ = c.pragma_update(None, "query_only", true);
-                    return Err(Error::Storage);
-                }
-                return Err(Error::StorageLimited);
-            }
-        };
         let result = authorize(&tx, s, clock, x)
             .and_then(|_| work(&tx))
             .and_then(|v| {
@@ -113,12 +100,9 @@ impl<'a> CandidateSyncStore<'a> {
                     g3::observers_restored(&tx)?;
                 }
                 authorize(&tx, s, clock, x)?;
-                if let Some(b) = &mut budget {
-                    b.check(&tx).map_err(|_| Error::StorageLimited)?;
-                }
                 Ok(v)
             });
-        let result = match result {
+        match result {
             Ok(v) => match tx.commit() {
                 Ok(()) => Ok(v),
                 Err(_) => {
@@ -136,27 +120,135 @@ impl<'a> CandidateSyncStore<'a> {
                     Err(e)
                 }
             }
-        };
-        let committed = result.is_ok();
-        let cleanup_failed = budget.as_ref().is_some_and(|b| {
-            let io = b.check_io();
-            let restore = b.restore(&c);
-            io.is_err() || restore.is_err()
-        });
-        if cleanup_failed {
-            self.usable.store(false, Ordering::SeqCst);
-            let _ = c.pragma_update(None, "query_only", true);
-            return Err(if committed {
-                Error::CommittedCleanupFailed
-            } else {
-                result.err().unwrap_or(Error::Storage)
-            });
         }
-        result
     }
 }
 fn sql(_: rusqlite::Error) -> Error {
     Error::Storage
+}
+/// How many received originals have been applied here so far (what a session adds to is its news).
+pub(crate) fn applied_count(store: &CaptureStore) -> u64 {
+    store
+        .connection
+        .lock()
+        .ok()
+        .and_then(|c| {
+            c.query_row(
+                "SELECT count(*) FROM import_events WHERE outcome='applied'",
+                [],
+                |r| r.get::<_, i64>(0),
+            )
+            .ok()
+        })
+        .map_or(0, |n| n.max(0) as u64)
+}
+/// How many received originals this device keeps in its import ledger (what the limit counts).
+pub(crate) fn received_count(store: &CaptureStore) -> u64 {
+    store
+        .connection
+        .lock()
+        .ok()
+        .and_then(|c| {
+            c.query_row("SELECT count(*) FROM import_events", [], |r| {
+                r.get::<_, i64>(0)
+            })
+            .ok()
+        })
+        .map_or(0, |n| n.max(0) as u64)
+}
+/// How many received originals one device can keep (see `MAX_EVENTS`).
+pub(crate) const RECEIVE_LIMIT: u64 = MAX_EVENTS as u64;
+/// How many originals this device has offered to paired devices so far.
+pub(crate) fn sent_count(store: &CaptureStore) -> u64 {
+    store
+        .connection
+        .lock()
+        .ok()
+        .and_then(|c| {
+            c.query_row("SELECT count(*) FROM import_sent", [], |r| {
+                r.get::<_, i64>(0)
+            })
+            .ok()
+        })
+        .map_or(0, |n| n.max(0) as u64)
+}
+#[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
+fn untrusted<E>(_: E) -> Error {
+    Error::Trust
+}
+/// Brings the import ledger in line with the signed group: this device's identity and network, each
+/// other enabled member at the group's current epoch, and the journal origins registered to this device
+/// and to each member (a session moves the changes of both). A member that left the group is disabled,
+/// never deleted: what it sent stays retained. Safe to run before every session.
+#[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
+pub(crate) fn align_with_group(store: &CaptureStore) -> Result<()> {
+    use super::{
+        device_identity_store::OwnedDeviceIdentity,
+        enrollment_store::{group_members, NetworkRegistry},
+    };
+    use crate::native_security::identity::DeviceIdentityStore;
+    let registry = NetworkRegistry::candidate(store).map_err(untrusted)?;
+    let root = registry.root().map_err(untrusted)?;
+    let me = OwnedDeviceIdentity::reopen(store).map_err(untrusted)?;
+    let mine = me.public_identity().map_err(untrusted)?;
+    let local = mine.peer_id();
+    let ours = registry.origins_of(&mine).map_err(untrusted)?;
+    let mut others = Vec::new();
+    for member in group_members(store).map_err(untrusted)? {
+        if !member.local {
+            let origins = registry.origins_of(&member.key).map_err(untrusted)?;
+            others.push((member.key.peer_id(), origins));
+        }
+    }
+    let mut c = store.connection.lock().map_err(|_| Error::Storage)?;
+    let tx = c
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(sql)?;
+    let current: Option<(String, String)> = tx
+        .query_row(
+            "SELECT local_id,network FROM import_candidate WHERE singleton=1",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()
+        .map_err(sql)?;
+    match current {
+        None => {
+            tx.execute(
+                "INSERT INTO import_candidate VALUES(1,1,?1,?2)",
+                params![local.to_string(), root.network.to_string()],
+            )
+            .map_err(sql)?;
+        }
+        Some((id, network)) if id == local.to_string() && network == root.network.to_string() => {}
+        // A ledger bound to another device or another group is never rebound.
+        Some(_) => return Err(Error::Trust),
+    }
+    tx.execute("UPDATE import_members SET enabled=0", [])
+        .map_err(sql)?;
+    for (peer, origins) in &others {
+        tx.execute(
+            "INSERT INTO import_members(peer,epoch,enabled) VALUES(?1,?2,1) \
+             ON CONFLICT(peer) DO UPDATE SET epoch=excluded.epoch,enabled=1",
+            params![peer.to_string(), root.epoch],
+        )
+        .map_err(sql)?;
+        for origin in origins.iter().chain(ours.iter()) {
+            tx.execute(
+                "INSERT INTO import_origin_permissions(peer,origin,epoch,enabled) VALUES(?1,?2,?3,1) \
+                 ON CONFLICT(peer,origin) DO UPDATE SET epoch=excluded.epoch,enabled=1",
+                params![peer.to_string(), origin.to_string(), root.epoch],
+            )
+            .map_err(sql)?;
+        }
+    }
+    tx.execute(
+        "UPDATE import_origin_permissions SET enabled=0 \
+         WHERE peer NOT IN (SELECT peer FROM import_members WHERE enabled=1)",
+        [],
+    )
+    .map_err(sql)?;
+    tx.commit().map_err(sql)
 }
 pub(super) fn authorize(
     c: &Connection,
@@ -190,6 +282,40 @@ pub(super) fn authorize(
     }
     Ok(())
 }
+/// Measurement hook: the import ledger's logical quota check, run on its own.
+#[cfg(test)]
+pub(crate) fn quota_for_test(store: &CaptureStore) -> Result<()> {
+    let c = store.connection.lock().map_err(|_| Error::Storage)?;
+    quota(&c)
+}
+#[cfg(test)]
+thread_local! {
+    static TEST_EVENT_CAP: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
+}
+/// Test-only: lowers the received-item limit for the current test thread until dropped, so a test can
+/// prove the exact pause at a small number instead of creating thousands of items.
+#[cfg(test)]
+pub(crate) struct TestEventCap;
+#[cfg(test)]
+impl TestEventCap {
+    pub(crate) fn set(cap: usize) -> Self {
+        TEST_EVENT_CAP.with(|c| c.set(Some(cap)));
+        Self
+    }
+}
+#[cfg(test)]
+impl Drop for TestEventCap {
+    fn drop(&mut self) {
+        TEST_EVENT_CAP.with(|c| c.set(None));
+    }
+}
+fn event_cap() -> usize {
+    #[cfg(test)]
+    if let Some(cap) = TEST_EVENT_CAP.with(|c| c.get()) {
+        return cap;
+    }
+    MAX_EVENTS
+}
 pub(super) fn quota(c: &Connection) -> Result<()> {
     // Logical candidate quotas only. No physical admission bypass is available
     // in release builds: production() cannot construct this adapter.
@@ -202,33 +328,16 @@ pub(super) fn quota(c: &Connection) -> Result<()> {
     let members: i64 = c
         .query_row("SELECT count(*) FROM import_members", [], |r| r.get(0))
         .map_err(sql)?;
-    if events > MAX_EVENTS as i64 || collisions > 16 || members > 8 {
+    if events > event_cap() as i64 || collisions > 16 || members > 8 {
         return Err(Error::StorageLimited);
     }
     let mut bytes:i64=c.query_row("SELECT coalesce((SELECT sum(length(bytes)) FROM import_events),0)+coalesce((SELECT sum(length(bytes)) FROM import_collisions),0)+coalesce((SELECT sum(length(local_row)+length(local_heads)+length(CAST(key_json AS BLOB))) FROM import_conflicts),0)+coalesce((SELECT sum(length(CAST(dependency AS BLOB))) FROM import_pending),0)+coalesce((SELECT sum(length(CAST(key_json AS BLOB))+length(entity)+68) FROM import_creates),0)",[],|r|r.get(0)).map_err(sql)?;
-    if g3::installed(c)? {
-        let (heads,extra):(i64,i64)=c.query_row("SELECT count(*),coalesce(sum(length(CAST(entity AS BLOB))+length(CAST(key_json AS BLOB))+length(facet)+length(event)+length(hash)+16),0) FROM import_g3_heads",[],|r|Ok((r.get(0)?,r.get(1)?))).map_err(sql)?;
-        if heads > 65536 {
-            return Err(Error::StorageLimited);
-        }
-        bytes = bytes.checked_add(extra).ok_or(Error::StorageLimited)?;
-    }
-    if g3::history_installed(c)? {
-        let (heads,extra):(i64,i64)=c.query_row("SELECT count(*),coalesce(sum(length(entity)+length(CAST(key_json AS BLOB))+length(facet)+length(event)+length(hash)+16),0)+(SELECT count(*)*64 FROM import_recall_suppression) FROM import_history_heads",[],|r|Ok((r.get(0)?,r.get(1)?))).map_err(sql)?;
-        let base: i64 = c
-            .query_row("SELECT count(*) FROM import_g3_heads", [], |r| r.get(0))
-            .map_err(sql)?;
-        if heads + base > 65536 {
-            return Err(Error::StorageLimited);
-        }
-        bytes = bytes.checked_add(extra).ok_or(Error::StorageLimited)?;
-    }
     if super::bootstrap_store::installed(c)? {
         let extra:i64=c.query_row("SELECT coalesce((SELECT sum(coalesce(length(manifest),0)+512) FROM bootstrap_units),0)+coalesce((SELECT sum(length(bytes)+128) FROM bootstrap_chunks),0)",[],|r|r.get(0)).map_err(sql)?;
         bytes = bytes.checked_add(extra).ok_or(Error::StorageLimited)?;
     }
-    if g3::d4_installed(c)? {
-        let (heads,extra):(i64,i64)=c.query_row("SELECT count(*),coalesce(sum(length(entity)+length(CAST(key_json AS BLOB))+length(facet)+length(event)+length(hash)+32),0)+(SELECT count(*)*64 FROM import_d4_commits)+(SELECT count(*)*128 FROM bootstrap_lifecycle) FROM import_d4_heads",[],|r|Ok((r.get(0)?,r.get(1)?))).map_err(sql)?;
+    if g3::installed(c)? {
+        let (heads,extra):(i64,i64)=c.query_row("SELECT count(*),coalesce(sum(length(entity)+length(CAST(key_json AS BLOB))+length(facet)+length(event)+length(hash)+32),0)+(SELECT count(*)*64 FROM import_d4_commits)+(SELECT count(*)*128 FROM bootstrap_lifecycle)+(SELECT count(*)*64 FROM import_recall_suppression) FROM import_heads",[],|r|Ok((r.get(0)?,r.get(1)?))).map_err(sql)?;
         if heads > 65536 {
             return Err(Error::StorageLimited);
         }
@@ -512,7 +621,7 @@ fn classify(c: &Connection, v: &ValidatedEvent) -> Result<(Outcome, bool)> {
         let mut related = serde_json::Value::Null;
         match op {
             Operation::RecordCreate(row) => {
-                if g3::d4_installed(c)? && row.entity == EntityKind::Relations {
+                if row.entity == EntityKind::Relations {
                     conflict |= core.operations.iter().any(|op|matches!(op,Operation::RecordCreate(other) if other.entity==EntityKind::Relations&&other.key!=row.key&&["kind","source_object_id","target_object_id"].iter().all(|f|other.after.get(*f)==row.after.get(*f))));
                     let value = |k: &str| match row.after.get(k) {
                         Some(FieldValue::Text(s)) => Ok(s.as_str()),
@@ -588,7 +697,7 @@ fn classify(c: &Connection, v: &ValidatedEvent) -> Result<(Outcome, bool)> {
             }
             Operation::FacetUpdate(update) => {
                 if let Some(actual) = &actual {
-                    if g3::d4_installed(c)? {
+                    {
                         conflict |= actual != &update.before;
                         if update.entity == EntityKind::Projects {
                             if let Some(FieldValue::Text(name)) = update.after.get("name") {
@@ -610,6 +719,36 @@ fn classify(c: &Connection, v: &ValidatedEvent) -> Result<(Outcome, bool)> {
                                         EntityKind::Projects,
                                         std::slice::from_ref(project),
                                     )?);
+                                }
+                            }
+                        }
+                        if update.entity == EntityKind::KnowledgeObjects
+                            && update.before.get("project_id") != update.after.get("project_id")
+                        {
+                            if let Some(FieldValue::Text(destination)) =
+                                update.after.get("project_id")
+                            {
+                                let object =
+                                    super::knowledge_store::get_object_in(c, &update.key[0])
+                                        .map_err(|_| Error::Storage)?
+                                        .ok_or(Error::Integrity)?;
+                                match super::graph_v2_store::guard_manual_move(
+                                    c,
+                                    &object,
+                                    destination,
+                                ) {
+                                    Err(
+                                        super::project_store::ProjectError::ManualEdgeConflict(
+                                            edges,
+                                        ),
+                                    ) => {
+                                        conflict = true;
+                                        related = serde_json::json!({ "manualRelations": edges });
+                                    }
+                                    // The import dependency check handles a destination not received yet.
+                                    Ok(())
+                                    | Err(super::project_store::ProjectError::ProjectNotFound) => {}
+                                    Err(_) => return Err(Error::Storage),
                                 }
                             }
                         }
@@ -1084,8 +1223,18 @@ pub(crate) fn install_candidate(
     let tx = c
         .transaction_with_behavior(TransactionBehavior::Immediate)
         .map_err(sql)?;
-    tx.execute_batch(include_str!("import_candidate.sql"))
+    // From schema 12 the tables already exist (empty); a database from before it gets them here.
+    let tables: bool = tx
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='import_candidate')",
+            [],
+            |r| r.get(0),
+        )
         .map_err(sql)?;
+    if !tables {
+        tx.execute_batch(include_str!("import_candidate.sql"))
+            .map_err(sql)?;
+    }
     tx.execute(
         "INSERT INTO import_candidate VALUES(1,1,?1,?2)",
         params![local.to_string(), network.to_string()],

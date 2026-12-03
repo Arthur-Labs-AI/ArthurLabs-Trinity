@@ -7,3 +7,5 @@ export * from "./projects";
 export * from "./recall";
 export * from "./speech";
 export * from "./evolution";
+export * from "./cognitive-graph-v2";
+export * from "./cognitive-graph-runtime";

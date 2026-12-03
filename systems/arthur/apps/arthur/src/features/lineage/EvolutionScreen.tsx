@@ -14,6 +14,7 @@ import { originLabel, originTag, provenanceNote, useApprovals } from "../review/
 import { useLineage } from "./use-lineage";
 import "./lineage.css";
 import "./evolution.css";
+import { useT, translate } from "../../i18n";
 
 function Segments({ segments }: { segments: DiffSegment[] }) {
   return (
@@ -40,6 +41,7 @@ function PickerSketch({ objectId }: { objectId: string }) {
 }
 
 function History({ objectId, title }: { objectId: string; title: string }) {
+  const t = useT();
   const { refresh } = useKnowledge();
   const { captures } = useCaptures();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -73,7 +75,7 @@ function History({ objectId, title }: { objectId: string; title: string }) {
         ) : (
           <>
             <div className="skel" style={{ height: 24, width: "50%" }} />
-            <p>Loading history…</p>
+            <p>{t("Loading history…")}</p>
           </>
         )}
       </div>
@@ -106,27 +108,27 @@ function History({ objectId, title }: { objectId: string; title: string }) {
         <div>
           <h2>{title}</h2>
           <p>
-            {revisions.length} {revisions.length === 1 ? "revision" : "revisions"} · {branches} {branches === 1 ? "branch" : "branches"} · {merges} {merges === 1 ? "merge" : "merges"} · <span className="current-note">{labelOf(current.id)} is current</span>
+            {revisions.length} {revisions.length === 1 ? translate("revision") : translate("revisions")} · {branches} {branches === 1 ? translate("branch") : translate("branches")} · {merges} {merges === 1 ? translate("merge") : translate("merges")} · <span className="current-note">{labelOf(current.id)} {t("is current")}</span>
           </p>
         </div>
         <span className="spacer" />
         <button type="button" className="btn" aria-pressed={mode === "revise"} onClick={() => chooseMode("revise")}>
           <Icon name="edit" small />
-          Revise
+          {t("Revise")}
         </button>
         <button type="button" className="btn ghost" aria-pressed={mode === "branch"} onClick={() => chooseMode("branch")}>
           <Icon name="branch" small />
-          Branch from {labelOf(selected.id)}
+          {t("Branch from")} {labelOf(selected.id)}
         </button>
         {selected.id !== current.id && (
-          <button type="button" className="btn ghost" disabled={busy} onClick={() => void restore(selected.id)} title="Adds a new revision with this text. Nothing is deleted.">
+          <button type="button" className="btn ghost" disabled={busy} onClick={() => void restore(selected.id)} title={t("Adds a new revision with this text. Nothing is deleted.")}>
             <Icon name="retry" small />
-            Undo to {labelOf(selected.id)}
+            {t("Undo to")} {labelOf(selected.id)}
           </button>
         )}
         <button type="button" className="btn ghost" aria-pressed={mode === "merge"} onClick={() => chooseMode("merge")} disabled={revisions.length < 2}>
           <Icon name="merge" small />
-          Merge…
+          {t("Merge…")}
         </button>
       </div>
 
@@ -153,16 +155,16 @@ function History({ objectId, title }: { objectId: string; title: string }) {
       </div>
 
       {mode === "revise" && (
-        <section className="mode-panel" aria-label="Revise">
-          <h3>Revise</h3>
+        <section className="mode-panel" aria-label={t("Revise")}>
+          <h3>{t("Revise")}</h3>
           <p className="note" style={{ marginBottom: 10 }}>
-            Saves a new revision after {labelOf(current.id)} and makes it current. Nothing is overwritten.
+            {t("Saves a new revision after")} {labelOf(current.id)} {t("and makes it current. Nothing is overwritten.")}
           </p>
           <RevisionForm
             key={`revise-${current.id}`}
-            label="Revise this idea"
+            label={translate("Revise this idea")}
             base={current}
-            submitLabel="Save revision"
+            submitLabel={translate("Save revision")}
             busy={busy}
             onCancel={() => setMode(null)}
             onSubmit={async (changes) => {
@@ -174,16 +176,16 @@ function History({ objectId, title }: { objectId: string; title: string }) {
         </section>
       )}
       {mode === "branch" && (
-        <section className="mode-panel" aria-label="Branch">
-          <h3>Branch from {labelOf(selected.id)}</h3>
+        <section className="mode-panel" aria-label={t("Branch")}>
+          <h3>{t("Branch from")} {labelOf(selected.id)}</h3>
           <p className="note" style={{ marginBottom: 10 }}>
-            Starts a second line of thought from this revision. The current revision stays {labelOf(current.id)}.
+            {t("Starts a second line of thought from this revision. The current revision stays")} {labelOf(current.id)}.
           </p>
           <RevisionForm
             key={`branch-${selected.id}`}
-            label="Branch from the selected revision"
+            label={translate("Branch from the selected revision")}
             base={selected}
-            submitLabel={`Branch from ${labelOf(selected.id)}`}
+            submitLabel={translate("Branch from {p0}", { p0: labelOf(selected.id) })}
             busy={busy}
             onCancel={() => setMode(null)}
             onSubmit={async (changes) => {
@@ -195,20 +197,20 @@ function History({ objectId, title }: { objectId: string; title: string }) {
         </section>
       )}
       {mode === "merge" && (
-        <section className="mode-panel" aria-label="Merge">
-          <h3>Merge</h3>
+        <section className="mode-panel" aria-label={t("Merge")}>
+          <h3>{t("Merge")}</h3>
           {pickedRevisions.length < 2 ? (
-            <p className="note">Select two or more revisions on the rail to merge them into a new one.</p>
+            <p className="note">{t("Select two or more revisions on the rail to merge them into a new one.")}</p>
           ) : (
             <>
               <label className="check" style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 10 }}>
-                <input type="checkbox" checked={makeMergeCurrent} onChange={(event) => setMakeMergeCurrent(event.target.checked)} /> Make the merge the current revision
+                <input type="checkbox" checked={makeMergeCurrent} onChange={(event) => setMakeMergeCurrent(event.target.checked)} /> {t("Make the merge the current revision")}
               </label>
               <RevisionForm
                 key={`merge-${pickedRevisions.map((revision) => revision.id).join("+")}`}
-                label="Merge the selected revisions"
+                label={translate("Merge the selected revisions")}
                 base={pickedRevisions[pickedRevisions.length - 1] as ThoughtRevision}
-                submitLabel={`Merge ${pickedRevisions.map((revision) => labelOf(revision.id)).join(" + ")}`}
+                submitLabel={translate("Merge {p0}", { p0: pickedRevisions.map((revision) => labelOf(revision.id)).join(" + ") })}
                 busy={busy}
                 allowUnchanged
                 onCancel={() => chooseMode(null)}
@@ -230,20 +232,20 @@ function History({ objectId, title }: { objectId: string; title: string }) {
         </section>
       )}
 
-      <div className="detail" aria-label="Selected revision">
+      <div className="detail" aria-label={t("Selected revision")}>
         <div>
           <div className="dh">
-            <h3>Revision {labelOf(selected.id)}</h3>
+            <h3>{t("Revision")} {labelOf(selected.id)}</h3>
             <small>
               {originLabel(selected, approvals.get(selected.id))} · <time dateTime={selected.createdAt}>{formatMoment(selected.createdAt)}</time>
             </small>
-            {isCurrent && <small style={{ color: "var(--accent)" }}>Current</small>}
+            {isCurrent && <small style={{ color: "var(--accent)" }}>{t("Current")}</small>}
             <span className="spacer" />
             {parents.length > 1 && (
-              <div className="tabbtn" role="group" aria-label="Compare with">
+              <div className="tabbtn" role="group" aria-label={t("Compare with")}>
                 {parents.map((parent) => (
                   <button key={parent.id} type="button" className={parent.id === compare?.id ? "btn" : "btn ghost"} style={{ height: 26 }} aria-pressed={parent.id === compare?.id} onClick={() => setCompareId(parent.id)}>
-                    vs {labelOf(parent.id)}
+                    {t("vs")} {labelOf(parent.id)}
                   </button>
                 ))}
               </div>
@@ -252,22 +254,22 @@ function History({ objectId, title }: { objectId: string; title: string }) {
 
           {compare && diff ? (
             <>
-              <div className="stat" aria-label={`Changes from ${labelOf(compare.id)} to ${labelOf(selected.id)}`}>
+              <div className="stat" aria-label={translate("Changes from {p0} to {p1}", { p0: labelOf(compare.id), p1: labelOf(selected.id) })}>
                 <span>
-                  Changes from <b>{labelOf(compare.id)}</b>
+                  {t("Changes from")} <b>{labelOf(compare.id)}</b>
                 </span>
-                {stats && <span className="a">+{stats.added} words</span>}
-                {stats && <span className="d">−{stats.removed} words</span>}
-                <span>{diff.title.changed ? "Title changed" : "Title unchanged"}</span>
-                <span>{diff.kind.changed ? `Kind: ${KIND_LABELS[diff.kind.from]} → ${KIND_LABELS[diff.kind.to]}` : "Kind unchanged"}</span>
+                {stats && <span className="a">+{stats.added} {t("words")}</span>}
+                {stats && <span className="d">−{stats.removed} {t("words")}</span>}
+                <span>{diff.title.changed ? translate("Title changed") : translate("Title unchanged")}</span>
+                <span>{diff.kind.changed ? translate("Kind: {p0} → {p1}", { p0: KIND_LABELS[diff.kind.from], p1: KIND_LABELS[diff.kind.to] }) : translate("Kind unchanged")}</span>
               </div>
               <div className="diffbox diff">
-                <div aria-label="Title changes">
-                  <span className="dl">Title</span>
+                <div aria-label={t("Title changes")}>
+                  <span className="dl">{t("Title")}</span>
                   <div style={{ fontSize: 21, lineHeight: 1.3 }}>{diff.title.changed ? <Segments segments={diff.title.segments} /> : selected.title}</div>
                 </div>
-                <div aria-label="Body changes">
-                  <span className="dl">Body</span>
+                <div aria-label={t("Body changes")}>
+                  <span className="dl">{t("Body")}</span>
                   {diff.body.changed ? <Segments segments={diff.body.segments} /> : selected.body}
                 </div>
               </div>
@@ -275,15 +277,15 @@ function History({ objectId, title }: { objectId: string; title: string }) {
           ) : (
             <>
               <div className="stat">
-                <span>{parents.length === 0 ? "First version of this idea" : "Loading changes…"}</span>
+                <span>{parents.length === 0 ? translate("First version of this idea") : translate("Loading changes…")}</span>
               </div>
               <div className="diffbox diff">
                 <div>
-                  <span className="dl">Title</span>
+                  <span className="dl">{t("Title")}</span>
                   <div style={{ fontSize: 21, lineHeight: 1.3 }}>{selected.title}</div>
                 </div>
                 <div>
-                  <span className="dl">Body</span>
+                  <span className="dl">{t("Body")}</span>
                   {selected.body}
                 </div>
               </div>
@@ -294,7 +296,7 @@ function History({ objectId, title }: { objectId: string; title: string }) {
         <div className="sidecol">
           <section className="sec" aria-labelledby="rev-source-heading">
             <div className="sec-h">
-              <h3 id="rev-source-heading">Source</h3>
+              <h3 id="rev-source-heading">{t("Source")}</h3>
             </div>
             {selected.provenance ? (
               <>
@@ -302,22 +304,22 @@ function History({ objectId, title }: { objectId: string; title: string }) {
                   <p className="cap-meta">
                     <SourceIcon source={capture.source} />
                     <span>
-                      {SOURCE_LABELS[capture.source]} capture · {formatMoment(capture.createdAt)}
+                      {SOURCE_LABELS[capture.source]} {t("capture ·")} {formatMoment(capture.createdAt)}
                     </span>
                   </p>
                 )}
                 <SourceQuote capture={capture} provenance={selected.provenance} />
               </>
             ) : (
-              <p className="note">{provenanceNote(selected, approvals.get(selected.id)) ?? (selected.origin === "merge" ? "Merged text is written by you. Arthur never says it came from a capture." : "This text is your edit, so it has no capture source.")}</p>
+              <p className="note">{provenanceNote(selected, approvals.get(selected.id)) ?? (selected.origin === "merge" ? translate("Merged text is written by you. Arthur never says it came from a capture.") : translate("This text is your edit, so it has no capture source."))}</p>
             )}
           </section>
           <section className="sec" aria-labelledby="parents-heading">
             <div className="sec-h">
-              <h3 id="parents-heading">{parents.length > 1 ? "Merged from" : "Continues from"}</h3>
+              <h3 id="parents-heading">{parents.length > 1 ? translate("Merged from") : translate("Continues from")}</h3>
             </div>
             {parents.length === 0 ? (
-              <p className="note">Nothing. This is where the idea starts.</p>
+              <p className="note">{t("Nothing. This is where the idea starts.")}</p>
             ) : (
               <ul>
                 {parents.map((parent) => (
@@ -341,6 +343,7 @@ function History({ objectId, title }: { objectId: string; title: string }) {
 }
 
 export function EvolutionScreen() {
+  const t = useT();
   const { objects, status, error } = useKnowledge();
   const { byObject } = useLineageSummaries();
   const { focusId, focus, openCapture } = useNavigation();
@@ -359,9 +362,9 @@ export function EvolutionScreen() {
 
   return (
     <div className="evolution">
-      <nav className="picker" aria-label="Ideas with history">
-        <h1>Evolution</h1>
-        <p>How ideas change over time</p>
+      <nav className="picker" aria-label={t("Ideas with history")}>
+        <h1>{t("Evolution")}</h1>
+        <p>{t("How ideas change over time")}</p>
         {status === "error" && error && (
           <p role="alert" className="alert" style={{ margin: "0 22px" }}>
             {error}
@@ -385,19 +388,19 @@ export function EvolutionScreen() {
         </ul>
       </nav>
 
-      <section className="work" aria-label="Revision history">
+      <section className="work" aria-label={t("Revision history")}>
         {status === "loading" && (
           <div className="state" role="status">
             <div className="skel" style={{ height: 24, width: "50%" }} />
-            <p>Loading ideas…</p>
+            <p>{t("Loading ideas…")}</p>
           </div>
         )}
         {status === "ready" && !chosen && (
           <div className="state">
-            <h2>No history yet</h2>
-            <p>Every idea starts with one revision, and each edit adds another. Capture a thought to begin.</p>
+            <h2>{t("No history yet")}</h2>
+            <p>{t("Every idea starts with one revision, and each edit adds another. Capture a thought to begin.")}</p>
             <button type="button" className="btn primary" onClick={openCapture}>
-              Capture a thought
+              {t("Capture a thought")}
             </button>
           </div>
         )}

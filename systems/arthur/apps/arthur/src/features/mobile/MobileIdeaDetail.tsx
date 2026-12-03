@@ -7,6 +7,7 @@ import { RelationSwatch } from "../../components/RelationArt";
 import { SourceQuote } from "../../components/SourceQuote";
 import { formatMoment, relativeAge } from "../../components/format";
 import { useCaptures } from "../capture/captures-context";
+import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useGraphState } from "../graph/graph-context";
 import { useRelationIndex } from "../graph/relation-index";
 import { ORIGIN_LABELS as RELATION_ORIGIN_LABELS, relationVerbFrom } from "../graph/relation-style";
@@ -21,15 +22,18 @@ import { MobileRevisionForm } from "./MobileRevisionForm";
 import { MobileSheet } from "./MobileSheet";
 import { useMobileNav } from "./mobile-nav";
 import { EdgeSheet } from "./EdgeSheet";
+import { useT, translate } from "../../i18n";
 
 /** A full-screen page for one idea: its words, then the three facets of it (where from, what it connects to, how it changed). */
 export function MobileIdeaDetail({ objectId }: { objectId: string }) {
+  const t = useT();
   const { objects, refresh } = useKnowledge();
   const { captureOf, ensure } = useCaptures();
   const { moveObject, nameOf, projects } = useProjects();
   const { byObject } = useLineageSummaries();
   const index = useRelationIndex();
   const { infer, inferring, notice: graphNotice, error: graphError } = useGraphState();
+  const viewOnly = useArthurClient().kind === "mobile";
   const { go } = useNavigation();
   const { closePage, closeAllPages, setConnectionsView, openIdea } = useMobileNav();
   const object = objects.find((candidate) => candidate.id === objectId);
@@ -45,15 +49,15 @@ export function MobileIdeaDetail({ objectId }: { objectId: string }) {
   const byId = useMemo(() => new Map(objects.map((candidate) => [candidate.id, candidate])), [objects]);
   if (!object) {
     return (
-      <div className="m-page" role="region" aria-label="Idea">
+      <div className="m-page" role="region" aria-label={t("Idea")}>
         <div className="m-page-top">
-          <button type="button" className="m-iconbtn" aria-label="Back" onClick={closePage}>
+          <button type="button" className="m-iconbtn" aria-label={t("Back")} onClick={closePage}>
             <Icon name="back" />
           </button>
         </div>
         <div className="m-state">
-          <h2>This idea isn’t available</h2>
-          <p>It may have been removed. Go back and choose another.</p>
+          <h2>{t("This idea isn’t available")}</h2>
+          <p>{t("It may have been removed. Go back and choose another.")}</p>
         </div>
       </div>
     );
@@ -75,14 +79,14 @@ export function MobileIdeaDetail({ objectId }: { objectId: string }) {
   };
 
   return (
-    <div className="m-page" role="region" aria-label={`Idea: ${object.title}`}>
+    <div className="m-page" role="region" aria-label={translate("Idea: {title}", { title: object.title })}>
       <div className="m-page-top">
-        <button type="button" className="m-iconbtn" aria-label="Back" onClick={closePage}>
+        <button type="button" className="m-iconbtn" aria-label={t("Back")} onClick={closePage}>
           <Icon name="back" />
         </button>
         <span className="m-spacer" />
         {edges.length > 0 && (
-          <button type="button" className="m-iconbtn" aria-label="Show on map" onClick={() => leaveTo("connections", "map")}>
+          <button type="button" className="m-iconbtn" aria-label={t("Show on map")} onClick={() => leaveTo("connections", "map")}>
             <Icon name="graph" />
           </button>
         )}
@@ -93,7 +97,7 @@ export function MobileIdeaDetail({ objectId }: { objectId: string }) {
             <KindGlyph kind={object.kind} />
             <span className="m-kindname">{KIND_LABELS[object.kind]}</span>
             <span aria-hidden="true">·</span>
-            <span>Edited {relativeAge(summary?.updatedAt ?? object.createdAt)}</span>
+            <span>{t("Edited")} {relativeAge(summary?.updatedAt ?? object.createdAt)}</span>
           </div>
           <h1 className="m-d-title">{object.title}</h1>
         </div>
@@ -109,11 +113,11 @@ export function MobileIdeaDetail({ objectId }: { objectId: string }) {
 
         <section className="m-facet" aria-labelledby="m-f-proj">
           <div className="m-facet-h">
-            <h2 id="m-f-proj">Project</h2>
-            <span className="m-n">{nameOf(object.projectId) ?? "this project"}</span>
+            <h2 id="m-f-proj">{t("Project")}</h2>
+            <span className="m-n">{nameOf(object.projectId) ?? translate("this project")}</span>
             {projects.some((project) => project.id !== object.projectId) && (
-              <button type="button" className="m-tlink end" aria-label={`Move ${object.title} to another project`} onClick={() => setMoving(true)}>
-                Move… <Icon name="chev" small />
+              <button type="button" className="m-tlink end" aria-label={translate("Move {title} to another project", { title: object.title })} onClick={() => setMoving(true)}>
+                {t("Move…")} <Icon name="chev" small />
               </button>
             )}
           </div>
@@ -121,14 +125,14 @@ export function MobileIdeaDetail({ objectId }: { objectId: string }) {
 
         <section className="m-facet" aria-labelledby="m-f-source">
           <div className="m-facet-h">
-            <h2 id="m-f-source">Source</h2>
-            <span className="m-n">where this came from</span>
+            <h2 id="m-f-source">{t("Source")}</h2>
+            <span className="m-n">{t("where this came from")}</span>
           </div>
           {capture && (
             <p className="m-cap-meta2">
               <SourceIcon source={capture.source} />
               <span>
-                {SOURCE_LABELS[capture.source]} capture · {formatMoment(capture.createdAt)}
+                {SOURCE_LABELS[capture.source]} {t("capture ·")} {formatMoment(capture.createdAt)}
               </span>
             </p>
           )}
@@ -139,16 +143,16 @@ export function MobileIdeaDetail({ objectId }: { objectId: string }) {
 
         <section className="m-facet" aria-labelledby="m-f-conn">
           <div className="m-facet-h">
-            <h2 id="m-f-conn">Connections</h2>
+            <h2 id="m-f-conn">{t("Connections")}</h2>
             <span className="m-n">{edges.length}</span>
             {edges.length > 0 && (
               <button type="button" className="m-tlink end" onClick={() => leaveTo("connections", "map")}>
-                Show on map <Icon name="chev" small />
+                {t("Show on map")} <Icon name="chev" small />
               </button>
             )}
           </div>
           {edges.length === 0 ? (
-            <p className="m-quiet">No connections yet. Arthur can look for some.</p>
+            <p className="m-quiet">{viewOnly ? t("No connections yet. Find them on your computer, then sync.") : t("No connections yet. Arthur can look for some.")}</p>
           ) : (
             <ul>
               {edges.slice(0, 3).map((relation) => {
@@ -168,7 +172,7 @@ export function MobileIdeaDetail({ objectId }: { objectId: string }) {
                         <span className="m-rv" title={RELATION_ORIGIN_LABELS[relation.origin]}>
                           <span className={relation.origin === "model" ? "m-origin model" : "m-origin"} aria-hidden="true" />
                           <b>{relationVerbFrom(relation, object.id)}</b>
-                          <span> · {relation.origin === "user" ? "Yours" : "Arthur’s"}</span>
+                          <span> · {relation.origin === "user" ? translate("Yours") : translate("Arthur’s")}</span>
                         </span>
                       </span>
                     </button>
@@ -179,15 +183,15 @@ export function MobileIdeaDetail({ objectId }: { objectId: string }) {
           )}
           {edges.length > 3 && (
             <button type="button" className="m-tlink" onClick={() => leaveTo("connections", "list")}>
-              All {edges.length} connections <Icon name="chev" small />
+              {t("All")} {edges.length} {t("connections")} <Icon name="chev" small />
             </button>
           )}
-          <div>
+          {!viewOnly && <div>
             <button type="button" className="m-tlink" onClick={() => void infer([object.id])} disabled={inferring || objects.length < 2}>
               <Icon name="wand" small />
-              {inferring ? "Finding…" : "Find connections for this idea"}
+              {inferring ? translate("Finding…") : translate("Find connections for this idea")}
             </button>
-          </div>
+          </div>}
           {graphNotice && (
             <p role="status" className="m-quiet">
               {graphNotice}
@@ -202,22 +206,22 @@ export function MobileIdeaDetail({ objectId }: { objectId: string }) {
 
         <section className="m-facet" aria-labelledby="m-f-evo">
           <div className="m-facet-h">
-            <h2 id="m-f-evo">Evolution</h2>
+            <h2 id="m-f-evo">{t("Evolution")}</h2>
             <span className="m-n">
-              {summary?.revisionCount ?? 1} {(summary?.revisionCount ?? 1) === 1 ? "revision" : "revisions"}
+              {summary?.revisionCount ?? 1} {(summary?.revisionCount ?? 1) === 1 ? translate("revision") : translate("revisions")}
             </span>
             {(summary?.revisionCount ?? 1) > 1 && (
               <button type="button" className="m-tlink end" onClick={() => leaveTo("evolution")}>
-                Open <Icon name="chev" small />
+                {t("Open")} <Icon name="chev" small />
               </button>
             )}
           </div>
           {history && revisions.length > 1 ? (
-            <ul className="m-minirail" aria-label="Revisions">
+            <ul className="m-minirail" aria-label={t("Revisions")}>
               {revisions.length > 3 && (
                 <li className="m-mr more">
                   <span className="m-b">…</span>
-                  <span className="m-x">{revisions.length - 3} earlier</span>
+                  <span className="m-x">{revisions.length - 3} {t("earlier")}</span>
                 </li>
               )}
               {lastThree.map((revision) => {
@@ -229,7 +233,7 @@ export function MobileIdeaDetail({ objectId }: { objectId: string }) {
                       {originLabel(revision, approvals.get(revision.id))}
                       <small>
                         {captionFor(revision, revisionById, (id) => labels.get(id) ?? "R?")} · {relativeAge(revision.createdAt)}
-                        {isCurrent ? " · current" : ""}
+                        {isCurrent ? translate(" · current") : ""}
                       </small>
                     </span>
                   </li>
@@ -237,18 +241,18 @@ export function MobileIdeaDetail({ objectId }: { objectId: string }) {
               })}
             </ul>
           ) : (
-            <p className="m-quiet">One version so far. Revise it and Arthur keeps both.</p>
+            <p className="m-quiet">{t("One version so far. Revise it and Arthur keeps both.")}</p>
           )}
         </section>
       </div>
       <div className="m-actbar">
         <button type="button" className="m-pbtn primary" onClick={() => setSheet("revise")} disabled={!current}>
           <Icon name="edit" />
-          Revise
+          {t("Revise")}
         </button>
         <button type="button" className="m-pbtn" onClick={() => setSheet("branch")} disabled={!current}>
           <Icon name="branch" />
-          Branch
+          {t("Branch")}
         </button>
       </div>
 
@@ -313,14 +317,15 @@ function RevisionSheet({
   onClose: () => void;
   onSubmit: (changes: import("@arthur/contracts").RevisionChanges) => Promise<boolean>;
 }) {
+  const t = useT();
   const formId = `m-rev-${mode}`;
   const branch = mode === "branch";
   return (
-    <MobileSheet label={branch ? "Branch" : "Revise"} onClose={onClose}>
+    <MobileSheet label={branch ? translate("Branch") : translate("Revise")} onClose={onClose}>
       <div className="m-sbody">
-        <h2>{branch ? `Branch from ${currentLabel}` : "Revise this idea"}</h2>
+        <h2>{branch ? translate("Branch from {currentLabel}", { currentLabel: currentLabel }) : translate("Revise this idea")}</h2>
         <p className="m-sheet-note">
-          {branch ? `Starts a second line of thought from ${currentLabel}. The current revision stays ${currentLabel}.` : `Saves as ${nextLabel} and makes it current. ${currentLabel} stays exactly as it is.`}
+          {branch ? translate("Starts a second line of thought from {currentLabel}. The current revision stays {currentLabel_}.", { currentLabel: currentLabel, currentLabel_: currentLabel }) : translate("Saves as {nextLabel} and makes it current. {currentLabel} stays exactly as it is.", { nextLabel: nextLabel, currentLabel: currentLabel })}
         </p>
         <MobileRevisionForm formId={formId} key={object.id + mode} base={base} onSubmit={(changes) => onSubmit(changes)} />
         {error && (
@@ -331,10 +336,10 @@ function RevisionSheet({
       </div>
       <div className="m-sbar" data-hold-layout>
         <button type="button" className="m-pbtn" onClick={onClose} disabled={busy}>
-          Cancel
+          {t("Cancel")}
         </button>
         <button type="submit" form={formId} className="m-pbtn primary" disabled={busy}>
-          {busy ? "Saving…" : branch ? `Create branch ${nextLabel}` : `Save as ${nextLabel}`}
+          {busy ? translate("Saving…") : branch ? translate("Create branch {nextLabel}", { nextLabel: nextLabel }) : translate("Save as {nextLabel}", { nextLabel: nextLabel })}
         </button>
       </div>
     </MobileSheet>

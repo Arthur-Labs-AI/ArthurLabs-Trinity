@@ -1,0 +1,101 @@
+{
+  "input_tokens": 660,
+  "output_tokens": 334,
+  "reply": {
+    "claims": [
+      {
+        "anchors": [
+          {
+            "field": "body",
+            "quote": "Cloud inference is permitted"
+          }
+        ],
+        "conditions": [
+          {
+            "kind": "only_when",
+            "source": {
+              "field": "body",
+              "quote": "after the developer sees the intended provider and approves the source exposure"
+            }
+          }
+        ],
+        "context": [],
+        "context_group": null,
+        "epistemic_status": "asserted",
+        "modality": "requirement",
+        "polarity": "positive",
+        "predicate": "be permitted",
+        "quantifiers": [],
+        "scope": null,
+        "statement": "Cloud inference is permitted only after the developer sees the intended provider and approves the source exposure.",
+        "subject": "Cloud inference",
+        "time": null,
+        "value": null
+      },
+      {
+        "anchors": [
+          {
+            "field": "body",
+            "quote": "Workspace setup can remember a model choice"
+          }
+        ],
+        "conditions": [],
+        "context": [],
+        "context_group": null,
+        "epistemic_status": "asserted",
+        "modality": "possibility",
+        "polarity": "positive",
+        "predicate": "remember",
+        "quantifiers": [],
+        "scope": null,
+        "statement": "Workspace setup can remember a model choice.",
+        "subject": "Workspace setup",
+        "time": null,
+        "value": "a model choice"
+      },
+      {
+        "anchors": [
+          {
+            "field": "body",
+            "quote": "it cannot authorize future cloud requests"
+          }
+        ],
+        "conditions": [],
+        "context": [],
+        "context_group": null,
+        "epistemic_status": "asserted",
+        "modality": "possibility",
+        "polarity": "negative",
+        "predicate": "authorize",
+        "quantifiers": [
+          {
+            "field": "body",
+            "quote": "future cloud requests"
+          }
+        ],
+        "scope": null,
+        "statement": "Workspace setup cannot authorize future cloud requests.",
+        "subject": "Workspace setup",
+        "time": {
+          "source": {
+            "field": "body",
+            "quote": "future cloud requests"
+          },
+          "status": "proposed"
+        },
+        "value": "future cloud requests"
+      }
+    ],
+    "status": "complete"
+  },
+  "reported_model": "gpt-6-luna",
+  "snapshot": {
+    "body": "Cloud inference is permitted only after the developer sees the intended provider and approves the source exposure. Workspace setup can remember a model choice, but it cannot authorize future cloud requests.",
+    "key": {
+      "object": "6f458a6d-a813-46e8-a3ca-b4ab8ade5ece",
+      "project": "c91bdaf6-3b9c-4881-89bd-a0587e3b3f3a",
+      "revision": "10ed15ad-4334-428c-bb2c-f08910767a9e"
+    },
+    "title": "Cloud escalation consent"
+  }
+}

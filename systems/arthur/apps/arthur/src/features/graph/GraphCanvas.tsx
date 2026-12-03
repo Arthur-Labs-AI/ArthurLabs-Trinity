@@ -1,9 +1,11 @@
-import { useMemo, type KeyboardEvent, type MouseEvent } from "react";
-import type { CognitiveRelation, CognitiveRelationKind, KnowledgeObjectKind } from "@arthur/contracts";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
+import type { KnowledgeObjectKind } from "@arthur/contracts";
+import type { ConnectionKind, ConnectionRelation } from "./connection-relations";
 import { RelationMarkers } from "../../components/RelationArt";
 import { layoutGraph, type GraphNode, type GraphScale } from "./graph-layout";
 import { RELATION_GEOMETRY, RELATION_LABELS } from "./relation-style";
 import "./graph.css";
+import { translate } from "../../i18n";
 
 export type Selection = { type: "node"; id: string } | { type: "edge"; id: string } | null;
 
@@ -73,24 +75,86 @@ export function GraphCanvas({
   enabledKinds,
   isShown,
   scale = "full",
-  label = "Knowledge map",
+  label = translate("Knowledge map"),
 }: {
   objects: readonly GraphNode[];
   /** Nodes that belong to ANOTHER project, by id, with that project's name. They are drawn as marked, and are not ideas of this map. */
   externals?: ReadonlyMap<string, string>;
-  relations: readonly CognitiveRelation[];
+  relations: readonly ConnectionRelation[];
   selection?: Selection;
   /** Omit for a non-interactive preview. */
   onSelect?: (selection: Selection) => void;
   /** Hidden kinds are not drawn but never move the nodes. Omit to draw all. */
-  enabledKinds?: ReadonlySet<CognitiveRelationKind>;
+  enabledKinds?: ReadonlySet<ConnectionKind>;
   /** Further hides edges (e.g. by origin). Like `enabledKinds`, it never moves a node: the layout always sees every relation. */
-  isShown?: (relation: CognitiveRelation) => boolean;
+  isShown?: (relation: ConnectionRelation) => boolean;
   scale?: GraphScale;
   label?: string;
 }) {
   const mini = scale === "mini";
   const layout = useMemo(() => layoutGraph(objects, relations, scale), [objects, relations, scale]);
+  const svg = useRef<SVGSVGElement>(null);
+  const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  const [viewport, setViewport] = useState<typeof layout.viewBox | null>(null);
+  const box = viewport ?? layout.viewBox;
+
+  // A new graph gets its own fitted view; filtering and selection do not move it.
+  useEffect(() => { setViewport(null); }, [layout]);
+
+  useEffect(() => {
+    const element = svg.current;
+    if (mini || !onSelect || !element) return;
+    const wheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const matrix = element.getScreenCTM();
+      if (!matrix) return;
+      const point = element.createSVGPoint();
+      point.x = event.clientX;
+      point.y = event.clientY;
+      const anchor = point.matrixTransform(matrix.inverse());
+      setViewport((current) => {
+        const previous = current ?? layout.viewBox;
+        const zoom = layout.viewBox.width / previous.width;
+        const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaMode === 2 ? event.deltaY * 400 : event.deltaY;
+        const nextZoom = Math.min(5, Math.max(0.5, zoom * Math.exp(-delta * 0.0015)));
+        const ratio = zoom / nextZoom;
+        return { x: anchor.x - (anchor.x - previous.x) * ratio, y: anchor.y - (anchor.y - previous.y) * ratio, width: previous.width * ratio, height: previous.height * ratio };
+      });
+    };
+    element.addEventListener("wheel", wheel, { passive: false });
+    return () => element.removeEventListener("wheel", wheel);
+  }, [layout, mini, onSelect]);
+
+  function startPan(event: PointerEvent<SVGSVGElement>) {
+    if (mini || !onSelect || event.button !== 0 || event.target !== event.currentTarget) return;
+    drag.current = { x: event.clientX, y: event.clientY, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function movePan(event: PointerEvent<SVGSVGElement>) {
+    const current = drag.current;
+    const matrix = event.currentTarget.getScreenCTM();
+    if (!current || !matrix) return;
+    const inverse = matrix.inverse();
+    const dx = event.clientX - current.x;
+    const dy = event.clientY - current.y;
+    // Pointer jitter during a click is not a drag.
+    if (!current.moved && Math.hypot(dx, dy) < 4) return;
+    current.moved = true;
+    current.x = event.clientX;
+    current.y = event.clientY;
+    setViewport((previous) => {
+      const view = previous ?? layout.viewBox;
+      return { ...view, x: view.x - (inverse.a * dx + inverse.c * dy), y: view.y - (inverse.b * dx + inverse.d * dy) };
+    });
+  }
+
+  function endPan() {
+    suppressClick.current = drag.current?.moved ?? false;
+    drag.current = null;
+  }
+
   const titles = useMemo(() => new Map(objects.map((object) => [object.id, object.title])), [objects]);
   const edgeLayout = useMemo(() => new Map(layout.edges.map((edge) => [edge.id, edge])), [layout]);
   const drawn = relations.filter((relation) => edgeLayout.has(relation.id) && (!enabledKinds || enabledKinds.has(relation.kind)) && (!isShown || isShown(relation)));
@@ -123,8 +187,14 @@ export function GraphCanvas({
   const { viewBox } = layout;
   return (
     <svg
+      ref={svg}
       className={mini ? "graph mini" : "graph"}
-      viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
+      viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
+      onPointerDown={startPan}
+      onPointerMove={movePan}
+      onPointerUp={endPan}
+      onPointerCancel={endPan}
+      onClickCapture={(event) => { if (suppressClick.current) { event.stopPropagation(); suppressClick.current = false; } }}
       role={mini ? "img" : "group"}
       aria-label={label}
       preserveAspectRatio="xMidYMid meet"
@@ -142,23 +212,28 @@ export function GraphCanvas({
         const colour = `var(--rel-${relation.kind})`;
         const prefix = mini ? "mm" : "m";
         const marker = geometry.arrow ? `url(#${prefix}-${relation.kind})` : undefined;
-        const name = `Edge: ${titles.get(relation.sourceObjectId) ?? "?"} ${RELATION_LABELS[relation.kind]} ${titles.get(relation.targetObjectId) ?? "?"}`;
+        const tier = relation.related ? "related" : relation.cg25?.tier;
+        // Weaker evidence is drawn weaker: Related faint, Possible dashed, high uncertainty fainter still.
+        const suggested = relation.cg2?.status === "suggested" || tier === "possible";
+        const faint = tier === "related" || relation.cg25?.uncertainty === "high";
+        const name = translate("Edge: {p0} {p1} {p2}", { p0: titles.get(relation.sourceObjectId) ?? "?", p1: RELATION_LABELS[relation.kind], p2: titles.get(relation.targetObjectId) ?? "?" });
         const select = () => onSelect?.({ type: "edge", id: relation.id });
         return (
-          <g key={relation.id} className={`edge${dim ? " dim" : ""}${selected ? " selected" : ""}`} data-kind={relation.kind}>
+          <g key={relation.id} className={`edge${dim ? " dim" : ""}${selected ? " selected" : ""}`} data-kind={relation.kind} data-verification={relation.cg2?.status} data-tier={tier}>
             {selected && <path d={edge.path} fill="none" stroke={colour} strokeWidth={10} opacity={0.18} strokeLinecap="round" />}
             <path
               d={edge.path}
               fill="none"
               stroke={colour}
-              strokeWidth={geometry.width * (selected ? 1.25 : 1)}
-              strokeDasharray={geometry.dash || undefined}
+              strokeWidth={geometry.width * (selected ? 1.25 : 1) * (tier === "confirmed" ? 1.5 : 1)}
+              strokeDasharray={suggested ? "4 5" : geometry.dash || undefined}
+              opacity={faint ? 0.35 : suggested ? 0.65 : undefined}
               strokeLinecap={geometry.round ? "round" : "butt"}
               markerEnd={marker}
               markerStart={geometry.arrow === "bars" ? marker : undefined}
             />
             {geometry.double && <path d={edge.path} fill="none" stroke="var(--ground)" strokeWidth={1.7} />}
-            {!mini && onSelect && <path className="edge-hit" d={edge.path} role="button" tabIndex={0} aria-label={name} aria-pressed={selected} onClick={(event) => { event.stopPropagation(); select(); }} onKeyDown={activate(select)} />}
+            {!mini && onSelect && <path className="edge-hit" d={edge.path} role="button" tabIndex={0} aria-label={tier ? `${name} · ${translate(tier === "related" ? "Related" : tier === "possible" ? "Possible" : tier === "agreed" ? "Agreed" : "Confirmed")}` : suggested ? `${name} · ${translate("Suggested")}` : name} aria-pressed={selected} onClick={(event) => { event.stopPropagation(); select(); }} onKeyDown={activate(select)} />}
           </g>
         );
       })}
@@ -177,7 +252,7 @@ export function GraphCanvas({
             key={object.id}
             className={`node${selected ? " selected" : ""}${dim ? " dim" : ""}${project !== undefined ? " external" : ""}`}
             transform={`translate(${node.x},${node.y})`}
-            {...(interactive ? { role: "button", tabIndex: 0, "aria-label": project !== undefined ? `Node: ${object.title}, in ${project}` : `Node: ${object.title}`, "aria-pressed": selected, onClick: (event: MouseEvent) => { event.stopPropagation(); select(); }, onKeyDown: activate(select) } : {})}
+            {...(interactive ? { role: "button", tabIndex: 0, "aria-label": project !== undefined ? translate("Node: {title}, in {project}", { title: object.title, project: project }) : translate("Node: {title}", { title: object.title }), "aria-pressed": selected, onClick: (event: MouseEvent) => { event.stopPropagation(); select(); }, onKeyDown: activate(select) } : {})}
           >
             {selected && <circle r={node.r + 11} fill="var(--accent)" opacity={0.13} />}
             <g className="shape" data-kind={object.kind}>

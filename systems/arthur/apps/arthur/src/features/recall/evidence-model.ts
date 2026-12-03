@@ -1,5 +1,6 @@
 import { CAPTURE_SOURCE_KINDS, KNOWLEDGE_OBJECT_KINDS, type AnswerParagraph, type CaptureSourceKind, type CognitiveAnswer, type CognitiveEvidence, type EvidenceHistoryEntry, type EvidenceSource, type KnowledgeObjectKind, type RecallTemporal } from "@arthur/contracts";
 import { RELATION_LABELS } from "../graph/relation-style";
+import { translate, msg, lazyMessages } from "../../i18n";
 
 /**
  * Presentation rules for an Ask Arthur result. Everything here is a pure function of the backend's `CognitiveAnswer`: this layer
@@ -10,31 +11,31 @@ export const isKind = (kind: string): kind is KnowledgeObjectKind => (KNOWLEDGE_
 export const isSourceKind = (source: string): source is CaptureSourceKind => (CAPTURE_SOURCE_KINDS as readonly string[]).includes(source);
 
 /** What the evidence is, in the words the Evolution screen already uses. */
-export const STATE_LABELS = {
-  current: "Current",
-  superseded: "Superseded",
-  historical: "Earlier version",
-  branch_not_current: "Branch not adopted",
-} as const;
+export const STATE_LABELS = lazyMessages({
+  current: msg("Current"),
+  superseded: msg("Superseded"),
+  historical: msg("Earlier version"),
+  branch_not_current: msg("Branch not adopted"),
+});
 
-export const TEMPORAL_NOTES: Record<RecallTemporal, string | null> = {
+export const TEMPORAL_NOTES: Record<RecallTemporal, string | null> = lazyMessages({
   current: null,
-  historical: "Earlier version",
-  mixed: "Current and earlier wording",
-  external: "From another project",
-};
+  historical: msg("Earlier version"),
+  mixed: msg("Current and earlier wording"),
+  external: msg("From another project"),
+});
 
 /** Why a revision is in the answer's history, in plain words. */
-export const MARK_LABELS: Record<string, string> = {
-  matched_query: "Matches your wording",
-  root: "First version",
-  new_capture: "Changed by a new capture",
-  branch_point: "Where it branched",
-  non_current_head: "End of a branch",
-  merge: "Merge",
-  parent: "Just before the change",
-  path: "On the way to the current version",
-};
+export const MARK_LABELS: Record<string, string> = lazyMessages({
+  matched_query: msg("Matches your wording"),
+  root: msg("First version"),
+  new_capture: msg("Changed by a new capture"),
+  branch_point: msg("Where it branched"),
+  non_current_head: msg("End of a branch"),
+  merge: msg("Merge"),
+  parent: msg("Just before the change"),
+  path: msg("On the way to the current version"),
+});
 
 export const markLabel = (mark: string): string | null => MARK_LABELS[mark] ?? null;
 
@@ -85,8 +86,8 @@ export function markersFor(paragraph: AnswerParagraph, index: EvidenceIndex): Ma
       handle,
       entry,
       historical: history,
-      label: history ? `${entry} · ${branch ? "branch" : "earlier"}` : entry,
-      description: `${history ? (branch ? "Branch not adopted, from " : "Earlier version of ") : ""}${evidence.title}`,
+      label: history ? `${entry} · ${branch ? translate("branch") : translate("earlier")}` : entry,
+      description: `${history ? (branch ? translate("Branch not adopted, from ") : translate("Earlier version of ")) : ""}${evidence.title}`,
     });
   }
   return markers;
@@ -108,20 +109,20 @@ export const isWeak = (entry: CognitiveEvidence): boolean => entry.strength.leve
 /** One line per way the Graph connected this entry. Never mentions scores, weights or algorithms. */
 export function includedBecause(entry: CognitiveEvidence, index: EvidenceIndex): string[] {
   const lines: string[] = [];
-  const titleOf = (handle: string): string => index.byHandle.get(handle)?.title ?? "another idea";
+  const titleOf = (handle: string): string => index.byHandle.get(handle)?.title ?? translate("another idea");
   if (entry.role === "graph") {
     for (const path of entry.graph?.paths ?? []) {
-      const label = RELATION_LABELS[path.relationKind as keyof typeof RELATION_LABELS] ?? "is connected to";
+      const label = RELATION_LABELS[path.relationKind as keyof typeof RELATION_LABELS] ?? translate("is connected to");
       const from = titleOf(path.fromHandle);
       lines.push(path.direction === "in" ? `${entry.title} ${label} ${from}` : `${from} ${label} ${entry.title}`);
     }
   }
   const graph = entry.graph;
   if (graph) {
-    for (const handle of graph.conflictsWith) lines.push(`Contradicts ${titleOf(handle)}`);
-    for (const handle of graph.supersedes) lines.push(`Replaces ${titleOf(handle)}`);
-    for (const handle of graph.supersededBy) lines.push(`Replaced by ${titleOf(handle)}`);
-    for (const alias of graph.aliases) lines.push(`Also recorded as “${alias.title}”`);
+    for (const handle of graph.conflictsWith) lines.push(translate("Contradicts {p0}", { p0: titleOf(handle) }));
+    for (const handle of graph.supersedes) lines.push(translate("Replaces {p0}", { p0: titleOf(handle) }));
+    for (const handle of graph.supersededBy) lines.push(translate("Replaced by {p0}", { p0: titleOf(handle) }));
+    for (const alias of graph.aliases) lines.push(translate("Also recorded as “{title}”", { title: alias.title }));
   }
   return [...new Set(lines)];
 }
@@ -155,21 +156,21 @@ export interface SourceView {
   when: string;
 }
 
-const SOURCE_NOUN: Record<CaptureSourceKind, string> = { text: "Typed capture", voice: "Voice capture", emg: "Wristband capture" };
+const SOURCE_NOUN: Record<CaptureSourceKind, string> = lazyMessages({ text: msg("Typed capture"), voice: msg("Voice capture"), emg: msg("Wristband capture") });
 
 export function sourceView(source: EvidenceSource): SourceView {
-  return { excerpt: source.excerpt, truncated: source.excerptTruncated, sourceLabel: isSourceKind(source.captureSource) ? SOURCE_NOUN[source.captureSource] : "Capture", when: source.captureCreatedAt };
+  return { excerpt: source.excerpt, truncated: source.excerptTruncated, sourceLabel: isSourceKind(source.captureSource) ? SOURCE_NOUN[source.captureSource] : translate("Capture"), when: source.captureCreatedAt };
 }
 
 /** What the synthesis state means to a person. Structural reasons only; nothing here ever contains stored text. */
 export function synthesisReason(answer: CognitiveAnswer): string | null {
   switch (answer.diagnostics.synthesis.state) {
     case "unavailable":
-      return answer.diagnostics.synthesis.reason === "llmNotConfigured" ? "Ask Arthur needs an AI connection to write answers. Connect one in Settings → AI & Voice. What it found by your words is below." : "The answer model isn't available right now.";
+      return answer.diagnostics.synthesis.reason === "llmNotConfigured" ? translate("Ask Arthur needs an AI connection to write answers. Connect one in Settings → AI & Voice. What it found by your words is below.") : translate("The answer model isn't available right now.");
     case "failed":
-      return "The answer model didn't respond.";
+      return translate("The answer model didn't respond.");
     case "invalidOutput":
-      return "The written answer didn't pass Arthur's checks, so it isn't shown.";
+      return translate("The written answer didn't pass Arthur's checks, so it isn't shown.");
     default:
       return null;
   }

@@ -1,0 +1,293 @@
+{
+  "pair": {
+    "id": "27753c0e63103de1e6c87faa69e8089cbb35e58dbd5187b0d85d12da64ce732a",
+    "a": "cg2:a11561f31f4a1e5b6469312b43771817746420b59db38747d06cb31c9e375f64",
+    "b": "cg2:3d8c0d3cbd6c43f3165d4bf764f981ae8414c424a4705fda9a2ca0663f6f7130",
+    "a_revision": "e726d246-0618-4f4d-8439-08c153e09789",
+    "b_revision": "cf068e2e-1e6e-4c7b-9928-03911b55391d"
+  },
+  "a": {
+    "snapshot": {
+      "key": {
+        "project": "c91bdaf6-3b9c-4881-89bd-a0587e3b3f3a",
+        "object": "00ecc0d4-ce6c-4f93-abc0-ff135b9a3e94",
+        "revision": "e726d246-0618-4f4d-8439-08c153e09789"
+      },
+      "title": "Смяна на достъпа по време на работа",
+      "body": "Преди агентът да използва кеширана препратка, проверяваме дали документът все още е в същия проект и дали достъпът е разрешен. Преместен файл не се отваря от стария работен процес."
+    },
+    "extraction": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "c91bdaf6-3b9c-4881-89bd-a0587e3b3f3a",
+        "object": "00ecc0d4-ce6c-4f93-abc0-ff135b9a3e94",
+        "revision": "e726d246-0618-4f4d-8439-08c153e09789"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:a11561f31f4a1e5b6469312b43771817746420b59db38747d06cb31c9e375f64",
+          "statement": "Проверяваме дали документът все още е в същия проект и дали достъпът е разрешен, преди агентът да използва кеширана препратка.",
+          "subject": "ние",
+          "predicate": "проверяваме дали документът все още е в същия проект и дали достъпът е разрешен",
+          "value": null,
+          "polarity": "positive",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 231,
+              "quote": "Преди агентът да използва кеширана препратка, проверяваме дали документът все още е в същия проект и дали достъпът е разрешен."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 83,
+                "quote": "Преди агентът да използва кеширана препратка"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": null,
+          "time": null
+        },
+        {
+          "id": "cg2:f3040ea54b2b8536c5f6fb1ea388b5a65097c3b04d5318dfdfa27581b593b486",
+          "statement": "Преместен файл не се отваря от стария работен процес.",
+          "subject": "преместен файл",
+          "predicate": "се отваря от стария работен процес",
+          "value": null,
+          "polarity": "negative",
+          "modality": "assertion",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 232,
+              "end_utf8": 329,
+              "quote": "Преместен файл не се отваря от стария работен процес."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 232,
+            "end_utf8": 259,
+            "quote": "Преместен файл"
+          },
+          "time": null
+        }
+      ]
+    },
+    "generation": 0,
+    "publication": "6d5d8791af1247b7771a8af2350ac9744165e59ecf46bc488fc2c14e14a8fe18",
+    "claim": {
+      "id": "cg2:a11561f31f4a1e5b6469312b43771817746420b59db38747d06cb31c9e375f64",
+      "statement": "Проверяваме дали документът все още е в същия проект и дали достъпът е разрешен, преди агентът да използва кеширана препратка.",
+      "subject": "ние",
+      "predicate": "проверяваме дали документът все още е в същия проект и дали достъпът е разрешен",
+      "value": null,
+      "polarity": "positive",
+      "modality": "assertion",
+      "epistemic_status": "asserted",
+      "anchors": [
+        {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 231,
+          "quote": "Преди агентът да използва кеширана препратка, проверяваме дали документът все още е в същия проект и дали достъпът е разрешен."
+        }
+      ],
+      "context": [],
+      "context_group": null,
+      "conditions": [
+        {
+          "kind": "only_when",
+          "source": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 83,
+            "quote": "Преди агентът да използва кеширана препратка"
+          }
+        }
+      ],
+      "quantifiers": [],
+      "scope": null,
+      "time": null
+    }
+  },
+  "b": {
+    "snapshot": {
+      "key": {
+        "project": "c91bdaf6-3b9c-4881-89bd-a0587e3b3f3a",
+        "object": "02823ca6-9e11-452c-afde-969ac4267fba",
+        "revision": "cf068e2e-1e6e-4c7b-9928-03911b55391d"
+      },
+      "title": "Source boundaries for agent tools",
+      "body": "An agent may read a source only while the project still owns it and the workspace permission remains active. Cached search results do not carry permission forward after a document is moved or access is revoked."
+    },
+    "extraction": {
+      "version": "cg2.claims.1",
+      "key": {
+        "project": "c91bdaf6-3b9c-4881-89bd-a0587e3b3f3a",
+        "object": "02823ca6-9e11-452c-afde-969ac4267fba",
+        "revision": "cf068e2e-1e6e-4c7b-9928-03911b55391d"
+      },
+      "status": "complete",
+      "claims": [
+        {
+          "id": "cg2:3d8c0d3cbd6c43f3165d4bf764f981ae8414c424a4705fda9a2ca0663f6f7130",
+          "statement": "An agent may read a source only while the project still owns it and the workspace permission remains active.",
+          "subject": "An agent",
+          "predicate": "read",
+          "value": "a source",
+          "polarity": "positive",
+          "modality": "possibility",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 0,
+              "end_utf8": 108,
+              "quote": "An agent may read a source only while the project still owns it and the workspace permission remains active."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "only_when",
+              "source": {
+                "field": "body",
+                "start_utf8": 27,
+                "end_utf8": 107,
+                "quote": "only while the project still owns it and the workspace permission remains active"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 0,
+            "end_utf8": 26,
+            "quote": "An agent may read a source"
+          },
+          "time": null
+        },
+        {
+          "id": "cg2:666a20ec0d1af76d4c28f99476bf8917ca554b8ddd992869026c903af0dfea23",
+          "statement": "Cached search results do not carry permission forward after a document is moved or access is revoked.",
+          "subject": "Cached search results",
+          "predicate": "carry permission forward",
+          "value": "permission",
+          "polarity": "negative",
+          "modality": "fact",
+          "epistemic_status": "asserted",
+          "anchors": [
+            {
+              "field": "body",
+              "start_utf8": 109,
+              "end_utf8": 210,
+              "quote": "Cached search results do not carry permission forward after a document is moved or access is revoked."
+            }
+          ],
+          "context": [],
+          "context_group": null,
+          "conditions": [
+            {
+              "kind": "unless",
+              "source": {
+                "field": "body",
+                "start_utf8": 163,
+                "end_utf8": 209,
+                "quote": "after a document is moved or access is revoked"
+              }
+            }
+          ],
+          "quantifiers": [],
+          "scope": {
+            "field": "body",
+            "start_utf8": 109,
+            "end_utf8": 162,
+            "quote": "Cached search results do not carry permission forward"
+          },
+          "time": {
+            "source": {
+              "field": "body",
+              "start_utf8": 163,
+              "end_utf8": 209,
+              "quote": "after a document is moved or access is revoked"
+            },
+            "status": "active"
+          }
+        }
+      ]
+    },
+    "generation": 0,
+    "publication": "ff7b39df7492061575e457841a15981830d83ef6f4d7ebe81e7e808b03ac104f",
+    "claim": {
+      "id": "cg2:3d8c0d3cbd6c43f3165d4bf764f981ae8414c424a4705fda9a2ca0663f6f7130",
+      "statement": "An agent may read a source only while the project still owns it and the workspace permission remains active.",
+      "subject": "An agent",
+      "predicate": "read",
+      "value": "a source",
+      "polarity": "positive",
+      "modality": "possibility",
+      "epistemic_status": "asserted",
+      "anchors": [
+        {
+          "field": "body",
+          "start_utf8": 0,
+          "end_utf8": 108,
+          "quote": "An agent may read a source only while the project still owns it and the workspace permission remains active."
+        }
+      ],
+      "context": [],
+      "context_group": null,
+      "conditions": [
+        {
+          "kind": "only_when",
+          "source": {
+            "field": "body",
+            "start_utf8": 27,
+            "end_utf8": 107,
+            "quote": "only while the project still owns it and the workspace permission remains active"
+          }
+        }
+      ],
+      "quantifiers": [],
+      "scope": {
+        "field": "body",
+        "start_utf8": 0,
+        "end_utf8": 26,
+        "quote": "An agent may read a source"
+      },
+      "time": null
+    }
+  },
+  "channels": {
+    "semantic_claim": 3
+  },
+  "coverage": {
+    "partial_budget": true,
+    "partial_claims": true,
+    "missing_vectors": 24,
+    "graph_truncated": false,
+    "object_only_pairs": 13
+  },
+  "ontology_version": "cg2.ontology.1",
+  "pipeline_version": "cg2.classification.1",
+  "policy_version": "cg2.drex.confidence-first.1.app-diagnostic",
+  "project_epoch": "2026-11-22T16:32:19.765414Z"
+}

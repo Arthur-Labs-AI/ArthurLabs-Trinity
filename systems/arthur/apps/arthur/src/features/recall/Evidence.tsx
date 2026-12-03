@@ -5,6 +5,7 @@ import { formatMoment } from "../../components/format";
 import { ORIGIN_LABELS } from "../lineage/revision-captions";
 import { STATE_LABELS, actionsFor, includedBecause, isKind, isWeak, markLabel, sourceView, type EvidenceIndex } from "./evidence-model";
 import type { EvidenceTarget } from "./use-evidence-nav";
+import { useT, translate } from "../../i18n";
 
 /**
  * One piece of evidence, as a margin note: what it is, whether it is current, which project it comes from, why it is here, where
@@ -25,25 +26,26 @@ export function KindLine({ entry }: { entry: CognitiveEvidence }) {
 
 /** The state chips of an entry: current or superseded, from another project, weak, edited since capture. Words, not colour. */
 export function StateChips({ entry }: { entry: CognitiveEvidence }) {
+  const t = useT();
   return (
     <span className="ev-chips">
       <span className="ev-chip" data-state={entry.status}>
         {STATE_LABELS[entry.status]}
       </span>
       {entry.externalProject && (
-        <span className="ev-chip" data-state="external" title={`This comes from ${entry.projectName}`}>
+        <span className="ev-chip" data-state="external" title={translate("This comes from {projectName}", { projectName: entry.projectName })}>
           {entry.projectName} <span aria-hidden="true">↗</span>
-          <span className="visually-hidden"> (another project)</span>
+          <span className="visually-hidden"> {t("(another project)")}</span>
         </span>
       )}
       {isWeak(entry) && (
         <span className="ev-chip" data-state="weak">
-          Weak match
+          {t("Weak match")}
         </span>
       )}
       {entry.provenance?.editedSinceCapture && (
         <span className="ev-chip" data-state="edited">
-          Edited since capture
+          {t("Edited since capture")}
         </span>
       )}
     </span>
@@ -51,14 +53,15 @@ export function StateChips({ entry }: { entry: CognitiveEvidence }) {
 }
 
 /** The exact words of the capture an entry came from, behind "View source". Never claims the capture holds edited wording. */
-export function SourcePanel({ source, edited, label = "View source" }: { source: EvidenceSource; edited: boolean; label?: string }) {
+export function SourcePanel({ source, edited, label = translate("View source") }: { source: EvidenceSource; edited: boolean; label?: string }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const panel = useId();
   const view = sourceView(source);
   return (
     <div className="ev-source">
       <button type="button" className="ev-link" aria-expanded={open} aria-controls={panel} onClick={() => setOpen((now) => !now)}>
-        {open ? "Hide source" : label}
+        {open ? translate("Hide source") : label}
       </button>
       {open && (
         <div id={panel} className="ev-source-body">
@@ -66,14 +69,14 @@ export function SourcePanel({ source, edited, label = "View source" }: { source:
             {view.sourceLabel} · {formatMoment(view.when)}
           </p>
           {view.excerpt !== null ? (
-            <blockquote className="quote" aria-label="Original capture text">
+            <blockquote className="quote" aria-label={t("Original capture text")}>
               {view.excerpt}
               {view.truncated ? "…" : ""}
             </blockquote>
           ) : (
-            <p className="note">The exact words aren’t shown here. Open the original capture to read them.</p>
+            <p className="note">{t("The exact words aren’t shown here. Open the original capture to read them.")}</p>
           )}
-          {edited && <p className="ev-edited">This idea was edited after it was captured, so the capture may not contain its current wording.</p>}
+          {edited && <p className="ev-edited">{t("This idea was edited after it was captured, so the capture may not contain its current wording.")}</p>}
         </div>
       )}
     </div>
@@ -81,6 +84,7 @@ export function SourcePanel({ source, edited, label = "View source" }: { source:
 }
 
 function HistoryEntry({ past, entry }: { past: EvidenceHistoryEntry; entry: CognitiveEvidence }) {
+  const t = useT();
   const marks = past.marks.map(markLabel).filter((mark): mark is string => mark !== null);
   const origin = ORIGIN_WORDS[past.origin];
   return (
@@ -100,13 +104,14 @@ function HistoryEntry({ past, entry }: { past: EvidenceHistoryEntry; entry: Cogn
         {past.truncated ? "…" : ""}
       </p>
       {marks.length > 0 && <p className="ev-past-marks">{marks.join(" · ")}</p>}
-      {past.source && <SourcePanel source={past.source} edited={false} label="View source of this version" />}
-      {!past.leadsToCurrent && past.status === "branch_not_current" && <p className="ev-past-marks">This line was never made the current version of {entry.title}.</p>}
+      {past.source && <SourcePanel source={past.source} edited={false} label={translate("View source of this version")} />}
+      {!past.leadsToCurrent && past.status === "branch_not_current" && <p className="ev-past-marks">{t("This line was never made the current version of")} {entry.title}.</p>}
     </li>
   );
 }
 
 export function EvidenceDetail({ entry, index, onOpen, showBody = true }: { entry: CognitiveEvidence; index: EvidenceIndex; onOpen: (target: EvidenceTarget, entry: CognitiveEvidence) => void; showBody?: boolean }) {
+  const t = useT();
   const because = includedBecause(entry, index);
   const actions = actionsFor(entry);
   const origin = entry.provenance?.origin ?? null;
@@ -117,7 +122,7 @@ export function EvidenceDetail({ entry, index, onOpen, showBody = true }: { entr
       {showBody && <p className="ev-body">{entry.currentBody}</p>}
       {because.length > 0 && (
         <div className="ev-because">
-          <b>Included because</b>
+          <b>{t("Included because")}</b>
           <ul>
             {because.map((line) => (
               <li key={line}>{line}</li>
@@ -127,8 +132,8 @@ export function EvidenceDetail({ entry, index, onOpen, showBody = true }: { entr
       )}
       {origin && <SourcePanel source={origin} edited={entry.provenance?.editedSinceCapture ?? false} />}
       {past.length > 0 && (
-        <section className="ev-history" aria-label={`Earlier versions of ${entry.title}`}>
-          <b>Earlier versions</b>
+        <section className="ev-history" aria-label={translate("Earlier versions of {title}", { title: entry.title })}>
+          <b>{t("Earlier versions")}</b>
           <ul>
             {past.map((one) => (
               <HistoryEntry key={one.handle} past={one} entry={entry} />
@@ -136,33 +141,33 @@ export function EvidenceDetail({ entry, index, onOpen, showBody = true }: { entr
           </ul>
         </section>
       )}
-      <div className="ev-actions" role="group" aria-label={`Open ${entry.title}`}>
+      <div className="ev-actions" role="group" aria-label={translate("Open {title}", { title: entry.title })}>
         <button type="button" className="btn ev-btn" onClick={() => onOpen("idea", entry)}>
           <Icon name="ideas" small />
-          Open idea{where}
+          {t("Open idea")}{where}
         </button>
         {actions.capture && (
           <button type="button" className="btn ev-btn" onClick={() => onOpen("capture", entry)}>
             <Icon name="text" small />
-            Open original capture
+            {t("Open original capture")}
           </button>
         )}
         {actions.evolution && (
           <button type="button" className="btn ev-btn" onClick={() => onOpen("evolution", entry)}>
             <Icon name="evolution" small />
-            Open in Evolution
+            {t("Open in Evolution")}
           </button>
         )}
         {actions.connections && (
           <button type="button" className="btn ev-btn" onClick={() => onOpen("connections", entry)}>
             <Icon name="connections" small />
-            Open in Connections
+            {t("Open in Connections")}
           </button>
         )}
         {actions.project && (
           <button type="button" className="btn ev-btn" onClick={() => onOpen("project", entry)}>
             <Icon name="chev" small />
-            Open {entry.projectName}
+            {t("Open")} {entry.projectName}
           </button>
         )}
       </div>

@@ -16,6 +16,7 @@ use super::secrets::{migrate_legacy_file, SecretError, SecretStore};
 
 /// A credential for one capability, resolved at the moment of each request.
 struct BoundCredential {
+    pinned: Option<ProviderId>,
     capability: Capability,
     config: Arc<AiConfigStore>,
     store: Arc<dyn SecretStore>,
@@ -23,8 +24,38 @@ struct BoundCredential {
 
 impl CredentialSource for BoundCredential {
     fn api_key(&self) -> Option<ApiKey> {
+        let configured = self.config.read().provider_for(self.capability);
+        if self.pinned.is_some_and(|pinned| pinned != configured) {
+            return None;
+        }
+        self.store.get(configured)
+    }
+
+    fn uses_opencode(&self) -> bool {
+        self.pinned
+            .unwrap_or_else(|| self.config.read().provider_for(self.capability))
+            == ProviderId::OpenCode
+    }
+
+    fn chat_key(&self) -> Option<(ApiKey, bool)> {
+        let provider = self.config.read().provider_for(self.capability);
+        if self.pinned.is_some_and(|pinned| pinned != provider) {
+            return None;
+        }
         self.store
-            .get(self.config.read().provider_for(self.capability))
+            .get(provider)
+            .map(|key| (key, provider == ProviderId::OpenCode))
+    }
+}
+
+struct NamedGraphCredential {
+    provider: ProviderId,
+    store: Arc<dyn SecretStore>,
+}
+
+impl CredentialSource for NamedGraphCredential {
+    fn api_key(&self) -> Option<ApiKey> {
+        self.store.get(self.provider)
     }
 }
 
@@ -62,6 +93,7 @@ pub struct CapabilityView {
 #[serde(rename_all = "camelCase")]
 pub struct AiConfig {
     pub setup_completed: bool,
+    pub default_graph_embedding: Option<crate::graph_v2::project::Selection>,
     pub providers: Vec<ProviderView>,
     pub capabilities: Vec<CapabilityView>,
 }
@@ -78,6 +110,9 @@ pub struct ProviderTestResult {
 pub enum AiError {
     /// The value is not a plausible key. Says nothing about the value itself.
     InvalidCredentialFormat,
+    ContributorConsentRequired,
+    CredentialRequired,
+    ProviderSelectionNotSaved,
     UnknownProvider,
     UnknownCapability,
     UnsupportedVoiceOrModel,
@@ -97,6 +132,8 @@ pub struct AiService {
     store: Arc<dyn SecretStore>,
     /// Overrides every provider's API base. Tests only.
     api_base: Option<String>,
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    bundled_graph_model: Option<Arc<super::graph_embeddings_bundled::BundledModel>>,
 }
 
 impl AiService {
@@ -111,11 +148,7 @@ impl AiService {
             .is_some_and(|path| migrate_legacy_file(path, ProviderId::OpenAi, store.as_ref()));
         // An installation that already had a working credential (migrated, or provisioned before Setup existed) is not asked to
         // run first-run Setup. A fresh install has neither a config file nor a credential, so it is.
-        let existing = migrated
-            || (!config.read().exists
-                && ProviderId::ALL
-                    .into_iter()
-                    .any(|provider| store.has(provider)));
+        let existing = migrated || (!config.read().exists && store.has(ProviderId::OpenAi));
         if existing {
             let _ = config.set_setup_completed(true);
         }
@@ -125,7 +158,25 @@ impl AiService {
             config,
             store,
             api_base: None,
+            #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+            bundled_graph_model: None,
         }
+    }
+
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    pub(crate) fn with_bundled_graph_model(mut self, resource_dir: &Path) -> Self {
+        use super::graph_embeddings_bundled::{BundledModel, WEIGHTS_FILENAME};
+        self.bundled_graph_model = Some(Arc::new(BundledModel::new(
+            resource_dir.join("models").join(WEIGHTS_FILENAME),
+        )));
+        self
+    }
+
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    pub(crate) fn bundled_graph_model(
+        &self,
+    ) -> Option<Arc<super::graph_embeddings_bundled::BundledModel>> {
+        self.bundled_graph_model.clone()
     }
 
     #[cfg(test)]
@@ -134,9 +185,53 @@ impl AiService {
         self
     }
 
+    pub(crate) fn language_provider(&self) -> &'static str {
+        self.config.read().provider_for(Capability::Llm).as_str()
+    }
+
+    pub(crate) fn named_graph_credential(
+        &self,
+        provider: &str,
+    ) -> Option<Arc<dyn CredentialSource>> {
+        Some(Arc::new(NamedGraphCredential {
+            provider: ProviderId::parse(provider)?,
+            store: self.store.clone(),
+        }))
+    }
+
+    pub(crate) fn drex_credential(&self) -> Arc<dyn CredentialSource> {
+        Arc::new(NamedGraphCredential {
+            provider: ProviderId::Drex,
+            store: self.store.clone(),
+        })
+    }
+
+    /// Whether a Drex key is saved. Commands ask this typed question instead of reading the key.
+    pub(crate) fn drex_configured(&self) -> bool {
+        self.drex_credential().api_key().is_some()
+    }
+
+    pub(crate) fn configure_drex(&self, secret: Option<&str>) -> Result<(), AiError> {
+        match secret {
+            Some(secret) => self.set_credential("drex", secret),
+            None => self.delete_credential("drex"),
+        }
+        .map(|_| ())
+    }
+
     pub fn credential_for(&self, capability: Capability) -> Arc<dyn CredentialSource> {
         Arc::new(BoundCredential {
+            pinned: None,
             capability,
+            config: self.config.clone(),
+            store: self.store.clone(),
+        })
+    }
+
+    pub(crate) fn evolution_credential(&self) -> Arc<dyn CredentialSource> {
+        Arc::new(BoundCredential {
+            pinned: Some(self.config.read().provider_for(Capability::Llm)),
+            capability: Capability::Llm,
             config: self.config.clone(),
             store: self.store.clone(),
         })
@@ -179,6 +274,7 @@ impl AiService {
                     }
                 })
                 .collect(),
+            default_graph_embedding: file.default_graph_embedding,
         }
     }
 
@@ -186,6 +282,31 @@ impl AiService {
         let provider = ProviderId::parse(provider).ok_or(AiError::UnknownProvider)?;
         let key = ApiKey::parse(secret).ok_or(AiError::InvalidCredentialFormat)?;
         self.store.set(provider, &key)?;
+        if provider == ProviderId::OpenCode {
+            self.config
+                .select_language_provider(provider)
+                .map_err(|_| AiError::ProviderSelectionNotSaved)?;
+        }
+        Ok(self.snapshot())
+    }
+
+    pub fn select_language_provider(
+        &self,
+        provider: &str,
+        contributor_consent: bool,
+    ) -> Result<AiConfig, AiError> {
+        let provider = ProviderId::parse(provider)
+            .filter(|provider| provider.supports(Capability::Llm))
+            .ok_or(AiError::UnknownProvider)?;
+        if provider == ProviderId::OpenCode && !contributor_consent {
+            return Err(AiError::ContributorConsentRequired);
+        }
+        if !self.store.has(provider) {
+            return Err(AiError::CredentialRequired);
+        }
+        self.config
+            .select_language_provider(provider)
+            .map_err(|_| AiError::ProviderSelectionNotSaved)?;
         Ok(self.snapshot())
     }
 
@@ -199,6 +320,17 @@ impl AiService {
         self.store
             .delete(ProviderId::parse(provider).ok_or(AiError::UnknownProvider)?)?;
         Ok(self.snapshot())
+    }
+
+    pub(crate) fn default_graph_embedding(&self) -> Option<crate::graph_v2::project::Selection> {
+        self.config.read().default_graph_embedding
+    }
+
+    pub(crate) fn set_default_graph_embedding(
+        &self,
+        selection: crate::graph_v2::project::Selection,
+    ) -> std::io::Result<()> {
+        self.config.set_default_graph_embedding(selection)
     }
 
     pub fn complete_setup(&self) -> Result<AiConfig, AiError> {
@@ -232,11 +364,34 @@ impl AiService {
         }
     }
 
+    pub(crate) async fn probe_provider_model(&self, provider: &str, model: &str) -> ProbeOutcome {
+        let Some(provider) = ProviderId::parse(provider) else {
+            return ProbeOutcome::Unavailable;
+        };
+        let Some(key) = self.store.get(provider) else {
+            return ProbeOutcome::NotConfigured;
+        };
+        probe_models(
+            self.api_base.as_deref().unwrap_or(provider.api_base()),
+            &key,
+            &[model],
+        )
+        .await
+    }
+
     pub async fn test(&self, capability: &str) -> Result<ProviderTestResult, AiError> {
         let capability = Capability::parse(capability).ok_or(AiError::UnknownCapability)?;
         let provider = self.config.read().provider_for(capability);
         let outcome = match self.store.get(provider) {
             None => ProbeOutcome::NotConfigured,
+            Some(key) if provider == ProviderId::OpenCode => {
+                super::probe::probe_opencode_go(
+                    self.api_base.as_deref().unwrap_or(provider.api_base()),
+                    &key,
+                    super::chat::MUSE_MODEL,
+                )
+                .await
+            }
             Some(key) => {
                 probe_models(
                     self.api_base.as_deref().unwrap_or(provider.api_base()),
@@ -299,6 +454,75 @@ mod tests {
     }
 
     #[test]
+    fn opencode_switches_only_text_and_fences_the_old_evolution_provider() {
+        let dir = tempfile::tempdir().unwrap();
+        let (service, _) = service(dir.path());
+        service.set_credential("openai", "old-fixture-key").unwrap();
+        let old_evolution = service.evolution_credential();
+        let llm = service.credential_for(Capability::Llm);
+        service
+            .set_credential("opencode", "fixture-go-key")
+            .unwrap();
+        assert!(old_evolution.api_key().is_none());
+        assert_eq!(
+            llm.chat_key()
+                .map(|(key, go)| (key.expose().to_string(), go)),
+            Some(("fixture-go-key".into(), true))
+        );
+        assert!(!service
+            .credential_for(Capability::Embeddings)
+            .uses_opencode());
+        assert_eq!(service.language_provider(), "opencode");
+        service.delete_credential("opencode").unwrap();
+        assert!(llm.chat_key().is_none());
+    }
+
+    #[test]
+    fn switching_saved_language_providers_preserves_voice_bindings_and_credentials() {
+        let dir = tempfile::tempdir().unwrap();
+        let (service, store) = service(dir.path());
+        service
+            .set_credential("opencode", "fixture-go-key")
+            .unwrap();
+        assert_eq!(
+            service.select_language_provider("openai", false),
+            Err(AiError::CredentialRequired)
+        );
+        assert_eq!(service.language_provider(), "opencode");
+        assert_eq!(
+            service.select_language_provider("drex", true),
+            Err(AiError::UnknownProvider)
+        );
+        service.set_credential("openai", "fixture-ai-key").unwrap();
+        let config = service.select_language_provider("openai", false).unwrap();
+        assert!(config
+            .capabilities
+            .iter()
+            .all(|entry| entry.provider == ProviderId::OpenAi));
+        assert_eq!(
+            service.select_language_provider("opencode", false),
+            Err(AiError::ContributorConsentRequired)
+        );
+        let config = service.select_language_provider("opencode", true).unwrap();
+        for entry in config.capabilities {
+            assert_eq!(
+                entry.provider,
+                if entry.capability == Capability::Llm {
+                    ProviderId::OpenCode
+                } else {
+                    ProviderId::OpenAi
+                },
+            );
+        }
+        let reopened = AiService::new(AiConfigStore::new(dir.path().join("ai.json")), store, None);
+        assert_eq!(reopened.language_provider(), "opencode");
+        assert!(
+            reopened.has_credential("openai").unwrap()
+                && reopened.has_credential("opencode").unwrap()
+        );
+    }
+
+    #[test]
     fn one_provider_credential_serves_every_capability_bound_to_it_and_removal_revokes_all() {
         let dir = tempfile::tempdir().unwrap();
         let (service, _) = service(dir.path());
@@ -323,6 +547,47 @@ mod tests {
             llm.api_key().is_none(),
             "removal applies to the very next request"
         );
+    }
+
+    #[test]
+    fn drex_is_write_only_and_uses_the_same_slot_as_graph_analysis() {
+        let dir = tempfile::tempdir().unwrap();
+        let service = || {
+            AiService::new(
+                AiConfigStore::new(dir.path().join("ai.json")),
+                Arc::new(crate::providers::secrets::FileSecretStore::new(
+                    dir.path().join("secrets"),
+                )),
+                None,
+            )
+        };
+        let first = service();
+        let config = first.set_credential("drex", "drex-fixture-secret").unwrap();
+        assert!(config
+            .providers
+            .iter()
+            .any(|provider| { provider.id == ProviderId::Drex && provider.has_credential }));
+        assert!(config.capabilities.iter().all(|capability| {
+            capability.provider == ProviderId::OpenAi
+                && capability.status == CapabilityStatus::NeedsCredential
+        }));
+        assert!(!serde_json::to_string(&config)
+            .unwrap()
+            .contains("drex-fixture-secret"));
+        drop(first);
+
+        let reopened = service();
+        assert_eq!(
+            reopened.drex_credential().api_key().unwrap().expose(),
+            "drex-fixture-secret"
+        );
+        reopened.set_credential("drex", "drex-replacement").unwrap();
+        assert_eq!(
+            reopened.drex_credential().api_key().unwrap().expose(),
+            "drex-replacement"
+        );
+        reopened.delete_credential("drex").unwrap();
+        assert!(reopened.drex_credential().api_key().is_none());
     }
 
     #[test]
@@ -494,5 +759,35 @@ mod tests {
             "the answer model and the relation verifier are both checked"
         );
         assert!(lines.iter().all(|line| line.starts_with("GET /models/")));
+    }
+    #[test]
+    fn cloud_graph_preflight_checks_only_model_metadata() {
+        use crate::graph_v2::project::{Availability, EmbeddingPreflight};
+        use crate::providers::graph_embedding::OPTIONS;
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let worker = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = [0u8; 4096];
+            let len = stream.read(&mut request).unwrap();
+            write!(
+                stream,
+                "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}"
+            )
+            .unwrap();
+            String::from_utf8(request[..len].to_vec()).unwrap()
+        });
+        let dir = tempfile::tempdir().unwrap();
+        let (service, _) = service(dir.path());
+        let service = service.with_api_base(&base);
+        let run = |option| tauri::async_runtime::block_on(service.check(option));
+        assert_eq!(run(&OPTIONS[1]), Availability::Unsupported);
+        assert_eq!(run(&OPTIONS[2]), Availability::NotConfigured);
+        service.set_credential("openai", "sk-fixture").unwrap();
+        assert_eq!(run(&OPTIONS[2]), Availability::Available);
+        let seen = worker.join().unwrap();
+        assert!(seen.starts_with("GET /models/text-embedding-3-small HTTP/1.1"));
+        assert!(seen.ends_with("\r\n\r\n"));
     }
 }

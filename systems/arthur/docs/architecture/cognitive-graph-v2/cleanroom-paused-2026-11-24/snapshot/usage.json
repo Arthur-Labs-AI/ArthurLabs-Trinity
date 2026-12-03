@@ -1,0 +1,59 @@
+{
+  "cg2.extraction.source-preserving.muse.5": {
+    "dispatches": 40,
+    "responses": 39,
+    "input_tokens": 45371,
+    "output_tokens": 63358,
+    "reasoning_tokens_included_in_output": 44254,
+    "reported_cash_cost": 0,
+    "reported_go_allowance": 0.013846780000000001
+  },
+  "cg2.semantic.scr.muse.1": {
+    "dispatches": 375,
+    "responses": 373,
+    "input_tokens": 655775,
+    "output_tokens": 142959,
+    "reasoning_tokens_included_in_output": 102763,
+    "reported_cash_cost": 0,
+    "reported_go_allowance": 0.055042509999999954
+  },
+  "cg2.verification.scr.muse-diagnostic.3": {
+    "dispatches": 1,
+    "responses": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "reasoning_tokens_included_in_output": 0,
+    "reported_cash_cost": 0,
+    "reported_go_allowance": 0
+  },
+  "cg2.verification.scr.muse-diagnostic.4": {
+    "dispatches": 35,
+    "responses": 35,
+    "input_tokens": 55345,
+    "output_tokens": 29344,
+    "reasoning_tokens_included_in_output": 25701,
+    "reported_cash_cost": 0,
+    "reported_go_allowance": 0.009588010000000001
+  },
+  "drex": {
+    "requests": 168,
+    "input_tokens": 840289,
+    "output_tokens": 179319,
+    "configured_cost_microusd": 25291,
+    "failures": {
+      "null": 168
+    }
+  },
+  "openai_embeddings": {
+    "requests": 37,
+    "reported_tokens": 8869,
+    "index_estimated_cost_microusd": 794,
+    "reported_token_cost_at_configured_rate_usd": 0.00017737999999999999
+  },
+  "durable_ledger": {
+    "reported_microusd": 148458,
+    "unresolved_microusd": 36865,
+    "outstanding_reserved_microusd": 0
+  },
+  "provider_invoice_usd": null
+}

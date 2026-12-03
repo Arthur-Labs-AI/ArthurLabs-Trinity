@@ -1,0 +1,12 @@
+Arthur Studio local embeddings
+
+Qwen3-Embedding-0.6B by the Qwen team, licensed under Apache License 2.0.
+Upstream: https://huggingface.co/Qwen/Qwen3-Embedding-0.6B
+The bundled GGUF is the Q8_0 quantization distributed by the Ollama model registry.
+Artifact SHA-256: 06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439
+Arthur Studio runs the model without Ollama.
+
+The Rust llama-cpp-2 and llama-cpp-sys-2 bindings are available under Apache-2.0 or MIT.
+Upstream: https://github.com/utilityai/llama-cpp-rs
+The bundled llama.cpp inference code is licensed under MIT.
+Upstream: https://github.com/ggml-org/llama.cpp

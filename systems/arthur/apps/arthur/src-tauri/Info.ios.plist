@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Arthur uses your local network to pair and sync with your other devices.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Arthur uses on-device speech recognition to turn recorded thoughts into text.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Arthur uses your microphone to record thoughts you choose to transcribe.</string>
+	<key>CFBundleDisplayName</key>
+	<string>Arthur Studio</string>
+</dict>
+</plist>

@@ -3,16 +3,13 @@
 //! Quotas count persisted logical UTF-8/BLOB bytes and eight bytes per INTEGER.
 //! Payloads are separate from headers/heads/fences/origins/snapshot metadata.
 //! An explicit metadata reserve policy is required; zero reserve is ONLY a
-//! synthetic test profile. G4/physical disk admission remains unapproved.
+//! synthetic test profile. Physical disk admission was removed (see the M05
+//! cleanup map); storage-full surfaces as SQLITE_FULL via `StorageFull`.
 //! Supported closure: capture/project, initial object/source/root, user/merge
 //! lineage, memberships, claim metadata, and MODEL relations. New identity,
 //! automatic evidence/revisions, proposal effects and reviews fail closed until
 //! their complete native provenance is integrated in a later phase.
-use super::admission::{
-    AdmissionError, ClaimPool, Operation as StorageOperation, PhysicalAdmissionPolicy,
-};
-use super::admission_session::PhysicalAdmission;
-use super::capacity::CapacityProvider;
+use super::anchor;
 use super::codec::{self, Dependency, EntityKind, EventRef, FieldValue, JournalEvent, Operation};
 use super::reducer::FinalStateResolver;
 use super::reducer::{self, ReviewContext, ReviewMap};
@@ -21,7 +18,6 @@ use super::stream::{self, Head, HeadKey, Stream};
 use crate::storage::capture_store::{now_rfc3339, CaptureStore};
 use rusqlite::{params, Connection, DropBehavior, Transaction, TransactionBehavior};
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
 use std::sync::Mutex;
 use uuid::Uuid;
 
@@ -29,7 +25,6 @@ pub(super) type Result<T> = std::result::Result<T, JournalError>;
 // No wrapped codec/SQL strings: those may disclose private row values.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum JournalError {
-    Admission(AdmissionError),
     StorageFull(SqliteCode),
     StorageIo(SqliteCode),
     CommitUncertain(Option<SqliteCode>),
@@ -61,6 +56,7 @@ pub(super) enum JournalError {
     FinalRead,
     BundleInsert,
     HeadUpdate,
+    DerivedUpdate,
     Cleanup,
     Commit,
     CommitFailure(SqliteCode),
@@ -95,10 +91,7 @@ impl JournalError {
             Self::PayloadQuota => F::LogicalPayloadFull,
             Self::MetadataQuota => F::LogicalMetadataFull,
             Self::BundleTooLarge | Self::EffectLimit | Self::SpoolLimit => F::OperationTooLarge,
-            Self::Admission(AdmissionError::SpaceLow) => F::SpaceLow,
-            Self::Admission(AdmissionError::RecoveryRequired) => F::RecoveryRequired,
-            Self::Admission(AdmissionError::GrowthExceeded) => F::OperationTooLarge,
-            Self::Admission(_) | Self::PolicyPending => F::SpaceUnknown,
+            Self::PolicyPending => F::SpaceUnknown,
             Self::StorageFull(_) => F::StorageFull,
             Self::StorageIo(_) => F::StorageIo,
             Self::CommitUncertain(_) | Self::MutationUncertain { .. } => F::CommitUncertain,
@@ -147,13 +140,24 @@ impl From<rusqlite::Error> for JournalError {
 }
 
 #[derive(Clone, Copy)]
-pub(super) struct Limits {
+pub(in crate::storage) struct Limits {
     pub core: u64,
     pub payload: u64,
     pub metadata: u64,
     pub reserve: Option<u64>,
 }
 impl Limits {
+    /// Production policy: the protocol maxima, with 1 MiB of the 64 MiB metadata budget held
+    /// back as headroom for the event being finalized. PROVISIONAL: the reserve is an owner
+    /// decision (`m05-v10-migration-plan.md`, section 6.5).
+    pub fn production() -> Self {
+        Self {
+            core: codec::MAX_CANONICAL_BYTES as u64,
+            payload: 256 * 1024 * 1024,
+            metadata: 64 * 1024 * 1024,
+            reserve: Some(1024 * 1024),
+        }
+    }
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
     pub fn candidate() -> Self {
         Self {
@@ -201,7 +205,6 @@ pub(super) enum Fault {
     // Logical loss of acknowledgement AFTER the test's real COMMIT succeeds.
     AfterCommitUnknown,
     // Read-only observation at the real COMMIT boundary, not a storage fault.
-    CommitLimit(i64),
 }
 #[derive(Default)]
 struct Hooks {
@@ -221,11 +224,23 @@ struct State {
     stream: Stream,
     usable: bool,
 }
-pub(super) struct JournalKernel<'a> {
-    store: &'a CaptureStore,
+/// The kernel state with no borrow of the store: the connection is passed to each call, so a
+/// `CaptureStore` can own one for the life of the process.
+pub(super) struct JournalCore {
     state: Mutex<State>,
     limits: Limits,
-    physical: Option<PhysicalAdmission>,
+    anchor_path: Option<std::path::PathBuf>,
+}
+/// A kernel bound to a borrowed store (the form the tests and writers use).
+pub(super) struct JournalKernel<'a> {
+    store: &'a CaptureStore,
+    core: JournalCore,
+}
+impl std::ops::Deref for JournalKernel<'_> {
+    type Target = JournalCore;
+    fn deref(&self) -> &JournalCore {
+        &self.core
+    }
 }
 pub(super) struct JournalTx<'a> {
     connection: &'a Connection,
@@ -233,8 +248,6 @@ pub(super) struct JournalTx<'a> {
     context_bytes: usize,
     depth: usize,
     fatal: bool,
-    physical_operation: Option<StorageOperation>,
-    operation_used: bool,
 }
 struct Pending {
     core: JournalEvent,
@@ -250,76 +263,41 @@ impl<'a> JournalKernel<'a> {
     }
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
     pub(super) fn activate_with_policy(store: &'a CaptureStore, limits: Limits) -> Result<Self> {
-        Self::activate_inner(store, limits, Hooks::default(), None)
+        Self::activate_inner(store, limits, Hooks::default(), None, None)
     }
-    /// Explicit dormant constructor, never selected by production startup.
-    pub(super) fn activate_with_admission(
+    /// Activation that KEEPS the incarnation across restarts when the external
+    /// tip anchor at `anchor_path` still matches the database, and rotates when a
+    /// rollback is suspected (missing, damaged, ahead-of-database or mismatching
+    /// anchor). The anchor is rewritten after every committed event.
+    #[allow(dead_code)] // M05 dormant: no production composition calls it yet.
+    pub(super) fn activate_persistent(
         store: &'a CaptureStore,
         limits: Limits,
-        policy: PhysicalAdmissionPolicy,
-        provider: Arc<dyn CapacityProvider>,
-        claims: Arc<ClaimPool>,
+        anchor_path: std::path::PathBuf,
     ) -> Result<Self> {
-        limits.validate()?;
-        let physical = {
-            let c = store
-                .connection
-                .lock()
-                .map_err(|_| JournalError::Unavailable)?;
-            PhysicalAdmission::bind(store, &c, policy, provider, claims)
-                .map_err(JournalError::Admission)?
-        };
-        Self::activate_inner(store, limits, Hooks::default(), Some(physical))
+        let anchor = anchor::Anchor::read(&anchor_path);
+        let kernel = Self::activate_inner(
+            store,
+            limits,
+            Hooks::default(),
+            anchor.as_ref(),
+            Some(anchor_path),
+        )?;
+        {
+            let state = kernel.state.lock().map_err(|_| JournalError::Unavailable)?;
+            kernel.persist_anchor(&state.stream);
+        }
+        Ok(kernel)
     }
     fn activate_inner(
         store: &'a CaptureStore,
         limits: Limits,
         hooks: Hooks,
-        physical: Option<PhysicalAdmission>,
+        anchor: Option<&anchor::Anchor>,
+        anchor_path: Option<std::path::PathBuf>,
     ) -> Result<Self> {
-        limits.validate()?;
-        let mut c = store
-            .connection
-            .lock()
-            .map_err(|_| JournalError::Unavailable)?;
-        stream::policy(&c)?;
-        quota(&c, limits, 0)?;
-        let mut tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let mut budget = match physical
-            .as_ref()
-            .map(|p| p.prepare(&tx, StorageOperation::Activation))
-            .transpose()
-        {
-            Ok(budget) => budget,
-            Err(e) => {
-                rollback(&mut tx, &hooks)?;
-                if e == AdmissionError::RecoveryRequired {
-                    let _ = tx.pragma_update(None, "query_only", true);
-                }
-                return Err(JournalError::Admission(e));
-            }
-        };
-        let result = (|| {
-            let now = now_rfc3339().map_err(|_| JournalError::Unavailable)?;
-            let stream = stream::initialize(&tx, &now, limits.metadata)?;
-            quota(&tx, limits, 0)?;
-            hooks.at(Stage::Init)?;
-            if let Some(budget) = &mut budget {
-                budget.check(&tx).map_err(JournalError::Admission)?;
-            }
-            Ok(stream)
-        })();
-        let stream = complete(&mut tx, &hooks, budget.as_ref(), result)?;
-        drop(budget);
-        Ok(Self {
-            store,
-            state: Mutex::new(State {
-                stream,
-                usable: true,
-            }),
-            limits,
-            physical,
-        })
+        let core = JournalCore::activate(&store.connection, limits, hooks, anchor, anchor_path)?;
+        Ok(Self { store, core })
     }
     /// Reconcile an uncertain mutation by its persisted event identity after
     /// reopening. None means NOT RECORDED; it is not proof that a local-only or
@@ -337,65 +315,184 @@ impl<'a> JournalKernel<'a> {
         stream::reconcile_event(&c, event_id, metadata_budget)
     }
     pub(super) fn run<T>(&self, work: impl FnOnce(&mut JournalTx<'_>) -> Result<T>) -> Result<T> {
-        self.run_inner(work, Hooks::default(), StorageOperation::Unknown)
-    }
-    pub(super) fn run_for<T>(
-        &self,
-        operation: StorageOperation,
-        work: impl FnOnce(&mut JournalTx<'_>) -> Result<T>,
-    ) -> Result<T> {
-        self.run_inner(work, Hooks::default(), operation)
+        self.core
+            .run_inner(&self.store.connection, work, Hooks::default())
     }
     #[cfg(test)]
-    pub(super) fn run_for_fault<T>(
+    pub fn run_fault<T>(
         &self,
-        operation: StorageOperation,
         fault: Fault,
         work: impl FnOnce(&mut JournalTx<'_>) -> Result<T>,
     ) -> Result<T> {
-        self.run_inner(work, Hooks { fault: Some(fault) }, operation)
+        self.core
+            .run_inner(&self.store.connection, work, Hooks { fault: Some(fault) })
     }
-    fn run_inner<T>(
+    #[cfg(test)]
+    pub fn init_fault(store: &'a CaptureStore) -> Result<Self> {
+        Self::activate_inner(
+            store,
+            Limits::candidate(),
+            Hooks {
+                fault: Some(Fault::At(Stage::Init)),
+            },
+            None,
+            None,
+        )
+    }
+    /// True when the persisted records/removals/heads equal what a full replay of the log
+    /// derives (the oracle), and every lookup agrees. Only meaningful without imports.
+    #[cfg(test)]
+    pub fn derived_matches_history_for_test(&self) -> bool {
+        let state = self.state.lock().unwrap();
+        let c = self.store.connection.lock().unwrap();
+        let oracle = stream::recover_history(&c, u64::MAX).unwrap();
+        let n = |t: &str| -> usize {
+            c.query_row(&format!("SELECT count(*) FROM {t}"), [], |r| {
+                r.get::<_, i64>(0)
+            })
+            .unwrap() as usize
+        };
+        if n("sync_records") != oracle.records.len()
+            || n("sync_removed") != oracle.removed.len()
+            || n("sync_entity_heads") != oracle.heads.len()
+        {
+            return false;
+        }
+        let lookup = state.stream.lookup(&c);
+        oracle
+            .records
+            .iter()
+            .all(|(k, r)| lookup.record(k).unwrap().as_ref() == Some(r))
+            && oracle.removed.iter().all(|k| lookup.removed(k).unwrap())
+            && oracle
+                .heads
+                .iter()
+                .all(|(k, h)| lookup.head(k).unwrap().as_ref() == Some(h))
+    }
+    /// Number of entries in the in-memory (foreign-only) history.
+    #[cfg(test)]
+    pub fn foreign_len_for_test(&self) -> usize {
+        let h = &self.state.lock().unwrap().stream.history;
+        h.records.len() + h.removed.len() + h.heads.len()
+    }
+    #[cfg(test)]
+    pub fn remove_legacy_for_test(&self, key: &Key) {
+        let _guard = self.state.lock().unwrap();
+        self.store
+            .connection
+            .lock()
+            .unwrap()
+            .execute(
+                "DELETE FROM temp.sync_legacy_view WHERE entity_kind=?1 AND entity_key=?2",
+                params![key.0.as_str(), sql::key_json(&key.1).unwrap()],
+            )
+            .unwrap();
+    }
+    #[cfg(test)]
+    pub fn contradict_provenance_for_test(&self, key: Key) {
+        let _guard = self.state.lock().unwrap();
+        self.store
+            .connection
+            .lock()
+            .unwrap()
+            .execute(
+                "INSERT OR REPLACE INTO temp.sync_legacy_view(entity_kind,entity_key,facet,state_hash) VALUES(?1,?2,'#contradiction',zeroblob(32))",
+                params![key.0.as_str(), sql::key_json(&key.1).unwrap()],
+            )
+            .unwrap();
+    }
+}
+
+impl JournalCore {
+    /// Production activation: keeps the incarnation when the external tip anchor still
+    /// matches the database and rotates when a rollback is suspected (see `anchor`).
+    pub(super) fn open(
+        conn: &Mutex<Connection>,
+        limits: Limits,
+        anchor_path: Option<std::path::PathBuf>,
+    ) -> Result<Self> {
+        let anchor = anchor_path.as_deref().and_then(anchor::Anchor::read);
+        let core = Self::activate(conn, limits, Hooks::default(), anchor.as_ref(), anchor_path)?;
+        {
+            let state = core.state.lock().map_err(|_| JournalError::Unavailable)?;
+            core.persist_anchor(&state.stream);
+        }
+        Ok(core)
+    }
+    pub(super) fn run<T>(
         &self,
+        conn: &Mutex<Connection>,
+        work: impl FnOnce(&mut JournalTx<'_>) -> Result<T>,
+    ) -> Result<T> {
+        self.run_inner(conn, work, Hooks::default())
+    }
+    /// Verify and open the journal stream on `conn`; the result owns no borrow.
+    pub(super) fn activate(
+        conn: &Mutex<Connection>,
+        limits: Limits,
+        hooks: Hooks,
+        anchor: Option<&anchor::Anchor>,
+        anchor_path: Option<std::path::PathBuf>,
+    ) -> Result<Self> {
+        limits.validate()?;
+        let mut c = conn.lock().map_err(|_| JournalError::Unavailable)?;
+        stream::policy(&c)?;
+        quota(&c, limits, 0)?;
+        let mut tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let result = (|| {
+            let now = now_rfc3339().map_err(|_| JournalError::Unavailable)?;
+            let stream = stream::initialize(&tx, &now, limits.metadata, anchor)?;
+            quota(&tx, limits, 0)?;
+            hooks.at(Stage::Init)?;
+            Ok(stream)
+        })();
+        let stream = complete(&mut tx, &hooks, result)?;
+        Ok(Self {
+            state: Mutex::new(State {
+                stream,
+                usable: true,
+            }),
+            limits,
+            anchor_path,
+        })
+    }
+    /// Whether activation kept the previous incarnation (no rollback suspected).
+    #[allow(dead_code)]
+    pub(super) fn incarnation_continued(&self) -> bool {
+        self.state
+            .lock()
+            .map(|s| s.stream.continued)
+            .unwrap_or(false)
+    }
+    fn persist_anchor(&self, stream: &Stream) {
+        // Best effort: a lagging anchor is safe (it only ever causes a rotation to
+        // be skipped when the database still contains it); a failed write never
+        // fails a committed save.
+        if let Some(path) = &self.anchor_path {
+            let _ = anchor::Anchor {
+                origin: stream.origin.clone(),
+                incarnation: stream.incarnation.clone(),
+                seq: stream.seq,
+                hash: stream.hash,
+            }
+            .write(path);
+        }
+    }
+    pub(super) fn run_inner<T>(
+        &self,
+        conn: &Mutex<Connection>,
         work: impl FnOnce(&mut JournalTx<'_>) -> Result<T>,
         hooks: Hooks,
-        operation: StorageOperation,
     ) -> Result<T> {
         // Fixed lock order; the original CaptureStore remains the sole owner.
         let mut state = self.state.lock().map_err(|_| JournalError::Unavailable)?;
         if !state.usable {
             return Err(JournalError::Unavailable);
         }
-        let mut c = self
-            .store
-            .connection
-            .lock()
-            .map_err(|_| JournalError::Unavailable)?;
+        let mut c = conn.lock().map_err(|_| JournalError::Unavailable)?;
         stream::policy(&c)?;
         state.stream.check(&c)?;
-        if self.physical.is_some() && operation == StorageOperation::Capture {
-            quota(&c, self.limits, 0)?;
-        }
         let mut tx = c.transaction_with_behavior(TransactionBehavior::Immediate)?;
-        let mut budget = match self
-            .physical
-            .as_ref()
-            .map(|p| p.prepare(&tx, operation))
-            .transpose()
-        {
-            Ok(budget) => budget,
-            Err(e) => {
-                if rollback(&mut tx, &hooks).is_err() {
-                    state.usable = false;
-                    return Err(JournalError::Rollback);
-                }
-                if e == AdmissionError::RecoveryRequired {
-                    state.usable = false;
-                    let _ = tx.pragma_update(None, "query_only", true);
-                }
-                return Err(JournalError::Admission(e));
-            }
-        };
         let mutation_id = Uuid::new_v4();
         let result = (|| {
             state.stream.check(&tx)?;
@@ -413,18 +510,10 @@ impl<'a> JournalKernel<'a> {
                 context_bytes: 0,
                 depth: 0,
                 fatal: false,
-                physical_operation: self.physical.as_ref().map(|_| operation),
-                operation_used: false,
             };
             let value = work(&mut capability)?;
-            if capability.physical_operation.is_some() && !capability.operation_used {
-                return Err(JournalError::Admission(AdmissionError::UnknownDemand));
-            }
             if capability.fatal {
                 return Err(JournalError::UnsupportedEffects);
-            }
-            if let Some(budget) = &mut budget {
-                budget.check(&tx).map_err(JournalError::Admission)?;
             }
             hooks.at(Stage::Domain)?;
             #[cfg(test)]
@@ -441,12 +530,9 @@ impl<'a> JournalKernel<'a> {
                 &capability.reviews,
                 &hooks,
             )?;
-            if let Some(budget) = &mut budget {
-                budget.check(&tx).map_err(JournalError::Admission)?;
-            }
             Ok((value, pending))
         })();
-        let (value, pending) = match complete(&mut tx, &hooks, budget.as_ref(), result) {
+        let (value, pending) = match complete(&mut tx, &hooks, result) {
             Ok(v) => v,
             Err(e) => {
                 if matches!(
@@ -466,82 +552,18 @@ impl<'a> JournalKernel<'a> {
                 });
             }
         };
-        // COMMIT and configuration restoration confirmed; publish the derived cache last.
+        // COMMIT and configuration restoration confirmed; local creations, removals and
+        // heads are already persisted in the same transaction, so only the tip advances.
         if let Some(p) = pending {
-            for op in &p.core.operations {
-                let key = (op.entity(), op.key().to_vec());
-                match op {
-                    Operation::RecordCreate(_) => {
-                        state
-                            .stream
-                            .history
-                            .records
-                            .insert(key, p.reference.clone());
-                    }
-                    Operation::RelationRemove(_) => {
-                        state.stream.history.removed.insert(key);
-                    }
-                    _ => {}
-                }
-            }
-            state.stream.history.heads.extend(p.heads);
             state.stream.seq += 1;
             state.stream.hash = p.hash;
+            self.persist_anchor(&state.stream);
         }
         Ok(value)
-    }
-    #[cfg(test)]
-    pub fn run_fault<T>(
-        &self,
-        fault: Fault,
-        work: impl FnOnce(&mut JournalTx<'_>) -> Result<T>,
-    ) -> Result<T> {
-        self.run_inner(
-            work,
-            Hooks { fault: Some(fault) },
-            StorageOperation::Unknown,
-        )
-    }
-    #[cfg(test)]
-    pub fn init_fault(store: &'a CaptureStore) -> Result<Self> {
-        Self::activate_inner(
-            store,
-            Limits::candidate(),
-            Hooks {
-                fault: Some(Fault::At(Stage::Init)),
-            },
-            None,
-        )
-    }
-    #[cfg(test)]
-    pub fn remove_legacy_for_test(&self, key: &Key) {
-        self.state.lock().unwrap().stream.legacy.remove(key);
-    }
-    #[cfg(test)]
-    pub fn contradict_provenance_for_test(&self, key: Key) {
-        self.state
-            .lock()
-            .unwrap()
-            .stream
-            .legacy
-            .insert(key, BTreeMap::new());
     }
 }
 
 impl JournalTx<'_> {
-    pub(super) fn admit_operation(&mut self, operation: StorageOperation) -> Result<()> {
-        if let Some(expected) = self.physical_operation {
-            if expected != operation
-                || operation == StorageOperation::Unknown
-                || self.operation_used
-            {
-                self.fatal = true;
-                return Err(JournalError::Admission(AdmissionError::UnknownDemand));
-            }
-            self.operation_used = true;
-        }
-        Ok(())
-    }
     pub(super) fn sqlite_failure(&self) -> Option<JournalError> {
         // The connection remains owned/locked for this call. Read numeric code
         // immediately at the adapter error boundary, before rollback resets it.
@@ -666,53 +688,23 @@ impl JournalTx<'_> {
     }
 }
 
-/// Retain the main pager ceiling through COMMIT, including deferred work.
-/// Every exit restores configuration AFTER COMMIT or rollback. If cleanup cannot
-/// be confirmed, do not acknowledge success or reuse the owning kernel.
-fn complete<T>(
-    tx: &mut Transaction<'_>,
-    hooks: &Hooks,
-    budget: Option<&super::admission_session::Budget<'_>>,
-    result: Result<T>,
-) -> Result<T> {
+/// COMMIT, or roll back on error. A failed rollback or uncertain COMMIT is
+/// surfaced so the caller never acknowledges success or reuses the kernel.
+fn complete<T>(tx: &mut Transaction<'_>, hooks: &Hooks, result: Result<T>) -> Result<T> {
     let result = result.and_then(|value| {
-        #[cfg(test)]
-        if let Some(Fault::CommitLimit(expected)) = hooks.fault {
-            assert_eq!(
-                tx.query_row("PRAGMA max_page_count", [], |r| r.get::<_, i64>(0))
-                    .unwrap(),
-                expected
-            );
-        }
         hooks.at(Stage::Commit)?;
         commit(tx)?;
-        // Even an I/O error swallowed by SQLite's optional cleanup must not
-        // become an acknowledged save under an instrumented contract.
-        if budget.is_some_and(|b| b.check_io().is_err()) {
-            return Err(JournalError::CommitUncertain(None));
-        }
         #[cfg(test)]
         if hooks.fault == Some(Fault::AfterCommitUnknown) {
             return Err(JournalError::CommitUncertain(None));
         }
         Ok(value)
     });
-    let committed = result.is_ok();
     let uncertain = match &result {
         Err(JournalError::CommitUncertain(code)) => Some(*code),
         _ => None,
     };
     let rollback_failed = result.is_err() && rollback(tx, hooks).is_err();
-    if budget.is_some_and(|b| b.restore(tx).is_err()) {
-        let _ = tx.pragma_update(None, "query_only", true);
-        return Err(if let Some(code) = uncertain {
-            JournalError::CommitUncertain(code)
-        } else if committed {
-            JournalError::CommitUncertain(None)
-        } else {
-            JournalError::RecoveryRequired
-        });
-    }
     if rollback_failed {
         return Err(uncertain
             .map(JournalError::CommitUncertain)
@@ -769,11 +761,13 @@ pub(super) fn check_quota_for_test(c: &Connection, limits: Limits) -> Result<()>
 }
 
 fn quota(c: &Connection, limits: Limits, additional: u64) -> Result<()> {
-    let payload: i64 = c
+    // Running totals kept exact by triggers in the same transaction (see
+    // quota_totals_tests.rs); this used to re-scan seven tables on every write.
+    let (payload, stored): (i64, i64) = c
         .query_row(
-            "SELECT coalesce(sum(length(canonical_bytes)),0) FROM sync_bundles",
+            "SELECT payload,metadata FROM sync_quota WHERE singleton=1",
             [],
-            |r| r.get(0),
+            |r| Ok((r.get(0)?, r.get(1)?)),
         )
         .map_err(|e| sqlite_error(e, JournalError::PayloadQuota))?;
     if payload < 0
@@ -784,44 +778,13 @@ fn quota(c: &Connection, limits: Limits, additional: u64) -> Result<()> {
     {
         return Err(JournalError::PayloadQuota);
     }
-    let mut metadata = limits.reserve.ok_or(JournalError::PolicyPending)?;
-    for table in [
-        "sync_origins",
-        "sync_local",
-        "sync_bundles",
-        "sync_commit_fences",
-        "sync_entity_heads",
-        "sync_snapshots",
-        "sync_snapshot_rows",
-    ] {
-        let mut info = c.prepare(&format!("PRAGMA table_info({table})"))?;
-        let cols = info
-            .query_map([], |r| Ok((r.get::<_, String>(1)?, r.get::<_, String>(2)?)))?
-            .collect::<std::result::Result<Vec<_>, _>>()?;
-        let terms = cols
-            .iter()
-            .filter(|(n, _)| !matches!(n.as_str(), "canonical_bytes" | "row_bytes"))
-            .map(|(n, t)| {
-                if t == "INTEGER" {
-                    format!("CASE WHEN {n} IS NULL THEN 0 ELSE 8 END")
-                } else {
-                    format!("coalesce(length(CAST({n} AS BLOB)),0)")
-                }
-            })
-            .collect::<Vec<_>>();
-        let n: i64 = c
-            .query_row(
-                &format!("SELECT coalesce(sum({}),0) FROM {table}", terms.join("+")),
-                [],
-                |r| r.get(0),
-            )
-            .map_err(|e| sqlite_error(e, JournalError::MetadataQuota))?;
-        metadata = metadata
-            .checked_add(u64::try_from(n).map_err(|_| JournalError::MetadataQuota)?)
-            .ok_or(JournalError::MetadataQuota)?;
-        if metadata > limits.metadata {
-            return Err(JournalError::MetadataQuota);
-        }
+    let metadata = limits
+        .reserve
+        .ok_or(JournalError::PolicyPending)?
+        .checked_add(u64::try_from(stored).map_err(|_| JournalError::MetadataQuota)?)
+        .ok_or(JournalError::MetadataQuota)?;
+    if metadata > limits.metadata {
+        return Err(JournalError::MetadataQuota);
     }
     Ok(())
 }
@@ -841,6 +804,7 @@ fn reducer_error(e: reducer::ReducerError) -> JournalError {
             JournalError::ReviewContext
         }
         Codec(_) => JournalError::Codec,
+        LookupFailed => JournalError::Sql,
         _ => JournalError::UnsupportedEffects,
     }
 }
@@ -893,21 +857,15 @@ fn finalize(
     }
     hooks.at(Stage::Priors)?;
     let priors = stream.priors(c, &effects)?;
-    let baselines = stream.baselines();
+    let lookup = stream.lookup(c);
     // Identity, claim, proposal and evidence creates, state transitions and
     // registered reviews now flow into the reducer: closure is enforced by
     // validate_closure/extra_closure, proofs by the shared codec rule, and
     // terminal/action agreement by validate_terminal_closure. Unconsumed
     // review registrations are rejected after reduction below.
-    let operations = reducer::reduce_effects(
-        &effects,
-        &resolver,
-        &stream.history.records,
-        &baselines,
-        reviews,
-        &priors,
-    )
-    .map_err(reducer_error)?;
+    let operations =
+        reducer::reduce_effects(&effects, &resolver, &lookup, &lookup, reviews, &priors)
+            .map_err(reducer_error)?;
     if operations.is_empty() {
         return Err(JournalError::UnsupportedEffects);
     }
@@ -927,16 +885,13 @@ fn finalize(
             _ => None,
         })
         .collect();
-    if creations.iter().any(|k| {
-        stream.history.records.contains_key(k)
-            || stream.legacy.contains_key(k)
-            || stream.history.removed.contains(k)
-    }) {
-        return Err(JournalError::UnsupportedEffects);
+    for k in &creations {
+        if lookup.record(k)?.is_some() || lookup.is_legacy(k)? || lookup.removed(k)? {
+            return Err(JournalError::UnsupportedEffects);
+        }
     }
-    let mut dependencies =
-        reducer::dependencies_for(&operations, &creations, &stream.history.records, &baselines)
-            .map_err(reducer_error)?;
+    let mut dependencies = reducer::dependencies_for(&operations, &creations, &lookup, &lookup)
+        .map_err(reducer_error)?;
     extra_closure(c, &operations, &creations, stream, &mut dependencies)?;
     for dep in &dependencies {
         if sql::reread(c, dep.entity, &dep.key)?.is_none() {
@@ -988,7 +943,6 @@ fn finalize(
     };
     let heads = stream::updates(&core.operations, &reference)?;
     hooks.at(Stage::Quota)?;
-    stream.admit_cache(&core.operations, &heads, limits.metadata)?;
     quota(c, limits, bytes.len() as u64)?;
     hooks.at(Stage::Bundle)?;
     #[cfg(test)]
@@ -1010,6 +964,19 @@ fn finalize(
         if stream::stored_head(c, key)? != Some((event.into(), head.hash.to_vec())) {
             return Err(JournalError::HeadUpdate);
         }
+    }
+    // Persisted derived history, in the same transaction as the bundle.
+    for op in &core.operations {
+        let table = match op {
+            Operation::RecordCreate(_) => "sync_records",
+            Operation::RelationRemove(_) => "sync_removed",
+            Operation::FacetUpdate(_) => continue,
+        };
+        c.execute(
+            &format!("INSERT INTO {table}(entity_kind,entity_key,event_id) VALUES(?1,?2,?3)"),
+            params![op.entity().as_str(), sql::key_json(op.key())?, event],
+        )
+        .map_err(|e| sqlite_error(e, JournalError::DerivedUpdate))?;
     }
     quota(c, limits, 0)?;
     hooks.at(Stage::Cleanup)?;
@@ -1040,6 +1007,7 @@ fn extra_closure(
     stream: &Stream,
     deps: &mut Vec<Dependency>,
 ) -> Result<()> {
+    let lookup = stream.lookup(c);
     let mut add = |entity: EntityKind, key: Vec<String>| -> Result<()> {
         if sql::reread(c, entity, &key)?.is_none() {
             return Err(JournalError::IncompleteClosure);
@@ -1047,9 +1015,9 @@ fn extra_closure(
         if creations.contains(&(entity, key.clone())) {
             return Ok(());
         }
-        let reference = if let Some(r) = stream.history.records.get(&(entity, key.clone())) {
-            Some(r.clone())
-        } else if stream.legacy.contains_key(&(entity, key.clone())) {
+        let reference = if let Some(r) = lookup.record(&(entity, key.clone()))? {
+            Some(r)
+        } else if lookup.is_legacy(&(entity, key.clone()))? {
             None
         } else {
             return Err(JournalError::IncompleteClosure);

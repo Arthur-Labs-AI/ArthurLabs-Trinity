@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SemanticRecallStatus } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
+import { translate } from "../../i18n";
 
 export interface SemanticRecallState {
   status: "loading" | "ready" | "error";
@@ -84,8 +85,8 @@ export function useSemanticRecall(): SemanticRecallState {
     }
   }, []);
 
-  const setEnabled = useCallback((enabled: boolean) => run(() => client.setSemanticRecallEnabled(enabled), () => (enabled ? "Semantic Recall is on." : "Semantic Recall is off.")), [client, run]);
-  const purge = useCallback(() => run(() => client.purgeSemanticIndex(), () => "The semantic index was deleted from this device."), [client, run]);
+  const setEnabled = useCallback((enabled: boolean) => run(() => client.setSemanticRecallEnabled(enabled), () => (enabled ? translate("Semantic Recall is on.") : translate("Semantic Recall is off."))), [client, run]);
+  const purge = useCallback(() => run(() => client.purgeSemanticIndex(), () => translate("The semantic index was deleted from this device.")), [client, run]);
 
   return { status, value, busy, error, notice, setEnabled, purge };
 }

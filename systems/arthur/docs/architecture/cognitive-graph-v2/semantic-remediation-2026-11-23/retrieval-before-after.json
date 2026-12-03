@@ -1,0 +1,58 @@
+{
+  "legacy": {
+    "unique_claim_pairs": 744,
+    "unique_idea_pairs": 282,
+    "mixed_pairs": 44,
+    "supported_reference": [
+      "R01",
+      "R05",
+      "R06",
+      "R10"
+    ],
+    "negative_controls": [
+      "R28",
+      "R30",
+      "R32",
+      "R33",
+      "R34"
+    ],
+    "object_only_slots": 561,
+    "object_expansion_admissions": 0,
+    "new_vs_historical": 10,
+    "historical_results_retained": 796,
+    "union_with_historical": 806
+  },
+  "remediated": {
+    "unique_claim_pairs": 1171,
+    "unique_idea_pairs": 338,
+    "mixed_pairs": 137,
+    "supported_reference": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R12",
+      "R13",
+      "R14"
+    ],
+    "negative_controls": [
+      "R27",
+      "R28",
+      "R31",
+      "R32",
+      "R33",
+      "R34"
+    ],
+    "object_only_slots": 0,
+    "object_expansion_admissions": 791,
+    "new_vs_historical": 455,
+    "historical_results_retained": 796,
+    "union_with_historical": 1251
+  }
+}

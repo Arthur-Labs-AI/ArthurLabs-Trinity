@@ -7,13 +7,17 @@ use std::time::{Duration, Instant};
 use uuid::Uuid;
 
 use crate::storage::capture_store::{Capture, CaptureStore, CreateCaptureInput};
+use crate::stt::selection::RecognitionChoice;
 use crate::stt::{SttError, Transcriber};
 
 use super::error::VoiceError;
-use super::recorder::{MicrophonePermission, Recorder};
+use super::recorder::{MicrophonePermission, Recorder, VoicePhase, VoiceStatus};
 
 const FILE_PREFIX: &str = "arthur-recording-";
+#[cfg(not(windows))]
 const FILE_EXTENSION: &str = "m4a";
+#[cfg(windows)]
+const FILE_EXTENSION: &str = "wav";
 /// Stay under the provider's 25 MB upload limit.
 pub const MAX_RECORDING_BYTES: u64 = 24 * 1024 * 1024;
 /// How long a recording whose transcription failed (and may pass) is kept so it can be retried. A safety limit, not a
@@ -35,7 +39,13 @@ fn is_retryable(cause: &SttError) -> bool {
     match cause {
         SttError::Network => true,
         SttError::Provider(status) => matches!(*status, 408 | 425 | 429 | 500..=599),
-        SttError::NotConfigured | SttError::Auth(_) | SttError::Protocol => false,
+        SttError::NotConfigured
+        | SttError::Auth(_)
+        | SttError::Protocol
+        | SttError::System(_)
+        | SttError::LocalModelMissing
+        | SttError::OnDeviceFailed
+        | SttError::SelectionChanged => false,
     }
 }
 
@@ -45,16 +55,31 @@ struct Kept {
     path: PathBuf,
     token: u64,
     deadline: Instant,
+    project_id: Option<String>,
+    choice: RecognitionChoice,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum State {
     Idle,
     Starting,
-    Recording(PathBuf),
+    Recording(Recording),
+    Finalizing,
     Transcribing,
+    Cancelling,
+    Saved,
+    Cancelled,
+    Interrupted,
+    Failed,
     /// Transcription failed in a retryable way; the audio is kept for `retry`/`discard`/expiry.
     Retryable(Kept),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Recording {
+    path: PathBuf,
+    project_id: Option<String>,
+    choice: RecognitionChoice,
 }
 
 struct Shared {
@@ -71,12 +96,11 @@ fn lock(shared: &SharedState) -> MutexGuard<'_, State> {
         .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
-/// Deletes the recording and returns the service to `Idle` when dropped, on every exit path (success, error, early
-/// return), unless the recording was deliberately kept for a retry.
+/// Deletes the recording and publishes the terminal phase, unless another phase takes ownership of the file.
 struct RecordingGuard {
     path: PathBuf,
     shared: SharedState,
-    armed: bool,
+    outcome: Option<State>,
 }
 
 impl RecordingGuard {
@@ -84,20 +108,20 @@ impl RecordingGuard {
         Self {
             path,
             shared,
-            armed: true,
+            outcome: Some(State::Failed),
         }
     }
     /// The recording stays on disk; the caller has put the service into a state that owns it.
     fn keep(mut self) {
-        self.armed = false;
+        self.outcome = None;
     }
 }
 
 impl Drop for RecordingGuard {
     fn drop(&mut self) {
-        if self.armed {
+        if let Some(outcome) = self.outcome.take() {
             let _ = fs::remove_file(&self.path);
-            *lock(&self.shared) = State::Idle;
+            *lock(&self.shared) = outcome;
         }
     }
 }
@@ -142,7 +166,11 @@ impl VoiceCaptureService {
         })
     }
 
-    pub async fn start(&self) -> Result<(), VoiceError> {
+    pub async fn start_with(
+        &self,
+        project_id: Option<String>,
+        choice: RecognitionChoice,
+    ) -> Result<(), VoiceError> {
         {
             let mut state = lock(&self.shared);
             match &*state {
@@ -150,7 +178,11 @@ impl VoiceCaptureService {
                 State::Retryable(kept) => {
                     let _ = fs::remove_file(&kept.path);
                 }
-                State::Idle => {}
+                State::Idle
+                | State::Saved
+                | State::Cancelled
+                | State::Interrupted
+                | State::Failed => {}
                 _ => return Err(VoiceError::AlreadyRecording),
             }
             *state = State::Starting;
@@ -159,65 +191,57 @@ impl VoiceCaptureService {
         let path = self
             .recordings_dir
             .join(format!("{FILE_PREFIX}{}.{FILE_EXTENSION}", Uuid::new_v4()));
+        let mut guard = RecordingGuard::new(path.clone(), self.shared.clone());
+        self.transcriber
+            .prepare(choice)
+            .await
+            .map_err(VoiceError::from)?;
         match self.recorder.start(&path).await {
             Ok(()) => {
-                *lock(&self.shared) = State::Recording(path);
+                *lock(&self.shared) = State::Recording(Recording {
+                    path,
+                    project_id,
+                    choice,
+                });
+                guard.keep();
                 Ok(())
             }
             Err(error) => {
-                let _ = fs::remove_file(&path);
-                *lock(&self.shared) = State::Idle;
+                if error == VoiceError::RecordingInterrupted {
+                    guard.outcome = Some(State::Interrupted);
+                }
                 Err(error)
             }
         }
     }
 
-    /// Stops recording, transcribes, and persists the transcript as a voice Capture.
-    ///
-    /// If the transcription fails in a way that may pass, the recording is kept (see `retry`) and the error says so.
-    #[allow(dead_code)] // the unscoped form; the app itself always names a project
+    /// Finalizes the recording and saves the transcript to the project chosen at start.
     pub async fn stop(&self, store: &CaptureStore) -> Result<Capture, VoiceError> {
-        self.stop_in(store, None).await
-    }
-
-    /// As `stop`, capturing into `project_id` (the Inbox when `None`).
-    pub async fn stop_in(
-        &self,
-        store: &CaptureStore,
-        project_id: Option<&str>,
-    ) -> Result<Capture, VoiceError> {
-        let path = {
+        let recording = {
             let mut state = lock(&self.shared);
             match &*state {
-                State::Recording(path) => {
-                    let path = path.clone();
-                    *state = State::Transcribing;
-                    path
+                State::Recording(recording) => {
+                    let recording = recording.clone();
+                    *state = State::Finalizing;
+                    recording
                 }
                 _ => return Err(VoiceError::NotRecording),
             }
         };
-        // From here on the audio file is deleted and the state reset, unless it is kept for a retry.
-        let guard = RecordingGuard::new(path.clone(), self.shared.clone());
-
-        self.recorder.stop().await?;
-        self.transcribe(guard, store, None, project_id).await
+        let mut guard = RecordingGuard::new(recording.path, self.shared.clone());
+        if let Err(error) = self.recorder.stop().await {
+            if error == VoiceError::RecordingInterrupted {
+                guard.outcome = Some(State::Interrupted);
+            }
+            return Err(error);
+        }
+        *lock(&self.shared) = State::Transcribing;
+        self.transcribe(guard, store, None, recording.project_id, recording.choice)
+            .await
     }
 
-    /// Transcribes the SAME kept recording again. A Capture is created only when the transcription succeeds, and the
-    /// audio is deleted then. A failure that may pass keeps the recording (until its original deadline); a final one
-    /// deletes it.
-    #[allow(dead_code)] // the unscoped form; the app itself always names a project
+    /// Transcribes the same retained file in its original project.
     pub async fn retry(&self, store: &CaptureStore) -> Result<Capture, VoiceError> {
-        self.retry_in(store, None).await
-    }
-
-    /// As `retry`, capturing into `project_id` (the Inbox when `None`).
-    pub async fn retry_in(
-        &self,
-        store: &CaptureStore,
-        project_id: Option<&str>,
-    ) -> Result<Capture, VoiceError> {
         let kept = {
             let mut state = lock(&self.shared);
             match &*state {
@@ -227,7 +251,6 @@ impl VoiceCaptureService {
                     kept
                 }
                 State::Retryable(kept) => {
-                    // Expired before its timer ran.
                     let _ = fs::remove_file(&kept.path);
                     *state = State::Idle;
                     return Err(VoiceError::NoRetainedRecording);
@@ -236,7 +259,10 @@ impl VoiceCaptureService {
             }
         };
         let guard = RecordingGuard::new(kept.path.clone(), self.shared.clone());
-        self.transcribe(guard, store, Some(kept), project_id).await
+        let project_id = kept.project_id.clone();
+        let choice = kept.choice;
+        self.transcribe(guard, store, Some(kept), project_id, choice)
+            .await
     }
 
     /// Deletes a kept recording. A no-op when there is none.
@@ -250,23 +276,21 @@ impl VoiceCaptureService {
 
     async fn transcribe(
         &self,
-        guard: RecordingGuard,
+        mut guard: RecordingGuard,
         store: &CaptureStore,
         retry_of: Option<Kept>,
-        project_id: Option<&str>,
+        project_id: Option<String>,
+        choice: RecognitionChoice,
     ) -> Result<Capture, VoiceError> {
         let audio = read_audio(&guard.path)?;
-        let file_name = guard
-            .path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("recording.m4a")
-            .to_string();
-
-        let transcript = match self.transcriber.transcribe(&audio, &file_name).await {
+        let transcript = match self
+            .transcriber
+            .transcribe_recording(&audio, &guard.path, choice)
+            .await
+        {
             Ok(text) => text,
             Err(cause) if is_retryable(&cause) => {
-                return self.keep_for_retry(guard, cause, retry_of)
+                return self.keep_for_retry(guard, cause, retry_of, project_id, choice)
             }
             Err(cause) => return Err(VoiceError::from(cause)),
         };
@@ -275,13 +299,15 @@ impl VoiceCaptureService {
             return Err(VoiceError::EmptyTranscript);
         }
 
-        store
+        let capture = store
             .create(CreateCaptureInput {
                 source: "voice".into(),
                 content: transcript.to_string(),
-                project_id: project_id.map(str::to_string),
+                project_id,
             })
-            .map_err(|error| VoiceError::CaptureFailed(error.to_string()))
+            .map_err(|error| VoiceError::CaptureFailed(error.to_string()))?;
+        guard.outcome = Some(State::Saved);
+        Ok(capture)
     }
 
     fn keep_for_retry(
@@ -289,6 +315,8 @@ impl VoiceCaptureService {
         guard: RecordingGuard,
         cause: SttError,
         retry_of: Option<Kept>,
+        project_id: Option<String>,
+        choice: RecognitionChoice,
     ) -> Result<Capture, VoiceError> {
         let (token, deadline, first) = match retry_of {
             Some(kept) => (kept.token, kept.deadline, false),
@@ -302,47 +330,79 @@ impl VoiceCaptureService {
             // The time ran out while the retry was in flight: the audio goes (the guard deletes it).
             return Err(VoiceError::from(cause));
         }
+        let path = guard.path.clone();
         *lock(&self.shared) = State::Retryable(Kept {
-            path: guard.path.clone(),
+            path: path.clone(),
             token,
             deadline,
+            project_id,
+            choice,
         });
         guard.keep();
         if first {
-            self.expire_later(token, deadline);
+            self.expire_later(path, token, deadline);
         }
         Err(VoiceError::SttRetryable(cause))
     }
 
     /// Deletes the kept recording when its deadline passes, even if nobody asks for it again.
-    fn expire_later(&self, token: u64, deadline: Instant) {
+    fn expire_later(&self, path: PathBuf, token: u64, deadline: Instant) {
         let shared = self.shared.clone();
         tauri::async_runtime::spawn(async move {
             tokio::time::sleep_until(tokio::time::Instant::from_std(deadline)).await;
             let mut state = lock(&shared);
-            // Only the recording this timer was set for, and only while it is waiting: a retry in flight is judged
-            // by `keep_for_retry` when it finishes.
+            // This path is unique to the expired recording. A retry already in flight owns
+            // the bytes it read, but the file must not outlive the retention window.
+            let _ = fs::remove_file(path);
             if matches!(&*state, State::Retryable(kept) if kept.token == token) {
-                if let State::Retryable(kept) = &*state {
-                    let _ = fs::remove_file(&kept.path);
-                }
                 *state = State::Idle;
             }
         });
     }
 
-    /// Discards an in-progress recording without transcribing it. A no-op in any other state.
-    pub async fn cancel(&self) {
-        let path = {
-            let state = lock(&self.shared);
-            match &*state {
-                State::Recording(path) => path.clone(),
-                _ => return,
-            }
+    /// Claims the active recording before awaiting cancellation so Finish and Start cannot race it.
+    pub async fn cancel(&self) -> Result<(), VoiceError> {
+        let recording = {
+            let mut state = lock(&self.shared);
+            let State::Recording(recording) = &*state else {
+                return Ok(());
+            };
+            let recording = recording.clone();
+            *state = State::Cancelling;
+            recording
         };
-        self.recorder.cancel().await;
-        let _ = fs::remove_file(&path);
-        *lock(&self.shared) = State::Idle;
+        if let Err(error) = self.recorder.cancel().await {
+            *lock(&self.shared) = State::Recording(recording);
+            return Err(error);
+        }
+        let _ = fs::remove_file(&recording.path);
+        *lock(&self.shared) = State::Cancelled;
+        Ok(())
+    }
+
+    pub async fn status(&self) -> Result<VoiceStatus, VoiceError> {
+        let phase = match &*lock(&self.shared) {
+            State::Idle => VoicePhase::Idle,
+            State::Starting => VoicePhase::Starting,
+            State::Recording(_) => VoicePhase::Recording,
+            State::Finalizing => VoicePhase::Finalizing,
+            State::Transcribing => VoicePhase::Transcribing,
+            State::Cancelling => VoicePhase::Cancelling,
+            State::Retryable(_) => VoicePhase::Retryable,
+            State::Saved => VoicePhase::Saved,
+            State::Cancelled => VoicePhase::Cancelled,
+            State::Interrupted => VoicePhase::Interrupted,
+            State::Failed => VoicePhase::Failed,
+        };
+        if phase == VoicePhase::Starting {
+            let native = self.recorder.status().await?;
+            if native.phase == VoicePhase::RequestingPermission {
+                return Ok(native);
+            }
+        } else if phase == VoicePhase::Recording {
+            return self.recorder.status().await;
+        }
+        Ok(VoiceStatus::phase(phase))
     }
 
     /// The microphone permission, read without asking.
@@ -387,12 +447,29 @@ mod tests {
     use crate::stt::SttError;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
+    use crate::stt::selection::{SpeechLanguage, SpeechMode};
+
+    impl VoiceCaptureService {
+        async fn start(&self, project_id: Option<String>) -> Result<(), VoiceError> {
+            self.start_with(
+                project_id,
+                RecognitionChoice {
+                    mode: SpeechMode::Cloud,
+                    language: SpeechLanguage::En,
+                },
+            )
+            .await
+        }
+    }
+
     struct FakeRecorder {
         start_error: Mutex<Option<VoiceError>>,
         stop_error: Mutex<Option<VoiceError>>,
         audio: Vec<u8>,
         active: Mutex<Option<PathBuf>>,
         cancelled: AtomicUsize,
+        cancel_gate: Mutex<Option<tokio::sync::oneshot::Receiver<()>>>,
+        cancel_entered: tokio::sync::Notify,
         starts: AtomicUsize,
         permission: Mutex<MicrophonePermission>,
         settings_opened: AtomicUsize,
@@ -409,6 +486,8 @@ mod tests {
                 audio,
                 active: Mutex::new(None),
                 cancelled: AtomicUsize::new(0),
+                cancel_gate: Mutex::new(None),
+                cancel_entered: tokio::sync::Notify::new(),
                 starts: AtomicUsize::new(0),
                 permission: Mutex::new(MicrophonePermission::Unknown),
                 settings_opened: AtomicUsize::new(0),
@@ -433,14 +512,24 @@ mod tests {
             Box::pin(async move { self.stop_error.lock().unwrap().clone().map_or(Ok(()), Err) })
         }
 
-        fn cancel<'a>(&'a self) -> BoxFuture<'a, ()> {
+        fn cancel<'a>(&'a self) -> BoxFuture<'a, Result<(), VoiceError>> {
             Box::pin(async move {
+                let gate = self.cancel_gate.lock().unwrap().take();
+                if let Some(gate) = gate {
+                    self.cancel_entered.notify_one();
+                    gate.await.unwrap();
+                }
                 self.cancelled.fetch_add(1, Ordering::SeqCst);
+                Ok(())
             })
         }
 
         fn permission<'a>(&'a self) -> BoxFuture<'a, Result<MicrophonePermission, VoiceError>> {
             Box::pin(async move { Ok(*self.permission.lock().unwrap()) })
+        }
+
+        fn status(&self) -> BoxFuture<'_, Result<VoiceStatus, VoiceError>> {
+            Box::pin(async { Ok(VoiceStatus::phase(VoicePhase::Recording)) })
         }
 
         fn open_settings<'a>(&'a self) -> BoxFuture<'a, Result<(), VoiceError>> {
@@ -456,6 +545,8 @@ mod tests {
         calls: AtomicUsize,
         received: Mutex<Vec<u8>>,
         names: Mutex<Vec<String>>,
+        retry_gate: Mutex<Option<tokio::sync::oneshot::Receiver<()>>>,
+        retry_entered: tokio::sync::Notify,
     }
 
     impl FakeTranscriber {
@@ -465,6 +556,8 @@ mod tests {
                 calls: AtomicUsize::new(0),
                 received: Mutex::new(Vec::new()),
                 names: Mutex::new(Vec::new()),
+                retry_gate: Mutex::new(None),
+                retry_entered: tokio::sync::Notify::new(),
             })
         }
         fn set(&self, result: Result<&str, SttError>) {
@@ -482,6 +575,11 @@ mod tests {
                 self.calls.fetch_add(1, Ordering::SeqCst);
                 *self.received.lock().unwrap() = audio.to_vec();
                 self.names.lock().unwrap().push(file_name.to_string());
+                let gate = self.retry_gate.lock().unwrap().take();
+                if let Some(gate) = gate {
+                    self.retry_entered.notify_one();
+                    gate.await.unwrap();
+                }
                 self.result.lock().unwrap().clone()
             })
         }
@@ -529,13 +627,13 @@ mod tests {
             names
         }
         fn start(&self) -> Result<(), VoiceError> {
-            tauri::async_runtime::block_on(self.service.start())
+            tauri::async_runtime::block_on(self.service.start(None))
         }
         fn stop(&self) -> Result<Capture, VoiceError> {
             tauri::async_runtime::block_on(self.service.stop(&self.store))
         }
         fn cancel(&self) {
-            tauri::async_runtime::block_on(self.service.cancel())
+            tauri::async_runtime::block_on(self.service.cancel()).unwrap();
         }
         fn retry(&self) -> Result<Capture, VoiceError> {
             tauri::async_runtime::block_on(self.service.retry(&self.store))
@@ -544,7 +642,9 @@ mod tests {
 
     #[test]
     fn a_successful_recording_becomes_a_persisted_voice_capture_and_leaves_no_audio_behind() {
-        let h = harness(Ok("  my spoken thought \n"));
+        let mut h = harness(Ok("  my spoken thought \n"));
+        let database = h.dir.path().join("arthur.db");
+        h.store = CaptureStore::open(&database).unwrap();
         h.start().unwrap();
         assert_eq!(h.recordings().len(), 1, "audio exists while recording");
 
@@ -554,7 +654,11 @@ mod tests {
         assert_eq!(capture.content, "my spoken thought");
         assert_eq!(Uuid::parse_str(&capture.id).unwrap().get_version_num(), 4);
         assert!(!capture.created_at.is_empty());
-        assert_eq!(h.store.list().unwrap(), vec![capture]);
+        assert_eq!(h.store.list().unwrap(), vec![capture.clone()]);
+        assert_eq!(
+            CaptureStore::open(&database).unwrap().list().unwrap(),
+            vec![capture]
+        );
         assert_eq!(
             h.stt.received.lock().unwrap().as_slice(),
             b"FAKE-M4A",
@@ -565,6 +669,117 @@ mod tests {
             "temporary audio is deleted after transcription"
         );
         h.start().unwrap();
+    }
+
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    #[test]
+    #[ignore = "requires the bundled Whisper weights and ARTHUR_VOICE_EN/BG fixture paths"]
+    fn bundled_whisper_saves_bilingual_desktop_captures_offline() {
+        use crate::stt::recognition::Recognition;
+        use crate::stt::selection::{SpeechLanguage, SpeechMode};
+        use crate::stt::system::AppleSystemSpeech;
+
+        let dir = tempfile::tempdir().unwrap();
+        let recordings = dir.path().join("recordings");
+        let database = dir.path().join("arthur.db");
+        let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("target/store-voice-test");
+        let cloud = FakeTranscriber::returning(Ok("Cloud should not be called"));
+        let recognition = Arc::new(
+            Recognition::new(dir.path(), cloud.clone(), Arc::new(AppleSystemSpeech))
+                .with_bundled_model(&resources),
+        );
+        let store = CaptureStore::open(&database).unwrap();
+        let project = store.create_project("Desktop dictation").unwrap();
+        for (fixture, language, expected) in [
+            ("ARTHUR_VOICE_EN", SpeechLanguage::En, "idea"),
+            ("ARTHUR_VOICE_BG", SpeechLanguage::Bg, "идея"),
+        ] {
+            let audio = fs::read(std::env::var_os(fixture).unwrap()).unwrap();
+            let voice = VoiceCaptureService::new(
+                FakeRecorder::with_audio(audio),
+                recognition.clone(),
+                recordings.clone(),
+            )
+            .unwrap();
+            let capture = tauri::async_runtime::block_on(async {
+                voice
+                    .start_with(
+                        Some(project.id.clone()),
+                        RecognitionChoice {
+                            mode: SpeechMode::Local,
+                            language,
+                        },
+                    )
+                    .await
+                    .unwrap();
+                voice.stop(&store).await.unwrap()
+            });
+            assert_eq!(capture.source, "voice");
+            assert_eq!(capture.project_id, project.id);
+            assert!(
+                capture.content.to_lowercase().contains(expected),
+                "{}",
+                capture.content
+            );
+            assert_eq!(fs::read_dir(&recordings).unwrap().count(), 0);
+        }
+        assert_eq!(cloud.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(
+            CaptureStore::open(&database)
+                .unwrap()
+                .list_in(Some(&project.id))
+                .unwrap()
+                .len(),
+            2
+        );
+    }
+
+    #[test]
+    fn a_retry_commits_to_the_project_chosen_at_start() {
+        let h = harness(Err(SttError::Network));
+        let original = h.store.create_project("Original").unwrap();
+        let different = h.store.create_project("Different").unwrap();
+        tauri::async_runtime::block_on(h.service.start(Some(original.id.clone()))).unwrap();
+        h.store.set_active_project(&different.id).unwrap();
+        assert!(matches!(h.stop(), Err(VoiceError::SttRetryable(_))));
+        h.stt.set(Ok("Пример за запис"));
+        let capture = h.retry().unwrap();
+        assert_eq!(capture.project_id, original.id);
+        assert_eq!(h.store.list_in(Some(&different.id)).unwrap().len(), 0);
+        assert!(h.recordings().is_empty());
+    }
+
+    #[test]
+    fn start_and_finish_cannot_overtake_native_cancellation() {
+        let h = harness(Ok("x"));
+        let (release, wait) = tokio::sync::oneshot::channel();
+        *h.recorder.cancel_gate.lock().unwrap() = Some(wait);
+        let service = Arc::new(h.service);
+        tauri::async_runtime::block_on(async {
+            service.start(None).await.unwrap();
+            let pending = {
+                let service = service.clone();
+                tauri::async_runtime::spawn(async move { service.cancel().await })
+            };
+            tokio::time::timeout(Duration::from_secs(3), h.recorder.cancel_entered.notified())
+                .await
+                .unwrap();
+            assert_eq!(
+                service.status().await.unwrap().phase,
+                VoicePhase::Cancelling
+            );
+            assert_eq!(service.start(None).await, Err(VoiceError::AlreadyRecording));
+            assert_eq!(
+                service.stop(&h.store).await.unwrap_err(),
+                VoiceError::NotRecording
+            );
+            release.send(()).unwrap();
+            pending.await.unwrap().unwrap();
+            assert_eq!(service.status().await.unwrap().phase, VoicePhase::Cancelled);
+            service.start(None).await.unwrap();
+            service.cancel().await.unwrap();
+        });
+        assert!(h.store.list().unwrap().is_empty());
     }
 
     #[test]
@@ -768,6 +983,45 @@ mod tests {
     }
 
     #[test]
+    fn retained_audio_expires_on_disk_while_a_retry_is_in_flight() {
+        let h = harness_with_ttl(Err(SttError::Network), Duration::from_millis(500));
+        h.start().unwrap();
+        assert!(matches!(h.stop(), Err(VoiceError::SttRetryable(_))));
+        let (release, wait) = tokio::sync::oneshot::channel();
+        *h.stt.retry_gate.lock().unwrap() = Some(wait);
+        let service = Arc::new(h.service);
+        let store = Arc::new(h.store);
+        let recording_dir = h.dir.path().join("recordings");
+        tauri::async_runtime::block_on(async {
+            let pending = {
+                let service = service.clone();
+                let store = store.clone();
+                tauri::async_runtime::spawn(async move { service.retry(&store).await })
+            };
+            tokio::time::timeout(Duration::from_secs(3), h.stt.retry_entered.notified())
+                .await
+                .unwrap();
+            assert_eq!(
+                service.status().await.unwrap().phase,
+                VoicePhase::Transcribing
+            );
+            tokio::time::timeout(Duration::from_secs(3), async {
+                while fs::read_dir(&recording_dir).unwrap().count() != 0 {
+                    tokio::time::sleep(Duration::from_millis(10)).await;
+                }
+            })
+            .await
+            .unwrap();
+            release.send(()).unwrap();
+            assert!(matches!(
+                pending.await.unwrap(),
+                Err(VoiceError::SttFailed(_))
+            ));
+        });
+        assert!(store.list().unwrap().is_empty());
+    }
+
+    #[test]
     fn a_retry_asked_for_after_the_deadline_deletes_instead_of_uploading() {
         let h = harness_with_ttl(Err(SttError::Network), Duration::from_millis(1));
         h.start().unwrap();
@@ -829,7 +1083,7 @@ mod tests {
                 recordings.clone(),
             )
             .unwrap();
-            tauri::async_runtime::block_on(h.start()).unwrap();
+            tauri::async_runtime::block_on(h.start(None)).unwrap();
             tauri::async_runtime::block_on(h.stop(&CaptureStore::open_in_memory().unwrap()))
                 .unwrap_err();
             assert_eq!(
@@ -1026,7 +1280,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(
-            tauri::async_runtime::block_on(service.start())
+            tauri::async_runtime::block_on(service.start(None))
                 .unwrap_err()
                 .code(),
             "voice_unavailable"
