@@ -3,6 +3,8 @@ import { useNavigation, type Screen } from "../../app/navigation";
 import { WorkspaceSwitcher } from "../../app/WorkspaceSwitcher";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { NexusStudio } from "../studio/NexusStudio";
+import { SentrySetup } from "../studio/SentrySetup";
+import { TRINITY_PAGES } from "../../app/trinity-pages";
 import { Icon, Mark, type IconName } from "../../components/icons";
 import { useAsk } from "../recall/ask-context";
 import { useCaptures } from "../capture/captures-context";
@@ -23,7 +25,7 @@ import { useViewport } from "./use-viewport";
 import "./mobile.css";
 import { useT, translate, msg } from "../../i18n";
 
-type Tab = Exclude<Screen, "settings" | "review" | "studio">;
+type Tab = Exclude<Screen, "settings" | "review" | "studio" | "sentry">;
 const LEFT: { screen: Tab; label: string; icon: IconName }[] = [
   { screen: "home", label: msg("Home"), icon: "home" },
   { screen: "ideas", label: msg("Ideas"), icon: "ideas" },
@@ -160,9 +162,9 @@ function TabBar() {
 
 function Frame() {
   const t = useT();
-  const { mode, screen } = useNavigation();
+  const { mode, screen, go } = useNavigation();
   const client = useArthurClient();
-  const { nexusStudio } = client;
+  const { nexusStudio, sentrySetup } = client;
   const captureOnly = client.kind === "mobile";
   const trinity = mode === "trinity" && Boolean(nexusStudio);
   const { pages, typing, projectSheet, openAsk } = useMobileNav();
@@ -170,7 +172,7 @@ function Frame() {
   const { voiceState, voiceFailure, discardVoice } = useCaptures();
   const { height, keyboardOpen } = useViewport();
   const top = pages.at(-1);
-  const tab: Tab = screen === "settings" || screen === "review" || screen === "studio" ? "home" : screen;
+  const tab: Tab = screen === "settings" || screen === "review" || screen === "studio" || screen === "sentry" ? "home" : screen;
   const recording = voiceState === "recording" || voiceState === "ready" || voiceState === "starting" || voiceState === "requesting_permission" ||
     voiceState === "finalizing" || (voiceState === "cancelling" && voiceFailure?.code !== "stt_retryable");
   // The retry card lives on Home. Leaving Home (another tab, a page, Settings) leaves the retry flow, and the
@@ -203,7 +205,14 @@ function Frame() {
         {trinity && <SettingsButton showRefresh={false} />}
       </header>}
       <div className="m-screen" aria-hidden={top ? true : undefined} inert={top ? true : undefined}>
-        {trinity ? <div className="m-scroll"><NexusStudio /></div> : <>
+        {trinity ? <div className="m-scroll">
+          {sentrySetup && <nav className="m-trinity-pages" aria-label={translate("Arthur Trinity")}>
+            {TRINITY_PAGES.map((page) => (
+              <button key={page.screen} type="button" className="btn" aria-current={screen === page.screen ? "page" : undefined} onClick={() => go(page.screen)}>{translate(page.label)}</button>
+            ))}
+          </nav>}
+          {screen === "sentry" ? <SentrySetup /> : <NexusStudio />}
+        </div> : <>
           {tab === "home" && <MobileHome />}
           {tab === "ideas" && <MobileIdeas />}
           {tab === "connections" && <MobileConnections />}

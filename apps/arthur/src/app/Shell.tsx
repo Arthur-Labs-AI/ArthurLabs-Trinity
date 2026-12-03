@@ -11,8 +11,9 @@ import { useReview } from "../features/review/review-context";
 import { isAskShortcut, isMod, modLabel } from "./shortcuts";
 import { useT, translate, msg } from "../i18n";
 import { WorkspaceSwitcher } from "./WorkspaceSwitcher";
+import { TRINITY_PAGES } from "./trinity-pages";
 
-const ITEMS: { screen: Exclude<Screen, "settings">; label: string; icon: IconName }[] = [
+const ITEMS: { screen: Exclude<Screen, "settings" | "sentry">; label: string; icon: IconName }[] = [
   { screen: "home", label: msg("Home"), icon: "home" },
   { screen: "ideas", label: msg("Ideas"), icon: "ideas" },
   { screen: "connections", label: msg("Connections"), icon: "connections" },
@@ -28,7 +29,7 @@ const ITEMS: { screen: Exclude<Screen, "settings">; label: string; icon: IconNam
 export function Shell({ children }: { children: ReactNode }) {
   const t = useT();
   const { mode, screen, go, openCapture, captureOpen } = useNavigation();
-  const { nexusStudio } = useArthurClient();
+  const { nexusStudio, sentrySetup } = useArthurClient();
   const trinity = mode === "trinity" && Boolean(nexusStudio);
   const { objects, jobs, distilling } = useKnowledge();
   const { voiceState, stopVoice } = useCaptures();
@@ -68,7 +69,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className={trinity ? "app app--trinity" : "app"}>
-      <aside className={trinity ? "workspace-toolbar" : "rail"} aria-label={t(trinity ? "Workspace controls" : "Sidebar")}>
+      <aside className="rail" aria-label={t("Sidebar")}>
         <WorkspaceSwitcher />
         <ProjectSwitcher />
         {!trinity && <button type="button" className="capture-btn" onClick={openCapture}>
@@ -99,6 +100,14 @@ export function Shell({ children }: { children: ReactNode }) {
                 </span>
               )}
               {item.screen === "ask" && <kbd className="nav-kbd">{modLabel()} {t("K")}</kbd>}
+            </button>
+          ))}
+        </nav>}
+        {trinity && <nav className="nav" aria-label={t("Arthur Trinity")}>
+          {TRINITY_PAGES.filter((page) => page.screen !== "sentry" || sentrySetup).map((page) => (
+            <button key={page.screen} type="button" aria-current={screen === page.screen ? "page" : undefined} onClick={() => go(page.screen)}>
+              <Icon name={page.icon} />
+              {translate(page.label)}
             </button>
           ))}
         </nav>}

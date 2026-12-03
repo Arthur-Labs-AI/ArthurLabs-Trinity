@@ -76,6 +76,7 @@ import {
   getProjectGraphOverIpc,
   exportProjectMasterOverIpc,
   nexusStudioOverIpc,
+  sentrySetupOverIpc,
   getProjectOverIpc,
   listProjectsOverIpc,
   moveCaptureOverIpc,
@@ -203,6 +204,9 @@ export function createDesktopClient(call?: Invoke, platform = import.meta.env.TA
     nexusStudio: import.meta.env.VITE_MAC_APP_STORE === "true"
       ? undefined
       : (projectId, request) => nexusStudioOverIpc(projectId, request, call),
+    sentrySetup: import.meta.env.VITE_MAC_APP_STORE === "true"
+      ? undefined
+      : (request) => sentrySetupOverIpc(request, call),
     ask: (query) => askOverIpc(query, call),
     getGraphIntegration: () => getGraphIntegrationOverIpc(call),
     getGraphIntegrationDiagnostics: () => getGraphIntegrationDiagnosticsOverIpc(call),

@@ -14,6 +14,8 @@ pub mod project_master;
 pub mod projects;
 pub mod recall;
 pub mod runtime_info;
+#[cfg(not(any(mobile, feature = "mac-app-store")))]
+pub mod sentry_setup;
 pub mod speech;
 pub mod sync;
 pub mod sync_run;

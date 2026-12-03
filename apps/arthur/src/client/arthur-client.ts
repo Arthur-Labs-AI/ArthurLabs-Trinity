@@ -95,24 +95,38 @@ export interface NexusConfig {
   promptPath: string;
 }
 
-export interface NexusAction {
-  id: string;
-  revision: string;
-  label: string;
-  choices: { id: string; label: string }[];
+export interface NexusFinding {
+  title: string;
+  severity: string;
 }
 
+/** Arthur's view of one Nexus Nova feature. */
 export interface NexusSnapshot {
-  status: string;
-  statusReason?: string;
-  revision: string;
-  verification?: { state: string; required: boolean };
-  review?: { state: string; required: boolean };
-  sentryQa?: { status: string; runId?: string; findings?: number; repairAttempts?: number; agentIds?: string[]; agentProgress?: { active: number; completed: number }; reportPath?: string; error?: string };
-  operatorActions?: NexusAction[];
-  reply?: { text?: string };
-  summary?: string;
-  turn?: { reason?: string; error?: { message?: string } };
+  phase: string;
+  featurePhase?: string;
+  kind?: string;
+  driverActive: boolean;
+  reason: { code?: string | null; message?: string | null } | null;
+  completion: { eligible: boolean; message?: string | null } | null;
+  qa: { state: string; agents: string[]; repairs: number };
+  findings: NexusFinding[];
+  gate: { gateId: string; expired: boolean; escalations: number; findings: NexusFinding[] } | null;
+  activity: { id: string; at: string; lane: string; title: string; severity: string }[];
+}
+
+export type SentryRequest =
+  | { kind: "load" | "open" }
+  | { kind: "setKey"; name: string; value: string }
+  | { kind: "clearKey"; name: string }
+  | { kind: "setModel"; agent: string; model: string }
+  | { kind: "setEffort"; agent: string; level: string };
+
+/** What the local Sentry app reports. Keys are write-only: only whether each one is stored. */
+export interface SentryState {
+  installed: boolean;
+  running: boolean;
+  keys: { name: string; label: string; configured: boolean; unreadable: boolean }[];
+  agents: { id: string; label: string; model: string | null; effort: string; levels: string[] }[];
 }
 
 export interface NexusStudioState {
@@ -123,9 +137,7 @@ export interface NexusStudioState {
     mode: string;
     config: NexusConfig;
     submittedAt: string;
-    workspaceId: string;
-    taskId: string | null;
-    sessionId: string | null;
+    featureId: string | null;
     snapshot: NexusSnapshot | null;
     error: string | null;
     rejected: boolean;
@@ -134,9 +146,8 @@ export interface NexusStudioState {
 }
 
 export type NexusRequest =
-  | { kind: "load" | "retry" | "refresh" | "cancel" }
-  | { kind: "submit"; config: NexusConfig }
-  | { kind: "respond"; actionId: string; revision: string; choiceId: string };
+  | { kind: "load" | "retry" | "refresh" | "cancel" | "resume" | "finalize" }
+  | { kind: "submit"; config: NexusConfig };
 
 export type ArthurClientKind = "desktop" | "mobile" | "preview";
 
@@ -545,6 +556,8 @@ export interface ArthurClient {
   getProjectGraph(projectId: string): Promise<ProjectGraph>;
   exportProjectMaster?(projectId: string): Promise<string>;
   nexusStudio?(projectId: string, request: NexusRequest): Promise<NexusStudioState>;
+  /** Set up the local Sentry app's AI keys and models. Desktop only. */
+  sentrySetup?(request: SentryRequest): Promise<SentryState>;
 
   // --- Cognitive Recall (Ask Arthur) -----------------------------------------------------------------------------------
   // A focused query -> result. Nothing is kept between questions.

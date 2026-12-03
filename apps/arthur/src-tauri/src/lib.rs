@@ -403,6 +403,8 @@ pub fn run() {
             commands::project_master::export_project_master,
             #[cfg(not(any(mobile, feature = "mac-app-store")))]
             commands::nexus_studio::nexus_studio,
+            #[cfg(not(any(mobile, feature = "mac-app-store")))]
+            commands::sentry_setup::sentry_setup,
             commands::recall::recall_retrieve,
             commands::recall::ask,
             commands::recall::get_semantic_recall_status,

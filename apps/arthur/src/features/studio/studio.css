@@ -324,7 +324,6 @@
   border-color: var(--accent);
   animation: studio-node 2s ease-out 440ms infinite;
 }
-.studio-agent-progress { display: block; margin-top: 4px; color: var(--ink-3); font: 11px var(--mono); }
 .studio-agent-assignment {
   position: absolute;
   width: 1px;
@@ -348,3 +347,36 @@
     animation: none;
   }
 }
+
+.studio-sentry-setup h3 { margin-top: 22px; }
+.studio-sentry-row { min-width: 0; margin: 0; padding: 12px 0; border: 0; border-bottom: 1px solid var(--line-soft); }
+.studio-sentry-row-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-bottom: 8px; }
+.studio-sentry-row-title span { color: var(--ink-3); font-size: 13px; }
+.studio-sentry-row form { display: flex; flex-wrap: wrap; gap: 8px; }
+.studio-sentry-row input,
+.studio-sentry-row select { padding: 8px 10px; border: 1px solid var(--ink-4); border-radius: 8px; background: var(--raised); color: var(--ink); font: 13px var(--mono); }
+.studio-sentry-row input { flex: 1 1 220px; min-width: 0; }
+
+.studio-report ul,
+.studio-operator ul { margin: 10px 0 0; padding-left: 18px; }
+.studio-severity { color: var(--ink-3); font: 12px var(--mono); text-transform: uppercase; }
+
+.studio-reason { margin-top: 16px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--del) 45%, transparent); border-radius: 10px; }
+.studio-reason > p { margin: 0; color: var(--ink); }
+.studio-reason details { margin-top: 8px; color: var(--ink-3); font-size: 13px; }
+.studio-reason details p { overflow-wrap: anywhere; font: 12px/1.6 var(--mono); }
+
+.studio-attempt h4 { margin: 18px 0 6px; color: var(--ink-3); font-size: 13px; font-weight: 600; }
+.studio-attempt ol,
+.studio-log ol { margin: 0; padding: 0; list-style: none; }
+.studio-attempt li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 5px 0; }
+.studio-attempt time { color: var(--ink-3); font: 12px var(--mono); }
+.studio-step-mark { text-align: center; color: var(--ink-3); }
+.studio-attempt li[data-tone="ok"] .studio-step-mark { color: var(--accent); }
+.studio-attempt li[data-tone="error"] { color: var(--del); }
+.studio-attempt li[data-tone="error"] .studio-step-mark { color: var(--del); }
+
+.studio-log { margin-top: 18px; color: var(--ink-3); font-size: 13px; }
+.studio-log summary { cursor: pointer; }
+.studio-log li { padding: 4px 0; border-bottom: 1px solid var(--line-soft); font: 12px var(--mono); }
+.studio-log li[data-severity="error"] { color: var(--del); }
