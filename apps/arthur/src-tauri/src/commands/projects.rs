@@ -36,11 +36,22 @@ pub async fn create_project(
     name: String,
     embedding_selection: Option<Selection>,
 ) -> Result<Project> {
-    let Some(selection) = embedding_selection else {
+    let Some(selection) = embedding_selection.or_else(|| ai.default_graph_embedding()) else {
         return store.create_project(&name);
     };
     let identity = validate_selection(ai.inner().as_ref(), &selection).await?;
     store.create_graph_project(&name, &identity, selection.cloud_consent)
+}
+
+#[tauri::command]
+pub async fn set_default_graph_embedding(
+    ai: State<'_, Arc<AiService>>,
+    selection: Selection,
+) -> Result<crate::providers::ai::AiConfig> {
+    validate_selection(ai.inner().as_ref(), &selection).await?;
+    ai.set_default_graph_embedding(selection)
+        .map_err(|_| ProjectError::Storage("could not save the default embedding model".into()))?;
+    Ok(ai.snapshot())
 }
 
 #[derive(serde::Serialize)]
@@ -49,23 +60,32 @@ pub struct EmbeddingChoice {
     #[serde(flatten)]
     option: ModelOption,
     availability: Availability,
+    bundled: bool,
 }
 
 #[tauri::command]
-pub fn list_graph_embedding_options(ai: State<'_, Arc<AiService>>) -> Vec<EmbeddingChoice> {
-    graph_embedding::OPTIONS
+pub async fn list_graph_embedding_options(
+    ai: State<'_, Arc<AiService>>,
+) -> Result<Vec<EmbeddingChoice>> {
+    let mut choices = Vec::new();
+    for option in graph_embedding::OPTIONS
         .into_iter()
-        .map(|option| EmbeddingChoice {
-            availability: if option.mode == ExecutionMode::Local {
-                Availability::Unsupported
-            } else if ai.has_credential(option.provider).unwrap_or(false) {
-                Availability::Unchecked
-            } else {
-                Availability::NotConfigured
-            },
+        .filter(|option| option.id != "qwen3-4b")
+    {
+        let availability = if option.mode == ExecutionMode::Local {
+            graph_embedding::local_catalog_availability(&ai, &option).await
+        } else if ai.has_credential(option.provider).unwrap_or(false) {
+            Availability::Unchecked
+        } else {
+            Availability::NotConfigured
+        };
+        choices.push(EmbeddingChoice {
             option,
-        })
-        .collect()
+            availability,
+            bundled: option.mode == ExecutionMode::Local && graph_embedding::BUNDLED_LOCAL,
+        });
+    }
+    Ok(choices)
 }
 
 async fn validate_selection(

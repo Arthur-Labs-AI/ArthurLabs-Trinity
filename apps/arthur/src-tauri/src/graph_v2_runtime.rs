@@ -3,7 +3,7 @@
 use std::sync::atomic::AtomicBool;
 
 use crate::graph_v2::{embedding::Failure, project::ExecutionMode};
-use crate::providers::{ai::AiService, graph_embeddings_http::OpenAiGraph};
+use crate::providers::{ai::AiService, graph_embedding};
 use crate::storage::{
     capture_store::CaptureStore,
     graph_v2_index::{IndexBudget, IndexError, IndexReport},
@@ -21,17 +21,15 @@ pub(crate) async fn reconcile_configured_graph_index(
     let config = store
         .graph_embedding(project)?
         .ok_or(ProjectError::GraphPaused)?;
-    if config.identity.mode == ExecutionMode::Local {
-        return Err(Failure::Unsupported.into());
-    }
-    if !config.cloud_consent {
+    let cloud = config.identity.mode == ExecutionMode::Cloud;
+    if cloud && !config.cloud_consent {
         return Err(Failure::ConsentDenied.into());
     }
-    if budget.max_cost_microusd.is_none() || budget.rate.is_none_or(|rate| rate == 0) {
+    if cloud && (budget.max_cost_microusd.is_none() || budget.rate.is_none_or(|rate| rate == 0)) {
         return Err(Failure::Budget.into());
     }
-    let provider = OpenAiGraph::for_project(ai, &config.identity)?;
+    let provider = graph_embedding::for_project(ai, &config.identity)?;
     store
-        .reconcile_graph_index(project, after, &provider, budget, stop)
+        .reconcile_graph_index(project, after, provider.as_ref(), budget, stop)
         .await
 }

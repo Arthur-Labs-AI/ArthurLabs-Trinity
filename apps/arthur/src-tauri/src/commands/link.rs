@@ -33,11 +33,24 @@ pub struct PairedDeviceView {
     pub address: Option<String>,
 }
 
+/// A device this one removed and can reconnect.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RemovedDeviceView {
+    pub fingerprint: String,
+    /// The name the device gave itself, if this device was told it. Untrusted text.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PairedDevicesView {
     pub listening: ListenState,
     pub devices: Vec<PairedDeviceView>,
+    /// Devices removed on this one, in a steady order; absent when there are none.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub removed: Vec<RemovedDeviceView>,
     /// Received items this device keeps, and how many it can keep in all.
     pub received_used: u64,
     pub received_limit: u64,
@@ -115,11 +128,11 @@ pub fn remember(peers: &PeerBook, paired: Option<PairedPeer>) {
     }
 }
 
-#[cfg(any(windows, target_os = "android"))]
+#[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
 mod imp {
     use super::*;
     use crate::runtime::RuntimeHandle;
-    use crate::storage::enrollment_store::group_members;
+    use crate::storage::enrollment_store::{disconnected_members, group_members};
     use crate::storage::pairing_ceremony::fingerprint;
     use crate::storage::peer_link::{self, LinkHost, TestFailure, TestResult, LINK_PORT};
     use std::sync::atomic::{AtomicBool, Ordering};
@@ -216,9 +229,22 @@ mod imp {
                 .cmp(&a.this_device)
                 .then_with(|| a.fingerprint.cmp(&b.fingerprint))
         });
+        let mut removed: Vec<RemovedDeviceView> = disconnected_members(runtime.store())
+            .unwrap_or_default()
+            .into_iter()
+            .map(|member| {
+                let print = fingerprint(&member.key);
+                RemovedDeviceView {
+                    name: peers.get(&print).and_then(|p| p.name),
+                    fingerprint: print,
+                }
+            })
+            .collect();
+        removed.sort_by(|a, b| a.fingerprint.cmp(&b.fingerprint));
         PairedDevicesView {
             listening,
             devices,
+            removed,
             received_used: crate::storage::sync_store::received_count(runtime.store()),
             received_limit: crate::storage::sync_store::RECEIVE_LIMIT,
         }
@@ -301,7 +327,7 @@ mod imp {
     pub const PORT: u16 = LINK_PORT;
 }
 
-#[cfg(not(any(windows, target_os = "android")))]
+#[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
 mod imp {
     use super::*;
     use crate::runtime::RuntimeHandle;
@@ -319,6 +345,7 @@ mod imp {
         PairedDevicesView {
             listening,
             devices: Vec::new(),
+            removed: Vec::new(),
             received_used: 0,
             received_limit: 0,
         }
@@ -401,6 +428,53 @@ pub fn set_peer_address(
     set_address(&runtime, &peers, &fingerprint, &address)
 }
 
+/// Disconnects a peer on this device. Received content and signed history are retained.
+#[tauri::command]
+pub fn remove_paired_device(
+    runtime: State<'_, RuntimeHandle>,
+    peers: State<'_, Arc<PeerBook>>,
+    settings: State<'_, Arc<SyncSettings>>,
+    service: State<'_, LinkService>,
+    fingerprint: String,
+) -> Result<(), String> {
+    #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
+    {
+        crate::storage::enrollment_store::disconnect_peer(runtime.store(), &fingerprint)
+            .map_err(|_| "Could not remove the device. Try again.".to_string())?;
+        reconcile(&service, &runtime, &peers, &settings);
+        Ok(())
+    }
+    #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
+    {
+        let _ = (runtime, peers, settings, service, fingerprint);
+        Err("Could not remove the device. Try again.".into())
+    }
+}
+
+/// Undoes `remove_paired_device`: sync with that device may resume. The device must be one this
+/// device removed; nothing new is trusted.
+#[tauri::command]
+pub fn reconnect_paired_device(
+    runtime: State<'_, RuntimeHandle>,
+    peers: State<'_, Arc<PeerBook>>,
+    settings: State<'_, Arc<SyncSettings>>,
+    service: State<'_, LinkService>,
+    fingerprint: String,
+) -> Result<(), String> {
+    #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
+    {
+        crate::storage::enrollment_store::reconnect_peer(runtime.store(), &fingerprint)
+            .map_err(|_| "Could not reconnect the device. Try again.".to_string())?;
+        reconcile(&service, &runtime, &peers, &settings);
+        Ok(())
+    }
+    #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
+    {
+        let _ = (runtime, peers, settings, service, fingerprint);
+        Err("Could not reconnect the device. Try again.".into())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -423,11 +497,40 @@ mod tests {
     }
 
     #[test]
+    fn removed_devices_serialize_only_when_there_are_some() {
+        let list = serde_json::to_value(PairedDevicesView {
+            received_used: 0,
+            received_limit: 2000,
+            listening: ListenState::Off,
+            devices: Vec::new(),
+            removed: vec![
+                RemovedDeviceView {
+                    fingerprint: "1111 2222 3333 4444".into(),
+                    name: Some("Pixel phone".into()),
+                },
+                RemovedDeviceView {
+                    fingerprint: "5555 6666 7777 8888".into(),
+                    name: None,
+                },
+            ],
+        })
+        .unwrap();
+        assert_eq!(
+            list["removed"],
+            serde_json::json!([
+                { "fingerprint": "1111 2222 3333 4444", "name": "Pixel phone" },
+                { "fingerprint": "5555 6666 7777 8888" }
+            ])
+        );
+    }
+
+    #[test]
     fn the_views_serialize_to_the_contract_shape() {
         let list = serde_json::to_value(PairedDevicesView {
             received_used: 12,
             received_limit: 2000,
             listening: ListenState::On,
+            removed: Vec::new(),
             devices: vec![
                 PairedDeviceView {
                     fingerprint: "ab12 cd34 ef56 7890".into(),

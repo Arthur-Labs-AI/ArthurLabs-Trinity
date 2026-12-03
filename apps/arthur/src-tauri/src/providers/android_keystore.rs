@@ -13,7 +13,7 @@ use tauri::{Manager, Wry};
 
 use super::credentials::ApiKey;
 use super::registry::ProviderId;
-use super::secrets::{SecretError, SecretStore};
+use super::secrets::{SecretError, SecretStore, RETIRED_PROVIDERS};
 
 const PLUGIN_IDENTIFIER: &str = "dev.kaloyan.arthur";
 const PLUGIN_CLASS: &str = "SecretsPlugin";
@@ -44,6 +44,14 @@ struct ValuePayload {
 }
 
 impl SecretStore for AndroidKeystoreStore {
+    fn delete_retired(&self) {
+        for id in RETIRED_PROVIDERS {
+            let _ = self
+                .handle
+                .run_mobile_plugin::<serde_json::Value>("deleteSecret", IdArgs { id });
+        }
+    }
+
     fn set(&self, provider: ProviderId, key: &ApiKey) -> Result<(), SecretError> {
         self.handle
             .run_mobile_plugin::<serde_json::Value>(

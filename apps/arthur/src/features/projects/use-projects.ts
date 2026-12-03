@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GraphEmbeddingSelection, ManualEdgeMoveConflict, Project } from "@arthur/contracts";
 import { ProjectError } from "../../client/arthur-client";
+import { useAiConfig } from "../setup/ai-config-context";
+import { translate } from "../../i18n";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 
 export interface ProjectsState {
@@ -55,6 +57,7 @@ const messageOf = (error: unknown): string => (error instanceof Error ? error.me
 
 export function useProjectsState(): ProjectsState {
   const client = useArthurClient();
+  const namedProjects = useAiConfig().config?.defaultGraphEmbedding != null && client.kind !== "mobile";
   const [status, setStatus] = useState<ProjectsState["status"]>("loading");
   const [projects, setProjects] = useState<Project[]>([]);
   const [archived, setArchived] = useState<Project[]>([]);
@@ -76,11 +79,14 @@ export function useProjectsState(): ProjectsState {
     // Two bounded requests: every project with its counts (open ones are derived, in the same order), and the active one.
     const [all, current] = await Promise.all([client.listProjects({ includeArchived: true }), client.getActiveProject()]);
     if (!alive.current) return;
-    setProjects(all.filter((project) => project.archivedAt === null));
-    setArchived(all.filter((project) => project.archivedAt !== null));
-    setActive(current);
+    const visible = !namedProjects ? all : all
+      .filter((project) => !project.isInbox || project.captureCount > 0 || project.objectCount > 0)
+      .map((project) => project.isInbox ? { ...project, name: translate("Previous captures") } : project);
+    setProjects(visible.filter((project) => project.archivedAt === null));
+    setArchived(visible.filter((project) => project.archivedAt !== null));
+    setActive(visible.find((project) => project.id === current.id) ?? null);
     setStatus("ready");
-  }, [client]);
+  }, [client, namedProjects]);
 
   useEffect(() => {
     let cancelled = false;

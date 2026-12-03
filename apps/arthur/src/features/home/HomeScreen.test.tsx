@@ -30,6 +30,15 @@ describe("HomeScreen", () => {
     expect(await screen.findByText("/Downloads/bean-shop-master.md")).toBeTruthy();
   });
 
+  it("says what the master document is and that a failed draft is requested once more", async () => {
+    const client = createPreviewClient();
+    const project = await client.createProject("Bean Shop");
+    await client.setActiveProject(project.id);
+    renderApp({ ...client, exportProjectMaster: vi.fn() });
+    const note = await screen.findByText(/numbered requirements and acceptance checks/);
+    expect(note.textContent).toContain("asks the AI once more");
+  });
+
   it("groups the ideas under the capture they came from, with the original words", async () => {
     const { client } = await seeded();
     renderApp(client);

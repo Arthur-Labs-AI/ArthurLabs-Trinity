@@ -45,7 +45,7 @@ async function inferCognitiveGraph(client: ArthurClient, project: string, isCurr
       throw new Error(translate("Graph analysis is blocked because provider usage exceeded its reservation."));
     }
     if (process.credentialsMissing) {
-      throw new Error(graphKeysNeededMessage(process.languageProvider));
+      throw new Error(graphKeysNeededMessage(process));
     }
     if (!process.embeddingReady) {
       return;
@@ -61,7 +61,14 @@ async function inferCognitiveGraph(client: ArthurClient, project: string, isCurr
       throw new Error(translate("The diagnostic graph budget is exhausted."));
     }
     if (!await authorize(graphConsentMessage(process, authorizedMicrousd)) || !isCurrent()) return;
-    await client.startGraphAnalysis(project, true, authorizedMicrousd, process.languageProvider);
+    try {
+      await client.startGraphAnalysis(project, true, authorizedMicrousd, process.languageProvider);
+    } catch (error) {
+      if (messageOf(error) === "graph_local_embedding_unavailable") {
+        throw new Error(translate("Local embeddings are unavailable. Check the model in Graph setup."));
+      }
+      throw error;
+    }
     process = await client.getGraphProcessing(project);
   }
   while (process.running && isCurrent()) {
@@ -186,7 +193,8 @@ export function useGraph(): GraphState {
   }, [client, refresh]);
 
   const infer = useCallback(async (objectIds?: string[]) => {
-    if (inferring) return;
+    // Phones view connections; asking a model for new ones happens on the computer.
+    if (client.kind === "mobile" || inferring) return;
     setInferring(true);
     setError(null);
     setNotice(null);

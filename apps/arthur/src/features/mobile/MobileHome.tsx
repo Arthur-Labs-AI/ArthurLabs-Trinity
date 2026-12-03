@@ -1,3 +1,4 @@
+import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { Capture, KnowledgeObject } from "@arthur/contracts";
 import { useNavigation } from "../../app/navigation";
@@ -10,7 +11,7 @@ import { AiOffNotice } from "../setup/AiOffNotice";
 import { ReviewNotice, heldMessage } from "../review/ReviewNotice";
 import { useReview } from "../review/review-context";
 import { useCaptures } from "../capture/captures-context";
-import type { VoiceFailure } from "../capture/use-captures";
+import { isVoiceBusy, type VoiceFailure } from "../capture/use-captures";
 import { useRelationIndex } from "../graph/relation-index";
 import { useKnowledge } from "../knowledge/knowledge-context";
 import type { OrganizeJob } from "../knowledge/use-knowledge";
@@ -30,8 +31,7 @@ const excerpt = (text: string, max = 160): string => {
 };
 
 /**
- * What each voice failure honestly means today. The native layer deletes the recording on every failure, so the copy
- * never offers a retry of the audio: the user has to speak again or type.
+ * A retryable failure can keep audio in app-private cache. Other failures offer a new recording or typing.
  */
 function describe(failure: VoiceFailure): { title: string; body: string; canRecord: boolean } {
   switch (failure.code) {
@@ -46,6 +46,8 @@ function describe(failure: VoiceFailure): { title: string; body: string; canReco
       return { title: translate("Couldn’t transcribe yet"), body: failure.message, canRecord: false };
     case "no_retained_recording":
       return { title: translate("That recording is gone"), body: failure.message, canRecord: true };
+    case "stt_on_device":
+      return { title: translate("Couldn’t transcribe"), body: failure.message, canRecord: true };
     case "stt_failed":
     case "stt_not_configured":
       return { title: translate("Couldn’t transcribe"), body: translate("{message} The recording isn’t kept, so say it again or type it.", { message: failure.message }), canRecord: failure.code === "stt_failed" };
@@ -128,6 +130,7 @@ function VoiceFailureCard({
 /** Variant C, the Speak page: a notebook page with Speak as the primary action and typing as the quiet alternative. */
 function SpeakPage() {
   const t = useT();
+  const captureOnly = useArthurClient().kind === "mobile";
   const { saving, save, voiceState, startVoice } = useCaptures();
   const { typing, setTyping } = useMobileNav();
   const [draft, setDraft] = useState("");
@@ -165,7 +168,7 @@ function SpeakPage() {
           <div className="skel" style={{ width: "78%" }} />
           <div className="skel" style={{ width: "54%" }} />
         </div>
-        <p className="m-fine-left">{t("Your recording is being turned into text. It isn’t kept.")}</p>
+        <p className="m-fine-left">{t("Arthur is turning your recording into text. The audio is deleted after transcription unless a retry is available.")}</p>
       </div>
     );
   }
@@ -192,7 +195,7 @@ function SpeakPage() {
             </button>
           )}
           {voice && (
-            <button type="button" className="m-micbtn" aria-label={t("Speak instead")} disabled={voiceState !== "idle"} onClick={() => { setTyping(false); void startVoice(); }}>
+            <button type="button" className="m-micbtn" aria-label={t("Speak instead")} disabled={isVoiceBusy(voiceState)} onClick={() => { setTyping(false); void startVoice(); }}>
               <Icon name="mic" />
             </button>
           )}
@@ -201,7 +204,7 @@ function SpeakPage() {
             {saving ? translate("Saving…") : translate("Capture")}
           </button>
         </div>
-        <p className="m-fine-left">{t("Saved first. Arthur organizes it after.")}</p>
+        <p className="m-fine-left">{captureOnly ? t("Saved on this device. Sync with your computer to organize it.") : t("Saved first. Arthur organizes it after.")}</p>
       </form>
     );
   }
@@ -212,7 +215,7 @@ function SpeakPage() {
         {t("Capture a thought…")}
       </button>
       <div className="m-acts">
-        <button type="button" className="m-speak" onClick={() => void startVoice()} disabled={voiceState !== "idle"}>
+        <button type="button" className="m-speak" onClick={() => void startVoice()} disabled={isVoiceBusy(voiceState)}>
           <Icon name="mic" />
           {t("Speak")}
         </button>
@@ -344,6 +347,7 @@ function Outcome({ capture, objects, job, ready, onRetry, organized, organizedEl
 
 function Stream() {
   const t = useT();
+  const captureOnly = useArthurClient().kind === "mobile";
   const { status, captures } = useCaptures();
   const { objects, jobs, distill, organizationLoaded, organized, status: knowledgeStatus, error: knowledgeError } = useKnowledge();
   const { active } = useProjects();
@@ -352,7 +356,9 @@ function Stream() {
   const { openIdea, openReview } = useMobileNav();
   const review = useReview();
 
-  const shown = captures.slice(0, RECENT);
+  const [shownLimit, setShownLimit] = useState(RECENT);
+  useEffect(() => setShownLimit(RECENT), [active?.id]);
+  const shown = captures.slice(0, captureOnly ? shownLimit : RECENT);
   const objectsOf = (captureId: string) => objects.filter((object) => object.provenance.captureId === captureId);
   const justOrganized = useJustOrganized(jobs, objectsOf);
 
@@ -375,7 +381,7 @@ function Stream() {
         <div className="m-state">
           <h2>{t("Nothing captured yet")}</h2>
           <p>
-            {t("Capture your first thought for")} {active?.isInbox ? translate("the Inbox") : (active?.name ?? translate("this project"))}{t(". Arthur turns it into ideas and keeps your original words next to them.")}
+            {t("Capture your first thought for")} {active?.isInbox ? translate("the Inbox") : (active?.name ?? translate("this project"))}{captureOnly ? t(". Sync with your computer to organize your captures.") : t(". Arthur turns it into ideas and keeps your original words next to them.")}
           </p>
         </div>
       )}
@@ -385,7 +391,7 @@ function Stream() {
           {group.captures.map((capture) => {
             const mine = objectsOf(capture.id);
             const drawn = justOrganized.has(capture.id);
-            const job = jobs.get(capture.id);
+            const job = captureOnly ? undefined : jobs.get(capture.id);
             return (
               <article key={capture.id} className={mine.length > 0 || job ? "m-group has-kids" : "m-group"} aria-label={translate("Capture {p0}", { p0: capture.id.slice(0, 8) })}>
                 <div className="m-cap-row">
@@ -422,12 +428,13 @@ function Stream() {
                     ))}
                   </div>
                 )}
-                <Outcome capture={capture} objects={mine} job={job} ready={knowledgeStatus === "ready" && organizationLoaded} onRetry={() => void distill(capture.id)} organized={drawn} organizedElsewhere={organized.has(capture.id)} held={review.heldFor(capture.id)} onReview={openReview} />
+                {captureOnly ? (mine.length === 0 && !organized.has(capture.id) ? <p className="m-fine-left">{t("Saved on this device. Sync with your computer to organize it.")}</p> : null) : <Outcome capture={capture} objects={mine} job={job} ready={knowledgeStatus === "ready" && organizationLoaded} onRetry={() => void distill(capture.id)} organized={drawn} organizedElsewhere={organized.has(capture.id)} held={review.heldFor(capture.id)} onReview={openReview} />}
               </article>
             );
           })}
         </div>
       ))}
+      {captureOnly && captures.length > shownLimit && <button type="button" className="m-pbtn" onClick={() => setShownLimit((limit) => limit + RECENT)}>{t("Show more captures")}</button>}
       {objects.length > 0 && <AllIdeas count={objects.length} />}
     </section>
   );
@@ -448,6 +455,7 @@ function AllIdeas({ count }: { count: number }) {
 
 export function MobileHome() {
   const t = useT();
+  const captureOnly = useArthurClient().kind === "mobile";
   const { voiceFailure, dismissVoiceFailure, startVoice, micPermission, retryVoice, discardVoice, openAppSettings } = useCaptures();
   const { typing, setTyping, micHint, openSettings, openReview } = useMobileNav();
   const [hidRecovery, setHidRecovery] = useState(false);
@@ -468,14 +476,14 @@ export function MobileHome() {
       {!typing && (
         <>
           <h1 className="m-hero">
-            {t("Your thoughts,")} <em>{t("expanded.")}</em>
+            {captureOnly ? t("Capture your thoughts.") : <>{t("Your thoughts,")} <em>{t("expanded.")}</em></>}
           </h1>
         </>
       )}
       <SpeakPage />
       {!typing && <AiOffNotice variant="mobile" onOpenSettings={openSettings} />}
-      {!typing && <ReviewNotice variant="mobile" onOpen={openReview} />}
-      {!typing && <AskEntry />}
+      {!captureOnly && !typing && <ReviewNotice variant="mobile" onOpen={openReview} />}
+      {!captureOnly && !typing && <AskEntry />}
       {micHint && !typing && voice && (
         <p className="m-hint" role="status">
           <Icon name="mic" small />

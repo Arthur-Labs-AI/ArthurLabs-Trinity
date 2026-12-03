@@ -682,3 +682,190 @@ fn cg25_revalidate_campaign() {
     }
     println!("CG25_REVALIDATED rows_changed={changed}");
 }
+
+/// Synthetic cases, excluded from both prompts. A directed dependency is
+/// scored only when its kind and orientation match after native validation.
+fn luna_prerequisite_cases() -> Vec<(&'static str, rsn::Request, Option<bool>)> {
+    let cases = [
+        (
+            "purpose",
+            "Track sample shipments",
+            "Build a tracker for the refrigerated sample shipments.",
+            "Ship refrigerated samples",
+            "Send refrigerated samples to the regional lab each week.",
+            Some(true),
+        ),
+        (
+            "reverse_direction",
+            "Daily work permits",
+            "Issue a daily work permit for each active site.",
+            "Check active permits",
+            "Show the valid daily permits before crews enter an active site.",
+            Some(false),
+        ),
+        (
+            "in_event",
+            "Record instrument readings",
+            "Record instrument readings during the evening calibration session.",
+            "Run evening calibration",
+            "Hold an evening calibration session for the instruments.",
+            Some(true),
+        ),
+        (
+            "options",
+            "Team input on retest dates",
+            "Ask the team to vote on the proposed retest dates.",
+            "Propose retest dates",
+            "Draft candidate dates for the next equipment retest.",
+            Some(true),
+        ),
+        (
+            "same_topic",
+            "Glossary for calibration",
+            "Publish a glossary of calibration terms.",
+            "Run evening calibration",
+            "Hold an evening calibration session for the instruments.",
+            None,
+        ),
+        (
+            "optional_help",
+            "Ship laboratory samples",
+            "Shipments can use the standard route sheet. Using the shared route planner is optional.",
+            "Maintain the shared route planner",
+            "Keep the shared route planner available to all departments.",
+            None,
+        ),
+        (
+            "different_referent",
+            "Track frozen samples",
+            "Build a tracker for frozen samples sent to the city lab.",
+            "Ship refrigerated samples",
+            "Send refrigerated samples to the regional lab each week.",
+            None,
+        ),
+        (
+            "sequence_only",
+            "Review the rehearsal",
+            "Review the rehearsal in the afternoon.",
+            "Have lunch",
+            "Schedule a midday lunch break for the rehearsal team.",
+            None,
+        ),
+    ];
+    cases
+        .into_iter()
+        .map(|(id, focus, focus_body, partner, partner_body, expected)| {
+            let focus = campaign_idea(
+                &format!("{id}#F"),
+                &serde_json::json!({"title":focus, "body":focus_body}),
+            )
+            .0;
+            let partner = campaign_idea(
+                &format!("{id}#P"),
+                &serde_json::json!({"title":partner, "body":partner_body}),
+            )
+            .0;
+            let request = rsn::Request {
+                id: uuid::Uuid::new_v4().to_string(),
+                focus,
+                partners: vec![rsn::Partner {
+                    idea: partner,
+                    hints: Vec::new(),
+                    retry_feedback: Vec::new(),
+                }],
+            };
+            (id, request, expected)
+        })
+        .collect()
+}
+
+#[test]
+fn luna_prerequisite_eval_cases_fit_the_real_wire_format() {
+    let cases = luna_prerequisite_cases();
+    assert!(cases
+        .iter()
+        .any(|(_, _, expected)| *expected == Some(false)));
+    assert!(cases.iter().any(|(_, _, expected)| expected.is_none()));
+    for (id, request, _) in cases {
+        request
+            .validate()
+            .unwrap_or_else(|error| panic!("{id}: {error:?}"));
+        let input = rsn::wire_input(&request);
+        assert!(
+            !input["focus"]["segments"].as_array().unwrap().is_empty(),
+            "{id}"
+        );
+        assert!(
+            !input["partners"][0]["segments"]
+                .as_array()
+                .unwrap()
+                .is_empty(),
+            "{id}"
+        );
+    }
+}
+
+#[test]
+#[ignore = "owner-authorized Luna A/B qualification; dispatches paid requests"]
+fn luna_prerequisite_prompt_ab() {
+    use crate::graph_v2::ontology::RelationKind;
+    use crate::providers::graph_app::AppReasoner;
+
+    assert_eq!(
+        std::env::var("ARTHUR_CG25_QUAL_APPROVED").as_deref(),
+        Ok("YES")
+    );
+    let cases = luna_prerequisite_cases();
+    let planned = (cases.len() * 2) as u32;
+    let approved: u32 = std::env::var("ARTHUR_CG25_SEM_EXPECTED")
+        .expect("predeclared request count")
+        .parse()
+        .unwrap();
+    assert_eq!(approved, planned);
+    let root = std::path::PathBuf::from(
+        std::env::var_os("ARTHUR_CG25_QUAL_ROOT").expect("qualification profile"),
+    );
+    assert!(root.is_absolute() && root.join("credentials").is_dir());
+    let ai = AiService::new(
+        AiConfigStore::new(root.join("ai/config.json")),
+        Arc::new(FileSecretStore::new(root.join("credentials"))),
+        None,
+    );
+    let meter = Arc::new(StepUsage::new(4_000_000, planned));
+    let baseline = AppReasoner::luna_v2_for_qualification(&ai, meter.clone(), true).unwrap();
+    let current = AppReasoner::luna_v2_for_qualification(&ai, meter.clone(), false).unwrap();
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    let mut hits = [0; 2];
+    let mut false_positives = [0; 2];
+
+    runtime.block_on(async {
+        for (index, (case, request, expected_focus)) in cases.iter().enumerate() {
+            for arm in [index % 2, 1 - index % 2] {
+                let reasoner = [&baseline, &current][arm];
+                let mut request = request.clone();
+                request.id = uuid::Uuid::new_v4().to_string();
+                let completion = reasoner.reason(&request).await.unwrap_or_else(|error| {
+                    panic!("{case} {}: {:?}", reasoner.descriptor().capability_version, error.reason)
+                });
+                let wire = rsn::decode(&completion.bytes).unwrap();
+                let outcome = rsn::validate_with(Contract::V2, &request, &wire).unwrap();
+                let dependencies: Vec<bool> = outcome.proposals.iter()
+                    .filter(|proposal| proposal.kind == RelationKind::DependsOn)
+                    .map(|proposal| proposal.source.object == request.focus.object)
+                    .collect();
+                if let Some(direction) = expected_focus {
+                    hits[arm] += usize::from(dependencies == [*direction]);
+                } else {
+                    false_positives[arm] += usize::from(!dependencies.is_empty());
+                }
+                println!("{case} {} expected_focus={expected_focus:?} dependencies={dependencies:?} rejected={} unresolved={}",
+                    reasoner.descriptor().capability_version, outcome.rejections.len(), outcome.unresolved.len());
+            }
+        }
+    });
+    println!("dependency hits baseline/current {hits:?}; false dependencies baseline/current {false_positives:?}");
+    assert!(hits[1] >= hits[0] && false_positives[1] <= false_positives[0]);
+}

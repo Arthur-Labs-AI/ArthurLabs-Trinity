@@ -10,8 +10,11 @@
  * Mirrors the native `AiConfig` (`src-tauri/src/providers/ai.rs`).
  */
 
+import type { GraphEmbeddingSelection } from "./cognitive-graph-v2";
+
 export const AI_PROVIDERS = ["openai", "drex", "opencode"] as const;
 export type AiProviderId = (typeof AI_PROVIDERS)[number];
+export type LanguageProviderId = Extract<AiProviderId, "openai" | "opencode">;
 
 /** What Arthur needs a cloud provider for. `tts` (voice output) reuses the provider account's credential like the others. */
 export const AI_CAPABILITIES = ["llm", "stt", "embeddings", "tts"] as const;
@@ -39,6 +42,7 @@ export interface AiCapabilityStatus {
 export interface AiConfig {
   /** First-run Setup was finished or skipped. Not a statement that anything is configured. */
   setupCompleted: boolean;
+  defaultGraphEmbedding?: GraphEmbeddingSelection | null;
   providers: AiProviderStatus[];
   capabilities: AiCapabilityStatus[];
 }
@@ -56,7 +60,7 @@ export interface ProviderTestResult {
   outcome: ProviderTestOutcome;
 }
 
-export const AI_ERROR_CODES = ["invalidCredentialFormat", "unknownProvider", "unknownCapability", "unsupportedVoiceOrModel", "storage"] as const;
+export const AI_ERROR_CODES = ["invalidCredentialFormat", "contributorConsentRequired", "credentialRequired", "providerSelectionNotSaved", "unknownProvider", "unknownCapability", "unsupportedVoiceOrModel", "storage"] as const;
 export type AiErrorCode = (typeof AI_ERROR_CODES)[number];
 
 export interface AiErrorPayload {
@@ -69,6 +73,9 @@ const isOneOf = <T extends string>(list: readonly T[], value: unknown): value is
 
 export function isAiConfig(value: unknown): value is AiConfig {
   if (!isRecord(value) || typeof value.setupCompleted !== "boolean" || !Array.isArray(value.providers) || !Array.isArray(value.capabilities)) return false;
+  const selection = value.defaultGraphEmbedding;
+  if (selection != null && (!isRecord(selection) || typeof selection.optionId !== "string" ||
+    selection.confirmed !== true || typeof selection.cloudConsent !== "boolean")) return false;
   return (
     value.providers.every((p) => isRecord(p) && isOneOf(AI_PROVIDERS, p.id) && typeof p.name === "string" && typeof p.hasCredential === "boolean") &&
     value.capabilities.every(
@@ -104,7 +111,7 @@ export function isCapabilityReady(config: AiConfig | null, capability: AiCapabil
 }
 
 /** The provider the first-run setup connects (it serves recognition, distillation and embeddings). */
-export const SETUP_PROVIDER: AiProviderId = "openai";
+export const SETUP_PROVIDER = "openai" as const;
 
 export function setupProvider(config: AiConfig): AiProviderStatus | undefined {
   return config.providers.find((provider) => provider.id === SETUP_PROVIDER);

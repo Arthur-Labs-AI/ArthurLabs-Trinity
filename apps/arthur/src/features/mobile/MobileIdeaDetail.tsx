@@ -7,6 +7,7 @@ import { RelationSwatch } from "../../components/RelationArt";
 import { SourceQuote } from "../../components/SourceQuote";
 import { formatMoment, relativeAge } from "../../components/format";
 import { useCaptures } from "../capture/captures-context";
+import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useGraphState } from "../graph/graph-context";
 import { useRelationIndex } from "../graph/relation-index";
 import { ORIGIN_LABELS as RELATION_ORIGIN_LABELS, relationVerbFrom } from "../graph/relation-style";
@@ -32,6 +33,7 @@ export function MobileIdeaDetail({ objectId }: { objectId: string }) {
   const { byObject } = useLineageSummaries();
   const index = useRelationIndex();
   const { infer, inferring, notice: graphNotice, error: graphError } = useGraphState();
+  const viewOnly = useArthurClient().kind === "mobile";
   const { go } = useNavigation();
   const { closePage, closeAllPages, setConnectionsView, openIdea } = useMobileNav();
   const object = objects.find((candidate) => candidate.id === objectId);
@@ -150,7 +152,7 @@ export function MobileIdeaDetail({ objectId }: { objectId: string }) {
             )}
           </div>
           {edges.length === 0 ? (
-            <p className="m-quiet">{t("No connections yet. Arthur can look for some.")}</p>
+            <p className="m-quiet">{viewOnly ? t("No connections yet. Find them on your computer, then sync.") : t("No connections yet. Arthur can look for some.")}</p>
           ) : (
             <ul>
               {edges.slice(0, 3).map((relation) => {
@@ -184,12 +186,12 @@ export function MobileIdeaDetail({ objectId }: { objectId: string }) {
               {t("All")} {edges.length} {t("connections")} <Icon name="chev" small />
             </button>
           )}
-          <div>
+          {!viewOnly && <div>
             <button type="button" className="m-tlink" onClick={() => void infer([object.id])} disabled={inferring || objects.length < 2}>
               <Icon name="wand" small />
               {inferring ? translate("Finding…") : translate("Find connections for this idea")}
             </button>
-          </div>
+          </div>}
           {graphNotice && (
             <p role="status" className="m-quiet">
               {graphNotice}

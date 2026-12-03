@@ -1,3 +1,4 @@
+import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useEffect, useRef } from "react";
 import { useKnowledge } from "../knowledge/knowledge-context";
 import { useAiConfig } from "../setup/ai-config-context";
@@ -18,7 +19,7 @@ export function AutoOrganize() {
   latest.current = distill;
   // Without a language-model credential there is nothing to organize WITH: the capture simply stays saved and "Not organized yet",
   // and can be organized later from Home once a key is connected. (While the configuration is unknown, organizing is attempted.)
-  const unavailable = ai.isUnavailable("llm");
+  const unavailable = useArthurClient().kind === "mobile" || ai.isUnavailable("llm");
 
   useEffect(() => (unavailable ? undefined : subscribe((capture) => void latest.current(capture.id))), [subscribe, unavailable]);
   return null;

@@ -1,22 +1,24 @@
+import { DefaultGraphEmbedding } from "../projects/GraphEmbeddingSetup";
 import { AutomaticConnectionsSetting } from "../graph/AutomaticConnectionsSetting";
-import { useState } from "react";
-import { AI_CAPABILITIES, type AiCapability, type AiCapabilityStatus, type AiProviderStatus, type ProviderTestResult } from "@arthur/contracts";
+import { useRef, useState } from "react";
+import { AI_CAPABILITIES, type AiCapability, type AiCapabilityStatus, type AiProviderStatus, type LanguageProviderId, type ProviderTestResult } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useSemanticRecall } from "../recall/use-semantic-recall";
 import { useSpeechSource } from "../speech/speech-context";
 import { useAiConfig } from "./ai-config-context";
 import { CAPABILITY_FALLBACK, CAPABILITY_LABEL, OUTCOME_DETAIL, OUTCOME_LABEL } from "./ai-copy";
 import { KeyForm } from "./KeyForm";
+import { VoiceRecognitionPanel } from "./VoiceRecognitionPanel";
 import "./ai.css";
 import { useT, translate } from "../../i18n";
 import { graphAnalysisDisclosureNote } from "../../i18n/graph-analysis-text";
+import { PROVIDER_SETTINGS_COPY } from "../../i18n/provider-settings-text";
 
 type Variant = "desktop" | "mobile";
 
 /**
- * Settings → AI & Voice. One row per capability: provider, model, status, Change, Test. The credential belongs to the provider
- * account, so Change and Remove act on that account and say which capabilities share it. A saved key is never displayed or
- * reconstructed: only "configured" is shown.
+ * Desktop groups providers by role. Capture devices show only the speech provider key in Cloud mode.
+ * Credential controls act on the provider account and show only whether its key is saved.
  */
 export function AiVoiceSettings({ variant }: { variant: Variant }) {
   const t = useT();
@@ -25,8 +27,14 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [removeError, setRemoveError] = useState<string | null>(null);
+  const [confirmContributor, setConfirmContributor] = useState(false);
+  const [switchError, setSwitchError] = useState<string | null>(null);
+  const [switching, setSwitching] = useState(false);
+  const [languageChanged, setLanguageChanged] = useState(false);
+  const testGeneration = useRef(0);
   const [tests, setTests] = useState<Partial<Record<AiCapability, ProviderTestResult | "running" | "failed">>>({});
   const mobile = variant === "mobile";
+  const captureOnly = client.kind === "mobile";
   const btn = mobile ? "m-pbtn" : "btn";
 
   if (ai.status === "loading") return <p role="status">{t("Reading the AI settings…")}</p>;
@@ -40,16 +48,41 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
 
   const config = ai.config;
   // Voice Capture only exists where the device can record; do not show a row that can never work here.
-  const rows = config.capabilities.filter((row) => (row.capability !== "stt" || client.capabilities.voiceCapture) && (row.capability !== "tts" || client.capabilities.speechOutput));
+  const rows = config.capabilities.filter((row) => {
+    if (row.capability === "stt") return client.capabilities.voiceCapture && ai.recognition?.mode === "cloud";
+    return !captureOnly && !mobile && (row.capability !== "tts" || client.capabilities.speechOutput);
+  });
+    const language = rows.find((row) => row.capability === "llm");
   const providerOf = (row: AiCapabilityStatus): AiProviderStatus | undefined => config.providers.find((p) => p.id === row.provider);
 
+  const resetTests = () => {
+    testGeneration.current += 1;
+    setTests({});
+  };
+
+  const chooseLanguage = async (provider: LanguageProviderId) => {
+    setSwitchError(null);
+    setSwitching(true);
+    try {
+      await ai.selectLanguageProvider(provider, provider === "opencode" ? true : undefined);
+      setConfirmContributor(false);
+      setLanguageChanged(true);
+      resetTests();
+    } catch (failure) {
+      setSwitchError(failure instanceof Error ? failure.message : translate("Could not save the text provider."));
+    } finally {
+      setSwitching(false);
+    }
+  };
+
   const runTest = async (capability: AiCapability) => {
+    const generation = testGeneration.current;
     setTests((current) => ({ ...current, [capability]: "running" }));
     try {
       const result = await ai.testProvider(capability);
-      setTests((current) => ({ ...current, [capability]: result }));
+      if (generation === testGeneration.current) setTests((current) => ({ ...current, [capability]: result }));
     } catch {
-      setTests((current) => ({ ...current, [capability]: "failed" }));
+      if (generation === testGeneration.current) setTests((current) => ({ ...current, [capability]: "failed" }));
     }
   };
 
@@ -57,81 +90,147 @@ export function AiVoiceSettings({ variant }: { variant: Variant }) {
     setRemoveError(null);
     try {
       await ai.deleteCredential(providerId);
-      setTests({});
+      resetTests();
       setConfirmRemove(null);
     } catch (failure) {
       setRemoveError(failure instanceof Error ? failure.message : translate("The key could not be removed."));
     }
   };
 
-  return (
-    <div className="ai" data-variant={variant}>
-      <p className="ai-lead">{t("Your knowledge stays on this device. Arthur uses an AI provider only for the requests below.")}</p>
-      {client.capabilities.voiceCapture && <p>{t("Speech is transcribed by a cloud speech service. The recording is deleted once it has been transcribed; only the text is kept.")}</p>}
-      <p>{t("Organizing a capture, and finding connections, send the text of your captures and ideas to a cloud model.")}</p>
-
-      {config.providers.map((provider) => {
-        const sharing = rows.filter((row) => row.provider === provider.id);
-        const open = editing === provider.id;
-        return (
-          <div className="ai-provider" key={provider.id} role="group" aria-label={provider.name}>
-            <div className="ai-provider-h">
-              <b>{provider.name}</b>
-              <span className="ai-key-state" data-configured={provider.hasCredential}>
-                {provider.hasCredential ? translate("{name} key •••••••• configured", { name: provider.name }) : translate("No {name} key", { name: provider.name })}
-              </span>
-            </div>
-            {provider.id === "drex" && (
-              <p className="ai-fine">{graphAnalysisDisclosureNote()}</p>
+  const renderProvider = (provider: AiProviderStatus, textOption = false) => {
+    const sharing = (mobile && !captureOnly ? config.capabilities : rows).filter((row) => row.provider === provider.id);
+    const open = editing === provider.id;
+    const active = textOption && language?.provider === provider.id;
+    const showLanguageTest = active && provider.hasCredential;
+    const alternative = textOption && !active && provider.hasCredential && provider.id !== "drex" ? provider.id : null;
+    const contributorConfirmation = confirmContributor && alternative === "opencode";
+    return (
+      <div className="ai-provider" key={provider.id} role="group" aria-label={provider.name}>
+        <div className="ai-provider-h">
+          <b>{provider.name}</b>
+          {active && provider.hasCredential && <span className="ai-active-provider">{t("Active for text")}</span>}
+          <span className="ai-key-state" data-configured={provider.hasCredential}>
+            {textOption
+              ? provider.hasCredential ? t("Key saved") : t("No key saved")
+              : provider.hasCredential ? translate("{name} key •••••••• configured", { name: provider.name }) : translate("No {name} key", { name: provider.name })}
+          </span>
+        </div>
+        {provider.id === "drex" && (
+          <p className="ai-fine">{graphAnalysisDisclosureNote()} {t("Thought Evolution also uses this key with its own permission.")}</p>
+        )}
+        {showLanguageTest && <p className="ai-fine">{language.models.join(", ")}</p>}
+        {open ? (
+          <KeyForm provider={provider.id} providerName={provider.name} variant={variant} submitLabel={provider.hasCredential ? translate("Replace key") : translate("Save key")} onSaved={() => {
+            setEditing(null);
+            if (textOption && provider.id === "opencode" && !active) setLanguageChanged(true);
+            resetTests();
+          }} onCancel={() => setEditing(null)} />
+        ) : (
+          <div className="ai-actions">
+            <button type="button" className={btn} disabled={switching} onClick={() => {
+              setConfirmContributor(false);
+              setEditing(provider.id);
+            }}>
+              {provider.hasCredential ? translate("Change key") : translate("Add key")}
+            </button>
+            {alternative && !contributorConfirmation && (
+              <button type="button" className="btn primary" disabled={switching} onClick={() => {
+                setSwitchError(null);
+                if (alternative === "opencode") setConfirmContributor(true);
+                else void chooseLanguage(alternative);
+              }}>
+                {translate("Use {name}", { name: provider.name })}
+              </button>
             )}
-            {provider.id === "opencode" && (
-              <p className="ai-fine">{t("Use your OpenCode Go key for Muse Spark 1.3 Contributor text generation.")}</p>
+            {showLanguageTest && (
+              <button type="button" className={btn} disabled={tests.llm === "running"} onClick={() => void runTest("llm")} aria-label={translate("Test {label}", { label: CAPABILITY_LABEL.llm })}>
+                {tests.llm === "running" ? t("Testing…") : t("Test")}
+              </button>
             )}
-            {open ? (
-              <KeyForm provider={provider.id} providerName={provider.name} variant={variant} submitLabel={provider.hasCredential ? translate("Replace key") : translate("Save key")} onSaved={() => { setEditing(null); setTests({}); }} onCancel={() => setEditing(null)} />
-            ) : (
-              <div className="ai-actions">
-                <button type="button" className={btn} onClick={() => setEditing(provider.id)}>
-                  {provider.hasCredential ? translate("Change key") : translate("Add key")}
-                </button>
-                {provider.hasCredential && confirmRemove !== provider.id && (
-                  <button type="button" className={`${btn} ghost`} onClick={() => setConfirmRemove(provider.id)}>
-                    {t("Remove key")}
-                  </button>
-                )}
-              </div>
-            )}
-            {confirmRemove === provider.id && (
-              <div className="ai-confirm" role="group" aria-label={translate("Remove the {name} key", { name: provider.name })}>
-                <p>
-                  {t("Remove the")} {provider.name} {t("key?")}{provider.id !== "opencode" && <> {provider.id === "drex" ? t("Cognitive Graph analysis") : sharing.map((row) => CAPABILITY_LABEL[row.capability]).join(", ")} {t("will stop working until you add a key. Your captures and ideas stay exactly as they are.")}</>}
-                </p>
-                {removeError && (
-                  <p role="alert" className={mobile ? "m-note-block err" : "alert"}>
-                    {removeError}
-                  </p>
-                )}
-                <div className="ai-actions">
-                  <button type="button" className={`${btn} primary`} onClick={() => void remove(provider.id)}>
-                    {t("Remove key")}
-                  </button>
-                  <button type="button" className={`${btn} ghost`} onClick={() => setConfirmRemove(null)}>
-                    {t("Keep")}
-                  </button>
-                </div>
-              </div>
+            {provider.hasCredential && confirmRemove !== provider.id && (
+              <button type="button" className={`${btn} ghost`} disabled={switching} onClick={() => {
+                setConfirmContributor(false);
+                setConfirmRemove(provider.id);
+              }}>
+                {t("Remove key")}
+              </button>
             )}
           </div>
-        );
-      })}
+        )}
+        {showLanguageTest && (
+          <TestResult result={tests.llm} variant={variant} openCode={provider.id === "opencode"} />
+        )}
+        {contributorConfirmation && (
+          <div className="ai-confirm" role="group" aria-label={t("OpenCode Go data use")}>
+            <p>{t("Meta may use submitted text and generated outputs to train its models.")}</p>
+            <div className="ai-actions">
+              <button type="button" className="btn primary" disabled={switching} onClick={() => void chooseLanguage("opencode")}>{t("Use OpenCode Go")}</button>
+              <button type="button" className="btn ghost" disabled={switching} onClick={() => setConfirmContributor(false)}>{t("Cancel")}</button>
+            </div>
+          </div>
+        )}
+        {confirmRemove === provider.id && (
+          <div className="ai-confirm" role="group" aria-label={translate("Remove the {name} key", { name: provider.name })}>
+            <p>
+              {t("Remove the")} {provider.name} {t("key?")}{" "}
+              {provider.id === "drex"
+                ? t("Cognitive Graph analysis and Thought Evolution will pause until a Drex key is saved.")
+                : provider.id !== "opencode" && !mobile
+                  ? PROVIDER_SETTINGS_COPY.removeVoiceAndEmbeddings
+                  : null}
+              {active && <> {t("Text generation will pause until you add a key or choose the other provider.")}</>}
+              {mobile && sharing.length > 0
+                ? <> {sharing.map((row) => CAPABILITY_LABEL[row.capability]).join(", ")} {t("will stop working until you add a key. Your captures and ideas stay exactly as they are.")}</>
+                : <> {t("Your captures and ideas stay exactly as they are.")}</>}
+            </p>
+            {removeError && (
+              <p role="alert" className={mobile ? "m-note-block err" : "alert"}>
+                {removeError}
+              </p>
+            )}
+            <div className="ai-actions">
+              <button type="button" className={`${btn} primary`} onClick={() => void remove(provider.id)}>
+                {t("Remove key")}
+              </button>
+              <button type="button" className={`${btn} ghost`} onClick={() => setConfirmRemove(null)}>
+                {t("Keep")}
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
 
-      <ul className="ai-rows">
-        {AI_CAPABILITIES.map((capability) => rows.find((row) => row.capability === capability)).filter((row): row is AiCapabilityStatus => row !== undefined).map((row) => (
+  return (
+    <div className="ai" data-variant={variant}>
+      {client.capabilities.voiceCapture && <VoiceRecognitionPanel buttonClass={btn} />}
+      {mobile ? config.providers.filter((provider) => !captureOnly || rows.some((row) => row.provider === provider.id)).map((provider) => renderProvider(provider)) : (
+        <>
+          <section className="ai-provider-group" aria-labelledby="ai-system-two">
+            <h4 id="ai-system-two">{t("System Two")} <span>{t("Text generation")}</span></h4>
+            <p>{PROVIDER_SETTINGS_COPY.textChoice}</p>
+            <p className="ai-fine">{t("These features send relevant text to the selected cloud provider.")}</p>
+            {config.providers.filter((provider) => provider.id !== "drex").map((provider) => renderProvider(provider, true))}
+            {switchError && <p role="alert" className="alert">{switchError}</p>}
+            {languageChanged && <p role="status">{t("Restart Arthur to use the selected provider in Thought Evolution.")}</p>}
+          </section>
+          <section className="ai-provider-group" aria-labelledby="ai-system-one">
+            <h4 id="ai-system-one">{t("System One")} <span>{t("Classification")}</span></h4>
+            {config.providers.filter((provider) => provider.id === "drex").map((provider) => renderProvider(provider))}
+          </section>
+          <p className="ai-fine">{PROVIDER_SETTINGS_COPY.voiceAndEmbeddings}</p>
+        </>
+      )}
+
+      {!mobile && <ul className="ai-rows">
+        {AI_CAPABILITIES.filter((capability) => capability !== "llm").map((capability) => rows.find((row) => row.capability === capability)).filter((row): row is AiCapabilityStatus => row !== undefined).map((row) => (
           <CapabilityRow key={row.capability} row={row} provider={providerOf(row)} variant={variant} test={tests[row.capability]} onChange={() => setEditing(row.provider)} onTest={() => void runTest(row.capability)} />
         ))}
-      </ul>
+      </ul>}
 
-      <AutomaticConnectionsSetting variant={variant} />
+      {!captureOnly && <DefaultGraphEmbedding />}
+      {!mobile && <AutomaticConnectionsSetting variant={variant} />}
     </div>
   );
 }

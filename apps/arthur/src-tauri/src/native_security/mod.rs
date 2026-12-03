@@ -63,3 +63,6 @@ pub(crate) use crate::sync_api::security_error::{canonical, Result, SecurityErro
 pub(crate) use crate::runtime::transport_candidate;
 #[cfg(test)]
 use crate::sync_api::security::signed;
+
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+pub(crate) mod apple;

@@ -172,7 +172,7 @@ pub(crate) fn sent_count(store: &CaptureStore) -> u64 {
         })
         .map_or(0, |n| n.max(0) as u64)
 }
-#[cfg(any(windows, target_os = "android"))]
+#[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
 fn untrusted<E>(_: E) -> Error {
     Error::Trust
 }
@@ -180,7 +180,7 @@ fn untrusted<E>(_: E) -> Error {
 /// other enabled member at the group's current epoch, and the journal origins registered to this device
 /// and to each member (a session moves the changes of both). A member that left the group is disabled,
 /// never deleted: what it sent stays retained. Safe to run before every session.
-#[cfg(any(windows, target_os = "android"))]
+#[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
 pub(crate) fn align_with_group(store: &CaptureStore) -> Result<()> {
     use super::{
         device_identity_store::OwnedDeviceIdentity,

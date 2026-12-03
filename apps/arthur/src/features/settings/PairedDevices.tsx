@@ -107,74 +107,135 @@ function AddressEditor({ current, onSave }: { current: string | undefined; onSav
   );
 }
 
-/** The paired devices with their key fingerprints, and a Test connection button for each other device. */
-export function PairedDevices({ refreshKey, onSynced }: { refreshKey: number; onSynced?: () => void }) {
+export function PairedDevices({ refreshKey, onSynced, onRemoved, onReconnected, variant }: {
+  refreshKey: number;
+  onSynced?: () => void;
+  onRemoved?: () => void;
+  onReconnected?: () => void;
+  variant: "mobile" | "desktop";
+}) {
   const t = useT();
-  const { view, results, testing, problem, test, saveAddress, syncFor, run, syncing, sync } = usePairedDevices(refreshKey, onSynced);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const { reconnecting, reconnectProblem, reconnect, removing, remove, view, results, testing, problem, test, saveAddress, syncFor, run, syncing, sync } = usePairedDevices(refreshKey, onSynced);
   if (view === null && problem === null) return null;
-  return (
-    <section aria-labelledby="paired-devices-heading" className="add-device">
+  const mobile = variant === "mobile";
+  const button = mobile ? "m-pbtn" : "btn";
+  const devices = view?.devices ?? [];
+  const peers = devices.filter((device) => !device.thisDevice);
+  const removedDevices = view?.removed ?? [];
+  // `refreshKey` is how many devices the sync status says are paired. With none paired and none removed there is nothing to show.
+  const showPaired = refreshKey > 0 || peers.length > 0 || view === null;
+  if (!showPaired && removedDevices.length === 0) return null;
+  const local = devices.find((device) => device.thisDevice);
+  const nearLimit = view !== null && peers.length > 0 && view.receivedLimit > 0 && view.receivedUsed * 10 >= view.receivedLimit * 8;
+
+  const pairedSection = (
+    <section aria-labelledby="paired-devices-heading" className={mobile ? "add-device m-sync-peers" : "sync-peers"}>
       <h4 id="paired-devices-heading">{translate(PAIRED_HEADING)}</h4>
-      {view !== null && view.devices.length > 0 && <p className="note">{translate(PAIRED_INTRO)}</p>}
-      {view !== null && view.devices.length > 1 && <p className="note">{translate(SYNC_SCOPE)}</p>}
-      {view !== null && view.devices.length > 1 && view.receivedLimit > 0 && (
+      {peers.length > 0 && <p className="note">{t("Open Arthur on both devices and connect them to the same Wi-Fi.")}</p>}
+      {nearLimit && view && (
         <p className="note">
-          {receivedLine(view.receivedUsed, view.receivedLimit)}
-          {view.receivedUsed >= view.receivedLimit ? ` ${translate(RECEIVED_FULL)}` : view.receivedUsed * 10 >= view.receivedLimit * 8 ? ` ${translate(RECEIVED_NEAR)}` : ""}
+          {receivedLine(view.receivedUsed, view.receivedLimit)}{" "}
+          {translate(view.receivedUsed >= view.receivedLimit ? RECEIVED_FULL : RECEIVED_NEAR)}
         </p>
       )}
-      {view !== null && <p className="note">{PAIRED_LISTENING[view.listening]}</p>}
-      {view !== null && view.devices.length > 0 && (
+      {view?.listening === "unavailable" && <p className="note">{PAIRED_LISTENING.unavailable}</p>}
+      {peers.length > 0 && (
         <ul className="paired-list">
-          {view.devices.map((device) => {
+          {peers.map((device) => {
             const result = results[device.fingerprint];
             return (
               <li key={device.fingerprint}>
-                <dl className="kv">
-                  <dt>{t("Name")}</dt>
-                  <dd>{device.thisDevice ? translate(PAIRED_THIS_DEVICE) : (device.name ?? translate(PAIRED_UNKNOWN_NAME))}</dd>
-                  <dt>{t("Key fingerprint")}</dt>
-                  <dd>{groupFingerprint(device.fingerprint)}</dd>
-                  {device.address !== undefined && (
-                    <>
-                      <dt>{device.thisDevice ? translate("Address") : translate("Last seen at")}</dt>
-                      <dd>{device.address}</dd>
-                    </>
-                  )}
-                </dl>
-                {!device.thisDevice && (
-                  <>
-                    <p>
-                      <button type="button" className="btn primary" disabled={syncing} onClick={() => void sync(device.fingerprint)}>
-                        {syncing && syncFor === device.fingerprint ? translate("Syncing…") : translate("Sync now")}
-                      </button>{" "}
-                      <button type="button" className="btn" disabled={testing !== null} onClick={() => void test(device.fingerprint)}>
-                        {testing === device.fingerprint ? translate("Testing…") : translate("Test connection")}
-                      </button>
-                    </p>
-                    {run !== null && syncFor === device.fingerprint && (
-                      <p role="status" className={run.state === "failed" ? "alert" : undefined}>
-                        {describeRun(run)}
-                      </p>
-                    )}
-                    {result !== undefined && (
-                      <p role="status" className={result.result === "ok" ? undefined : "alert"}>
-                        {describeTest(result)}
-                      </p>
-                    )}
-                    <AddressEditor current={device.address} onSave={(address) => saveAddress(device.fingerprint, address)} />
-                  </>
+                <div className="sync-peer-row">
+                  <strong>{device.name ?? translate(PAIRED_UNKNOWN_NAME)}</strong>
+                  <button type="button" className={`${button} primary`} disabled={syncing || testing !== null || removing !== null} onClick={() => void sync(device.fingerprint)}>
+                    {syncing && syncFor === device.fingerprint ? t("Syncing…") : t("Sync now")}
+                  </button>
+                  <button type="button" className={button} disabled={syncing || testing !== null || removing !== null} onClick={() => setConfirming(device.fingerprint)}>
+                    {t("Remove device")}
+                  </button>
+                </div>
+                {confirming === device.fingerprint && (
+                  <div role="group" aria-label={t("Remove device")}>
+                    <p>{t("Remove {name} from this device? Sync with it will stop here. Already received items will stay. You can reconnect it later.", { name: device.name ?? translate(PAIRED_UNKNOWN_NAME) })}</p>
+                    <div className="sync-peer-row">
+                      <button type="button" className={button} disabled={removing !== null} onClick={() => setConfirming(null)}>{t("Cancel")}</button>
+                      <button type="button" className={button} disabled={syncing || testing !== null || removing !== null} onClick={() => {
+                        void remove(device.fingerprint).then((removed) => {
+                          if (removed) { setConfirming(null); onRemoved?.(); }
+                        });
+                      }}>{removing === device.fingerprint ? t("Removing…") : t("Confirm removal")}</button>
+                    </div>
+                  </div>
                 )}
+                {run !== null && syncFor === device.fingerprint && (
+                  <p role="status" className={run.state === "failed" ? "alert" : undefined}>{describeRun(run)}</p>
+                )}
+                <details className="sync-device-details">
+                  <summary>{t("Connection details")}</summary>
+                  <dl className="kv">
+                    <dt>{t("Key fingerprint")}</dt>
+                    <dd>{groupFingerprint(device.fingerprint)}</dd>
+                    {device.address !== undefined && <><dt>{t("Last seen at")}</dt><dd>{device.address}</dd></>}
+                  </dl>
+                  <button type="button" className={button} disabled={testing !== null || syncing || removing !== null} onClick={() => void test(device.fingerprint)}>
+                    {testing === device.fingerprint ? t("Testing…") : t("Test connection")}
+                  </button>
+                  {result !== undefined && <p role="status" className={result.result === "ok" ? undefined : "alert"}>{describeTest(result)}</p>}
+                  <AddressEditor current={device.address} onSave={(address) => saveAddress(device.fingerprint, address)} />
+                </details>
               </li>
             );
           })}
         </ul>
       )}
-      {problem !== null && (
-        <p role="alert" className="alert">
-          {problem}
-        </p>
+      {local && (
+        <details className="sync-device-details">
+          <summary>{translate(PAIRED_THIS_DEVICE)}</summary>
+          <dl className="kv">
+            <dt>{t("Key fingerprint")}</dt>
+            <dd>{groupFingerprint(local.fingerprint)}</dd>
+            {local.address !== undefined && <><dt>{t("Address")}</dt><dd>{local.address}</dd></>}
+          </dl>
+        </details>
       )}
+      {!mobile && view && (
+        <details className="sync-device-details">
+          <summary>{t("How sync works")}</summary>
+          <p className="note">{translate(SYNC_SCOPE)}</p>
+          <p className="note">{translate(PAIRED_INTRO)}</p>
+          {!nearLimit && view.receivedLimit > 0 && <p className="note">{receivedLine(view.receivedUsed, view.receivedLimit)}</p>}
+          {view.listening !== "unavailable" && <p className="note">{PAIRED_LISTENING[view.listening]}</p>}
+        </details>
+      )}
+      {problem !== null && <p role="alert" className="alert">{problem}</p>}
     </section>
+  );
+  const removedSection = (
+    <section aria-labelledby="removed-devices-heading" className={mobile ? "add-device m-sync-peers" : "sync-peers"}>
+      <h4 id="removed-devices-heading">{t("Removed devices")}</h4>
+      <p className="note">{t("Reconnecting resumes sync with it on this device. If it was also removed on the other device, reconnect it there too.")}</p>
+      <ul className="paired-list">
+        {removedDevices.map((device) => (
+          <li key={device.fingerprint}>
+            <div className="sync-peer-row">
+              <strong>{device.name ?? translate(PAIRED_UNKNOWN_NAME)}</strong>
+              <button type="button" className={`${button} primary`} disabled={reconnecting !== null} onClick={() => {
+                void reconnect(device.fingerprint).then((reconnected) => {
+                  if (reconnected) onReconnected?.();
+                });
+              }}>{reconnecting === device.fingerprint ? t("Reconnecting…") : t("Reconnect")}</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {reconnectProblem !== null && <p role="alert" className="alert">{reconnectProblem}</p>}
+    </section>
+  );
+  return (
+    <>
+      {showPaired && pairedSection}
+      {removedDevices.length > 0 && removedSection}
+    </>
   );
 }

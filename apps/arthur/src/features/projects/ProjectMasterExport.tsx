@@ -39,6 +39,9 @@ export function ProjectMasterExport({ projectId, projectName }: { projectId: str
       <p className="note">
         {t("Send")} {projectName}{t("’s captures, ideas, revision history and connections within the project to")} {provider} {t("for synthesis. Arthur saves the Markdown file to Downloads.")}
       </p>
+      <p className="note">
+        {t("The file is a build brief with numbered requirements and acceptance checks that Arthur Trinity can work from. It is written in English; your own names and terms stay as you wrote them. If the first draft fails Arthur's checks, it asks the AI once more.")}
+      </p>
       <button type="button" className="btn" disabled={state.status === "running"} onClick={() => void generate()}>
         {state.status === "running" ? translate("Generating master document…") : translate("Generate master Markdown")}
       </button>

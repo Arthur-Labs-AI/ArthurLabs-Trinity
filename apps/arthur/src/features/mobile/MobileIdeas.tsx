@@ -1,3 +1,4 @@
+import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useEffect, useMemo, useState } from "react";
 import { KNOWLEDGE_OBJECT_KINDS, type KnowledgeObject, type KnowledgeObjectKind } from "@arthur/contracts";
 import { Icon, KIND_PLURALS, KindGlyph } from "../../components/icons";
@@ -21,6 +22,7 @@ function IdeaMargin({ object, age }: { object: KnowledgeObject; age: string }) {
 }
 
 export function MobileIdeas() {
+  const viewOnly = useArthurClient().kind === "mobile";
   const t = useT();
   const { objects, status, error } = useKnowledge();
   const { ensure } = useCaptures();
@@ -87,7 +89,7 @@ export function MobileIdeas() {
         {status === "ready" && objects.length === 0 && (
           <div className="m-state">
             <h2>{t("No ideas yet")}</h2>
-            <p>{t("Capture a thought and Arthur organizes it into ideas, tasks, decisions and questions, each pointing back at your exact words.")}</p>
+            <p>{viewOnly ? t("Ideas and connections organized on your computer appear here after syncing.") : t("Capture a thought and Arthur organizes it into ideas, tasks, decisions and questions, each pointing back at your exact words.")}</p>
             <button type="button" className="m-pbtn primary" onClick={capture}>
               {t("Capture a thought")}
             </button>

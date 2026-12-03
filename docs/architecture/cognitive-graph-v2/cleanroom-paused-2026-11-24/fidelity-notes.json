@@ -1,0 +1,16 @@
+{
+ "review_basis":"Independent assistant comparison of all 40 original bodies and all 103 fresh projected statements, predicates, modalities and qualifiers. These are qualitative findings, not a gold benchmark or a statistical accuracy estimate.",
+ "findings":[
+  {"source_numbers":[11,20,36],"finding":"No usable projection: source 11 provider timeout; sources 20 and 36 invalid citation. Native failed states and attempt fences retained."},
+  {"source_numbers":[18,19],"finding":"Old governing routing rule, its baseline effect and cost effect are split into separate propositions. November cancellation, local-first and conditional cloud use are separate. This prevents treating old explanatory effects as the selected governing endpoint; current rules are nevertheless projected as fact, a potential conservative supersession hold."},
+  {"source_numbers":[27],"finding":"The rationale which supports the requirement is represented as a requirement claim anchored only to the embedded requirement. The causal support predicate is omitted from that selected assertion. The clean-checkout failure uses the pronoun both with no antecedent body context, which weakens standalone interpretation."},
+  {"source_numbers":[26],"finding":"Testing and command attachment are split faithfully, but the short statements omit the before-publication timing and the draft statement omits while checks are unavailable. These qualifiers remain in exact anchors/context, not in structured conditions/time. Reference evaluation retains the compound original as two fresh counterparts."},
+  {"source_numbers":[24],"finding":"The local-training duration remains in the exact full anchor and structured time despite a shorter statement. The training/telemetry scope sentence remains distinct."},
+  {"source_numbers":[12],"finding":"The cached-notes scope sentence retains its own applies predicate rather than inheriting the opening action. Its statement resolves the ban in prose; native predicate focus must still bind only the selected applies assertion."},
+  {"source_numbers":[34],"finding":"Identifier preservation and no-repeat request behavior are split into separate claims. The explicit therefore-supports-unknown-result rationale is not separately projected; retained-steps visibility is available as an observation."},
+  {"source_numbers":[3,21,16,17,13],"finding":"The necessary checkpoint/ownership/access/consent and idempotent identifier requirements remain present in source anchors and relevant conditions. Model choice is separated from authorization."},
+  {"source_numbers":[14,15],"finding":"The pilot retains six-laptop, 31/32 single-file scope and the multi-file context-loss observation. The local-model adequacy statement remains limited to short single-file offline summaries."},
+  {"source_numbers":[10,35],"finding":"Very short or copular projected predicates (e.g. can, is) carry much of their meaning in statement/value. Native typed focus may conservatively fail to align such predicates; do not treat structural validity as semantic completeness."}
+ ],
+ "overall":"No hand-edited projection or synthetic repair is inserted. Exact citation validity is a necessary structural guarantee, while modality, rationale and standalone qualifier fidelity remain imperfect. These limitations count against dependable diagnostic qualification."
+}

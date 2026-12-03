@@ -26,6 +26,7 @@ pub struct AiConfigFile {
     /// False when the file is absent or unreadable.
     pub exists: bool,
     pub setup_completed: bool,
+    pub default_graph_embedding: Option<crate::graph_v2::project::Selection>,
     bindings: BTreeMap<String, String>,
     tts_model: Option<String>,
     tts_voice: Option<String>,
@@ -71,6 +72,7 @@ impl AiConfigStore {
         let absent = AiConfigFile {
             exists: false,
             setup_completed: false,
+            default_graph_embedding: None,
             bindings: BTreeMap::new(),
             tts_model: None,
             tts_voice: None,
@@ -109,6 +111,9 @@ impl AiConfigStore {
                 .get("setupCompleted")
                 .and_then(Value::as_bool)
                 .unwrap_or(false),
+            default_graph_embedding: value
+                .get("defaultGraphEmbedding")
+                .and_then(|selection| serde_json::from_value(selection.clone()).ok()),
             bindings,
             tts_model: text("model"),
             tts_voice: text("voice"),
@@ -135,16 +140,31 @@ impl AiConfigStore {
         self.write(completed, &current)
     }
 
-    pub fn select_opencode(&self) -> io::Result<()> {
+    pub fn select_language_provider(&self, provider: ProviderId) -> io::Result<()> {
+        if !provider.supports(Capability::Llm) {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
         let _guard = self
             .lock
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
         let mut current = self.read();
-        current.bindings.insert(
-            Capability::Llm.as_str().into(),
-            ProviderId::OpenCode.as_str().into(),
-        );
+        current
+            .bindings
+            .insert(Capability::Llm.as_str().into(), provider.as_str().into());
+        self.write(current.setup_completed, &current)
+    }
+
+    pub fn set_default_graph_embedding(
+        &self,
+        selection: crate::graph_v2::project::Selection,
+    ) -> io::Result<()> {
+        let _guard = self
+            .lock
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let mut current = self.read();
+        current.default_graph_embedding = Some(selection);
         self.write(current.setup_completed, &current)
     }
 
@@ -161,7 +181,7 @@ impl AiConfigStore {
                 )
             })
             .collect();
-        let body = json!({ "version": FILE_VERSION, "setupCompleted": completed, "bindings": bindings, "tts": { "model": current.tts_model(), "voice": current.tts_voice() } });
+        let body = json!({ "version": FILE_VERSION, "setupCompleted": completed, "defaultGraphEmbedding": current.default_graph_embedding, "bindings": bindings, "tts": { "model": current.tts_model(), "voice": current.tts_voice() } });
         let temporary = self.path.with_extension("tmp");
         fs::write(
             &temporary,
@@ -201,6 +221,26 @@ mod tests {
         let raw = fs::read_to_string(&path).unwrap();
         assert!(raw.contains("setupCompleted") && raw.contains("\"stt\": \"openai\""));
         assert!(!raw.to_lowercase().contains("key"), "{raw}");
+    }
+
+    #[test]
+    fn default_graph_embedding_survives_other_setup_writes_and_restart() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("ai.json");
+        let store = AiConfigStore::new(path.clone());
+        let selection = crate::graph_v2::project::Selection {
+            option_id: "openai-small".into(),
+            confirmed: true,
+            cloud_consent: true,
+        };
+        store
+            .set_default_graph_embedding(selection.clone())
+            .unwrap();
+        store.set_setup_completed(true).unwrap();
+        store.refresh().unwrap();
+        let reopened = AiConfigStore::new(path).read();
+        assert_eq!(reopened.default_graph_embedding, Some(selection));
+        assert!(reopened.setup_completed);
     }
 
     #[test]

@@ -66,6 +66,30 @@ const FAILED_PREVIOUS_DREX_PAIRS: &str = "SELECT pair.id, owner.object_id
         WHERE q.run_id=r.id AND candidate.value=pair.candidate_id
         AND q.state IN ('in_flight','uncertain'))";
 
+/// Settled sources that focused a still-current idea pair which a retired
+/// reasoner version resolved or whose answers it rejected (a later version may
+/// accept them). Each gets one new job; the re-run re-owns the
+/// pair under the current version, so it no longer matches afterwards.
+fn outdated_reasoner_sources() -> String {
+    let retired = crate::providers::graph_app::RETIRED_REASONERS_V2
+        .iter()
+        .map(|v| format!("'{v}'"))
+        .collect::<Vec<_>>()
+        .join(",");
+    format!(
+        "SELECT s.object_id
+    FROM cg2_evolution_sources s
+    JOIN cg25_reasoner_requests r ON r.project_id=s.project_id AND r.focus_object=s.object_id
+    JOIN cg25_idea_pairs pair ON pair.owner_request=r.id AND pair.project_id=s.project_id
+    JOIN knowledge_objects lo ON lo.id=pair.low_object AND lo.project_id=pair.project_id
+        AND lo.current_revision_id=pair.low_revision
+    JOIN knowledge_objects hi ON hi.id=pair.high_object AND hi.project_id=pair.project_id
+        AND hi.current_revision_id=pair.high_revision
+    WHERE s.project_id=?1 AND s.generation=s.consumed
+    AND r.state='finished' AND pair.state IN ('resolved','failed') AND r.operation IN ({retired})"
+    )
+}
+
 // Existing semantic rejections get one new job when structured repair is available.
 const UNREPAIRED_REASONER_SOURCES: &str = "SELECT s.object_id
     FROM cg2_evolution_sources s
@@ -722,7 +746,10 @@ impl CaptureStore {
     pub(crate) fn reasoner_repair_available(&self, project: &str) -> Result<bool> {
         let c = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
         Ok(c.query_row(
-            &format!("SELECT EXISTS({UNREPAIRED_REASONER_SOURCES})"),
+            &format!(
+                "SELECT EXISTS({UNREPAIRED_REASONER_SOURCES} UNION {})",
+                outdated_reasoner_sources()
+            ),
             [project],
             |row| row.get(0),
         )?)
@@ -734,7 +761,8 @@ impl CaptureStore {
                 c.execute(
                     &format!(
                         "UPDATE cg2_evolution_sources SET generation=generation+1,cause='resumed'
-                        WHERE project_id=?1 AND object_id IN ({UNREPAIRED_REASONER_SOURCES})"
+                        WHERE project_id=?1 AND object_id IN ({UNREPAIRED_REASONER_SOURCES} UNION {})",
+                        outdated_reasoner_sources()
                     ),
                     [project],
                 )?;
@@ -2032,13 +2060,11 @@ impl CaptureStore {
                             object: side.snapshot.key.object.0.clone(),
                             revision: side.snapshot.key.revision.0.clone(),
                         };
-                    if super::graph_v25_reasoner::retry_feedback(
-                        &c,
-                        &e.project,
-                        &endpoint(&o.input.a),
-                        &endpoint(&o.input.b),
-                    )?
-                    .is_empty()
+                    let (a, b) = (endpoint(&o.input.a), endpoint(&o.input.b));
+                    if super::graph_v25_reasoner::retry_feedback(&c, &e.project, &a, &b)?.is_empty()
+                        && !super::graph_v25_reasoner::judged_by_retired_version(
+                            &c, &e.project, &a, &b,
+                        )?
                     {
                         continue;
                     }

@@ -1,13 +1,18 @@
 {
   "build": {
-    "beforeBuildCommand": "VITE_MAC_APP_STORE=true npm run build -- --outDir src-tauri/target/frontend-mac-app-store",
+    "beforeBuildCommand": "node scripts/prepare-mac-models.mjs && VITE_MAC_APP_STORE=true npm run build -- --outDir src-tauri/target/frontend-mac-app-store",
     "frontendDist": "target/frontend-mac-app-store",
     "features": ["mac-app-store"]
   },
   "bundle": {
     "category": "Productivity",
+    "resources": {
+      "target/store-models/qwen3-embedding-0.6b.gguf": "models/qwen3-embedding-0.6b.gguf",
+      "target/store-models/whisper-base-q5_1.bin": "models/whisper-base-q5_1.bin",
+      "store-notices/": "notices/"
+    },
     "macOS": {
-      "bundleVersion": "1",
+      "bundleVersion": "3",
       "entitlements": "AppStore.entitlements"
     }
   }

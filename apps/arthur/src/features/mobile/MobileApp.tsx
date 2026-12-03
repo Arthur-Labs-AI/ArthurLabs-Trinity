@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { useNavigation, type Screen } from "../../app/navigation";
 import { WorkspaceSwitcher } from "../../app/WorkspaceSwitcher";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { NexusStudio } from "../studio/NexusStudio";
+import { SentrySetup } from "../studio/SentrySetup";
+import { TRINITY_PAGES } from "../../app/trinity-pages";
 import { Icon, Mark, type IconName } from "../../components/icons";
 import { useAsk } from "../recall/ask-context";
 import { useCaptures } from "../capture/captures-context";
@@ -23,7 +25,7 @@ import { useViewport } from "./use-viewport";
 import "./mobile.css";
 import { useT, translate, msg } from "../../i18n";
 
-type Tab = Exclude<Screen, "settings" | "review" | "studio">;
+type Tab = Exclude<Screen, "settings" | "review" | "studio" | "sentry">;
 const LEFT: { screen: Tab; label: string; icon: IconName }[] = [
   { screen: "home", label: msg("Home"), icon: "home" },
   { screen: "ideas", label: msg("Ideas"), icon: "ideas" },
@@ -67,45 +69,42 @@ function pad(n: number): string {
 /** A recording is a moment, not a state of a form: it takes the whole screen and hides the bar. */
 function Recording() {
   const t = useT();
-  const { voiceState, stopVoice, cancelVoice } = useCaptures();
+  const captureOnly = useArthurClient().kind === "mobile";
+  const { voiceState, voiceMode, voiceSample, stopVoice, cancelVoice } = useCaptures();
   const { go } = useNavigation();
-  const [seconds, setSeconds] = useState(0);
-  const live = voiceState === "recording";
-
-  useEffect(() => {
-    if (!live) {
-      setSeconds(0);
-      return;
-    }
-    const started = Date.now();
-    const id = window.setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 500);
-    return () => window.clearInterval(id);
-  }, [live]);
+  const seconds = Math.floor(voiceSample.elapsedMs / 1000);
+  const live = voiceState === "recording" && voiceSample.phase === "recording";
+  const canFinish = live || voiceState === "ready";
+  const label = voiceState === "ready" ? t("Recording limit reached") :
+    voiceState === "requesting_permission" ? t("Requesting microphone permission…") :
+    voiceState === "cancelling" ? t("Discarding recording…") :
+      voiceState === "starting" ? t("Starting the microphone…") :
+        live ? t("Listening") : t("Finalizing recording…");
 
   return (
     <div className="m-rec" role="dialog" aria-modal="true" aria-label={t("Recording")}>
       <div className="m-rec-top">
-        <button type="button" className="m-pbtn ghost" onClick={() => void cancelVoice()} disabled={!live}>
+        <button type="button" className="m-pbtn ghost" onClick={() => void cancelVoice()} disabled={!canFinish}>
           <Icon name="x" />
           {t("Discard")}
         </button>
       </div>
       <div className="m-rec-mid">
         <div className="m-rec-thread" aria-hidden="true" />
-        <div className="m-rec-live" aria-hidden="true" />
+        {live && <div className="m-rec-live" aria-hidden="true" style={{ "--mic-level": voiceSample.level } as CSSProperties} />}
         <p className="m-rec-label" role="status">
-          {live ? translate("Listening") : translate("Starting the microphone…")}
+          {label}
         </p>
         <div className="m-rec-clock" role="timer" aria-label={translate("{p0} minutes {p1} seconds", { p0: Math.floor(seconds / 60), p1: seconds % 60 })}>
           {Math.floor(seconds / 60)}:{pad(seconds % 60)}
         </div>
-        <p className="m-rec-cue">{t("Say it however it comes. Arthur organizes it after.")}</p>
+        <p className="m-rec-cue">{captureOnly ? t("Capture now. Organize on your computer after syncing.") : t("Say it however it comes. Arthur organizes it after.")}</p>
       </div>
       <div className="m-rec-bottom">
         <button
           type="button"
           className="m-rec-stop"
-          disabled={!live}
+          disabled={!canFinish}
           onClick={() => {
             go("home");
             void stopVoice();
@@ -114,7 +113,9 @@ function Recording() {
           <i aria-hidden="true" />
           {t("Stop and save")}
         </button>
-        <p className="m-rec-fine">{t("Audio is sent for transcription and isn’t kept.")}</p>
+        <p className="m-rec-fine">{voiceMode === "cloud"
+          ? t("Audio is sent for transcription. If retry is available, Arthur can keep the audio on this device for up to 15 minutes.")
+          : t("Audio stays on this device for transcription and is deleted afterwards.")}</p>
       </div>
     </div>
   );
@@ -161,25 +162,28 @@ function TabBar() {
 
 function Frame() {
   const t = useT();
-  const { mode, screen } = useNavigation();
-  const { nexusStudio } = useArthurClient();
+  const { mode, screen, go } = useNavigation();
+  const client = useArthurClient();
+  const { nexusStudio, sentrySetup } = client;
+  const captureOnly = client.kind === "mobile";
   const trinity = mode === "trinity" && Boolean(nexusStudio);
   const { pages, typing, projectSheet, openAsk } = useMobileNav();
   const { requestFocus } = useAsk();
   const { voiceState, voiceFailure, discardVoice } = useCaptures();
   const { height, keyboardOpen } = useViewport();
   const top = pages.at(-1);
-  const tab: Tab = screen === "settings" || screen === "review" || screen === "studio" ? "home" : screen;
-  const recording = voiceState === "recording" || voiceState === "starting";
+  const tab: Tab = screen === "settings" || screen === "review" || screen === "studio" || screen === "sentry" ? "home" : screen;
+  const recording = voiceState === "recording" || voiceState === "ready" || voiceState === "starting" || voiceState === "requesting_permission" ||
+    voiceState === "finalizing" || (voiceState === "cancelling" && voiceFailure?.code !== "stt_retryable");
   // The retry card lives on Home. Leaving Home (another tab, a page, Settings) leaves the retry flow, and the
   // recording kept for it is deleted: it is never held for a user who has gone elsewhere.
   const retryOpenHere = !trinity && voiceFailure?.code === "stt_retryable" && tab === "home" && top === undefined;
   useEffect(() => {
-    if (voiceFailure?.code === "stt_retryable" && !retryOpenHere && voiceState === "idle") void discardVoice();
+    if (voiceFailure?.code === "stt_retryable" && !retryOpenHere && voiceState === "retryable") void discardVoice();
   }, [voiceFailure, retryOpenHere, voiceState, discardVoice]);
   // A narrow desktop window gets this shell too, and its keyboard still reaches Ask Arthur.
   useEffect(() => {
-    if (trinity) return;
+    if (trinity || captureOnly) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (!isAskShortcut(event)) return;
       event.preventDefault();
@@ -188,7 +192,7 @@ function Frame() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [trinity, openAsk, requestFocus]);
+  }, [trinity, captureOnly, openAsk, requestFocus]);
   const hideBar = trinity || keyboardOpen || top !== undefined || (typing && tab === "home");
 
   return (
@@ -201,7 +205,14 @@ function Frame() {
         {trinity && <SettingsButton showRefresh={false} />}
       </header>}
       <div className="m-screen" aria-hidden={top ? true : undefined} inert={top ? true : undefined}>
-        {trinity ? <div className="m-scroll"><NexusStudio /></div> : <>
+        {trinity ? <div className="m-scroll">
+          {sentrySetup && <nav className="m-trinity-pages" aria-label={translate("Arthur Trinity")}>
+            {TRINITY_PAGES.map((page) => (
+              <button key={page.screen} type="button" className="btn" aria-current={screen === page.screen ? "page" : undefined} onClick={() => go(page.screen)}>{translate(page.label)}</button>
+            ))}
+          </nav>}
+          {screen === "sentry" ? <SentrySetup /> : <NexusStudio />}
+        </div> : <>
           {tab === "home" && <MobileHome />}
           {tab === "ideas" && <MobileIdeas />}
           {tab === "connections" && <MobileConnections />}

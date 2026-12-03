@@ -1,4 +1,4 @@
-import type { NexusRequest, NexusStudioState } from "./arthur-client";
+import type { ArthurClient, NexusRequest, NexusStudioState, SentryRequest, SentryState } from "./arthur-client";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
@@ -52,6 +52,14 @@ import {
   isSyncRun,
   isSyncStatus,
   isVoiceCaptureErrorPayload,
+  isVoiceCaptureStatus,
+  isVoiceRecognitionSettings,
+  isSystemSpeechStatus,
+  type VoiceRecognitionSettings,
+  type SpeechRecognitionLanguage,
+  type SpeechRecognitionMode,
+  type SystemSpeechStatus,
+  type VoiceCaptureStatus,
   describeReviewInputProblem,
   isApprovalInfo,
   isClaimOutcome,
@@ -78,6 +86,7 @@ import {
   type AiCapability,
   type AiConfig,
   type AiProviderId,
+  type LanguageProviderId,
   type SpeakInput,
   type SpeechStart,
   type SpeechStatus,
@@ -168,10 +177,33 @@ export const joinPairingOverIpc = (code: string, name: string, call: Invoke = in
 export const fetchJoinStatus = (call: Invoke = invoke): Promise<JoinView> => joinView("get_join_status", undefined, call);
 export const cancelJoinOverIpc = (call: Invoke = invoke): Promise<JoinView> => joinView("cancel_join", undefined, call);
 
+export async function requestPairingCameraOverIpc(call: Invoke = invoke): Promise<boolean> {
+  const result = await call("plugin:barcode-scanner|request_permissions");
+  if (!result || typeof result !== "object" || !("camera" in result)) throw new Error("Invalid camera permission response");
+  return result.camera === "granted";
+}
+
+export async function scanPairingQrOverIpc(call: Invoke = invoke): Promise<string> {
+  const result = await call("plugin:barcode-scanner|scan", { windowed: true, formats: ["QR_CODE"] });
+  if (!result || typeof result !== "object" || !("format" in result) || result.format !== "QR_CODE" ||
+      !("content" in result) || typeof result.content !== "string") throw new Error("Invalid QR scan response");
+  return result.content;
+}
+
+export async function cancelPairingScanOverIpc(call: Invoke = invoke): Promise<void> {
+  await call("plugin:barcode-scanner|cancel");
+}
+
 export async function listPairedDevicesOverIpc(call: Invoke = invoke): Promise<PairedDevicesView> {
   const payload = await invokeWith(call, "list_paired_devices", undefined);
   if (!isPairedDevicesView(payload)) throw new Error("Native layer returned an invalid paired devices payload");
   return payload;
+}
+export async function removePairedDeviceOverIpc(fingerprint: string, call: Invoke = invoke): Promise<void> {
+  await invokeWith(call, "remove_paired_device", { fingerprint });
+}
+export async function reconnectPairedDeviceOverIpc(fingerprint: string, call: Invoke = invoke): Promise<void> {
+  await invokeWith(call, "reconnect_paired_device", { fingerprint });
 }
 export async function setPeerAddressOverIpc(fingerprint: string, address: string, call: Invoke = invoke): Promise<AddressSaved> {
   const payload = await invokeWith(call, "set_peer_address", { fingerprint, address });
@@ -250,18 +282,43 @@ function toVoiceCaptureError(failure: unknown): unknown {
   return failure;
 }
 
-export async function startVoiceCaptureOverIpc(call: Invoke = invoke): Promise<void> {
+export async function startVoiceCaptureOverIpc(projectId: string | undefined, call: Invoke = invoke, language?: SpeechRecognitionLanguage, expectedMode?: SpeechRecognitionMode): Promise<void> {
   try {
-    await call("start_voice_capture");
+    const scope = scopeOnly({ projectId });
+    const args = language || expectedMode ? { ...scope, ...(language ? { language } : {}), ...(expectedMode ? { expectedMode } : {}) } : scope;
+    await invokeWith(call, "start_voice_capture", args);
   } catch (failure) {
     throw toVoiceCaptureError(failure);
   }
 }
 
-export async function finishVoiceCaptureOverIpc(projectId: string | undefined, call: Invoke = invoke): Promise<Capture> {
+export async function voiceRecognitionOverIpc(command: string, args: Record<string, unknown>, call: Invoke = invoke): Promise<VoiceRecognitionSettings> {
+  const payload = await invokeWith(call, command, args);
+  if (!isVoiceRecognitionSettings(payload)) throw new Error("Native layer returned invalid recognition settings");
+  return payload;
+}
+
+export async function checkSystemSpeechOverIpc(language: SpeechRecognitionLanguage, call: Invoke = invoke): Promise<SystemSpeechStatus> {
+  const payload = await call("check_system_speech", { language });
+  if (!isSystemSpeechStatus(payload)) throw new Error("Native layer returned an invalid system recognition status");
+  return payload;
+}
+
+export async function getVoiceStatusOverIpc(call: Invoke = invoke): Promise<VoiceCaptureStatus> {
   let payload: unknown;
   try {
-    payload = await invokeWith(call, "finish_voice_capture", scopeOnly({ projectId }));
+    payload = await call("get_voice_status");
+  } catch (failure) {
+    throw toVoiceCaptureError(failure);
+  }
+  if (!isVoiceCaptureStatus(payload)) throw new Error("Native layer returned an invalid voice status");
+  return payload;
+}
+
+export async function finishVoiceCaptureOverIpc(call: Invoke = invoke): Promise<Capture> {
+  let payload: unknown;
+  try {
+    payload = await call("finish_voice_capture");
   } catch (failure) {
     throw toVoiceCaptureError(failure);
   }
@@ -279,10 +336,10 @@ export async function cancelVoiceCaptureOverIpc(call: Invoke = invoke): Promise<
   }
 }
 
-export async function retryVoiceTranscriptionOverIpc(projectId: string | undefined, call: Invoke = invoke): Promise<Capture> {
+export async function retryVoiceTranscriptionOverIpc(call: Invoke = invoke): Promise<Capture> {
   let payload: unknown;
   try {
-    payload = await invokeWith(call, "retry_voice_transcription", scopeOnly({ projectId }));
+    payload = await call("retry_voice_transcription");
   } catch (failure) {
     throw toVoiceCaptureError(failure);
   }
@@ -673,6 +730,14 @@ export async function nexusStudioOverIpc(projectId: string, request: NexusReques
   }
 }
 
+export async function sentrySetupOverIpc(request: SentryRequest, call: Invoke = invoke): Promise<SentryState> {
+  try {
+    return await call("sentry_setup", { request }) as SentryState;
+  } catch (failure) {
+    throw typeof failure === "string" ? new Error(failure) : failure;
+  }
+}
+
 /** Ask Arthur. The scope is explicit and passed through untouched: this layer never substitutes the active project. */
 export async function askOverIpc(query: CognitiveQuery, call: Invoke = invoke): Promise<CognitiveAnswer> {
   const problem = describeCognitiveQueryProblem(query);
@@ -724,7 +789,9 @@ export async function getGraphIntegrationDiagnosticsOverIpc(call: Invoke = invok
 export const purgeSemanticIndexOverIpc = (call: Invoke = invoke) => semanticOverIpc("purge_semantic_index", {}, call);
 
 const AI_MESSAGES: Record<string, string> = {
-  contributorConsentRequired: "Confirm the Muse Contributor training disclosure before saving the key.",
+  contributorConsentRequired: "Confirm the Muse Contributor training disclosure before using OpenCode Go.",
+  credentialRequired: "Add a key for this provider first.",
+  providerSelectionNotSaved: "Could not save the text provider.",
   invalidCredentialFormat: "That doesn’t look like a valid key. Paste it exactly as the provider gave it.",
   unknownProvider: "That provider isn’t supported.",
   unknownCapability: "That capability isn’t supported.",
@@ -751,6 +818,13 @@ async function aiConfigCall(command: string, args: Record<string, unknown>, call
 export const getAiConfigOverIpc = (call: Invoke = invoke) => aiConfigCall("get_ai_config", {}, call);
 export const setCredentialOverIpc = (provider: AiProviderId, secret: string, call: Invoke = invoke, contributorConsent?: boolean) => aiConfigCall("set_provider_credential", contributorConsent === undefined ? { provider, secret } : { provider, secret, contributorConsent }, call);
 export const deleteCredentialOverIpc = (provider: AiProviderId, call: Invoke = invoke) => aiConfigCall("delete_provider_credential", { provider }, call);
+export const selectLanguageProviderOverIpc = (provider: LanguageProviderId, call: Invoke = invoke, contributorConsent?: boolean) =>
+  aiConfigCall("select_language_provider", contributorConsent === undefined ? { provider } : { provider, contributorConsent }, call);
+export async function setDefaultGraphEmbeddingOverIpc(selection: GraphEmbeddingSelection, call: Invoke = invoke): Promise<AiConfig> {
+  const value = await projectCall("set_default_graph_embedding", { selection }, call);
+  if (!isAiConfig(value)) throw new Error("Native layer returned invalid AI settings");
+  return value;
+}
 export const completeSetupOverIpc = (call: Invoke = invoke) => aiConfigCall("complete_setup", {}, call);
 
 export async function hasCredentialOverIpc(provider: AiProviderId, call: Invoke = invoke): Promise<boolean> {
@@ -845,17 +919,9 @@ export const getEvolutionStatusOverIpc = (call: Invoke = invoke) => evolutionSta
 export const setEvolutionEnabledOverIpc = (enabled: boolean, call: Invoke = invoke) => evolutionStatusCall("set_evolution_enabled", { enabled: enabled === true }, call);
 
 export function setEvolutionConsentOverIpc(kind: EvolutionConsentKind, granted: boolean, disclosureVersion: string | undefined, call: Invoke = invoke): Promise<EvolutionStatus> {
-  if (!["typesafe", "synthesis", "verification"].includes(kind)) return Promise.reject(new Error("Invalid consent kind"));
+  if (!["identity", "synthesis", "verification"].includes(kind)) return Promise.reject(new Error("Invalid consent kind"));
   return evolutionStatusCall("set_evolution_consent", { kind, granted: granted === true, ...(disclosureVersion === undefined ? {} : { disclosureVersion }) }, call);
 }
-
-export function setTypesafeCredentialOverIpc(secret: string, call: Invoke = invoke): Promise<EvolutionStatus> {
-  if (typeof secret !== "string" || secret.trim().length === 0) return Promise.reject(new EvolutionError("invalid_credential", "That does not look like an API key."));
-  // Write-only: the secret goes to the native layer and the answer is a status that contains no key.
-  return evolutionStatusCall("set_typesafe_credential", { secret }, call);
-}
-
-export const deleteTypesafeCredentialOverIpc = (call: Invoke = invoke) => evolutionStatusCall("delete_typesafe_credential", undefined, call);
 
 function readProposal(payload: unknown): RevisionProposal {
   if (!isRevisionProposal(payload)) throw new Error("Native layer returned an invalid suggestion");
@@ -956,10 +1022,11 @@ type RawProcessing = Omit<Processing, "embeddingProviderConfigured" | "credentia
 
 export async function getGraphProcessingOverIpc(projectId: string, call: Invoke = invoke): Promise<Processing> {
   const { openaiConfigured, ...rest } = (await call("cg2_processing", { projectId })) as RawProcessing;
+  const embeddingProviderConfigured = rest.embeddingMode === "local" || openaiConfigured;
   return {
     ...rest,
-    embeddingProviderConfigured: openaiConfigured,
-    credentialsMissing: !openaiConfigured || !rest.drexConfigured || rest.languageProviderConfigured === false,
+    embeddingProviderConfigured,
+    credentialsMissing: !embeddingProviderConfigured || !rest.drexConfigured || rest.languageProviderConfigured === false,
   };
 }
 
@@ -994,4 +1061,26 @@ export async function decideTieredRelationOverIpc(
   call: Invoke = invoke,
 ): Promise<string> {
   return (await call("cg25_decide", { projectId, relationId, accept })) as string;
+}
+
+export function voiceCaptureOverIpc(call?: Invoke): Pick<ArthurClient,
+  "startVoiceCapture" | "getVoiceRecognition" | "setVoiceRecognitionMode" |
+  "checkSystemRecognition" | "downloadWhisperModel" | "deleteWhisperModel" |
+  "getVoiceStatus" | "finishVoiceCapture" | "cancelVoiceCapture" | "retryVoiceTranscription" |
+  "discardVoiceRecording" | "getMicrophonePermission" | "openAppSettings"> {
+  return {
+    startVoiceCapture: (projectId, language, expectedMode) => startVoiceCaptureOverIpc(projectId, call, language, expectedMode),
+    getVoiceRecognition: () => voiceRecognitionOverIpc("get_voice_recognition", {}, call),
+    setVoiceRecognitionMode: (mode) => voiceRecognitionOverIpc("set_voice_recognition_mode", { mode }, call),
+    checkSystemRecognition: (language) => checkSystemSpeechOverIpc(language, call),
+    downloadWhisperModel: () => voiceRecognitionOverIpc("download_whisper_model", {}, call),
+    deleteWhisperModel: () => voiceRecognitionOverIpc("delete_whisper_model", {}, call),
+    getVoiceStatus: () => getVoiceStatusOverIpc(call),
+    finishVoiceCapture: () => finishVoiceCaptureOverIpc(call),
+    cancelVoiceCapture: () => cancelVoiceCaptureOverIpc(call),
+    retryVoiceTranscription: () => retryVoiceTranscriptionOverIpc(call),
+    discardVoiceRecording: () => discardVoiceRecordingOverIpc(call),
+    getMicrophonePermission: () => getMicrophonePermissionOverIpc(call),
+    openAppSettings: () => openAppSettingsOverIpc(call),
+  };
 }

@@ -6,7 +6,7 @@
 //! there is no fallback to another model. Its family is `gpt`: it is NOT an independent verifier of itself.
 //!
 //! SAFETY: it needs the shared OpenAI LLM credential AND its own `Purpose::Synthesis` authorization (not implied by the key, by AI &
-//! Voice setup, or by TypeSafe consent). Nothing is sent otherwise. Input and output are bounded, requests are retried a bounded
+//! Voice setup, or by Drex identity consent). Nothing is sent otherwise. Input and output are bounded, requests are retried a bounded
 //! number of times for transport and server failures only (never because an answer was unwanted), concurrency is bounded, a cancel
 //! stops new requests, and usage is counted. Nothing is logged: errors and `Debug` carry fixed codes only.
 

@@ -3,6 +3,7 @@ import { useNavigation } from "../../app/navigation";
 import { Icon } from "../../components/icons";
 import { CaptureComposer } from "./CaptureComposer";
 import { useCaptures } from "./captures-context";
+import { isVoiceBusy } from "./use-captures";
 import { useT } from "../../i18n";
 
 const FOCUSABLE = 'button:not([disabled]), textarea, input, select, [href], [tabindex]:not([tabindex="-1"])';
@@ -13,7 +14,7 @@ export function CaptureDialog() {
   const { captureOpen, closeCapture } = useNavigation();
   const { voiceState, subscribe } = useCaptures();
   const dialog = useRef<HTMLDivElement>(null);
-  const busy = voiceState !== "idle";
+  const busy = isVoiceBusy(voiceState);
 
   useEffect(() => {
     if (!captureOpen) return;

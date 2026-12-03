@@ -108,7 +108,7 @@ function History({ objectId, title }: { objectId: string; title: string }) {
         <div>
           <h2>{title}</h2>
           <p>
-            {revisions.length} {revisions.length === 1 ? translate("revision") : translate("revisions")} · {branches} {branches === 1 ? "branch" : "branches"} · {merges} {merges === 1 ? "merge" : "merges"} · <span className="current-note">{labelOf(current.id)} {t("is current")}</span>
+            {revisions.length} {revisions.length === 1 ? translate("revision") : translate("revisions")} · {branches} {branches === 1 ? translate("branch") : translate("branches")} · {merges} {merges === 1 ? translate("merge") : translate("merges")} · <span className="current-note">{labelOf(current.id)} {t("is current")}</span>
           </p>
         </div>
         <span className="spacer" />

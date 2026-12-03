@@ -34,36 +34,44 @@ impl PairingError {
         code: "nothing_to_approve",
         message: "No device is waiting for approval.",
     };
+    const INVITATION_LIMIT: Self = Self {
+        code: "invitation_limit",
+        message: "Eight pairing codes have been created since Arthur started. Restart Arthur to create another code.",
+    };
+    const LOCKED: Self = Self {
+        code: "locked",
+        message: "Pairing is locked after too many unsuccessful connection attempts.",
+    };
     const FAILED: Self = Self {
         code: "failed",
         message: "Adding a device could not be started.",
     };
-    #[cfg(any(windows, target_os = "android"))]
+    #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
     const NO_JOURNAL: Self = Self {
         code: "journal_off",
         message: "Arthur is not keeping its change record on this device, so it cannot be paired.",
     };
-    #[cfg(any(windows, target_os = "android"))]
+    #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
     const JOIN_RUNNING: Self = Self {
         code: "already_running",
         message: "This device is already trying to join. Cancel that first to try again.",
     };
-    #[cfg(any(windows, target_os = "android"))]
+    #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
     const INVALID_CODE: Self = Self {
         code: "invalid_code",
         message: "That code is not valid. Check that all of it was pasted.",
     };
-    #[cfg(any(windows, target_os = "android"))]
+    #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
     const NAME_NEEDED: Self = Self {
         code: "name_needed",
         message: "Give this device a name of up to 48 characters.",
     };
-    #[cfg(any(windows, target_os = "android"))]
+    #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
     const ALREADY_PAIRED: Self = Self {
         code: "already_paired",
         message: "This device already belongs to a group of devices, so it cannot join another.",
     };
-    #[cfg(not(any(windows, target_os = "android")))]
+    #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
     const UNAVAILABLE: Self = Self {
         code: "unavailable",
         message: "Adding a device is not available on this system.",
@@ -167,7 +175,7 @@ pub struct PairedPeer {
     pub address: Option<std::net::IpAddr>,
 }
 
-#[cfg(any(windows, target_os = "android"))]
+#[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
 mod imp {
     use super::*;
     use crate::async_util::BoxFuture;
@@ -271,6 +279,8 @@ mod imp {
             )
             .map_err(|error| match error {
                 SecurityError::Trust => PairingError::NOT_ADMIN,
+                SecurityError::Limit => PairingError::INVITATION_LIMIT,
+                SecurityError::Locked => PairingError::LOCKED,
                 _ => PairingError::FAILED,
             })?;
             let code = invitation.encode().map_err(|_| PairingError::FAILED)?;
@@ -543,7 +553,7 @@ mod imp {
     }
 }
 
-#[cfg(not(any(windows, target_os = "android")))]
+#[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
 mod imp {
     use super::*;
     use crate::runtime::RuntimeHandle;

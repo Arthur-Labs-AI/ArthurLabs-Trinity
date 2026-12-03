@@ -1332,7 +1332,7 @@ fn write_the_android_acceptance_suggestions() {
                     result_revision_id: None,
                     created_object_id: None,
                     policy_version: "identity-core-1".into(),
-                    model_id: Some("jev-1.13.0".into()),
+                    model_id: Some("drex-max-v1.2".into()),
                     vetoes: vec!["review_required".into()],
                     audit: DecisionAudit {
                         candidates_sent: vec![object.id.clone()],

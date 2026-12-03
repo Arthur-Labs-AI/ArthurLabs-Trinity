@@ -53,14 +53,26 @@ impl TrustVerifier for ClosedTrust {
 // Explicit isolated fixture composition only. TLS independently checks the same
 // hello and pinned endpoint keys; this value is not release channel evidence.
 // Every store access revalidates this registry binding under the owner lock.
-#[cfg(any(test, windows, target_os = "android"))]
+#[cfg(any(
+    test,
+    windows,
+    target_os = "android",
+    target_os = "macos",
+    target_os = "ios"
+))]
 pub(crate) struct RegistryTrust {
     hello: PeerHello,
     binding: super::security::enrollment::MembershipBinding,
     expires: u64,
     origins: BTreeSet<Uuid>,
 }
-#[cfg(any(test, windows, target_os = "android"))]
+#[cfg(any(
+    test,
+    windows,
+    target_os = "android",
+    target_os = "macos",
+    target_os = "ios"
+))]
 impl RegistryTrust {
     pub fn qualification(
         hello: PeerHello,
@@ -91,7 +103,13 @@ impl RegistryTrust {
         Self::qualification(hello, binding, expires, origins)
     }
 }
-#[cfg(any(test, windows, target_os = "android"))]
+#[cfg(any(
+    test,
+    windows,
+    target_os = "android",
+    target_os = "macos",
+    target_os = "ios"
+))]
 impl TrustVerifier for RegistryTrust {
     fn verify(&self, hello: &PeerHello) -> Result<VerifiedSession> {
         if hello != &self.hello || !self.binding.matches(hello) {

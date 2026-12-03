@@ -75,6 +75,10 @@ pub(crate) fn verify_identity(p: &PublicIdentity) -> Result<()> {
     if p.key.len() != 65 || p.key[0] != 4 {
         return Err(E::Invalid);
     }
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    {
+        super::apple::validate(p)
+    }
     #[cfg(windows)]
     {
         super::windows::validate(p)
@@ -83,7 +87,7 @@ pub(crate) fn verify_identity(p: &PublicIdentity) -> Result<()> {
     {
         super::android::bridge()?.validate(p.sec1())
     }
-    #[cfg(not(any(windows, target_os = "android")))]
+    #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
     {
         Err(E::PlatformUnverified)
     }
@@ -93,6 +97,10 @@ pub(crate) fn verify(p: &PublicIdentity, d: Domain, bytes: &[u8], signature: &[u
         return Err(E::Signature);
     }
     verify_identity(p)?;
+    #[cfg(any(target_os = "macos", target_os = "ios"))]
+    {
+        super::apple::verify(p, &digest(d, bytes)?, signature)
+    }
     #[cfg(windows)]
     {
         super::windows::verify(p, &digest(d, bytes)?, signature)
@@ -101,7 +109,7 @@ pub(crate) fn verify(p: &PublicIdentity, d: Domain, bytes: &[u8], signature: &[u
     {
         super::android::bridge()?.verify(p.sec1(), d, bytes, signature)
     }
-    #[cfg(not(any(windows, target_os = "android")))]
+    #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
     {
         let _ = (d, bytes);
         Err(E::PlatformUnverified)

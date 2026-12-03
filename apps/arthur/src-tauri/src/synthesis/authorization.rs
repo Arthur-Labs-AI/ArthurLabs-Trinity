@@ -1,9 +1,7 @@
 //! Per-purpose authorization for sending text to a provider other than the identity classifier.
 //!
-//! Identity classification (TypeSafe consent), revision synthesis, independent verification and the automatic-revision feature itself
-//! are FOUR separate permissions. None implies another: consent to TypeSafe does not authorize OpenAI or a verifier provider, and an
-//! API key is never a permission. Each record is its own app-private file, default OFF, bound to the provider, the purpose and the
-//! disclosure version it was given for; a missing, damaged, foreign or older record means NOT authorized, and nothing is migrated.
+//! Each authorization is scoped to its provider, purpose and disclosure version. A missing, damaged or
+//! out-of-date record does not grant permission. Credentials and the feature switch are separate.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -12,6 +10,7 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Purpose {
+    Identity,
     Synthesis,
     Verification,
 }
@@ -19,6 +18,7 @@ pub enum Purpose {
 impl Purpose {
     fn as_str(self) -> &'static str {
         match self {
+            Purpose::Identity => "identity",
             Purpose::Synthesis => "synthesis",
             Purpose::Verification => "verification",
         }

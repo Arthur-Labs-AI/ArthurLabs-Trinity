@@ -1,5 +1,5 @@
 //! The frozen-at-construction rules the resolver applies. Thresholds here are PLACEHOLDERS for tests and the experimental build: they are
-//! not validated against any corpus (the JEV research thresholds are explicitly not production-validated).
+//! not validated against any corpus.
 
 use super::types::KINDS;
 

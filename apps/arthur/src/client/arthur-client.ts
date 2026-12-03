@@ -32,6 +32,7 @@ import type {
   AiErrorCode,
   AiConfig,
   AiProviderId,
+  LanguageProviderId,
   SpeakInput,
   SpeechErrorCode,
   SpeechStart,
@@ -55,6 +56,11 @@ import type {
   SyncStatus,
   ThoughtRevision,
   VoiceCaptureErrorCode,
+  VoiceCaptureStatus,
+  VoiceRecognitionSettings,
+  SpeechRecognitionMode,
+  SpeechRecognitionLanguage,
+  SystemSpeechStatus,
   ApprovalInfo,
   ClaimOutcome,
   EvolutionConsentKind,
@@ -89,24 +95,38 @@ export interface NexusConfig {
   promptPath: string;
 }
 
-export interface NexusAction {
-  id: string;
-  revision: string;
-  label: string;
-  choices: { id: string; label: string }[];
+export interface NexusFinding {
+  title: string;
+  severity: string;
 }
 
+/** Arthur's view of one Nexus Nova feature. */
 export interface NexusSnapshot {
-  status: string;
-  statusReason?: string;
-  revision: string;
-  verification?: { state: string; required: boolean };
-  review?: { state: string; required: boolean };
-  sentryQa?: { status: string; runId?: string; findings?: number; repairAttempts?: number; agentIds?: string[]; agentProgress?: { active: number; completed: number }; reportPath?: string; error?: string };
-  operatorActions?: NexusAction[];
-  reply?: { text?: string };
-  summary?: string;
-  turn?: { reason?: string; error?: { message?: string } };
+  phase: string;
+  featurePhase?: string;
+  kind?: string;
+  driverActive: boolean;
+  reason: { code?: string | null; message?: string | null } | null;
+  completion: { eligible: boolean; message?: string | null } | null;
+  qa: { state: string; agents: string[]; repairs: number };
+  findings: NexusFinding[];
+  gate: { gateId: string; expired: boolean; escalations: number; findings: NexusFinding[] } | null;
+  activity: { id: string; at: string; lane: string; title: string; severity: string }[];
+}
+
+export type SentryRequest =
+  | { kind: "load" | "open" }
+  | { kind: "setKey"; name: string; value: string }
+  | { kind: "clearKey"; name: string }
+  | { kind: "setModel"; agent: string; model: string }
+  | { kind: "setEffort"; agent: string; level: string };
+
+/** What the local Sentry app reports. Keys are write-only: only whether each one is stored. */
+export interface SentryState {
+  installed: boolean;
+  running: boolean;
+  keys: { name: string; label: string; configured: boolean; unreadable: boolean }[];
+  agents: { id: string; label: string; model: string | null; effort: string; levels: string[] }[];
 }
 
 export interface NexusStudioState {
@@ -117,9 +137,7 @@ export interface NexusStudioState {
     mode: string;
     config: NexusConfig;
     submittedAt: string;
-    workspaceId: string;
-    taskId: string | null;
-    sessionId: string | null;
+    featureId: string | null;
     snapshot: NexusSnapshot | null;
     error: string | null;
     rejected: boolean;
@@ -128,9 +146,8 @@ export interface NexusStudioState {
 }
 
 export type NexusRequest =
-  | { kind: "load" | "retry" | "refresh" | "cancel" }
-  | { kind: "submit"; config: NexusConfig }
-  | { kind: "respond"; actionId: string; revision: string; choiceId: string };
+  | { kind: "load" | "retry" | "refresh" | "cancel" | "resume" | "finalize" }
+  | { kind: "submit"; config: NexusConfig };
 
 export type ArthurClientKind = "desktop" | "mobile" | "preview";
 
@@ -296,6 +313,12 @@ export interface ArthurClient {
   decidePairing(approve: boolean): Promise<PairingView>;
   /** Ends a live invitation, or clears the result of one that ended. */
   cancelPairing(): Promise<PairingView>;
+  /** The native camera returns decoded text only. Available on mobile clients. */
+  readonly pairingScanner?: {
+    requestPermission(): Promise<boolean>;
+    scan(): Promise<string>;
+    cancel(): Promise<void>;
+  };
   /** Asks to join the group of the device that showed `code`. Returns at once; poll `getJoinStatus`. Needs sync on. */
   joinPairing(code: string, name: string): Promise<JoinView>;
   getJoinStatus(): Promise<JoinView>;
@@ -303,6 +326,10 @@ export interface ArthurClient {
   cancelJoin(): Promise<JoinView>;
   /** The devices this one is paired with (this device first) and whether it is listening for them. Read-only. */
   listPairedDevices(): Promise<PairedDevicesView>;
+  /** Disconnects a peer locally, keeping already received content. */
+  removePairedDevice(fingerprint: string): Promise<void>;
+  /** Undoes a removal made on this device: sync with that device may resume. Nothing new is trusted. */
+  reconnectPairedDevice(fingerprint: string): Promise<void>;
   /** Connects to one paired device and checks that it answers as that device. Moves no user data. */
   testConnection(fingerprint: string): Promise<ConnectionTest>;
   /** Saves the network address a person typed for a paired device (only a private one, and only for a paired device). */
@@ -323,13 +350,19 @@ export interface ArthurClient {
   /** Persisted captures, newest first. With `scope.projectId`, only that project's; omitted, every project's. */
   listCaptures(scope?: ProjectScope): Promise<Capture[]>;
 
-  /** Starts recording the microphone. Rejects with a `VoiceCaptureError`. */
-  startVoiceCapture(): Promise<void>;
+  /** Starts recording the microphone in the chosen project. Rejects with a `VoiceCaptureError`. */
+  startVoiceCapture(projectId?: string, language?: SpeechRecognitionLanguage, expectedMode?: SpeechRecognitionMode): Promise<void>;
+  getVoiceRecognition(): Promise<VoiceRecognitionSettings>;
+  setVoiceRecognitionMode(mode: SpeechRecognitionMode): Promise<VoiceRecognitionSettings>;
+  checkSystemRecognition(language: SpeechRecognitionLanguage): Promise<SystemSpeechStatus>;
+  downloadWhisperModel(): Promise<VoiceRecognitionSettings>;
+  deleteWhisperModel(): Promise<VoiceRecognitionSettings>;
+  getVoiceStatus(): Promise<VoiceCaptureStatus>;
   /**
    * Stops recording, transcribes the speech, and resolves with the persisted
    * `source: "voice"` capture, in `projectId` (the Inbox when omitted). The audio itself is never kept.
    */
-  finishVoiceCapture(projectId?: string): Promise<Capture>;
+  finishVoiceCapture(): Promise<Capture>;
   /** Discards an in-progress recording without transcribing it. */
   cancelVoiceCapture(): Promise<void>;
   /**
@@ -338,7 +371,7 @@ export interface ArthurClient {
    * Rejects with `stt_retryable` again (the recording is still kept, until its original deadline), with another
    * `VoiceCaptureError` (final: the audio is deleted), or `no_retained_recording` if there is nothing to retry.
    */
-  retryVoiceTranscription(projectId?: string): Promise<Capture>;
+  retryVoiceTranscription(): Promise<Capture>;
   /** Deletes the recording kept for a retry. Never fails; there may be nothing to delete. */
   discardVoiceRecording(): Promise<void>;
   /** The microphone permission, read without asking. Never shows a system dialog. */
@@ -448,9 +481,6 @@ export interface ArthurClient {
    * otherwise). Withdrawing stops future requests; it does not delete anything the provider may already hold.
    */
   setEvolutionConsent(kind: EvolutionConsentKind, granted: boolean, disclosureVersion?: string): Promise<EvolutionStatus>;
-  /** Write-only: the TypeSafe key goes into the device's secure storage and is never returned. */
-  setTypesafeCredential(secret: string): Promise<EvolutionStatus>;
-  deleteTypesafeCredential(): Promise<EvolutionStatus>;
 
   /** Suggestions, oldest first. `states` omitted: every one, history included. Reading them is local and never needs the feature on. */
   listRevisionProposals(options?: { projectId?: string; states?: ProposalState[] }): Promise<RevisionProposal[]>;
@@ -526,6 +556,8 @@ export interface ArthurClient {
   getProjectGraph(projectId: string): Promise<ProjectGraph>;
   exportProjectMaster?(projectId: string): Promise<string>;
   nexusStudio?(projectId: string, request: NexusRequest): Promise<NexusStudioState>;
+  /** Set up the local Sentry app's AI keys and models. Desktop only. */
+  sentrySetup?(request: SentryRequest): Promise<SentryState>;
 
   // --- Cognitive Recall (Ask Arthur) -----------------------------------------------------------------------------------
   // A focused query -> result. Nothing is kept between questions.
@@ -576,6 +608,8 @@ export interface ArthurClient {
   getAiConfig(): Promise<AiConfig>;
   /** Write-only. The secret is moved into secure storage and never returned; the resolved configuration contains no key. */
   setCredential(provider: AiProviderId, secret: string, contributorConsent?: boolean): Promise<AiConfig>;
+  /** Selects a configured provider for text only. */
+  selectLanguageProvider(provider: LanguageProviderId, contributorConsent?: boolean): Promise<AiConfig>;
   hasCredential(provider: AiProviderId): Promise<boolean>;
   /** Removes the provider's credential. Every capability bound to it becomes unavailable; local knowledge is untouched. */
   deleteCredential(provider: AiProviderId): Promise<AiConfig>;
@@ -583,6 +617,7 @@ export interface ArthurClient {
   testProvider(capability: AiCapability): Promise<ProviderTestResult>;
   /** Records that first-run Setup was finished or skipped. Stores no secret and no consent. */
   completeSetup(): Promise<AiConfig>;
+  setDefaultGraphEmbedding(selection: GraphEmbeddingSelection): Promise<AiConfig>;
 
   /**
    * Voice output (output only: nothing is spoken unless asked, and there is no voice dialogue). Reads `input.text` aloud with the configured voice through

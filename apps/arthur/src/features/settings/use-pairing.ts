@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { translate } from "../../i18n";
 import type { PairingView } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 
@@ -42,7 +43,7 @@ export function usePairing(onPaired?: () => void): PairingControl {
       try {
         apply(await work());
       } catch (error: unknown) {
-        setProblem(error instanceof Error ? error.message : String(error));
+        setProblem(translate(error instanceof Error ? error.message : String(error)));
       } finally {
         setBusy(false);
       }

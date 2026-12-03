@@ -93,6 +93,7 @@ pub struct CapabilityView {
 #[serde(rename_all = "camelCase")]
 pub struct AiConfig {
     pub setup_completed: bool,
+    pub default_graph_embedding: Option<crate::graph_v2::project::Selection>,
     pub providers: Vec<ProviderView>,
     pub capabilities: Vec<CapabilityView>,
 }
@@ -110,6 +111,8 @@ pub enum AiError {
     /// The value is not a plausible key. Says nothing about the value itself.
     InvalidCredentialFormat,
     ContributorConsentRequired,
+    CredentialRequired,
+    ProviderSelectionNotSaved,
     UnknownProvider,
     UnknownCapability,
     UnsupportedVoiceOrModel,
@@ -129,6 +132,8 @@ pub struct AiService {
     store: Arc<dyn SecretStore>,
     /// Overrides every provider's API base. Tests only.
     api_base: Option<String>,
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    bundled_graph_model: Option<Arc<super::graph_embeddings_bundled::BundledModel>>,
 }
 
 impl AiService {
@@ -153,7 +158,25 @@ impl AiService {
             config,
             store,
             api_base: None,
+            #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+            bundled_graph_model: None,
         }
+    }
+
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    pub(crate) fn with_bundled_graph_model(mut self, resource_dir: &Path) -> Self {
+        use super::graph_embeddings_bundled::{BundledModel, WEIGHTS_FILENAME};
+        self.bundled_graph_model = Some(Arc::new(BundledModel::new(
+            resource_dir.join("models").join(WEIGHTS_FILENAME),
+        )));
+        self
+    }
+
+    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    pub(crate) fn bundled_graph_model(
+        &self,
+    ) -> Option<Arc<super::graph_embeddings_bundled::BundledModel>> {
+        self.bundled_graph_model.clone()
     }
 
     #[cfg(test)]
@@ -251,6 +274,7 @@ impl AiService {
                     }
                 })
                 .collect(),
+            default_graph_embedding: file.default_graph_embedding,
         }
     }
 
@@ -260,11 +284,29 @@ impl AiService {
         self.store.set(provider, &key)?;
         if provider == ProviderId::OpenCode {
             self.config
-                .select_opencode()
-                .map_err(|_| AiError::Storage {
-                    message: "the text generation provider could not be saved".into(),
-                })?;
+                .select_language_provider(provider)
+                .map_err(|_| AiError::ProviderSelectionNotSaved)?;
         }
+        Ok(self.snapshot())
+    }
+
+    pub fn select_language_provider(
+        &self,
+        provider: &str,
+        contributor_consent: bool,
+    ) -> Result<AiConfig, AiError> {
+        let provider = ProviderId::parse(provider)
+            .filter(|provider| provider.supports(Capability::Llm))
+            .ok_or(AiError::UnknownProvider)?;
+        if provider == ProviderId::OpenCode && !contributor_consent {
+            return Err(AiError::ContributorConsentRequired);
+        }
+        if !self.store.has(provider) {
+            return Err(AiError::CredentialRequired);
+        }
+        self.config
+            .select_language_provider(provider)
+            .map_err(|_| AiError::ProviderSelectionNotSaved)?;
         Ok(self.snapshot())
     }
 
@@ -278,6 +320,17 @@ impl AiService {
         self.store
             .delete(ProviderId::parse(provider).ok_or(AiError::UnknownProvider)?)?;
         Ok(self.snapshot())
+    }
+
+    pub(crate) fn default_graph_embedding(&self) -> Option<crate::graph_v2::project::Selection> {
+        self.config.read().default_graph_embedding
+    }
+
+    pub(crate) fn set_default_graph_embedding(
+        &self,
+        selection: crate::graph_v2::project::Selection,
+    ) -> std::io::Result<()> {
+        self.config.set_default_graph_embedding(selection)
     }
 
     pub fn complete_setup(&self) -> Result<AiConfig, AiError> {
@@ -422,6 +475,51 @@ mod tests {
         assert_eq!(service.language_provider(), "opencode");
         service.delete_credential("opencode").unwrap();
         assert!(llm.chat_key().is_none());
+    }
+
+    #[test]
+    fn switching_saved_language_providers_preserves_voice_bindings_and_credentials() {
+        let dir = tempfile::tempdir().unwrap();
+        let (service, store) = service(dir.path());
+        service
+            .set_credential("opencode", "fixture-go-key")
+            .unwrap();
+        assert_eq!(
+            service.select_language_provider("openai", false),
+            Err(AiError::CredentialRequired)
+        );
+        assert_eq!(service.language_provider(), "opencode");
+        assert_eq!(
+            service.select_language_provider("drex", true),
+            Err(AiError::UnknownProvider)
+        );
+        service.set_credential("openai", "fixture-ai-key").unwrap();
+        let config = service.select_language_provider("openai", false).unwrap();
+        assert!(config
+            .capabilities
+            .iter()
+            .all(|entry| entry.provider == ProviderId::OpenAi));
+        assert_eq!(
+            service.select_language_provider("opencode", false),
+            Err(AiError::ContributorConsentRequired)
+        );
+        let config = service.select_language_provider("opencode", true).unwrap();
+        for entry in config.capabilities {
+            assert_eq!(
+                entry.provider,
+                if entry.capability == Capability::Llm {
+                    ProviderId::OpenCode
+                } else {
+                    ProviderId::OpenAi
+                },
+            );
+        }
+        let reopened = AiService::new(AiConfigStore::new(dir.path().join("ai.json")), store, None);
+        assert_eq!(reopened.language_provider(), "opencode");
+        assert!(
+            reopened.has_credential("openai").unwrap()
+                && reopened.has_credential("opencode").unwrap()
+        );
     }
 
     #[test]
@@ -663,7 +761,7 @@ mod tests {
         assert!(lines.iter().all(|line| line.starts_with("GET /models/")));
     }
     #[test]
-    fn graph_preflight_checks_only_model_metadata_and_local_runtime_stays_unsupported() {
+    fn cloud_graph_preflight_checks_only_model_metadata() {
         use crate::graph_v2::project::{Availability, EmbeddingPreflight};
         use crate::providers::graph_embedding::OPTIONS;
 
@@ -684,7 +782,7 @@ mod tests {
         let (service, _) = service(dir.path());
         let service = service.with_api_base(&base);
         let run = |option| tauri::async_runtime::block_on(service.check(option));
-        assert_eq!(run(&OPTIONS[0]), Availability::Unsupported);
+        assert_eq!(run(&OPTIONS[1]), Availability::Unsupported);
         assert_eq!(run(&OPTIONS[2]), Availability::NotConfigured);
         service.set_credential("openai", "sk-fixture").unwrap();
         assert_eq!(run(&OPTIONS[2]), Availability::Available);

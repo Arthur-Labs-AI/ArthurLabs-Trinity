@@ -1,6 +1,6 @@
 [package]
 name = "arthur"
-version = "0.1.0"
+version = "0.2.0"
 description = "A.R.T.H.U.R. product application (Tauri v2 shell)"
 edition = "2021"
 rust-version = "1.89"
@@ -13,6 +13,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
+cc = "1"
 
 [dependencies]
 tauri = { version = "2", features = [] }
@@ -33,17 +34,39 @@ reqwest = { version = "0.12", default-features = false, features = ["multipart",
 unicode-normalization = "0.1"
 
 [target.'cfg(windows)'.dependencies]
+cpal = "=0.15.3"
+symphonia = { version = "=0.5.5", default-features = false, features = ["wav", "pcm"] }
+whisper-rs = { version = "=0.16.0", default-features = false, features = ["raw-api"] }
 windows-core = "=0.62.2"
-windows = { version = "=0.62.2", features = ["Win32_Networking_NetworkListManager", "Win32_System_Com", "Win32_System_Ole"] }
+windows = { version = "=0.62.2", features = [
+    "Devices_Enumeration", "Win32_Media_Audio", "Win32_Media_Speech",
+    "Win32_Networking_NetworkListManager", "Win32_System_Com", "Win32_System_Ole",
+    "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging",
+] }
 windows-sys = { version = "=0.61.2", features = ["Win32_NetworkManagement_IpHelper", "Win32_NetworkManagement_Ndis", "Win32_Networking_WinSock"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 libc = "0.2"
 jni = "=0.21.1"
 
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+tauri-plugin-barcode-scanner = "=2.5.3"
+
+[target.'cfg(any(target_os = "android", target_os = "ios", target_os = "macos"))'.dependencies]
+symphonia = { version = "=0.5.5", default-features = false, features = ["aac", "isomp4"] }
+whisper-rs = { version = "=0.16.0", default-features = false, features = ["raw-api"] }
+
+[target.'cfg(any(target_os = "macos", target_os = "ios"))'.dependencies]
+core-foundation = "0.10"
+security-framework = { version = "3.7", default-features = false }
+security-framework-sys = "2.17"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+llama-cpp-2 = { version = "=0.1.161", default-features = false, optional = true }
+
 [features]
 cg2-ui-fixture = []
-mac-app-store = []
+mac-app-store = ["dep:llama-cpp-2"]
 # Explicit debug instrumentation harness; rejected in release builds.
 android-identity-tests = ["tokio/net", "tokio/io-util", "tokio/rt"]
 

@@ -620,3 +620,70 @@ fn v9_database_copy_migrates_to_current_schema_preserving_user_data() {
     assert_eq!(again.list_relations().unwrap(), relations);
     assert_eq!(fs::read(&db).unwrap(), original_bytes);
 }
+
+#[test]
+fn pairing_budget_is_per_runtime_and_failed_attempts_survive_restart() {
+    use crate::storage::enrollment_store::NetworkRegistry;
+    use crate::sync_api::security::SecurityError as E;
+    let dir = tempfile::tempdir().unwrap();
+    let owner = NativeRuntime::acquire(dir.path()).unwrap();
+    let boot = owner.pairing_boot().unwrap();
+    let registry = NetworkRegistry::candidate(owner.store()).unwrap();
+    let mut previous = registry.issue_fixture(boot, 10).unwrap();
+    for _ in 0..2 {
+        let attempt = registry.reserve(&mut previous, 11).unwrap();
+        registry.failed(&attempt).unwrap();
+    }
+    for _ in 1..8 {
+        assert_eq!(owner.pairing_boot().unwrap(), boot);
+        registry.cancel(&mut previous).unwrap();
+        previous = registry.issue_fixture(boot, 12).unwrap();
+    }
+    assert!(matches!(registry.issue_fixture(boot, 13), Err(E::Limit)));
+    // Asking for another host in the same process does not reset its budget.
+    assert_eq!(owner.pairing_boot().unwrap(), boot);
+    assert_eq!(
+        owner
+            .store()
+            .query_i64_for_test("SELECT issued FROM e_abuse"),
+        8
+    );
+    drop(registry);
+    drop(owner);
+    let reopened = NativeRuntime::acquire(dir.path()).unwrap();
+    let next_boot = reopened.pairing_boot().unwrap();
+    assert_ne!(next_boot, boot);
+    let registry = NetworkRegistry::candidate(reopened.store()).unwrap();
+    assert_eq!(
+        reopened
+            .store()
+            .query_i64_for_test("SELECT issued FROM e_abuse"),
+        0
+    );
+    assert_eq!(
+        reopened
+            .store()
+            .query_i64_for_test("SELECT attempts FROM e_abuse"),
+        2
+    );
+    assert!(registry.reserve(&mut previous, 14).is_err());
+    let mut fresh = registry.issue_fixture(next_boot, 15).unwrap();
+    for _ in 0..3 {
+        let attempt = registry.reserve(&mut fresh, 16).unwrap();
+        registry.failed(&attempt).unwrap();
+    }
+    assert!(matches!(
+        registry.issue_fixture(next_boot, 17),
+        Err(E::Locked)
+    ));
+    drop(registry);
+    drop(reopened);
+    let restarted = NativeRuntime::acquire(dir.path()).unwrap();
+    let boot = restarted.pairing_boot().unwrap();
+    assert!(matches!(
+        NetworkRegistry::candidate(restarted.store())
+            .unwrap()
+            .issue_fixture(boot, 18),
+        Err(E::Locked)
+    ));
+}

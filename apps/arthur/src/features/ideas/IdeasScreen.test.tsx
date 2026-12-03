@@ -109,7 +109,11 @@ describe("IdeasScreen", () => {
 
   it("says so when the original text cannot be found", async () => {
     const { client } = await seeded();
-    const broken: ArthurClient = { ...client, listCaptures: () => Promise.resolve([]) };
+    const broken: ArthurClient = {
+      ...client,
+      listCaptures: async () => [],
+      getCaptures: async () => [],
+    };
     renderApp(broken, "ideas");
     await waitFor(() => row("Email Ignatov"), { timeout: 5000 });
     // Slow CI machines need longer than the default one second to show the notice.

@@ -227,6 +227,20 @@ describe("mobile client voice capture", () => {
     expect(createArthurClient({ isTauri: true, tauriPlatform: "linux" }).capabilities.voiceCapture).toBe(false);
   });
 
+  it("reports the same typed native voice telemetry on iOS and Android", async () => {
+    const snapshot = { phase: "recording", elapsedMs: 1325, level: 0.38 };
+    const call = vi.fn<Invoke>().mockResolvedValue(snapshot);
+    for (const platform of ["ios", "android"]) {
+      const client = createArthurClient({ isTauri: true, tauriPlatform: platform }, call);
+      expect(client.capabilities.voiceCapture).toBe(true);
+      expect(client.capabilities.speechOutput).toBe(platform === "android");
+      await expect(client.getVoiceStatus()).resolves.toEqual(snapshot);
+    }
+    expect(call.mock.calls).toEqual([["get_voice_status"], ["get_voice_status"]]);
+    call.mockResolvedValue({ ...snapshot, level: 1.5 });
+    await expect(createArthurClient(androidEnv, call).getVoiceStatus()).rejects.toThrow("invalid voice status");
+  });
+
   it("drives the native voice commands and resolves with the persisted voice capture", async () => {
     const call = vi.fn<Invoke>().mockResolvedValueOnce(undefined).mockResolvedValueOnce(voiceCapture);
     const client = createArthurClient(androidEnv, call);
@@ -533,6 +547,36 @@ describe("join another device", () => {
   });
 });
 
+describe("pairing camera", () => {
+  it.each(["android", "ios"])("requests access and scans only QR codes on %s", async (tauriPlatform) => {
+    const call = vi.fn<Invoke>()
+      .mockResolvedValueOnce({ camera: "granted" })
+      .mockResolvedValueOnce({ format: "QR_CODE", content: "ARTHUR1:00" })
+      .mockResolvedValueOnce(null);
+    const scanner = createArthurClient({ isTauri: true, tauriPlatform }, call).pairingScanner!;
+
+    await expect(scanner.requestPermission()).resolves.toBe(true);
+    await expect(scanner.scan()).resolves.toBe("ARTHUR1:00");
+    await scanner.cancel();
+    expect(call.mock.calls).toEqual([
+      ["plugin:barcode-scanner|request_permissions"],
+      ["plugin:barcode-scanner|scan", { windowed: true, formats: ["QR_CODE"] }],
+      ["plugin:barcode-scanner|cancel"],
+    ]);
+  });
+});
+
+describe("graph embedding modes", () => {
+  it("only requires the OpenAI embedding credential for a cloud project", async () => {
+    const call = vi.fn<Invoke>()
+      .mockResolvedValueOnce({ embeddingMode: "local", openaiConfigured: false, drexConfigured: true, languageProviderConfigured: true })
+      .mockResolvedValueOnce({ embeddingMode: "cloud", openaiConfigured: false, drexConfigured: true, languageProviderConfigured: true });
+    const client = createArthurClient({ isTauri: true, tauriPlatform: "macos" }, call);
+    expect(await client.getGraphProcessing("local-project")).toMatchObject({ embeddingProviderConfigured: true, credentialsMissing: false });
+    expect(await client.getGraphProcessing("cloud-project")).toMatchObject({ embeddingProviderConfigured: false, credentialsMissing: true });
+  });
+});
+
 describe("paired devices", () => {
   const env = { isTauri: true, tauriPlatform: "linux" };
   const list = { listening: "on", receivedUsed: 12, receivedLimit: 2000, devices: [{ fingerprint: "ab12 cd34 ef56 7890", thisDevice: true }, { fingerprint: "1111 2222 3333 4444", name: "Pixel phone", thisDevice: false, address: "192.168.1.7" }] };
@@ -545,6 +589,31 @@ describe("paired devices", () => {
     call.mockResolvedValue({ result: "ok", millis: 12 });
     await expect(client.testConnection("1111 2222 3333 4444")).resolves.toEqual({ result: "ok", millis: 12 });
     expect(call).toHaveBeenLastCalledWith("test_connection", { fingerprint: "1111 2222 3333 4444" });
+  });
+
+  it.each(["windows", "macos", "android"])("removes a paired device over IPC on %s", async (tauriPlatform) => {
+    const call = vi.fn<Invoke>().mockResolvedValue(null);
+    const client = createArthurClient({ isTauri: true, tauriPlatform }, call);
+    await expect(client.removePairedDevice("1111 2222 3333 4444")).resolves.toBeUndefined();
+    expect(call).toHaveBeenLastCalledWith("remove_paired_device", { fingerprint: "1111 2222 3333 4444" });
+  });
+
+  it.each(["windows", "macos", "android"])("reconnects a removed device over IPC on %s", async (tauriPlatform) => {
+    const call = vi.fn<Invoke>().mockResolvedValue(null);
+    const client = createArthurClient({ isTauri: true, tauriPlatform }, call);
+    await expect(client.reconnectPairedDevice("1111 2222 3333 4444")).resolves.toBeUndefined();
+    expect(call).toHaveBeenLastCalledWith("reconnect_paired_device", { fingerprint: "1111 2222 3333 4444" });
+  });
+
+  it("understands removed devices and refuses a malformed list of them", async () => {
+    const removed = [{ fingerprint: "5555 6666 7777 8888", name: "Old tablet" }, { fingerprint: "9999 aaaa bbbb cccc" }];
+    const call = vi.fn<Invoke>().mockResolvedValue({ ...list, removed });
+    const client = createArthurClient(env, call);
+    await expect(client.listPairedDevices()).resolves.toEqual({ ...list, removed });
+    call.mockResolvedValue({ ...list, removed: [{ name: "No fingerprint" }] });
+    await expect(client.listPairedDevices()).rejects.toThrow(/invalid paired devices/);
+    call.mockResolvedValue({ ...list, removed: "none" });
+    await expect(client.listPairedDevices()).rejects.toThrow(/invalid paired devices/);
   });
 
   it("sends a typed address and understands the answer", async () => {

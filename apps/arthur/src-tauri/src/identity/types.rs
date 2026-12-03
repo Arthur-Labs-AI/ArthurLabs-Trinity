@@ -77,7 +77,7 @@ pub struct TargetSnapshot {
 // Provider-independent signals (untrusted).
 
 /// How a claim relates to the target, as a provider reports it. Semantics: `docs/architecture/m047b-phase1-identity-core.md` and
-/// `tools/jev-bench/p1a1/IDENTITY_SEMANTICS.md`.
+/// the identity semantics research.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Relation {
     /// Adds detail to the same proposition; the earlier text stays true.

@@ -1,0 +1,9 @@
+{
+  "relations": 15,
+  "unique_claim_pairs": 15,
+  "evidence_spans": 68,
+  "exact_evidence_spans": 68,
+  "errors": [],
+  "all_current_policy": true,
+  "trusted_verified": 0
+}

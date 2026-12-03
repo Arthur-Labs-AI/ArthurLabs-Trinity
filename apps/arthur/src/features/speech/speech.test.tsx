@@ -123,7 +123,7 @@ describe("Settings → AI & Voice → Text to speech", () => {
     expect(within(row).getByText("Ready")).toBeTruthy();
     expect(row.textContent).toContain("sends the text of the answer you choose to OpenAI to be spoken");
     expect(section.querySelectorAll('input[type="password"]').length).toBe(0);
-    expect(within(section).getAllByText(/OpenAI key •••••••• configured/).length).toBe(1);
+    expect(within(within(section).getByRole("group", { name: "OpenAI" })).getByText("Key saved")).toBeTruthy();
   });
 
   it("Test voice speaks one short fixed sentence and shows no text of the user's", async () => {

@@ -21,8 +21,9 @@ use crate::{
             APP_DIAGNOSTIC_ROUTING,
         },
         embedding,
+        project::{Availability, EmbeddingPreflight, ExecutionMode},
     },
-    providers::{ai::AiService, graph_app::Providers, graph_embeddings_http::OpenAiGraph},
+    providers::{ai::AiService, graph_app::Providers, graph_embedding},
     runtime::RuntimeHandle,
     storage::{
         graph_v2_app::{AppResult, GraphPage, Relation},
@@ -167,7 +168,17 @@ impl Phase0Flags {
         }
     }
 }
+#[cfg(test)]
 fn execution(root: &Path, project: &str) -> AppResult<ProjectExecution> {
+    configured_execution(root, project, GRAPH_LANGUAGE_PROVIDER, false)
+}
+
+fn configured_execution(
+    root: &Path,
+    project: &str,
+    provider: &str,
+    graph_project: bool,
+) -> AppResult<ProjectExecution> {
     let path = root.join("graph-diagnostic-config.json");
     let config: DiagnosticConfig = match std::fs::read(path) {
         Ok(bytes) => {
@@ -187,9 +198,21 @@ fn execution(root: &Path, project: &str) -> AppResult<ProjectExecution> {
         .get(project)
         .cloned()
         .unwrap_or(ProjectExecution {
-            language_provider: GRAPH_LANGUAGE_PROVIDER.into(),
+            language_provider: if graph_project {
+                provider
+            } else {
+                GRAPH_LANGUAGE_PROVIDER
+            }
+            .into(),
             unlimited: false,
-            cg25: None,
+            cg25: graph_project.then_some(Phase0Flags {
+                pipelined: true,
+                streaming: true,
+                scoped_discovery: true,
+                native_segments: true,
+                reasoner: true,
+                ..Phase0Flags::default()
+            }),
         });
     if !matches!(selected.language_provider.as_str(), "openai" | "opencode") {
         return Err("graph_diagnostic_config_invalid");
@@ -447,6 +470,9 @@ impl embedding::Provider for MeteredEmbedding<'_> {
             if self.2.get().is_some() {
                 return Err(embedding::Failure::Credential);
             }
+            if self.identity().mode == ExecutionMode::Local {
+                return self.0.embed(texts).await;
+            }
             let bound = texts.iter().map(|text| text.len() as u64).sum();
             let dispatch = self
                 .1
@@ -489,6 +515,8 @@ pub(crate) struct Processing {
     phase: Option<&'static str>,
     error: Option<&'static str>,
     openai_configured: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    embedding_mode: Option<ExecutionMode>,
     language_provider: String,
     budget_unlimited: bool,
     language_provider_configured: bool,
@@ -566,16 +594,20 @@ pub fn cg2_processing(
     ai: State<'_, Arc<AiService>>,
     project_id: String,
 ) -> AppResult<Processing> {
-    let execution = execution(store.data_root(), &project_id)?;
     let enrolled = store.app_graph_enrolled(&project_id)?;
-    let embedding_ready = store
-        .graph_embedding(&project_id)
-        .map_err(|_| STORAGE)?
-        .is_some_and(|cfg| {
-            cfg.cloud_consent
-                && cfg.availability == crate::graph_v2::project::Availability::Available
-                && crate::providers::graph_embedding::locked_option(&cfg.identity).is_some()
-        });
+    let config = store.graph_embedding(&project_id).map_err(|_| STORAGE)?;
+    let execution = configured_execution(
+        store.data_root(),
+        &project_id,
+        ai.language_provider(),
+        config.is_some() && project_id != crate::storage::migrations::INBOX_PROJECT_ID,
+    )?;
+    let embedding_mode = config.as_ref().map(|cfg| cfg.identity.mode);
+    let embedding_ready = config.is_some_and(|cfg| {
+        (cfg.identity.mode == ExecutionMode::Local || cfg.cloud_consent)
+            && cfg.availability == Availability::Available
+            && graph_embedding::locked_option(&cfg.identity).is_some()
+    });
     let (running, phase, error) = jobs
         .0
         .lock()
@@ -603,6 +635,7 @@ pub fn cg2_processing(
         phase,
         error: error.or_else(|| halted.then_some(OVERSPEND)),
         embedding_ready,
+        embedding_mode,
         openai_configured: ai.has_credential("openai").unwrap_or(false),
         language_provider_configured: ai
             .has_credential(&execution.language_provider)
@@ -633,7 +666,7 @@ pub fn cg2_configure_drex(ai: State<'_, Arc<AiService>>, secret: Option<String>)
 // Tauri command: every parameter is one named IPC field of the frozen wire contract.
 #[allow(clippy::too_many_arguments)]
 #[tauri::command]
-pub fn cg2_start(
+pub async fn cg2_start(
     store: State<'_, RuntimeHandle>,
     jobs: State<'_, Controller>,
     ai: State<'_, Arc<AiService>>,
@@ -647,27 +680,39 @@ pub fn cg2_start(
         return Err("graph_consent_required");
     }
     store.app_graph_access(&project_id)?;
-    let execution = execution(store.data_root(), &project_id)?;
+    let embedding_config = store.graph_embedding(&project_id).map_err(|_| STORAGE)?;
+    let execution = configured_execution(
+        store.data_root(),
+        &project_id,
+        ai.language_provider(),
+        embedding_config.is_some() && project_id != crate::storage::migrations::INBOX_PROJECT_ID,
+    )?;
     let configured_provider = execution.language_provider.as_str();
     if language_provider.as_deref().unwrap_or("openai") != configured_provider {
         return Err("graph_provider_changed");
     }
     let language_provider = configured_provider;
-    if !ai.has_credential("openai").unwrap_or(false)
+    let config = embedding_config
+        .filter(|cfg| {
+            (cfg.identity.mode == ExecutionMode::Local || cfg.cloud_consent)
+                && cfg.availability == Availability::Available
+        })
+        .ok_or("graph_embedding_consent_required")?;
+    let cloud_embeddings = config.identity.mode == ExecutionMode::Cloud;
+    if (cloud_embeddings && !ai.has_credential("openai").unwrap_or(false))
         || !ai.has_credential(language_provider).unwrap_or(false)
         || !ai.drex_configured()
     {
         return Err("graph_credentials_required");
     }
-    let config = store
-        .graph_embedding(&project_id)
-        .map_err(|_| STORAGE)?
-        .filter(|cfg| {
-            cfg.cloud_consent
-                && cfg.availability == crate::graph_v2::project::Availability::Available
-        })
-        .ok_or("graph_embedding_consent_required")?;
-    let embedding = OpenAiGraph::for_project(&ai, &config.identity)
+    if !cloud_embeddings {
+        let option = graph_embedding::locked_option(&config.identity)
+            .ok_or("graph_local_embedding_unavailable")?;
+        if ai.check(option).await != Availability::Available {
+            return Err("graph_local_embedding_unavailable");
+        }
+    }
+    let embedding = graph_embedding::for_project(&ai, &config.identity)
         .map_err(|_| "graph_embedding_unavailable")?;
     let usage = Arc::new(StepUsage::new(STEP_HOLD, STEP_PRICED_REQUESTS));
     let mut providers = Providers::new(&ai, &usage, language_provider)
@@ -817,7 +862,7 @@ pub fn cg2_start(
             }));
         }
         let drex = MeteredDrex(&providers.one, &usage, &providers.throttle, &timing);
-        let embedding = MeteredEmbedding(&embedding, &usage, &providers.throttle, &timing);
+        let embedding = MeteredEmbedding(embedding.as_ref(), &usage, &providers.throttle, &timing);
         let segments = crate::graph_v2::segments::SegmentExtractor;
         let pipeline = Pipeline {
             notices: None,
@@ -838,7 +883,7 @@ pub fn cg2_start(
                 max_requests: 2,
                 max_input_tokens: 24_576,
                 max_cost_microusd: Some(10_000),
-                rate: Some(EMBEDDING_RATE),
+                rate: cloud_embeddings.then_some(EMBEDDING_RATE),
             }),
         };
         let throttle_code = |reason: &classification::Failure| -> &'static str {
@@ -1072,6 +1117,23 @@ mod tests {
         let legacy = Phase0Flags::default();
         assert!(!legacy.cg25_reasoner() && !legacy.schedule(true).scoped_discovery);
         assert!(legacy.schedule(true).reasoner.is_none());
+    }
+
+    #[test]
+    fn named_embedding_projects_use_cg25_without_an_owner_config() {
+        let root = tempfile::tempdir().unwrap();
+        let execution = configured_execution(root.path(), "named", "opencode", true).unwrap();
+        let flags = execution.cg25.unwrap();
+        assert_eq!(execution.language_provider, "opencode");
+        assert!(flags.cg25_reasoner() && flags.scoped_discovery && flags.pipelined);
+        assert!(!flags.reasoner_v1());
+        assert!(!execution.unlimited);
+        assert!(
+            configured_execution(root.path(), "legacy", "opencode", false)
+                .unwrap()
+                .cg25
+                .is_none()
+        );
     }
 
     #[test]

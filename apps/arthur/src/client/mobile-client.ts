@@ -1,6 +1,5 @@
 import type { ArthurClient } from "./arthur-client";
 import {
-  cancelVoiceCaptureOverIpc,
   createCaptureOverIpc,
   distillCaptureOverIpc,
   createRelationOverIpc,
@@ -23,7 +22,12 @@ import {
   joinPairingOverIpc,
   fetchJoinStatus,
   cancelJoinOverIpc,
+  requestPairingCameraOverIpc,
+  scanPairingQrOverIpc,
+  cancelPairingScanOverIpc,
   listPairedDevicesOverIpc,
+  removePairedDeviceOverIpc,
+  reconnectPairedDeviceOverIpc,
   testConnectionOverIpc,
   setPeerAddressOverIpc,
   startSyncOverIpc,
@@ -32,17 +36,11 @@ import {
   getObjectNeighborsOverIpc,
   getObjectRelationsOverIpc,
   inferRelationsOverIpc,
-  finishVoiceCaptureOverIpc,
   listCapturesOverIpc,
   getKnowledgeSummariesOverIpc,
-  getMicrophonePermissionOverIpc,
   listKnowledgeObjectsOverIpc,
   listOrganizationStatesOverIpc,
-  openAppSettingsOverIpc,
-  retryVoiceTranscriptionOverIpc,
-  discardVoiceRecordingOverIpc,
   listRelationsOverIpc,
-  startVoiceCaptureOverIpc,
   archiveProjectOverIpc,
   createProjectOverIpc,
   listGraphEmbeddingOptionsOverIpc,
@@ -70,10 +68,12 @@ import {
   getSpeechStatusOverIpc,
   getAiConfigOverIpc,
   setCredentialOverIpc,
+  selectLanguageProviderOverIpc,
   hasCredentialOverIpc,
   deleteCredentialOverIpc,
   testProviderOverIpc,
   completeSetupOverIpc,
+  setDefaultGraphEmbeddingOverIpc,
   purgeSemanticIndexOverIpc,
   setSemanticRecallEnabledOverIpc,
   getProjectGraphOverIpc,
@@ -89,8 +89,6 @@ import {
   getEvolutionStatusOverIpc,
   setEvolutionEnabledOverIpc,
   setEvolutionConsentOverIpc,
-  setTypesafeCredentialOverIpc,
-  deleteTypesafeCredentialOverIpc,
   listRevisionProposalsOverIpc,
   getRevisionProposalOverIpc,
   reviewRevisionProposalOverIpc,
@@ -98,20 +96,20 @@ import {
   resolveUnresolvedClaimOverIpc,
   listObjectApprovalsOverIpc,
   restoreRevisionOverIpc,
+  voiceCaptureOverIpc,
   type Invoke,
 } from "./tauri-ipc";
 
 /**
  * Tauri-backed client for Android and iOS.
  * Captures are persisted by the native layer in the app's private SQLite database.
- * Voice capture records the microphone natively, transcribes in the cloud, and stores
- * only the transcript. BLE and the sync outbox will diverge from the desktop client here.
+ * The shared native voice service records the microphone, runs the selected
+ * recognizer, and stores the transcript.
  */
-export function createMobileClient(call?: Invoke): ArthurClient {
-  const nativeAudio = import.meta.env.TAURI_ENV_PLATFORM !== "ios";
+export function createMobileClient(call?: Invoke, platform = import.meta.env.TAURI_ENV_PLATFORM): ArthurClient {
   return {
     kind: "mobile",
-    capabilities: { voiceCapture: nativeAudio, speechOutput: nativeAudio },
+    capabilities: { voiceCapture: true, speechOutput: platform !== "ios" },
     getRuntimeInfo: () => fetchRuntimeInfo(call),
     getSyncStatus: () => fetchSyncStatus(call),
     setSyncEnabled: (enabled) => setSyncEnabledOverIpc(enabled, call),
@@ -122,7 +120,14 @@ export function createMobileClient(call?: Invoke): ArthurClient {
     joinPairing: (code, name) => joinPairingOverIpc(code, name, call),
     getJoinStatus: () => fetchJoinStatus(call),
     cancelJoin: () => cancelJoinOverIpc(call),
+    pairingScanner: {
+      requestPermission: () => requestPairingCameraOverIpc(call),
+      scan: () => scanPairingQrOverIpc(call),
+      cancel: () => cancelPairingScanOverIpc(call),
+    },
     listPairedDevices: () => listPairedDevicesOverIpc(call),
+    removePairedDevice: (fingerprint) => removePairedDeviceOverIpc(fingerprint, call),
+    reconnectPairedDevice: (fingerprint) => reconnectPairedDeviceOverIpc(fingerprint, call),
     testConnection: (fingerprint) => testConnectionOverIpc(fingerprint, call),
     setPeerAddress: (fingerprint, address) => setPeerAddressOverIpc(fingerprint, address, call),
     startSync: (fingerprint) => startSyncOverIpc(fingerprint, call),
@@ -131,14 +136,7 @@ export function createMobileClient(call?: Invoke): ArthurClient {
     createCapture: (input) => createCaptureOverIpc(input, call),
     getCaptures: (captureIds) => getCapturesOverIpc(captureIds, call),
     listCaptures: (scope) => listCapturesOverIpc(scope, call),
-    startVoiceCapture: () => startVoiceCaptureOverIpc(call),
-    finishVoiceCapture: (projectId) => finishVoiceCaptureOverIpc(projectId, call),
-    cancelVoiceCapture: () => cancelVoiceCaptureOverIpc(call),
-    retryVoiceTranscription: (projectId) => retryVoiceTranscriptionOverIpc(projectId, call),
-    discardVoiceRecording: () => discardVoiceRecordingOverIpc(call),
-    getMicrophonePermission: () => getMicrophonePermissionOverIpc(call),
-    openAppSettings: () => openAppSettingsOverIpc(call),
-    distillCapture: (captureId) => distillCaptureOverIpc(captureId, call),
+    ...voiceCaptureOverIpc(call),    distillCapture: (captureId) => distillCaptureOverIpc(captureId, call),
     listKnowledgeObjects: (scope) => listKnowledgeObjectsOverIpc(scope, call),
     listOrganizationStates: (scope) => listOrganizationStatesOverIpc(scope, call),
     getKnowledgeSummaries: (objectIds, scope) => getKnowledgeSummariesOverIpc(objectIds, scope, call),
@@ -160,8 +158,6 @@ export function createMobileClient(call?: Invoke): ArthurClient {
     getEvolutionStatus: () => getEvolutionStatusOverIpc(call),
     setEvolutionEnabled: (enabled) => setEvolutionEnabledOverIpc(enabled, call),
     setEvolutionConsent: (kind, granted, disclosureVersion) => setEvolutionConsentOverIpc(kind, granted, disclosureVersion, call),
-    setTypesafeCredential: (secret) => setTypesafeCredentialOverIpc(secret, call),
-    deleteTypesafeCredential: () => deleteTypesafeCredentialOverIpc(call),
     listRevisionProposals: (options) => listRevisionProposalsOverIpc(options, call),
     getRevisionProposal: (proposalId) => getRevisionProposalOverIpc(proposalId, call),
     reviewRevisionProposal: (input) => reviewRevisionProposalOverIpc(input, call),
@@ -203,10 +199,12 @@ export function createMobileClient(call?: Invoke): ArthurClient {
     purgeSemanticIndex: () => purgeSemanticIndexOverIpc(call),
     getAiConfig: () => getAiConfigOverIpc(call),
     setCredential: (provider, secret, consent) => setCredentialOverIpc(provider, secret, call, consent),
+    selectLanguageProvider: (provider, consent) => selectLanguageProviderOverIpc(provider, call, consent),
     hasCredential: (provider) => hasCredentialOverIpc(provider, call),
     deleteCredential: (provider) => deleteCredentialOverIpc(provider, call),
     testProvider: (capability) => testProviderOverIpc(capability, call),
     completeSetup: () => completeSetupOverIpc(call),
+    setDefaultGraphEmbedding: (selection) => setDefaultGraphEmbeddingOverIpc(selection, call),
     speakText: (input) => speakTextOverIpc(input, call),
     testVoice: () => testVoiceOverIpc(call),
     stopSpeech: () => stopSpeechOverIpc(call),

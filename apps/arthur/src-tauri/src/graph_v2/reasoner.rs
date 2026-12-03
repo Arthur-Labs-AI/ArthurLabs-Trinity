@@ -270,7 +270,7 @@ For each side of a relation give its status as the complete source presents it: 
 The relation must hold for propositions with those statuses. A draft or proposal can still support, extend, duplicate or depend on something; it cannot supersede a rule while it is not adopted, and two proposals or alternatives do not contradict. \
 Relation kinds (Relation Ontology v2): \
 duplicates (symmetric): both propositions imply each other with materially equivalent subject, type, force, conditions, time and scope; keeping both adds nothing. An observation never duplicates a rule; a narrower or wider scope is not a duplicate. \
-extends (detail -> base): the source keeps the same proposition and commitment as the target and adds a consequential detail within it. A different subject following the same principle is not an extension. \
+extends (detail -> base): the source keeps the target's subject and adds to it: a consequential detail, or a feature, option, rule, condition, audience or benefit of the very thing the target proposes or describes (same referent). The target remains applicable. A different subject following the same principle, or a shared topic alone, is not an extension. \
 depends_on (dependent -> prerequisite): holding circumstances fixed, the source cannot be carried out or be valid without the target. Helpful, enabling or merely related content is not a prerequisite; sequence or a sufficient trigger is not necessity. \
 contradicts (symmetric): both cannot hold or be obeyed at once for the same subject, time, scope and conditions, and both are in force. Different actions, different conditions or times, and alternative proposals coexist. \
 derived_from (decision or inference -> premise): the source states that it was formed from the target finding or premise (for example because of, based on, as shown by). \
@@ -300,6 +300,27 @@ pub fn system_prompt(contract: Contract) -> String {
             format!("{}\n{}", INSTRUCTIONS_V2, table.trim_end())
         }
     }
+}
+
+/// Luna-only prompt revision. The v2 wire schema and relation predicates are unchanged.
+pub(crate) fn luna_v2_system_prompt() -> String {
+    const PREREQUISITE_TEST: &str = "When considering depends_on, apply this test in both directions before choosing a verdict. \
+Identify the action or claim, its referenced entity and the purpose, scope or conditions the text commits to. Resolve a reference to the other idea only when the titles and body evidence support the same referent. If materially different referents remain plausible from the text, use ambiguous. \
+Then remove the candidate prerequisite while holding the setting fixed. Ask whether the dependent can still be performed or be valid as stated, including its stated purpose or scope. Do not substitute a different action or referent to make it possible. Ability to write a plan or draft a tool before the prerequisite exists does not establish ability to carry out the intended operation. \
+Accept a dependency when the quoted text establishes the constraint, including a requirement expressed through purpose or applicability. Cite that constraint and the matching prerequisite. If the action remains achievable as stated and the other idea only helps, precedes it, or shares its subject, it is not a dependency. Consider the other relation kinds on their own evidence before choosing no_relation. Emit only the required output schema.";
+    // Measured on the labelled evaluation: Luna treated a decided future action
+    // as not in force, and an exclusive rule ("only", "no") and a case it
+    // excludes as disjoint scopes, so real contradictions were never proposed
+    // or were rejected by the native scope check.
+    const CONTRADICTION_TEST: &str = "When considering contradicts: a decision about a future action is in force once the text commits to it (decided, will, must), even though the action happens later; give it force in_force and time future. \
+An exclusive commitment (only, no, never, not any, adults only) covers everything it excludes, so a commitment to an excluded case shares its scope: report the scope as narrower, broader or overlapping, never disjoint. \
+Contradicts still requires that both commitments cannot be carried out together for the same subject; alternatives that are only proposed, or that apply under different conditions, do not contradict.";
+    format!(
+        "{}\n\n{}\n\n{}",
+        system_prompt(Contract::V2),
+        PREREQUISITE_TEST,
+        CONTRADICTION_TEST
+    )
 }
 
 /// v2 adds per-side semantic status to every relation.
@@ -526,6 +547,89 @@ pub struct WireOutput {
 }
 
 // ----------------------------------------------------------------------------
+// Second look from the partner's side
+// ----------------------------------------------------------------------------
+
+/// Partners the reasoner judged unrelated (no relations, abstain no_relation).
+/// The judgement depends on which idea is the focus, so these pairs are worth
+/// one more request with the two ideas swapped.
+pub fn unrelated_partners(request: &Request, output: &WireOutput) -> Vec<usize> {
+    (0..request.partners.len())
+        .filter(|&i| {
+            output.partners.iter().any(|p| {
+                p.partner == alias(i) && p.relations.is_empty() && p.abstain == Abstain::NoRelation
+            })
+        })
+        .collect()
+}
+
+/// The same pair with focus and partner swapped, for one partner of `request`.
+pub fn swapped_request(request: &Request, index: usize) -> Request {
+    let partner = &request.partners[index];
+    Request {
+        id: format!("{}-swap{}", request.id, index + 1),
+        focus: partner.idea.clone(),
+        partners: vec![Partner {
+            idea: request.focus.clone(),
+            hints: partner
+                .hints
+                .iter()
+                .map(|h| Hint {
+                    focus_segment: h.partner_segment,
+                    partner_segment: h.focus_segment,
+                    drex: h.drex.as_ref().map(|v| DrexVote {
+                        kind: v.kind,
+                        focus_is_source: v.focus_is_source.map(|s| !s),
+                    }),
+                })
+                .collect(),
+            retry_feedback: partner.retry_feedback.clone(),
+        }],
+    }
+}
+
+/// A relation stated from the partner's side, restated from the focus's side.
+fn restated(r: WireRelation) -> WireRelation {
+    WireRelation {
+        direction: match r.direction {
+            WireDirection::FocusToPartner => WireDirection::PartnerToFocus,
+            WireDirection::PartnerToFocus => WireDirection::FocusToPartner,
+            WireDirection::Symmetric => WireDirection::Symmetric,
+        },
+        focus_quotes: r.partner_quotes,
+        partner_quotes: r.focus_quotes,
+        scope: match r.scope {
+            Scope::Narrower => Scope::Broader,
+            Scope::Broader => Scope::Narrower,
+            other => other,
+        },
+        focus_status: r.partner_status,
+        partner_status: r.focus_status,
+        ..r
+    }
+}
+
+/// Replaces partner `index`'s unrelated answer with the relations the swapped
+/// request found, restated from the original focus. An answer that still finds
+/// nothing, or does not answer for the single partner, leaves `output` as it was.
+pub fn merge_swapped(output: &mut WireOutput, index: usize, swapped: WireOutput) {
+    let Some(answer) = swapped.partners.into_iter().find(|p| p.partner == alias(0)) else {
+        return;
+    };
+    if answer.relations.is_empty() {
+        return;
+    }
+    if let Some(entry) = output
+        .partners
+        .iter_mut()
+        .find(|p| p.partner == alias(index))
+    {
+        entry.relations = answer.relations.into_iter().map(restated).collect();
+        entry.abstain = answer.abstain;
+    }
+}
+
+// ----------------------------------------------------------------------------
 // Validation
 // ----------------------------------------------------------------------------
 
@@ -646,7 +750,11 @@ pub fn safeguard(r: &WireRelation) -> Result<(), &'static str> {
     }
     match r.kind {
         RelationKind::Contradicts => {
-            if r.subject != Subject::SameReferent {
+            // A general rule and one case it covers ("no flights this year" and
+            // "fly to Tokyo in April") are related referents with nested scope.
+            let rule_and_case = r.subject == Subject::RelatedReferent
+                && matches!(r.scope, Scope::Narrower | Scope::Broader);
+            if r.subject != Subject::SameReferent && !rule_and_case {
                 return Err("contradiction_needs_same_referent");
             }
             if matches!(r.action, Action::DistinctAction | Action::Unclear) {
@@ -710,7 +818,19 @@ pub fn status_compatible(
             if !(committed(source) && committed(target)) {
                 return Err("contradiction_needs_two_commitments_in_force");
             }
-            if source.kind != target.kind {
+            // A description of how something is now ("the novel is set in
+            // Lisbon") and a rule or plan for the same thing ("it must be set in
+            // the present day") cannot both hold. A historical observation is a
+            // past breach, not a standing conflict.
+            // A rule may be stated for the future ("must be set"); only a past
+            // side makes the conflict a matter of history.
+            let now = |s: &Status| s.time != Time::Historical;
+            let governs = |s: &Status| matches!(s.kind, RuleOrDecision | Plan);
+            let state_and_rule = (source.kind == ObservationOrResult && governs(target)
+                || target.kind == ObservationOrResult && governs(source))
+                && now(source)
+                && now(target);
+            if source.kind != target.kind && !state_and_rule {
                 return Err("contradiction_type_mismatch");
             }
             if matches!(
@@ -726,7 +846,11 @@ pub fn status_compatible(
             }
         }
         RelationKind::Extends => {
-            if source.kind != target.kind {
+            // A plan, a rule or decision, or a stated need can add a feature or
+            // rule to another of these for the same thing. An observation is
+            // evidence (supports) and a question commits to nothing.
+            let actionable = |s: &Status| matches!(s.kind, Plan | RuleOrDecision | Rationale);
+            if source.kind != target.kind && !(actionable(source) && actionable(target)) {
                 return Err("extension_type_mismatch");
             }
         }
@@ -1250,6 +1374,24 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn luna_v2_prompt_keeps_the_ontology_and_adds_a_bidirectional_necessity_test() {
+        let base = system_prompt(Contract::V2);
+        let current = luna_v2_system_prompt();
+        let supplement = current.strip_prefix(&base).unwrap();
+        assert!(supplement.contains("in both directions"));
+        assert!(supplement.contains("while holding the setting fixed"));
+        assert!(supplement.contains("use ambiguous"));
+        assert!(supplement.contains("matching prerequisite"));
+        assert!(supplement.contains("only helps, precedes it, or shares its subject"));
+        // The contradiction test: decided future actions are in force, and an
+        // exclusive rule shares scope with the case it excludes.
+        assert!(supplement
+            .contains("a decision about a future action is in force once the text commits to it"));
+        assert!(supplement.contains("never disjoint"));
+        assert!(supplement.contains("alternatives that are only proposed"));
+    }
+
+    #[test]
     fn v2_schema_requires_status_and_prompt_drops_the_p4_section() {
         let s = schema_v2().to_string();
         assert!(
@@ -1270,6 +1412,250 @@ pub(crate) mod tests {
             "v1 prompt unchanged"
         );
         assert_eq!(Contract::V2.version(), "cg25.reasoner.2");
+    }
+
+    #[test]
+    fn a_feature_or_need_can_extend_a_plan_but_an_observation_or_question_cannot() {
+        // Measured on the Coffee shop pairs: Luna typed the plan as "plan" and
+        // the added feature as "rule_or_decision" or "rationale".
+        let req = request(
+            idea("box", "Monthly coffee subscription box", "We should explore launching a monthly coffee subscription box for regular customers."),
+            vec![idea("pause", "Allow subscribers to pause or skip a month", "Subscribers need a way to pause or skip a month without cancelling.")],
+        );
+        let q = (
+            (0, "monthly coffee subscription box"),
+            (0, "pause or skip a month without cancelling"),
+        );
+        let extends = |partner_type: &str| {
+            v2(
+                &req,
+                vec![rel2(
+                    "extends",
+                    "partner_to_focus",
+                    q.0,
+                    q.1,
+                    "same_referent",
+                    "compatible_action",
+                    st("proposed_or_draft", "plan", "future"),
+                    st("in_force", partner_type, "current"),
+                )],
+            )
+        };
+        for accepted in ["rule_or_decision", "rationale", "plan"] {
+            let o = extends(accepted);
+            assert_eq!(o.proposals.len(), 1, "{accepted}");
+            assert_eq!(o.proposals[0].source.object, "pause", "{accepted}");
+        }
+        for refused in ["observation_or_result", "question"] {
+            let o = extends(refused);
+            assert!(o.proposals.is_empty(), "{refused}");
+            assert_eq!(
+                o.rejections[0].reason, "extension_type_mismatch",
+                "{refused}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_swapped_second_look_is_restated_from_the_original_focus() {
+        let req = request(
+            idea(
+                "box",
+                "Subscription box",
+                "Launch a monthly coffee subscription box.",
+            ),
+            vec![
+                idea(
+                    "pause",
+                    "Pause a month",
+                    "Subscribers can pause or skip a month.",
+                ),
+                idea(
+                    "descale",
+                    "Descaling",
+                    "Descale the espresso machine every two weeks.",
+                ),
+            ],
+        );
+        let first = out(json!([
+            {"partner":"P1","abstain":"no_relation","relations":[]},
+            {"partner":"P2","abstain":"no_relation","relations":[]}
+        ]));
+        assert_eq!(unrelated_partners(&req, &first), vec![0, 1]);
+
+        let swapped = swapped_request(&req, 0);
+        assert_eq!(swapped.focus.object, "pause");
+        assert_eq!(swapped.partners[0].idea.object, "box");
+        assert_ne!(swapped.id, req.id, "its own idempotency key");
+
+        // From Pause's side: Pause (focus) extends the box (partner).
+        let mut second = rel(
+            "extends",
+            "focus_to_partner",
+            (0, "Subscribers can pause or skip a month"),
+            (0, "Launch a monthly coffee subscription box"),
+            "same_referent",
+            "compatible_action",
+        );
+        second["scope"] = json!("narrower");
+        let mut merged = first.clone();
+        merge_swapped(
+            &mut merged,
+            0,
+            out(json!([{"partner":"P1","abstain":"none","relations":[second]}])),
+        );
+        // Nothing found for Descaling from its side either: stays unrelated.
+        merge_swapped(
+            &mut merged,
+            1,
+            out(json!([{"partner":"P1","abstain":"no_relation","relations":[]}])),
+        );
+
+        let o = validate(&req, &merged).unwrap();
+        assert_eq!(o.proposals.len(), 1);
+        let p = &o.proposals[0];
+        assert_eq!(
+            (p.kind, p.source.object.as_str(), p.target.object.as_str()),
+            (RelationKind::Extends, "pause", "box")
+        );
+        assert_eq!(
+            p.scope,
+            Scope::Broader,
+            "scope is restated from the box's side"
+        );
+        assert_eq!(o.unrelated, vec!["descale".to_string()]);
+    }
+
+    #[test]
+    fn a_current_description_contradicts_a_rule_for_the_same_thing() {
+        // Seen in the app: the capture "I've decided the novel is set in Lisbon"
+        // was stored as "The novel is set in Lisbon", which Luna read as a
+        // description, so the contradiction with the rule was rejected.
+        let req = request(
+            idea(
+                "setting",
+                "Novel setting",
+                "The novel is set in Lisbon in the 1920s.",
+            ),
+            vec![idea(
+                "rule",
+                "Set the novel in the present day",
+                "The novel must be set in the present day.",
+            )],
+        );
+        let q = (
+            (0, "set in Lisbon in the 1920s"),
+            (0, "must be set in the present day"),
+        );
+        let judge = |described: Value, ruled: Value| {
+            v2(
+                &req,
+                vec![rel2(
+                    "contradicts",
+                    "symmetric",
+                    q.0,
+                    q.1,
+                    "same_referent",
+                    "opposed_action",
+                    described,
+                    ruled,
+                )],
+            )
+        };
+        // Seen in the app: the retry typed the rule as future.
+        for (time_a, time_b) in [
+            ("current", "current"),
+            ("current", "unspecified"),
+            ("unspecified", "unspecified"),
+            ("current", "future"),
+            ("unspecified", "future"),
+        ] {
+            let o = judge(
+                st("in_force", "observation_or_result", time_a),
+                st("in_force", "rule_or_decision", time_b),
+            );
+            assert_eq!(o.proposals.len(), 1, "{time_a}/{time_b}");
+        }
+        assert_eq!(
+            judge(
+                st("in_force", "observation_or_result", "current"),
+                st("in_force", "plan", "current")
+            )
+            .proposals
+            .len(),
+            1
+        );
+        // A past observation is a breach, not a standing conflict.
+        let past = judge(
+            st("in_force", "observation_or_result", "historical"),
+            st("in_force", "rule_or_decision", "unspecified"),
+        );
+        assert_eq!(past.rejections[0].reason, "contradiction_type_mismatch");
+        // Other type pairs still need the same type.
+        let rationale = judge(
+            st("in_force", "rationale", "current"),
+            st("in_force", "rule_or_decision", "current"),
+        );
+        assert_eq!(
+            rationale.rejections[0].reason,
+            "contradiction_type_mismatch"
+        );
+    }
+
+    #[test]
+    fn a_general_rule_contradicts_a_case_it_covers() {
+        let req = request(
+            idea(
+                "rule",
+                "No flights",
+                "We have decided not to take any flights this year.",
+            ),
+            vec![idea(
+                "case",
+                "Fly to Tokyo",
+                "We have decided to fly to Tokyo in April.",
+            )],
+        );
+        let contradiction = |subject: &str, scope: &str| {
+            let mut r = rel(
+                "contradicts",
+                "symmetric",
+                (0, "not to take any flights this year"),
+                (0, "fly to Tokyo in April"),
+                subject,
+                "opposed_action",
+            );
+            r["scope"] = json!(scope);
+            validate(
+                &req,
+                &out(json!([{"partner":"P1","abstain":"none","relations":[r]}])),
+            )
+            .unwrap()
+        };
+        assert_eq!(
+            contradiction("related_referent", "broader").proposals.len(),
+            1
+        );
+        assert_eq!(
+            contradiction("related_referent", "narrower")
+                .proposals
+                .len(),
+            1
+        );
+        for scope in ["same", "overlapping"] {
+            let o = contradiction("related_referent", scope);
+            assert_eq!(
+                o.rejections[0].reason, "contradiction_needs_same_referent",
+                "{scope}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_extends_definition_admits_features_of_the_same_thing_but_not_shared_topics() {
+        let prompt = luna_v2_system_prompt();
+        assert!(prompt.contains("a feature, option, rule, condition, audience or benefit of the very thing the target proposes or describes"));
+        assert!(prompt.contains("or a shared topic alone, is not an extension"));
     }
 
     #[test]

@@ -86,7 +86,7 @@ pub struct ProjectEmbedding {
     pub(crate) generation: i64,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Selection {
     pub option_id: String,
