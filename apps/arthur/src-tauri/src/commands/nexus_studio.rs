@@ -369,22 +369,28 @@ fn ensure_host(config: &Config) -> Result<()> {
 
 /// The task text Nova receives: a pointer to the brief plus its requirements as at most twelve
 /// listed items, which Nova turns into the feature's plan. A short brief without requirements is sent whole.
+/// Nova requires every listed item, so optional requirements stay only in the brief.
 fn task_prompt(brief: &str) -> String {
-    let requirements: Vec<(&str, String)> = brief
+    let headings: Vec<(&str, &str)> = brief
         .lines()
         .filter_map(|line| line.strip_prefix("### "))
         .filter(|line| line.starts_with("REQ-"))
         .map(|line| {
             let (id, title) = line.split_once(' ').unwrap_or((line, ""));
-            let title = title.trim();
-            let title = match title.strip_prefix("[required]") {
-                Some(rest) => rest.trim().to_string(),
-                None => title.replacen("[optional]", "(optional)", 1),
-            };
-            (id, title)
+            (id, title.trim())
         })
         .collect();
-    if requirements.is_empty() && brief.encode_utf16().count() <= MAX_TASK {
+    let requirements: Vec<(&str, &str)> = headings
+        .iter()
+        .filter(|(_, title)| !title.starts_with("[optional]"))
+        .map(|(id, title)| {
+            (
+                *id,
+                title.strip_prefix("[required]").unwrap_or(title).trim(),
+            )
+        })
+        .collect();
+    if headings.is_empty() && brief.encode_utf16().count() <= MAX_TASK {
         return brief.to_string();
     }
     let mut task = format!("Build the project specified in {BRIEF_FILE} at the repository root. Read that whole file before changing anything: its requirements, acceptance criteria, constraints and non-goals are authoritative.\n");
@@ -393,7 +399,7 @@ fn task_prompt(brief: &str) -> String {
     }
     for group in requirements.chunks(requirements.len().div_ceil(12).max(1)) {
         let ids: Vec<&str> = group.iter().map(|(id, _)| *id).collect();
-        let titles: Vec<&str> = group.iter().map(|(_, title)| title.as_str()).collect();
+        let titles: Vec<&str> = group.iter().map(|(_, title)| *title).collect();
         let item = format!("{}: {}", ids.join(", "), titles.join("; "));
         task.push_str(&format!("- {}\n", clip(&item, 190)));
     }
@@ -924,8 +930,11 @@ mod tests {
         assert!(task.contains("ARTHUR_BRIEF.md"));
         let listed = task.lines().filter(|line| line.starts_with("- ")).count();
         assert!((2..=12).contains(&listed), "{listed}");
-        assert!(task.contains("REQ-001") && task.contains("REQ-030"));
-        assert!(task.contains("(optional)") && !task.contains("[required]"));
+        assert!(task.contains("REQ-001") && task.contains("REQ-029"));
+        assert!(!task.contains("REQ-030") && !task.contains("[required]"));
+        let optional_only = task_prompt("### REQ-001 [optional] Human beta");
+        assert!(optional_only.contains("Implement everything the brief requires"));
+        assert!(!optional_only.contains("Human beta"));
         assert_eq!(task_prompt("Add a health check."), "Add a health check.");
         assert!(task_prompt(&"word ".repeat(2000)).len() < 600);
     }
