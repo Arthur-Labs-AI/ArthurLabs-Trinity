@@ -71,12 +71,10 @@ cargo test --locked --offline --manifest-path apps/arthur/src-tauri/Cargo.toml -
 
 For a fresh Rust checkout, first run
 `cargo fetch --locked --manifest-path apps/arthur/src-tauri/Cargo.toml`.
-Install `rustfmt` and `clippy` with rustup if needed. The
-[M05 workflow](.github/workflows/m05.yml) checks Windows native code,
-architecture boundaries, frontend tests/typecheck/build and dependency isolation.
+Install `rustfmt` and `clippy` with rustup if needed.
 Single-threaded native execution preserves existing fault/qualification conditions.
 
-Clippy warnings fail CI. Existing Rust dead-code warnings for dormant candidate
+The Clippy command treats Clippy warnings as errors. Existing Rust dead-code warnings for dormant candidate
 code remain visible; this is not a claim of `-D warnings` cleanliness. No new
 blanket lint suppression is used to make the gate pass. Advisory review is a
 separate release gate: the documented N1 blocker is not waived by these checks.
