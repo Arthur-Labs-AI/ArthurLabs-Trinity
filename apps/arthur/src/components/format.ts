@@ -39,6 +39,12 @@ export function isSameDay(a: string, b: Date = new Date()): boolean {
   return !Number.isNaN(then.getTime()) && startOfDay(then) === startOfDay(b);
 }
 
+/** "14:32" in the user's locale. */
+export function formatClock(iso: string): string {
+  const then = new Date(iso);
+  return Number.isNaN(then.getTime()) ? "" : then.toLocaleTimeString(dateLocale(), { hour: "2-digit", minute: "2-digit" });
+}
+
 /** "Fri 2 Oct, 14:32" in the user's locale. */
 export function formatMoment(iso: string): string {
   const then = new Date(iso);

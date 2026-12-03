@@ -1,4 +1,4 @@
-import type { ArthurClient, NexusRequest, NexusStudioState } from "./arthur-client";
+import type { ArthurClient, NexusRequest, NexusStudioState, SentryRequest, SentryState } from "./arthur-client";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
@@ -725,6 +725,14 @@ export async function exportProjectMasterOverIpc(projectId: string, call: Invoke
 export async function nexusStudioOverIpc(projectId: string, request: NexusRequest, call: Invoke = invoke): Promise<NexusStudioState> {
   try {
     return await call("nexus_studio", { projectId: requireId(projectId, "project id"), request }) as NexusStudioState;
+  } catch (failure) {
+    throw typeof failure === "string" ? new Error(failure) : failure;
+  }
+}
+
+export async function sentrySetupOverIpc(request: SentryRequest, call: Invoke = invoke): Promise<SentryState> {
+  try {
+    return await call("sentry_setup", { request }) as SentryState;
   } catch (failure) {
     throw typeof failure === "string" ? new Error(failure) : failure;
   }

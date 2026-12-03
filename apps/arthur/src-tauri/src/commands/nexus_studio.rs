@@ -6,16 +6,21 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{json, Value};
 use tauri::{AppHandle, Manager, State};
 use time::{format_description::well_known::Rfc3339, OffsetDateTime};
 use uuid::Uuid;
 
 use crate::runtime::RuntimeHandle;
 
-const MODE: &str = "engineering-v2";
+const MODE: &str = "nova";
+const CONTRACT: &str = "nexus.nova-cli/1";
+const BRIEF_FILE: &str = "ARTHUR_BRIEF.md";
 const MAX_PROMPT: u64 = 256 * 1024;
-const MAX_RESPONSE: u64 = 2 * 1024 * 1024;
+/// Nova takes at most 4000 characters of task text; the brief itself travels as a file.
+const MAX_TASK: usize = 3900;
+const MAX_RESPONSE: u64 = 8 * 1024 * 1024;
+const MAX_ACTIVITY: usize = 200;
 static STUDIO: Mutex<()> = Mutex::new(());
 
 type Result<T> = std::result::Result<T, String>;
@@ -33,24 +38,15 @@ pub struct Config {
 }
 
 #[derive(Deserialize)]
-#[serde(
-    tag = "kind",
-    rename_all = "camelCase",
-    rename_all_fields = "camelCase"
-)]
+#[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Request {
     Load,
-    Submit {
-        config: Config,
-    },
+    Submit { config: Config },
     Retry,
     Refresh,
     Cancel,
-    Respond {
-        action_id: String,
-        revision: String,
-        choice_id: String,
-    },
+    Resume,
+    Finalize,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -60,9 +56,8 @@ struct Run {
     mode: String,
     config: Config,
     submitted_at: String,
-    workspace_id: String,
-    task_id: Option<String>,
-    session_id: Option<String>,
+    #[serde(default)]
+    feature_id: Option<String>,
     snapshot: Option<Value>,
     error: Option<String>,
     #[serde(default)]
@@ -128,22 +123,16 @@ fn persist(folder: &Path, run: &Run) -> Result<()> {
 struct CliError {
     message: String,
     code: Option<String>,
-    task_id: Option<String>,
-}
-
-impl From<String> for CliError {
-    fn from(message: String) -> Self {
-        Self {
-            message,
-            code: None,
-            task_id: None,
-        }
-    }
+    exit: Option<i32>,
 }
 
 impl From<&str> for CliError {
     fn from(message: &str) -> Self {
-        message.to_owned().into()
+        Self {
+            message: message.into(),
+            code: None,
+            exit: None,
+        }
     }
 }
 
@@ -153,33 +142,36 @@ impl From<CliError> for String {
     }
 }
 
-fn call(
-    config: &Config,
-    args: &[&str],
-    valid_exit_codes: &[i32],
-) -> std::result::Result<Value, CliError> {
-    let mut child = Command::new(&config.node_path)
+fn clip(text: &str, limit: usize) -> String {
+    text.chars().take(limit).collect()
+}
+
+/// Runs the Nexus CLI once. `nova` commands answer in the `nexus.nova-cli/1` contract, the others in
+/// schema version 1. `any_exit` is for `nova result`, whose exit code reports the phase.
+fn call(config: &Config, args: &[&str], any_exit: bool) -> std::result::Result<Value, CliError> {
+    let mut command = Command::new(&config.node_path);
+    command
         .arg("--")
         .arg(&config.cli_path)
         .args(args)
         .arg("--json")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
+        .stderr(Stdio::null());
+    if let Some(root) = Path::new(&config.cli_path).parent().and_then(Path::parent) {
+        command.current_dir(root);
+    }
+    let mut child = command
         .spawn()
-        .map_err(|_| "Couldn't launch Nexus. Check the Node and CLI paths.".to_string())?;
+        .map_err(|_| CliError::from("Couldn't launch Nexus. Check the Node and CLI paths."))?;
     let stdout = child.stdout.take().expect("stdout is piped");
     let reader = std::thread::spawn(move || {
         let mut bytes = Vec::new();
         stdout.take(MAX_RESPONSE + 1).read_to_end(&mut bytes)?;
         Ok::<_, io::Error>(bytes)
     });
-    let timeout = if args.starts_with(&["host", "start"]) {
-        90
-    } else {
-        25
-    };
-    let deadline = Instant::now() + Duration::from_secs(timeout);
+    let slow = matches!(args, ["host", "start", ..] | ["nova", "submit", ..]);
+    let deadline = Instant::now() + Duration::from_secs(if slow { 120 } else { 40 });
     let exit = loop {
         match child.try_wait() {
             Ok(Some(exit)) if reader.is_finished() => break exit,
@@ -191,14 +183,26 @@ fn call(
             }
         }
     };
-    let bytes = reader.join().map_err(disk_error)?.map_err(disk_error)?;
+    let bytes = reader
+        .join()
+        .ok()
+        .and_then(std::result::Result::ok)
+        .ok_or_else(|| CliError::from("Nexus returned an unreadable CLI response."))?;
     if bytes.len() as u64 > MAX_RESPONSE {
         return Err("Nexus returned a response larger than Arthur can display.".into());
     }
-    let envelope: Value = serde_json::from_slice(&bytes)
-        .map_err(|_| "Nexus returned an unreadable CLI response.".to_string())?;
-    if envelope["schemaVersion"] != 1 {
-        return Err("This Nexus CLI uses an unsupported response schema.".into());
+    let envelope: Value = std::str::from_utf8(&bytes)
+        .ok()
+        .and_then(|text| text.lines().rev().find(|line| line.starts_with('{')))
+        .and_then(|line| serde_json::from_str(line).ok())
+        .ok_or_else(|| CliError::from("Nexus returned an unreadable CLI response."))?;
+    let supported = if args.first() == Some(&"nova") {
+        envelope["contract"] == CONTRACT
+    } else {
+        envelope["schemaVersion"] == 1
+    };
+    if !supported {
+        return Err("This Nexus CLI uses an unsupported response contract.".into());
     }
     if envelope["ok"] != true {
         let code = envelope["error"]["code"].as_str().filter(|code| {
@@ -206,36 +210,28 @@ fn call(
                 && code.len() <= 64
                 && code.bytes().all(|ch| ch.is_ascii_uppercase() || ch == b'_')
         });
+        let detail = clip(envelope["error"]["message"].as_str().unwrap_or(""), 400);
         let message = match code {
-            Some("HOST_UNAVAILABLE" | "HOST_NOT_READY") => {
-                "Nexus host is unavailable. Start it in Engineering v2 and try again.".into()
+            Some("HOST_UNAVAILABLE" | "HOST_NOT_READY" | "HOST_DRAINING") => {
+                "The Nexus host is unavailable. Open Nexus and try again.".into()
             }
-            Some("STALE_ACTION") => {
-                "Nexus updated this action. Refresh to see the current choices.".into()
+            Some("WORKSPACE_NOT_REGISTERED") => {
+                "Nexus doesn't know this project folder yet. Add it as a workspace in Nexus, then submit again.".into()
             }
-            Some("USAGE") => {
-                "Nexus rejected the input. Check the Git workspace and Markdown file.".into()
-            }
-            Some(code) => format!("Nexus returned {code}."),
+            Some(code) => format!("Nexus returned {code}. {detail}").trim().to_string(),
             None => "Nexus couldn't complete the request.".into(),
         };
         return Err(CliError {
             message,
             code: code.map(str::to_owned),
-            task_id: envelope
-                .pointer("/error/details/taskId")
-                .and_then(Value::as_str)
-                .map(str::to_owned),
+            exit: exit.code(),
         });
     }
-    if !exit
-        .code()
-        .is_some_and(|code| valid_exit_codes.contains(&code))
-    {
+    if !any_exit && exit.code() != Some(0) {
         return Err("Nexus CLI exited unexpectedly.".into());
     }
     if !envelope["data"].is_object() {
-        return Err("Nexus returned no task data.".into());
+        return Err("Nexus returned no data.".into());
     }
     Ok(envelope["data"].clone())
 }
@@ -352,108 +348,129 @@ fn prompt_bytes(path: &Path) -> Result<Vec<u8>> {
 }
 
 fn ensure_host(config: &Config) -> Result<()> {
-    let status = call(config, &["host", "status"], &[0]);
-    let status = match status {
+    let status = match call(config, &["host", "status"], false) {
         Ok(status) => status,
         Err(_) => {
-            call(config, &["host", "start", "--mode", MODE], &[0])?;
-            call(config, &["host", "status"], &[0])?
+            call(config, &["host", "start"], false)?;
+            call(config, &["host", "status"], false)?
         }
     };
-    if status["ready"] != true
-        || status["managedAdmission"] != "active"
-        || !status["operations"]
-            .as_array()
-            .is_some_and(|ops| ops.iter().any(|op| op == "submit"))
-    {
-        return Err("Nexus host is running but managed submission is unavailable.".into());
-    }
-    let modes = call(config, &["modes"], &[0])?;
-    if !modes["modes"].as_array().is_some_and(|modes| {
-        modes
-            .iter()
-            .any(|mode| mode["id"] == MODE && mode["ready"] == true && mode["submittable"] == true)
-    }) {
+    if status["nova"]["enabled"] != true {
         return Err(
-            "Nexus Engineering v2 is unavailable. Check its configuration in Nexus.".into(),
+            "Nexus Nova isn't enabled. Run `nexus nova enable` in a terminal, then restart Nexus."
+                .into(),
         );
     }
-    let credentials = call(config, &["credentials", "list", "OPENCODE_API_KEY"], &[0])?;
-    if !credentials["credentials"].as_array().is_some_and(|items| {
-        items
-            .iter()
-            .any(|item| item["ref"] == "OPENCODE_API_KEY" && item["configured"] == true)
-    }) {
-        return Err("Configure the Engineering v2 credential in Nexus before submitting.".into());
+    if status["nova"]["ready"] != true {
+        return Err("Nexus Nova isn't ready yet. Check Nexus and try again.".into());
     }
     Ok(())
 }
 
+/// The task text Nova receives: a pointer to the brief plus its requirements as at most twelve
+/// listed items, which Nova turns into the feature's plan. A short brief without requirements is sent whole.
+fn task_prompt(brief: &str) -> String {
+    let requirements: Vec<(&str, String)> = brief
+        .lines()
+        .filter_map(|line| line.strip_prefix("### "))
+        .filter(|line| line.starts_with("REQ-"))
+        .map(|line| {
+            let (id, title) = line.split_once(' ').unwrap_or((line, ""));
+            let title = title.trim();
+            let title = match title.strip_prefix("[required]") {
+                Some(rest) => rest.trim().to_string(),
+                None => title.replacen("[optional]", "(optional)", 1),
+            };
+            (id, title)
+        })
+        .collect();
+    if requirements.is_empty() && brief.encode_utf16().count() <= MAX_TASK {
+        return brief.to_string();
+    }
+    let mut task = format!("Build the project specified in {BRIEF_FILE} at the repository root. Read that whole file before changing anything: its requirements, acceptance criteria, constraints and non-goals are authoritative.\n");
+    if requirements.is_empty() {
+        task.push_str("- Implement everything the brief requires\n- Verify the result against the brief's acceptance criteria\n");
+    }
+    for group in requirements.chunks(requirements.len().div_ceil(12).max(1)) {
+        let ids: Vec<&str> = group.iter().map(|(id, _)| *id).collect();
+        let titles: Vec<&str> = group.iter().map(|(_, title)| title.as_str()).collect();
+        let item = format!("{}: {}", ids.join(", "), titles.join("; "));
+        task.push_str(&format!("- {}\n", clip(&item, 190)));
+    }
+    task
+}
+
+fn conversation(run: &Run) -> String {
+    format!("arthur-{}", run.id)
+}
+
+fn path_text(path: &Path) -> Result<&str> {
+    path.to_str()
+        .ok_or_else(|| "Studio requires a UTF-8 path.".into())
+}
+
 fn submit(folder: &Path, run: &mut Run) -> Result<()> {
-    let prompt = folder.join(format!("{}.md", run.id));
-    let prompt = prompt.to_str().ok_or("Studio requires a UTF-8 path.")?;
+    let brief = fs::read(folder.join(format!("{}.md", run.id))).map_err(disk_error)?;
+    atomic_write(&Path::new(&run.config.workspace).join(BRIEF_FILE), &brief).map_err(disk_error)?;
+    let task = folder.join(format!("{}.task.md", run.id));
     let key = format!("arthur-{}", run.id);
     let response = call(
         &run.config,
         &[
+            "nova",
             "submit",
             "--workspace",
             &run.config.workspace,
-            "--mode",
-            &run.mode,
             "--prompt-file",
-            prompt,
+            path_text(&task)?,
+            "--kind",
+            "feature",
+            "--conversation",
+            &conversation(run),
             "--idempotency-key",
             &key,
         ],
-        &[0],
+        false,
     );
     match response {
-        Ok(data) => {
-            if let (Some(task), Some(session), Some(_), Some(_)) = (
-                data["taskId"].as_str().filter(|id| !id.is_empty()),
-                data["sessionId"].as_str().filter(|id| !id.is_empty()),
-                data["status"].as_str(),
-                data["revision"].as_str(),
-            ) {
-                run.task_id = Some(task.into());
-                run.session_id = Some(session.into());
-                run.snapshot = Some(data);
+        Ok(data) => match data["featureId"].as_str().filter(|id| !id.is_empty()) {
+            Some(feature) => {
+                run.feature_id = Some(feature.into());
                 run.error = None;
-            } else {
-                run.error = Some("Nexus returned an incomplete submission receipt.".into());
+                persist(folder, run)?;
+                // The submission is recorded; a failed first look is retried by polling.
+                if let Err(error) = refresh(folder, run) {
+                    run.error = Some(error);
+                    persist(folder, run)?;
+                }
+                return Ok(());
             }
-        }
+            None => run.error = Some("Nexus returned an incomplete submission receipt.".into()),
+        },
         Err(error) => {
-            run.rejected = matches!(
-                error.code.as_deref(),
-                Some(
-                    "USAGE"
-                        | "PROMPT_UNREADABLE"
-                        | "PROMPT_INVALID_UTF8"
-                        | "PROMPT_LIMIT"
-                        | "PROMPT_BUDGET_UNVERIFIABLE"
-                        | "WORKSPACE_INVALID"
-                        | "SUBMISSION_REJECTED"
-                )
-            );
-            if matches!(
-                error.code.as_deref(),
-                Some("SUBMISSION_UNCERTAIN" | "SUBMISSION_REJECTED")
-            ) {
-                run.task_id = error.task_id.filter(|id| !id.is_empty());
-            }
+            // Exit 2, 4 and 5 are final. Anything else may be retried with the same key.
+            run.rejected = matches!(error.exit, Some(2 | 4 | 5)) && error.code.is_some();
             run.error = Some(error.message);
         }
     }
     persist(folder, run)
 }
 
-fn terminal(status: &Value) -> bool {
+fn terminal(view: &Value) -> bool {
     matches!(
-        status.as_str(),
-        Some("completed" | "failed" | "cancelled" | "interrupted")
+        view["phase"].as_str(),
+        Some("accepted" | "rejected" | "failed" | "integrity-error")
     )
+}
+
+/// Nothing is running: finished, or waiting for a person.
+fn settled(view: &Value) -> bool {
+    terminal(view)
+        || (view["driverActive"] != true
+            && matches!(
+                view["phase"].as_str(),
+                Some("waiting-operator" | "held" | "blocked" | "task-accepted")
+            ))
 }
 
 fn workspace_absent(run: &Run) -> bool {
@@ -462,13 +479,114 @@ fn workspace_absent(run: &Run) -> bool {
         .is_ok_and(|exists| !exists)
 }
 
+fn items(value: &Value) -> &[Value] {
+    value.as_array().map(Vec::as_slice).unwrap_or_default()
+}
+
+fn finding(value: &Value) -> Value {
+    json!({ "title": value["title"], "severity": value["severity"] })
+}
+
+/// Every shell command a worker runs is on the timeline; they would push the run's story out.
+fn is_command(event: &Value) -> bool {
+    let title = event["title"].as_str().unwrap_or("");
+    title.starts_with("shell-command") || title.starts_with("Command run by")
+}
+
+/// Arthur's view of a feature, merged from Nova's status and the newest page of its timeline.
+fn snapshot(
+    previous: Option<&Value>,
+    status: &Value,
+    timeline: &Value,
+    findings: Option<&Value>,
+    gate: Option<&Value>,
+) -> Value {
+    let empty = Value::Null;
+    let previous = previous.unwrap_or(&empty);
+    let mut activity = items(&previous["activity"]).to_vec();
+    let mut agents: Vec<String> = items(&previous["qa"]["agents"])
+        .iter()
+        .filter_map(|agent| agent.as_str().map(str::to_string))
+        .collect();
+    let mut skipped = previous["qa"]["skipped"] == true;
+    for event in items(&timeline["events"]) {
+        if event["kind"] == "qa-planned" {
+            skipped = event["detail"]["profile"] == "deterministic-only";
+        }
+        let named = items(&event["detail"]["agents"])
+            .iter()
+            .chain(std::iter::once(&event["agent"]));
+        for agent in named.filter_map(Value::as_str) {
+            let agent = agent.trim_start_matches("stack_").trim_end_matches("_main");
+            if !agents.iter().any(|known| known == agent) {
+                agents.push(agent.into());
+            }
+        }
+        if event["technical"] != true
+            && !is_command(event)
+            && !activity.iter().any(|known| known["id"] == event["id"])
+        {
+            activity.push(json!({
+                "id": event["id"], "at": event["at"], "lane": event["lane"],
+                "title": event["title"], "severity": event["severity"],
+            }));
+        }
+    }
+    let excess = activity.len().saturating_sub(MAX_ACTIVITY);
+    activity.drain(..excess);
+    let stages = items(&timeline["stages"]);
+    let sentry = stages
+        .iter()
+        .rev()
+        .find(|stage| stage["kind"] == "sentry" && stage["status"] != "superseded");
+    let repairing = stages
+        .iter()
+        .any(|stage| stage["kind"] == "repair" && stage["status"] == "running");
+    let qa_state = if repairing {
+        "repairing"
+    } else {
+        match sentry.and_then(|stage| stage["status"].as_str()) {
+            Some("completed") if skipped => "not-required",
+            Some("completed") => "passed",
+            Some("running" | "pending") => "running",
+            Some(_) => "unavailable",
+            None => "none",
+        }
+    };
+    let findings: Vec<Value> = match findings {
+        Some(result) => items(&result["findings"]).iter().map(finding).collect(),
+        None => items(&previous["findings"]).to_vec(),
+    };
+    let gate = gate.filter(|gate| gate["pending"] == true).map(|gate| {
+        json!({
+            "gateId": gate["gateId"], "expiresAt": gate["expiresAt"], "expired": gate["expired"],
+            "findings": items(&gate["findings"]).iter().map(finding).collect::<Vec<_>>(),
+            "escalations": items(&gate["escalations"]).len(),
+        })
+    });
+    json!({
+        "phase": status["phase"],
+        "featurePhase": status["featurePhase"],
+        "kind": status["kind"],
+        "driverActive": status["driverActive"] == true,
+        "reason": status["reason"],
+        "completion": status["completion"],
+        "qa": { "state": qa_state, "agents": agents, "skipped": skipped,
+                "repairs": status["feature"]["repair"]["cycles"].as_u64().unwrap_or(0) },
+        "findings": findings,
+        "gate": gate,
+        "activity": activity,
+        "cursor": timeline["cursor"],
+    })
+}
+
 fn refresh(folder: &Path, run: &mut Run) -> Result<()> {
     let id = run
-        .task_id
-        .as_deref()
-        .ok_or("Retry the submission to recover its task ID.")?;
-    let mut view = match call(&run.config, &["status", id], &[0]) {
-        Ok(view) => view,
+        .feature_id
+        .clone()
+        .ok_or("Retry the submission to recover its feature ID.")?;
+    let status = match call(&run.config, &["nova", "status", &id], false) {
+        Ok(status) => status,
         Err(error) if error.code.as_deref() == Some("NOT_FOUND") && workspace_absent(run) => {
             run.workspace_missing = true;
             run.error = Some("The saved workspace folder is missing. Restore it and refresh, or submit a new task to create a workspace.".into());
@@ -476,41 +594,108 @@ fn refresh(folder: &Path, run: &mut Run) -> Result<()> {
         }
         Err(error) => return Err(error.into()),
     };
-    if view["taskId"] != id || !view["status"].is_string() || !view["revision"].is_string() {
-        return Err("Nexus returned an invalid task status.".into());
+    if status["featureId"] != id.as_str() || !status["phase"].is_string() {
+        return Err("Nexus returned an invalid feature status.".into());
     }
-    // Status already includes the latest reply for a blocked or active task.
-    // Read the separate result before recording a terminal snapshot so polling
-    // retries a temporarily unavailable result instead of stopping early.
-    if terminal(&view["status"]) {
-        let result = call(&run.config, &["result", id], &[0, 5, 6, 7])?;
-        if result["taskId"] != id || result["revision"] != view["revision"] {
-            return Err("Nexus updated the result. Refresh to read the latest version.".into());
-        }
-        for field in [
-            "reply",
-            "summary",
-            "turn",
-            "sentryQa",
-            "review",
-            "verification",
-        ] {
-            if !result[field].is_null() {
-                view[field] = result[field].clone();
-            }
-        }
+    let cursor = run
+        .snapshot
+        .as_ref()
+        .and_then(|view| view["cursor"].as_str())
+        .map(str::to_owned);
+    let mut args = vec!["nova", "events", id.as_str()];
+    if let Some(cursor) = cursor.as_deref() {
+        args.extend(["--since", cursor]);
     }
+    let timeline = call(&run.config, &args, false)?;
+    let moving = matches!(status["phase"].as_str(), Some("running" | "idle"));
+    let found = status["feature"]["findings"]["total"].as_u64().unwrap_or(0) > 0;
+    let result = if found || !moving {
+        Some(call(&run.config, &["nova", "result", &id], true)?)
+    } else {
+        None
+    };
+    let gate = if status["phase"] == "waiting-operator" {
+        Some(call(&run.config, &["nova", "gate", &id], false)?)
+    } else {
+        None
+    };
+    let view = snapshot(
+        run.snapshot.as_ref(),
+        &status,
+        &timeline,
+        result.as_ref(),
+        gate.as_ref(),
+    );
     let was_missing = std::mem::take(&mut run.workspace_missing);
     let changed = run.error.take().is_some() || was_missing || run.snapshot.as_ref() != Some(&view);
-    run.session_id = view["sessionId"]
-        .as_str()
-        .map(str::to_owned)
-        .or(run.session_id.take());
     if changed {
         run.snapshot = Some(view);
         persist(folder, run)?;
     }
     Ok(())
+}
+
+fn finalize(folder: &Path, run: &mut Run) -> Result<()> {
+    refresh(folder, run)?;
+    if !run
+        .snapshot
+        .as_ref()
+        .is_some_and(|view| view["phase"] == "task-accepted")
+    {
+        return Err("This feature isn't ready to be finalized.".into());
+    }
+    let key = format!("arthur-{}-final", run.id);
+    call(
+        &run.config,
+        &[
+            "nova",
+            "submit",
+            "--workspace",
+            &run.config.workspace,
+            "--prompt",
+            "Finalize this feature.",
+            "--kind",
+            "finalize",
+            "--conversation",
+            &conversation(run),
+            "--idempotency-key",
+            &key,
+        ],
+        false,
+    )?;
+    refresh(folder, run)
+}
+
+/// Where this user's Nexus is installed, if its Node and CLI belong to them and nobody else can
+/// change them (`/Users/Shared` is writable by every account).
+fn installation(home: &Path) -> PathBuf {
+    let shared = home
+        .file_name()
+        .and_then(|name| name.to_str())
+        .map(|user| PathBuf::from(format!("/Users/Shared/Nexus-{user}/root")));
+    shared
+        .filter(|root| {
+            ["", "runtime/node/bin/node", "scripts/nexus-cli.cjs"]
+                .iter()
+                .all(|part| owned_by_user(home, &root.join(part)))
+        })
+        .unwrap_or_else(|| home.join("Nexus-Demo-Worktree/root"))
+}
+
+#[cfg(unix)]
+fn owned_by_user(home: &Path, path: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    match (fs::metadata(home), fs::symlink_metadata(path)) {
+        (Ok(home), Ok(item)) => {
+            !item.file_type().is_symlink() && item.uid() == home.uid() && item.mode() & 0o022 == 0
+        }
+        _ => false,
+    }
+}
+
+#[cfg(not(unix))]
+fn owned_by_user(_: &Path, _: &Path) -> bool {
+    false
 }
 
 fn studio(
@@ -521,13 +706,20 @@ fn studio(
     request: Request,
 ) -> Result<Studio> {
     let _guard = STUDIO.lock().map_err(disk_error)?;
-    let install = home.join("Nexus-Demo-Worktree/root");
     let latest_export = read_optional(&folder.join("latest-export"))?;
+    let mut previous = None;
     let mut run: Option<Run> = match read_optional(&folder.join("latest-run"))? {
         Some(id) => {
             let id = Uuid::parse_str(&id).map_err(disk_error)?;
             let text = fs::read_to_string(folder.join(format!("{id}.json"))).map_err(disk_error)?;
-            Some(serde_json::from_str(&text).map_err(disk_error)?)
+            let saved: Value = serde_json::from_str(&text).map_err(disk_error)?;
+            // Engineering v2 runs stay on disk; only their folder and brief choices carry over.
+            if saved["mode"] == MODE {
+                Some(serde_json::from_value(saved).map_err(disk_error)?)
+            } else {
+                previous = serde_json::from_value::<Config>(saved["config"].clone()).ok();
+                None
+            }
         }
         None => None,
     };
@@ -537,10 +729,7 @@ fn studio(
             if run.as_ref().is_some_and(|run| {
                 !run.rejected
                     && !(run.workspace_missing && workspace_absent(run))
-                    && !run
-                        .snapshot
-                        .as_ref()
-                        .is_some_and(|view| terminal(&view["status"]))
+                    && !run.snapshot.as_ref().is_some_and(settled)
             }) {
                 return Err("This project already has an unfinished submission.".into());
             }
@@ -554,22 +743,17 @@ fn studio(
                 .and_then(Path::to_str)
                 .ok_or("Studio requires a UTF-8 projects folder path.")?
                 .into();
-            config.workspace = workspace_path
-                .to_str()
-                .ok_or("Studio requires a UTF-8 workspace path.")?
-                .into();
-            let workspace = call(
+            config.workspace = path_text(&workspace_path)?.into();
+            // Registering may be unavailable from the CLI; submitting then says what to do.
+            if let Ok(registered) = call(
                 &config,
                 &["workspace", "add", "--path", &config.workspace],
-                &[0],
-            )?;
-            let workspace_id = workspace["workspaceId"]
-                .as_str()
-                .ok_or("Nexus didn't register the workspace.")?;
-            config.workspace = workspace["path"]
-                .as_str()
-                .ok_or("Nexus didn't return the workspace path.")?
-                .into();
+                false,
+            ) {
+                if let Some(path) = registered["path"].as_str() {
+                    config.workspace = path.into();
+                }
+            }
             let id = Uuid::new_v4();
             let mut next = Run {
                 id,
@@ -578,28 +762,32 @@ fn studio(
                 submitted_at: OffsetDateTime::now_utc()
                     .format(&Rfc3339)
                     .map_err(disk_error)?,
-                workspace_id: workspace_id.into(),
-                task_id: None,
-                session_id: None,
+                feature_id: None,
                 snapshot: None,
                 error: None,
                 rejected: false,
                 workspace_missing: false,
             };
+            let brief = std::str::from_utf8(&bytes).map_err(disk_error)?;
             fs::create_dir_all(folder).map_err(disk_error)?;
             atomic_write(&folder.join(format!("{id}.md")), &bytes).map_err(disk_error)?;
+            atomic_write(
+                &folder.join(format!("{id}.task.md")),
+                task_prompt(brief).as_bytes(),
+            )
+            .map_err(disk_error)?;
             persist(folder, &next)?;
             atomic_write(&folder.join("latest-run"), id.to_string().as_bytes())
                 .map_err(disk_error)?;
             submit(folder, &mut next)?;
             run = Some(next);
         }
-        Request::Retry | Request::Refresh | Request::Cancel | Request::Respond { .. } => {
+        other => {
             let current = run
                 .as_mut()
                 .ok_or("There is no Nexus run for this project.")?;
-            match request {
-                Request::Retry if current.task_id.is_none() && !current.rejected => {
+            match other {
+                Request::Retry if current.feature_id.is_none() && !current.rejected => {
                     ensure_host(&current.config)?;
                     submit(folder, current)?;
                 }
@@ -608,78 +796,47 @@ fn studio(
                     refresh(folder, current)?;
                 }
                 Request::Refresh => refresh(folder, current)?,
-                Request::Cancel => {
+                Request::Cancel | Request::Resume => {
+                    let verb = if matches!(other, Request::Cancel) {
+                        "cancel"
+                    } else {
+                        "resume"
+                    };
                     let id = current
-                        .task_id
+                        .feature_id
                         .as_deref()
-                        .ok_or("Recover the Nexus task ID first.")?;
-                    call(&current.config, &["cancel", id], &[0])?;
+                        .ok_or("Recover the Nexus feature ID first.")?;
+                    call(&current.config, &["nova", verb, id], false)?;
                     refresh(folder, current)?;
                 }
-                Request::Respond {
-                    action_id,
-                    revision,
-                    choice_id,
-                } => {
-                    refresh(folder, current)?;
-                    if current.workspace_missing {
-                        return Err("Restore the workspace before responding to this task.".into());
-                    }
-                    let view = current.snapshot.as_ref().expect("refreshed task");
-                    let offered = view["operatorActions"].as_array().is_some_and(|actions| {
-                        actions.iter().any(|action| {
-                            action["id"] == action_id
-                                && action["revision"] == revision
-                                && action["choices"].as_array().is_some_and(|choices| {
-                                    choices.iter().any(|choice| choice["id"] == choice_id)
-                                })
-                        })
-                    });
-                    if !offered {
-                        return Err(
-                            "Nexus updated this action. Refresh to see the current choices.".into(),
-                        );
-                    }
-                    let id = current.task_id.as_deref().expect("refreshed task ID");
-                    call(
-                        &current.config,
-                        &[
-                            "respond",
-                            id,
-                            "--request",
-                            &action_id,
-                            "--choice",
-                            &choice_id,
-                            "--revision",
-                            &revision,
-                        ],
-                        &[0],
-                    )?;
-                    refresh(folder, current)?;
-                }
-                _ => unreachable!(),
+                Request::Finalize => finalize(folder, current)?,
+                Request::Load | Request::Submit { .. } => unreachable!(),
             }
         }
     }
+    let install = installation(home);
     let mut defaults = run
         .as_ref()
         .map(|run| run.config.clone())
-        .unwrap_or_else(|| Config {
-            node_path: install
-                .join(if cfg!(windows) {
-                    "runtime/node/node.exe"
-                } else {
-                    "runtime/node/bin/node"
-                })
-                .to_string_lossy()
-                .into_owned(),
-            cli_path: install
-                .join("scripts/nexus-cli.cjs")
-                .to_string_lossy()
-                .into_owned(),
-            projects_root: String::new(),
-            workspace: String::new(),
-            prompt_path: String::new(),
+        .unwrap_or_else(|| {
+            let saved = previous.as_ref();
+            Config {
+                node_path: install
+                    .join(if cfg!(windows) {
+                        "runtime/node/node.exe"
+                    } else {
+                        "runtime/node/bin/node"
+                    })
+                    .to_string_lossy()
+                    .into_owned(),
+                cli_path: install
+                    .join("scripts/nexus-cli.cjs")
+                    .to_string_lossy()
+                    .into_owned(),
+                projects_root: saved.map(|c| c.projects_root.clone()).unwrap_or_default(),
+                workspace: String::new(),
+                prompt_path: saved.map(|c| c.prompt_path.clone()).unwrap_or_default(),
+            }
         });
     if defaults.projects_root.is_empty() {
         defaults.projects_root = Path::new(&defaults.workspace)
@@ -752,49 +909,67 @@ mod tests {
     }
 
     #[test]
-    fn lost_receipt_replays_the_same_prompt_and_key_after_reload() {
-        let root = tempfile::tempdir().unwrap();
-        let base = root.path();
-        let node = base.join("node");
-        let cli = base.join("nexus-cli.cjs");
-        let prompt = base.join("master.md");
-        let jobs = base.join("jobs");
-        fs::write(&cli, "").unwrap();
-        fs::write(&prompt, "# Original brief").unwrap();
-        fs::write(
-            &node,
-            r##"#!/bin/sh
+    fn a_long_brief_becomes_a_short_task_listing_its_requirements() {
+        let brief: String = (1..=30)
+            .map(|n| {
+                let kind = if n == 30 { "optional" } else { "required" };
+                format!(
+                    "### REQ-{n:03} [{kind}] Requirement title number {n}\n- Statement: {}\n",
+                    "x".repeat(900)
+                )
+            })
+            .collect();
+        let task = task_prompt(&brief);
+        assert!(task.encode_utf16().count() <= MAX_TASK);
+        assert!(task.contains("ARTHUR_BRIEF.md"));
+        let listed = task.lines().filter(|line| line.starts_with("- ")).count();
+        assert!((2..=12).contains(&listed), "{listed}");
+        assert!(task.contains("REQ-001") && task.contains("REQ-030"));
+        assert!(task.contains("(optional)") && !task.contains("[required]"));
+        assert_eq!(task_prompt("Add a health check."), "Add a health check.");
+        assert!(task_prompt(&"word ".repeat(2000)).len() < 600);
+    }
+
+    /// A stand-in for `node nexus-cli.cjs`. `phase` holds the phase Nova reports.
+    const FAKE: &str = r##"#!/bin/sh
 shift
-marker="$1.marker"
+state="$(dirname "$1")"
 shift
-case "$1" in
-  host) data='{"ready":true,"managedAdmission":"active","operations":["submit"]}' ;;
-  modes) data='{"modes":[{"id":"engineering-v2","ready":true,"submittable":true}]}' ;;
-  credentials) data='{"credentials":[{"ref":"OPENCODE_API_KEY","configured":true}]}' ;;
-  workspace) data=$(printf '{"workspaceId":"workspace-id","path":"%s"}' "$4") ;;
-  submit)
-    if [ ! -f "$marker" ]; then
-      printf '%s\n' "$9" > "$marker"
-      exit 8
-    fi
-    [ "$9" = "$(cat "$marker")" ] || exit 9
-    [ "$(cat "$7")" = "# Original brief" ] || exit 9
-    data='{"taskId":"task-id","sessionId":"session-id","status":"accepted","revision":"1"}'
-    ;;
-  status)
-    if [ ! -d "$(dirname "$marker")/bean-shop" ]; then
-      printf '%s\n' '{"schemaVersion":1,"ok":false,"error":{"code":"NOT_FOUND"}}'
-      exit 4
-    fi
-    data='{"taskId":"task-id","sessionId":"session-id","status":"completed","revision":"2","sentryQa":{"status":"completed","findings":0}}' ;;
-  result) data='{"taskId":"task-id","status":"completed","revision":"2","reply":{"text":"Built the project"}}' ;;
+echo "$*" >> "$state/calls"
+ok() { printf '{"contract":"nexus.nova-cli/1","ok":true,"data":%s}\n' "$1"; }
+phase="$(cat "$state/phase" 2>/dev/null)"
+case "$1 $2" in
+  "host status") printf '{"schemaVersion":1,"ok":true,"data":{"nova":{"enabled":true,"ready":true}}}\n' ;;
+  "workspace add") printf '{"schemaVersion":1,"ok":false,"error":{"code":"REQUIRED_CAPABILITY_UNAVAILABLE"}}\n'; exit 4 ;;
+  "nova submit")
+    if [ -f "$state/refuse" ]; then printf '{"contract":"nexus.nova-cli/1","ok":false,"error":{"code":"WORKSPACE_NOT_REGISTERED","message":"no"}}\n'; exit 4; fi
+    if [ ! -f "$state/seen" ]; then echo "$*" > "$state/seen"; exit 8; fi
+    case "$*" in *"--kind finalize"*) echo accepted > "$state/phase" ;; esac
+    ok '{"featureId":"ft_aaaaaaaaaaaa"}' ;;
+  "nova status")
+    if [ -f "$state/gone" ]; then printf '{"contract":"nexus.nova-cli/1","ok":false,"error":{"code":"NOT_FOUND"}}\n'; exit 4; fi
+    ok "{\"featureId\":\"ft_aaaaaaaaaaaa\",\"phase\":\"$phase\",\"kind\":\"feature\",\"driverActive\":false,\"feature\":{\"findings\":{\"total\":0}}}" ;;
+  "nova events") ok '{"events":[{"id":"e1","lane":"sentry","kind":"qa-planned","title":"Sentry QA planned","detail":{"profile":"full-fast","agents":["opencode"]}},{"id":"e2","technical":true,"title":"hidden"},{"id":"e3","title":"shell-command succeeded"}],"stages":[{"kind":"sentry","status":"completed"}],"cursor":"next"}' ;;
+  "nova result") ok '{"findings":[{"title":"A leak","severity":"high","secret":"x"}]}'; [ "$phase" = accepted ] || exit 6 ;;
+  "nova gate") ok '{"pending":true,"gateId":"gate_1","findings":[{"title":"A leak","severity":"high"}],"escalations":[]}' ;;
+  "nova cancel"|"nova resume") ok '{}' ;;
   *) exit 9 ;;
 esac
-printf '{"schemaVersion":1,"ok":true,"data":%s}\n' "$data"
-"##,
-        )
-        .unwrap();
+"##;
+
+    fn fake() -> (tempfile::TempDir, Config) {
+        let root = tempfile::tempdir().unwrap();
+        let base = root.path();
+        let scripts = base.join("scripts");
+        fs::create_dir(&scripts).unwrap();
+        let node = base.join("node");
+        let cli = scripts.join("nexus-cli.cjs");
+        let prompt = base.join("master.md");
+        fs::write(&cli, "").unwrap();
+        fs::write(&prompt, "# Original brief\n### REQ-001 [required] Greet\n").unwrap();
+        fs::write(&node, FAKE).unwrap();
         fs::set_permissions(&node, fs::Permissions::from_mode(0o700)).unwrap();
+        fs::write(scripts.join("phase"), "task-accepted").unwrap();
         let config = Config {
             node_path: node.to_str().unwrap().into(),
             cli_path: cli.to_str().unwrap().into(),
@@ -802,53 +977,106 @@ printf '{"schemaVersion":1,"ok":true,"data":%s}\n' "$data"
             workspace: String::new(),
             prompt_path: prompt.to_str().unwrap().into(),
         };
+        (root, config)
+    }
 
-        let first = studio(
-            &jobs,
-            base,
-            "project-id",
-            "Bean Shop",
-            Request::Submit { config },
-        )
-        .unwrap()
-        .run
-        .unwrap();
-        assert_eq!(
-            Path::new(&first.config.workspace),
-            base.canonicalize().unwrap().join("bean-shop")
-        );
-        assert!(Path::new(&first.config.workspace)
-            .join(".git/HEAD")
-            .is_file());
-        assert!(first.task_id.is_none());
-        assert!(first.error.is_some());
+    fn step(base: &Path, request: Request) -> Result<Run> {
+        studio(&base.join("jobs"), base, "project-id", "Bean Shop", request)
+            .map(|view| view.run.unwrap())
+    }
+
+    #[test]
+    fn a_nova_feature_survives_a_lost_receipt_and_is_followed_to_acceptance() {
+        let (root, config) = fake();
+        let base = root.path();
+        let prompt = PathBuf::from(&config.prompt_path);
+        let first = step(base, Request::Submit { config }).unwrap();
+        assert!(first.feature_id.is_none() && !first.rejected && first.error.is_some());
+        let brief = Path::new(&first.config.workspace).join(BRIEF_FILE);
+        assert!(fs::read_to_string(&brief)
+            .unwrap()
+            .starts_with("# Original brief"));
         fs::write(&prompt, "# Edited after submission").unwrap();
 
-        let retry = studio(&jobs, base, "project-id", "Bean Shop", Request::Retry)
-            .unwrap()
-            .run
-            .unwrap();
+        let retry = step(base, Request::Retry).unwrap();
         assert_eq!(retry.id, first.id);
-        assert_eq!(retry.task_id.as_deref(), Some("task-id"));
-        let workspace = Path::new(&retry.config.workspace);
-        let moved = base.join("moved");
-        fs::rename(workspace, &moved).unwrap();
-        let missing = studio(&jobs, base, "project-id", "Bean Shop", Request::Refresh)
+        assert_eq!(retry.feature_id.as_deref(), Some("ft_aaaaaaaaaaaa"));
+        assert!(fs::read_to_string(&brief)
             .unwrap()
-            .run
-            .unwrap();
-        assert!(missing.workspace_missing);
-        assert_eq!(missing.snapshot.unwrap()["status"], "accepted");
-        fs::rename(&moved, workspace).unwrap();
+            .starts_with("# Original brief"));
+        let view = retry.snapshot.unwrap();
+        assert_eq!(view["phase"], "task-accepted");
+        assert_eq!(view["qa"]["state"], "passed");
+        assert_eq!(view["qa"]["agents"], json!(["opencode"]));
+        assert_eq!(
+            view["findings"],
+            json!([{"title":"A leak","severity":"high"}])
+        );
+        assert_eq!(view["activity"].as_array().unwrap().len(), 1);
 
-        let final_run = studio(&jobs, base, "project-id", "Bean Shop", Request::Refresh)
-            .unwrap()
-            .run
-            .unwrap();
-        assert!(!final_run.workspace_missing);
-        let view = final_run.snapshot.unwrap();
-        assert_eq!(view["status"], "completed");
-        assert_eq!(view["sentryQa"]["findings"], 0);
-        assert_eq!(view["reply"]["text"], "Built the project");
+        let done = step(base, Request::Finalize).unwrap();
+        assert_eq!(done.snapshot.unwrap()["phase"], "accepted");
+        let calls = fs::read_to_string(base.join("scripts/calls")).unwrap();
+        let submits: Vec<&str> = calls
+            .lines()
+            .filter(|l| l.starts_with("nova submit"))
+            .collect();
+        let key = format!("--idempotency-key arthur-{}", first.id);
+        assert!(submits[0].contains(&key) && submits[1].contains(&key));
+        assert!(submits[0].contains("--kind feature") && submits[2].contains("--kind finalize"));
+        assert!(submits[2].contains(&format!("--conversation arthur-{}", first.id)));
+        assert!(calls.contains("nova events ft_aaaaaaaaaaaa --since next --json"));
+    }
+
+    #[test]
+    fn a_refusal_is_final_and_a_gate_or_missing_workspace_is_reported() {
+        let (root, config) = fake();
+        let base = root.path();
+        fs::write(base.join("scripts/refuse"), "").unwrap();
+        let refused = step(
+            base,
+            Request::Submit {
+                config: config.clone(),
+            },
+        )
+        .unwrap();
+        assert!(refused.rejected);
+        assert!(refused.error.unwrap().contains("workspace in Nexus"));
+
+        fs::remove_file(base.join("scripts/refuse")).unwrap();
+        fs::write(base.join("scripts/seen"), "").unwrap();
+        fs::write(base.join("scripts/phase"), "waiting-operator").unwrap();
+        let waiting = step(base, Request::Submit { config }).unwrap();
+        assert_eq!(waiting.snapshot.unwrap()["gate"]["gateId"], "gate_1");
+
+        fs::remove_dir_all(&waiting.config.workspace).unwrap();
+        fs::write(base.join("scripts/gone"), "").unwrap();
+        assert!(step(base, Request::Refresh).unwrap().workspace_missing);
+    }
+
+    #[test]
+    fn engineering_v2_runs_are_left_behind_and_only_their_choices_carry_over() {
+        let (root, config) = fake();
+        let jobs = root.path().join("jobs");
+        fs::create_dir(&jobs).unwrap();
+        let id = Uuid::new_v4();
+        let old = json!({"id": id, "mode": "engineering-v2", "config": {"nodePath":"/old","cliPath":"/old","projectsRoot":"/Work","promptPath": config.prompt_path}});
+        fs::write(jobs.join(format!("{id}.json")), old.to_string()).unwrap();
+        fs::write(jobs.join("latest-run"), id.to_string()).unwrap();
+        let view = studio(&jobs, root.path(), "project-id", "Bean Shop", Request::Load).unwrap();
+        assert!(view.run.is_none());
+        assert_eq!(view.defaults.projects_root, "/Work");
+        assert_ne!(view.defaults.node_path, "/old");
+    }
+
+    #[test]
+    fn an_installation_others_can_change_is_not_trusted() {
+        let root = tempfile::tempdir().unwrap();
+        let file = root.path().join("node");
+        fs::write(&file, "").unwrap();
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(owned_by_user(root.path(), &file));
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o777)).unwrap();
+        assert!(!owned_by_user(root.path(), &file));
     }
 }

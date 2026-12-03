@@ -15,6 +15,7 @@ import { useArthurClient } from "../hooks/use-arthur-client";
 import { useLayoutMode } from "./layout-mode";
 import { useNavigation } from "./navigation";
 import { NexusStudio } from "../features/studio/NexusStudio";
+import { SentrySetup } from "../features/studio/SentrySetup";
 import { Shell } from "./Shell";
 
 /** Marginalia Desktop: the rail and the three-region screens. Unchanged by the mobile shell. */
@@ -30,6 +31,7 @@ function DesktopApp() {
       {screen === "ask" && <AskScreen />}
       {screen === "settings" && <SettingsScreen />}
       {screen === "studio" && <NexusStudio />}
+      {screen === "sentry" && <SentrySetup />}
       <CaptureDialog />
     </Shell>
   );

@@ -213,6 +213,7 @@ test("every IPC command agrees between the TypeScript client and the Rust handle
     get_project_graph: "src/commands/projects.rs",
     export_project_master: "src/commands/project_master.rs",
     nexus_studio: "src/commands/nexus_studio.rs",
+    sentry_setup: "src/commands/sentry_setup.rs",
     list_organization_states: "src/commands/distill.rs",
     get_knowledge_summaries: "src/commands/distill.rs",
     retry_voice_transcription: "src/commands/voice.rs",

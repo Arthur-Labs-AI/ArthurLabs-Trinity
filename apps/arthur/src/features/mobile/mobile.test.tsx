@@ -50,10 +50,10 @@ describe("mobile shell and navigation", () => {
     expect(screen.queryByRole("navigation", { name: "Primary" })).toBeNull();
 
     act(() => phone.setWidth(1200));
-    expect(await screen.findByRole("complementary", { name: "Workspace controls" })).toBeTruthy();
+    expect(await screen.findByRole("complementary", { name: "Sidebar" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Arthur Trinity", level: 1 })).toBeTruthy();
     act(() => phone.setWidth(390));
-    await waitFor(() => expect(screen.queryByRole("complementary", { name: "Workspace controls" })).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("complementary", { name: "Sidebar" })).toBeNull());
     fireEvent.click(screen.getByRole("button", { name: "Arthur Trinity" }));
     fireEvent.click(within(screen.getByRole("group", { name: "Switch workspace" })).getByRole("button", { name: /^Arthur Studio/ }));
     expect(await screen.findByRole("heading", { name: "Ideas", level: 1 })).toBeTruthy();

@@ -3,32 +3,35 @@ import { NEXUS_SENTRY_AGENTS, type ArthurClient, type NexusConfig, type NexusReq
 import { Icon, type IconName } from "../../components/icons";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useProjects } from "../projects/projects-context";
+import { explainReason, NexusActivity } from "./NexusActivity";
 import "./studio.css";
 import { useT, translate, msg, lazyMessages } from "../../i18n";
 
-const FINAL = new Set(["completed", "failed", "cancelled", "interrupted"]);
+const FINAL = new Set(["accepted", "rejected", "failed", "integrity-error"]);
+const WAITING = new Set(["waiting-operator", "held", "blocked", "task-accepted"]);
 
-const STATUS: Record<string, string> = lazyMessages({
-  accepted: msg("Accepted"),
-  queued: msg("Waiting in queue"),
+const PHASE: Record<string, string> = lazyMessages({
   running: msg("Nexus is working"),
-  verifying: msg("Verification in progress"),
-  reviewing: msg("Review in progress"),
-  awaiting_operator: msg("Your input is needed"),
-  blocked: msg("Waiting to proceed"),
-  cancelling: msg("Cancellation requested"),
-  completed: msg("Run completed"),
+  idle: msg("Waiting in queue"),
+  accepted: msg("Ready to deliver"),
+  rejected: msg("Rejected by Nexus"),
   failed: msg("Run failed"),
-  cancelled: msg("Run cancelled"),
-  interrupted: msg("Run interrupted"),
+  "integrity-error": msg("Nexus found an integrity problem"),
+  "waiting-operator": msg("Your input is needed"),
+  held: msg("On hold"),
+  blocked: msg("Waiting to proceed"),
+  "task-accepted": msg("Built and ready to finalize"),
 });
 
+/** Nothing is running: finished, or waiting for a person. */
+const isSettled = (view: NexusSnapshot) => FINAL.has(view.phase) || (!view.driverActive && WAITING.has(view.phase));
 const label = (value?: string) => value?.replace(/[_-]/g, " ") ?? translate("Not reported");
+const phaseName = (phase: string) => PHASE[phase] ?? label(phase);
 
 type StageState = "waiting" | "active" | "done" | "attention";
 
 function SentryNode({ qa, checking }: {
-  qa?: NexusSnapshot["sentryQa"];
+  qa?: NexusSnapshot["qa"];
   checking: boolean;
 }) {
   const t = useT();
@@ -42,7 +45,7 @@ function SentryNode({ qa, checking }: {
           return (
             <g key={agent.id}>
               <path d={route} vectorEffect="non-scaling-stroke" />
-              {qa?.agentIds?.includes(agent.id) && (
+              {qa?.agents.includes(agent.id) && (
                 <path className="studio-sentry-signal" d={route} vectorEffect="non-scaling-stroke" />
               )}
             </g>
@@ -51,8 +54,8 @@ function SentryNode({ qa, checking }: {
       </svg>
       <ul className="studio-sentry-split" aria-label={t("Agent assignments")} aria-hidden={!checking}>
         {NEXUS_SENTRY_AGENTS.map((agent) => {
-          const assigned = qa?.agentIds?.includes(agent.id);
-          const assignment = assigned ? translate("Assigned") : qa?.agentIds ? translate("Not selected") : translate("Assignment pending");
+          const assigned = qa?.agents.includes(agent.id);
+          const assignment = assigned ? translate("Assigned") : qa?.agents.length ? translate("Not selected") : translate("Assignment pending");
           return (
             <li key={agent.id} data-assigned={assigned === true} title={`${agent.name} · ${assignment}`}>
               <span className="studio-agent-name">{agent.name}</span>
@@ -72,31 +75,35 @@ function Workflow({ view, submitted, submitting, brief }: {
   brief?: string;
 }) {
   const t = useT();
-  const status = view?.status;
-  const qa = view?.sentryQa;
-  const repairing = qa?.status === "repairing" || view?.statusReason === "sentry-repair-running";
-  const checking = qa?.status === "running" || view?.statusReason === "sentry-qa-running";
-  const clean = qa?.status === "completed" && qa.findings === 0;
-  const complete = status === "completed";
-  const built = Boolean(qa || view?.turn?.reason === "completed" || complete);
-  const attempts = qa?.repairAttempts ?? 0;
-  const buildState = repairing ? "active" : built ? "done"
-    : status === "running" ? "active" : status === "failed" || status === "awaiting_operator" ? "attention" : "waiting";
-  const qaState = checking ? "active" : clean ? "done" : qa ? "attention" : "waiting";
+  const phase = view?.phase;
+  const qa = view?.qa;
+  const repairing = qa?.state === "repairing";
+  const checking = qa?.state === "running";
+  const clean = qa?.state === "passed" || qa?.state === "not-required";
+  const complete = phase === "accepted";
+  const stopped = Boolean(view && isSettled(view) && !complete && phase !== "task-accepted");
+  const built = Boolean((qa && qa.state !== "none") || complete || phase === "task-accepted");
+  const attempts = qa?.repairs ?? 0;
+  const findings = view?.findings.length ?? 0;
+  const buildState = repairing ? "active" : built ? "done" : stopped ? "attention" : view ? "active" : "waiting";
+  const qaState = checking ? "active" : clean ? "done" : qa && qa.state !== "none" && !repairing ? "attention" : "waiting";
   const nodes: { id: string; icon: IconName; name: string; detail: string; state: StageState }[] = [
     { id: "brief", icon: "list", name: translate("Project brief"),
       detail: submitting ? translate("Sending to Nexus") : submitted ? translate("Sent to Nexus") : brief ? translate("Markdown ready") : translate("Select a Markdown file"),
       state: submitting ? "active" : submitted ? "done" : "waiting" },
     { id: "build", icon: "wand", name: translate("Nexus build"),
-      detail: repairing ? translate("Fixing Sentry findings") : built ? translate("Build finished") : status ? STATUS[status] ?? label(status) : translate("Waiting for brief"),
+      detail: repairing ? translate("Fixing Sentry findings") : built ? translate("Build finished") : phase ? phaseName(phase) : translate("Waiting for brief"),
       state: buildState },
     { id: "qa", icon: "check", name: translate("Sentry QA"),
-      detail: checking ? translate("Sentry is checking the workspace") : clean ? translate("0 findings") : qa?.findings !== undefined
-        ? `${qa.findings} ${qa.findings === 1 ? translate("finding") : translate("findings")}` : qa ? label(qa.status) : translate("Waiting for build"),
+      detail: checking ? translate("Sentry is checking the workspace")
+        : findings ? `${findings} ${findings === 1 ? translate("finding") : translate("findings")}`
+          : qa?.state === "passed" ? translate("0 findings") : qa?.state === "not-required" ? translate("Not required for this change")
+            : qa?.state === "unavailable" ? translate("No usable Sentry result") : translate("Waiting for build"),
       state: qaState },
     { id: "result", icon: "arrow", name: translate("Result"),
-      detail: complete ? translate("Verified delivery") : status && FINAL.has(status) ? STATUS[status] ?? label(status) : translate("Waiting for Sentry"),
-      state: complete ? "done" : status && FINAL.has(status) ? "attention" : "waiting" },
+      detail: complete ? translate("Verified delivery") : phase === "task-accepted" ? translate("Waiting to be finalized")
+        : stopped && phase ? phaseName(phase) : translate("Waiting for Sentry"),
+      state: complete ? "done" : stopped ? "attention" : "waiting" },
   ];
 
   return (
@@ -110,9 +117,6 @@ function Workflow({ view, submitted, submitting, brief }: {
             <strong>{node.name}</strong>
             <span className="studio-stage-detail">
               {node.detail}
-              {node.id === "qa" && checking && qa?.agentProgress && (
-                <span className="studio-agent-progress">{qa.agentProgress.active} {t("active ·")} {qa.agentProgress.completed} {t("finished")}</span>
-              )}
             </span>
           </li>
         ))}
@@ -121,7 +125,7 @@ function Workflow({ view, submitted, submitting, brief }: {
         <div className="studio-loop-label">
           <Icon name="retry" small />
           <span>{repairing ? translate("Repair in progress") : attempts ? translate("Repair and recheck") : clean ? translate("No repairs needed") : translate("Repair and recheck if needed")}</span>
-          {attempts > 0 && <span className="studio-loop-count">{attempts} / 2</span>}
+          {attempts > 0 && <span className="studio-loop-count">{attempts}</span>}
         </div>
       </div>
     </section>
@@ -179,15 +183,13 @@ function Dashboard({ projectId, projectName, nexus }: {
   const run = data?.run;
   const view = run?.snapshot ?? null;
   const workspaceMissing = run?.workspaceMissing === true;
-  const terminal = !!run?.rejected || FINAL.has(view?.status ?? "");
-  const following = Boolean(run?.taskId && !terminal && !workspaceMissing);
-  const reply = view?.summary ?? view?.reply?.text;
-  const complete = view?.status === "completed" && !workspaceMissing;
+  const settled = !!run?.rejected || !!(view && isSettled(view));
+  const following = Boolean(run?.featureId && !settled && !workspaceMissing);
   const headline = workspaceMissing ? translate("Workspace missing") : pending === "submit" ? translate("Sending the brief")
-    : view?.statusReason === "sentry-repair-running" ? translate("Nexus is repairing findings")
-      : view?.sentryQa?.status === "running" ? translate("Sentry is reviewing the build")
-        : complete ? translate("Ready to deliver") : view ? STATUS[view.status] ?? label(view.status)
-          : run ? run.rejected ? translate("Submission rejected") : run.taskId ? translate("Recovering task status") : translate("Submission needs retry")
+    : view?.qa.state === "repairing" ? translate("Nexus is repairing findings")
+      : view?.qa.state === "running" ? translate("Sentry is reviewing the build")
+        : view ? phaseName(view.phase)
+          : run ? run.rejected ? translate("Submission rejected") : run.featureId ? translate("Recovering task status") : translate("Submission needs retry")
             : translate("Ready to build");
 
   useEffect(() => {
@@ -209,7 +211,7 @@ function Dashboard({ projectId, projectName, nexus }: {
         if (stopped) return;
         setData(next);
         setPollError("");
-        if (FINAL.has(next.run?.snapshot?.status ?? "")) return;
+        if (next.run?.snapshot && isSettled(next.run.snapshot)) return;
       } catch (failure) {
         if (stopped) return;
         setPollError(failure instanceof Error ? failure.message : translate("Couldn't refresh Nexus status."));
@@ -246,16 +248,16 @@ function Dashboard({ projectId, projectName, nexus }: {
     <div className="studio">
       <header className="studio-header">
         <div><h1>{t("Arthur Trinity")}</h1><p className="studio-project">{projectName}</p></div>
-        <span className="studio-mode">{t("Engineering v2")}</span>
+        <span className="studio-mode">{t("Nexus Nova")}</span>
       </header>
       <div className="studio-board">
         <div className="studio-board-top">
           <h2 role="status">{headline}</h2>
-          {view?.sentryQa?.findings !== undefined && (
-            <div className="studio-score"><strong>{view.sentryQa.findings}</strong><span>{t("Sentry findings")}</span></div>
+          {!!view?.findings.length && (
+            <div className="studio-score"><strong>{view.findings.length}</strong><span>{t("Sentry findings")}</span></div>
           )}
         </div>
-        <Workflow view={workspaceMissing ? null : view} submitted={!!run?.taskId && !workspaceMissing}
+        <Workflow view={workspaceMissing ? null : view} submitted={!!run?.featureId && !workspaceMissing}
           submitting={pending === "submit"} brief={data?.latestExport ?? run?.config.promptPath} />
       </div>
       {(error || pollError || run?.error) && <p className="studio-error" role="alert">{error || pollError || run?.error}</p>}
@@ -269,18 +271,17 @@ function Dashboard({ projectId, projectName, nexus }: {
           <div className="studio-run-heading">
             <div>
               <h2 id="studio-run-heading">{t("Run details")}</h2>
-              {!workspaceMissing && view?.statusReason && view.statusReason !== "sentry-repair-running"
-                && view.statusReason !== "sentry-qa-running" && <p>{view.statusReason === "turn-completed-awaiting-verification"
-                ? translate("Nexus finished its turn and is waiting for verification.")
-                : label(view.statusReason)}</p>}
             </div>
             <div className="studio-actions">
-              {run.taskId ? (
+              {run.featureId ? (
                 <>
-                  <button type="button" className="btn" disabled={!!pending} onClick={() => void perform({ kind: pollError && !terminal ? "retry" : "refresh" })}>
-                    {pollError && !terminal ? translate("Reconnect") : translate("Refresh status")}
+                  <button type="button" className="btn" disabled={!!pending} onClick={() => void perform({ kind: pollError && !settled ? "retry" : "refresh" })}>
+                    {pollError && !settled ? translate("Reconnect") : translate("Refresh status")}
                   </button>
-                  {!workspaceMissing && !terminal && view?.status !== "cancelling" && (
+                  {!workspaceMissing && (view?.phase === "held" || view?.phase === "blocked") && (
+                    <button type="button" className="btn" disabled={!!pending} onClick={() => void perform({ kind: "resume" })}>{t("Resume")}</button>
+                  )}
+                  {!workspaceMissing && !settled && (
                     <button type="button" className="btn" disabled={!!pending} onClick={() => void perform({ kind: "cancel" })}>{t("Cancel run")}</button>
                   )}
                 </>
@@ -288,47 +289,51 @@ function Dashboard({ projectId, projectName, nexus }: {
             </div>
           </div>
 
+          {!workspaceMissing && view && view.phase !== "accepted" && view.reason?.message && (
+            explainReason(view.reason) ? (
+              <div className="studio-reason">
+                <p>{explainReason(view.reason)}</p>
+                <details><summary>{t("Technical details")}</summary><p>{view.reason.message}</p></details>
+              </div>
+            ) : <p>{view.reason.message}</p>
+          )}
+
           <dl className="studio-meta">
             <div><dt>{t("Workspace")}</dt><dd>{run.config.workspace}</dd></div>
-            {run.taskId && <div><dt>{t("Task")}</dt><dd>{run.taskId}</dd></div>}
-            {view?.review?.required && <div><dt>{t("Review")}</dt><dd>{label(view.review.state)}</dd></div>}
+            {run.featureId && <div><dt>{t("Feature")}</dt><dd>{run.featureId}</dd></div>}
           </dl>
 
-          {!workspaceMissing && view?.operatorActions?.map((action) => (
-            <div key={action.id} className="studio-operator">
-              <strong>{action.label}</strong>
-              <div className="studio-actions">{action.choices.map((choice) => (
-                <button key={choice.id} className="btn" type="button" disabled={!!pending} onClick={() => void perform({
-                  kind: "respond", actionId: action.id, revision: action.revision, choiceId: choice.id,
-                })}>{choice.label}</button>
-              ))}</div>
+          {!workspaceMissing && view?.phase === "task-accepted" && (
+            <div className="studio-operator">
+              <p>{t("Finalizing runs the last Sentry check on the whole feature and uses your model budget.")}</p>
+              <div className="studio-actions">
+                <button type="button" className="btn primary" disabled={!!pending} onClick={() => void perform({ kind: "finalize" })}>{t("Finalize feature")}</button>
+              </div>
             </div>
-          ))}
+          )}
 
-          {view?.sentryQa && (
+          {!workspaceMissing && view?.gate && (
+            <div className="studio-operator">
+              <strong>{t("Waiting for your decision")}</strong>
+              <ul>{view.gate.findings.map((finding, index) => <li key={index}>{finding.title}</li>)}</ul>
+              <p>{view.gate.expired ? translate("This review expired. Open it again in the Nexus app.") : translate("Decide these in the Nexus app, then refresh.")}</p>
+            </div>
+          )}
+
+          {!!view?.findings.length && !view.gate && (
             <section className="studio-report" aria-label={t("Sentry QA report")}>
-              <h3>{t("Sentry QA")}</h3>
-              <dl className="studio-meta">
-                <div><dt>{t("Status")}</dt><dd>{label(view.sentryQa.status)}</dd></div>
-                {view.sentryQa.findings !== undefined && <div><dt>{t("Findings")}</dt><dd>{view.sentryQa.findings}</dd></div>}
-                {view.sentryQa.runId && <div><dt>{t("Run")}</dt><dd>{view.sentryQa.runId}</dd></div>}
-                {view.sentryQa.reportPath && <div><dt>{t("Report")}</dt><dd>{view.sentryQa.reportPath}</dd></div>}
-              </dl>
-              {view.sentryQa.error && <p>{view.sentryQa.error}</p>}
+              <h3>{t("Sentry findings")}</h3>
+              <ul>{view.findings.map((finding, index) => <li key={index}><span className="studio-severity">{finding.severity}</span> {finding.title}</li>)}</ul>
             </section>
           )}
 
-          {(reply || view?.turn?.error?.message || terminal) && (
-            <section className="studio-report" aria-label={t("Nexus result")}>
-              <h3>{workspaceMissing ? translate("Saved Nexus reply") : view?.status === "completed" ? translate("Final result") : terminal ? translate("Run result") : translate("Latest Nexus reply")}</h3>
-              {view?.turn?.error?.message && <p>{view.turn.error.message}</p>}
-              {reply ? <pre>{reply}</pre> : <p>{t("Open the Git workspace to inspect the output.")}</p>}
-            </section>
-          )}
+          {!!view?.activity.length && <NexusActivity activity={view.activity} />}
+
+          {settled && !run.rejected && !workspaceMissing && <p>{t("Open the Git workspace to inspect the output.")}</p>}
         </section>
       )}
 
-      {data && (!run || terminal || workspaceMissing) && (
+      {data && (!run || settled || workspaceMissing) && (
         <Setup key={run?.id ?? "new"} initial={data.defaults} latestExport={data.latestExport}
           busy={!!pending} onSubmit={(config) => void perform({ kind: "submit", config })} />
       )}
