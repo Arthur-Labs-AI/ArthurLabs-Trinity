@@ -44,22 +44,6 @@ pub fn set_evolution_consent(
     runtime.set_consent(kind, granted, disclosure_version.as_deref())
 }
 
-/// Write-only: the key is moved into the native credential store and never returned.
-#[tauri::command]
-pub fn set_typesafe_credential(
-    runtime: State<'_, EvolutionRuntime>,
-    secret: String,
-) -> Result<EvolutionStatus, RuntimeError> {
-    runtime.set_typesafe_credential(&secret)
-}
-
-#[tauri::command]
-pub fn delete_typesafe_credential(
-    runtime: State<'_, EvolutionRuntime>,
-) -> Result<EvolutionStatus, RuntimeError> {
-    runtime.delete_typesafe_credential()
-}
-
 // --- review --------------------------------------------------------------------------------------------------------------------
 
 /// `{ code, message, currentRevisionId? }`, matching the client's `EvolutionErrorPayload`.

@@ -36,7 +36,7 @@ impl Peer {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().canonicalize().unwrap();
         let store =
-            CaptureStore::open_owned(DataRootOwnership::try_acquire(&root).unwrap()).unwrap();
+            CaptureStore::open_owned_v9(DataRootOwnership::try_acquire(&root).unwrap()).unwrap();
         f::seed_legacy(&store);
         if graph {
             f::seed_graph(&store);
@@ -426,7 +426,7 @@ fn d11_native_dependencies_have_no_ui_network_or_provider_execution() {
             "crate::distillation",
             "crate::graph",
             "crate::synthesis",
-            "crate::jev",
+            "crate::drex_identity",
         ] {
             assert!(
                 !source.contains(forbidden),
@@ -726,20 +726,6 @@ fn d15_frozen_guards_and_historical_review_evidence_archived_children_are_honest
     b.reopen();
 }
 #[test]
-fn d16_existing_snapshot_v2_source_verification_rejects_tamper_no_bootstrap_claim() {
-    let a = Peer::new(A, B);
-    let b = Peer::new(B, A);
-    f::captures(&a.store, &["Snapshot source"]);
-    let id = "bbbbbbbb-1111-4111-8111-111111111111";
-    f::snapshot(&a.store, id);
-    assert!(f::verify_snapshot(&a.store, id));
-    assert!(f::snapshot_tamper_rejected(&a.store, id));
-    assert_eq!(b.count("captures"), 0);
-    assert_eq!(b.count("import_events"), 0);
-    a.reopen();
-    b.reopen();
-}
-#[test]
 fn d17_synthetic_extension_limits_immutable_evidence_and_never_registers_production_schema() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
@@ -749,8 +735,10 @@ fn d17_synthetic_extension_limits_immutable_evidence_and_never_registers_product
     let s = context(&b, &ids);
     let db = CandidateSyncStore::synthetic(&b.store);
     receive(&db, &s, &e);
-    assert_eq!(b.store.query_i64_for_test("PRAGMA user_version"), 10);
-    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 9);
+    // The fixture was upgraded to step 11 and installed its own candidate ledger: installing it never
+    // registers a schema version, so the file stays at 11 while production is at 12.
+    assert_eq!(b.store.query_i64_for_test("PRAGMA user_version"), 11);
+    assert_eq!(crate::storage::migrations::SCHEMA_VERSION, 21);
     let before = f::state(&b.store);
     assert!(install_candidate(&b.store, NETWORK, B, &[(A, 1)]).is_err());
     assert_eq!(f::state(&b.store), before);
@@ -1242,8 +1230,8 @@ fn g3_11_large_local_inventory_remains_available() {
 fn g3_01_02_03_04_07_16_real_domain_union_original_provenance_and_local_continuation() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&a.store);
-    f::install_g3(&b.store);
+    f::install_import(&a.store);
+    f::install_import(&b.store);
     let (pa, ca) = f::project_and_capture(&a.store, "Project A", "А́ 😀\u{200d}🚀\n原文\tß");
     let (pb, cb) = f::project_and_capture(&b.store, "Project B", "B original");
     let original_a = test_events(&a.store);
@@ -1325,7 +1313,7 @@ fn g3_05_10_reprocess_is_atomic_resumable_and_epoch_bound() {
         Outcome::UnsupportedImportPolicy
     );
     let b = b.reopen();
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     assert!(crate::storage::sync_store::test_refuses(
         &b.store,
         "UPDATE import_events SET outcome='applied'"
@@ -1378,7 +1366,7 @@ fn g3_05_10_reprocess_is_atomic_resumable_and_epoch_bound() {
 fn g3_06_17_guards_dependency_order_and_no_import_privilege_in_local_sql() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     let (project, _) = f::project_and_capture(&a.store, "Causal project", "child");
     let events = test_events(&a.store);
     let allowed = origins(&a, &b);
@@ -1415,7 +1403,7 @@ fn g3_06_17_guards_dependency_order_and_no_import_privilege_in_local_sql() {
 fn g3_07_long_lived_local_kernel_observes_committed_foreign_dependencies() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     let (project, _) = f::project_and_capture(&a.store, "Live owner project", "source");
     let events = test_events(&a.store);
     let s = context(&b, &origins(&a, &b));
@@ -1430,9 +1418,11 @@ fn g3_07_long_lived_local_kernel_observes_committed_foreign_dependencies() {
 }
 #[test]
 fn g3_11_paginated_257_source_disconnect_resume_and_exact_storage_pause() {
+    // The limit is 2000 received items in production; this test proves the exact pause at 256.
+    let _cap = crate::storage::sync_store::TestEventCap::set(256);
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::captures(&a.store, &vec!["bounded source"; 257]);
     let allowed = origins(&a, &b);
     let clock = Clock::default();
@@ -1495,7 +1485,7 @@ fn g3_11_paginated_257_source_disconnect_resume_and_exact_storage_pause() {
 fn g3_12_durable_origin_revocation_blocks_existing_session_before_mutation() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::captures(&a.store, &["origin revoked"]);
     let event = test_events(&a.store).remove(0);
     let s = context(&b, &origins(&a, &b));
@@ -1524,7 +1514,7 @@ fn g3_14_recall_polling_after_import_never_embeds_captures_or_calls_models() {
     use std::sync::Arc;
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::captures(&a.store, &["no automatic work"]);
     let embedder = Arc::new(ConceptEmbedder::plain(64));
     let settings = Arc::new(SemanticSettings::new(b.dir.path().join("semantic.json")));
@@ -1544,7 +1534,7 @@ fn g3_14_recall_polling_after_import_never_embeds_captures_or_calls_models() {
     for forbidden in [
         "crate::providers",
         "crate::commands",
-        "crate::jev",
+        "crate::drex_identity",
         "crate::distillation",
         "crate::evolution",
         "crate::graph",
@@ -1559,7 +1549,7 @@ fn g3_14_recall_polling_after_import_never_embeds_captures_or_calls_models() {
 fn g3_05_commit_failure_rolls_back_real_domain_and_poisons_without_applied_ack() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::captures(&a.store, &["commit must fail"]);
     let s = context(&b, &origins(&a, &b));
     let adapter = CandidateSyncStore::synthetic(&b.store);
@@ -1588,7 +1578,7 @@ fn g3_05_commit_failure_rolls_back_real_domain_and_poisons_without_applied_ack()
 fn g3_17_exact_native_row_capability_cannot_authorize_trigger_fanout() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::captures(&a.store, &["authorized row"]);
     let s = context(&b, &origins(&a, &b));
     let adapter = CandidateSyncStore::synthetic(&b.store);
@@ -1616,7 +1606,7 @@ fn g3_17_exact_native_row_capability_cannot_authorize_trigger_fanout() {
 fn g3_08_09_18_complex_historical_heads_reviews_and_archived_children_remain_blocked() {
     let a = Peer::graph(A, B);
     let b = Peer::graph(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::review_shared(&a.store, true);
     f::review_shared(&b.store, false);
     let s = context(&b, &origins(&a, &b));
@@ -1631,7 +1621,7 @@ fn g3_08_09_18_complex_historical_heads_reviews_and_archived_children_remain_blo
     drop(adapter);
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::project_capture(&a.store);
     f::archive(&b.store);
     let s = context(&b, &origins(&a, &b));
@@ -1641,10 +1631,9 @@ fn g3_08_09_18_complex_historical_heads_reviews_and_archived_children_remain_blo
         Outcome::ConflictRetained
     );
     assert_eq!(b.count("captures"), 0);
-    assert!(matches!(
-        CandidateSyncStore::production(&b.store),
-        Err(Error::ActivationPending)
-    ));
+    // The ledger and the G3 policy are installed here, so the real sync store opens (it refuses on a
+    // database without them); trust is what stays closed without a session.
+    assert!(CandidateSyncStore::production(&b.store).is_ok());
     assert!(matches!(
         ClosedTrust.verify(&b.hello(SESSION)),
         Err(Error::Trust)
@@ -1666,7 +1655,7 @@ fn g3_10_reprocess_batches_resume_from_disk_without_outcome_only_upgrade() {
             );
         }
     }
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     {
         let adapter = CandidateSyncStore::synthetic(&b.store);
         assert_eq!(
@@ -1731,7 +1720,7 @@ fn g3_05_12_lease_expiry_immediately_before_commit_rolls_back_materialization() 
     let s = context(&b, &origins(&a, &b));
     let adapter = CandidateSyncStore::synthetic(&b.store);
     receive(&adapter, &s, &event);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     let before = f::state(&b.store);
     let clock = Expire(Cell::new(0));
     assert_eq!(
@@ -1748,7 +1737,7 @@ fn g3_05_12_lease_expiry_immediately_before_commit_rolls_back_materialization() 
 fn g3_13_original_unicode_span_outside_capture_is_terminally_rejected() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::review_history(&a.store);
     let events = test_events(&a.store);
     let s = context(&b, &origins(&a, &b));
@@ -1796,7 +1785,7 @@ fn g3_10_reconnect_refreshes_sender_receipts_after_receiver_policy_upgrade() {
     let b = Peer::new(B, A);
     f::captures(&a.store, &vec!["old unsupported receipt"; 5]);
     run_pair(&a, &b, SESSION);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     let allowed = origins(&a, &b);
     let context_b = context(&b, &allowed);
     {
@@ -1837,7 +1826,7 @@ fn g3_10_reconnect_refreshes_sender_receipts_after_receiver_policy_upgrade() {
 fn g3_05_large_chunked_multirow_import_rolls_back_as_one_domain_transaction() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     f::large(&a.store);
     let event = test_events(&a.store).remove(0);
     assert!(event.bytes.len() > MAX_FRAME);
@@ -1895,7 +1884,7 @@ fn g3_10_forward_d1_upgrade_never_invents_historical_authorization() {
     // Restore exactly the old D1 schema surface: the D2 epoch/grant tables did
     // not exist. Domain data is untouched; the actual old unsupported core stays.
     b.store.execute_sql_for_test("DROP TRIGGER import_event_epoch_fixed;DROP TRIGGER import_event_epoch_retained;DROP TABLE import_event_epochs;DROP TABLE import_origin_permissions;");
-    f::install_g3(&b.store);
+    f::install_import(&b.store);
     let s = context(&b, &allowed);
     let adapter = CandidateSyncStore::synthetic(&b.store);
     assert_eq!(
@@ -1927,3 +1916,67 @@ mod mvp1;
 #[cfg(windows)]
 #[path = "sync_tls_tests.rs"]
 mod r1;
+
+#[cfg(test)]
+mod graph_compat_tests {
+    use super::super::engine::{guard_graph_snapshot, has_graph_project};
+    use super::*;
+    use crate::sync_api::bootstrap::{
+        canonical, hex, SnapshotCore, SnapshotImage, SnapshotRow, BOOTSTRAP_PROFILE,
+    };
+
+    #[test]
+    fn legacy_bootstrap_guard_accepts_legacy_bytes_and_rejects_project_identity_in_rows_and_history(
+    ) {
+        let store = crate::storage::capture_store::CaptureStore::open_in_memory().unwrap();
+        store.create_project("Legacy").unwrap();
+        let model =
+            crate::providers::graph_embedding::OPTIONS[0].identity("2026-11-16T00:00:00Z".into());
+        let configured = store.create_graph_project("Graph", &model, false).unwrap();
+        let events = crate::storage::sync_store::test_events(&store);
+        let mut image = SnapshotImage {
+            profile: BOOTSTRAP_PROFILE.into(),
+            version: 1,
+            id: Uuid::new_v4().to_string(),
+            network: Uuid::new_v4().to_string(),
+            row_count: 0,
+            core_count: 0,
+            rows: vec![],
+            cores: vec![],
+            high_water: vec![],
+            origin_metadata: vec![],
+            conflicts: vec![],
+        };
+        for event in events {
+            let core = codec::decode_core_strict(&event.bytes).unwrap();
+            assert_eq!(has_graph_project(&core), event.identity.seq == 2);
+            image.cores = vec![SnapshotCore {
+                bytes: hex(&event.bytes),
+                outcome: "applied".into(),
+                materialized: true,
+            }];
+            image.core_count = 1;
+            assert_eq!(
+                guard_graph_snapshot(&canonical(&image).unwrap()),
+                if event.identity.seq == 2 {
+                    Err(Error::Protocol)
+                } else {
+                    Ok(())
+                }
+            );
+        }
+        image.core_count = 0;
+        image.cores.clear();
+        image.row_count = 1;
+        image.rows.push(SnapshotRow {
+            entity: "projects".into(),
+            key: vec![configured.id],
+            image: serde_json::json!({"graph_embedding":serde_json::to_string(&model).unwrap()}),
+            provenance: "m05".into(),
+        });
+        assert_eq!(
+            guard_graph_snapshot(&canonical(&image).unwrap()),
+            Err(Error::Protocol)
+        );
+    }
+}

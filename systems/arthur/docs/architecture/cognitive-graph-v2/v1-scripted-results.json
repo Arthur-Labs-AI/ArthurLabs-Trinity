@@ -1,0 +1,99 @@
+{
+  "schema": "cg2.v1-baseline.1",
+  "base_revision": "56a2e6c415664b5c674df295a90bf58ce484f8f9",
+  "corpus_git_blob": "1cd06388a0215325e99d73645123a047b727dc71",
+  "mode": "scripted",
+  "provider": "label-aware Double",
+  "semantic_recall": false,
+  "events": 115,
+  "objects": 99,
+  "candidate_hit": 85,
+  "candidate_total": 85,
+  "hard_negative_hits": 0,
+  "unlabelled_admissions": 0,
+  "directional_exact": 65,
+  "directional_labelled_admitted": 65,
+  "api_cost_microusd": 0,
+  "live_status": "NOT_RUN",
+  "kinds": {
+    "contradicts": {
+      "conditional_type_accuracy": 1.0,
+      "counts": {
+        "admitted": 11,
+        "exact_admitted": 11,
+        "expected": 9,
+        "found": 9
+      },
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "depends_on": {
+      "conditional_type_accuracy": 1.0,
+      "counts": {
+        "admitted": 33,
+        "exact_admitted": 33,
+        "expected": 36,
+        "found": 36
+      },
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "derived_from": {
+      "conditional_type_accuracy": 1.0,
+      "counts": {
+        "admitted": 4,
+        "exact_admitted": 4,
+        "expected": 4,
+        "found": 4
+      },
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "duplicates": {
+      "conditional_type_accuracy": 1.0,
+      "counts": {
+        "admitted": 6,
+        "exact_admitted": 6,
+        "expected": 6,
+        "found": 6
+      },
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "extends": {
+      "conditional_type_accuracy": 1.0,
+      "counts": {
+        "admitted": 18,
+        "exact_admitted": 18,
+        "expected": 17,
+        "found": 17
+      },
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "related_to": {
+      "conditional_type_accuracy": 1.0,
+      "counts": {
+        "admitted": 4,
+        "exact_admitted": 4,
+        "expected": 3,
+        "found": 3
+      },
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "supersedes": {
+      "conditional_type_accuracy": 1.0,
+      "counts": {
+        "admitted": 10,
+        "exact_admitted": 10,
+        "expected": 10,
+        "found": 10
+      },
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "macro_f1": 1.0,
+  "macro_kind_count": 7
+}

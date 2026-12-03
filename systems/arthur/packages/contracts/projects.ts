@@ -8,6 +8,7 @@
  * There is always exactly one system Inbox. It cannot be archived, renamed or deleted. Projects are archived, never deleted.
  */
 
+import { isGraphEmbeddingAvailability, type GraphEmbeddingAvailability } from "./cognitive-graph-v2";
 import { isKnowledgeObject, isCognitiveRelation, type CognitiveRelation, type KnowledgeObject, type KnowledgeObjectKind, isKnowledgeObjectKind } from "./cognitive";
 
 /** The id of the system Inbox project; the same on every device and in every database. */
@@ -65,15 +66,30 @@ export const PROJECT_ERROR_CODES = [
   "project_name_taken",
   "project_archived",
   "inbox_protected",
+  "graph_embedding_selection_required",
+  "graph_embedding_unavailable",
+  "graph_embedding_locked",
+  "graph_paused",
+  "manual_edge_move_conflict",
   "storage_failed",
 ] as const;
 
 export type ProjectErrorCode = (typeof PROJECT_ERROR_CODES)[number];
 
+export interface ManualEdgeMoveConflict {
+  relationId: string;
+  kind: string;
+  otherObjectId: string;
+  otherTitle: string;
+  otherProjectId: string;
+}
+
 export interface ProjectErrorPayload {
   code: ProjectErrorCode;
   /** Safe to show to the user. */
   message: string;
+  availability?: GraphEmbeddingAvailability;
+  relations?: ManualEdgeMoveConflict[];
 }
 
 export function isProjectErrorCode(value: unknown): value is ProjectErrorCode {
@@ -83,7 +99,16 @@ export function isProjectErrorCode(value: unknown): value is ProjectErrorCode {
 export function isProjectErrorPayload(value: unknown): value is ProjectErrorPayload {
   if (typeof value !== "object" || value === null) return false;
   const candidate = value as Record<string, unknown>;
-  return isProjectErrorCode(candidate.code) && typeof candidate.message === "string";
+  if (!isProjectErrorCode(candidate.code) || typeof candidate.message !== "string") return false;
+  if (candidate.code === "graph_embedding_unavailable") return isGraphEmbeddingAvailability(candidate.availability);
+  if (candidate.code !== "manual_edge_move_conflict") return true;
+  return Array.isArray(candidate.relations) && candidate.relations.length > 0 &&
+    candidate.relations.every((item: unknown) => {
+      if (item === null || typeof item !== "object") return false;
+      const relation = item as Record<string, unknown>;
+      return ["relationId", "kind", "otherObjectId", "otherTitle", "otherProjectId"]
+        .every((field) => typeof relation[field] === "string" && relation[field] !== "");
+    });
 }
 
 export function isProject(value: unknown): value is Project {

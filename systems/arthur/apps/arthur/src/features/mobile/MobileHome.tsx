@@ -1,3 +1,4 @@
+import { useArthurClient } from "../../hooks/use-arthur-client";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { Capture, KnowledgeObject } from "@arthur/contracts";
 import { useNavigation } from "../../app/navigation";
@@ -10,7 +11,7 @@ import { AiOffNotice } from "../setup/AiOffNotice";
 import { ReviewNotice, heldMessage } from "../review/ReviewNotice";
 import { useReview } from "../review/review-context";
 import { useCaptures } from "../capture/captures-context";
-import type { VoiceFailure } from "../capture/use-captures";
+import { isVoiceBusy, type VoiceFailure } from "../capture/use-captures";
 import { useRelationIndex } from "../graph/relation-index";
 import { useKnowledge } from "../knowledge/knowledge-context";
 import type { OrganizeJob } from "../knowledge/use-knowledge";
@@ -19,6 +20,7 @@ import { useProjects } from "../projects/projects-context";
 import { AskEntry } from "../recall/MobileAsk";
 import { MobileBrand, SettingsButton } from "./MobileApp";
 import { useMobileNav } from "./mobile-nav";
+import { useT, translate } from "../../i18n";
 
 /** How many recent captures Home lists. The rest are one tap away in Ideas. */
 const RECENT = 8;
@@ -29,29 +31,30 @@ const excerpt = (text: string, max = 160): string => {
 };
 
 /**
- * What each voice failure honestly means today. The native layer deletes the recording on every failure, so the copy
- * never offers a retry of the audio: the user has to speak again or type.
+ * A retryable failure can keep audio in app-private cache. Other failures offer a new recording or typing.
  */
 function describe(failure: VoiceFailure): { title: string; body: string; canRecord: boolean } {
   switch (failure.code) {
     case "microphone_permission_denied":
-      return { title: "Microphone is off", body: `${failure.message} You can still type your thought.`, canRecord: false };
+      return { title: translate("Microphone is off"), body: translate("{message} You can still type your thought.", { message: failure.message }), canRecord: false };
     case "recording_interrupted":
-      return { title: "Recording stopped", body: failure.message, canRecord: true };
+      return { title: translate("Recording stopped"), body: failure.message, canRecord: true };
     case "empty_transcript":
-      return { title: "No speech recognised", body: failure.message, canRecord: true };
+      return { title: translate("No speech recognised"), body: failure.message, canRecord: true };
     case "stt_retryable":
       // The native message names the cause and says the recording is kept, and for how long.
-      return { title: "Couldn’t transcribe yet", body: failure.message, canRecord: false };
+      return { title: translate("Couldn’t transcribe yet"), body: failure.message, canRecord: false };
     case "no_retained_recording":
-      return { title: "That recording is gone", body: failure.message, canRecord: true };
+      return { title: translate("That recording is gone"), body: failure.message, canRecord: true };
+    case "stt_on_device":
+      return { title: translate("Couldn’t transcribe"), body: failure.message, canRecord: true };
     case "stt_failed":
     case "stt_not_configured":
-      return { title: "Couldn’t transcribe", body: `${failure.message} The recording isn’t kept, so say it again or type it.`, canRecord: failure.code === "stt_failed" };
+      return { title: translate("Couldn’t transcribe"), body: translate("{message} The recording isn’t kept, so say it again or type it.", { message: failure.message }), canRecord: failure.code === "stt_failed" };
     case "voice_unavailable":
-      return { title: "Voice isn’t available here", body: failure.message, canRecord: false };
+      return { title: translate("Voice isn’t available here"), body: failure.message, canRecord: false };
     default:
-      return { title: "Couldn’t save the recording", body: failure.message, canRecord: true };
+      return { title: translate("Couldn’t save the recording"), body: failure.message, canRecord: true };
   }
 }
 
@@ -75,6 +78,7 @@ function VoiceFailureCard({
   onOpenSettings?: (() => void) | undefined;
   voiceAvailable: boolean;
 }) {
+  const t = useT();
   const view = describe(failure);
   const retryable = failure.code === "stt_retryable";
   const warm = failure.code === "microphone_permission_denied" || retryable;
@@ -89,32 +93,32 @@ function VoiceFailureCard({
             <>
               <button type="button" className="m-pbtn sm primary" onClick={onRetry}>
                 <Icon name="retry" small />
-                Retry transcription
+                {t("Retry transcription")}
               </button>
               <button type="button" className="m-pbtn sm" onClick={onDiscard}>
-                Discard recording
+                {t("Discard recording")}
               </button>
             </>
           )}
           {onOpenSettings && (
             <button type="button" className="m-pbtn sm primary" onClick={onOpenSettings}>
-              Open settings
+              {t("Open settings")}
             </button>
           )}
           {voiceAvailable && view.canRecord && (
             <button type="button" className="m-pbtn sm" onClick={onRecord}>
               <Icon name="mic" />
-              Record again
+              {t("Record again")}
             </button>
           )}
           {!retryable && (
             <button type="button" className={warm && !onOpenSettings ? "m-pbtn sm primary" : "m-pbtn sm"} onClick={onType}>
-              Type instead
+              {t("Type instead")}
             </button>
           )}
           {!retryable && (
             <button type="button" className="m-pbtn sm ghost" onClick={onDismiss}>
-              Dismiss
+              {t("Dismiss")}
             </button>
           )}
         </div>
@@ -125,6 +129,8 @@ function VoiceFailureCard({
 
 /** Variant C, the Speak page: a notebook page with Speak as the primary action and typing as the quiet alternative. */
 function SpeakPage() {
+  const t = useT();
+  const captureOnly = useArthurClient().kind === "mobile";
   const { saving, save, voiceState, startVoice } = useCaptures();
   const { typing, setTyping } = useMobileNav();
   const [draft, setDraft] = useState("");
@@ -155,14 +161,14 @@ function SpeakPage() {
       <div className="m-page-card" role="status" aria-live="polite">
         <div className="m-status-line">
           <span className="skel m-dot" />
-          <b>Transcribing…</b>
+          <b>{t("Transcribing…")}</b>
         </div>
         <div className="m-skels">
           <div className="skel" style={{ width: "92%" }} />
           <div className="skel" style={{ width: "78%" }} />
           <div className="skel" style={{ width: "54%" }} />
         </div>
-        <p className="m-fine-left">Your recording is being turned into text. It isn’t kept.</p>
+        <p className="m-fine-left">{t("Arthur is turning your recording into text. The audio is deleted after transcription unless a retry is available.")}</p>
       </div>
     );
   }
@@ -171,34 +177,34 @@ function SpeakPage() {
     return (
       <form
         className={typing ? "m-page-card writing" : "m-page-card"}
-        aria-label="Capture a thought"
+        aria-label={t("Capture a thought")}
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
         }}
       >
         <label htmlFor="m-capture-input" className="visually-hidden">
-          Thought
+          {t("Thought")}
         </label>
-        <textarea ref={input} id="m-capture-input" className="m-ruled" rows={3} placeholder="Capture a thought…" value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={onKeyDown} enterKeyHint="enter" />
+        <textarea ref={input} id="m-capture-input" className="m-ruled" rows={3} placeholder={t("Capture a thought…")} value={draft} onChange={(event) => setDraft(event.target.value)} onKeyDown={onKeyDown} enterKeyHint="enter" />
         {/* data-hold-layout: pressing an action closes the keyboard; the page must not move under the finger (see use-viewport). */}
         <div className="m-acts" data-hold-layout onMouseDown={(event) => event.preventDefault()}>
           {voice && typing && (
             <button type="button" className="m-pbtn ghost" onClick={() => setTyping(false)}>
-              Cancel
+              {t("Cancel")}
             </button>
           )}
           {voice && (
-            <button type="button" className="m-micbtn" aria-label="Speak instead" disabled={voiceState !== "idle"} onClick={() => { setTyping(false); void startVoice(); }}>
+            <button type="button" className="m-micbtn" aria-label={t("Speak instead")} disabled={isVoiceBusy(voiceState)} onClick={() => { setTyping(false); void startVoice(); }}>
               <Icon name="mic" />
             </button>
           )}
           <span className="m-spacer" />
           <button type="submit" className="m-pbtn primary" disabled={saving || draft.trim().length === 0}>
-            {saving ? "Saving…" : "Capture"}
+            {saving ? translate("Saving…") : translate("Capture")}
           </button>
         </div>
-        <p className="m-fine-left">Saved first. Arthur organizes it after.</p>
+        <p className="m-fine-left">{captureOnly ? t("Saved on this device. Sync with your computer to organize it.") : t("Saved first. Arthur organizes it after.")}</p>
       </form>
     );
   }
@@ -206,14 +212,14 @@ function SpeakPage() {
   return (
     <div className="m-page-card">
       <button type="button" className="m-rules" onClick={() => setTyping(true)}>
-        Capture a thought…
+        {t("Capture a thought…")}
       </button>
       <div className="m-acts">
-        <button type="button" className="m-speak" onClick={() => void startVoice()} disabled={voiceState !== "idle"}>
+        <button type="button" className="m-speak" onClick={() => void startVoice()} disabled={isVoiceBusy(voiceState)}>
           <Icon name="mic" />
-          Speak
+          {t("Speak")}
         </button>
-        <button type="button" className="m-kbbtn" aria-label="Type a thought" onClick={() => setTyping(true)}>
+        <button type="button" className="m-kbbtn" aria-label={t("Type a thought")} onClick={() => setTyping(true)}>
           <Icon name="keyboard" />
         </button>
       </div>
@@ -254,6 +260,7 @@ function GhostKid({ width }: { width: number }) {
 }
 
 function Outcome({ capture, objects, job, ready, onRetry, organized, organizedElsewhere, held, onReview }: { capture: Capture; objects: KnowledgeObject[]; job: OrganizeJob | undefined; ready: boolean; onRetry: () => void; organized: boolean; organizedElsewhere: boolean; held: number; onReview: () => void }) {
+  const t = useT();
   const short = capture.id.slice(0, 8);
   if (job?.status === "queued" || job?.status === "organizing") {
     return (
@@ -262,12 +269,12 @@ function Outcome({ capture, objects, job, ready, onRetry, organized, organizedEl
           {job.status === "queued" ? (
             <>
               <Icon name="check" small />
-              Capture saved · waiting to organize…
+              {t("Capture saved · waiting to organize…")}
             </>
           ) : (
             <>
               <i className="m-dash" aria-hidden="true" />
-              Arthur is organizing…
+              {t("Arthur is organizing…")}
             </>
           )}
         </p>
@@ -286,13 +293,13 @@ function Outcome({ capture, objects, job, ready, onRetry, organized, organizedEl
           </svg>
           <span>
             <b className="m-fail-t" role="alert">
-              Your thought is saved.
+              {t("Your thought is saved.")}
             </b>
-            <span className="m-fail-s">Arthur couldn’t organize it just now. Nothing was lost.</span>
+            <span className="m-fail-s">{t("Arthur couldn’t organize it just now. Nothing was lost.")}</span>
             {job.message && <span className="m-fail-why">{job.message}</span>}
-            <button type="button" className="m-pbtn sm" onClick={onRetry} aria-label={`Retry organizing capture ${short}`}>
+            <button type="button" className="m-pbtn sm" onClick={onRetry} aria-label={translate("Retry organizing capture {short}", { short: short })}>
               <Icon name="retry" small />
-              Retry organizing
+              {t("Retry organizing")}
             </button>
           </span>
         </div>
@@ -305,14 +312,14 @@ function Outcome({ capture, objects, job, ready, onRetry, organized, organizedEl
       <p className="m-empty-kid" role="status">
         {heldMessage(held)}{" "}
         <button type="button" className="m-tlink" onClick={onReview}>
-          Review
+          {t("Review")}
         </button>
       </p>
     );
   }
-  if (job?.status === "empty") return <p className="m-empty-kid">Nothing to organize in this one.</p>;
+  if (job?.status === "empty") return <p className="m-empty-kid">{t("Nothing to organize in this one.")}</p>;
   // Organized, but every idea from it was moved to another project: that is not "not organized".
-  if (objects.length === 0 && ready && organizedElsewhere) return <p className="m-empty-kid">Its ideas are in other projects.</p>;
+  if (objects.length === 0 && ready && organizedElsewhere) return <p className="m-empty-kid">{t("Its ideas are in other projects.")}</p>;
   if (objects.length === 0 && ready) {
     return (
       <div className="m-kids pending">
@@ -321,9 +328,9 @@ function Outcome({ capture, objects, job, ready, onRetry, organized, organizedEl
             <circle cx="8" cy="8" r="4.6" strokeDasharray="2 2.4" style={{ stroke: "var(--pencil)" }} />
           </svg>
           <span>
-            <span className="m-fail-s">Not organized yet.</span>
-            <button type="button" className="m-pbtn sm" onClick={onRetry} aria-label={`Organize capture ${short}`}>
-              Organize now
+            <span className="m-fail-s">{t("Not organized yet.")}</span>
+            <button type="button" className="m-pbtn sm" onClick={onRetry} aria-label={translate("Organize capture {short}", { short: short })}>
+              {t("Organize now")}
             </button>
           </span>
         </div>
@@ -333,12 +340,14 @@ function Outcome({ capture, objects, job, ready, onRetry, organized, organizedEl
   return organized ? (
     <p className="m-badge ok" role="status">
       <Icon name="check" small />
-      Organized
+      {t("Organized")}
     </p>
   ) : null;
 }
 
 function Stream() {
+  const t = useT();
+  const captureOnly = useArthurClient().kind === "mobile";
   const { status, captures } = useCaptures();
   const { objects, jobs, distill, organizationLoaded, organized, status: knowledgeStatus, error: knowledgeError } = useKnowledge();
   const { active } = useProjects();
@@ -347,7 +356,9 @@ function Stream() {
   const { openIdea, openReview } = useMobileNav();
   const review = useReview();
 
-  const shown = captures.slice(0, RECENT);
+  const [shownLimit, setShownLimit] = useState(RECENT);
+  useEffect(() => setShownLimit(RECENT), [active?.id]);
+  const shown = captures.slice(0, captureOnly ? shownLimit : RECENT);
   const objectsOf = (captureId: string) => objects.filter((object) => object.provenance.captureId === captureId);
   const justOrganized = useJustOrganized(jobs, objectsOf);
 
@@ -363,14 +374,14 @@ function Stream() {
   }, [shown]);
 
   return (
-    <section className="m-stream" aria-label="Recent captures">
-      {status === "loading" && <p role="status">Loading captures…</p>}
+    <section className="m-stream" aria-label={t("Recent captures")}>
+      {status === "loading" && <p role="status">{t("Loading captures…")}</p>}
       {knowledgeStatus === "error" && knowledgeError && <p role="alert">{knowledgeError}</p>}
       {status === "ready" && captures.length === 0 && (
         <div className="m-state">
-          <h2>Nothing captured yet</h2>
+          <h2>{t("Nothing captured yet")}</h2>
           <p>
-            Capture your first thought for {active?.isInbox ? "the Inbox" : (active?.name ?? "this project")}. Arthur turns it into ideas and keeps your original words next to them.
+            {t("Capture your first thought for")} {active?.isInbox ? translate("the Inbox") : (active?.name ?? translate("this project"))}{captureOnly ? t(". Sync with your computer to organize your captures.") : t(". Arthur turns it into ideas and keeps your original words next to them.")}
           </p>
         </div>
       )}
@@ -380,9 +391,9 @@ function Stream() {
           {group.captures.map((capture) => {
             const mine = objectsOf(capture.id);
             const drawn = justOrganized.has(capture.id);
-            const job = jobs.get(capture.id);
+            const job = captureOnly ? undefined : jobs.get(capture.id);
             return (
-              <article key={capture.id} className={mine.length > 0 || job ? "m-group has-kids" : "m-group"} aria-label={`Capture ${capture.id.slice(0, 8)}`}>
+              <article key={capture.id} className={mine.length > 0 || job ? "m-group has-kids" : "m-group"} aria-label={translate("Capture {p0}", { p0: capture.id.slice(0, 8) })}>
                 <div className="m-cap-row">
                   <span className="m-cap-dot">
                     <SourceIcon source={capture.source} />
@@ -417,23 +428,25 @@ function Stream() {
                     ))}
                   </div>
                 )}
-                <Outcome capture={capture} objects={mine} job={job} ready={knowledgeStatus === "ready" && organizationLoaded} onRetry={() => void distill(capture.id)} organized={drawn} organizedElsewhere={organized.has(capture.id)} held={review.heldFor(capture.id)} onReview={openReview} />
+                {captureOnly ? (mine.length === 0 && !organized.has(capture.id) ? <p className="m-fine-left">{t("Saved on this device. Sync with your computer to organize it.")}</p> : null) : <Outcome capture={capture} objects={mine} job={job} ready={knowledgeStatus === "ready" && organizationLoaded} onRetry={() => void distill(capture.id)} organized={drawn} organizedElsewhere={organized.has(capture.id)} held={review.heldFor(capture.id)} onReview={openReview} />}
               </article>
             );
           })}
         </div>
       ))}
+      {captureOnly && captures.length > shownLimit && <button type="button" className="m-pbtn" onClick={() => setShownLimit((limit) => limit + RECENT)}>{t("Show more captures")}</button>}
       {objects.length > 0 && <AllIdeas count={objects.length} />}
     </section>
   );
 }
 
 function AllIdeas({ count }: { count: number }) {
+  const t = useT();
   const { go } = useNavigation();
   return (
     <div className="m-seeall">
       <button type="button" className="m-tlink" onClick={() => go("ideas")}>
-        All {count} {count === 1 ? "idea" : "ideas"}
+        {t("All")} {count} {count === 1 ? translate("idea") : translate("ideas")}
         <Icon name="chev" small />
       </button>
     </div>
@@ -441,6 +454,8 @@ function AllIdeas({ count }: { count: number }) {
 }
 
 export function MobileHome() {
+  const t = useT();
+  const captureOnly = useArthurClient().kind === "mobile";
   const { voiceFailure, dismissVoiceFailure, startVoice, micPermission, retryVoice, discardVoice, openAppSettings } = useCaptures();
   const { typing, setTyping, micHint, openSettings, openReview } = useMobileNav();
   const [hidRecovery, setHidRecovery] = useState(false);
@@ -450,7 +465,7 @@ export function MobileHome() {
   useEffect(() => {
     if (!settingsOnly) setHidRecovery(false);
   }, [settingsOnly]);
-  const failure: VoiceFailure | null = voiceFailure ?? (settingsOnly && !hidRecovery ? { code: "microphone_permission_denied", message: "The microphone is turned off for Arthur, and the system won’t ask again. Allow it in the system settings, then come back." } : null);
+  const failure: VoiceFailure | null = voiceFailure ?? (settingsOnly && !hidRecovery ? { code: "microphone_permission_denied", message: translate("The microphone is turned off for Arthur, and the system won’t ask again. Allow it in the system settings, then come back.") } : null);
 
   return (
     <div className={typing ? "m-scroll m-home typing" : "m-scroll m-home"} data-screen="home">
@@ -461,18 +476,18 @@ export function MobileHome() {
       {!typing && (
         <>
           <h1 className="m-hero">
-            Your thoughts, <em>expanded.</em>
+            {captureOnly ? t("Capture your thoughts.") : <>{t("Your thoughts,")} <em>{t("expanded.")}</em></>}
           </h1>
         </>
       )}
       <SpeakPage />
       {!typing && <AiOffNotice variant="mobile" onOpenSettings={openSettings} />}
-      {!typing && <ReviewNotice variant="mobile" onOpen={openReview} />}
-      {!typing && <AskEntry />}
+      {!captureOnly && !typing && <ReviewNotice variant="mobile" onOpen={openReview} />}
+      {!captureOnly && !typing && <AskEntry />}
       {micHint && !typing && voice && (
         <p className="m-hint" role="status">
           <Icon name="mic" small />
-          Tap Speak and the microphone will be requested. Nothing is recorded until then.
+          {t("Tap Speak and the microphone will be requested. Nothing is recorded until then.")}
         </p>
       )}
       {failure && (

@@ -1,0 +1,27 @@
+The following is a diff from the previous accessibility tree for Window: "Arthur Studio — Remediation Review" with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 118-120, 129, 149-151
+~						43 toggle button Value: on, Isolation test with a moved source extends Смяна на достъпа по време на работа
+
+Suggested
+~						71 toggle button Value: off, Laptop pilot observations supports Локален модел за кратки обобщения
+
+Suggested
+~					115 heading Isolation test with a moved source extends Смяна на достъпа по време на работа, Value: 2
+~						116 text Isolation test with a moved source extends Смяна на достъпа по време на работа
++						165 button Idea Isolation test with a moved source
++						166 text extends
++						167 button Idea Смяна на достъпа по време на работа
+~						124 text The first develops or adds detail to the second.
+~						128 text Suggested · Interpretation disputed · Diagnostic
++						168 text The evidence review disagreed with this proposed relationship. Review the source evidence before using it.
++						169 summary Evidence review checks, Value: off
++							170 text Evidence review checks
+~							136 text c64aef0c-6322-427b-a6cc-6417838c1820
+~							138 text 8a192599-5b02-4102-9ff4-62ab642de4f1
+~								144 text 37 %
++						171 text The agent refused an old citation after the file moved out of the original workspace.
++						172 text During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace.
++						173 text Isolation test with a moved source
++						174 text преместен файл не се отваря от стария работен процес
++						175 text Преместен файл не се отваря от стария работен процес.
+The focused UI element is 2 HTML content Description: Arthur Studio, URL: tauri://localhost

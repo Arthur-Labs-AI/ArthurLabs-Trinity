@@ -1,0 +1,25 @@
+{
+  "original_live_files_unchanged": {
+    "arthur.db": "322072d3a31ac2baa70d91739b937dacf407bb0037a87612c9ad68a58fa11482",
+    "graph-generation-6e434e5e-8c40-4d3b-90f3-7661ee12f677.jsonl": "a0895ee0fbfc2376db211790a65143e1cbcc355785c9880e7a4124ee3a62bb0a"
+  },
+  "source_schema": 17,
+  "isolated_schema": 18,
+  "frontier_triggers": 9,
+  "copied_project_records_unchanged": true,
+  "isolated_discovery_deltas": 0,
+  "isolated_inference_audit_files": 0,
+  "gui_profile": "/Users/kaloyannikolov/Library/Application Support/dev.kaloyan.arthur.remediation-review-final",
+  "gui_pid": 80367,
+  "binary_sha256": "696e42e278db937e21a55ea7437308b101ee20707aacb8e7e0ae4174777cdcf4",
+  "gui_observed": [
+    "40 ideas, 30 links",
+    "Suggested \u00b7 Diagnostic",
+    "Evidence review checks",
+    "incompatible commitments or qualifiers",
+    "No connections match this filter. (Verified)"
+  ],
+  "capture": "ScreenCaptureKit failed; authorized macOS Accessibility helper used",
+  "credentials_copied": false,
+  "run_button_pressed": false
+}

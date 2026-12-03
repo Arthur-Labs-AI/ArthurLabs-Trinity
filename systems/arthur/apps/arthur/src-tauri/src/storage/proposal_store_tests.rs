@@ -7,7 +7,7 @@ use std::thread;
 use super::capture_store::CaptureStore;
 use super::identity_store::*;
 use super::identity_store_tests::{
-    claim, count, current, fx, fx_in, span_of, sql, staged, Fx, B_TEXT, DESKTOP,
+    claim, count, current, fx, fx_in, fx_v9, span_of, sql, staged, Fx, B_TEXT, DESKTOP,
 };
 use super::lineage_store::Changes;
 use super::proposal_store::*;
@@ -1205,7 +1205,7 @@ fn recall_is_told_who_made_an_approved_revision_and_never_calls_a_person_s_wordi
         (detail.current_origin, history)
     };
     // an approved suggestion as written
-    let fx1 = fx();
+    let fx1 = fx_v9();
     let (_, p1) = with_proposal(&fx1);
     assert_eq!(ask(&fx1).0, "initial");
     fx1.store
@@ -1224,7 +1224,7 @@ fn recall_is_told_who_made_an_approved_revision_and_never_calls_a_person_s_wordi
         )
     );
     // the person's own wording
-    let fx2 = fx();
+    let fx2 = fx_v9();
     let (_, p2) = with_proposal(&fx2);
     fx2.store
         .review_revision_proposal(&request(
@@ -1237,7 +1237,7 @@ fn recall_is_told_who_made_an_approved_revision_and_never_calls_a_person_s_wordi
         .unwrap();
     assert_eq!(ask(&fx2).0, "approved_edited");
     // an earlier fully automatic revision (no approval record) keeps its honest label
-    let fx3 = fx();
+    let fx3 = fx_v9();
     let (_, p3) = with_proposal(&fx3);
     fx3.store
         .revise_if_current(
@@ -1332,7 +1332,7 @@ fn write_the_android_acceptance_suggestions() {
                     result_revision_id: None,
                     created_object_id: None,
                     policy_version: "identity-core-1".into(),
-                    model_id: Some("jev-1.13.0".into()),
+                    model_id: Some("drex-max-v1.2".into()),
                     vetoes: vec!["review_required".into()],
                     audit: DecisionAudit {
                         candidates_sent: vec![object.id.clone()],

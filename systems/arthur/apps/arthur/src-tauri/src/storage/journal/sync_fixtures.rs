@@ -7,6 +7,10 @@ pub(crate) fn observer_scopes() -> usize {
     super::g3::observer_scopes()
 }
 #[cfg(test)]
+pub(crate) fn grant_functions() -> usize {
+    super::g3::grant_functions()
+}
+#[cfg(test)]
 pub(crate) struct CaptureSeries<'a> {
     kernel: JournalKernel<'a>,
 }
@@ -78,22 +82,6 @@ pub(crate) fn state(s: &CaptureStore) -> Vec<(String, Vec<Vec<rusqlite::types::V
 pub(crate) fn clean(s: &CaptureStore) {
     storage_tests::clean(s)
 }
-pub(crate) fn snapshot(s: &CaptureStore, id: &str) {
-    let k = JournalKernel::activate(s).unwrap();
-    k.write(|w| w.snapshot_allocate(id, "2026-10-23T10:00:00Z"))
-        .unwrap();
-    k.write(|w| w.snapshot_capture(id, "2026-10-23T10:00:00Z"))
-        .unwrap();
-    k.write(|w| w.snapshot_pack(id)).unwrap();
-    k.write(|w| w.snapshot_verify(id)).unwrap();
-}
-pub(crate) fn verify_snapshot(s: &CaptureStore, id: &str) -> bool {
-    let mut c = s.connection.lock().unwrap();
-    let tx = c.transaction().unwrap();
-    let result = super::snapshot::verify_manifest(&tx, id).is_ok();
-    tx.rollback().unwrap();
-    result
-}
 pub(crate) fn project_capture(s: &CaptureStore) {
     let k = JournalKernel::activate(s).unwrap();
     k.write(|w| {
@@ -145,20 +133,6 @@ pub(crate) fn guard_refuses_capture(s: &CaptureStore, event: &crate::sync::Envel
         .is_err();
     tx.rollback().unwrap();
     rejected
-}
-pub(crate) fn snapshot_tamper_rejected(s: &CaptureStore, id: &str) -> bool {
-    let mut c = s.connection.lock().unwrap();
-    let tx = c.transaction().unwrap();
-    let mut loaded = super::snapshot::load_staged(&tx, id).unwrap();
-    let (bytes, hash): (Vec<u8>, Vec<u8>) = tx
-        .query_row(
-            "SELECT manifest_bytes,manifest_hash FROM sync_snapshots WHERE snapshot_id=?1",
-            [id],
-            |r| Ok((r.get(0)?, r.get(1)?)),
-        )
-        .unwrap();
-    loaded.rows[0].row_bytes.push(b' ');
-    super::snapshot::verify_loaded_manifest(id, &loaded, &bytes, &hash).is_err()
 }
 pub(crate) fn review_history(s: &CaptureStore) {
     use super::writer_tests::{candidate, decision_for, pending_for, proposal_for};
@@ -269,7 +243,7 @@ pub(crate) fn review_shared(s: &CaptureStore, approve: bool) {
     .unwrap();
 }
 // D2 fixtures always create originals through native authoritative adapters.
-pub(crate) fn install_g3(s: &CaptureStore) {
+pub(crate) fn install_import(s: &CaptureStore) {
     super::g3::install(s).unwrap()
 }
 pub(crate) fn project_and_capture(s: &CaptureStore, name: &str, body: &str) -> (String, String) {
@@ -334,10 +308,6 @@ pub(crate) fn domain_state(s: &CaptureStore) -> Vec<(String, Vec<Vec<rusqlite::t
         .collect()
 }
 
-pub(crate) fn install_history(s: &CaptureStore) {
-    super::g3::install_history(s).unwrap();
-    crate::storage::bootstrap_store::install(s).unwrap();
-}
 pub(crate) async fn with_import_fault(
     s: &CaptureStore,
     sync_io: bool,
@@ -352,9 +322,6 @@ pub(crate) async fn with_import_fault(
     let guard = unsafe { super::fault_io::FileFault::install(s, fault) };
     work.await;
     assert_eq!(guard.hits(), 1);
-}
-pub(crate) fn install_d4(s: &CaptureStore) {
-    super::g3::install_d4(s).unwrap();
 }
 pub(crate) fn assert_same_row(
     a: &CaptureStore,
@@ -671,78 +638,4 @@ pub(crate) fn deny_revision_observer_restore(s: &CaptureStore, work: impl FnOnce
         std::panic::resume_unwind(p)
     }
     count.get()
-}
-
-// Existing SQLite authorizer seam, narrowly refusing only the pager-limit
-// write AFTER actual COMMIT (autocommit=true). No simulated commit result.
-pub(crate) struct BudgetRestoreFault<'a> {
-    store: &'a CaptureStore,
-    state: Box<(usize, *mut rusqlite::ffi::sqlite3)>,
-}
-impl BudgetRestoreFault<'_> {
-    pub fn hits(&self) -> usize {
-        self.state.0
-    }
-}
-impl Drop for BudgetRestoreFault<'_> {
-    fn drop(&mut self) {
-        let c = self.store.connection.lock().unwrap();
-        assert_eq!(
-            unsafe {
-                rusqlite::ffi::sqlite3_set_authorizer(c.handle(), None, std::ptr::null_mut())
-            },
-            rusqlite::ffi::SQLITE_OK
-        );
-    }
-}
-pub(crate) fn deny_post_commit_budget_restore(s: &CaptureStore) -> BudgetRestoreFault<'_> {
-    use rusqlite::ffi;
-    use std::ffi::{c_char, c_int, c_void, CStr};
-    unsafe extern "C" fn deny(
-        p: *mut c_void,
-        action: c_int,
-        name: *const c_char,
-        value: *const c_char,
-        _: *const c_char,
-        _: *const c_char,
-    ) -> c_int {
-        let state = &mut *p.cast::<(usize, *mut ffi::sqlite3)>();
-        if action == ffi::SQLITE_PRAGMA
-            && !name.is_null()
-            && !value.is_null()
-            && CStr::from_ptr(name).to_bytes() == b"max_page_count"
-            && ffi::sqlite3_get_autocommit(state.1) != 0
-        {
-            state.0 += 1;
-            return ffi::SQLITE_DENY;
-        }
-        ffi::SQLITE_OK
-    }
-    let c = s.connection.lock().unwrap();
-    let mut state = Box::new((0, unsafe { c.handle() }));
-    assert_eq!(
-        unsafe {
-            ffi::sqlite3_set_authorizer(
-                c.handle(),
-                Some(deny),
-                (&mut *state as *mut (usize, *mut ffi::sqlite3)).cast(),
-            )
-        },
-        ffi::SQLITE_OK
-    );
-    BudgetRestoreFault { store: s, state }
-}
-pub(crate) fn physically_admitted(
-    s: &CaptureStore,
-) -> crate::storage::sync_store::CandidateSyncStore<'_> {
-    let p = super::admission::PhysicalAdmissionPolicy::synthetic_profile_a();
-    let physical = super::admission_session::PhysicalAdmission::bind(
-        s,
-        &s.connection.lock().unwrap(),
-        p,
-        std::sync::Arc::new(super::capacity::NativeCapacity),
-        super::admission::ClaimPool::new(p.recovery),
-    )
-    .unwrap();
-    crate::storage::sync_store::CandidateSyncStore::admitted_for_test(s, physical)
 }

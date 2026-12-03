@@ -23,7 +23,11 @@ pub fn set_provider_credential(
     ai: Ai<'_>,
     provider: String,
     secret: String,
+    contributor_consent: Option<bool>,
 ) -> Result<AiConfig, AiError> {
+    if provider == "opencode" && contributor_consent != Some(true) {
+        return Err(AiError::ContributorConsentRequired);
+    }
     ai.set_credential(&provider, &secret)
 }
 
@@ -35,6 +39,15 @@ pub fn has_provider_credential(ai: Ai<'_>, provider: String) -> Result<bool, AiE
 #[tauri::command]
 pub fn delete_provider_credential(ai: Ai<'_>, provider: String) -> Result<AiConfig, AiError> {
     ai.delete_credential(&provider)
+}
+
+#[tauri::command]
+pub fn select_language_provider(
+    ai: Ai<'_>,
+    provider: String,
+    contributor_consent: Option<bool>,
+) -> Result<AiConfig, AiError> {
+    ai.select_language_provider(&provider, contributor_consent == Some(true))
 }
 
 /// A bounded, token-free check of the credential for one capability.

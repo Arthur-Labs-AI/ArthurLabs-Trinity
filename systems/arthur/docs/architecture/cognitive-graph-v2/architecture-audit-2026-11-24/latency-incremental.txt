@@ -1,0 +1,7 @@
+cg2.semantic.scr.muse.1 493 p50 3.1 p95 7.3 max 20.8 busy_s 1860
+cg2.verification.scr.muse-diagnostic.2 78 p50 6.1 p95 14.4 max 22.2 busy_s 558
+first 2026-11-23 17:50:13.63322 +00:00:00 last 2026-11-23 18:44:26.022142 +00:00:00
+max concurrency 1 time at concurrency {0: 835, 1: 2417}
+cg2.semantic.scr.muse.1 2026-11-23 17:50:13.633220 2026-11-23 18:43:45.368395
+cg2.verification.scr.muse-diagnostic.2 2026-11-23 17:51:35.942084 2026-11-23 18:44:26.017296
+idle seconds (no muse request in flight) 835

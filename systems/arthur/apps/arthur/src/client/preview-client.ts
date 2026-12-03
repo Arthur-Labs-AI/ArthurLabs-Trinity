@@ -1,3 +1,4 @@
+import type { VoiceRecognitionSettings } from "@arthur/contracts";
 import {
   INBOX_PROJECT_ID,
   MAX_INFERENCE_CANDIDATES,
@@ -33,6 +34,9 @@ import {
   type MicrophonePermissionState,
   type OrganizationState,
   type Project,
+  type GraphEmbeddingOption,
+  type GraphEmbeddingSelection,
+  type ProjectEmbedding,
   type ProjectGraph,
   type ProjectScope,
   type MergeRevisionsInput,
@@ -42,6 +46,13 @@ import {
   type RevisionChanges,
   type RevisionOrigin,
   type RuntimeInfo,
+  type SyncStatus,
+  type PairingView,
+  type JoinView,
+  type ConnectionTest,
+  type AddressSaved,
+  type SyncRun,
+  type PairedDevicesView,
   type SemanticRecallStatus,
   type AiCapability,
   type AiConfig,
@@ -63,9 +74,11 @@ import {
   type UnresolvedClaim,
   describeReviewInputProblem,
 } from "@arthur/contracts";
-import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, VoiceCaptureError, type ArthurClient } from "./arthur-client";
+import { AiSetupError, SpeechError, DistillationError, EvolutionError, LineageError, ProjectError, RecallError, RelationError, SyncError, PairingError, VoiceCaptureError, type ArthurClient } from "./arthur-client";
 
 const DEFAULT_PREVIEW_INFO: RuntimeInfo = { appVersion: "0.0.0-preview", platform: "unknown" };
+/** The preview has no change log, so it says so. Tests pass other states through `PreviewClientOptions.syncStatus`. */
+const DEFAULT_PREVIEW_SYNC: SyncStatus = { enabled: false, journal: "off", pairing: "unavailable", pairedDevices: 0, lastSyncAt: null };
 
 export interface PreviewVoiceOptions {
   /** Transcript the fake speech service "hears". Default: a fixed sentence. */
@@ -169,13 +182,41 @@ export interface PreviewEvolutionOptions {
   /** Starting state. By default everything is OFF and missing. */
   enabled?: boolean;
   consents?: Partial<Record<EvolutionConsentKind, boolean>>;
-  hasTypesafeKey?: boolean;
   /** Filled in by the client. */
   controller?: PreviewEvolutionController;
 }
 
+/** What the pretend new device shows when an invitation is started in the preview; omit it to stay "waiting". */
+export interface PreviewPairingOptions {
+  asks?: { name: string; fingerprint: string };
+}
+
+/** How the pretend group answers a join request; omit it to stay "connecting". */
+export interface PreviewJoinOptions {
+  answer?: "paired" | "rejected" | "failed";
+}
+
+/** How a manual sync ends in the preview; omit it for "done" with two items received and none sent. */
+export interface PreviewSyncOptions {
+  end?: SyncRun;
+  /** How many received items the pretend device already keeps. */
+  receivedUsed?: number;
+}
+
+/** The pretend paired device, and how a connection test to it ends; omit it for "ok". */
+export interface PreviewLinkOptions {
+  peer?: { name?: string; fingerprint: string; address?: string };
+  test?: "ok" | "unreachable" | "not_trusted" | "no_address";
+}
+
 export interface PreviewClientOptions {
+  graphEmbeddingOptions?: GraphEmbeddingOption[];
   info?: RuntimeInfo;
+  syncStatus?: SyncStatus;
+  pairing?: PreviewPairingOptions;
+  join?: PreviewJoinOptions;
+  link?: PreviewLinkOptions;
+  sync?: PreviewSyncOptions;
   evolution?: PreviewEvolutionOptions;
   recall?: PreviewRecallOptions;
   ai?: PreviewAiOptions;
@@ -189,8 +230,25 @@ export interface PreviewClientOptions {
 }
 
 /** Native-free client for `vite dev` in a plain browser and for tests. Everything lives in memory only. */
+const PREVIEW_GRAPH_OPTIONS: GraphEmbeddingOption[] = [
+  { id: "qwen3-0.6b", provider: "local-qwen", model: "Qwen/Qwen3-Embedding-0.6B", label: "Qwen3-Embedding-0.6B", revision: null, dimensions: 1024, mode: "local", availability: "unsupported" },
+  { id: "openai-small", provider: "openai", model: "text-embedding-3-small", label: "OpenAI text-embedding-3-small", revision: null, dimensions: 1536, mode: "cloud", availability: "unchecked" },
+];
+
 export function createPreviewClient(options: PreviewClientOptions = {}): ArthurClient {
   const info = options.info ?? DEFAULT_PREVIEW_INFO;
+  let syncStatus: SyncStatus = options.syncStatus ?? DEFAULT_PREVIEW_SYNC;
+  // Add-a-device: a small in-memory copy of the native behaviour (one invitation at a time).
+  let pairing: PairingView = { state: "idle" };
+  const finished = (state: PairingView["state"]): PairingView => ({ state });
+  // Joining another device's group: one attempt at a time.
+  let join: JoinView = { state: "idle" };
+  // One manual sync at a time; it finishes on the first look after it starts.
+  let run: SyncRun = { state: "idle" };
+  let runEnds: SyncRun | null = null;
+  // The pretend paired device (its address can be changed by hand).
+  let removedPeer = false;
+  let linkPeer: { name?: string; fingerprint: string; address?: string } = options.link?.peer ?? { name: "Pixel phone", fingerprint: "1111 2222 3333 4444", address: "192.168.1.7" };
   const newId = options.newId ?? (() => globalThis.crypto.randomUUID());
   const now = options.now ?? (() => new Date());
   const voice = options.voice ?? {};
@@ -207,17 +265,24 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
     ...options.recall?.semantic,
   };
   let setupCompleted = options.ai?.setupCompleted ?? true;
+  let defaultGraphEmbedding: GraphEmbeddingSelection | undefined;
+  let languageProvider: AiProviderId = "openai";
   const credentials = new Set<AiProviderId>(options.ai?.credentials ?? ["openai"]);
   const aiConfig = (): AiConfig => ({
     setupCompleted,
-    providers: [{ id: "openai", name: "OpenAI", hasCredential: credentials.has("openai") }],
+    ...(defaultGraphEmbedding && { defaultGraphEmbedding }),
+    providers: [
+      { id: "openai", name: "OpenAI", hasCredential: credentials.has("openai") },
+      { id: "drex", name: "Drex", hasCredential: credentials.has("drex") },
+      { id: "opencode", name: "OpenCode Go", hasCredential: credentials.has("opencode") },
+    ],
     capabilities: AI_CAPABILITIES.map((capability) => ({
       capability,
-      provider: "openai" as const,
-      providerName: "OpenAI",
-      models: capability === "llm" ? ["gpt-4.1-mini", "gpt-6-luna"] : capability === "stt" ? ["gpt-4o-transcribe"] : capability === "tts" ? ["gpt-4o-mini-tts"] : ["text-embedding-3-small"],
+      provider: capability === "llm" ? languageProvider : "openai",
+      providerName: capability === "llm" && languageProvider === "opencode" ? "OpenCode Go" : "OpenAI",
+      models: capability === "llm" ? (languageProvider === "opencode" ? ["muse-spark-1.3-contributor"] : ["gpt-4.1-mini", "gpt-6-luna"]) : capability === "stt" ? ["gpt-4o-transcribe"] : capability === "tts" ? ["gpt-4o-mini-tts"] : ["text-embedding-3-small"],
       ...(capability === "tts" ? { voice: "alloy" } : {}),
-      status: credentials.has("openai") ? ("ready" as const) : ("needsCredential" as const),
+      status: credentials.has(capability === "llm" ? languageProvider : "openai") ? ("ready" as const) : ("needsCredential" as const),
     })),
   });
   let speechStatus: SpeechStatus = { state: "idle", sessionId: 0, chunkIndex: 0, chunkCount: 0, truncated: false, outcome: null, failure: null, timings: { startupMs: 0, synthesisMs: 0, preparationMs: 0, timeToAudibleMs: 0, cleanupMs: 0 } };
@@ -235,6 +300,24 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
   const inference = { ...options.inference };
   const captures: Capture[] = [];
   /** Projects in creation order. The Inbox is always first, never archived, never renamed. */
+  const graphOptions = options.graphEmbeddingOptions ?? PREVIEW_GRAPH_OPTIONS;
+  const graphSettings = new Map<string, ProjectEmbedding>();
+  function previewSelection(selection: GraphEmbeddingSelection): ProjectEmbedding {
+    const model = graphOptions.find((item) => item.id === selection.optionId);
+    if (!model || !selection.confirmed || (model.mode === "cloud") !== selection.cloudConsent) {
+      throw projectProblem("graph_embedding_selection_required", "Confirm the locked model and any required cloud permission.");
+    }
+    if (model.availability !== "available" && model.availability !== "unchecked") {
+      throw new ProjectError("graph_embedding_unavailable", "This model is unavailable in preview.", {
+        code: "graph_embedding_unavailable", message: "This model is unavailable in preview.", availability: model.availability,
+      });
+    }
+    const { provider, model: modelId, revision, dimensions, mode } = model;
+    return {
+      identity: { provider, model: modelId, revision, dimensions, mode, distanceMetric: "cosine", inputTemplate: "cg2.embedding.1", selectedAt: now().toISOString() },
+      cloudConsent: selection.cloudConsent, availability: "available", initialization: "pendingIndex",
+    };
+  }
   const projects: { id: string; name: string; createdAt: string; updatedAt: string; archivedAt: string | null }[] = [
     { id: INBOX_PROJECT_ID, name: "Inbox", createdAt: "1970-01-01T00:00:00Z", updatedAt: "1970-01-01T00:00:00Z", archivedAt: null },
   ];
@@ -245,7 +328,10 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
   const relations: CognitiveRelation[] = [];
   /** Per object: its revisions (oldest first) and which one is current. The object in `runs` is a projection of it. */
   const lineages = new Map<string, { revisions: ThoughtRevision[]; current: string }>();
+  let voiceRecognition: VoiceRecognitionSettings = { mode: "cloud", modelState: "missing", receivedBytes: 0, totalBytes: 59707625 };
   let recording = false;
+  let recordingProjectId = INBOX_PROJECT_ID;
+  let startedAt = 0;
   /** A recording kept after a retryable transcription failure. Nothing about the audio itself is modelled. */
   let kept = false;
   const retryErrors = [...(voice.retryErrors ?? [])];
@@ -440,20 +526,19 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
 
   // --- Automatic Thought Evolution (review-first): the same rules as the native store, in memory ------------------
   const evolutionDisclosure = {
-    typesafe: { version: "typesafe-optin-2026-10-v1", points: ["To decide whether a new capture updates an idea you already have, Arthur sends TypeSafe, a third-party AI provider, the exact words of that note and up to four of your existing ideas from the same project.", "Turning this off stops future requests. It does not delete anything TypeSafe may already hold."] },
+    identity: { version: "drex-identity-v1", points: ["To decide whether a new note updates an existing idea, Arthur sends Drex (NaceAI) the new claim’s title, text and supporting quote, plus the titles and text of up to four candidate ideas from the same project.", "Drex processes the request in the cloud. A saved Drex key or permission for Automatic Connections does not grant permission for this feature.", "Turning off Thought Evolution or withdrawing permission stops future requests. It does not delete anything the provider may already hold."] },
     synthesis: { version: "openai-synthesis-2026-10-v1", points: ["To suggest an updated version of an idea, Arthur sends OpenAI the idea's text, short quotes that support it and your new note.", "What comes back is only a suggestion. Nothing changes until you approve it."] },
     verification: { version: "openai-verification-samefamily-2026-10-v1", points: ["Before showing you a suggestion, Arthur asks OpenAI to check it.", "The checker is the same model family that wrote the suggestion. It is a self-check, not an independent review. Read every suggestion before you approve it."] },
   } as const;
   const evolution = {
     enabled: options.evolution?.enabled ?? false,
-    consents: { typesafe: false, synthesis: false, verification: false, ...options.evolution?.consents } as Record<EvolutionConsentKind, boolean>,
-    typesafeKey: options.evolution?.hasTypesafeKey ?? false,
+    consents: { identity: false, synthesis: false, verification: false, ...options.evolution?.consents } as Record<EvolutionConsentKind, boolean>,
   };
   const evolutionFail = (code: ConstructorParameters<typeof EvolutionError>[0], message: string, current: string | null = null): never => {
     throw new EvolutionError(code, message, current);
   };
   const providerStatus = (kind: EvolutionConsentKind, hasCredential: boolean): EvolutionProviderStatus => ({
-    provider: kind === "typesafe" ? "TypeSafe" : "OpenAI",
+    provider: kind === "identity" ? "Drex" : "OpenAI",
     consented: evolution.consents[kind],
     hasCredential,
     disclosureVersion: evolutionDisclosure[kind].version,
@@ -461,8 +546,8 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
   });
   const evolutionBlockers = (): EvolutionBlocker[] => {
     const blockers: EvolutionBlocker[] = [];
-    if (!evolution.consents.typesafe) blockers.push("typesafe_consent");
-    if (!evolution.typesafeKey) blockers.push("typesafe_credential");
+    if (!evolution.consents.identity) blockers.push("drex_identity_consent");
+    if (!credentials.has("drex")) blockers.push("drex_credential");
     if (!credentials.has("openai")) blockers.push("llm_credential");
     if (!evolution.consents.synthesis) blockers.push("synthesis_authorization");
     if (!evolution.consents.verification) blockers.push("verification_authorization");
@@ -476,7 +561,7 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
       ready: blockers.length === 0,
       active: evolution.enabled && blockers.length === 0,
       blockers,
-      typesafe: providerStatus("typesafe", evolution.typesafeKey),
+      identity: providerStatus("identity", credentials.has("drex")),
       synthesis: providerStatus("synthesis", credentials.has("openai")),
       verification: providerStatus("verification", credentials.has("openai")),
       sameFamilyVerification: true,
@@ -724,6 +809,112 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
     kind: "preview",
     capabilities: { voiceCapture: true, speechOutput: true },
     getRuntimeInfo: () => Promise.resolve(info),
+    getSyncStatus: () => Promise.resolve(syncStatus),
+    setSyncEnabled: (enabled) => {
+      // Like the native layer: turning it on needs the change record to be running; turning it off always works.
+      if (enabled && syncStatus.journal !== "active") {
+        return Promise.reject(new SyncError("journal_unavailable", "Arthur is not keeping its change record on this device, so this cannot be turned on."));
+      }
+      syncStatus = { ...syncStatus, enabled };
+      return Promise.resolve(syncStatus);
+    },
+    startPairing: () => {
+      if (!syncStatus.enabled) return Promise.reject(new PairingError("sync_off", "Turn on \"Prepare this device for sync\" first."));
+      if (pairing.state === "waiting" || pairing.state === "approval") return Promise.reject(new PairingError("already_running", "A device is already being added. Cancel it first to start a new code."));
+      const asks = options.pairing?.asks;
+      pairing = asks
+        ? { state: "approval", code: "ARTHUR1:PREVIEW", secondsLeft: 300, pending: asks }
+        : { state: "waiting", code: "ARTHUR1:PREVIEW", secondsLeft: 300 };
+      return Promise.resolve(pairing);
+    },
+    getPairingStatus: () => Promise.resolve(pairing),
+    decidePairing: (approve) => {
+      if (pairing.state !== "approval") return Promise.reject(new PairingError("nothing_to_approve", "No device is waiting for approval."));
+      pairing = finished(approve ? "paired" : "rejected");
+      if (approve) syncStatus = { ...syncStatus, pairedDevices: syncStatus.pairedDevices + 1 };
+      return Promise.resolve(pairing);
+    },
+    cancelPairing: () => {
+      pairing = pairing.state === "waiting" || pairing.state === "approval" ? finished("cancelled") : { state: "idle" };
+      return Promise.resolve(pairing);
+    },
+    joinPairing: (code, name) => {
+      if (!syncStatus.enabled) return Promise.reject(new PairingError("sync_off", "Turn on \"Prepare this device for sync\" first."));
+      if (name.trim().length === 0 || name.trim().length > 48) return Promise.reject(new PairingError("name_needed", "Give this device a name of up to 48 characters."));
+      if (!/^ARTHUR1:\S+$/.test(code.replace(/\s+/g, ""))) return Promise.reject(new PairingError("invalid_code", "That code is not valid. Check that all of it was pasted."));
+      if (join.state === "connecting") return Promise.reject(new PairingError("already_running", "This device is already trying to join. Cancel that first to try again."));
+      if (syncStatus.pairedDevices > 0) return Promise.reject(new PairingError("already_paired", "This device already belongs to a group of devices, so it cannot join another."));
+      join = { state: "connecting" };
+      return Promise.resolve(join);
+    },
+    getJoinStatus: () => {
+      // The pretend other device answers on the first look after the request.
+      const answer = options.join?.answer;
+      if (join.state === "connecting" && answer !== undefined) {
+        join = answer === "failed" ? { state: "failed", reason: "unreachable" } : { state: answer };
+        if (answer === "paired") syncStatus = { ...syncStatus, pairedDevices: 1 };
+      }
+      return Promise.resolve(join);
+    },
+    cancelJoin: () => {
+      join = join.state === "connecting" ? { state: "cancelled" } : { state: "idle" };
+      return Promise.resolve(join);
+    },
+    listPairedDevices: () => {
+      const view: PairedDevicesView =
+        syncStatus.pairedDevices > 0
+          ? { listening: syncStatus.enabled ? "on" : "off", devices: [{ fingerprint: "AB12 CD34 EF56 7890", thisDevice: true, address: "192.168.1.5" }, { ...linkPeer, thisDevice: false }], receivedUsed: options.sync?.receivedUsed ?? 12, receivedLimit: 2000 }
+          : { listening: "off", devices: [], receivedUsed: 0, receivedLimit: 2000 };
+      if (removedPeer) view.removed = [{ fingerprint: linkPeer.fingerprint, ...(linkPeer.name !== undefined ? { name: linkPeer.name } : {}) }];
+      return Promise.resolve(view);
+    },
+    removePairedDevice: (fingerprint) => {
+      if (syncStatus.pairedDevices === 0 || fingerprint.replace(/\s/g, "").toLowerCase() !== linkPeer.fingerprint.replace(/\s/g, "").toLowerCase()) {
+        return Promise.reject(new Error("Could not remove the device. Try again."));
+      }
+      syncStatus = { ...syncStatus, pairedDevices: 0 };
+      removedPeer = true;
+      return Promise.resolve();
+    },
+    reconnectPairedDevice: (fingerprint) => {
+      if (!removedPeer || fingerprint.replace(/\s/g, "").toLowerCase() !== linkPeer.fingerprint.replace(/\s/g, "").toLowerCase()) {
+        return Promise.reject(new Error("Could not reconnect the device. Try again."));
+      }
+      removedPeer = false;
+      syncStatus = { ...syncStatus, pairedDevices: 1 };
+      return Promise.resolve();
+    },
+    setPeerAddress: (fingerprint, address) => {
+      const ok = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)\d{1,3}\.\d{1,3}(\.\d{1,3})?$/.test(address.trim()) || address.trim() === "127.0.0.1";
+      const answer: AddressSaved = fingerprint.length === 0 ? { saved: false, reason: "not_paired" } : ok ? { saved: true } : { saved: false, reason: "invalid_address" };
+      if (answer.saved) linkPeer = { ...linkPeer, address: address.trim() };
+      return Promise.resolve(answer);
+    },
+    startSync: (fingerprint) => {
+      if (run.state === "running") return Promise.resolve(run);
+      if (!syncStatus.enabled) return Promise.resolve((run = { state: "failed", reason: "sync_off" }));
+      if (fingerprint.length === 0) return Promise.resolve((run = { state: "failed", reason: "not_paired" }));
+      runEnds = options.sync?.end ?? { state: "done", received: 2, sent: 0, needsAttention: false };
+      run = { state: "running" };
+      return Promise.resolve(run);
+    },
+    getSyncRun: () => {
+      if (run.state === "running" && runEnds !== null) {
+        run = runEnds;
+        runEnds = null;
+        if (run.state === "done") syncStatus = { ...syncStatus, lastSyncAt: "2026-11-10T12:00:00Z" };
+      }
+      return Promise.resolve(run);
+    },
+    clearSyncRun: () => {
+      if (run.state !== "running") run = { state: "idle" };
+      return Promise.resolve(run);
+    },
+    testConnection: (fingerprint) => {
+      const how = options.link?.test ?? "ok";
+      const answer: ConnectionTest = how === "ok" ? { result: "ok", millis: 12 } : { result: "failed", reason: how };
+      return fingerprint.length > 0 ? Promise.resolve(answer) : Promise.resolve({ result: "failed", reason: "not_paired" });
+    },
     createCapture: (input) => {
       const problem = describeCreateCaptureInputProblem(input);
       if (problem) return Promise.reject(new Error(`Invalid capture: ${problem}`));
@@ -732,7 +923,12 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
     getCaptures: (captureIds) => Promise.resolve(captures.filter((capture) => captureIds.includes(capture.id))),
     listCaptures: (scope) => Promise.resolve(inProject(captures, scope)),
 
-    startVoiceCapture: () => {
+    getVoiceRecognition: () => Promise.resolve(voiceRecognition),
+    setVoiceRecognitionMode: (mode) => Promise.resolve(voiceRecognition = { ...voiceRecognition, mode }),
+    checkSystemRecognition: () => Promise.resolve("unavailable"),
+    downloadWhisperModel: () => Promise.resolve(voiceRecognition = { ...voiceRecognition, modelState: "ready", receivedBytes: voiceRecognition.totalBytes }),
+    deleteWhisperModel: () => Promise.resolve(voiceRecognition = { ...voiceRecognition, modelState: "missing", receivedBytes: 0 }),
+    startVoiceCapture: (projectId) => {
       if (recording) return Promise.reject(new VoiceCaptureError("already_recording", "A recording is already in progress."));
       kept = false; // starting over leaves the retry flow
       if (voice.startError) {
@@ -740,10 +936,17 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
         return Promise.reject(voice.startError);
       }
       permission.current = "granted";
+      recordingProjectId = projectId ?? INBOX_PROJECT_ID;
+      startedAt = Date.now();
       recording = true;
       return Promise.resolve();
     },
-    finishVoiceCapture: (projectId) => {
+    getVoiceStatus: () => Promise.resolve({
+      phase: recording ? "recording" : kept ? "retryable" : "idle",
+      elapsedMs: recording ? Math.max(0, Date.now() - startedAt) : 0,
+      level: 0,
+    }),
+    finishVoiceCapture: () => {
       if (!recording) return Promise.reject(new VoiceCaptureError("not_recording", "There is no recording in progress."));
       recording = false;
       if (voice.finishError) {
@@ -754,13 +957,13 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
       if (transcript.length === 0) {
         return Promise.reject(new VoiceCaptureError("empty_transcript", "No speech was recognised. Nothing was saved."));
       }
-      return projectResult(() => append({ source: "voice", content: transcript, ...(projectId !== undefined ? { projectId } : {}) }));
+      return projectResult(() => append({ source: "voice", content: transcript, projectId: recordingProjectId }));
     },
     cancelVoiceCapture: () => {
       recording = false;
       return Promise.resolve();
     },
-    retryVoiceTranscription: (projectId) => {
+    retryVoiceTranscription: () => {
       if (!kept) return Promise.reject(new VoiceCaptureError("no_retained_recording", "That recording is no longer kept. Record it again, or type it."));
       const failure = retryErrors.shift();
       if (failure) {
@@ -770,7 +973,7 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
       kept = false;
       const transcript = (voice.transcript?.() ?? "Preview voice capture.").trim();
       if (transcript.length === 0) return Promise.reject(new VoiceCaptureError("empty_transcript", "No speech was recognised. Nothing was saved."));
-      return projectResult(() => append({ source: "voice", content: transcript, ...(projectId !== undefined ? { projectId } : {}) }));
+      return projectResult(() => append({ source: "voice", content: transcript, projectId: recordingProjectId }));
     },
     discardVoiceRecording: () => {
       kept = false;
@@ -998,17 +1201,6 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
         evolution.consents[kind] = granted;
         return evolutionStatus();
       }),
-    setTypesafeCredential: (secret) =>
-      lineageResult(() => {
-        if (secret.trim().length === 0 || /\s/.test(secret.trim())) evolutionFail("invalid_credential", "That does not look like an API key.");
-        evolution.typesafeKey = true; // write-only: the key itself is not kept anywhere
-        return evolutionStatus();
-      }),
-    deleteTypesafeCredential: () =>
-      lineageResult(() => {
-        evolution.typesafeKey = false;
-        return evolutionStatus();
-      }),
     listRevisionProposals: (opts) =>
       Promise.resolve(
         proposalRecords
@@ -1054,14 +1246,51 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
         return [...open.filter((project) => project.id === INBOX_PROJECT_ID), ...rest].map(toProject);
       }),
     getProject: (projectId) => projectResult(() => toProject(findProject(projectId))),
-    createProject: (name) =>
+    createProject: (name, selection) =>
       projectResult(() => {
         const trimmed = cleanName(name);
+        const selected = selection ?? defaultGraphEmbedding;
+        const embedding = selected ? previewSelection(selected) : null;
         const at = now().toISOString();
         const project = { id: newId(), name: trimmed, createdAt: at, updatedAt: at, archivedAt: null };
         projects.push(project);
+        if (embedding) graphSettings.set(project.id, embedding);
         return toProject(project);
       }),
+    listGraphEmbeddingOptions: () => Promise.resolve(graphOptions.map((option) => ({ ...option }))),
+    // The preview has no native graph analysis: nothing is available and nothing is sent anywhere.
+    graphAnalysisAvailable: () => false,
+    getGraphPage: () => Promise.resolve({ nodes: [], relations: [], nextNode: null, nextRelation: null }),
+    getRelationHistory: () => Promise.resolve([]),
+    getGraphProcessing: () => Promise.reject(new Error("Graph analysis is not available in the preview.")),
+    configureDrex: () => Promise.reject(new Error("Graph analysis is not available in the preview.")),
+    startGraphAnalysis: () => Promise.reject(new Error("Graph analysis is not available in the preview.")),
+    cancelGraphAnalysis: () => Promise.resolve(),
+    getTieredGraph: () => Promise.reject(new Error("Graph analysis is not available in the preview.")),
+    decideTieredRelation: () => Promise.reject(new Error("Graph analysis is not available in the preview.")),
+    getGraphEmbedding: (projectId) => projectResult(() => {
+      const project = findProject(projectId);
+      const settings = graphSettings.get(projectId);
+      return settings ? { ...settings, identity: { ...settings.identity }, initialization: project.archivedAt ? "paused" : settings.initialization } : null;
+    }),
+    initializeInboxGraph: (selection) => projectResult(() => {
+      if (graphSettings.has(INBOX_PROJECT_ID)) throw projectProblem("graph_embedding_locked", "The Inbox embedding model is already locked.");
+      const settings = previewSelection(selection);
+      graphSettings.set(INBOX_PROJECT_ID, settings);
+      return { ...settings, identity: { ...settings.identity } };
+    }),
+    setGraphEmbeddingConsent: (projectId, enabled) => projectResult(() => {
+      const project = findProject(projectId);
+      const current = graphSettings.get(projectId);
+      if (!current) throw projectProblem("graph_paused", "Cognitive Graph setup is paused.");
+      if (current.identity.mode !== "cloud") throw projectProblem("graph_embedding_selection_required", "Cloud permission applies to cloud models.");
+      const settings: ProjectEmbedding = {
+        ...current, cloudConsent: enabled, availability: enabled ? "available" : "unchecked",
+        initialization: enabled && !project.archivedAt ? "pendingIndex" : "paused",
+      };
+      graphSettings.set(projectId, settings);
+      return { ...settings, identity: { ...settings.identity } };
+    }),
     renameProject: (projectId, name) =>
       projectResult(() => {
         const project = findProject(projectId);
@@ -1099,6 +1328,23 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
         for (const run of runs) {
           const at = run.objects.findIndex((object) => object.id === objectId);
           if (at >= 0) {
+            const object = run.objects[at]!;
+            if (object.projectId !== projectId) {
+              const objects = allObjects();
+              const conflicts = relations.flatMap((relation) => {
+                if (relation.origin !== "user") return [];
+                const otherId = relation.sourceObjectId === objectId ? relation.targetObjectId :
+                  relation.targetObjectId === objectId ? relation.sourceObjectId : null;
+                const peer = objects.find((candidate) => candidate.id === otherId);
+                if (!peer || peer.projectId === projectId ||
+                    ![object.projectId, peer.projectId, projectId].some((id) => graphSettings.has(id))) return [];
+                return [{ relationId: relation.id, kind: relation.kind, otherObjectId: peer.id, otherTitle: peer.title, otherProjectId: peer.projectId }];
+              });
+              if (conflicts.length) {
+                const message = "This move would leave manual relations across projects. Review the listed relations or choose a destination shared by their ideas.";
+                throw new ProjectError("manual_edge_move_conflict", message, { code: "manual_edge_move_conflict", message, relations: conflicts });
+              }
+            }
             run.objects[at] = { ...(run.objects[at] as KnowledgeObject), projectId };
             return run.objects[at] as KnowledgeObject;
           }
@@ -1181,17 +1427,30 @@ export function createPreviewClient(options: PreviewClientOptions = {}): ArthurC
       return Promise.resolve({ ...semantic });
     },
     getAiConfig: () => Promise.resolve(aiConfig()),
-    setCredential: (provider, secret) => {
+    setCredential: (provider, secret, contributorConsent) => {
+      if (provider === "opencode" && contributorConsent !== true) return Promise.reject(new Error("Contributor consent is required."));
       if (!/^[\x21-\x7e]+$/.test(secret.trim())) return Promise.reject(new AiSetupError("invalidCredentialFormat", "That doesn’t look like a valid key. Paste it exactly as the provider gave it."));
       credentials.add(provider);
+      if (provider === "opencode") languageProvider = provider;
       return Promise.resolve(aiConfig());
     },
     hasCredential: (provider) => Promise.resolve(credentials.has(provider)),
+    selectLanguageProvider: (provider, contributorConsent) => {
+      if (provider === "opencode" && contributorConsent !== true) return Promise.reject(new AiSetupError("contributorConsentRequired", "Confirm the Muse Contributor training disclosure before using OpenCode Go."));
+      if (!credentials.has(provider)) return Promise.reject(new AiSetupError("credentialRequired", "Add a key for this provider first."));
+      languageProvider = provider;
+      return Promise.resolve(aiConfig());
+    },
     deleteCredential: (provider) => {
       credentials.delete(provider);
       return Promise.resolve(aiConfig());
     },
-    testProvider: (capability) => Promise.resolve({ capability, outcome: credentials.has("openai") ? (options.ai?.testOutcomes?.[capability] ?? "connected") : "notConfigured" }),
+    testProvider: (capability) => Promise.resolve({ capability, outcome: credentials.has(capability === "llm" ? languageProvider : "openai") ? (options.ai?.testOutcomes?.[capability] ?? "connected") : "notConfigured" }),
+    setDefaultGraphEmbedding: (selection) => {
+      previewSelection(selection);
+      defaultGraphEmbedding = { ...selection };
+      return Promise.resolve(aiConfig());
+    },
     completeSetup: () => {
       setupCompleted = true;
       return Promise.resolve(aiConfig());

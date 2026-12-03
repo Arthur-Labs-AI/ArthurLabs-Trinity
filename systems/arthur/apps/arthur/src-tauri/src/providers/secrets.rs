@@ -32,7 +32,12 @@ pub trait SecretStore: Send + Sync {
     fn delete(&self, provider: ProviderId) -> Result<(), SecretError>;
     /// Native use only: the request that is about to be sent. Read on every request, never cached.
     fn get(&self, provider: ProviderId) -> Option<ApiKey>;
+    /// Removes credentials of providers this build no longer has. Best effort.
+    fn delete_retired(&self) {}
 }
+
+/// Provider ids earlier builds stored a credential under.
+pub const RETIRED_PROVIDERS: [&str; 1] = ["typesafe"];
 
 pub struct FileSecretStore {
     dir: PathBuf,
@@ -50,6 +55,14 @@ impl FileSecretStore {
 }
 
 impl SecretStore for FileSecretStore {
+    fn delete_retired(&self) {
+        for id in RETIRED_PROVIDERS {
+            for name in [format!("{id}_api_key"), format!("{id}_api_key.tmp")] {
+                let _ = fs::remove_file(self.dir.join(name));
+            }
+        }
+    }
+
     fn set(&self, provider: ProviderId, key: &ApiKey) -> Result<(), SecretError> {
         let fail = |_: io::Error| SecretError("the credential could not be saved".into());
         fs::create_dir_all(&self.dir).map_err(fail)?;
@@ -226,6 +239,19 @@ pub mod tests {
         store.delete(ProviderId::OpenAi).unwrap();
         assert!(!store.has(ProviderId::OpenAi));
         store.delete(ProviderId::OpenAi).unwrap();
+    }
+
+    #[test]
+    fn retired_credentials_are_removed_and_current_ones_stay() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = FileSecretStore::new(dir.path().to_path_buf());
+        store.set(ProviderId::OpenAi, &key("sk-kept")).unwrap();
+        let retired = dir.path().join("typesafe_api_key");
+        fs::write(&retired, "ts-old").unwrap();
+        store.delete_retired();
+        store.delete_retired();
+        assert!(!retired.exists());
+        assert!(store.has(ProviderId::OpenAi));
     }
 
     #[cfg(unix)]

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { ProjectMasterExport } from "../projects/ProjectMasterExport";
 import type { Capture, KnowledgeObject } from "@arthur/contracts";
 import { useNavigation } from "../../app/navigation";
 import { Icon, KIND_LABELS, KindGlyph, SOURCE_LABELS, SourceIcon } from "../../components/icons";
@@ -17,13 +18,14 @@ import { LineageSketch } from "../lineage/LineageRail";
 import { useLineageSummaries, useObjectLineage } from "../lineage/lineage-summaries";
 import type { OrganizeJob } from "../knowledge/use-knowledge";
 import "./home.css";
+import { useT, translate } from "../../i18n";
 
 /** How many recent captures Home shows. The full list is always one click away in Ideas. */
 const RECENT_CAPTURES = 8;
 
 /** The one line under the headline: what the space holds, from real counts only. */
 export function spaceSummary(thoughts: number, connections: number): string {
-  const noun = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+  const noun = (n: number, one: string, many: string) => `${n} ${n === 1 ? translate(one) : translate(many)}`;
   return `${noun(thoughts, "thought", "thoughts")} · ${noun(connections, "connection", "connections")}`;
 }
 
@@ -34,12 +36,13 @@ const excerpt = (text: string, max = 140): string => {
 
 /** What happened to one capture: it was organized into ideas, is being organized, failed, or has not been tried. */
 function CaptureOutcome({ capture, objects, job, ready, organizedElsewhere, held, onRetry, onReview }: { capture: Capture; objects: KnowledgeObject[]; job: OrganizeJob | undefined; ready: boolean; organizedElsewhere: boolean; held: number; onRetry: () => void; onReview: () => void }) {
+  const t = useT();
   if (job?.status === "queued" || job?.status === "organizing") {
     return (
       <div className="progress">
         <span className="organizing" role="status">
           <i aria-hidden="true" />
-          {job.status === "queued" ? "Waiting to organize…" : "Arthur is organizing…"}
+          {job.status === "queued" ? translate("Waiting to organize…") : translate("Arthur is organizing…")}
         </span>
       </div>
     );
@@ -47,10 +50,10 @@ function CaptureOutcome({ capture, objects, job, ready, organizedElsewhere, held
   if (job?.status === "failed") {
     return (
       <div className="progress failed">
-        <span role="alert">Couldn't organize this capture. Your words are saved.</span>
-        <button type="button" className="btn" onClick={onRetry} aria-label={`Retry organizing capture ${capture.id.slice(0, 8)}`}>
+        <span role="alert">{t("Couldn't organize this capture. Your words are saved.")}</span>
+        <button type="button" className="btn" onClick={onRetry} aria-label={translate("Retry organizing capture {p0}", { p0: capture.id.slice(0, 8) })}>
           <Icon name="retry" small />
-          Try again
+          {t("Try again")}
         </button>
         {job.message && <span className="why">{job.message}</span>}
       </div>
@@ -62,7 +65,7 @@ function CaptureOutcome({ capture, objects, job, ready, organizedElsewhere, held
       <div className="progress">
         <span className="note">{heldMessage(held)}</span>
         <button type="button" className="btn" onClick={onReview}>
-          Review
+          {t("Review")}
         </button>
       </div>
     );
@@ -70,7 +73,7 @@ function CaptureOutcome({ capture, objects, job, ready, organizedElsewhere, held
   if (job?.status === "empty") {
     return (
       <div className="progress">
-        <span className="note">Nothing to structure in this capture.</span>
+        <span className="note">{t("Nothing to structure in this capture.")}</span>
       </div>
     );
   }
@@ -78,16 +81,16 @@ function CaptureOutcome({ capture, objects, job, ready, organizedElsewhere, held
     // Organized, but every idea from it was moved to another project: that is not "not organized".
     return (
       <div className="progress">
-        <span className="note">Its ideas are in other projects.</span>
+        <span className="note">{t("Its ideas are in other projects.")}</span>
       </div>
     );
   }
   if (objects.length === 0 && ready) {
     return (
       <div className="progress">
-        <span className="note">Not organized yet.</span>
-        <button type="button" className="btn" onClick={onRetry} aria-label={`Organize capture ${capture.id.slice(0, 8)}`}>
-          Organize
+        <span className="note">{t("Not organized yet.")}</span>
+        <button type="button" className="btn" onClick={onRetry} aria-label={translate("Organize capture {p0}", { p0: capture.id.slice(0, 8) })}>
+          {t("Organize")}
         </button>
       </div>
     );
@@ -96,6 +99,7 @@ function CaptureOutcome({ capture, objects, job, ready, organizedElsewhere, held
 }
 
 function ConnectedThinking() {
+  const t = useT();
   const { objects } = useKnowledge();
   const index = useRelationIndex();
   const { go } = useNavigation();
@@ -121,23 +125,23 @@ function ConnectedThinking() {
   return (
     <section aria-labelledby="connected-heading">
       <div className="h2">
-        <h2 id="connected-heading">Connected thinking</h2>
+        <h2 id="connected-heading">{t("Connected thinking")}</h2>
         <button type="button" className="link" onClick={() => go("connections")}>
-          Open <Icon name="arrow" />
+          {t("Open")} <Icon name="arrow" />
         </button>
       </div>
       {neighbourhood && hub ? (
         <div className="map">
           <div className="graph-frame">
-            <GraphCanvas objects={neighbourhood.objects} relations={neighbourhood.relations} scale="mini" label={`Connections around ${hub.title}`} />
+            <GraphCanvas objects={neighbourhood.objects} relations={neighbourhood.relations} scale="mini" label={translate("Connections around {title}", { title: hub.title })} />
           </div>
           <p className="cap-line">
-            Around <span className="serif">{hub.title}</span> · {neighbourhood.objects.length - 1} {neighbourhood.objects.length - 1 === 1 ? "idea" : "ideas"}, {neighbourhood.relations.length} {neighbourhood.relations.length === 1 ? "link" : "links"}
+            {t("Around")} <span className="serif">{hub.title}</span> · {neighbourhood.objects.length - 1} {neighbourhood.objects.length - 1 === 1 ? translate("idea") : translate("ideas")}, {neighbourhood.relations.length} {neighbourhood.relations.length === 1 ? translate("link") : translate("links")}
           </p>
         </div>
       ) : (
         <div className="map">
-          <p className="note">Links between your ideas show up here once Arthur finds them, or once you add one.</p>
+          <p className="note">{t("Links between your ideas show up here once Arthur finds them, or once you add one.")}</p>
         </div>
       )}
     </section>
@@ -151,6 +155,7 @@ function EvolvingSketch({ objectId }: { objectId: string }) {
 }
 
 function RecentlyEvolving() {
+  const t = useT();
   const { objects } = useKnowledge();
   const { byObject } = useLineageSummaries();
   const { go } = useNavigation();
@@ -163,13 +168,13 @@ function RecentlyEvolving() {
   return (
     <section aria-labelledby="evolving-heading">
       <div className="h2">
-        <h2 id="evolving-heading">Recently evolving</h2>
+        <h2 id="evolving-heading">{t("Recently evolving")}</h2>
         <button type="button" className="link" onClick={() => go("evolution")}>
-          Open <Icon name="arrow" />
+          {t("Open")} <Icon name="arrow" />
         </button>
       </div>
       {evolving.length === 0 ? (
-        <p className="note">Ideas you revise show their history here.</p>
+        <p className="note">{t("Ideas you revise show their history here.")}</p>
       ) : (
         <ul>
           {evolving.map(({ object, summary }) => (
@@ -178,7 +183,7 @@ function RecentlyEvolving() {
                 <span className="t">{object.title}</span>
                 <EvolvingSketch objectId={object.id} />
                 <span className="m">
-                  r{summary.revisionCount} current · {relativeAge(summary.updatedAt)}
+                  {t("r")}{summary.revisionCount} {t("current ·")} {relativeAge(summary.updatedAt)}
                 </span>
               </button>
             </li>
@@ -190,6 +195,7 @@ function RecentlyEvolving() {
 }
 
 export function HomeScreen() {
+  const t = useT();
   const { status, captures } = useCaptures();
   const { objects, jobs, distill, organizationLoaded, organized, status: knowledgeStatus, error: knowledgeError } = useKnowledge();
   const { active } = useProjects();
@@ -215,34 +221,35 @@ export function HomeScreen() {
   return (
     <div className="home">
       <h1 className="hello">
-        Your thoughts, <em>expanded.</em>
+        {t("Your thoughts,")} <em>{t("expanded.")}</em>
       </h1>
       <p className="hello-sub">{spaceSummary(objects.length, index.usable.length)}</p>
       <CaptureComposer />
+      {active && <ProjectMasterExport key={active.id} projectId={active.id} projectName={active.name} />}
       <AiOffNotice variant="desktop" onOpenSettings={() => go("settings")} />
       <ReviewNotice variant="desktop" onOpen={() => go("review")} />
 
       <div className="home-grid">
         <section aria-labelledby="today-heading">
           <div className="h2">
-            <h2 id="today-heading">{todayCount > 0 ? "Today" : "Recent"}</h2>
+            <h2 id="today-heading">{todayCount > 0 ? translate("Today") : translate("Recent")}</h2>
             {shown.length > 0 && (
               <small>
-                {shown.length} {shown.length === 1 ? "capture" : "captures"}
+                {shown.length} {shown.length === 1 ? translate("capture") : translate("captures")}
               </small>
             )}
             <button type="button" className="link" onClick={() => go("ideas")}>
-              All ideas <Icon name="arrow" />
+              {t("All ideas")} <Icon name="arrow" />
             </button>
           </div>
 
-          {status === "loading" && <p role="status">Loading captures…</p>}
+          {status === "loading" && <p role="status">{t("Loading captures…")}</p>}
           {knowledgeStatus === "error" && knowledgeError && <p role="alert">{knowledgeError}</p>}
           {status === "ready" && captures.length === 0 && (
             <div className="state">
-              <h3>Nothing captured yet</h3>
+              <h3>{t("Nothing captured yet")}</h3>
               <p>
-                Capture your first thought for {active?.isInbox ? "the Inbox" : (active?.name ?? "this project")}. Arthur turns it into ideas and keeps your original words next to them.
+                {t("Capture your first thought for")} {active?.isInbox ? translate("the Inbox") : (active?.name ?? translate("this project"))}{t(". Arthur turns it into ideas and keeps your original words next to them.")}
               </p>
             </div>
           )}
@@ -253,7 +260,7 @@ export function HomeScreen() {
               {group.captures.map((capture) => {
                 const mine = objectsOf(capture.id);
                 return (
-                  <article key={capture.id} className="grp" aria-label={`Capture ${capture.id.slice(0, 8)}`}>
+                  <article key={capture.id} className="grp" aria-label={translate("Capture {p0}", { p0: capture.id.slice(0, 8) })}>
                     <div className="cap">
                       <span className="node">
                         <SourceIcon source={capture.source} />

@@ -49,8 +49,7 @@ fn hello(a: &Fixture, b: &Fixture, session: Uuid) -> PeerHello {
 fn install(a: &Fixture, b: &Fixture) {
     let owner = a.owner();
     let mut c = owner.store().connection.lock().unwrap();
-    let mut steps = migrations::STEPS.to_vec();
-    steps.push((10, include_str!("../m05_v10.sql")));
+    let steps = migrations::STEPS.to_vec();
     migrations::migrate_with(&mut c, &steps).unwrap();
     drop(c);
     sync_store::install_candidate(
@@ -662,12 +661,6 @@ fn knowledge_history() {
         let mut b = Fixture::new().unwrap();
         install(&a, &b);
         install(&b, &a);
-        for f in [&a, &b] {
-            let owner = f.owner();
-            super::g3::install_history(owner.store()).unwrap();
-            crate::storage::bootstrap_store::install(owner.store()).unwrap();
-            super::g3::install_d4(owner.store()).unwrap();
-        }
         original(a.owner().store(), "A native knowledge");
         original(b.owner().store(), "B native knowledge");
         let allowed = sync_store::test_events(a.owner().store())

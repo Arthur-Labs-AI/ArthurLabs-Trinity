@@ -30,7 +30,10 @@ fn first_acquisition_and_reuse_share_the_same_store() {
     assert!(Arc::ptr_eq(&first, &second));
     assert!(std::ptr::eq(first.store(), second.store()));
     assert_eq!(second.list().unwrap(), vec![capture]);
-    assert_eq!(schema_version(&first), 9);
+    assert_eq!(
+        schema_version(&first),
+        crate::storage::migrations::SCHEMA_VERSION
+    );
     assert_eq!(first.query_i64_for_test("PRAGMA foreign_keys"), 1);
     assert_eq!(first.query_i64_for_test("PRAGMA synchronous"), 2);
 }
@@ -215,7 +218,10 @@ fn a_failed_store_open_preserves_the_file_and_releases_both_reservation_and_lock
     // This file belongs only to the temporary fixture; no production recovery deletes a DB.
     fs::remove_file(&db).unwrap();
     let reopened = NativeRuntime::acquire(dir.path()).unwrap();
-    assert_eq!(schema_version(&reopened), 9);
+    assert_eq!(
+        schema_version(&reopened),
+        crate::storage::migrations::SCHEMA_VERSION
+    );
 }
 
 #[test]
@@ -272,7 +278,7 @@ fn symlinked_database_files_cannot_alias_an_independent_root() {
 fn existing_v9_captures_provenance_and_revision_history_are_unchanged() {
     let dir = tempfile::tempdir().unwrap();
     let db = dir.path().join("arthur.db");
-    let fixture = CaptureStore::open(&db).unwrap();
+    let fixture = CaptureStore::open_v9(&db).unwrap();
     let source = "Идея за Arthur 🦀";
     let capture = fixture.create(text(source)).unwrap();
     let object = fixture
@@ -305,13 +311,28 @@ fn existing_v9_captures_provenance_and_revision_history_are_unchanged() {
     assert_eq!(runtime.list().unwrap(), vec![capture]);
     assert_eq!(runtime.list_knowledge_objects().unwrap(), objects);
     assert_eq!(runtime.object_lineage(&object.id).unwrap(), lineage);
-    assert_eq!(schema_version(&runtime), 9);
-    drop(runtime);
+    // Acquisition upgrades a v9 database to the journal schema; every row it held is unchanged
+    // and a second acquisition finds the same data.
     assert_eq!(
+        schema_version(&runtime),
+        crate::storage::migrations::SCHEMA_VERSION
+    );
+    assert_ne!(
         fs::read(&db).unwrap(),
         before,
-        "acquisition must not rewrite a v9 database"
+        "the upgrade writes the journal schema"
     );
+    drop(runtime);
+    // The upgrade kept a consistent v9 copy (the only way back for an older build).
+    let backup = dir.path().join("arthur.db.v9.bak");
+    assert!(backup.exists());
+    // Opening it at v9 succeeds only if it is not newer, and it still holds the capture.
+    let copy = CaptureStore::open_v9(&backup).unwrap();
+    assert_eq!(copy.list().unwrap().len(), 1);
+    drop(copy);
+    let again = NativeRuntime::acquire(dir.path()).unwrap();
+    assert_eq!(again.list_knowledge_objects().unwrap(), objects);
+    assert_eq!(again.object_lineage(&object.id).unwrap(), lineage);
 }
 
 #[test]
@@ -328,6 +349,8 @@ fn acquisition_creates_only_storage_not_provider_or_background_service_state() {
     let mut expected = vec![
         std::ffi::OsString::from(OWNER_FILE),
         std::ffi::OsString::from("arthur.db"),
+        // The journal's external tip anchor (storage, not provider or service state).
+        std::ffi::OsString::from("journal.anchor"),
     ];
     expected.sort();
     assert_eq!(names, expected);
@@ -494,4 +517,173 @@ fn n7b_runtime_reacquisition_shares_coordinator_and_drop_cancels() {
     drop(second);
     let replacement = NativeRuntime::acquire(dir.path()).unwrap();
     assert!(replacement.transport_candidate().begin(h).is_ok());
+}
+
+#[test]
+fn v9_database_copy_migrates_to_current_schema_preserving_user_data() {
+    use crate::storage::readonly_inspection as inspect;
+    use crate::storage::relation_store::NewRelation;
+    let original = tempfile::tempdir().unwrap();
+    let db = original.path().join("arthur.db");
+    let store = CaptureStore::open_v9(&db).unwrap();
+    let project = store.create_project("Representative project").unwrap();
+    let mut objects = Vec::new();
+    for (n, body) in [
+        "Mobile capture first",
+        "Voice notes second",
+        "Sync design third",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let capture = store.create(text(body)).unwrap();
+        let object = store
+            .record_distillation(
+                &capture.id,
+                vec![NewKnowledgeObject {
+                    kind: "idea".into(),
+                    title: format!("Idea {n}"),
+                    body: (*body).into(),
+                    source_start: 0,
+                    source_end: body.chars().count() as i64,
+                }],
+            )
+            .unwrap()
+            .remove(0);
+        store
+            .update_object(
+                &object.id,
+                Changes {
+                    body: Some(format!("{body}, edited by the user")),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        objects.push(object);
+    }
+    store
+        .create_relation(
+            NewRelation {
+                kind: "extends".into(),
+                source_object_id: objects[0].id.clone(),
+                target_object_id: objects[1].id.clone(),
+            },
+            "user",
+        )
+        .unwrap();
+    let relations = store.list_relations().unwrap();
+    let listed = store.list_knowledge_objects().unwrap();
+    let lineages: Vec<_> = objects
+        .iter()
+        .map(|o| store.object_lineage(&o.id).unwrap())
+        .collect();
+    let projects = store.list_projects(true).unwrap();
+    assert!(projects.iter().any(|p| p.id == project.id));
+    drop(store);
+
+    // A verified copy of the v9 database; the original is never opened again.
+    let work = tempfile::tempdir().unwrap();
+    let copy = work.path().join("arthur.db");
+    inspect::vacuum_copy(&db, &copy);
+    assert_eq!(inspect::user_version(&copy), 9);
+    assert_eq!(inspect::integrity_check(&copy), "ok");
+    let tables = inspect::table_shapes(&copy);
+    assert!(tables.len() >= 8);
+    let before = inspect::table_rows(&copy, &tables);
+    let original_bytes = fs::read(&db).unwrap();
+
+    // The application's own migration path, on the copy.
+    let runtime = NativeRuntime::acquire(work.path()).unwrap();
+    assert_eq!(
+        schema_version(&runtime),
+        crate::storage::migrations::STEPS.len() as i64
+    );
+    assert_eq!(runtime.list_knowledge_objects().unwrap(), listed);
+    for (o, l) in objects.iter().zip(&lineages) {
+        assert_eq!(&runtime.object_lineage(&o.id).unwrap(), l);
+    }
+    drop(runtime);
+    assert_eq!(inspect::integrity_check(&copy), "ok");
+    assert_eq!(inspect::foreign_key_violations(&copy), 0);
+    // Every pre-existing row survives byte-for-byte in the columns v9 had.
+    let migrated = inspect::table_rows(&copy, &tables);
+    for ((t, b), (_, a)) in before.iter().zip(&migrated) {
+        assert!(
+            b.iter().all(|row| a.contains(row)),
+            "rows of {t} changed by the migration"
+        );
+    }
+    assert!(!relations.is_empty());
+    // Restart: a second acquisition sees the same data, and the original file was untouched.
+    let again = NativeRuntime::acquire(work.path()).unwrap();
+    assert_eq!(again.list_knowledge_objects().unwrap(), listed);
+    assert_eq!(again.list_relations().unwrap(), relations);
+    assert_eq!(fs::read(&db).unwrap(), original_bytes);
+}
+
+#[test]
+fn pairing_budget_is_per_runtime_and_failed_attempts_survive_restart() {
+    use crate::storage::enrollment_store::NetworkRegistry;
+    use crate::sync_api::security::SecurityError as E;
+    let dir = tempfile::tempdir().unwrap();
+    let owner = NativeRuntime::acquire(dir.path()).unwrap();
+    let boot = owner.pairing_boot().unwrap();
+    let registry = NetworkRegistry::candidate(owner.store()).unwrap();
+    let mut previous = registry.issue_fixture(boot, 10).unwrap();
+    for _ in 0..2 {
+        let attempt = registry.reserve(&mut previous, 11).unwrap();
+        registry.failed(&attempt).unwrap();
+    }
+    for _ in 1..8 {
+        assert_eq!(owner.pairing_boot().unwrap(), boot);
+        registry.cancel(&mut previous).unwrap();
+        previous = registry.issue_fixture(boot, 12).unwrap();
+    }
+    assert!(matches!(registry.issue_fixture(boot, 13), Err(E::Limit)));
+    // Asking for another host in the same process does not reset its budget.
+    assert_eq!(owner.pairing_boot().unwrap(), boot);
+    assert_eq!(
+        owner
+            .store()
+            .query_i64_for_test("SELECT issued FROM e_abuse"),
+        8
+    );
+    drop(registry);
+    drop(owner);
+    let reopened = NativeRuntime::acquire(dir.path()).unwrap();
+    let next_boot = reopened.pairing_boot().unwrap();
+    assert_ne!(next_boot, boot);
+    let registry = NetworkRegistry::candidate(reopened.store()).unwrap();
+    assert_eq!(
+        reopened
+            .store()
+            .query_i64_for_test("SELECT issued FROM e_abuse"),
+        0
+    );
+    assert_eq!(
+        reopened
+            .store()
+            .query_i64_for_test("SELECT attempts FROM e_abuse"),
+        2
+    );
+    assert!(registry.reserve(&mut previous, 14).is_err());
+    let mut fresh = registry.issue_fixture(next_boot, 15).unwrap();
+    for _ in 0..3 {
+        let attempt = registry.reserve(&mut fresh, 16).unwrap();
+        registry.failed(&attempt).unwrap();
+    }
+    assert!(matches!(
+        registry.issue_fixture(next_boot, 17),
+        Err(E::Locked)
+    ));
+    drop(registry);
+    drop(reopened);
+    let restarted = NativeRuntime::acquire(dir.path()).unwrap();
+    let boot = restarted.pairing_boot().unwrap();
+    assert!(matches!(
+        NetworkRegistry::candidate(restarted.store())
+            .unwrap()
+            .issue_fixture(boot, 18),
+        Err(E::Locked)
+    ));
 }

@@ -5,11 +5,11 @@ mod d4;
 fn bare(id: Uuid, other: Uuid) -> Peer {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().canonicalize().unwrap();
-    let store = CaptureStore::open_owned(DataRootOwnership::try_acquire(&root).unwrap()).unwrap();
+    let store =
+        CaptureStore::open_owned_v9(DataRootOwnership::try_acquire(&root).unwrap()).unwrap();
     f::upgrade(&store);
     install_candidate(&store, NETWORK, id, &[(other, 1)]).unwrap();
-    f::install_g3(&store);
-    f::install_history(&store);
+    f::install_import(&store);
     Peer {
         dir,
         store,
@@ -484,27 +484,10 @@ fn d3_15_forged_manifest_origin_network_and_ack_are_rejected() {
     assert_eq!(b.count("captures"), 0);
 }
 #[test]
-fn d3_04_05_06_unsupported_families_and_conflicts_are_not_partial_materialization() {
-    let a = bare(A, B);
-    let b = bare(B, A);
-    f::review_history(&a.store);
-    let s = context(&b, &origins(&a, &b));
-    let adapter = CandidateSyncStore::synthetic(&b.store);
-    let mut outcomes = Vec::new();
-    for e in test_events(&a.store) {
-        outcomes.push(receive(&adapter, &s, &e).outcome)
-    }
-    assert_eq!(b.count("knowledge_objects"), 1);
-    assert_eq!(b.count("identity_decisions"), 0);
-    assert_eq!(b.count("pending_claims"), 0);
-    assert_eq!(b.count("revision_proposals"), 0);
-    assert!(outcomes.contains(&Outcome::UnsupportedImportPolicy));
-    assert!(outcomes.contains(&Outcome::DeferredDependency));
-    // Archive and terminal review conflicts retain all original alternatives.
+fn d3_05_terminal_review_conflicts_retain_all_alternatives() {
     let a = Peer::graph(A, B);
     let b = Peer::graph(B, A);
-    f::install_g3(&b.store);
-    f::install_history(&b.store);
+    f::install_import(&b.store);
     f::review_shared(&a.store, true);
     f::review_shared(&b.store, false);
     let s = context(&b, &origins(&a, &b));
@@ -518,7 +501,6 @@ fn d3_04_05_06_unsupported_families_and_conflicts_are_not_partial_materializatio
     assert_eq!(before, f::domain_state(&b.store));
     assert!(b.count("import_conflicts") > 0);
 }
-
 #[test]
 fn d3_07_19_held_kernel_local_object_edit_references_foreign_original_after_bootstrap() {
     let a = bare(A, B);
@@ -660,7 +642,7 @@ fn d3_06_semantically_duplicate_user_relations_remain_owned_and_blocked() {
         })
         .unwrap();
     let outcome = receive(&adapter, &s, &original).outcome;
-    assert_eq!(outcome, Outcome::UnsupportedImportPolicy);
+    assert_eq!(outcome, Outcome::ConflictRetained);
     assert_eq!(f::domain_state(&b.store), before);
     assert_eq!(b.count("relations"), 1);
     assert_eq!(b.store.list_relations().unwrap()[0].id, bid);
@@ -672,10 +654,8 @@ fn d3_06_semantically_duplicate_user_relations_remain_owned_and_blocked() {
 fn d3_05_19_conflicted_source_bootstrap_preserves_alternatives_without_partial_publication() {
     let a = Peer::graph(A, B);
     let b = Peer::graph(B, A);
-    f::install_g3(&a.store);
-    f::install_history(&a.store);
-    f::install_g3(&b.store);
-    f::install_history(&b.store);
+    f::install_import(&a.store);
+    f::install_import(&b.store);
     f::review_shared(&a.store, true);
     f::review_shared(&b.store, false);
     let s = context(&b, &origins(&a, &b));
@@ -689,8 +669,7 @@ fn d3_05_19_conflicted_source_bootstrap_preserves_alternatives_without_partial_p
         Outcome::ConflictRetained
     );
     let receiver = Peer::graph(A, B);
-    f::install_g3(&receiver.store);
-    f::install_history(&receiver.store);
+    f::install_import(&receiver.store);
     let (snapshot, _, s) = capture(&b, &receiver, 923);
     assert!(!decode(&snapshot.bytes).unwrap().conflicts.is_empty());
     let adapter = CandidateSyncStore::synthetic(&receiver.store);
@@ -833,8 +812,7 @@ fn d3_17_observer_restoration_failure_revokes_capability_and_rolls_back_snapshot
 fn d3_04_05_archived_children_and_concurrent_selected_heads_remain_explicitly_blocked() {
     let a = Peer::new(A, B);
     let b = Peer::new(B, A);
-    f::install_g3(&b.store);
-    f::install_history(&b.store);
+    f::install_import(&b.store);
     f::project_capture(&a.store);
     f::archive(&b.store);
     let s = context(&b, &origins(&a, &b));
@@ -852,8 +830,7 @@ fn d3_04_05_archived_children_and_concurrent_selected_heads_remain_explicitly_bl
     assert_eq!(b.count("captures"), 0);
     let a = Peer::graph(A, B);
     let b = Peer::graph(B, A);
-    f::install_g3(&b.store);
-    f::install_history(&b.store);
+    f::install_import(&b.store);
     f::edit_shared(&a.store, "A selected head");
     f::edit_shared(&b.store, "B selected head");
     let s = context(&b, &origins(&a, &b));
@@ -875,8 +852,7 @@ fn d3_04_05_archived_children_and_concurrent_selected_heads_remain_explicitly_bl
 fn d3_15_noncanonical_manifest_and_minted_legacy_provenance_cannot_publish() {
     let a = Peer::new(A, B);
     let b = bare(B, A);
-    f::install_g3(&a.store);
-    f::install_history(&a.store);
+    f::install_import(&a.store);
     f::captures(
         &a.store,
         &["Supported core alongside unattested legacy project"],

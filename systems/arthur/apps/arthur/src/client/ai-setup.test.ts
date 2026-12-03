@@ -38,10 +38,20 @@ describe("provider setup over IPC", () => {
   it("exposes only semantic credential operations: nothing can read a key back", () => {
     for (const client of [createMobileClient(), createDesktopClient()]) {
       const names = Object.keys(client).filter((name) => /key|secret|credential/i.test(name)).sort();
-      // The TypeSafe key for Thought Evolution is a second write-only slot: set and delete, and nothing that reads it back.
-      expect(names).toEqual(["deleteCredential", "deleteTypesafeCredential", "hasCredential", "setCredential", "setTypesafeCredential"]);
+      expect(names).toEqual(["deleteCredential", "hasCredential", "setCredential"]);
       expect(Object.keys(client).some((name) => /^get.*(Key|Secret|Credential)/.test(name))).toBe(false);
     }
+  });
+
+  it("selects saved language providers without sending a credential", async () => {
+    const { calls, call } = recorder(() => CONFIG);
+    const client = createDesktopClient(call);
+    await client.selectLanguageProvider("openai");
+    await client.selectLanguageProvider("opencode", true);
+    expect(calls).toEqual([
+      { command: "select_language_provider", args: { provider: "openai" } },
+      { command: "select_language_provider", args: { provider: "opencode", contributorConsent: true } },
+    ]);
   });
 
   it("replaces whatever the native layer said about a failure with its own words, so a secret can never be displayed", async () => {
@@ -108,5 +118,18 @@ describe("voice output over IPC", () => {
   it("exposes no way to get audio or a credential back", () => {
     const names = Object.keys(createMobileClient()).filter((name) => /speech|speak|testVoice/i.test(name));
     expect(names.sort()).toEqual(["getSpeechStatus", "speakText", "stopSpeech", "testVoice"]);
+  });
+});
+
+describe("desktop voice capture over IPC", () => {
+  it.each(["darwin", "windows"])("binds the selected mode, language and project on %s", async (platform) => {
+    const { calls, call } = recorder(() => null);
+    const client = createDesktopClient(call, platform);
+    expect(client.capabilities.voiceCapture).toBe(true);
+    await client.startVoiceCapture("project-id", "bg", "local");
+    expect(calls).toEqual([{
+      command: "start_voice_capture",
+      args: { projectId: "project-id", language: "bg", expectedMode: "local" },
+    }]);
   });
 });

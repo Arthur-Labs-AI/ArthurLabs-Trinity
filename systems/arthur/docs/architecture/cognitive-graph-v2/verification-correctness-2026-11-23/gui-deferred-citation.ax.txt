@@ -1,0 +1,51 @@
+The following is a diff from the previous accessibility tree for Window: "Arthur Studio — Remediation Review" with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 41-43
+~							133 toggle button Deferred: Offline demo baseline contradicts Студен старт на демонстрацията, Value: on
++					137 text Deferred proposal No direction
++					138 heading Offline demo baselinecontradicts Студен старт на демонстрацията, Value: 2
++						139 text Offline demo baseline contradicts Студен старт на демонстрацията
++					140 container Ends
++						141 button Idea Offline demo baseline
++						142 text contradicts
++						143 button Idea Студен старт на демонстрацията
++					144 container WHAT THIS MEANS
++						145 heading WHAT THIS MEANS, Value: 3
++							146 text WHAT THIS MEANS
++						147 text This relationship was proposed but has not passed verification.
++					148 container ORIGIN
++						149 heading ORIGIN, Value: 3
++							150 text ORIGIN
++						151 text Deferred · Diagnostic
++						152 text Verification did not complete. This proposal has no supported evidence decision.
++						153 text The verifier selected an invalid source citation. No evidence support was accepted.
++						154 summary Evidence review checks, Value: off
++							155 text Evidence review checks
++						156 description list
++							157 text Evidence policy
++							158 text cg2.evidence.10.muse-diagnostic.1
++							159 text Direction
++							160 text ↔
++							161 text Source revision
++							162 text f18fb934-fa49-4bf6-b94a-e74d0d7cc16a
++							163 text Target revision
++							164 text 80bbdf09-8890-4ca2-92db-8ea3c4cb951a
++							165 text Classifier
++							166 container
++								167 text opencode  /  muse-spark-1.3-contributor
++							168 text System One confidence
++							169 container
++								170 text 33 %
++							171 text Verifier
++							172 text muse-spark-1.3-contributor
++						173 heading Source evidence, Value: 3
++							174 text Source evidence
++						175 text The onboarding demo must open a saved workspace without internet access, for the default demo profile on the company laptop.
++						176 text The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access.
++						177 text This baseline applies to the default demo profile on the company laptop.
++						178 text Забраната за отваряне преди онлайн проверка важи и ако бележките вече са кеширани.
++						179 text Това важи и ако бележките вече са кеширани.
++						180 text В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията.
++						181 text Студен старт на демонстрацията
++						182 summary Revision history, Value: off
++							183 text Revision history
+The focused UI element is 128 summary Deferred proposals (5), Value: on

@@ -1,0 +1,195 @@
+{
+  "schema": "cg2.corpus.1",
+  "version": "cg2-seed-evaluation-1.0.0",
+  "ontology_version": "cg2.ontology.1",
+  "split": "evaluation",
+  "projects": [
+    {
+      "id": "eval-screen",
+      "checkpoints": [
+        {
+          "id": "eval-screen/initial",
+          "event": "initial",
+          "closed_world": true,
+          "objects": [
+            {"snapshot": {"key": {"project": "eval-screen", "object": "eval-screen/a", "revision": "eval-screen/a/r1"}, "title": "екран", "body": "Екранът показва само номера на поръчката."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-screen", "object": "eval-screen/a", "revision": "eval-screen/a/r1"}, "status": "complete", "claims": [{"id": "eval-screen/a/r1/c1", "statement": "Екранът показва само номера на поръчката.", "subject": "екран", "predicate": "показва номер", "modality": "requirement", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 76, "quote": "Екранът показва само номера на поръчката."}], "context": [], "conditions": [], "quantifiers": [{"field": "body", "start_utf8": 30, "end_utf8": 38, "quote": "само"}], "scope": null, "time": null}]}},
+            {"snapshot": {"key": {"project": "eval-screen", "object": "eval-screen/b", "revision": "eval-screen/b/r1"}, "title": "екран", "body": "На екрана се вижда единствено номерът на поръчката."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-screen", "object": "eval-screen/b", "revision": "eval-screen/b/r1"}, "status": "complete", "claims": [{"id": "eval-screen/b/r1/c1", "statement": "На екрана се вижда единствено номерът на поръчката.", "subject": "екран", "predicate": "показва номер", "modality": "requirement", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 94, "quote": "На екрана се вижда единствено номерът на поръчката."}], "context": [], "conditions": [], "quantifiers": [{"field": "body", "start_utf8": 34, "end_utf8": 54, "quote": "единствено"}], "scope": null, "time": null}]}}
+          ],
+          "pairs": [
+            {"pair": {"id": "eval-screen/initial/p1", "a": "eval-screen/a/r1/c1", "b": "eval-screen/b/r1/c1", "a_revision": "eval-screen/a/r1", "b_revision": "eval-screen/b/r1"}, "language": "bg", "gold": {"outcome": "relation", "kind": "duplicates", "direction": "symmetric"}, "evidence": [{"claim": "eval-screen/a/r1/c1", "span": {"field": "body", "start_utf8": 0, "end_utf8": 76, "quote": "Екранът показва само номера на поръчката."}, "role": "assertion"}, {"claim": "eval-screen/b/r1/c1", "span": {"field": "body", "start_utf8": 0, "end_utf8": 94, "quote": "На екрана се вижда единствено номерът на поръчката."}, "role": "assertion"}], "rationale": "The display restriction and subject are materially equivalent.", "basis": "explicit", "impact": "ordinary", "reviewer": "p0-editorial-review", "review_confidence": "clear"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eval-delivery",
+      "checkpoints": [
+        {
+          "id": "eval-delivery/initial",
+          "event": "initial",
+          "closed_world": true,
+          "objects": [
+            {"snapshot": {"key": {"project": "eval-delivery", "object": "eval-delivery/a", "revision": "eval-delivery/a/r1"}, "title": "forms", "body": "Deliver signed forms to the registrar."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-delivery", "object": "eval-delivery/a", "revision": "eval-delivery/a/r1"}, "status": "complete", "claims": [{"id": "eval-delivery/a/r1/c1", "statement": "Deliver signed forms to the registrar.", "subject": "forms", "predicate": "deliver to registrar", "modality": "requirement", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 38, "quote": "Deliver signed forms to the registrar."}], "context": [], "conditions": [], "quantifiers": [], "scope": null, "time": null}]}},
+            {"snapshot": {"key": {"project": "eval-delivery", "object": "eval-delivery/b", "revision": "eval-delivery/b/r1"}, "title": "forms", "body": "Deliver signed forms to the registrar in a tamper-evident envelope."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-delivery", "object": "eval-delivery/b", "revision": "eval-delivery/b/r1"}, "status": "complete", "claims": [{"id": "eval-delivery/b/r1/c1", "statement": "Deliver signed forms to the registrar in a tamper-evident envelope.", "subject": "forms", "predicate": "deliver sealed to registrar", "modality": "requirement", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 67, "quote": "Deliver signed forms to the registrar in a tamper-evident envelope."}], "context": [], "conditions": [], "quantifiers": [], "scope": null, "time": null}]}}
+          ],
+          "pairs": [
+            {"pair": {"id": "eval-delivery/initial/p1", "a": "eval-delivery/a/r1/c1", "b": "eval-delivery/b/r1/c1", "a_revision": "eval-delivery/a/r1", "b_revision": "eval-delivery/b/r1"}, "language": "en", "gold": {"outcome": "relation", "kind": "extends", "direction": "b_to_a"}, "evidence": [{"claim": "eval-delivery/a/r1/c1", "span": {"field": "body", "start_utf8": 0, "end_utf8": 38, "quote": "Deliver signed forms to the registrar."}, "role": "assertion"}, {"claim": "eval-delivery/b/r1/c1", "span": {"field": "body", "start_utf8": 0, "end_utf8": 67, "quote": "Deliver signed forms to the registrar in a tamper-evident envelope."}, "role": "assertion"}], "rationale": "The envelope adds a constraint and retains the same recipient and forms.", "basis": "explicit", "impact": "ordinary", "reviewer": "p0-editorial-review", "review_confidence": "clear"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eval-billing",
+      "checkpoints": [
+        {
+          "id": "eval-billing/initial",
+          "event": "initial",
+          "closed_world": true,
+          "objects": [
+            {"snapshot": {"key": {"project": "eval-billing", "object": "eval-billing/a", "revision": "eval-billing/a/r1"}, "title": "billing export", "body": "Billing export се изпълнява само след успешно settlement."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-billing", "object": "eval-billing/a", "revision": "eval-billing/a/r1"}, "status": "complete", "claims": [{"id": "eval-billing/a/r1/c1", "statement": "Billing export се изпълнява само след успешно settlement.", "subject": "billing export", "predicate": "requires settlement", "modality": "requirement", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 83, "quote": "Billing export се изпълнява само след успешно settlement."}], "context": [], "conditions": [{"kind": "only_when", "source": {"field": "body", "start_utf8": 39, "end_utf8": 82, "quote": "само след успешно settlement"}}], "quantifiers": [], "scope": null, "time": null}]}},
+            {"snapshot": {"key": {"project": "eval-billing", "object": "eval-billing/b", "revision": "eval-billing/b/r1"}, "title": "settlement", "body": "Завърши успешно settlement за периода на billing export."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-billing", "object": "eval-billing/b", "revision": "eval-billing/b/r1"}, "status": "complete", "claims": [{"id": "eval-billing/b/r1/c1", "statement": "Завърши успешно settlement за периода на billing export.", "subject": "settlement", "predicate": "complete", "modality": "requirement", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 81, "quote": "Завърши успешно settlement за периода на billing export."}], "context": [], "conditions": [], "quantifiers": [], "scope": null, "time": null}]}}
+          ],
+          "pairs": [
+            {"pair": {"id": "eval-billing/initial/p1", "a": "eval-billing/a/r1/c1", "b": "eval-billing/b/r1/c1", "a_revision": "eval-billing/a/r1", "b_revision": "eval-billing/b/r1"}, "language": "mixed", "gold": {"outcome": "relation", "kind": "depends_on", "direction": "a_to_b"}, "evidence": [{"claim": "eval-billing/a/r1/c1", "span": {"field": "body", "start_utf8": 0, "end_utf8": 83, "quote": "Billing export се изпълнява само след успешно settlement."}, "role": "assertion"}, {"claim": "eval-billing/b/r1/c1", "span": {"field": "body", "start_utf8": 0, "end_utf8": 81, "quote": "Завърши успешно settlement за периода на billing export."}, "role": "assertion"}], "rationale": "The export is expressly gated on completed settlement.", "basis": "explicit", "impact": "high", "reviewer": "p0-editorial-review", "review_confidence": "clear"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eval-door",
+      "checkpoints": [
+        {
+          "id": "eval-door/initial",
+          "event": "initial",
+          "closed_world": true,
+          "objects": [
+            {"snapshot": {"key": {"project": "eval-door", "object": "eval-door/a", "revision": "eval-door/a/r1"}, "title": "main entrance", "body": "During staffed hours the main entrance must remain unlocked."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-door", "object": "eval-door/a", "revision": "eval-door/a/r1"}, "status": "complete", "claims": [{"id": "eval-door/a/r1/c1", "statement": "During staffed hours the main entrance must remain unlocked.", "subject": "main entrance", "predicate": "remain unlocked", "modality": "requirement", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 60, "quote": "During staffed hours the main entrance must remain unlocked."}], "context": [], "conditions": [], "quantifiers": [], "scope": null, "time": {"source": {"field": "body", "start_utf8": 0, "end_utf8": 20, "quote": "During staffed hours"}, "status": "unspecified"}}]}},
+            {"snapshot": {"key": {"project": "eval-door", "object": "eval-door/b", "revision": "eval-door/b/r1"}, "title": "main entrance", "body": "During staffed hours the main entrance must remain locked."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-door", "object": "eval-door/b", "revision": "eval-door/b/r1"}, "status": "complete", "claims": [{"id": "eval-door/b/r1/c1", "statement": "During staffed hours the main entrance must remain locked.", "subject": "main entrance", "predicate": "remain locked", "modality": "requirement", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 58, "quote": "During staffed hours the main entrance must remain locked."}], "context": [], "conditions": [], "quantifiers": [], "scope": null, "time": {"source": {"field": "body", "start_utf8": 0, "end_utf8": 20, "quote": "During staffed hours"}, "status": "unspecified"}}]}}
+          ],
+          "pairs": [
+            {"pair": {"id": "eval-door/initial/p1", "a": "eval-door/a/r1/c1", "b": "eval-door/b/r1/c1", "a_revision": "eval-door/a/r1", "b_revision": "eval-door/b/r1"}, "language": "en", "gold": {"outcome": "relation", "kind": "contradicts", "direction": "symmetric"}, "evidence": [{"claim": "eval-door/a/r1/c1", "span": {"field": "body", "start_utf8": 0, "end_utf8": 60, "quote": "During staffed hours the main entrance must remain unlocked."}, "role": "assertion"}, {"claim": "eval-door/b/r1/c1", "span": {"field": "body", "start_utf8": 0, "end_utf8": 58, "quote": "During staffed hours the main entrance must remain locked."}, "role": "assertion"}], "rationale": "The same entrance must occupy incompatible states at the same time.", "basis": "explicit", "impact": "high", "reviewer": "p0-editorial-review", "review_confidence": "clear"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eval-material",
+      "checkpoints": [
+        {
+          "id": "eval-material/initial",
+          "event": "initial",
+          "closed_world": true,
+          "objects": [
+            {"snapshot": {"key": {"project": "eval-material", "object": "eval-material/a", "revision": "eval-material/a/r1"}, "title": "облицовка", "body": "Избрахме корк за облицовката въз основа на теста за шума."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-material", "object": "eval-material/a", "revision": "eval-material/a/r1"}, "status": "complete", "claims": [{"id": "eval-material/a/r1/c1", "statement": "Избрахме корк за облицовката въз основа на теста за шума.", "subject": "облицовка", "predicate": "избрана от корк", "modality": "plan", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 104, "quote": "Избрахме корк за облицовката въз основа на теста за шума."}], "context": [], "conditions": [], "quantifiers": [], "scope": null, "time": null}]}},
+            {"snapshot": {"key": {"project": "eval-material", "object": "eval-material/b", "revision": "eval-material/b/r1"}, "title": "тест за шума", "body": "Тестът за шума показа, че коркът поглъща най-много звук."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-material", "object": "eval-material/b", "revision": "eval-material/b/r1"}, "status": "complete", "claims": [{"id": "eval-material/b/r1/c1", "statement": "Тестът за шума показа, че коркът поглъща най-много звук.", "subject": "тест за шума", "predicate": "коркът поглъща най-много", "modality": "fact", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 101, "quote": "Тестът за шума показа, че коркът поглъща най-много звук."}], "context": [], "conditions": [], "quantifiers": [], "scope": null, "time": null}]}}
+          ],
+          "pairs": [
+            {"pair": {"id": "eval-material/initial/p1", "a": "eval-material/a/r1/c1", "b": "eval-material/b/r1/c1", "a_revision": "eval-material/a/r1", "b_revision": "eval-material/b/r1"}, "language": "bg", "gold": {"outcome": "relation", "kind": "derived_from", "direction": "a_to_b"}, "evidence": [{"claim": "eval-material/a/r1/c1", "span": {"field": "body", "start_utf8": 0, "end_utf8": 104, "quote": "Избрахме корк за облицовката въз основа на теста за шума."}, "role": "assertion"}, {"claim": "eval-material/b/r1/c1", "span": {"field": "body", "start_utf8": 0, "end_utf8": 101, "quote": "Тестът за шума показа, че коркът поглъща най-много звук."}, "role": "premise"}], "rationale": "The decision explicitly originates in the test finding.", "basis": "explicit", "impact": "ordinary", "reviewer": "p0-editorial-review", "review_confidence": "clear"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eval-route",
+      "checkpoints": [
+        {
+          "id": "eval-route/initial",
+          "event": "initial",
+          "closed_world": true,
+          "objects": [
+            {"snapshot": {"key": {"project": "eval-route", "object": "eval-route/a", "revision": "eval-route/a/r1"}, "title": "couriers", "body": "Couriers must enter at the south gate."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-route", "object": "eval-route/a", "revision": "eval-route/a/r1"}, "status": "complete", "claims": [{"id": "eval-route/a/r1/c1", "statement": "Couriers must enter at the south gate.", "subject": "couriers", "predicate": "enter south gate", "modality": "requirement", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 38, "quote": "Couriers must enter at the south gate."}], "context": [], "conditions": [], "quantifiers": [], "scope": null, "time": null}]}},
+            {"snapshot": {"key": {"project": "eval-route", "object": "eval-route/b", "revision": "eval-route/b/r1"}, "title": "couriers", "body": "Couriers must use the east gate instead of the south gate, which is retired."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-route", "object": "eval-route/b", "revision": "eval-route/b/r1"}, "status": "complete", "claims": [{"id": "eval-route/b/r1/c1", "statement": "Couriers must use the east gate instead of the south gate, which is retired.", "subject": "couriers", "predicate": "replace south gate with east", "modality": "requirement", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 76, "quote": "Couriers must use the east gate instead of the south gate, which is retired."}], "context": [], "conditions": [], "quantifiers": [], "scope": null, "time": null}]}}
+          ],
+          "pairs": [
+            {"pair": {"id": "eval-route/initial/p1", "a": "eval-route/a/r1/c1", "b": "eval-route/b/r1/c1", "a_revision": "eval-route/a/r1", "b_revision": "eval-route/b/r1"}, "language": "en", "gold": {"outcome": "relation", "kind": "supersedes", "direction": "b_to_a"}, "evidence": [{"claim": "eval-route/a/r1/c1", "span": {"field": "body", "start_utf8": 0, "end_utf8": 38, "quote": "Couriers must enter at the south gate."}, "role": "assertion"}, {"claim": "eval-route/b/r1/c1", "span": {"field": "body", "start_utf8": 0, "end_utf8": 76, "quote": "Couriers must use the east gate instead of the south gate, which is retired."}, "role": "replacement"}], "rationale": "The new route explicitly retires the original route.", "basis": "explicit", "impact": "high", "reviewer": "p0-editorial-review", "review_confidence": "clear"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eval-meter",
+      "checkpoints": [
+        {
+          "id": "eval-meter/initial",
+          "event": "initial",
+          "closed_world": true,
+          "objects": [
+            {"snapshot": {"key": {"project": "eval-meter", "object": "eval-meter/a", "revision": "eval-meter/a/r1"}, "title": "cellar", "body": "The cellar remained above freezing when heat was off during the trial."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-meter", "object": "eval-meter/a", "revision": "eval-meter/a/r1"}, "status": "complete", "claims": [{"id": "eval-meter/a/r1/c1", "statement": "The cellar remained above freezing when heat was off during the trial.", "subject": "cellar", "predicate": "remained above freezing", "modality": "fact", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 70, "quote": "The cellar remained above freezing when heat was off during the trial."}], "context": [], "conditions": [{"kind": "if", "source": {"field": "body", "start_utf8": 35, "end_utf8": 52, "quote": "when heat was off"}}], "quantifiers": [], "scope": null, "time": {"source": {"field": "body", "start_utf8": 53, "end_utf8": 69, "quote": "during the trial"}, "status": "unspecified"}}]}},
+            {"snapshot": {"key": {"project": "eval-meter", "object": "eval-meter/b", "revision": "eval-meter/b/r1"}, "title": "cellar", "body": "The cellar can stay above freezing without heating under the trial conditions."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-meter", "object": "eval-meter/b", "revision": "eval-meter/b/r1"}, "status": "complete", "claims": [{"id": "eval-meter/b/r1/c1", "statement": "The cellar can stay above freezing without heating under the trial conditions.", "subject": "cellar", "predicate": "can stay above freezing", "modality": "possibility", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 78, "quote": "The cellar can stay above freezing without heating under the trial conditions."}], "context": [], "conditions": [], "quantifiers": [], "scope": {"field": "body", "start_utf8": 51, "end_utf8": 77, "quote": "under the trial conditions"}, "time": null}]}}
+          ],
+          "pairs": [
+            {"pair": {"id": "eval-meter/initial/p1", "a": "eval-meter/a/r1/c1", "b": "eval-meter/b/r1/c1", "a_revision": "eval-meter/a/r1", "b_revision": "eval-meter/b/r1"}, "language": "en", "gold": {"outcome": "relation", "kind": "supports", "direction": "a_to_b"}, "evidence": [{"claim": "eval-meter/a/r1/c1", "span": {"field": "body", "start_utf8": 0, "end_utf8": 70, "quote": "The cellar remained above freezing when heat was off during the trial."}, "role": "premise"}, {"claim": "eval-meter/b/r1/c1", "span": {"field": "body", "start_utf8": 0, "end_utf8": 78, "quote": "The cellar can stay above freezing without heating under the trial conditions."}, "role": "assertion"}], "rationale": "The trial supplies direct evidence for the scoped capability claim.", "basis": "explicit", "impact": "ordinary", "reviewer": "p0-editorial-review", "review_confidence": "clear"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eval-cache",
+      "checkpoints": [
+        {
+          "id": "eval-cache/initial",
+          "event": "initial",
+          "closed_world": true,
+          "objects": [
+            {"snapshot": {"key": {"project": "eval-cache", "object": "eval-cache/a", "revision": "eval-cache/a/r1"}, "title": "cache", "body": "Cache записите expire след 15 минути в staging."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-cache", "object": "eval-cache/a", "revision": "eval-cache/a/r1"}, "status": "complete", "claims": [{"id": "eval-cache/a/r1/c1", "statement": "Cache записите expire след 15 минути в staging.", "subject": "cache", "predicate": "expires in 15 minutes", "modality": "assertion", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 66, "quote": "Cache записите expire след 15 минути в staging."}], "context": [], "conditions": [], "quantifiers": [], "scope": {"field": "body", "start_utf8": 55, "end_utf8": 65, "quote": "в staging"}, "time": null}]}},
+            {"snapshot": {"key": {"project": "eval-cache", "object": "eval-cache/b", "revision": "eval-cache/b/r1"}, "title": "cache", "body": "Cache записите expire след 60 минути в production."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-cache", "object": "eval-cache/b", "revision": "eval-cache/b/r1"}, "status": "complete", "claims": [{"id": "eval-cache/b/r1/c1", "statement": "Cache записите expire след 60 минути в production.", "subject": "cache", "predicate": "expires in 60 minutes", "modality": "assertion", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 69, "quote": "Cache записите expire след 60 минути в production."}], "context": [], "conditions": [], "quantifiers": [], "scope": {"field": "body", "start_utf8": 55, "end_utf8": 68, "quote": "в production"}, "time": null}]}}
+          ],
+          "pairs": [
+            {"pair": {"id": "eval-cache/initial/p1", "a": "eval-cache/a/r1/c1", "b": "eval-cache/b/r1/c1", "a_revision": "eval-cache/a/r1", "b_revision": "eval-cache/b/r1"}, "language": "mixed", "gold": {"outcome": "no_relation"}, "evidence": [], "rationale": "Identical terms and different expiration values govern distinct environments.", "basis": "explicit", "impact": "ordinary", "reviewer": "p0-editorial-review", "review_confidence": "clear"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eval-badging",
+      "checkpoints": [
+        {
+          "id": "eval-badging/initial",
+          "event": "initial",
+          "closed_world": true,
+          "objects": [
+            {"snapshot": {"key": {"project": "eval-badging", "object": "eval-badging/a", "revision": "eval-badging/a/r1"}, "title": "badge reader", "body": "A badge reader may be installed to simplify sign-in."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-badging", "object": "eval-badging/a", "revision": "eval-badging/a/r1"}, "status": "complete", "claims": [{"id": "eval-badging/a/r1/c1", "statement": "A badge reader may be installed to simplify sign-in.", "subject": "badge reader", "predicate": "may simplify sign-in", "modality": "possibility", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 52, "quote": "A badge reader may be installed to simplify sign-in."}], "context": [], "conditions": [], "quantifiers": [], "scope": null, "time": null}]}},
+            {"snapshot": {"key": {"project": "eval-badging", "object": "eval-badging/b", "revision": "eval-badging/b/r1"}, "title": "visitors", "body": "Visitors must sign in at reception."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-badging", "object": "eval-badging/b", "revision": "eval-badging/b/r1"}, "status": "complete", "claims": [{"id": "eval-badging/b/r1/c1", "statement": "Visitors must sign in at reception.", "subject": "visitors", "predicate": "sign in", "modality": "requirement", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 35, "quote": "Visitors must sign in at reception."}], "context": [], "conditions": [], "quantifiers": [], "scope": null, "time": null}]}}
+          ],
+          "pairs": [
+            {"pair": {"id": "eval-badging/initial/p1", "a": "eval-badging/a/r1/c1", "b": "eval-badging/b/r1/c1", "a_revision": "eval-badging/a/r1", "b_revision": "eval-badging/b/r1"}, "language": "en", "gold": {"outcome": "no_relation"}, "evidence": [], "rationale": "An optional convenience creates neither a prerequisite nor evidentiary support.", "basis": "explicit", "impact": "ordinary", "reviewer": "p0-editorial-review", "review_confidence": "clear"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eval-alarm",
+      "checkpoints": [
+        {
+          "id": "eval-alarm/initial",
+          "event": "initial",
+          "closed_world": true,
+          "objects": [
+            {"snapshot": {"key": {"project": "eval-alarm", "object": "eval-alarm/a", "revision": "eval-alarm/a/r1"}, "title": "аларма", "body": "Ако залата е празна, алармата остава включена."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-alarm", "object": "eval-alarm/a", "revision": "eval-alarm/a/r1"}, "status": "complete", "claims": [{"id": "eval-alarm/a/r1/c1", "statement": "Ако залата е празна, алармата остава включена.", "subject": "аларма", "predicate": "остава включена", "modality": "assertion", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 84, "quote": "Ако залата е празна, алармата остава включена."}], "context": [], "conditions": [{"kind": "if", "source": {"field": "body", "start_utf8": 0, "end_utf8": 35, "quote": "Ако залата е празна"}}], "quantifiers": [], "scope": null, "time": null}]}},
+            {"snapshot": {"key": {"project": "eval-alarm", "object": "eval-alarm/b", "revision": "eval-alarm/b/r1"}, "title": "аларма", "body": "Ако залата е пълна, алармата не остава включена."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-alarm", "object": "eval-alarm/b", "revision": "eval-alarm/b/r1"}, "status": "complete", "claims": [{"id": "eval-alarm/b/r1/c1", "statement": "Ако залата е пълна, алармата не остава включена.", "subject": "аларма", "predicate": "остава включена", "modality": "assertion", "polarity": "negative", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 87, "quote": "Ако залата е пълна, алармата не остава включена."}], "context": [], "conditions": [{"kind": "if", "source": {"field": "body", "start_utf8": 0, "end_utf8": 33, "quote": "Ако залата е пълна"}}], "quantifiers": [], "scope": null, "time": null}]}}
+          ],
+          "pairs": [
+            {"pair": {"id": "eval-alarm/initial/p1", "a": "eval-alarm/a/r1/c1", "b": "eval-alarm/b/r1/c1", "a_revision": "eval-alarm/a/r1", "b_revision": "eval-alarm/b/r1"}, "language": "bg", "gold": {"outcome": "no_relation"}, "evidence": [], "rationale": "The apparently contradictory states apply under disjoint triggers.", "basis": "explicit", "impact": "ordinary", "reviewer": "p0-editorial-review", "review_confidence": "clear"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "eval-timeline",
+      "checkpoints": [
+        {
+          "id": "eval-timeline/initial",
+          "event": "initial",
+          "closed_world": true,
+          "objects": [
+            {"snapshot": {"key": {"project": "eval-timeline", "object": "eval-timeline/a", "revision": "eval-timeline/a/r1"}, "title": "auditorium", "body": "The auditorium opens at 08:00 in March."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-timeline", "object": "eval-timeline/a", "revision": "eval-timeline/a/r1"}, "status": "complete", "claims": [{"id": "eval-timeline/a/r1/c1", "statement": "The auditorium opens at 08:00 in March.", "subject": "auditorium", "predicate": "opens at 08:00", "modality": "assertion", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 39, "quote": "The auditorium opens at 08:00 in March."}], "context": [], "conditions": [], "quantifiers": [], "scope": null, "time": {"source": {"field": "body", "start_utf8": 30, "end_utf8": 38, "quote": "in March"}, "status": "unspecified"}}]}},
+            {"snapshot": {"key": {"project": "eval-timeline", "object": "eval-timeline/b", "revision": "eval-timeline/b/r1"}, "title": "auditorium", "body": "The auditorium opens at 10:00 in April."}, "extraction": {"version": "cg2.claims.1", "key": {"project": "eval-timeline", "object": "eval-timeline/b", "revision": "eval-timeline/b/r1"}, "status": "complete", "claims": [{"id": "eval-timeline/b/r1/c1", "statement": "The auditorium opens at 10:00 in April.", "subject": "auditorium", "predicate": "opens at 10:00", "modality": "assertion", "polarity": "positive", "epistemic_status": "asserted", "anchors": [{"field": "body", "start_utf8": 0, "end_utf8": 39, "quote": "The auditorium opens at 10:00 in April."}], "context": [], "conditions": [], "quantifiers": [], "scope": null, "time": {"source": {"field": "body", "start_utf8": 30, "end_utf8": 38, "quote": "in April"}, "status": "unspecified"}}]}}
+          ],
+          "pairs": [
+            {"pair": {"id": "eval-timeline/initial/p1", "a": "eval-timeline/a/r1/c1", "b": "eval-timeline/b/r1/c1", "a_revision": "eval-timeline/a/r1", "b_revision": "eval-timeline/b/r1"}, "language": "en", "gold": {"outcome": "no_relation"}, "evidence": [], "rationale": "Disjoint dates permit both schedules without explicit replacement.", "basis": "explicit", "impact": "ordinary", "reviewer": "p0-editorial-review", "review_confidence": "clear"}
+          ]
+        }
+      ]
+    }
+  ]
+}

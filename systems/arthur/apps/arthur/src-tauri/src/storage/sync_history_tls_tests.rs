@@ -5,8 +5,6 @@ mod r6;
 
 fn history_device(id: Uuid, other: Uuid) -> Peer {
     let p = device(id, other);
-    f::install_history(&p.store);
-    f::install_d4(&p.store);
     p
 }
 

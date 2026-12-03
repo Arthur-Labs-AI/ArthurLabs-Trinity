@@ -1,0 +1,22 @@
+25 AXHeading | Connections | 1
+26 AXStaticText |  | Connections
+28 AXStaticText |  | 40 ideas, 110 links
+29 AXGroup | View | 
+30 AXCheckBox | Map | 0
+31 AXCheckBox | List | 1
+32 AXButton | Connect All | 
+33 AXButton | Refresh | 
+37 AXStaticText |  | Graph analysis ended with incomplete sources.
+39 AXStaticText |  | Graph language model: OpenCode Go / Muse Spark 1.3 Contributor.
+41 AXStaticText |  | This project has no total monetary ceiling. Usage and unknown requests are still recorded.
+43 AXStaticText |  | 29 sources finished with incomplete analysis.
+45 AXStaticText |  | Reported usage at configured rates so far: USD 0.121264.
+47 AXStaticText |  | Held for requests without confirmed usage: USD 0.031460.
+49 AXStaticText |  | Unsettled analysis reservations: USD 0.840000.
+50 AXGroup | Relationship confidence | 
+51 AXCheckBox | All | 1
+52 AXCheckBox | Related 77 | 0
+53 AXCheckBox | Possible 25 | 0
+54 AXCheckBox | Agreed 8 | 0
+55 AXCheckBox | Confirmed 0 | 0
+56 AXGroup | Show links by origin | 

@@ -1,0 +1,12 @@
+{
+  "3c618ac865f2e4c4cb73488cecaeb873c68d7bdba565f605fe0859946a64ed9c": {
+    "assessment": "disputed",
+    "reason": "The moved-source test demonstrates retained trace and inspection of a denial, which supports auditability in a limited sense. It does not identify a durable run ledger, recorded transitions, or which agent was responsible when a run paused/failed. Treating it as support for that selected compound mechanism requires an attribution not established by the full source.",
+    "review_basis": "Complete original bodies and selected claim, predicate, modality, direction, exact evidence and native proof; independent assistant source review, not owner adjudication."
+  },
+  "e39575530cbe5705c918e5e44ecc7377841936cafcc812e55b8fa5a5a94e0e6b": {
+    "assessment": "defensible",
+    "reason": "The Bulgarian observation gives two of seven build-rule changes that passed only in the author working tree and failed in a clean copy. The English selected assertion reports local-only passes in the clean-checkout experiment. The quantitative observation materially refines that finding. This is a plausible source-supported refinement, conditional on the reasonable but not externally adjudicated shared-experiment interpretation; it does not prove the subsequent template decision.",
+    "review_basis": "Complete original bodies, selected claims, exact evidence and native reading/proof; independent assistant source review."
+  }
+}

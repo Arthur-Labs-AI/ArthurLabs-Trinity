@@ -26,15 +26,9 @@ impl fmt::Debug for OwnedTlsKey {
     }
 }
 impl OwnedTlsKey {
+    /// The device's own TLS key, signing through the OS key bound to this store. It checks the
+    /// public key against the stored identity now, and again on every signature.
     pub fn production(
-        _: Arc<NativeRuntime>,
-        _: PublicIdentity,
-        _: CertificateRole,
-    ) -> Result<Arc<Self>> {
-        Err(E::ActivationPending)
-    }
-    #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
-    pub fn lab(
         owner: Arc<NativeRuntime>,
         public: PublicIdentity,
         role: CertificateRole,
@@ -49,11 +43,19 @@ impl OwnedTlsKey {
         Ok(Arc::new(key))
     }
     #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
+    pub fn lab(
+        owner: Arc<NativeRuntime>,
+        public: PublicIdentity,
+        role: CertificateRole,
+    ) -> Result<Arc<Self>> {
+        Self::production(owner, public, role)
+    }
+    #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
     pub(crate) fn owner(&self) -> &Arc<NativeRuntime> {
         &self.owner
     }
     fn check(&self) -> Result<()> {
-        #[cfg(any(windows, target_os = "android"))]
+        #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
         {
             let c = self
                 .owner
@@ -67,7 +69,7 @@ impl OwnedTlsKey {
             }
             Ok(())
         }
-        #[cfg(not(any(windows, target_os = "android")))]
+        #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
         Err(E::PlatformUnverified)
     }
     pub(crate) fn identity(&self) -> &PublicIdentity {
@@ -75,7 +77,7 @@ impl OwnedTlsKey {
     }
     fn sign_bound(&self, message: &[u8]) -> Result<Vec<u8>> {
         tls::validate_message(self.role, message)?;
-        #[cfg(any(windows, target_os = "android"))]
+        #[cfg(any(windows, target_os = "android", target_os = "macos", target_os = "ios"))]
         {
             let c = self
                 .owner
@@ -91,7 +93,7 @@ impl OwnedTlsKey {
             tls::verify(&self.public, self.role, message, &signature)?;
             Ok(signature)
         }
-        #[cfg(not(any(windows, target_os = "android")))]
+        #[cfg(not(any(windows, target_os = "android", target_os = "macos", target_os = "ios")))]
         Err(E::PlatformUnverified)
     }
 }

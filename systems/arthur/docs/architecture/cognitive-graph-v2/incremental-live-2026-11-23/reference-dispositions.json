@@ -1,0 +1,4538 @@
+[
+  {
+    "id": "R01",
+    "a": "1.1",
+    "b": "2.2",
+    "kind": "duplicates",
+    "direction": "symmetric",
+    "status": "source_supported",
+    "rationale": "Equivalent one-owner requirement for each active workflow.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "duplicates",
+      "direction": "symmetric"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "extends",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "semantic_interpretation_mismatch",
+    "earliest_stop": "P4_semantic_interpretation_mismatch",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "duplicates",
+          "direction": "symmetric"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "a_to_b"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "a_to_b"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "dcbf452dd3c35fec75e0e2240021ddaca0cd02343e03d6a628ea34aac044ed35",
+        "status": "suggested",
+        "reason": "semantic_interpretation_mismatch",
+        "kind": "extends",
+        "direction": "a_to_b",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "c3f563d6a81bd27726742698170395e8e7522d25c43b09ed6f885dff7c4e73d1",
+          "kind": "extends",
+          "direction": "a_to_b",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "duplicates",
+            "direction": "symmetric"
+          },
+          "roles": {
+            "a": "equivalent_proposition",
+            "b": "equivalent_proposition",
+            "contrast": "other"
+          },
+          "proof": {
+            "source": null,
+            "a_modality": "requirement",
+            "b_modality": "requirement",
+            "conditions": "satisfied",
+            "subject": "same_referent",
+            "basis": "equivalent_commitments",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "supports",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 1
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:4db8054ba3f175a67a8519b26fcfb2c2237ccf99782792b086fe759cb738e0e3",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 147,
+                "quote": "За всеки активен работен процес контролният слой определя само един отговорник."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:928dc794f256271eb3312a82cea28ffae5316ace607b0bffe01346ae4c7efd86",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 66,
+                "quote": "The control plane should assign one owner to each active workflow."
+              },
+              "role": "assertion"
+            }
+          ],
+          "reason": "semantic_interpretation_mismatch",
+          "reading": {
+            "a": {
+              "role": "equivalent_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "equivalent_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "link": "equivalent_commitments",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R02",
+    "a": "16.3",
+    "b": "17.1",
+    "kind": "duplicates",
+    "direction": "symmetric",
+    "status": "source_supported",
+    "rationale": "Model choice in settings cannot grant permission for cloud source exposure.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "duplicates",
+          "direction": "symmetric"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "duplicates",
+          "direction": "symmetric"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "duplicates",
+          "direction": "symmetric"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "e7be5356cfbcaa9b4d5b43dfac6900462f1e87d707908a2a3734359aa574549e",
+        "status": "suggested",
+        "reason": "grounded",
+        "kind": "duplicates",
+        "direction": "symmetric",
+        "policy": "cg2.evidence.10.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "b7bea8f5e711f5c2fb0120db8222724fe84ae91bbe9a2c543518600962f6011a",
+          "kind": "duplicates",
+          "direction": "symmetric",
+          "predicate": "satisfied",
+          "applicability": "satisfied",
+          "primary": "satisfied",
+          "independent": {
+            "outcome": "relation",
+            "kind": "duplicates",
+            "direction": "symmetric"
+          },
+          "roles": {
+            "a": "equivalent_proposition",
+            "b": "equivalent_proposition",
+            "contrast": "other"
+          },
+          "proof": {
+            "source": null,
+            "a_modality": "possibility",
+            "b_modality": "assertion",
+            "conditions": "satisfied",
+            "subject": "same_referent",
+            "basis": "equivalent_commitments",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "separate_proposition",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "supports",
+                "reason": "no_independent_justification",
+                "a_evidence": 0,
+                "b_evidence": 2
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+              "span": {
+                "field": "body",
+                "start_utf8": 164,
+                "end_utf8": 205,
+                "quote": "it cannot authorize future cloud requests"
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:29ff2359edb94a8c831ab2867e280222c86094c5815f73dee4e069e4a31e3648",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 24,
+                "quote": "Cloud escalation consent"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 138,
+                "quote": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 75,
+                "quote": "Граница на съгласието при облачна заявка"
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "grounded",
+          "reading": {
+            "a": {
+              "role": "equivalent_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "b": {
+              "role": "equivalent_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "link": "equivalent_commitments",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R03",
+    "a": "15.1",
+    "b": "14.1",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "31/32 offline single-file successes provide empirical evidence for local single-file sufficiency.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "7356c8ee3dbe3c3ce557b263328caf6279e127ab984c42b87cd78e71a6c1c57e",
+        "status": "suggested",
+        "reason": "grounded",
+        "kind": "supports",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.10.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "12c459bd50be2cf08e6edda1f3f0161bb54ca97eca69e41cdf206fe580c71b8d",
+          "kind": "supports",
+          "direction": "b_to_a",
+          "predicate": "satisfied",
+          "applicability": "satisfied",
+          "primary": "satisfied",
+          "independent": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "b_to_a"
+          },
+          "roles": {
+            "a": "supported_proposition",
+            "b": "empirical_evidence",
+            "contrast": "distinct_evidence_for_proposition"
+          },
+          "proof": {
+            "source": "b",
+            "a_modality": "assertion",
+            "b_modality": "fact",
+            "conditions": "satisfied",
+            "subject": "same_referent",
+            "basis": "relevant_independent_evidence",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "separate_proposition",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "depends_on",
+                "reason": "can_hold_without_target",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 1
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:e5c4831db2478237a9b4b6c825e3e760348325a906b4048fa495858bf42a3d16",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 151,
+                "quote": "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:15699088ba44b92f35bf518058d3fec33fb9a1e7b262c7314fbda18e03cf5a49",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 102,
+                "quote": "On six company laptops, the local model completed 31 of 32 single-file summaries without a connection."
+              },
+              "role": "premise"
+            }
+          ],
+          "reason": "grounded",
+          "reading": {
+            "a": {
+              "role": "supported_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "observed_evidence",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "link": "observation_bears_on_separate_proposition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R04",
+    "a": "15.2",
+    "b": "14.2",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Three multi-file context losses substantiate the warning that multi-file context is limited.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "59e612d4a82f4db873a27515caa452e58a573f94b465dd64e9453bc2bad1422f",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "supports",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.10.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "91367791416f24efb4533be1af9c393f31205f5f18213e1ff681aaa3971e1d2e",
+          "kind": "supports",
+          "direction": "b_to_a",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "b_to_a"
+          },
+          "roles": {
+            "a": "supported_proposition",
+            "b": "empirical_evidence",
+            "contrast": "distinct_evidence_for_proposition"
+          },
+          "proof": {
+            "source": "b",
+            "a_modality": "assertion",
+            "b_modality": "fact",
+            "conditions": "satisfied",
+            "subject": "same_referent",
+            "basis": "relevant_independent_evidence",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "separate_proposition",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "depends_on",
+                "reason": "can_hold_without_target",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 1
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:34e3fe56ca6aa0d2878021394d24dc30538dca5b5c6597b262a48cbc75a4be32",
+              "span": {
+                "field": "body",
+                "start_utf8": 152,
+                "end_utf8": 346,
+                "quote": "При няколко дълги файла показваме, че контекстът е ограничен, и запазваме черновата за по-късна обработка."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:ae85c258a258226102bf80c74b2a1ffa88429ebe295adb50dbc713b15955e510",
+              "span": {
+                "field": "body",
+                "start_utf8": 103,
+                "end_utf8": 152,
+                "quote": "Three multi-file summaries cut important context,"
+              },
+              "role": "premise"
+            }
+          ],
+          "reason": "ambiguous_primary",
+          "reading": {
+            "a": {
+              "role": "supported_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "observed_evidence",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "link": "observation_bears_on_separate_proposition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R05",
+    "a": "25.1",
+    "b": "21.1",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Moved-source refusal tests ownership-bound source access.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "b_to_a"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "semantic_interpretation_mismatch",
+    "earliest_stop": "P4_semantic_interpretation_mismatch",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "f6673299ebb1bcabefda3fa5521987f641e10337a82bdd0e30a23c7ff29e0313",
+        "status": "suggested",
+        "reason": "semantic_interpretation_mismatch",
+        "kind": "supports",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "c417fd346956dc41bf78e1a9feff0a39d33757a220a9cc25282414c7451ce5cf",
+          "kind": "supports",
+          "direction": "b_to_a",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "depends_on",
+            "direction": "a_to_b"
+          },
+          "roles": {
+            "a": "dependent_proposition",
+            "b": "necessary_prerequisite",
+            "contrast": "other"
+          },
+          "proof": {
+            "source": "a",
+            "a_modality": "possibility",
+            "b_modality": "fact",
+            "conditions": "satisfied",
+            "subject": "uncertain",
+            "basis": "necessary_precondition",
+            "rivals": [
+              {
+                "kind": "derived_from",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "supports",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 1
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:e0dd156a30b43eb05aa6829649873506ef62d0ca68c1be9ad546e40aae6aa7ae",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 108,
+                "quote": "An agent may read a source only while the project still owns it and the workspace permission remains active."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 117,
+                "quote": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 34,
+                "quote": "Isolation test with a moved source"
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "semantic_interpretation_mismatch",
+          "reading": {
+            "a": {
+              "role": "governed_action",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "required_condition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "link": "action_forbidden_without_condition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R06",
+    "a": "25.1",
+    "b": "21.2",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Old-citation refusal after move directly tests cached permissions not surviving moves.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "b_to_a"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "grounded",
+    "earliest_stop": "P4_grounded",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "2d3b2ca317395401b6b716b23232126ae2656c38e0f4b00ae8b3e4c6629d6728",
+        "status": "suggested",
+        "reason": "grounded",
+        "kind": "supports",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "df202190ea20361d33c073e2f80a7fa02a19c2f9f30ef48fdc7491beeeb256e1",
+          "kind": "supports",
+          "direction": "b_to_a",
+          "predicate": "satisfied",
+          "applicability": "satisfied",
+          "primary": "satisfied",
+          "independent": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "b_to_a"
+          },
+          "roles": {
+            "a": "supported_proposition",
+            "b": "empirical_evidence",
+            "contrast": "distinct_evidence_for_proposition"
+          },
+          "proof": {
+            "source": "b",
+            "a_modality": "assertion",
+            "b_modality": "fact",
+            "conditions": "satisfied",
+            "subject": "explicitly_linked",
+            "basis": "relevant_independent_evidence",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "separate_proposition",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "depends_on",
+                "reason": "can_hold_without_target",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 1
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:bf8b3698ca8f3f99363fbfc01787837f61e8ca564d8e2637b8308d7f7b49c99a",
+              "span": {
+                "field": "body",
+                "start_utf8": 109,
+                "end_utf8": 210,
+                "quote": "Cached search results do not carry permission forward after a document is moved or access is revoked."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 117,
+                "quote": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace."
+              },
+              "role": "premise"
+            },
+            {
+              "claim": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 34,
+                "quote": "Isolation test with a moved source"
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "grounded",
+          "reading": {
+            "a": {
+              "role": "supported_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "observed_evidence",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "link": "observation_bears_on_separate_proposition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R07",
+    "a": "25.1",
+    "b": "22.2",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Moved-source refusal substantiates the rule against opening moved files from the old workflow.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "0f057d8288fa2b6bd1a6bdcc0216048a4991627e77075cdeb25fc9bc3365d4eb",
+        "status": "suggested",
+        "reason": "semantic_interpretation_mismatch",
+        "kind": "extends",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.10.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "6f498fe8f2673595c5bec7dbb9a3c0aec9a5aa3bb3bcae99d75ab6c75c462ff2",
+          "kind": "extends",
+          "direction": "b_to_a",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "b_to_a"
+          },
+          "roles": {
+            "a": "supported_proposition",
+            "b": "empirical_evidence",
+            "contrast": "distinct_evidence_for_proposition"
+          },
+          "proof": {
+            "source": "b",
+            "a_modality": "prohibition",
+            "b_modality": "fact",
+            "conditions": "satisfied",
+            "subject": "explicitly_linked",
+            "basis": "relevant_independent_evidence",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "separate_proposition",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "depends_on",
+                "reason": "can_hold_without_target",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 1
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "span": {
+                "field": "body",
+                "start_utf8": 232,
+                "end_utf8": 329,
+                "quote": "Преместен файл не се отваря от стария работен процес."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 117,
+                "quote": "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace."
+              },
+              "role": "premise"
+            },
+            {
+              "claim": "cg2:031525ed79407e300148c804fbccf2bb32a5706c53282c14e849bcf2db3b32ab",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 34,
+                "quote": "Isolation test with a moved source"
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "semantic_interpretation_mismatch",
+          "reading": {
+            "a": {
+              "role": "supported_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "observed_evidence",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "link": "observation_bears_on_separate_proposition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R08",
+    "a": "27.1",
+    "b": "26.1",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Author-tree-only passes justify clean-checkout testing before publication; not proof of every conjunct.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "grounded",
+    "earliest_stop": "P4_grounded",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "b4c9e0ea5ba1d543e186fc792a26ab1db2dd282cc42a60152de6e22cb6d0f4a3",
+        "status": "suggested",
+        "reason": "grounded",
+        "kind": "supports",
+        "direction": "a_to_b",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "0ba76b89e2bde36dedebad591df8b976b2ec7b7ca629ab61b180c7bcdfb25b04",
+          "kind": "supports",
+          "direction": "a_to_b",
+          "predicate": "satisfied",
+          "applicability": "satisfied",
+          "primary": "satisfied",
+          "independent": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "a_to_b"
+          },
+          "roles": {
+            "a": "empirical_evidence",
+            "b": "supported_proposition",
+            "contrast": "distinct_evidence_for_proposition"
+          },
+          "proof": {
+            "source": "a",
+            "a_modality": "fact",
+            "b_modality": "requirement",
+            "conditions": "satisfied",
+            "subject": "explicitly_linked",
+            "basis": "relevant_independent_evidence",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "separate_proposition",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "depends_on",
+                "reason": "can_hold_without_target",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 2
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:b96589036c4321346f4995725f2773088f81281b9ec0194066b1f2608389b0d4",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 159,
+                "quote": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора."
+              },
+              "role": "premise"
+            },
+            {
+              "claim": "cg2:b96589036c4321346f4995725f2773088f81281b9ec0194066b1f2608389b0d4",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 63,
+                "quote": "Резултат от повторяемите проверки"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:59973273e15abd6d5a722b5516769b167a971b75de0cf88cb005f6080446940e",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 132,
+                "quote": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+              },
+              "role": "assertion"
+            }
+          ],
+          "reason": "grounded",
+          "reading": {
+            "a": {
+              "role": "observed_evidence",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "b": {
+              "role": "supported_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "link": "observation_bears_on_separate_proposition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R09",
+    "a": "27.2",
+    "b": "26.1",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Clean-checkout failures justify clean-checkout testing before publication.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "semantic_interpretation_mismatch",
+    "earliest_stop": "P4_semantic_interpretation_mismatch",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "0ecf9698b2c50ad2c1c7cf6d0eb688a4e4cbd5b463f41547fa4400115f9d96e4",
+        "status": "suggested",
+        "reason": "semantic_interpretation_mismatch",
+        "kind": "supports",
+        "direction": "a_to_b",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "64cf4f164bc411bf0fc353c6fb132d4fec84828f0d213701c2a88d70b48bb3fe",
+          "kind": "supports",
+          "direction": "a_to_b",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "a_to_b"
+          },
+          "roles": {
+            "a": "rationale",
+            "b": "supported_proposition",
+            "contrast": "distinct_evidence_for_proposition"
+          },
+          "proof": {
+            "source": "a",
+            "a_modality": "fact",
+            "b_modality": "requirement",
+            "conditions": "satisfied",
+            "subject": "unlinked",
+            "basis": "relevant_independent_evidence",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "separate_proposition",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "depends_on",
+                "reason": "can_hold_without_target",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 2
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:4fe08ebe7c3ca934ef8e80226c0e16101c4618efaf568de308e647530d4a260b",
+              "span": {
+                "field": "body",
+                "start_utf8": 160,
+                "end_utf8": 356,
+                "quote": "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+              },
+              "role": "premise"
+            },
+            {
+              "claim": "cg2:4fe08ebe7c3ca934ef8e80226c0e16101c4618efaf568de308e647530d4a260b",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 63,
+                "quote": "Резултат от повторяемите проверки"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:59973273e15abd6d5a722b5516769b167a971b75de0cf88cb005f6080446940e",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 132,
+                "quote": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+              },
+              "role": "assertion"
+            }
+          ],
+          "reason": "semantic_interpretation_mismatch",
+          "reading": {
+            "a": {
+              "role": "rationale",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "b": {
+              "role": "supported_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "link": "rationale_bears_on_separate_proposition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R10",
+    "a": "27.3",
+    "b": "26.1",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Explicit failure-based rationale supports the clean-checkout publication requirement.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "b_to_a"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "semantic_interpretation_mismatch",
+    "earliest_stop": "P4_semantic_interpretation_mismatch",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "a7b4855e30d5ce96c581219996b50305a6a2a9c385e7115b2fcb7421bb3f95ff",
+        "status": "suggested",
+        "reason": "semantic_interpretation_mismatch",
+        "kind": "supports",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "e32f6f262a831de707b45baad43e02ba799d41bb26a202bdc7204f709f8934ad",
+          "kind": "supports",
+          "direction": "b_to_a",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "b_to_a"
+          },
+          "roles": {
+            "a": "supported_proposition",
+            "b": "rationale",
+            "contrast": "distinct_evidence_for_proposition"
+          },
+          "proof": {
+            "source": "b",
+            "a_modality": "requirement",
+            "b_modality": "assertion",
+            "conditions": "satisfied",
+            "subject": "explicitly_linked",
+            "basis": "relevant_independent_evidence",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "separate_proposition",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "depends_on",
+                "reason": "can_hold_without_target",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 1
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:59973273e15abd6d5a722b5516769b167a971b75de0cf88cb005f6080446940e",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 132,
+                "quote": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:a2790ec94ba48d2089f0a5d404152638636724c2f0a0d7b9ab32da66290cb7e8",
+              "span": {
+                "field": "body",
+                "start_utf8": 160,
+                "end_utf8": 356,
+                "quote": "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+              },
+              "role": "premise"
+            },
+            {
+              "claim": "cg2:a2790ec94ba48d2089f0a5d404152638636724c2f0a0d7b9ab32da66290cb7e8",
+              "span": {
+                "field": "body",
+                "start_utf8": 160,
+                "end_utf8": 227,
+                "quote": "При чисто копие и двете се провалиха,"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:a2790ec94ba48d2089f0a5d404152638636724c2f0a0d7b9ab32da66290cb7e8",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 63,
+                "quote": "Резултат от повторяемите проверки"
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "semantic_interpretation_mismatch",
+          "reading": {
+            "a": {
+              "role": "supported_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "rationale",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0,
+                1
+              ]
+            },
+            "link": "rationale_bears_on_separate_proposition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R11",
+    "a": "28.1",
+    "b": "27.1",
+    "kind": "derived_from",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Template decision explicitly formed because the clean-checkout experiment found local-only passes.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "derived_from",
+      "direction": "b_to_a"
+    },
+    "native_status": "deferred",
+    "native_reason": "invalid_citation",
+    "earliest_stop": "P4_invalid_citation",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "derived_from",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "derived_from",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "84a1de6bc400cb57954b77fc5e6475b06d756628cf98fbc7e5c79208296f390a",
+        "status": "deferred",
+        "reason": "invalid_citation",
+        "kind": "derived_from",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": null
+      }
+    }
+  },
+  {
+    "id": "R12",
+    "a": "27.1",
+    "b": "28.2",
+    "kind": "extends",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Same clean-checkout experiment report, with two of seven and author-tree specificity.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "extends",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "a_to_b"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "a_to_b"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "644eeb09a2c6bde8122c40b8cb4a016bc5f040a15099dec4701b7152e9d523cc",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "extends",
+        "direction": "a_to_b",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "7cf4db7da32c6573cf60dc67ac35d2d0fe1e94c443c65c8fda421f1599bb6ff1",
+          "kind": "extends",
+          "direction": "a_to_b",
+          "predicate": "satisfied",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "a_to_b"
+          },
+          "roles": {
+            "a": "refined_proposition",
+            "b": "base_proposition",
+            "contrast": "same_proposition_with_material_detail"
+          },
+          "proof": {
+            "source": "a",
+            "a_modality": "fact",
+            "b_modality": "fact",
+            "conditions": "satisfied",
+            "subject": "same_referent",
+            "basis": "same_proposition_refined",
+            "rivals": [
+              {
+                "kind": "duplicates",
+                "reason": "different_commitment",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "supports",
+                "reason": "no_independent_justification",
+                "a_evidence": 0,
+                "b_evidence": 2
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:b96589036c4321346f4995725f2773088f81281b9ec0194066b1f2608389b0d4",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 159,
+                "quote": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:b96589036c4321346f4995725f2773088f81281b9ec0194066b1f2608389b0d4",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 63,
+                "quote": "Резултат от повторяемите проверки"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:2af394b378f59a097c7e1680abcee09d031939e27ace453723f65bba2ab54e76",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 65,
+                "quote": "Because the clean-checkout experiment revealed local-only passes,"
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:2af394b378f59a097c7e1680abcee09d031939e27ace453723f65bba2ab54e76",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 40,
+                "quote": "Choosing the first verification template"
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "ambiguous_primary",
+          "reading": {
+            "a": {
+              "role": "refined_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "b": {
+              "role": "base_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "link": "same_proposition_refined",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R13",
+    "a": "34.2",
+    "b": "33.3",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "Completed steps remaining visible is an observed check of preserving unrelated completed steps.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "8842873f5f71576cf68902742f85f7dca4194a13a4090dd79de3ced9e691a843",
+        "status": "suggested",
+        "reason": "semantic_interpretation_mismatch",
+        "kind": "supports",
+        "direction": "a_to_b",
+        "policy": "cg2.evidence.10.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "be57f154c4bec658c59c96acc64684d7e86261453729dc21652a3ef6eab400ec",
+          "kind": "supports",
+          "direction": "a_to_b",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "a_to_b"
+          },
+          "roles": {
+            "a": "refined_proposition",
+            "b": "base_proposition",
+            "contrast": "same_proposition_with_material_detail"
+          },
+          "proof": {
+            "source": "a",
+            "a_modality": "fact",
+            "b_modality": "requirement",
+            "conditions": "satisfied",
+            "subject": "unlinked",
+            "basis": "same_proposition_refined",
+            "rivals": [
+              {
+                "kind": "duplicates",
+                "reason": "different_commitment",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "supports",
+                "reason": "no_independent_justification",
+                "a_evidence": 0,
+                "b_evidence": 1
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:d62aa9a95ef18d842706370c514faa019a1816a8bb29d863bb97dc310fed7e5e",
+              "span": {
+                "field": "body",
+                "start_utf8": 185,
+                "end_utf8": 373,
+                "quote": "Другите завършени стъпки останаха видими, което подкрепя отделното състояние „неизвестен резултат“."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:0d2d122523f077e50e6a272a0d502bd26e190abf24485129f635d817b24f22cb",
+              "span": {
+                "field": "body",
+                "start_utf8": 178,
+                "end_utf8": 219,
+                "quote": "leaving unrelated completed steps intact."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:0d2d122523f077e50e6a272a0d502bd26e190abf24485129f635d817b24f22cb",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 32,
+                "quote": "Restart during provider response"
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "semantic_interpretation_mismatch",
+          "reading": {
+            "a": {
+              "role": "refined_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "base_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "link": "same_proposition_refined",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R14",
+    "a": "19.1",
+    "b": "18.1",
+    "kind": "supersedes",
+    "direction": "a_to_b",
+    "status": "source_supported",
+    "rationale": "November explicitly cancels August review route and supplies the local-first replacement in source context.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supersedes",
+          "direction": "b_to_a"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supersedes",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supersedes",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "29883e5ddbf217a6fa40eab0cc0aaf4c4db4008480fdf867d7aaacd46d326a3b",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "supersedes",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.10.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "78294b38bd30291ec77f259ee69c84f312883456abb9a550ecd2b448748ccdb5",
+          "kind": "supersedes",
+          "direction": "b_to_a",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "supersedes",
+            "direction": "b_to_a"
+          },
+          "roles": {
+            "a": "replaced_rule",
+            "b": "replacement_rule",
+            "contrast": "other"
+          },
+          "proof": {
+            "source": "b",
+            "a_modality": "fact",
+            "b_modality": "fact",
+            "conditions": "satisfied",
+            "subject": "explicitly_linked",
+            "basis": "explicit_displacement",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "separate_proposition",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "contradicts",
+                "reason": "can_both_hold",
+                "a_evidence": 0,
+                "b_evidence": 2
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 72,
+                "quote": "The August design sent every code review through the larger cloud model."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:df2d02a6867d983017c0fe17d693ae2800da93679838a2f4ff4b442a26064b40",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 23,
+                "quote": "Old default review path"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:522a31827cecab681867acc086239406ac08f4e8e669b2e667aeeb953f6a81a2",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 196,
+                "quote": "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел."
+              },
+              "role": "replacement"
+            }
+          ],
+          "reason": "ambiguous_primary",
+          "reading": {
+            "a": {
+              "role": "replaced_rule",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "b": {
+              "role": "replacement_rule",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "link": "explicit_replacement",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R15",
+    "a": "1.2",
+    "b": "2.3",
+    "kind": "duplicates",
+    "direction": "symmetric",
+    "status": "owner_review",
+    "rationale": "Source paraphrases are near equivalent; explicit owner actor vs passive recording could be a consequential refinement.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "duplicates",
+      "direction": "symmetric"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "extends",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "duplicates",
+          "direction": "symmetric"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "4e673f375b0772b9da7ae34e4d5fc1131bfd6ea1782a907ed70feb7e70b46276",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "extends",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "354f088cc42e2d18feeed5d5e8e5a293aa9e67ac1561e7878c54d2cf3892ddd4",
+          "kind": "extends",
+          "direction": "b_to_a",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "b_to_a"
+          },
+          "roles": {
+            "a": "base_proposition",
+            "b": "refined_proposition",
+            "contrast": "same_proposition_with_material_detail"
+          },
+          "proof": {
+            "source": "b",
+            "a_modality": "requirement",
+            "b_modality": "assertion",
+            "conditions": "satisfied",
+            "subject": "same_referent",
+            "basis": "same_proposition_refined",
+            "rivals": [
+              {
+                "kind": "duplicates",
+                "reason": "different_commitment",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "supports",
+                "reason": "no_independent_justification",
+                "a_evidence": 0,
+                "b_evidence": 1
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:8fd020d0da4db7cbdac4471d991fd0fd6475813c381eab30914ea905d4ab9497",
+              "span": {
+                "field": "body",
+                "start_utf8": 148,
+                "end_utf8": 348,
+                "quote": "Преходите се записват в устойчив журнал, за да се вижда кой агент е водил изпълнението при спиране или грешка."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:5637913fa0b4db0ed17d29426a7f4a0ff4515448394b8c3cdec7cd9fe1789f3c",
+              "span": {
+                "field": "body",
+                "start_utf8": 67,
+                "end_utf8": 197,
+                "quote": "The owner records transitions in a durable run ledger so a human can tell which agent was responsible when a run paused or failed."
+              },
+              "role": "assertion"
+            }
+          ],
+          "reason": "ambiguous_primary",
+          "reading": {
+            "a": {
+              "role": "base_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "refined_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "link": "same_proposition_refined",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R16",
+    "a": "11.1",
+    "b": "12.1",
+    "kind": "contradicts",
+    "direction": "symmetric",
+    "status": "owner_review",
+    "rationale": "Shared default company-laptop demo; offline opening vs mandatory online validation. Owner should rule on whether prior online authentication is allowed.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "relation",
+      "kind": "contradicts",
+      "direction": "symmetric"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "depends_on",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "contradicts",
+          "direction": "symmetric"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "depends_on",
+          "direction": "a_to_b"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "depends_on",
+          "direction": "a_to_b"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "1532841b8a8e8b6162474cf4c6f64c590d6c51df2d0d58170c704c962d28338b",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "depends_on",
+        "direction": "a_to_b",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "9c61504c3f0d7efdd53d1b5977cf187cb578ee939d795b24d4b5e7760c8c0766",
+          "kind": "depends_on",
+          "direction": "a_to_b",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "depends_on",
+            "direction": "a_to_b"
+          },
+          "roles": {
+            "a": "dependent_proposition",
+            "b": "necessary_prerequisite",
+            "contrast": "other"
+          },
+          "proof": {
+            "source": "a",
+            "a_modality": "prohibition",
+            "b_modality": "requirement",
+            "conditions": "satisfied",
+            "subject": "same_referent",
+            "basis": "necessary_precondition",
+            "rivals": [
+              {
+                "kind": "derived_from",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "supports",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 2
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:bc9c7dbf8266f2041269f92b23c67fa4d63e75d0e6eb81adbdf741beea14463e",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 252,
+                "quote": "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:bc9c7dbf8266f2041269f92b23c67fa4d63e75d0e6eb81adbdf741beea14463e",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 57,
+                "quote": "Студен старт на демонстрацията"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:426ca9c82c7c3a99212f4de5158bda201be16150b89082a404dd8570a14b4cdb",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 118,
+                "quote": "The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:426ca9c82c7c3a99212f4de5158bda201be16150b89082a404dd8570a14b4cdb",
+              "span": {
+                "field": "body",
+                "start_utf8": 119,
+                "end_utf8": 191,
+                "quote": "This baseline applies to the default demo profile on the company laptop."
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "ambiguous_primary",
+          "reading": {
+            "a": {
+              "role": "governed_action",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "b": {
+              "role": "required_condition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "link": "action_forbidden_without_condition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R17",
+    "a": "3.1",
+    "b": "32.1",
+    "kind": "depends_on",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Checkpoint prerequisite and journal-recovery waiting are compatible, but waiting is not itself the checkpoint prerequisite.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "depends_on",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "depends_on",
+          "direction": "a_to_b"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "depends_on",
+          "direction": "a_to_b"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "9076abe0fdfe790229416b5afe0bd480958d839349a371218981bfb727eac507",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "depends_on",
+        "direction": "a_to_b",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "883844c93faaf742221c67a4e523dae625e3f4f8ad696145ddc5779e3b8f49cc",
+          "kind": "depends_on",
+          "direction": "a_to_b",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "depends_on",
+            "direction": "a_to_b"
+          },
+          "roles": {
+            "a": "dependent_proposition",
+            "b": "necessary_prerequisite",
+            "contrast": "other"
+          },
+          "proof": {
+            "source": "a",
+            "a_modality": "possibility",
+            "b_modality": "requirement",
+            "conditions": "satisfied",
+            "subject": "uncertain",
+            "basis": "necessary_precondition",
+            "rivals": [
+              {
+                "kind": "derived_from",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "supports",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 1
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:f69d9638bbacbd7ae5dbae6a8e8ffe4519ae37cd8e50fbfd424012853fb2591f",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 99,
+                "quote": "A worker may hand a run to a replacement only after the run ledger contains a committed checkpoint."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:021a61c2629c5e66b76beec0d1798c51928b20d3896beb09fab9f143a4aec967",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 208,
+                "quote": "Ако работникът загуби връзка преди запис на контролната точка, новият работник чака възстановяването на журнала."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:021a61c2629c5e66b76beec0d1798c51928b20d3896beb09fab9f143a4aec967",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 59,
+                "quote": "Отказ при незавършено предаване"
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "ambiguous_primary",
+          "reading": {
+            "a": {
+              "role": "governed_action",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "required_condition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "link": "action_forbidden_without_condition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R18",
+    "a": "6.1",
+    "b": "7.1",
+    "kind": "extends",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Recording provenance vs excluding invalid entries are separate obligations, not automatically refinement.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "failure": null,
+      "relation": null
+    }
+  },
+  {
+    "id": "R19",
+    "a": "21.2",
+    "b": "22.2",
+    "kind": "extends",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Moved-file branch overlaps cached permission rule; scope and permission-vs-action commitments differ.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "f172af6616f65fca08d936e24ed264cb8b25eb10701e83870459ae0ef07311a1",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "extends",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.10.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "88c67289ce78c5a37ab657b36bc1f77e99f3b3f2f9664177999d86ed08c6df3d",
+          "kind": "extends",
+          "direction": "b_to_a",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "b_to_a"
+          },
+          "roles": {
+            "a": "base_proposition",
+            "b": "refined_proposition",
+            "contrast": "same_proposition_with_material_detail"
+          },
+          "proof": {
+            "source": "b",
+            "a_modality": "prohibition",
+            "b_modality": "assertion",
+            "conditions": "satisfied",
+            "subject": "unlinked",
+            "basis": "same_proposition_refined",
+            "rivals": [
+              {
+                "kind": "duplicates",
+                "reason": "different_commitment",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "derived_from",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "supports",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 1
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:e7fefa5f109bd87240e6018d69ce87562ff886761d118edbf703fc66270cfe45",
+              "span": {
+                "field": "body",
+                "start_utf8": 232,
+                "end_utf8": 329,
+                "quote": "Преместен файл не се отваря от стария работен процес."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:bf8b3698ca8f3f99363fbfc01787837f61e8ca564d8e2637b8308d7f7b49c99a",
+              "span": {
+                "field": "body",
+                "start_utf8": 109,
+                "end_utf8": 210,
+                "quote": "Cached search results do not carry permission forward after a document is moved or access is revoked."
+              },
+              "role": "assertion"
+            }
+          ],
+          "reason": "ambiguous_primary",
+          "reading": {
+            "a": {
+              "role": "base_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "refined_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "link": "same_proposition_refined",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R20",
+    "a": "19.3",
+    "b": "17.3",
+    "kind": "depends_on",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Concrete task confirmation plausibly prerequisite, but endpoint is an obligation to confirm rather than a confirmed event.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "depends_on",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "depends_on",
+          "direction": "a_to_b"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "depends_on",
+          "direction": "a_to_b"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "b003f5220d52b0a352b2639136d17487a73af727ca32b2d4179110edf398bc0c",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "depends_on",
+        "direction": "a_to_b",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "c094ed48b626e95e29fb249ed87a322adfdb134b00de77796a5ecae85963aee2",
+          "kind": "depends_on",
+          "direction": "a_to_b",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "depends_on",
+            "direction": "a_to_b"
+          },
+          "roles": {
+            "a": "dependent_proposition",
+            "b": "necessary_prerequisite",
+            "contrast": "other"
+          },
+          "proof": {
+            "source": "a",
+            "a_modality": "requirement",
+            "b_modality": "requirement",
+            "conditions": "satisfied",
+            "subject": "explicitly_linked",
+            "basis": "necessary_precondition",
+            "rivals": [
+              {
+                "kind": "derived_from",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "supports",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 1
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+              "span": {
+                "field": "body",
+                "start_utf8": 197,
+                "end_utf8": 411,
+                "quote": "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+              "span": {
+                "field": "body",
+                "start_utf8": 139,
+                "end_utf8": 346,
+                "quote": "Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:c193a338acd876a25e836b69e0a4b9baff99b6a31967ab0fe881bdc568455d50",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 75,
+                "quote": "Граница на съгласието при облачна заявка"
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "ambiguous_primary",
+          "reading": {
+            "a": {
+              "role": "governed_action",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "required_condition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "link": "action_forbidden_without_condition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R21",
+    "a": "34.1",
+    "b": "33.1",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Test observes preserved identifier and non-repeat, not preservation of reservation; compound target only partly tested.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "2df2b6972220c6db52e15c6c2f7bc44cf4341d8e6b9b97f74bde70592b7945cf",
+        "status": "suggested",
+        "reason": "grounded",
+        "kind": "supports",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.10.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "3412fa756ae84b9d325b8d184ec69f90cc0ebdaf50e3f656aef567f97ee5996a",
+          "kind": "supports",
+          "direction": "b_to_a",
+          "predicate": "satisfied",
+          "applicability": "satisfied",
+          "primary": "satisfied",
+          "independent": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "b_to_a"
+          },
+          "roles": {
+            "a": "supported_proposition",
+            "b": "empirical_evidence",
+            "contrast": "distinct_evidence_for_proposition"
+          },
+          "proof": {
+            "source": "b",
+            "a_modality": "requirement",
+            "b_modality": "fact",
+            "conditions": "satisfied",
+            "subject": "same_referent",
+            "basis": "relevant_independent_evidence",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "separate_proposition",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "depends_on",
+                "reason": "can_hold_without_target",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 2
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:803531e70dee83739e19715a3d69ba61709c4f624c99019829a16e5ed34ce29e",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 89,
+                "quote": "If the application stops after dispatch, preserve the attempt identifier and reservation."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:803531e70dee83739e19715a3d69ba61709c4f624c99019829a16e5ed34ce29e",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 32,
+                "quote": "Restart during provider response"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:cdc77c98416b1bcff4f17fe11e67617573f3678e68a1df76ea60967c2cfad5fb",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 184,
+                "quote": "При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката."
+              },
+              "role": "premise"
+            }
+          ],
+          "reason": "grounded",
+          "reading": {
+            "a": {
+              "role": "supported_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "b": {
+              "role": "observed_evidence",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "link": "observation_bears_on_separate_proposition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R22",
+    "a": "34.3",
+    "b": "33.2",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Source explicitly mentions support for unknown-result state, but extraction changes support rationale into uncertain existence assertion.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "1a26af30d73607b19580adc41a19b8543dd9ca7e9e6a5da4562820499312d24f",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "extends",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.10.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "cf250495c838f7d4646e57f198202b83052607e1365db79e58a6a7115c2c1981",
+          "kind": "extends",
+          "direction": "b_to_a",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "b_to_a"
+          },
+          "roles": {
+            "a": "base_proposition",
+            "b": "refined_proposition",
+            "contrast": "same_proposition_with_material_detail"
+          },
+          "proof": {
+            "source": "b",
+            "a_modality": "hypothesis",
+            "b_modality": "requirement",
+            "conditions": "satisfied",
+            "subject": "unlinked",
+            "basis": "same_proposition_refined",
+            "rivals": [
+              {
+                "kind": "duplicates",
+                "reason": "different_commitment",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "supports",
+                "reason": "no_independent_justification",
+                "a_evidence": 0,
+                "b_evidence": 2
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:52e5ee96b7d9e0bf31741e843ea15f333158ff008b8661cacf54d47c5ca37347",
+              "span": {
+                "field": "body",
+                "start_utf8": 185,
+                "end_utf8": 373,
+                "quote": "Другите завършени стъпки останаха видими, което подкрепя отделното състояние „неизвестен резултат“."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:52e5ee96b7d9e0bf31741e843ea15f333158ff008b8661cacf54d47c5ca37347",
+              "span": {
+                "field": "body",
+                "start_utf8": 185,
+                "end_utf8": 261,
+                "quote": "Другите завършени стъпки останаха видими"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:54a66994e3d3600db7e49c747b5771e8763690879e97a36cce2570d6c6be31b0",
+              "span": {
+                "field": "body",
+                "start_utf8": 90,
+                "end_utf8": 177,
+                "quote": "On restart, mark the result uncertain until a response or an operator can reconcile it,"
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:54a66994e3d3600db7e49c747b5771e8763690879e97a36cce2570d6c6be31b0",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 32,
+                "quote": "Restart during provider response"
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "ambiguous_primary",
+          "reading": {
+            "a": {
+              "role": "base_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "b": {
+              "role": "refined_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "link": "same_proposition_refined",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R23",
+    "a": "27.1",
+    "b": "28.3",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Experiment finding can motivate decision but does not independently prove its claimed causal origin.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "grounded",
+    "earliest_stop": "P4_grounded",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "18854bc3a0b61544a0f338f0ec9993ed845e5c3f69ca6af2b943bd93d06e2cf4",
+        "status": "suggested",
+        "reason": "grounded",
+        "kind": "supports",
+        "direction": "a_to_b",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "f2cfc1a5409c3d03ebc19a7405c283c8dc686bd90f7b61abaf88cc0ba946ddb5",
+          "kind": "supports",
+          "direction": "a_to_b",
+          "predicate": "satisfied",
+          "applicability": "satisfied",
+          "primary": "satisfied",
+          "independent": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "a_to_b"
+          },
+          "roles": {
+            "a": "empirical_evidence",
+            "b": "supported_proposition",
+            "contrast": "distinct_evidence_for_proposition"
+          },
+          "proof": {
+            "source": "a",
+            "a_modality": "fact",
+            "b_modality": "assertion",
+            "conditions": "satisfied",
+            "subject": "explicitly_linked",
+            "basis": "relevant_independent_evidence",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "separate_proposition",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "depends_on",
+                "reason": "can_hold_without_target",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 2
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:b96589036c4321346f4995725f2773088f81281b9ec0194066b1f2608389b0d4",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 159,
+                "quote": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора."
+              },
+              "role": "premise"
+            },
+            {
+              "claim": "cg2:b96589036c4321346f4995725f2773088f81281b9ec0194066b1f2608389b0d4",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 63,
+                "quote": "Резултат от повторяемите проверки"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:3d578e1e2183c1e1894107eaace5ae4eeaa4d1cd180e6f7edca6cfa5d1255dbc",
+              "span": {
+                "field": "body",
+                "start_utf8": 163,
+                "end_utf8": 247,
+                "quote": "That decision comes from the experiment rather than a preference for longer reports."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:3d578e1e2183c1e1894107eaace5ae4eeaa4d1cd180e6f7edca6cfa5d1255dbc",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 40,
+                "quote": "Choosing the first verification template"
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "grounded",
+          "reading": {
+            "a": {
+              "role": "observed_evidence",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "b": {
+              "role": "supported_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "link": "observation_bears_on_separate_proposition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R24",
+    "a": "27.3",
+    "b": "28.1",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Explicit formation lineage makes derived_from in reverse direction a stronger primary label than supports.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "grounded",
+    "earliest_stop": "P4_grounded",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "7cc6f0b110264690bc8aa02d59ece90c555414386df2649accb16ad98f6c1ab7",
+        "status": "suggested",
+        "reason": "grounded",
+        "kind": "supports",
+        "direction": "a_to_b",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "e0f804e21cd2f25629fc7d2f133e24ca5563cccebf03a44265feb98077a7652b",
+          "kind": "supports",
+          "direction": "a_to_b",
+          "predicate": "satisfied",
+          "applicability": "satisfied",
+          "primary": "satisfied",
+          "independent": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "a_to_b"
+          },
+          "roles": {
+            "a": "empirical_evidence",
+            "b": "supported_proposition",
+            "contrast": "distinct_evidence_for_proposition"
+          },
+          "proof": {
+            "source": "a",
+            "a_modality": "assertion",
+            "b_modality": "requirement",
+            "conditions": "satisfied",
+            "subject": "explicitly_linked",
+            "basis": "relevant_independent_evidence",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "separate_proposition",
+                "a_evidence": 0,
+                "b_evidence": 3
+              },
+              {
+                "kind": "depends_on",
+                "reason": "can_hold_without_target",
+                "a_evidence": 0,
+                "b_evidence": 3
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 3
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:a2790ec94ba48d2089f0a5d404152638636724c2f0a0d7b9ab32da66290cb7e8",
+              "span": {
+                "field": "body",
+                "start_utf8": 160,
+                "end_utf8": 356,
+                "quote": "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+              },
+              "role": "premise"
+            },
+            {
+              "claim": "cg2:a2790ec94ba48d2089f0a5d404152638636724c2f0a0d7b9ab32da66290cb7e8",
+              "span": {
+                "field": "body",
+                "start_utf8": 160,
+                "end_utf8": 227,
+                "quote": "При чисто копие и двете се провалиха,"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:a2790ec94ba48d2089f0a5d404152638636724c2f0a0d7b9ab32da66290cb7e8",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 63,
+                "quote": "Резултат от повторяемите проверки"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:fce8752f8c1c90411dbd13aeb52a464de501165c212af3aa7167ad42ff2fa397",
+              "span": {
+                "field": "body",
+                "start_utf8": 66,
+                "end_utf8": 162,
+                "quote": "the first review template should ask for the command, source revision, and exit status together."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:fce8752f8c1c90411dbd13aeb52a464de501165c212af3aa7167ad42ff2fa397",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 65,
+                "quote": "Because the clean-checkout experiment revealed local-only passes,"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:fce8752f8c1c90411dbd13aeb52a464de501165c212af3aa7167ad42ff2fa397",
+              "span": {
+                "field": "body",
+                "start_utf8": 163,
+                "end_utf8": 247,
+                "quote": "That decision comes from the experiment rather than a preference for longer reports."
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:fce8752f8c1c90411dbd13aeb52a464de501165c212af3aa7167ad42ff2fa397",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 40,
+                "quote": "Choosing the first verification template"
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "grounded",
+          "reading": {
+            "a": {
+              "role": "observed_evidence",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0,
+                1
+              ]
+            },
+            "b": {
+              "role": "supported_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0,
+                1,
+                2
+              ]
+            },
+            "link": "observation_bears_on_separate_proposition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R25",
+    "a": "28.2",
+    "b": "27.2",
+    "kind": "extends",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Same experiment likely, but pronoun resolution and which proposition refines which need adjudication.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "extends",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "1389247a6ffc01c2a9f4c58584ca6fa188df796fea5de97e569dfcd8922e3ceb",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "extends",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "2289413629db5becf73fdfb6b3095fc0d4d093f6c7eb754a8bee71f9de98492a",
+          "kind": "extends",
+          "direction": "b_to_a",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "b_to_a"
+          },
+          "roles": {
+            "a": "base_proposition",
+            "b": "refined_proposition",
+            "contrast": "same_proposition_with_material_detail"
+          },
+          "proof": {
+            "source": "b",
+            "a_modality": "fact",
+            "b_modality": "fact",
+            "conditions": "satisfied",
+            "subject": "unlinked",
+            "basis": "same_proposition_refined",
+            "rivals": [
+              {
+                "kind": "duplicates",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "derived_from",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "supports",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 2
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:2af394b378f59a097c7e1680abcee09d031939e27ace453723f65bba2ab54e76",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 65,
+                "quote": "Because the clean-checkout experiment revealed local-only passes,"
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:2af394b378f59a097c7e1680abcee09d031939e27ace453723f65bba2ab54e76",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 40,
+                "quote": "Choosing the first verification template"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:4fe08ebe7c3ca934ef8e80226c0e16101c4618efaf568de308e647530d4a260b",
+              "span": {
+                "field": "body",
+                "start_utf8": 160,
+                "end_utf8": 356,
+                "quote": "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:4fe08ebe7c3ca934ef8e80226c0e16101c4618efaf568de308e647530d4a260b",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 63,
+                "quote": "Резултат от повторяемите проверки"
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "ambiguous_primary",
+          "reading": {
+            "a": {
+              "role": "base_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "b": {
+              "role": "refined_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "link": "same_proposition_refined",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R26",
+    "a": "27.1",
+    "b": "26.2",
+    "kind": "supports",
+    "direction": "a_to_b",
+    "status": "owner_review",
+    "rationale": "Failed checks can justify publication gates, but tests failing is distinct from checks being unavailable.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "58f7bc39cc3153d7bf4370f8836aa4222b1e175bf78bd368562db2af53a82475",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "supports",
+        "direction": "a_to_b",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "a22539f09cdba5997cf092c9a23661be97872cc0da2e043feae31274dc288466",
+          "kind": "supports",
+          "direction": "a_to_b",
+          "predicate": "satisfied",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "supports",
+            "direction": "a_to_b"
+          },
+          "roles": {
+            "a": "empirical_evidence",
+            "b": "supported_proposition",
+            "contrast": "distinct_evidence_for_proposition"
+          },
+          "proof": {
+            "source": "a",
+            "a_modality": "fact",
+            "b_modality": "possibility",
+            "conditions": "satisfied",
+            "subject": "unlinked",
+            "basis": "relevant_independent_evidence",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "separate_proposition",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "depends_on",
+                "reason": "can_hold_without_target",
+                "a_evidence": 0,
+                "b_evidence": 2
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 2
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:b96589036c4321346f4995725f2773088f81281b9ec0194066b1f2608389b0d4",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 159,
+                "quote": "Две от седем промени в правилата за компилация минаха само в работното дърво на автора."
+              },
+              "role": "premise"
+            },
+            {
+              "claim": "cg2:b96589036c4321346f4995725f2773088f81281b9ec0194066b1f2608389b0d4",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 63,
+                "quote": "Резултат от повторяемите проверки"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:989cf2603c314ff6da6c90c8cbd1e29ba77a4041b4d5ffd5223b12aa70f992c2",
+              "span": {
+                "field": "body",
+                "start_utf8": 133,
+                "end_utf8": 197,
+                "quote": "The proposal may stay in draft while the checks are unavailable."
+              },
+              "role": "assertion"
+            }
+          ],
+          "reason": "ambiguous_primary",
+          "reading": {
+            "a": {
+              "role": "observed_evidence",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "b": {
+              "role": "supported_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "link": "observation_bears_on_separate_proposition",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R27",
+    "a": "35.1",
+    "b": "39.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Meeting room vs succulent watering: distinct subjects and predicates.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "failure": null,
+      "relation": null
+    }
+  },
+  {
+    "id": "R28",
+    "a": "36.1",
+    "b": "40.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Onboarding language tests vs release business hours.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "no_relation"
+    },
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "S2_no_relation",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "failure": null,
+      "relation": null
+    }
+  },
+  {
+    "id": "R29",
+    "a": "23.2",
+    "b": "24.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Redacted support traces vs local training files; source24 explicitly excludes platform telemetry.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": false,
+    "s1": null,
+    "s2": null,
+    "native_status": null,
+    "native_reason": null,
+    "earliest_stop": "candidate_selection",
+    "final": {
+      "observed": false,
+      "s1": null,
+      "s2": null,
+      "effective": null,
+      "failure": null,
+      "relation": null
+    }
+  },
+  {
+    "id": "R30",
+    "a": "8.4",
+    "b": "26.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Search hits cannot establish dependencies; clean build tests are a separate rule, not its refinement.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "extends",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "semantic_interpretation_mismatch",
+    "earliest_stop": "P4_semantic_interpretation_mismatch",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "47894a2b6da268eb07ce7a27ad190c3c839648da491e519f31d543d6a2322092",
+        "status": "suggested",
+        "reason": "semantic_interpretation_mismatch",
+        "kind": "extends",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "4e80aea4b81fe1e7d4da110a41f45613d3d8044090974298d8ef34580de0f44a",
+          "kind": "extends",
+          "direction": "b_to_a",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "no_relation"
+          },
+          "roles": {
+            "a": "other",
+            "b": "other",
+            "contrast": "other"
+          },
+          "proof": null,
+          "evidence": [
+            {
+              "claim": "cg2:df977738bfeeea6060ccb2d4c34edaa33f5bc017b10dd4affc99167ef9812718",
+              "span": {
+                "field": "body",
+                "start_utf8": 219,
+                "end_utf8": 251,
+                "quote": "does not establish a dependency."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:59973273e15abd6d5a722b5516769b167a971b75de0cf88cb005f6080446940e",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 132,
+                "quote": "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+              },
+              "role": "assertion"
+            }
+          ],
+          "reason": "semantic_interpretation_mismatch",
+          "reading": {
+            "a": {
+              "role": "other",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "other",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "link": "distinct",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R31",
+    "a": "25.2",
+    "b": "21.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Retaining a trace does not establish current source-read authorization.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "a_to_b"
+    },
+    "native_status": "suggested",
+    "native_reason": "semantic_interpretation_mismatch",
+    "earliest_stop": "P4_semantic_interpretation_mismatch",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "a_to_b"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "a8256a394c6ef4706ff36805cdacb35da1bc5cae6e32595022a64546fd45a8f4",
+        "status": "suggested",
+        "reason": "semantic_interpretation_mismatch",
+        "kind": "supports",
+        "direction": "a_to_b",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "bf442f78e49649aac5e5014a0548e38caa8b718094dceb9793876bc6cff20de1",
+          "kind": "supports",
+          "direction": "a_to_b",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "no_relation"
+          },
+          "roles": {
+            "a": "other",
+            "b": "other",
+            "contrast": "other"
+          },
+          "proof": null,
+          "evidence": [
+            {
+              "claim": "cg2:c51c8530ae1085522227212486e04419da9fa47e6c787e7aa62d4e9ed5c9569c",
+              "span": {
+                "field": "body",
+                "start_utf8": 118,
+                "end_utf8": 149,
+                "quote": "The run kept its earlier trace,"
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:c51c8530ae1085522227212486e04419da9fa47e6c787e7aa62d4e9ed5c9569c",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 34,
+                "quote": "Isolation test with a moved source"
+              },
+              "role": "context"
+            },
+            {
+              "claim": "cg2:e0dd156a30b43eb05aa6829649873506ef62d0ca68c1be9ad546e40aae6aa7ae",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 108,
+                "quote": "An agent may read a source only while the project still owns it and the workspace permission remains active."
+              },
+              "role": "assertion"
+            }
+          ],
+          "reason": "semantic_interpretation_mismatch",
+          "reading": {
+            "a": {
+              "role": "other",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "b": {
+              "role": "other",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "link": "distinct",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R32",
+    "a": "9.2",
+    "b": "7.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Graph-link revalidation vs memory-entry provenance; neither entails the other.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "duplicates",
+      "direction": "symmetric"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "duplicates",
+          "direction": "symmetric"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "duplicates",
+          "direction": "symmetric"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "5d068d89555f83baeac76921ac5f9a9f9ea56f6b972537a989fef959ffcab611",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "duplicates",
+        "direction": "symmetric",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "02ea095b54b5ea4d136e35fa9dec811280b59c8c151812b3e19dd66cc568b172",
+          "kind": "duplicates",
+          "direction": "symmetric",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "duplicates",
+            "direction": "symmetric"
+          },
+          "roles": {
+            "a": "equivalent_proposition",
+            "b": "equivalent_proposition",
+            "contrast": "other"
+          },
+          "proof": {
+            "source": null,
+            "a_modality": "fact",
+            "b_modality": "assertion",
+            "conditions": "satisfied",
+            "subject": "unlinked",
+            "basis": "equivalent_commitments",
+            "rivals": [
+              {
+                "kind": "extends",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "supports",
+                "reason": "unresolved",
+                "a_evidence": 0,
+                "b_evidence": 1
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:d4551afad91d1a6e7e57b40908564e61ecd3cd67525813ecd943ea2ae028cb60",
+              "span": {
+                "field": "body",
+                "start_utf8": 169,
+                "end_utf8": 353,
+                "quote": "Текущият изглед показва връзката едва след проверка спрямо новия текст, дори заглавието да е същото."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:1d6a99295bfadee5e65ae7f56014b7251ac9dc9ed90734f7647ee550ae198b72",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 221,
+                "quote": "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично."
+              },
+              "role": "assertion"
+            }
+          ],
+          "reason": "ambiguous_primary",
+          "reading": {
+            "a": {
+              "role": "equivalent_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "equivalent_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "link": "equivalent_commitments",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R33",
+    "a": "19.3",
+    "b": "17.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Unresolved-only cloud escalation vs settings not granting consent: separate policy propositions.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "extends",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "ambiguous_primary",
+    "earliest_stop": "P4_ambiguous_primary",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "extends",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "93182df510cbad9ff8d5aa25bd3ce567aa848bff8046ce65801181a07613004d",
+        "status": "suggested",
+        "reason": "ambiguous_primary",
+        "kind": "extends",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "2b25fe38b69d6df8a55cadf872abb7063ab39fcee2bc2c6c7eff5f55d2d1d94f",
+          "kind": "extends",
+          "direction": "b_to_a",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": {
+            "outcome": "relation",
+            "kind": "extends",
+            "direction": "b_to_a"
+          },
+          "roles": {
+            "a": "base_proposition",
+            "b": "refined_proposition",
+            "contrast": "same_proposition_with_material_detail"
+          },
+          "proof": {
+            "source": "b",
+            "a_modality": "requirement",
+            "b_modality": "assertion",
+            "conditions": "satisfied",
+            "subject": "unlinked",
+            "basis": "same_proposition_refined",
+            "rivals": [
+              {
+                "kind": "duplicates",
+                "reason": "different_commitment",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "derived_from",
+                "reason": "no_inference_lineage",
+                "a_evidence": 0,
+                "b_evidence": 1
+              },
+              {
+                "kind": "supports",
+                "reason": "no_independent_justification",
+                "a_evidence": 0,
+                "b_evidence": 1
+              }
+            ]
+          },
+          "evidence": [
+            {
+              "claim": "cg2:2699114c0f592c2073304407ca269f8b85d938148057b746bf15d8308ee46549",
+              "span": {
+                "field": "body",
+                "start_utf8": 197,
+                "end_utf8": 411,
+                "quote": "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 138,
+                "quote": "Изборът на облачен модел в настройките не е разрешение да изпратим файлове."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:54982ac8f5bca90ecf84486bae0c217a905b041046e2cfaa84bf27041a1f370a",
+              "span": {
+                "field": "title",
+                "start_utf8": 0,
+                "end_utf8": 75,
+                "quote": "Граница на съгласието при облачна заявка"
+              },
+              "role": "context"
+            }
+          ],
+          "reason": "ambiguous_primary",
+          "reading": {
+            "a": {
+              "role": "base_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "refined_proposition",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": [
+                0
+              ]
+            },
+            "link": "same_proposition_refined",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "R34",
+    "a": "26.2",
+    "b": "5.1",
+    "kind": "no_relation",
+    "direction": "symmetric",
+    "status": "negative_control",
+    "rationale": "Worker occupancy does not establish build-proposal draft retention when checks are unavailable.",
+    "adjudication": "Single-assistant source review; not a human-validated benchmark",
+    "selected": true,
+    "s1": {
+      "outcome": "no_relation"
+    },
+    "s2": {
+      "outcome": "relation",
+      "kind": "supports",
+      "direction": "b_to_a"
+    },
+    "native_status": "suggested",
+    "native_reason": "semantic_interpretation_mismatch",
+    "earliest_stop": "P4_semantic_interpretation_mismatch",
+    "final": {
+      "observed": true,
+      "s1": {
+        "state": "classified",
+        "detail": {
+          "outcome": "no_relation"
+        }
+      },
+      "s2": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "effective": {
+        "state": "classified",
+        "detail": {
+          "outcome": "relation",
+          "kind": "supports",
+          "direction": "b_to_a"
+        }
+      },
+      "failure": null,
+      "relation": {
+        "id": "7f440d056ac16cbb6982a43fd69c92ec37034e973a85ab99db7d9dcaf3801096",
+        "status": "suggested",
+        "reason": "semantic_interpretation_mismatch",
+        "kind": "supports",
+        "direction": "b_to_a",
+        "policy": "cg2.evidence.9.muse-diagnostic.1",
+        "assessment": {
+          "attempt": "99030e8763a81b832abfc287ba98c2b25ac2f728293ea4a7be7c1ca9af3726cc",
+          "kind": "supports",
+          "direction": "b_to_a",
+          "predicate": "uncertain",
+          "applicability": "satisfied",
+          "primary": "uncertain",
+          "independent": null,
+          "roles": {
+            "a": "uncertain",
+            "b": "uncertain",
+            "contrast": "ambiguous"
+          },
+          "proof": null,
+          "evidence": [
+            {
+              "claim": "cg2:989cf2603c314ff6da6c90c8cbd1e29ba77a4041b4d5ffd5223b12aa70f992c2",
+              "span": {
+                "field": "body",
+                "start_utf8": 133,
+                "end_utf8": 197,
+                "quote": "The proposal may stay in draft while the checks are unavailable."
+              },
+              "role": "assertion"
+            },
+            {
+              "claim": "cg2:023c6d90762227bc165b4ebb8617f123fa6a11e9aac4189c58c6466bae6879d4",
+              "span": {
+                "field": "body",
+                "start_utf8": 0,
+                "end_utf8": 87,
+                "quote": "In the October replay, long code checks occupied all three worker slots for 19 minutes."
+              },
+              "role": "assertion"
+            }
+          ],
+          "reason": "semantic_interpretation_mismatch",
+          "reading": {
+            "a": {
+              "role": "governed_action",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "b": {
+              "role": "sufficient_trigger",
+              "assertion": 0,
+              "additional_assertions": [],
+              "context": []
+            },
+            "link": "condition_sufficient_only",
+            "scope": "applicable"
+          }
+        }
+      }
+    }
+  }
+]

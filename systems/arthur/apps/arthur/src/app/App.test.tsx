@@ -17,8 +17,20 @@ describe("App shell", () => {
     expect(within(nav()).getAllByRole("button").map((b) => b.textContent?.replace(/\d+$/, ""))).toEqual(["Home", "Ideas", "Connections", "Evolution", "Review", "Ask ArthurCtrl K"]);
     expect(within(screen.getByRole("navigation", { name: "Secondary" })).getByRole("button", { name: "Settings" })).toBeTruthy();
     expect(within(nav()).getByRole("button", { name: "Home" }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getByText("Arthur", { selector: "b" })).toBeTruthy();
+    expect(screen.getByText("Arthur Studio", { selector: "b" })).toBeTruthy();
     expect(await screen.findByLabelText("Thought")).toBeTruthy();
+  });
+
+  it("opens an Inbox-only install whose native config reports no default embedding as null", async () => {
+    // The native layer serializes an unset default as `null`; the preview client omits the field.
+    const client = createPreviewClient({ distillation: NOTHING });
+    const read = client.getAiConfig;
+    client.getAiConfig = async () => ({ ...(await read()), defaultGraphEmbedding: null });
+    renderApp(client);
+
+    expect(await screen.findByLabelText("Thought")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Settings" })).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "Setup progress" })).toBeNull();
   });
 
   it("shows Ask Arthur in the rail but not the long product name in everyday chrome", () => {
@@ -43,6 +55,44 @@ describe("App shell", () => {
     }
     fireEvent.click(screen.getByRole("button", { name: "Home" }));
     expect(await screen.findByLabelText("Thought")).toBeTruthy();
+  });
+
+  it("switches between the Studio and Trinity workspaces for the same project", async () => {
+    const client = createPreviewClient();
+    const project = await client.createProject("Bean Shop");
+    await client.setActiveProject(project.id);
+    const nexusStudio = vi.fn<NonNullable<ArthurClient["nexusStudio"]>>().mockResolvedValue({
+      run: null, latestExport: null,
+      defaults: { nodePath: "/node", cliPath: "/nexus.cjs", projectsRoot: "/Projects", workspace: "", promptPath: "" },
+    });
+    renderApp({ ...client, nexusStudio }, "connections");
+    await screen.findByRole("heading", { name: "Connections", level: 1 });
+    expect(within(nav()).queryByRole("button", { name: "Arthur Trinity" })).toBeNull();
+
+    const switcher = screen.getByRole("button", { name: "Arthur Studio" });
+    switcher.focus();
+    fireEvent.click(switcher);
+    const options = screen.getByRole("group", { name: "Switch workspace" });
+    expect(within(options).getByRole("button", { name: /^Arthur Studio/ }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(switcher, { key: "Escape" });
+    expect(screen.queryByRole("group", { name: "Switch workspace" })).toBeNull();
+    expect(document.activeElement).toBe(switcher);
+    fireEvent.click(switcher);
+    fireEvent.click(within(options).getByRole("button", { name: /^Arthur Trinity/ }));
+
+    expect(await screen.findByRole("heading", { name: "Arthur Trinity", level: 1 })).toBeTruthy();
+    expect(screen.queryByRole("navigation", { name: "Primary" })).toBeNull();
+    await waitFor(() => expect(nexusStudio).toHaveBeenCalledWith(project.id, { kind: "load" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Settings" }));
+    await screen.findByRole("heading", { name: "Settings", level: 1 });
+    fireEvent.click(screen.getByRole("button", { name: "Arthur Trinity" }));
+    fireEvent.click(within(options).getByRole("button", { name: /^Arthur Trinity/ }));
+    expect(await screen.findByRole("heading", { name: "Arthur Trinity", level: 1 })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Arthur Trinity" }));
+    fireEvent.click(within(options).getByRole("button", { name: /^Arthur Studio/ }));
+    expect(await screen.findByRole("heading", { name: "Connections", level: 1 })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Project: Bean Shop" })).toBeTruthy();
   });
 
   it("counts ideas next to Ideas", async () => {

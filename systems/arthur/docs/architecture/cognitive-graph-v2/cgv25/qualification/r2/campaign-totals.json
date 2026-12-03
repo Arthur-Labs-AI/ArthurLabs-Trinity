@@ -1,0 +1,20 @@
+{
+  "label": "whole r2 profile: cold run + 6 edit cycles + cancel test + kill/resume",
+  "muse_dispatches_by_operation": {
+    "cg25.reasoner.muse.1": 84
+  },
+  "muse_tokens": {
+    "in": 226095,
+    "out": 56580
+  },
+  "go_allowance": 0.019567,
+  "drex_dispatch_events": 294,
+  "drex_input_tokens": 2899357,
+  "embedding_requests": 49,
+  "embedding_tokens": 7290,
+  "settled_steps": 715,
+  "reported_usd": 0.121264,
+  "unresolved_usd": 0.03146,
+  "unsettled_step_holds": 7,
+  "unsettled_reserved_usd": 0.84
+}

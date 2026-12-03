@@ -45,7 +45,7 @@ describe("Home composer: text capture", () => {
 
     expect(await screen.findByText("benchmark EMG latency")).toBeTruthy();
     expect(createCapture).toHaveBeenCalledExactlyOnceWith({ source: "text", content: "  benchmark EMG latency  ", projectId: INBOX_PROJECT_ID });
-    expect(thought().value).toBe("");
+    await waitFor(() => expect(thought().value).toBe(""));
   });
 
   it("captures with Ctrl+Enter from the keyboard", async () => {
@@ -189,8 +189,8 @@ describe("Home composer: voice capture", () => {
     fireEvent.click(stopButton());
     await screen.findByText("Preview voice capture.");
 
-    expect(start).toHaveBeenCalledExactlyOnceWith();
-    expect(finish).toHaveBeenCalledExactlyOnceWith(INBOX_PROJECT_ID); // the capture goes into the active project
+    expect(start).toHaveBeenCalledExactlyOnceWith(INBOX_PROJECT_ID, "en");
+    expect(finish).toHaveBeenCalledExactlyOnceWith(); // the capture goes into the active project
   });
 
   it("discards an in-progress recording when the app goes away", async () => {

@@ -7,15 +7,14 @@ import type { Invoke } from "./tauri-ipc";
 const androidEnv = { isTauri: true, tauriPlatform: "android" };
 const desktopEnv = { isTauri: true, tauriPlatform: "linux" };
 
-const SECRET = "ts-SECRET-must-never-come-back-71";
-const provider = (consented: boolean, has: boolean, version: string) => ({ provider: "TypeSafe", consented, hasCredential: has, disclosureVersion: version, disclosure: ["a plain sentence"] });
+const provider = (consented: boolean, has: boolean, version: string, name = "OpenAI") => ({ provider: name, consented, hasCredential: has, disclosureVersion: version, disclosure: ["a plain sentence"] });
 const status = (over: Record<string, unknown> = {}) => ({
   enabled: false,
   mode: "review_first",
   ready: false,
   active: false,
   blockers: [...EVOLUTION_BLOCKERS],
-  typesafe: provider(false, false, "typesafe-optin-2026-10-v1"),
+  identity: provider(false, false, "drex-identity-v1", "Drex"),
   synthesis: provider(false, false, "openai-synthesis-2026-10-v1"),
   verification: provider(false, false, "openai-verification-samefamily-2026-10-v1"),
   sameFamilyVerification: true,
@@ -52,7 +51,7 @@ describe.each([
 ] as const)("Thought Evolution over IPC (%s client)", (_kind, env) => {
   it("calls exactly the documented native commands with exactly the documented arguments", async () => {
     const call = vi.fn<Invoke>().mockImplementation((command) => {
-      if (command.includes("status") || ["set_evolution_enabled", "set_evolution_consent", "set_typesafe_credential", "delete_typesafe_credential"].includes(command)) return Promise.resolve(status());
+      if (command.includes("status") || ["set_evolution_enabled", "set_evolution_consent"].includes(command)) return Promise.resolve(status());
       if (command === "list_revision_proposals") return Promise.resolve([proposal()]);
       if (command === "get_revision_proposal") return Promise.resolve(proposal());
       if (command === "review_revision_proposal") return Promise.resolve({ proposal: proposal({ state: "approved" , finalBody: "x", resultRevisionId: "r2", reviewedAt: "2026-10-09T10:05:00Z" }), applied: true, revisionId: "r2", createdObjectId: null });
@@ -66,9 +65,7 @@ describe.each([
     await client.getEvolutionStatus();
     await client.setEvolutionEnabled(true);
     await client.setEvolutionConsent("verification", true, "openai-verification-samefamily-2026-10-v1");
-    await client.setEvolutionConsent("typesafe", false);
-    await client.setTypesafeCredential(SECRET);
-    await client.deleteTypesafeCredential();
+    await client.setEvolutionConsent("identity", false);
     await client.listRevisionProposals({ projectId: "inbox", states: ["open", "deferred"] });
     await client.listRevisionProposals();
     await client.getRevisionProposal("p1");
@@ -84,9 +81,7 @@ describe.each([
       ["get_evolution_status", undefined],
       ["set_evolution_enabled", { enabled: true }],
       ["set_evolution_consent", { kind: "verification", granted: true, disclosureVersion: "openai-verification-samefamily-2026-10-v1" }],
-      ["set_evolution_consent", { kind: "typesafe", granted: false }],
-      ["set_typesafe_credential", { secret: SECRET }],
-      ["delete_typesafe_credential", undefined],
+      ["set_evolution_consent", { kind: "identity", granted: false }],
       ["list_revision_proposals", { projectId: "inbox", states: ["open", "deferred"] }],
       ["list_revision_proposals", undefined],
       ["get_revision_proposal", { proposalId: "p1" }],
@@ -105,7 +100,7 @@ describe.each([
     const failure = await client.reviewRevisionProposal({ proposalId: "p1", action: "approve", reviewedRevisionId: "r1" }).catch((e: unknown) => e);
     expect(failure).toBeInstanceOf(EvolutionError);
     expect(failure).toMatchObject({ code: "stale", currentRevisionId: "r9" });
-    const notReady = createArthurClient(env, vi.fn<Invoke>().mockRejectedValue({ code: "not_ready", message: "Automatic Thought Evolution needs: typesafe_consent." }));
+    const notReady = createArthurClient(env, vi.fn<Invoke>().mockRejectedValue({ code: "not_ready", message: "Automatic Thought Evolution needs: drex_identity_consent." }));
     await expect(notReady.setEvolutionEnabled(true)).rejects.toMatchObject({ code: "not_ready" });
     // anything that is not an evolution payload passes through untouched
     const other = createArthurClient(env, vi.fn<Invoke>().mockRejectedValue(new Error("boom")));
@@ -120,7 +115,6 @@ describe.each([
     await expect(client.reviewRevisionProposal({ proposalId: "p1", action: "approve" })).rejects.toMatchObject({ code: "invalid" });
     await expect(client.reviewRevisionProposal({ proposalId: "", action: "reject" })).rejects.toMatchObject({ code: "invalid" });
     await expect(client.reviewRevisionProposal({ proposalId: "p1", action: "edit_approve", editedBody: "x".repeat(2001), reviewedRevisionId: "r1" })).rejects.toMatchObject({ code: "invalid" });
-    await expect(client.setTypesafeCredential("   ")).rejects.toMatchObject({ code: "invalid_credential" });
     await expect(client.setEvolutionConsent("anything" as never, true, "v")).rejects.toThrow();
     expect(call).not.toHaveBeenCalled();
   });
@@ -143,7 +137,6 @@ describe.each([
   it("has no operation that reads a key back, applies text a model chose, or switches review off", () => {
     const client = createArthurClient(env, vi.fn<Invoke>());
     const names = Object.keys(client);
-    expect(names.filter((name) => /Typesafe/i.test(name)).sort()).toEqual(["deleteTypesafeCredential", "setTypesafeCredential"]);
     expect(names.some((name) => /^get.*(Key|Secret|Credential)/.test(name))).toBe(false);
     expect(names.some((name) => /auto(matic)?(ally)?Appl|applyProposal|setMode|setApprovalMode/i.test(name))).toBe(false);
   });

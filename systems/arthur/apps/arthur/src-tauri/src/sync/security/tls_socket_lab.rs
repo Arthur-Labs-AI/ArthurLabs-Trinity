@@ -294,9 +294,6 @@ impl AuthenticatedTransport for TlsTransport {
         let oversized = match &message.payload {
             Payload::Hello { profile, .. } => profile.len() > 64,
             Payload::Chunk(c) => c.bytes.len() > CHUNK,
-            Payload::SignedSnapshotImage(c) | Payload::SignedSnapshotEvidence(c) => {
-                c.bytes.len() > CHUNK
-            }
             Payload::SignedMetadata(m) => m.bytes.is_empty() || m.bytes.len() > MAX_SIGNED_METADATA,
             Payload::Summary(s) => s.known.len() > SUMMARY_PAGE || s.progress.len() > MAX_EVENTS,
             Payload::Request(ids) => ids.len() > 32,
@@ -343,9 +340,7 @@ impl AuthenticatedTransport for TlsTransport {
             if self.lose_receipts
                 && matches!(
                     message.payload,
-                    Payload::Receipt(_)
-                        | Payload::SnapshotReceipt(_)
-                        | Payload::SignedSnapshotReceipt(_)
+                    Payload::Receipt(_) | Payload::SnapshotReceipt(_)
                 )
             {
                 continue;
@@ -1045,7 +1040,7 @@ fn r4_single_endpoint_stale_completion_after_tls_before_publication() {
 
 #[cfg(all(test, windows))]
 #[test]
-fn r9_endpoint_drains_bounded_output_before_another_engine_turn() {
+fn endpoint_drains_bounded_output_before_another_engine_turn() {
     use super::tls::CertificateRole;
     use crate::storage::security_tls_tests::Fixture;
     use std::future::Future;
@@ -1125,7 +1120,7 @@ fn r9_endpoint_drains_bounded_output_before_another_engine_turn() {
 
 #[cfg(all(test, windows))]
 #[test]
-fn r9_only_complete_outbound_ae01_frames_refresh_the_existing_idle_budget() {
+fn only_complete_outbound_ae01_frames_refresh_the_existing_idle_budget() {
     use super::tls::CertificateRole;
     use crate::storage::security_tls_tests::Fixture;
     native_io_lab::execute(async {

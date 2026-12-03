@@ -1,0 +1,45 @@
+{
+  "implementation_commit": "340dc7ac2e9a93f36b395bebc0c9fe89a6664d28",
+  "audit_commit": "8ad9c6b",
+  "native_graph_tests": {
+    "passed": 171,
+    "failed": 0,
+    "opt_in_ignored": 18
+  },
+  "frontend": {
+    "tests_passed": 658,
+    "files_passed": 50,
+    "typescript": "passed",
+    "production_build": "passed"
+  },
+  "standalone_native_ranker_tests": {
+    "passed": 6,
+    "failed": 0
+  },
+  "ordinary_macos_bundle": "passed_without_cg2_ui_fixture",
+  "real_provider_requests": 0,
+  "live_original_database_and_generation_ledger": "SHA-256 unchanged",
+  "gui": "verified through authorized native Accessibility fallback",
+  "logs": {
+    "native": {
+      "path": "/tmp/cg2-remediation-native-epoch.log",
+      "sha256": "fc4396255583f50b60aecfe9fec11a70b9153c370b93545d01b8e4190724b10d",
+      "bytes": 23045
+    },
+    "frontend": {
+      "path": "/tmp/cg2-remediation-frontend.log",
+      "sha256": "30f777e0286614fea1543c8d6c589475c681b94c0fdb2b7bfeebcdd20a7828f5",
+      "bytes": 1894
+    },
+    "ranker": {
+      "path": "/tmp/cg2-remediation-harness-final.log",
+      "sha256": "22d87af914729fe047364dbddbc8bc24879ef53efc891d357f26cca3420b49e0",
+      "bytes": 119
+    },
+    "bundle": {
+      "path": "/tmp/cg2-remediation-app-build-epoch.log",
+      "sha256": "61cb07cc1cf1d15f1129a96f893e8811692cc77de1f09880b82087d91c2f36f6",
+      "bytes": 111494
+    }
+  }
+}

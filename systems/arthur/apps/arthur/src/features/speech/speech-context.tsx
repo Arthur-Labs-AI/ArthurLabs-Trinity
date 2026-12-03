@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { SpeechStatus } from "@arthur/contracts";
 import { useArthurClient } from "../../hooks/use-arthur-client";
 import { SPEECH_FAILURE_MESSAGE } from "./speech-copy";
+import { translate } from "../../i18n";
 
 /** How often the status of a playing session is read. Only runs while something is being spoken. */
 const POLL_MS = 350;
@@ -37,7 +38,7 @@ interface SpeechContextValue {
 
 const SpeechContext = createContext<SpeechContextValue | null>(null);
 
-const messageOf = (failure: unknown): string => (failure instanceof Error ? failure.message : "Couldn’t start speaking.");
+const messageOf = (failure: unknown): string => (failure instanceof Error ? failure.message : translate("Couldn’t start speaking."));
 
 /**
  * One speaker for the whole app. The native layer plays one session at a time and replaces the previous one; this keeps track of

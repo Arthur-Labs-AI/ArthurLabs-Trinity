@@ -1,0 +1,2416 @@
+{
+  "label": "CGv2.5 qualification vs single-assistant source review (provisional, not human gold)",
+  "summary": {
+    "negative_control:correct_negative": 5,
+    "negative_control:false_positive": 3,
+    "owner_review:exact_kind_direction": 3,
+    "owner_review:relation_other_kind_or_direction": 9,
+    "source_supported:exact_kind_direction": 12,
+    "source_supported:relation_other_kind_or_direction": 2
+  },
+  "cases": [
+    {
+      "id": "R01",
+      "status": "source_supported",
+      "expected": "duplicates symmetric Run ledger ownership -> Един отговорник за изпълнението",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "duplicates",
+          "symmetric": true,
+          "source": "Един отговорник за изпълнението",
+          "target": "Run ledger ownership",
+          "source_quotes": [
+            "За всеки активен работен процес контролният слой определя само един отговорник.",
+            "Преходите се записват в устойчив журнал, за да се вижда кой агент е водил изпълнението при спиране или грешка."
+          ],
+          "target_quotes": [
+            "The control plane should assign one owner to each active workflow.",
+            "The owner records transitions in a durable run ledger so a human can tell which agent was responsible when a run paused or failed."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "none",
+            "No plausible alternative remains given verbatim cross-language equivalence."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        }
+      ],
+      "trace": {
+        "claim_pairs": 2,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R02",
+      "status": "source_supported",
+      "expected": "duplicates symmetric Cloud escalation consent -> Граница на съгласието при облачна заявка",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "duplicates",
+          "symmetric": true,
+          "source": "Граница на съгласието при облачна заявка",
+          "target": "Cloud escalation consent",
+          "source_quotes": [
+            "Изборът на облачен модел в настройките не е разрешение да изпратим файлове.",
+            "Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача."
+          ],
+          "target_quotes": [
+            "Cloud inference is permitted only after the developer sees the intended provider and approves the source exposure.",
+            "Workspace setup can remember a model choice, but it cannot authorize future cloud requests."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "extends",
+            "P3 adds no new requirement beyond the focus consent rule."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        }
+      ],
+      "trace": {
+        "claim_pairs": 2,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R03",
+      "status": "source_supported",
+      "expected": "supports a_to_b Laptop pilot observations -> Локален модел за кратки обобщения",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "supports",
+          "symmetric": false,
+          "source": "Laptop pilot observations",
+          "target": "Локален модел за кратки обобщения",
+          "source_quotes": [
+            "On six company laptops, the local model completed 31 of 32 single-file summaries without a connection.",
+            "Three multi-file summaries cut important context, so the pilot supports making single-file summaries the initial offline feature."
+          ],
+          "target_quotes": [
+            "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "extends",
+            "Pilot adds success counts but does not refine the sufficiency rule itself."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        }
+      ],
+      "trace": {
+        "claim_pairs": 2,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R04",
+      "status": "source_supported",
+      "expected": "supports a_to_b Laptop pilot observations -> Локален модел за кратки обобщения",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "supports",
+          "symmetric": false,
+          "source": "Laptop pilot observations",
+          "target": "Локален модел за кратки обобщения",
+          "source_quotes": [
+            "On six company laptops, the local model completed 31 of 32 single-file summaries without a connection.",
+            "Three multi-file summaries cut important context, so the pilot supports making single-file summaries the initial offline feature."
+          ],
+          "target_quotes": [
+            "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "extends",
+            "Pilot adds success counts but does not refine the sufficiency rule itself."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        }
+      ],
+      "trace": {
+        "claim_pairs": 2,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R05",
+      "status": "source_supported",
+      "expected": "supports a_to_b Isolation test with a moved source -> Source boundaries for agent tools",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "supports",
+          "symmetric": false,
+          "source": "Isolation test with a moved source",
+          "target": "Source boundaries for agent tools",
+          "source_quotes": [
+            "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace."
+          ],
+          "target_quotes": [
+            "Cached search results do not carry permission forward after a document is moved or access is revoked."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "no_relation",
+            "Instance could be seen as merely topical without proving the general permission rule."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        },
+        {
+          "tier": "possible",
+          "kind": "extends",
+          "symmetric": false,
+          "source": "Isolation test with a moved source",
+          "target": "Source boundaries for agent tools",
+          "source_quotes": [
+            "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace.",
+            "The run kept its earlier trace, and the owner could still inspect why the original tool request was denied."
+          ],
+          "target_quotes": [
+            "An agent may read a source only while the project still owns it and the workspace permission remains active."
+          ],
+          "subject": "same_referent",
+          "action": "compatible_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "medium",
+          "competing": [
+            "duplicates",
+            "Specific trace-retention detail prevents full mutual implication."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation",
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 4,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R06",
+      "status": "source_supported",
+      "expected": "supports a_to_b Isolation test with a moved source -> Source boundaries for agent tools",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "supports",
+          "symmetric": false,
+          "source": "Isolation test with a moved source",
+          "target": "Source boundaries for agent tools",
+          "source_quotes": [
+            "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace."
+          ],
+          "target_quotes": [
+            "Cached search results do not carry permission forward after a document is moved or access is revoked."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "no_relation",
+            "Instance could be seen as merely topical without proving the general permission rule."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        },
+        {
+          "tier": "possible",
+          "kind": "extends",
+          "symmetric": false,
+          "source": "Isolation test with a moved source",
+          "target": "Source boundaries for agent tools",
+          "source_quotes": [
+            "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace.",
+            "The run kept its earlier trace, and the owner could still inspect why the original tool request was denied."
+          ],
+          "target_quotes": [
+            "An agent may read a source only while the project still owns it and the workspace permission remains active."
+          ],
+          "subject": "same_referent",
+          "action": "compatible_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "medium",
+          "competing": [
+            "duplicates",
+            "Specific trace-retention detail prevents full mutual implication."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation",
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 4,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R07",
+      "status": "source_supported",
+      "expected": "supports a_to_b Isolation test with a moved source -> Смяна на достъпа по време на работа",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "supports",
+          "symmetric": false,
+          "source": "Isolation test with a moved source",
+          "target": "Смяна на достъпа по време на работа",
+          "source_quotes": [
+            "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace."
+          ],
+          "target_quotes": [
+            "Преди агентът да използва кеширана препратка, проверяваме дали документът все още е в същия проект и дали достъпът е разрешен."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "extends",
+            "The test adds paired-workspace detail rather than only giving an observation."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        }
+      ],
+      "trace": {
+        "claim_pairs": 3,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R08",
+      "status": "source_supported",
+      "expected": "supports a_to_b Резултат от повторяемите проверки -> Proof requirement for changing build rules",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "supports",
+          "symmetric": false,
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "source_quotes": [
+            "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+          ],
+          "target_quotes": [
+            "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "no_relation",
+            "Mere topical overlap alone would not suffice, but the clean-copy failure is cited as direct justification."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        }
+      ],
+      "trace": {
+        "claim_pairs": 3,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R09",
+      "status": "source_supported",
+      "expected": "supports a_to_b Резултат от повторяемите проверки -> Proof requirement for changing build rules",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "supports",
+          "symmetric": false,
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "source_quotes": [
+            "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+          ],
+          "target_quotes": [
+            "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "no_relation",
+            "Mere topical overlap alone would not suffice, but the clean-copy failure is cited as direct justification."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        }
+      ],
+      "trace": {
+        "claim_pairs": 3,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R10",
+      "status": "source_supported",
+      "expected": "supports a_to_b Резултат от повторяемите проверки -> Proof requirement for changing build rules",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "supports",
+          "symmetric": false,
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "source_quotes": [
+            "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+          ],
+          "target_quotes": [
+            "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "no_relation",
+            "Mere topical overlap alone would not suffice, but the clean-copy failure is cited as direct justification."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        }
+      ],
+      "trace": {
+        "claim_pairs": 3,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R11",
+      "status": "source_supported",
+      "expected": "derived_from a_to_b Choosing the first verification template -> Резултат от повторяемите проверки",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "derived_from",
+          "symmetric": false,
+          "source": "Choosing the first verification template",
+          "target": "Резултат от повторяемите проверки",
+          "source_quotes": [
+            "Because the clean-checkout experiment revealed local-only passes, the first review template should ask for the command, source revision, and exit status together.",
+            "That decision comes from the experiment rather than a preference for longer reports."
+          ],
+          "target_quotes": [
+            "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+            "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+          ],
+          "subject": "related_referent",
+          "action": "distinct_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "medium",
+          "competing": [
+            "supports",
+            "The experiment observation could merely justify rather than originate the template decision."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation",
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 2,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R12",
+      "status": "source_supported",
+      "expected": "extends a_to_b Резултат от повторяемите проверки -> Choosing the first verification template",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "derived_from",
+          "symmetric": false,
+          "source": "Choosing the first verification template",
+          "target": "Резултат от повторяемите проверки",
+          "source_quotes": [
+            "Because the clean-checkout experiment revealed local-only passes, the first review template should ask for the command, source revision, and exit status together.",
+            "That decision comes from the experiment rather than a preference for longer reports."
+          ],
+          "target_quotes": [
+            "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+            "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+          ],
+          "subject": "related_referent",
+          "action": "distinct_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "medium",
+          "competing": [
+            "supports",
+            "The experiment observation could merely justify rather than originate the template decision."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation",
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 2,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R13",
+      "status": "source_supported",
+      "expected": "supports a_to_b Тест на възстановяването след прекъсване -> Restart during provider response",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "duplicates",
+          "symmetric": true,
+          "source": "Restart during provider response",
+          "target": "Тест на възстановяването след прекъсване",
+          "source_quotes": [
+            "If the application stops after dispatch, preserve the attempt identifier and reservation.",
+            "On restart, mark the result uncertain until a response or an operator can reconcile it, leaving unrelated completed steps intact."
+          ],
+          "target_quotes": [
+            "При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката.",
+            "Другите завършени стъпки останаха видими, което подкрепя отделното състояние „неизвестен резултат“."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "extends",
+            "Reservation detail could be read as added refinement."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 3,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R14",
+      "status": "source_supported",
+      "expected": "supersedes a_to_b Нов маршрут за преглед -> Old default review path",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "supersedes",
+          "symmetric": false,
+          "source": "Нов маршрут за преглед",
+          "target": "Old default review path",
+          "source_quotes": [
+            "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел.",
+            "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+          ],
+          "target_quotes": [
+            "The August design sent every code review through the larger cloud model."
+          ],
+          "subject": "same_referent",
+          "action": "opposed_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "contradicts",
+            "Incompatibility exists but explicit cancellation language makes supersedes more specific than mere contradiction."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": "high_impact_verification_required"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 2,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R15",
+      "status": "owner_review",
+      "expected": "duplicates symmetric Run ledger ownership -> Един отговорник за изпълнението",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "duplicates",
+          "symmetric": true,
+          "source": "Един отговорник за изпълнението",
+          "target": "Run ledger ownership",
+          "source_quotes": [
+            "За всеки активен работен процес контролният слой определя само един отговорник.",
+            "Преходите се записват в устойчив журнал, за да се вижда кой агент е водил изпълнението при спиране или грешка."
+          ],
+          "target_quotes": [
+            "The control plane should assign one owner to each active workflow.",
+            "The owner records transitions in a durable run ledger so a human can tell which agent was responsible when a run paused or failed."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "none",
+            "No plausible alternative remains given verbatim cross-language equivalence."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        }
+      ],
+      "trace": {
+        "claim_pairs": 2,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R16",
+      "status": "owner_review",
+      "expected": "contradicts symmetric Offline demo baseline -> Студен старт на демонстрацията",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "contradicts",
+          "symmetric": true,
+          "source": "Студен старт на демонстрацията",
+          "target": "Offline demo baseline",
+          "source_quotes": [
+            "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията.",
+            "Това важи и ако бележките вече са кеширани."
+          ],
+          "target_quotes": [
+            "The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access.",
+            "This baseline applies to the default demo profile on the company laptop."
+          ],
+          "subject": "same_referent",
+          "action": "opposed_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "no_relation",
+            "Thematic overlap on cached notes does not explain opposite open requirements for the same demo profile."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [
+            "no_relation"
+          ],
+          "held_by": "high_impact_verification_required"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 3,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R17",
+      "status": "owner_review",
+      "expected": "depends_on a_to_b Handing a run to another worker -> Отказ при незавършено предаване",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "supports",
+          "symmetric": false,
+          "source": "Отказ при незавършено предаване",
+          "target": "Handing a run to another worker",
+          "source_quotes": [
+            "Ако работникът загуби връзка преди запис на контролната точка, новият работник чака възстановяването на журнала."
+          ],
+          "target_quotes": [
+            "A worker may hand a run to a replacement only after the run ledger contains a committed checkpoint."
+          ],
+          "subject": "same_referent",
+          "action": "compatible_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "medium",
+          "competing": [
+            "no_relation",
+            "Chat-message rule could be read as unrelated provenance policy."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 2,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R18",
+      "status": "owner_review",
+      "expected": "extends a_to_b Memory entries with provenance -> Памет без валиден източник",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "extends",
+          "symmetric": false,
+          "source": "Памет без валиден източник",
+          "target": "Memory entries with provenance",
+          "source_quotes": [
+            "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично.",
+            "Можем да го оставим в бележките за ръчен преглед, докато намерим оригиналния източник."
+          ],
+          "target_quotes": [
+            "Long-term team memory should record a source revision and the workspace that owns it.",
+            "When a cited document changes, keep the old entry for history and remove it from the default context given to agents."
+          ],
+          "subject": "same_referent",
+          "action": "compatible_action",
+          "scope": "overlapping",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "supports",
+            "The provenance requirement could be seen as rationale rather than the base proposition being refined."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 3,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R19",
+      "status": "owner_review",
+      "expected": "extends a_to_b Source boundaries for agent tools -> Смяна на достъпа по време на работа",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "duplicates",
+          "symmetric": true,
+          "source": "Смяна на достъпа по време на работа",
+          "target": "Source boundaries for agent tools",
+          "source_quotes": [
+            "Преди агентът да използва кеширана препратка, проверяваме дали документът все още е в същия проект и дали достъпът е разрешен.",
+            "Преместен файл не се отваря от стария работен процес."
+          ],
+          "target_quotes": [
+            "An agent may read a source only while the project still owns it and the workspace permission remains active.",
+            "Cached search results do not carry permission forward after a document is moved or access is revoked."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "extends",
+            "Wording differs but neither side adds a material constraint beyond the same rule."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [
+            "no_relation"
+          ],
+          "held_by": null
+        }
+      ],
+      "trace": {
+        "claim_pairs": 3,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R20",
+      "status": "owner_review",
+      "expected": "depends_on a_to_b Нов маршрут за преглед -> Граница на съгласието при облачна заявка",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "extends",
+          "symmetric": false,
+          "source": "Нов маршрут за преглед",
+          "target": "Граница на съгласието при облачна заявка",
+          "source_quotes": [
+            "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел.",
+            "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+          ],
+          "target_quotes": [
+            "Изборът на облачен модел в настройките не е разрешение да изпратим файлове.",
+            "Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "supports",
+            "P4 also justifies the confirmation rule but mainly refines it with local-first scope."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 3,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R21",
+      "status": "owner_review",
+      "expected": "supports a_to_b Тест на възстановяването след прекъсване -> Restart during provider response",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "duplicates",
+          "symmetric": true,
+          "source": "Restart during provider response",
+          "target": "Тест на възстановяването след прекъсване",
+          "source_quotes": [
+            "If the application stops after dispatch, preserve the attempt identifier and reservation.",
+            "On restart, mark the result uncertain until a response or an operator can reconcile it, leaving unrelated completed steps intact."
+          ],
+          "target_quotes": [
+            "При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката.",
+            "Другите завършени стъпки останаха видими, което подкрепя отделното състояние „неизвестен резултат“."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "extends",
+            "Reservation detail could be read as added refinement."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 3,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R22",
+      "status": "owner_review",
+      "expected": "supports a_to_b Тест на възстановяването след прекъсване -> Restart during provider response",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "duplicates",
+          "symmetric": true,
+          "source": "Restart during provider response",
+          "target": "Тест на възстановяването след прекъсване",
+          "source_quotes": [
+            "If the application stops after dispatch, preserve the attempt identifier and reservation.",
+            "On restart, mark the result uncertain until a response or an operator can reconcile it, leaving unrelated completed steps intact."
+          ],
+          "target_quotes": [
+            "При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката.",
+            "Другите завършени стъпки останаха видими, което подкрепя отделното състояние „неизвестен резултат“."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "extends",
+            "Reservation detail could be read as added refinement."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 3,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R23",
+      "status": "owner_review",
+      "expected": "supports a_to_b Резултат от повторяемите проверки -> Choosing the first verification template",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "derived_from",
+          "symmetric": false,
+          "source": "Choosing the first verification template",
+          "target": "Резултат от повторяемите проверки",
+          "source_quotes": [
+            "Because the clean-checkout experiment revealed local-only passes, the first review template should ask for the command, source revision, and exit status together.",
+            "That decision comes from the experiment rather than a preference for longer reports."
+          ],
+          "target_quotes": [
+            "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+            "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+          ],
+          "subject": "related_referent",
+          "action": "distinct_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "medium",
+          "competing": [
+            "supports",
+            "The experiment observation could merely justify rather than originate the template decision."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation",
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 2,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R24",
+      "status": "owner_review",
+      "expected": "supports a_to_b Резултат от повторяемите проверки -> Choosing the first verification template",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "derived_from",
+          "symmetric": false,
+          "source": "Choosing the first verification template",
+          "target": "Резултат от повторяемите проверки",
+          "source_quotes": [
+            "Because the clean-checkout experiment revealed local-only passes, the first review template should ask for the command, source revision, and exit status together.",
+            "That decision comes from the experiment rather than a preference for longer reports."
+          ],
+          "target_quotes": [
+            "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+            "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+          ],
+          "subject": "related_referent",
+          "action": "distinct_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "medium",
+          "competing": [
+            "supports",
+            "The experiment observation could merely justify rather than originate the template decision."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation",
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 2,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R25",
+      "status": "owner_review",
+      "expected": "extends a_to_b Choosing the first verification template -> Резултат от повторяемите проверки",
+      "outcome": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "derived_from",
+          "symmetric": false,
+          "source": "Choosing the first verification template",
+          "target": "Резултат от повторяемите проверки",
+          "source_quotes": [
+            "Because the clean-checkout experiment revealed local-only passes, the first review template should ask for the command, source revision, and exit status together.",
+            "That decision comes from the experiment rather than a preference for longer reports."
+          ],
+          "target_quotes": [
+            "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+            "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+          ],
+          "subject": "related_referent",
+          "action": "distinct_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "medium",
+          "competing": [
+            "supports",
+            "The experiment observation could merely justify rather than originate the template decision."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation",
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 2,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R26",
+      "status": "owner_review",
+      "expected": "supports a_to_b Резултат от повторяемите проверки -> Proof requirement for changing build rules",
+      "outcome": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "supports",
+          "symmetric": false,
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "source_quotes": [
+            "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+          ],
+          "target_quotes": [
+            "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "no_relation",
+            "Mere topical overlap alone would not suffice, but the clean-copy failure is cited as direct justification."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        }
+      ],
+      "trace": {
+        "claim_pairs": 3,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R27",
+      "status": "negative_control",
+      "expected": "no_relation symmetric Среща на екипа във вторник -> Поддръжка на растенията в офиса",
+      "outcome": "correct_negative",
+      "found": [],
+      "trace": {
+        "claim_pairs": 3,
+        "closed": 3,
+        "reasoner": null,
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R28",
+      "status": "negative_control",
+      "expected": "no_relation symmetric Localized onboarding reminders -> Quiet hours for release notifications",
+      "outcome": "correct_negative",
+      "found": [],
+      "trace": {
+        "claim_pairs": 2,
+        "closed": 2,
+        "reasoner": null,
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R29",
+      "status": "negative_control",
+      "expected": "no_relation symmetric Redacted traces for team support -> Локално пазене на учебни примери",
+      "outcome": "correct_negative",
+      "found": [],
+      "trace": {
+        "claim_pairs": 0,
+        "closed": 0,
+        "reasoner": null,
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R30",
+      "status": "negative_control",
+      "expected": "no_relation symmetric Graph edges as navigation -> Proof requirement for changing build rules",
+      "outcome": "correct_negative",
+      "found": [],
+      "trace": {
+        "claim_pairs": 0,
+        "closed": 0,
+        "reasoner": null,
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R31",
+      "status": "negative_control",
+      "expected": "no_relation symmetric Isolation test with a moved source -> Source boundaries for agent tools",
+      "outcome": "false_positive",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "supports",
+          "symmetric": false,
+          "source": "Isolation test with a moved source",
+          "target": "Source boundaries for agent tools",
+          "source_quotes": [
+            "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace."
+          ],
+          "target_quotes": [
+            "Cached search results do not carry permission forward after a document is moved or access is revoked."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "no_relation",
+            "Instance could be seen as merely topical without proving the general permission rule."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        },
+        {
+          "tier": "possible",
+          "kind": "extends",
+          "symmetric": false,
+          "source": "Isolation test with a moved source",
+          "target": "Source boundaries for agent tools",
+          "source_quotes": [
+            "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace.",
+            "The run kept its earlier trace, and the owner could still inspect why the original tool request was denied."
+          ],
+          "target_quotes": [
+            "An agent may read a source only while the project still owns it and the workspace permission remains active."
+          ],
+          "subject": "same_referent",
+          "action": "compatible_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "medium",
+          "competing": [
+            "duplicates",
+            "Specific trace-retention detail prevents full mutual implication."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation",
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 4,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R32",
+      "status": "negative_control",
+      "expected": "no_relation symmetric Кога да пазим стара връзка -> Памет без валиден източник",
+      "outcome": "false_positive",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "duplicates",
+          "symmetric": true,
+          "source": "Кога да пазим стара връзка",
+          "target": "Памет без валиден източник",
+          "source_quotes": [
+            "При редакция на документ старата връзка остава в историята с цитата от тогавашната ревизия.",
+            "Текущият изглед показва връзката едва след проверка спрямо новия текст, дори заглавието да е същото."
+          ],
+          "target_quotes": [
+            "Записът в екипната памет, който не сочи към точна ревизия в същото работно пространство, няма да се използва автоматично.",
+            "Можем да го оставим в бележките за ръчен преглед, докато намерим оригиналния източник."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "medium",
+          "competing": [
+            "extends",
+            "P3 adds explicit same-workspace exact-revision rule not stated in focus."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 4,
+        "closed": 1,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R33",
+      "status": "negative_control",
+      "expected": "no_relation symmetric Нов маршрут за преглед -> Граница на съгласието при облачна заявка",
+      "outcome": "false_positive",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "extends",
+          "symmetric": false,
+          "source": "Нов маршрут за преглед",
+          "target": "Граница на съгласието при облачна заявка",
+          "source_quotes": [
+            "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел.",
+            "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+          ],
+          "target_quotes": [
+            "Изборът на облачен модел в настройките не е разрешение да изпратим файлове.",
+            "Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "supports",
+            "P4 also justifies the confirmation rule but mainly refines it with local-first scope."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ],
+      "trace": {
+        "claim_pairs": 3,
+        "closed": 0,
+        "reasoner": [
+          "proposed"
+        ],
+        "planned": [
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "R34",
+      "status": "negative_control",
+      "expected": "no_relation symmetric Proof requirement for changing build rules -> Queue starvation in the night build",
+      "outcome": "correct_negative",
+      "found": [],
+      "trace": {
+        "claim_pairs": 4,
+        "closed": 4,
+        "reasoner": null,
+        "planned": [
+          true,
+          true
+        ]
+      }
+    }
+  ],
+  "grounded_historical": [
+    {
+      "case": "G01",
+      "historical": "supports a_to_b Резултат от повторяемите проверки -> Choosing the first verification template",
+      "assessment": "disputed",
+      "now": [
+        [
+          "possible",
+          "derived_from",
+          "Choosing the first verification template",
+          "Резултат от повторяемите проверки",
+          "disagrees"
+        ]
+      ],
+      "outcome_vs_historical_kind": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "derived_from",
+          "symmetric": false,
+          "source": "Choosing the first verification template",
+          "target": "Резултат от повторяемите проверки",
+          "source_quotes": [
+            "Because the clean-checkout experiment revealed local-only passes, the first review template should ask for the command, source revision, and exit status together.",
+            "That decision comes from the experiment rather than a preference for longer reports."
+          ],
+          "target_quotes": [
+            "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+            "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+          ],
+          "subject": "related_referent",
+          "action": "distinct_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "medium",
+          "competing": [
+            "supports",
+            "The experiment observation could merely justify rather than originate the template decision."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation",
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ]
+    },
+    {
+      "case": "G02",
+      "historical": "supports a_to_b Резултат от повторяемите проверки -> Choosing the first verification template",
+      "assessment": "disputed",
+      "now": [
+        [
+          "possible",
+          "derived_from",
+          "Choosing the first verification template",
+          "Резултат от повторяемите проверки",
+          "disagrees"
+        ]
+      ],
+      "outcome_vs_historical_kind": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "derived_from",
+          "symmetric": false,
+          "source": "Choosing the first verification template",
+          "target": "Резултат от повторяемите проверки",
+          "source_quotes": [
+            "Because the clean-checkout experiment revealed local-only passes, the first review template should ask for the command, source revision, and exit status together.",
+            "That decision comes from the experiment rather than a preference for longer reports."
+          ],
+          "target_quotes": [
+            "Две от седем промени в правилата за компилация минаха само в работното дърво на автора.",
+            "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+          ],
+          "subject": "related_referent",
+          "action": "distinct_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "medium",
+          "competing": [
+            "supports",
+            "The experiment observation could merely justify rather than originate the template decision."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation",
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ]
+    },
+    {
+      "case": "G03",
+      "historical": "supports a_to_b Резултат от повторяемите проверки -> Proof requirement for changing build rules",
+      "assessment": "defensible",
+      "now": [
+        [
+          "agreed",
+          "supports",
+          "Резултат от повторяемите проверки",
+          "Proof requirement for changing build rules",
+          "agrees"
+        ]
+      ],
+      "outcome_vs_historical_kind": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "supports",
+          "symmetric": false,
+          "source": "Резултат от повторяемите проверки",
+          "target": "Proof requirement for changing build rules",
+          "source_quotes": [
+            "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+          ],
+          "target_quotes": [
+            "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "no_relation",
+            "Mere topical overlap alone would not suffice, but the clean-copy failure is cited as direct justification."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        }
+      ]
+    },
+    {
+      "case": "G04",
+      "historical": "supports b_to_a Source boundaries for agent tools -> Isolation test with a moved source",
+      "assessment": "defensible",
+      "now": [
+        [
+          "agreed",
+          "supports",
+          "Isolation test with a moved source",
+          "Source boundaries for agent tools",
+          "agrees"
+        ],
+        [
+          "possible",
+          "extends",
+          "Isolation test with a moved source",
+          "Source boundaries for agent tools",
+          "disagrees"
+        ]
+      ],
+      "outcome_vs_historical_kind": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "supports",
+          "symmetric": false,
+          "source": "Isolation test with a moved source",
+          "target": "Source boundaries for agent tools",
+          "source_quotes": [
+            "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace."
+          ],
+          "target_quotes": [
+            "Cached search results do not carry permission forward after a document is moved or access is revoked."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "no_relation",
+            "Instance could be seen as merely topical without proving the general permission rule."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        },
+        {
+          "tier": "possible",
+          "kind": "extends",
+          "symmetric": false,
+          "source": "Isolation test with a moved source",
+          "target": "Source boundaries for agent tools",
+          "source_quotes": [
+            "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace.",
+            "The run kept its earlier trace, and the owner could still inspect why the original tool request was denied."
+          ],
+          "target_quotes": [
+            "An agent may read a source only while the project still owns it and the workspace permission remains active."
+          ],
+          "subject": "same_referent",
+          "action": "compatible_action",
+          "scope": "narrower",
+          "conditions": "compatible",
+          "uncertainty": "medium",
+          "competing": [
+            "duplicates",
+            "Specific trace-retention detail prevents full mutual implication."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "no_relation",
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ]
+    },
+    {
+      "case": "G05",
+      "historical": "supports b_to_a Restart during provider response -> Тест на възстановяването след прекъсване",
+      "assessment": "defensible",
+      "now": [
+        [
+          "possible",
+          "duplicates",
+          "Restart during provider response",
+          "Тест на възстановяването след прекъсване",
+          "disagrees"
+        ]
+      ],
+      "outcome_vs_historical_kind": "relation_other_kind_or_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "duplicates",
+          "symmetric": true,
+          "source": "Restart during provider response",
+          "target": "Тест на възстановяването след прекъсване",
+          "source_quotes": [
+            "If the application stops after dispatch, preserve the attempt identifier and reservation.",
+            "On restart, mark the result uncertain until a response or an operator can reconcile it, leaving unrelated completed steps intact."
+          ],
+          "target_quotes": [
+            "При тестов рестарт след изпращане платформата запази идентификатора на опита и не повтори заявката.",
+            "Другите завършени стъпки останаха видими, което подкрепя отделното състояние „неизвестен резултат“."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "extends",
+            "Reservation detail could be read as added refinement."
+          ],
+          "drex": "disagrees",
+          "drex_disagrees": [
+            "supports"
+          ],
+          "held_by": "drex_disagrees"
+        }
+      ]
+    },
+    {
+      "case": "G06",
+      "historical": "supports b_to_a Локален модел за кратки обобщения -> Laptop pilot observations",
+      "assessment": "defensible",
+      "now": [
+        [
+          "agreed",
+          "supports",
+          "Laptop pilot observations",
+          "Локален модел за кратки обобщения",
+          "agrees"
+        ]
+      ],
+      "outcome_vs_historical_kind": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "supports",
+          "symmetric": false,
+          "source": "Laptop pilot observations",
+          "target": "Локален модел за кратки обобщения",
+          "source_quotes": [
+            "On six company laptops, the local model completed 31 of 32 single-file summaries without a connection.",
+            "Three multi-file summaries cut important context, so the pilot supports making single-file summaries the initial offline feature."
+          ],
+          "target_quotes": [
+            "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "extends",
+            "Pilot adds success counts but does not refine the sufficiency rule itself."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        }
+      ]
+    },
+    {
+      "case": "G07",
+      "historical": "contradicts symmetric Offline demo baseline -> Студен старт на демонстрацията",
+      "assessment": "incorrect",
+      "now": [
+        [
+          "possible",
+          "contradicts",
+          "Студен старт на демонстрацията",
+          "Offline demo baseline",
+          "agrees"
+        ]
+      ],
+      "outcome_vs_historical_kind": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "contradicts",
+          "symmetric": true,
+          "source": "Студен старт на демонстрацията",
+          "target": "Offline demo baseline",
+          "source_quotes": [
+            "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията.",
+            "Това важи и ако бележките вече са кеширани."
+          ],
+          "target_quotes": [
+            "The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access.",
+            "This baseline applies to the default demo profile on the company laptop."
+          ],
+          "subject": "same_referent",
+          "action": "opposed_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "no_relation",
+            "Thematic overlap on cached notes does not explain opposite open requirements for the same demo profile."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [
+            "no_relation"
+          ],
+          "held_by": "high_impact_verification_required"
+        }
+      ]
+    },
+    {
+      "case": "G08",
+      "historical": "contradicts symmetric Offline demo baseline -> Студен старт на демонстрацията",
+      "assessment": "incorrect",
+      "now": [
+        [
+          "possible",
+          "contradicts",
+          "Студен старт на демонстрацията",
+          "Offline demo baseline",
+          "agrees"
+        ]
+      ],
+      "outcome_vs_historical_kind": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "contradicts",
+          "symmetric": true,
+          "source": "Студен старт на демонстрацията",
+          "target": "Offline demo baseline",
+          "source_quotes": [
+            "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията.",
+            "Това важи и ако бележките вече са кеширани."
+          ],
+          "target_quotes": [
+            "The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access.",
+            "This baseline applies to the default demo profile on the company laptop."
+          ],
+          "subject": "same_referent",
+          "action": "opposed_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "no_relation",
+            "Thematic overlap on cached notes does not explain opposite open requirements for the same demo profile."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [
+            "no_relation"
+          ],
+          "held_by": "high_impact_verification_required"
+        }
+      ]
+    },
+    {
+      "case": "G09",
+      "historical": "contradicts symmetric Offline demo baseline -> Студен старт на демонстрацията",
+      "assessment": "incorrect",
+      "now": [
+        [
+          "possible",
+          "contradicts",
+          "Студен старт на демонстрацията",
+          "Offline demo baseline",
+          "agrees"
+        ]
+      ],
+      "outcome_vs_historical_kind": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "contradicts",
+          "symmetric": true,
+          "source": "Студен старт на демонстрацията",
+          "target": "Offline demo baseline",
+          "source_quotes": [
+            "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията.",
+            "Това важи и ако бележките вече са кеширани."
+          ],
+          "target_quotes": [
+            "The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access.",
+            "This baseline applies to the default demo profile on the company laptop."
+          ],
+          "subject": "same_referent",
+          "action": "opposed_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "no_relation",
+            "Thematic overlap on cached notes does not explain opposite open requirements for the same demo profile."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [
+            "no_relation"
+          ],
+          "held_by": "high_impact_verification_required"
+        }
+      ]
+    },
+    {
+      "case": "G10",
+      "historical": "supersedes b_to_a Old default review path -> Нов маршрут за преглед",
+      "assessment": "incorrect",
+      "now": [
+        [
+          "possible",
+          "supersedes",
+          "Нов маршрут за преглед",
+          "Old default review path",
+          "agrees"
+        ]
+      ],
+      "outcome_vs_historical_kind": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "supersedes",
+          "symmetric": false,
+          "source": "Нов маршрут за преглед",
+          "target": "Old default review path",
+          "source_quotes": [
+            "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел.",
+            "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+          ],
+          "target_quotes": [
+            "The August design sent every code review through the larger cloud model."
+          ],
+          "subject": "same_referent",
+          "action": "opposed_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "contradicts",
+            "Incompatibility exists but explicit cancellation language makes supersedes more specific than mere contradiction."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": "high_impact_verification_required"
+        }
+      ]
+    },
+    {
+      "case": "G11",
+      "historical": "duplicates symmetric Cloud escalation consent -> Граница на съгласието при облачна заявка",
+      "assessment": "defensible",
+      "now": [
+        [
+          "agreed",
+          "duplicates",
+          "Граница на съгласието при облачна заявка",
+          "Cloud escalation consent",
+          "agrees"
+        ]
+      ],
+      "outcome_vs_historical_kind": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "agreed",
+          "kind": "duplicates",
+          "symmetric": true,
+          "source": "Граница на съгласието при облачна заявка",
+          "target": "Cloud escalation consent",
+          "source_quotes": [
+            "Изборът на облачен модел в настройките не е разрешение да изпратим файлове.",
+            "Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача."
+          ],
+          "target_quotes": [
+            "Cloud inference is permitted only after the developer sees the intended provider and approves the source exposure.",
+            "Workspace setup can remember a model choice, but it cannot authorize future cloud requests."
+          ],
+          "subject": "same_referent",
+          "action": "same_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "extends",
+            "P3 adds no new requirement beyond the focus consent rule."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": null
+        }
+      ]
+    },
+    {
+      "case": "G12",
+      "historical": "supersedes a_to_b Нов маршрут за преглед -> Old default review path",
+      "assessment": "defensible",
+      "now": [
+        [
+          "possible",
+          "supersedes",
+          "Нов маршрут за преглед",
+          "Old default review path",
+          "agrees"
+        ]
+      ],
+      "outcome_vs_historical_kind": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "supersedes",
+          "symmetric": false,
+          "source": "Нов маршрут за преглед",
+          "target": "Old default review path",
+          "source_quotes": [
+            "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел.",
+            "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+          ],
+          "target_quotes": [
+            "The August design sent every code review through the larger cloud model."
+          ],
+          "subject": "same_referent",
+          "action": "opposed_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "contradicts",
+            "Incompatibility exists but explicit cancellation language makes supersedes more specific than mere contradiction."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": "high_impact_verification_required"
+        }
+      ]
+    },
+    {
+      "case": "G13",
+      "historical": "supersedes a_to_b Нов маршрут за преглед -> Old default review path",
+      "assessment": "incorrect",
+      "now": [
+        [
+          "possible",
+          "supersedes",
+          "Нов маршрут за преглед",
+          "Old default review path",
+          "agrees"
+        ]
+      ],
+      "outcome_vs_historical_kind": "exact_kind_direction",
+      "found": [
+        {
+          "tier": "possible",
+          "kind": "supersedes",
+          "symmetric": false,
+          "source": "Нов маршрут за преглед",
+          "target": "Old default review path",
+          "source_quotes": [
+            "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел.",
+            "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+          ],
+          "target_quotes": [
+            "The August design sent every code review through the larger cloud model."
+          ],
+          "subject": "same_referent",
+          "action": "opposed_action",
+          "scope": "same",
+          "conditions": "compatible",
+          "uncertainty": "low",
+          "competing": [
+            "contradicts",
+            "Incompatibility exists but explicit cancellation language makes supersedes more specific than mere contradiction."
+          ],
+          "drex": "agrees",
+          "drex_disagrees": [],
+          "held_by": "high_impact_verification_required"
+        }
+      ]
+    }
+  ],
+  "agreed": [
+    {
+      "tier": "agreed",
+      "kind": "supports",
+      "symmetric": false,
+      "source": "Laptop pilot observations",
+      "target": "Локален модел за кратки обобщения",
+      "source_quotes": [
+        "On six company laptops, the local model completed 31 of 32 single-file summaries without a connection.",
+        "Three multi-file summaries cut important context, so the pilot supports making single-file summaries the initial offline feature."
+      ],
+      "target_quotes": [
+        "Компактният локален модел е достатъчен за кратко резюме на един файл без интернет."
+      ],
+      "subject": "same_referent",
+      "action": "same_action",
+      "scope": "same",
+      "conditions": "compatible",
+      "uncertainty": "low",
+      "competing": [
+        "extends",
+        "Pilot adds success counts but does not refine the sufficiency rule itself."
+      ],
+      "drex": "agrees",
+      "drex_disagrees": [],
+      "held_by": null,
+      "pair": [
+        "Laptop pilot observations",
+        "Локален модел за кратки обобщения"
+      ]
+    },
+    {
+      "tier": "agreed",
+      "kind": "supports",
+      "symmetric": false,
+      "source": "Isolation test with a moved source",
+      "target": "Смяна на достъпа по време на работа",
+      "source_quotes": [
+        "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace."
+      ],
+      "target_quotes": [
+        "Преди агентът да използва кеширана препратка, проверяваме дали документът все още е в същия проект и дали достъпът е разрешен."
+      ],
+      "subject": "same_referent",
+      "action": "same_action",
+      "scope": "narrower",
+      "conditions": "compatible",
+      "uncertainty": "low",
+      "competing": [
+        "extends",
+        "The test adds paired-workspace detail rather than only giving an observation."
+      ],
+      "drex": "agrees",
+      "drex_disagrees": [],
+      "held_by": null,
+      "pair": [
+        "Isolation test with a moved source",
+        "Смяна на достъпа по време на работа"
+      ]
+    },
+    {
+      "tier": "agreed",
+      "kind": "duplicates",
+      "symmetric": true,
+      "source": "Един отговорник за изпълнението",
+      "target": "Run ledger ownership",
+      "source_quotes": [
+        "За всеки активен работен процес контролният слой определя само един отговорник.",
+        "Преходите се записват в устойчив журнал, за да се вижда кой агент е водил изпълнението при спиране или грешка."
+      ],
+      "target_quotes": [
+        "The control plane should assign one owner to each active workflow.",
+        "The owner records transitions in a durable run ledger so a human can tell which agent was responsible when a run paused or failed."
+      ],
+      "subject": "same_referent",
+      "action": "same_action",
+      "scope": "same",
+      "conditions": "compatible",
+      "uncertainty": "low",
+      "competing": [
+        "none",
+        "No plausible alternative remains given verbatim cross-language equivalence."
+      ],
+      "drex": "agrees",
+      "drex_disagrees": [],
+      "held_by": null,
+      "pair": [
+        "Run ledger ownership",
+        "Един отговорник за изпълнението"
+      ]
+    },
+    {
+      "tier": "agreed",
+      "kind": "duplicates",
+      "symmetric": true,
+      "source": "Граница на съгласието при облачна заявка",
+      "target": "Cloud escalation consent",
+      "source_quotes": [
+        "Изборът на облачен модел в настройките не е разрешение да изпратим файлове.",
+        "Преди изпълнението човекът трябва да види кой доставчик ще получи контекста и да потвърди за конкретната задача."
+      ],
+      "target_quotes": [
+        "Cloud inference is permitted only after the developer sees the intended provider and approves the source exposure.",
+        "Workspace setup can remember a model choice, but it cannot authorize future cloud requests."
+      ],
+      "subject": "same_referent",
+      "action": "same_action",
+      "scope": "same",
+      "conditions": "compatible",
+      "uncertainty": "low",
+      "competing": [
+        "extends",
+        "P3 adds no new requirement beyond the focus consent rule."
+      ],
+      "drex": "agrees",
+      "drex_disagrees": [],
+      "held_by": null,
+      "pair": [
+        "Cloud escalation consent",
+        "Граница на съгласието при облачна заявка"
+      ]
+    },
+    {
+      "tier": "agreed",
+      "kind": "duplicates",
+      "symmetric": true,
+      "source": "Смяна на достъпа по време на работа",
+      "target": "Source boundaries for agent tools",
+      "source_quotes": [
+        "Преди агентът да използва кеширана препратка, проверяваме дали документът все още е в същия проект и дали достъпът е разрешен.",
+        "Преместен файл не се отваря от стария работен процес."
+      ],
+      "target_quotes": [
+        "An agent may read a source only while the project still owns it and the workspace permission remains active.",
+        "Cached search results do not carry permission forward after a document is moved or access is revoked."
+      ],
+      "subject": "same_referent",
+      "action": "same_action",
+      "scope": "same",
+      "conditions": "compatible",
+      "uncertainty": "low",
+      "competing": [
+        "extends",
+        "Wording differs but neither side adds a material constraint beyond the same rule."
+      ],
+      "drex": "agrees",
+      "drex_disagrees": [
+        "no_relation"
+      ],
+      "held_by": null,
+      "pair": [
+        "Source boundaries for agent tools",
+        "Смяна на достъпа по време на работа"
+      ]
+    },
+    {
+      "tier": "agreed",
+      "kind": "supports",
+      "symmetric": false,
+      "source": "Isolation test with a moved source",
+      "target": "Source boundaries for agent tools",
+      "source_quotes": [
+        "During a paired-workspace test, the agent refused an old citation after the file moved out of the original workspace."
+      ],
+      "target_quotes": [
+        "Cached search results do not carry permission forward after a document is moved or access is revoked."
+      ],
+      "subject": "same_referent",
+      "action": "same_action",
+      "scope": "narrower",
+      "conditions": "compatible",
+      "uncertainty": "low",
+      "competing": [
+        "no_relation",
+        "Instance could be seen as merely topical without proving the general permission rule."
+      ],
+      "drex": "agrees",
+      "drex_disagrees": [],
+      "held_by": null,
+      "pair": [
+        "Isolation test with a moved source",
+        "Source boundaries for agent tools"
+      ]
+    },
+    {
+      "tier": "agreed",
+      "kind": "supports",
+      "symmetric": false,
+      "source": "Резултат от повторяемите проверки",
+      "target": "Proof requirement for changing build rules",
+      "source_quotes": [
+        "При чисто копие и двете се провалиха, което подкрепя изискването за проверка в чист checkout преди публикуване."
+      ],
+      "target_quotes": [
+        "Before publishing an automated change to a build rule, run the affected tests in a clean checkout and attach a reproducible command."
+      ],
+      "subject": "same_referent",
+      "action": "same_action",
+      "scope": "same",
+      "conditions": "compatible",
+      "uncertainty": "low",
+      "competing": [
+        "no_relation",
+        "Mere topical overlap alone would not suffice, but the clean-copy failure is cited as direct justification."
+      ],
+      "drex": "agrees",
+      "drex_disagrees": [],
+      "held_by": null,
+      "pair": [
+        "Proof requirement for changing build rules",
+        "Резултат от повторяемите проверки"
+      ]
+    }
+  ],
+  "high_impact_possible": [
+    {
+      "tier": "possible",
+      "kind": "supersedes",
+      "symmetric": false,
+      "source": "Нов маршрут за преглед",
+      "target": "Old default review path",
+      "source_quotes": [
+        "Ноемврийското решение отменя августовския маршрут за преглед на всяка промяна през големия облачен модел.",
+        "Оттук нататък локалните проверки са първи, а облачният модел се използва само за нерешени въпроси след потвърждение."
+      ],
+      "target_quotes": [
+        "The August design sent every code review through the larger cloud model."
+      ],
+      "subject": "same_referent",
+      "action": "opposed_action",
+      "scope": "same",
+      "conditions": "compatible",
+      "uncertainty": "low",
+      "competing": [
+        "contradicts",
+        "Incompatibility exists but explicit cancellation language makes supersedes more specific than mere contradiction."
+      ],
+      "drex": "agrees",
+      "drex_disagrees": [],
+      "held_by": "high_impact_verification_required"
+    },
+    {
+      "tier": "possible",
+      "kind": "contradicts",
+      "symmetric": true,
+      "source": "Студен старт на демонстрацията",
+      "target": "Offline demo baseline",
+      "source_quotes": [
+        "В базовия демонстрационен профил на служебния лаптоп записаният проект не трябва да се отваря, докато не мине онлайн проверка на сесията.",
+        "Това важи и ако бележките вече са кеширани."
+      ],
+      "target_quotes": [
+        "The onboarding demo must open a saved workspace, browse cached notes, and queue a new capture without internet access.",
+        "This baseline applies to the default demo profile on the company laptop."
+      ],
+      "subject": "same_referent",
+      "action": "opposed_action",
+      "scope": "same",
+      "conditions": "compatible",
+      "uncertainty": "low",
+      "competing": [
+        "no_relation",
+        "Thematic overlap on cached notes does not explain opposite open requirements for the same demo profile."
+      ],
+      "drex": "agrees",
+      "drex_disagrees": [
+        "no_relation"
+      ],
+      "held_by": "high_impact_verification_required"
+    }
+  ],
+  "sources_planned": 40
+}

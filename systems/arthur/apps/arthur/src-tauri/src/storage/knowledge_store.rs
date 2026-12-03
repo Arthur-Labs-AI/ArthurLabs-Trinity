@@ -80,14 +80,12 @@ impl CaptureStore {
     ) -> Result<Vec<KnowledgeObject>, StoreError> {
         validate_objects_count(&objects)?;
 
-        let mut connection = self.connection.lock().map_err(|_| StoreError::Poisoned)?;
-        let transaction = connection.transaction()?;
-        let (stored, fresh) = record_distillation_in(&transaction, capture_id, objects)?;
-        // Existing retains the original read-only rollback path.
-        if fresh {
-            transaction.commit()?;
-        }
-        Ok(stored)
+        // An existing distillation writes nothing, so the empty write is a no-op.
+        self.journaled_write(|w| {
+            w.domain(|c| record_distillation_in(c, capture_id, objects.clone()))
+        })
+        .map(|(stored, _fresh)| stored)
+        .map_err(super::journal::JournaledError::flatten)
     }
 
     /// Newest distillation first; within a distillation, in the order the text was written.
@@ -410,7 +408,7 @@ mod tests {
     use crate::storage::capture_store::{Capture, CreateCaptureInput};
 
     fn store_with(content: &str) -> (CaptureStore, Capture) {
-        let store = CaptureStore::open_in_memory().unwrap();
+        let store = CaptureStore::open_v9_in_memory().unwrap();
         let capture = store
             .create(CreateCaptureInput {
                 source: "text".into(),
@@ -573,7 +571,7 @@ mod tests {
 
     #[test]
     fn provenance_must_reference_an_existing_capture() {
-        let store = CaptureStore::open_in_memory().unwrap();
+        let store = CaptureStore::open_v9_in_memory().unwrap();
         let result = store.record_distillation(
             "00000000-0000-4000-8000-000000000000",
             vec![object("idea", "t", "b", 0, 1)],
@@ -739,7 +737,7 @@ mod tests {
 
     #[test]
     fn listing_is_newest_distillation_first_and_source_order_within_one() {
-        let store = CaptureStore::open_in_memory().unwrap();
+        let store = CaptureStore::open_v9_in_memory().unwrap();
         let first = store
             .create(CreateCaptureInput {
                 source: "text".into(),

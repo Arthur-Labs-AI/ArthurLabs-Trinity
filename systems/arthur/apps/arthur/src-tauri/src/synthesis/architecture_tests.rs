@@ -22,7 +22,7 @@ fn synthesis_imports_no_storage_graph_recall_command_or_ui_code() {
         ["crate::", "graph"].concat(),
         ["crate::", "commands"].concat(),
         ["tau", "ri::"].concat(),
-        ["crate::", "jev"].concat(),
+        ["crate::", "drex_identity"].concat(),
     ];
     for (name, source) in &FILES[..10] {
         for line in source

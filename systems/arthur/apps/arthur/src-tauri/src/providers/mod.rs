@@ -12,7 +12,36 @@ pub mod answer;
 pub mod chat;
 pub mod credentials;
 pub mod embed;
+pub mod graph_embedding;
+#[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+pub(crate) mod graph_embeddings_bundled;
+#[allow(dead_code)]
+pub(crate) mod graph_embeddings_http;
+#[cfg(not(all(target_os = "macos", feature = "mac-app-store")))]
+pub(crate) mod graph_embeddings_local;
 pub mod http;
 pub mod probe;
 pub mod registry;
 pub mod secrets;
+
+#[allow(dead_code)]
+pub(crate) mod graph_semantic;
+
+#[allow(dead_code)] // Native adapter remains unwired to product scheduling.
+pub(crate) mod graph_drex;
+
+#[cfg(all(test, unix))]
+mod graph_smoke;
+
+pub(crate) mod graph_app;
+mod graph_extraction_wire;
+mod graph_luna_wire;
+mod graph_scr;
+mod graph_verifier_wire;
+
+#[cfg(test)]
+mod graph_cg25_qual_tests;
+#[cfg(test)]
+mod graph_luna_eval_tests;
+#[cfg(test)]
+mod graph_phase0c_tests;

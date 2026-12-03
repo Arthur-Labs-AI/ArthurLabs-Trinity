@@ -14,9 +14,9 @@ pub(crate) mod n7a_tests;
 #[path = "compat/native_io_lab.rs"]
 #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
 pub(crate) mod native_io_lab;
-#[path = "compat/pake_qualification.rs"]
+#[path = "compat/possession.rs"]
 #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
-pub(crate) mod pake_qualification;
+pub(crate) mod possession;
 #[path = "compat/tls_lab.rs"]
 #[cfg(any(test, all(target_os = "android", feature = "android-identity-tests")))]
 pub(crate) mod tls_lab;

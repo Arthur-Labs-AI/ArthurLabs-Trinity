@@ -88,11 +88,14 @@ describe.each([360, 390, 412])("Mobile project switcher at %ipx", (width) => {
 
   it("creates a project from the sheet, switches to it and shows the empty state for it", async () => {
     const { client } = await world();
+    await client.setDefaultGraphEmbedding({ optionId: "openai-small", confirmed: true, cloudConsent: true });
     start(client);
     const sheet = await openSheet();
     fireEvent.click(within(sheet).getByRole("button", { name: "New project" }));
     fireEvent.change(within(sheet).getByLabelText("Project name"), { target: { value: "School" } });
-    fireEvent.click(within(sheet).getByRole("button", { name: "Create" }));
+    const createButton = within(sheet).getByRole<HTMLButtonElement>("button", { name: "Create" });
+    expect(within(sheet).queryByLabelText("Embedding model")).toBeNull();
+    fireEvent.click(createButton);
 
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Projects" })).toBeNull());
     expect((await chip("Project: School. Change project")).textContent).toContain("School");

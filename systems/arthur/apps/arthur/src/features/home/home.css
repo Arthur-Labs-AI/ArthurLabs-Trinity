@@ -224,3 +224,12 @@
     gap: 32px;
   }
 }
+
+.home .project-master-export {
+  margin-block: 24px;
+  overflow-wrap: anywhere;
+}
+
+.home .project-master-export p {
+  margin-block: 8px;
+}

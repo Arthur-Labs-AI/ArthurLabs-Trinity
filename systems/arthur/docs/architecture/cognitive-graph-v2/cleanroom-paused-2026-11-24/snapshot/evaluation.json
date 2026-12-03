@@ -1,0 +1,51 @@
+{
+  "ideas": 40,
+  "claims": 103,
+  "projections": {
+    "complete": 37,
+    "failed": 3
+  },
+  "vectors": 140,
+  "unique_selected": 403,
+  "unique_observed": 403,
+  "unique_completed_decisions": 372,
+  "observations": 403,
+  "mixed_selected": 28,
+  "mixed_observed": 28,
+  "mixed_completed_decisions": 25,
+  "positive_classifications": 18,
+  "statuses": {
+    "suggested:ambiguous_primary": 12,
+    "suggested:grounded": 2,
+    "suggested:semantic_interpretation_mismatch": 4
+  },
+  "connected_idea_pairs": 9,
+  "connected_ideas": 15,
+  "isolated": [
+    "Граница за паралелните работници",
+    "Queue starvation in the night build",
+    "Graph edges as navigation",
+    "Кога да пазим стара връзка",
+    "Offline demo baseline",
+    "Студен старт на демонстрацията",
+    "Offline queue with idempotent replay",
+    "Cloud escalation consent",
+    "Граница на съгласието при облачна заявка",
+    "Резерв при прекъсната заявка",
+    "Source boundaries for agent tools",
+    "Смяна на достъпа по време на работа",
+    "Redacted traces for team support",
+    "Локално пазене на учебни примери",
+    "Време за възстановяване на контекста",
+    "Editor shortcuts for recurring reviews",
+    "Read-only reviewer role",
+    "Restart during provider response",
+    "Тест на възстановяването след прекъсване",
+    "Среща на екипа във вторник",
+    "Localized onboarding reminders",
+    "Избор на етикет за настройките",
+    "User-facing service notice",
+    "Поддръжка на растенията в офиса",
+    "Quiet hours for release notifications"
+  ]
+}

@@ -48,6 +48,7 @@ import { findRepoRoot } from "./import_graph";
 
 const root = findRepoRoot();
 const app = path.join(root, "apps/arthur");
+const appRuntimeDependencies = ["@tauri-apps/api", "qrcode-generator", "react", "react-dom"];
 const tauriDir = path.join(app, "src-tauri");
 
 const readText = (...segments: string[]): string => readFileSync(path.join(...segments), "utf8");
@@ -158,6 +159,21 @@ test("every IPC command agrees between the TypeScript client and the Rust handle
   const ipc = readText(app, "src/client/tauri-ipc.ts");
   const commandSources: Record<string, string> = {
     get_runtime_info: "src/commands/runtime_info.rs",
+    get_sync_status: "src/commands/sync.rs",
+    set_sync_enabled: "src/commands/sync.rs",
+    start_pairing: "src/commands/pairing.rs",
+    get_pairing_status: "src/commands/pairing.rs",
+    decide_pairing: "src/commands/pairing.rs",
+    cancel_pairing: "src/commands/pairing.rs",
+    join_pairing: "src/commands/pairing.rs",
+    get_join_status: "src/commands/pairing.rs",
+    cancel_join: "src/commands/pairing.rs",
+    list_paired_devices: "src/commands/link.rs",
+    test_connection: "src/commands/link.rs",
+    set_peer_address: "src/commands/link.rs",
+    start_sync: "src/commands/sync_run.rs",
+    get_sync_run: "src/commands/sync_run.rs",
+    clear_sync_run: "src/commands/sync_run.rs",
     create_capture: "src/commands/captures.rs",
     list_captures: "src/commands/captures.rs",
     start_voice_capture: "src/commands/voice.rs",
@@ -183,6 +199,10 @@ test("every IPC command agrees between the TypeScript client and the Rust handle
     list_projects: "src/commands/projects.rs",
     get_project: "src/commands/projects.rs",
     create_project: "src/commands/projects.rs",
+    list_graph_embedding_options: "src/commands/projects.rs",
+    get_graph_embedding: "src/commands/projects.rs",
+    initialize_inbox_graph: "src/commands/projects.rs",
+    set_graph_embedding_consent: "src/commands/projects.rs",
     rename_project: "src/commands/projects.rs",
     archive_project: "src/commands/projects.rs",
     restore_project: "src/commands/projects.rs",
@@ -191,12 +211,15 @@ test("every IPC command agrees between the TypeScript client and the Rust handle
     get_active_project: "src/commands/projects.rs",
     set_active_project: "src/commands/projects.rs",
     get_project_graph: "src/commands/projects.rs",
+    export_project_master: "src/commands/project_master.rs",
+    nexus_studio: "src/commands/nexus_studio.rs",
+    sentry_setup: "src/commands/sentry_setup.rs",
     list_organization_states: "src/commands/distill.rs",
     get_knowledge_summaries: "src/commands/distill.rs",
     retry_voice_transcription: "src/commands/voice.rs",
   };
   for (const [command, rustFile] of Object.entries(commandSources)) {
-    assert.match(ipc, new RegExp(`(?:call|relationCall|lineageCall|projectCall|invokeWith)\\(\\s*(?:call,\\s*)?"${command}"`), `${command} is not called by tauri-ipc.ts`);
+    assert.match(ipc, new RegExp(`(?:call|relationCall|lineageCall|projectCall|syncCall|pairingView|joinView|syncRun|invokeWith)\\(\\s*(?:call,\\s*)?"${command}"`), `${command} is not called by tauri-ipc.ts`);
     assert.match(readText(tauriDir, rustFile), new RegExp(`pub (async )?fn ${command}\\(`));
     assert.match(libRs, new RegExp(`commands::\\w+::${command}\\b`), `${command} is not registered in lib.rs`);
   }
@@ -243,11 +266,24 @@ const androidSrc = path.join(tauriDir, "gen/android/app/src/main");
 const manifest = readText(androidSrc, "AndroidManifest.xml");
 const audioPlugin = readText(androidSrc, "java/dev/kaloyan/arthur/AudioPlugin.kt");
 
-test("the Android manifest asks for the microphone and network, and for nothing that enables background recording or file access", () => {
+test("the Android manifest allows the network, microphone and pairing camera without background recording or file access", () => {
   const permissions = [...manifest.matchAll(/<uses-permission android:name="([^"]+)"/g)].map((m) => m[1]).sort();
-  assert.deepEqual(permissions, ["android.permission.INTERNET", "android.permission.RECORD_AUDIO"]);
+  assert.deepEqual(permissions, ["android.permission.CAMERA", "android.permission.INTERNET", "android.permission.RECORD_AUDIO"]);
   assert.match(manifest, /android\.hardware\.microphone"\s+android:required="false"/, "devices without a microphone can still install");
+  assert.match(manifest, /android\.hardware\.camera"\s+android:required="false"/, "manual pairing works without a camera");
   assert.doesNotMatch(manifest, /foregroundServiceType|<service\b/);
+});
+
+test("the pairing camera plugin is scoped to the main mobile window with explicit commands", () => {
+  const capability = JSON.parse(readText(tauriDir, "capabilities/pairing-camera.json"));
+  assert.deepEqual(capability.windows, ["main"]);
+  assert.deepEqual(capability.platforms, ["iOS", "android"]);
+  assert.deepEqual(capability.permissions, [
+    "barcode-scanner:allow-request-permissions",
+    "barcode-scanner:allow-scan",
+    "barcode-scanner:allow-cancel",
+  ]);
+  assert.match(readText(tauriDir, "gen/apple/arthur_iOS/Info.plist"), /NSCameraUsageDescription/);
 });
 
 test("app data (captures, credentials) is excluded from Android cloud backup", () => {
@@ -282,12 +318,12 @@ test("voice error codes agree across the contract, the Rust service and the Kotl
 test("HTTP, credentials and the microphone are confined to their modules", () => {
   const src = path.join(tauriDir, "src");
   const files = rustFiles(src).map((file) => ({ rel: path.relative(src, file).split(path.sep).join("/"), text: readFileSync(file, "utf8") }));
-  const providerModules = /^(providers|stt|tts|distillation|graph|synthesis|jev)\//;
+  const providerModules = /^(providers|stt|tts|distillation|graph|synthesis|drex_identity)\//;
 
   for (const { rel, text } of files) {
     if (/\breqwest\b/.test(text)) assert.match(rel, providerModules, `${rel} must not make HTTP calls`);
     // `evolution_runtime.rs` is the review-first composition root: it hands the credential SOURCES to the adapters and asks only whether one exists.
-    if (/openai_api_key|api_key\(\)/.test(text)) assert.match(rel, /^(providers\/|stt\/|tts\/|distillation\/|graph\/|synthesis\/|jev\/|lib\.rs$|evolution_runtime\.rs$|live_luna_smoke\.rs$)/, `${rel} must not touch credentials`);
+    if (/openai_api_key|api_key\(\)/.test(text)) assert.match(rel, /^(providers\/|stt\/|tts\/|distillation\/|graph\/|synthesis\/|drex_identity\/|lib\.rs$|evolution_runtime\.rs$|live_luna_smoke\.rs$)/, `${rel} must not touch credentials`);
     if (/run_mobile_plugin/.test(text)) assert.ok(["audio/android.rs", "providers/android_keystore.rs", "tts/android.rs"].includes(rel), `${rel} must not call a mobile plugin`);
   }
 
@@ -333,7 +369,7 @@ test("knowledge kinds, limits and error codes agree across the contract, Rust, S
 test("the schema is changed only through ordered, transactional migration steps", () => {
   const migrations = readText(tauriDir, "src/storage/migrations.rs");
   // Match the complete ordered declaration, independent of rustfmt line breaks/trailing comma.
-  assert.match(migrations.replace(/\s/g, ""), /pubconstSTEPS:\[Step;9\]=\[\(1,SCHEMA_V1\),\(2,SCHEMA_V2\),\(3,SCHEMA_V3\),\(4,SCHEMA_V4\),\(5,SCHEMA_V5\),\(6,SCHEMA_V6\),\(7,SCHEMA_V7\),\(8,SCHEMA_V8\),\(9,SCHEMA_V9\),?\];/);
+  assert.match(migrations.replace(/\s/g, ""), /pubconstSTEPS:\[Step;21\]=\[\(1,SCHEMA_V1\),\(2,SCHEMA_V2\),\(3,SCHEMA_V3\),\(4,SCHEMA_V4\),\(5,SCHEMA_V5\),\(6,SCHEMA_V6\),\(7,SCHEMA_V7\),\(8,SCHEMA_V8\),\(9,SCHEMA_V9\),\(10,SCHEMA_V10\),\(11,SCHEMA_V11\),\(12,SCHEMA_V12\),\(13,SCHEMA_V13\),\(14,SCHEMA_V14\),\(15,SCHEMA_V15\),\(16,SCHEMA_V16\),\(17,SCHEMA_V17\),\(18,SCHEMA_V18\),\(19,SCHEMA_V19\),\(20,SCHEMA_V20\),\(21,SCHEMA_V21\),?\];/);
   assert.match(migrations, /connection\.transaction\(\)/);
   for (const table of ["distillation_runs", "knowledge_objects", "object_sources", "relations", "thought_revisions", "revision_parents"]) assert.match(migrations, new RegExp(`CREATE TABLE ${table}\\b`));
   assert.match(migrations, /REFERENCES captures\(id\)/);
@@ -472,7 +508,7 @@ test("the Cognitive Graph UI depends only on React, the contracts and the Arthur
   }
   // The graph is drawn with plain SVG: no graph library was added for this milestone.
   const manifest = readJson<{ dependencies: Record<string, string> }>(app, "package.json");
-  assert.deepEqual(Object.keys(manifest.dependencies).sort(), ["@tauri-apps/api", "react", "react-dom"]);
+  assert.deepEqual(Object.keys(manifest.dependencies).sort(), appRuntimeDependencies);
 });
 
 // --- Thought Lineage (M03) ---------------------------------------------------------------------------------------
@@ -561,9 +597,12 @@ test("the lineage UI depends only on React, the contracts and the ArthurClient i
   }
 });
 
-test("M03 adds no dependency and no later-milestone machinery", () => {
+test("app dependencies stay limited and M03 adds no later-milestone machinery", () => {
   const manifest = readJson<{ dependencies: Record<string, string> }>(app, "package.json");
-  assert.deepEqual(Object.keys(manifest.dependencies).sort(), ["@tauri-apps/api", "react", "react-dom"]);
+  assert.deepEqual(Object.keys(manifest.dependencies).sort(), appRuntimeDependencies);
+  const qrConsumers = uiSourceFiles(path.join(app, "src")).filter(({ text }) => text.includes('"qrcode-generator"'));
+  assert.equal(qrConsumers.length, 1, "only the pairing invitation view uses the QR renderer");
+  assert.match(qrConsumers[0]!.rel, /(?:^|[\\/])features[\\/]settings[\\/]AddDevice\.tsx$/);
   const sources = rustFiles(path.join(tauriDir, "src")).filter((f) => /lineage/.test(f)).map((f) => productionCode(readFileSync(f, "utf8"))).join("\n");
   assert.doesNotMatch(sources, /embedding|vector|recall|outbox|tailscale/i);
 });
@@ -719,7 +758,7 @@ test("M04C: Recall reads only through the store, writes only its own projections
   const migrations = readText(tauriDir, "src/storage/migrations.rs");
   const v7 = migrations.slice(migrations.indexOf("pub const SCHEMA_V7"), migrations.indexOf("pub const SCHEMA_V8"));
   assert.doesNotMatch(migrations, /ask_history|conversation|chat_session|recall_history|recall_answers/i);
-  assert.match(migrations, /pub const SCHEMA_VERSION: i64 = 9;/); // this milestone added no schema of its own; v8 (identity) and v9 (review proposals) came later
+  assert.match(migrations, /pub const SCHEMA_VERSION: i64 = 21;/); // (v18-v20: Cognitive Graph v2/v2.5; v21: local device disconnection) this milestone added no schema of its own; v8 (identity), v9 (review proposals), v10 (the sync journal) and v11 (the pairing tables) came later
   // v7 adds retrieval indexes and nothing else: no existing table is altered, no project copied into an index, no consent in the database.
   assert.doesNotMatch(v7, /ALTER TABLE|DROP |UPDATE |DELETE FROM/);
   assert.deepEqual([...v7.matchAll(/CREATE (?:VIRTUAL )?TABLE (\w+)/g)].map((m) => m[1]), ["recall_revision_fts", "recall_embeddings", "recall_meta"]);
@@ -768,7 +807,7 @@ test("M04D: Ask Arthur is a UI over `ask`: one place builds the scope, nothing i
 
   // Mobile keeps its five primary tabs: Ask Arthur is a pushed page reached from Home, never a sixth tab.
   const mobile = code(path.join(src, "features/mobile/MobileApp.tsx"));
-  assert.equal([...mobile.matchAll(/\{ screen: "\w+", label: "[A-Za-z ]+", icon: "\w+" \}/g)].length, 4, "four tabs plus the central Capture action");
+  assert.equal([...mobile.matchAll(/\{ screen: "\w+", label: msg\("[A-Za-z ]+"\), icon: "\w+" \}/g)].length, 4, "four tabs plus the central Capture action");
   assert.match(mobile, /kind === "ask"/);
   // An archived project opened read-only is never made the active project; it only supplies the scope of Ask.
   const projectsState = code(path.join(src, "features/projects/use-projects.ts"));
@@ -836,6 +875,6 @@ test("voice output (M04.6): TTS goes through the provider and SecretStore layer,
 
   // The schema is still v7 and nothing speech-related exists in it.
   const migrations = readText(tauriDir, "src/storage/migrations.rs");
-  assert.match(migrations, /pub const SCHEMA_VERSION: i64 = 9;/); // this milestone added no schema of its own; v8 (identity) and v9 (review proposals) came later
+  assert.match(migrations, /pub const SCHEMA_VERSION: i64 = 21;/); // (v18-v20: Cognitive Graph v2/v2.5; v21: local device disconnection) this milestone added no schema of its own; v8 (identity), v9 (review proposals), v10 (the sync journal) and v11 (the pairing tables) came later
   assert.doesNotMatch(migrations, /\b(tts|speech|spoken|utterance|audio_file)\b/i);
 });

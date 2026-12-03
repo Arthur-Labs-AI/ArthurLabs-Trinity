@@ -1,0 +1,30 @@
+
+== muse_full_1289: S1 rows 1289, with S2 1286, S1 negatives 1255, S1 positives 31
+  p(no_rel)>=0.5: n=1234 (96% of S2 calls) S2-disagree=36 upper95=3.834%
+  p(no_rel)>=0.8: n=1171 (91% of S2 calls) S2-disagree=17 upper95=2.170%
+  p(no_rel)>=0.9: n=1094 (85% of S2 calls) S2-disagree=7 upper95=1.198%
+  p(no_rel)>=0.95: n=976 (76% of S2 calls) S2-disagree=4 upper95=0.935%
+  p(no_rel)>=0.97: n=879 (68% of S2 calls) S2-disagree=2 upper95=0.714%
+  p(no_rel)>=0.98: n=761 (59% of S2 calls) S2-disagree=2 upper95=0.825%
+  p(no_rel)>=0.99: n=541 (42% of S2 calls) S2-disagree=0 upper95=0.552%
+  S1 pos exact-agree 16 / 31
+
+== luna_782: S1 rows 782, with S2 774, S1 negatives 764, S1 positives 10
+  p(no_rel)>=0.5: n=759 (98% of S2 calls) S2-disagree=18 upper95=3.497%
+  p(no_rel)>=0.8: n=731 (94% of S2 calls) S2-disagree=6 upper95=1.614%
+  p(no_rel)>=0.9: n=699 (90% of S2 calls) S2-disagree=3 upper95=1.105%
+  p(no_rel)>=0.95: n=621 (80% of S2 calls) S2-disagree=2 upper95=1.010%
+  p(no_rel)>=0.97: n=561 (72% of S2 calls) S2-disagree=0 upper95=0.533%
+  p(no_rel)>=0.98: n=508 (66% of S2 calls) S2-disagree=0 upper95=0.588%
+  p(no_rel)>=0.99: n=363 (47% of S2 calls) S2-disagree=0 upper95=0.822%
+  S1 pos exact-agree 4 / 10
+
+== cleanroom_373: S1 rows 403, with S2 373, S1 negatives 365, S1 positives 8
+  p(no_rel)>=0.5: n=361 (97% of S2 calls) S2-disagree=8 upper95=3.963%
+  p(no_rel)>=0.8: n=349 (94% of S2 calls) S2-disagree=3 upper95=2.207%
+  p(no_rel)>=0.9: n=327 (88% of S2 calls) S2-disagree=2 upper95=1.913%
+  p(no_rel)>=0.95: n=302 (81% of S2 calls) S2-disagree=0 upper95=0.987%
+  p(no_rel)>=0.97: n=261 (70% of S2 calls) S2-disagree=0 upper95=1.141%
+  p(no_rel)>=0.98: n=226 (61% of S2 calls) S2-disagree=0 upper95=1.317%
+  p(no_rel)>=0.99: n=131 (35% of S2 calls) S2-disagree=0 upper95=2.261%
+  S1 pos exact-agree 4 / 8

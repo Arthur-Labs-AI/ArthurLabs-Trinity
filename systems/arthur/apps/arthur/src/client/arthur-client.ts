@@ -1,4 +1,8 @@
 import type {
+  Cg25View,
+  GraphPage,
+  Processing,
+  Relation as GraphRelation,
   Capture,
   CognitiveRelation,
   CreateCaptureInput,
@@ -14,6 +18,10 @@ import type {
   OrganizationState,
   Project,
   ProjectErrorCode,
+  ProjectErrorPayload,
+  GraphEmbeddingOption,
+  GraphEmbeddingSelection,
+  ProjectEmbedding,
   ProjectGraph,
   ProjectScope,
   RecallErrorCode,
@@ -24,6 +32,7 @@ import type {
   AiErrorCode,
   AiConfig,
   AiProviderId,
+  LanguageProviderId,
   SpeakInput,
   SpeechErrorCode,
   SpeechStart,
@@ -36,8 +45,22 @@ import type {
   RevisionChanges,
   RevisionDiff,
   RuntimeInfo,
+  SyncErrorCode,
+  PairingErrorCode,
+  PairingView,
+  JoinView,
+  PairedDevicesView,
+  ConnectionTest,
+  AddressSaved,
+  SyncRun,
+  SyncStatus,
   ThoughtRevision,
   VoiceCaptureErrorCode,
+  VoiceCaptureStatus,
+  VoiceRecognitionSettings,
+  SpeechRecognitionMode,
+  SpeechRecognitionLanguage,
+  SystemSpeechStatus,
   ApprovalInfo,
   ClaimOutcome,
   EvolutionConsentKind,
@@ -57,6 +80,75 @@ import type {
  * - `mobile`: Tauri shell on Android (later iOS).
  * - `preview`: plain browser or tests, no native layer.
  */
+export const NEXUS_SENTRY_AGENTS = [
+  { id: "opencode", name: "OpenCode" },
+  { id: "deepseek", name: "DeepSeek" },
+  { id: "glm", name: "GLM" },
+  { id: "chatgpt", name: "ChatGPT" },
+] as const;
+
+export interface NexusConfig {
+  nodePath: string;
+  cliPath: string;
+  projectsRoot: string;
+  workspace: string;
+  promptPath: string;
+}
+
+export interface NexusFinding {
+  title: string;
+  severity: string;
+}
+
+/** Arthur's view of one Nexus Nova feature. */
+export interface NexusSnapshot {
+  phase: string;
+  featurePhase?: string;
+  kind?: string;
+  driverActive: boolean;
+  reason: { code?: string | null; message?: string | null } | null;
+  completion: { eligible: boolean; message?: string | null } | null;
+  qa: { state: string; agents: string[]; repairs: number };
+  findings: NexusFinding[];
+  gate: { gateId: string; expired: boolean; escalations: number; findings: NexusFinding[] } | null;
+  activity: { id: string; at: string; lane: string; title: string; severity: string }[];
+}
+
+export type SentryRequest =
+  | { kind: "load" | "open" }
+  | { kind: "setKey"; name: string; value: string }
+  | { kind: "clearKey"; name: string }
+  | { kind: "setModel"; agent: string; model: string }
+  | { kind: "setEffort"; agent: string; level: string };
+
+/** What the local Sentry app reports. Keys are write-only: only whether each one is stored. */
+export interface SentryState {
+  installed: boolean;
+  running: boolean;
+  keys: { name: string; label: string; configured: boolean; unreadable: boolean }[];
+  agents: { id: string; label: string; model: string | null; effort: string; levels: string[] }[];
+}
+
+export interface NexusStudioState {
+  defaults: NexusConfig;
+  latestExport: string | null;
+  run: {
+    id: string;
+    mode: string;
+    config: NexusConfig;
+    submittedAt: string;
+    featureId: string | null;
+    snapshot: NexusSnapshot | null;
+    error: string | null;
+    rejected: boolean;
+    workspaceMissing?: boolean;
+  } | null;
+}
+
+export type NexusRequest =
+  | { kind: "load" | "retry" | "refresh" | "cancel" | "resume" | "finalize" }
+  | { kind: "submit"; config: NexusConfig };
+
 export type ArthurClientKind = "desktop" | "mobile" | "preview";
 
 /** What this client can do, so the UI can adapt without knowing which platform it is on. */
@@ -126,11 +218,33 @@ export class EvolutionError extends Error {
   }
 }
 
+/** A sync setting could not be changed. `code` says why; `message` is safe to show. */
+export class SyncError extends Error {
+  readonly code: SyncErrorCode;
+
+  constructor(code: SyncErrorCode, message: string) {
+    super(message);
+    this.name = "SyncError";
+    this.code = code;
+  }
+}
+
+/** Adding a device could not be done. `code` says why; `message` is safe to show. */
+export class PairingError extends Error {
+  readonly code: PairingErrorCode;
+
+  constructor(code: PairingErrorCode, message: string) {
+    super(message);
+    this.name = "PairingError";
+    this.code = code;
+  }
+}
+
 /** A project operation failed. `code` says why; `message` is safe to show. */
 export class ProjectError extends Error {
   readonly code: ProjectErrorCode;
 
-  constructor(code: ProjectErrorCode, message: string) {
+  constructor(code: ProjectErrorCode, message: string, readonly details?: ProjectErrorPayload) {
     super(message);
     this.name = "ProjectError";
     this.code = code;
@@ -181,6 +295,51 @@ export interface ArthurClient {
   readonly kind: ArthurClientKind;
   readonly capabilities: ArthurClientCapabilities;
   getRuntimeInfo(): Promise<RuntimeInfo>;
+  /** Whether the local change log is on and whether pairing is available. Read-only. */
+  getSyncStatus(): Promise<SyncStatus>;
+  /**
+   * Saves the sync switch (off by default). Turning it on needs the local change record to be running (`journal_unavailable`
+   * otherwise); turning it off always works. It stores a choice only: it starts no network activity and pairs nothing.
+   */
+  setSyncEnabled(enabled: boolean): Promise<SyncStatus>;
+  /**
+   * Starts a five-minute invitation to add another device (needs the sync switch on) and returns the code to enter on it.
+   * Opens a listener only until the invitation ends.
+   */
+  startPairing(): Promise<PairingView>;
+  /** The current invitation, for the screen to poll. Read-only. */
+  getPairingStatus(): Promise<PairingView>;
+  /** The person's answer for the device that is asking to join. */
+  decidePairing(approve: boolean): Promise<PairingView>;
+  /** Ends a live invitation, or clears the result of one that ended. */
+  cancelPairing(): Promise<PairingView>;
+  /** The native camera returns decoded text only. Available on mobile clients. */
+  readonly pairingScanner?: {
+    requestPermission(): Promise<boolean>;
+    scan(): Promise<string>;
+    cancel(): Promise<void>;
+  };
+  /** Asks to join the group of the device that showed `code`. Returns at once; poll `getJoinStatus`. Needs sync on. */
+  joinPairing(code: string, name: string): Promise<JoinView>;
+  getJoinStatus(): Promise<JoinView>;
+  /** Stops a join in progress, or clears the result of one that ended. */
+  cancelJoin(): Promise<JoinView>;
+  /** The devices this one is paired with (this device first) and whether it is listening for them. Read-only. */
+  listPairedDevices(): Promise<PairedDevicesView>;
+  /** Disconnects a peer locally, keeping already received content. */
+  removePairedDevice(fingerprint: string): Promise<void>;
+  /** Undoes a removal made on this device: sync with that device may resume. Nothing new is trusted. */
+  reconnectPairedDevice(fingerprint: string): Promise<void>;
+  /** Connects to one paired device and checks that it answers as that device. Moves no user data. */
+  testConnection(fingerprint: string): Promise<ConnectionTest>;
+  /** Saves the network address a person typed for a paired device (only a private one, and only for a paired device). */
+  setPeerAddress(fingerprint: string, address: string): Promise<AddressSaved>;
+  /** Starts one manual sync with a paired device (both apps open, same network, sync on). Returns at once; poll `getSyncRun`. */
+  startSync(fingerprint: string): Promise<SyncRun>;
+  /** The sync in progress, or the result of the last one. Read-only. */
+  getSyncRun(): Promise<SyncRun>;
+  /** Clears the result of a finished sync. */
+  clearSyncRun(): Promise<SyncRun>;
   /** Persists a capture before resolving; the store assigns its id and timestamp. */
   createCapture(input: CreateCaptureInput): Promise<Capture>;
   /**
@@ -191,13 +350,19 @@ export interface ArthurClient {
   /** Persisted captures, newest first. With `scope.projectId`, only that project's; omitted, every project's. */
   listCaptures(scope?: ProjectScope): Promise<Capture[]>;
 
-  /** Starts recording the microphone. Rejects with a `VoiceCaptureError`. */
-  startVoiceCapture(): Promise<void>;
+  /** Starts recording the microphone in the chosen project. Rejects with a `VoiceCaptureError`. */
+  startVoiceCapture(projectId?: string, language?: SpeechRecognitionLanguage, expectedMode?: SpeechRecognitionMode): Promise<void>;
+  getVoiceRecognition(): Promise<VoiceRecognitionSettings>;
+  setVoiceRecognitionMode(mode: SpeechRecognitionMode): Promise<VoiceRecognitionSettings>;
+  checkSystemRecognition(language: SpeechRecognitionLanguage): Promise<SystemSpeechStatus>;
+  downloadWhisperModel(): Promise<VoiceRecognitionSettings>;
+  deleteWhisperModel(): Promise<VoiceRecognitionSettings>;
+  getVoiceStatus(): Promise<VoiceCaptureStatus>;
   /**
    * Stops recording, transcribes the speech, and resolves with the persisted
    * `source: "voice"` capture, in `projectId` (the Inbox when omitted). The audio itself is never kept.
    */
-  finishVoiceCapture(projectId?: string): Promise<Capture>;
+  finishVoiceCapture(): Promise<Capture>;
   /** Discards an in-progress recording without transcribing it. */
   cancelVoiceCapture(): Promise<void>;
   /**
@@ -206,7 +371,7 @@ export interface ArthurClient {
    * Rejects with `stt_retryable` again (the recording is still kept, until its original deadline), with another
    * `VoiceCaptureError` (final: the audio is deleted), or `no_retained_recording` if there is nothing to retry.
    */
-  retryVoiceTranscription(projectId?: string): Promise<Capture>;
+  retryVoiceTranscription(): Promise<Capture>;
   /** Deletes the recording kept for a retry. Never fails; there may be nothing to delete. */
   discardVoiceRecording(): Promise<void>;
   /** The microphone permission, read without asking. Never shows a system dialog. */
@@ -316,9 +481,6 @@ export interface ArthurClient {
    * otherwise). Withdrawing stops future requests; it does not delete anything the provider may already hold.
    */
   setEvolutionConsent(kind: EvolutionConsentKind, granted: boolean, disclosureVersion?: string): Promise<EvolutionStatus>;
-  /** Write-only: the TypeSafe key goes into the device's secure storage and is never returned. */
-  setTypesafeCredential(secret: string): Promise<EvolutionStatus>;
-  deleteTypesafeCredential(): Promise<EvolutionStatus>;
 
   /** Suggestions, oldest first. `states` omitted: every one, history included. Reading them is local and never needs the feature on. */
   listRevisionProposals(options?: { projectId?: string; states?: ProposalState[] }): Promise<RevisionProposal[]>;
@@ -348,7 +510,30 @@ export interface ArthurClient {
   /** Open projects, the Inbox first. `includeArchived` adds archived ones. Counts come from one query. */
   listProjects(options?: { includeArchived?: boolean }): Promise<Project[]>;
   getProject(projectId: string): Promise<Project>;
-  createProject(name: string): Promise<Project>;
+  createProject(name: string, selection?: GraphEmbeddingSelection): Promise<Project>;
+  listGraphEmbeddingOptions(): Promise<GraphEmbeddingOption[]>;
+  getGraphEmbedding(projectId: string): Promise<ProjectEmbedding | null>;
+
+  // --- Cognitive Graph runtime (CGv2 / CGv2.5) -------------------------------------------------------------
+  // Typed access to the native graph analysis. Provider readiness arrives as typed capability fields on
+  // `GraphProcessing`, never as credentials. Nothing here sends data to a provider without the explicit
+  // consent flag on `startGraphAnalysis`.
+
+  /** Whether this build has a native graph analysis runtime. False in the browser preview. */
+  graphAnalysisAvailable(): boolean;
+  getGraphPage(projectId: string, nodesAfter?: string | null, relationsAfter?: string | null): Promise<GraphPage>;
+  getRelationHistory(projectId: string, relationId: string, before?: number): Promise<GraphRelation[]>;
+  getGraphProcessing(projectId: string): Promise<Processing>;
+  /** Saves (or, with an empty secret, removes) the Drex key. The key is never returned. */
+  configureDrex(secret: string): Promise<void>;
+  startGraphAnalysis(projectId: string, consent: boolean, authorizedMicrousd: number, languageProvider?: string, retryObject?: string): Promise<void>;
+  cancelGraphAnalysis(projectId: string): Promise<void>;
+  /** The CGv2.5 tiered view: Related, Possible and Agreed. Confirmed exists only after explicit user acceptance. */
+  getTieredGraph(projectId: string): Promise<Cg25View>;
+  /** Explicit user decision on a proposed relation: accept confirms it, reject removes it. */
+  decideTieredRelation(projectId: string, relationId: string, accept: boolean): Promise<string>;
+  initializeInboxGraph(selection: GraphEmbeddingSelection): Promise<ProjectEmbedding>;
+  setGraphEmbeddingConsent(projectId: string, enabled: boolean): Promise<ProjectEmbedding>;
   renameProject(projectId: string, name: string): Promise<Project>;
   /** Archives a project (idempotent). Its data stays; it accepts nothing new. If it was active, the Inbox becomes active. */
   archiveProject(projectId: string): Promise<Project>;
@@ -369,6 +554,10 @@ export interface ArthurClient {
   setActiveProject(projectId: string): Promise<Project>;
   /** One project's graph: its objects, every relation touching them, and the far ends of cross-project relations. */
   getProjectGraph(projectId: string): Promise<ProjectGraph>;
+  exportProjectMaster?(projectId: string): Promise<string>;
+  nexusStudio?(projectId: string, request: NexusRequest): Promise<NexusStudioState>;
+  /** Set up the local Sentry app's AI keys and models. Desktop only. */
+  sentrySetup?(request: SentryRequest): Promise<SentryState>;
 
   // --- Cognitive Recall (Ask Arthur) -----------------------------------------------------------------------------------
   // A focused query -> result. Nothing is kept between questions.
@@ -418,7 +607,9 @@ export interface ArthurClient {
    */
   getAiConfig(): Promise<AiConfig>;
   /** Write-only. The secret is moved into secure storage and never returned; the resolved configuration contains no key. */
-  setCredential(provider: AiProviderId, secret: string): Promise<AiConfig>;
+  setCredential(provider: AiProviderId, secret: string, contributorConsent?: boolean): Promise<AiConfig>;
+  /** Selects a configured provider for text only. */
+  selectLanguageProvider(provider: LanguageProviderId, contributorConsent?: boolean): Promise<AiConfig>;
   hasCredential(provider: AiProviderId): Promise<boolean>;
   /** Removes the provider's credential. Every capability bound to it becomes unavailable; local knowledge is untouched. */
   deleteCredential(provider: AiProviderId): Promise<AiConfig>;
@@ -426,6 +617,7 @@ export interface ArthurClient {
   testProvider(capability: AiCapability): Promise<ProviderTestResult>;
   /** Records that first-run Setup was finished or skipped. Stores no secret and no consent. */
   completeSetup(): Promise<AiConfig>;
+  setDefaultGraphEmbedding(selection: GraphEmbeddingSelection): Promise<AiConfig>;
 
   /**
    * Voice output (output only: nothing is spoken unless asked, and there is no voice dialogue). Reads `input.text` aloud with the configured voice through

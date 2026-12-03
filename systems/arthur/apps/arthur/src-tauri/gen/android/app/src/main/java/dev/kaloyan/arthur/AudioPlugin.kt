@@ -4,10 +4,16 @@ import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
+import android.media.AudioRecordingConfiguration
 import android.media.MediaRecorder
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
+import androidx.appcompat.app.AppCompatActivity
 import app.tauri.PermissionState
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
@@ -24,165 +30,275 @@ class StartRecordingArgs {
     lateinit var path: String
 }
 
-/**
- * Minimal microphone recorder driven by the Rust `AndroidRecorder`.
- *
- * - Records AAC/m4a (16 kHz mono) to a file the Rust side chose inside the app cache directory.
- * - Asks for RECORD_AUDIO only when recording is started. Reading the permission (`getMicrophonePermission`) never asks.
- * - Never records in the background: if the activity pauses, the recording is discarded.
- * - Rejects with the codes in packages/contracts/capture.ts (VOICE_CAPTURE_ERROR_CODES).
- *
- * Audio is transient. Deleting the file after transcription is the Rust side's job;
- * this class only deletes audio it discards itself.
- */
+/** Native foreground recorder. All state and MediaRecorder callbacks run on the activity's main thread. */
+@InvokeArg
+class SystemSpeechArgs {
+    lateinit var language: String
+    var path: String? = null
+}
+
 @TauriPlugin(
     permissions = [Permission(strings = [Manifest.permission.RECORD_AUDIO], alias = "microphone")]
 )
 class AudioPlugin(private val activity: Activity) : Plugin(activity) {
-    private val lock = Any()
+    private enum class Phase(val wire: String) {
+        IDLE("idle"), PERMISSION("requesting_permission"), STARTING("starting"),
+        RECORDING("recording"), READY("ready"), INTERRUPTED("interrupted"), FAILED("failed")
+    }
+
+    private val systemSpeech = SystemSpeech(activity)
+    private val main = Handler(Looper.getMainLooper())
+    private var phase = Phase.IDLE
     private var recorder: MediaRecorder? = null
+    private var recordingCallback: AudioManager.AudioRecordingCallback? = null
     private var file: File? = null
-    private var interrupted = false
+    private var pending: Invoke? = null
+    private var paused = false
+    private var startedAt = 0L
+    private var elapsed = 0L
+    private val limit = Runnable { finalizeAtLimit() }
 
     @Command
-    fun startRecording(invoke: Invoke) {
-        if (getPermissionState(MICROPHONE) == PermissionState.GRANTED) {
-            begin(invoke)
-        } else {
-            requestPermissionForAlias(MICROPHONE, invoke, "onMicrophonePermissionResult")
+    fun systemSpeech(invoke: Invoke) = activity.runOnUiThread {
+        try {
+            val args = invoke.parseArgs(SystemSpeechArgs::class.java)
+            systemSpeech.run(args.language, args.path?.let(::resolveInsideCache)) { status, text ->
+                invoke.resolve(JSObject().apply {
+                    put("status", status)
+                    if (text != null) put("text", text)
+                })
+            }
+        } catch (_: Exception) {
+            invoke.resolve(JSObject().apply { put("status", "failed") })
         }
     }
 
-    /**
-     * The microphone permission as one of four words, without showing any dialog:
-     * `granted`; `unknown` (not granted and never asked, so Speak may ask); `denied` (asked and refused, the system
-     * will still show its dialog); `denied_permanently` (refused for good: only the app's settings can change it).
-     *
-     * Android cannot tell "never asked" from "asked and told not to ask again" by itself, so whether Arthur has asked
-     * before is remembered in the app's private preferences.
-     */
     @Command
-    fun getMicrophonePermission(invoke: Invoke) {
+    fun startRecording(invoke: Invoke) = activity.runOnUiThread {
+        if (phase == Phase.RECORDING || phase == Phase.READY || pending != null) {
+            invoke.reject("Already recording", "already_recording")
+        } else if (paused) {
+            invoke.reject("Recording was interrupted", "recording_interrupted")
+        } else {
+            elapsed = 0
+            if (getPermissionState(MICROPHONE) == PermissionState.GRANTED) {
+                begin(invoke)
+            } else {
+                phase = Phase.PERMISSION
+                pending = invoke
+                try {
+                    requestPermissionForAlias(MICROPHONE, invoke, "onMicrophonePermissionResult")
+                } catch (error: Exception) {
+                    pending = null
+                    phase = Phase.FAILED
+                    invoke.reject("Could not request microphone permission", "recording_failed", error)
+                }
+            }
+        }
+    }
+
+    @Command
+    fun getMicrophonePermission(invoke: Invoke) = activity.runOnUiThread {
         val state = when {
             getPermissionState(MICROPHONE) == PermissionState.GRANTED -> "granted"
             !preferences().getBoolean(ASKED_KEY, false) -> "unknown"
             activity.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) -> "denied"
             else -> "denied_permanently"
         }
-        val result = JSObject()
-        result.put("state", state)
-        invoke.resolve(result)
+        invoke.resolve(JSObject().apply { put("state", state) })
     }
 
-    /** Opens this app's own page in the system settings. The UI never sees an intent or a package name. */
     @Command
-    fun openAppSettings(invoke: Invoke) {
+    fun openAppSettings(invoke: Invoke) = activity.runOnUiThread {
         try {
             val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null))
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             activity.startActivity(intent)
             invoke.resolve()
-        } catch (e: Exception) {
-            invoke.reject("Settings could not be opened", "recording_failed", e)
+        } catch (error: Exception) {
+            invoke.reject("Settings could not be opened", "recording_failed", error)
         }
     }
 
     @PermissionCallback
-    fun onMicrophonePermissionResult(invoke: Invoke) {
+    fun onMicrophonePermissionResult(invoke: Invoke) = activity.runOnUiThread {
         preferences().edit().putBoolean(ASKED_KEY, true).apply()
-        if (getPermissionState(MICROPHONE) == PermissionState.GRANTED) {
-            begin(invoke)
-        } else {
+        if (pending !== invoke) return@runOnUiThread
+        if (getPermissionState(MICROPHONE) != PermissionState.GRANTED) {
+            pending = null
+            phase = Phase.IDLE
             invoke.reject("Microphone permission denied", "microphone_permission_denied")
+        } else {
+            startWhenResumed()
         }
     }
 
     @Command
-    fun stopRecording(invoke: Invoke) {
-        synchronized(lock) {
-            val active = recorder
-            if (active == null) {
-                if (interrupted) {
-                    interrupted = false
-                    invoke.reject("Recording was interrupted", "recording_interrupted")
+    fun getRecordingStatus(invoke: Invoke) = activity.runOnUiThread {
+        val active = recorder
+        val level = if (phase == Phase.RECORDING && active != null) {
+            elapsed = (SystemClock.elapsedRealtime() - startedAt).coerceIn(0, MAX_DURATION_MS)
+            runCatching { active.maxAmplitude.toDouble() / 32767 }.getOrDefault(0.0).coerceIn(0.0, 1.0)
+        } else {
+            0.0
+        }
+        invoke.resolve(JSObject().apply {
+            put("phase", phase.wire)
+            put("elapsedMs", elapsed)
+            put("level", level)
+        })
+    }
+
+    @Command
+    fun stopRecording(invoke: Invoke) = activity.runOnUiThread {
+        when (phase) {
+            Phase.RECORDING -> {
+                if (finish()) {
+                    file = null // Rust owns the finalized file now.
+                    phase = Phase.IDLE
+                    invoke.resolve()
                 } else {
-                    invoke.reject("Not recording", "not_recording")
+                    phase = Phase.IDLE
+                    invoke.reject("Recording failed", "recording_failed")
                 }
-                return
             }
-            try {
-                active.stop()
-                release()
+            Phase.READY -> {
+                file = null
+                phase = Phase.IDLE
                 invoke.resolve()
-            } catch (e: RuntimeException) {
-                // Thrown when no valid audio was captured (for example an immediate stop).
-                discard()
-                invoke.reject("Recording failed", "recording_failed", e)
             }
+            Phase.INTERRUPTED -> {
+                phase = Phase.IDLE
+                invoke.reject("Recording was interrupted", "recording_interrupted")
+            }
+            Phase.FAILED -> {
+                phase = Phase.IDLE
+                invoke.reject("Recording failed", "recording_failed")
+            }
+            else -> invoke.reject("Not recording", "not_recording")
         }
     }
 
     @Command
-    fun cancelRecording(invoke: Invoke) {
-        synchronized(lock) {
-            interrupted = false
-            discard()
-        }
+    fun cancelRecording(invoke: Invoke) = activity.runOnUiThread {
+        interruptPending()
+        discard(Phase.IDLE)
         invoke.resolve()
     }
 
-    /** No background recording: leaving the foreground discards the recording. */
+    override fun onResume(activity: AppCompatActivity) {
+        paused = false
+        startWhenResumed()
+    }
+
+    @Suppress("OVERRIDE_DEPRECATION")
     override fun onPause() {
-        synchronized(lock) {
-            if (recorder != null) {
-                discard()
-                interrupted = true
-            }
+        paused = true
+        if (phase == Phase.RECORDING || phase == Phase.READY) discard(Phase.INTERRUPTED)
+    }
+
+    override fun onStop(activity: AppCompatActivity) {
+        interruptPending()
+    }
+
+    override fun onDestroy(activity: AppCompatActivity) {
+        interruptPending()
+        discard(Phase.INTERRUPTED)
+    }
+
+    private fun startWhenResumed() {
+        val invoke = pending ?: return
+        if (!paused && getPermissionState(MICROPHONE) == PermissionState.GRANTED) {
+            pending = null
+            begin(invoke)
         }
     }
 
-    override fun onDestroy() {
-        synchronized(lock) { discard() }
+    private fun interruptPending() {
+        val invoke = pending ?: return
+        pending = null
+        phase = Phase.INTERRUPTED
+        invoke.reject("Recording was interrupted", "recording_interrupted")
     }
 
     private fun preferences() = activity.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
 
     private fun begin(invoke: Invoke) {
-        synchronized(lock) {
-            if (recorder != null) {
-                invoke.reject("Already recording", "already_recording")
-                return
+        phase = Phase.STARTING
+        try {
+            val target = resolveInsideCache(invoke.parseArgs(StartRecordingArgs::class.java).path)
+            val active = newRecorder()
+            recorder = active
+            file = target
+            active.setAudioSource(MediaRecorder.AudioSource.MIC)
+            active.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            active.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            active.setAudioChannels(1)
+            active.setAudioSamplingRate(SAMPLE_RATE_HZ)
+            active.setAudioEncodingBitRate(BIT_RATE)
+            // The main-thread timer normally finalizes at the limit. This cap also stops the mic if that thread stalls.
+            active.setMaxDuration((MAX_DURATION_MS + 1000).toInt())
+            active.setOnInfoListener { sender, what, _ ->
+                if (sender === recorder && what == MediaRecorder.MEDIA_RECORDER_INFO_MAX_DURATION_REACHED) {
+                    // The platform already owns stop in this fallback. Avoid issuing another stop against it.
+                    discard(Phase.FAILED, stop = false)
+                }
             }
-            try {
-                val target = resolveInsideCache(invoke.parseArgs(StartRecordingArgs::class.java).path)
-                val active = newRecorder()
-                active.setAudioSource(MediaRecorder.AudioSource.MIC)
-                active.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-                active.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-                active.setAudioChannels(1)
-                active.setAudioSamplingRate(SAMPLE_RATE_HZ)
-                active.setAudioEncodingBitRate(BIT_RATE)
-                active.setMaxDuration(MAX_DURATION_MS)
-                active.setOutputFile(target.path)
-                // Assign before prepare/start so a failure below releases it.
-                recorder = active
-                file = target
-                interrupted = false
-                active.prepare()
-                active.start()
-                invoke.resolve()
-            } catch (e: Exception) {
-                discard()
-                invoke.reject("Recording failed", "recording_failed", e)
+            active.setOnErrorListener { sender, _, _ ->
+                if (sender === recorder) discard(Phase.FAILED)
             }
+            active.setOutputFile(target.path)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) watchCapture(active)
+            active.prepare()
+            active.start()
+            startedAt = SystemClock.elapsedRealtime()
+            phase = Phase.RECORDING
+            main.postDelayed(limit, MAX_DURATION_MS)
+            invoke.resolve()
+        } catch (error: Exception) {
+            discard(Phase.FAILED)
+            invoke.reject("Recording failed", "recording_failed", error)
         }
     }
 
-    /** The recording path must stay inside the app's private cache directory. */
+    @android.annotation.TargetApi(Build.VERSION_CODES.Q)
+    private fun watchCapture(active: MediaRecorder) {
+        val callback = object : AudioManager.AudioRecordingCallback() {
+            override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>) {
+                if (active === recorder && phase == Phase.RECORDING &&
+                    active.activeRecordingConfiguration?.isClientSilenced == true
+                ) {
+                    discard(Phase.INTERRUPTED)
+                }
+            }
+        }
+        active.registerAudioRecordingCallback(activity.mainExecutor, callback)
+        recordingCallback = callback
+    }
+
+    private fun finalizeAtLimit() {
+        if (phase != Phase.RECORDING) return
+        if (finish()) phase = Phase.READY
+    }
+
+    private fun finish(): Boolean {
+        val active = recorder ?: return false
+        elapsed = (SystemClock.elapsedRealtime() - startedAt).coerceIn(0, MAX_DURATION_MS)
+        return try {
+            active.stop()
+            release()
+            true
+        } catch (_: RuntimeException) {
+            // MediaRecorder can fail on immediate stop before valid audio was encoded.
+            discard(Phase.FAILED, stop = false)
+            false
+        }
+    }
+
     private fun resolveInsideCache(path: String): File {
-        val cacheRoot = activity.cacheDir.canonicalFile
+        val root = activity.cacheDir.canonicalFile
         val target = File(path).canonicalFile
-        require(target.path.startsWith(cacheRoot.path + File.separator)) { "path is outside the cache directory" }
+        require(target.path.startsWith(root.path + File.separator))
         return target
     }
 
@@ -191,26 +307,22 @@ class AudioPlugin(private val activity: Activity) : Plugin(activity) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(activity) else MediaRecorder()
 
     private fun release() {
-        try {
-            recorder?.release()
-        } catch (_: RuntimeException) {
-        }
+        main.removeCallbacks(limit)
+        val active = recorder
         recorder = null
-        file = null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            recordingCallback?.let { runCatching { active?.unregisterAudioRecordingCallback(it) } }
+        }
+        recordingCallback = null
+        runCatching { active?.release() }
     }
 
-    /** Stops without keeping anything: releases the recorder and deletes its file. */
-    private fun discard() {
-        val active = recorder
-        val target = file
-        if (active != null) {
-            try {
-                active.stop()
-            } catch (_: RuntimeException) {
-            }
-        }
+    private fun discard(next: Phase, stop: Boolean = true) {
+        phase = next
+        if (stop) runCatching { recorder?.stop() }
         release()
-        target?.delete()
+        file?.delete()
+        file = null
     }
 
     private companion object {
@@ -219,7 +331,6 @@ class AudioPlugin(private val activity: Activity) : Plugin(activity) {
         const val ASKED_KEY = "microphone-permission-asked"
         const val SAMPLE_RATE_HZ = 16_000
         const val BIT_RATE = 64_000
-        /** Matches the 120 s cap of the existing cloud STT provider. */
-        const val MAX_DURATION_MS = 120_000
+        const val MAX_DURATION_MS = 120_000L
     }
 }
