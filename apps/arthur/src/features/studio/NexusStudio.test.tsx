@@ -70,3 +70,84 @@ it("shows what a held feature waits for and can resume it", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Resume" }));
   expect(nexus).toHaveBeenLastCalledWith(project.id, { kind: "resume" });
 });
+
+it("says when Nexus accepted a build with findings it did not fix", async () => {
+  const left = [{ title: "Fractional quantity is not saved", severity: "low" }];
+  await open(vi.fn<NonNullable<ArthurClient["nexusStudio"]>>().mockResolvedValue(view({
+    phase: "accepted", driverActive: false, acceptance: "accepted-with-residual-findings",
+    findings: left, residualFindings: left,
+  })));
+
+  const section = await screen.findByRole("region", { name: "Known findings left open" });
+  expect(within(section).getByText("Fractional quantity is not saved")).toBeTruthy();
+  expect(screen.getAllByText("Done, with 1 known finding")).toHaveLength(2);
+  expect(screen.queryByText("Verified delivery")).toBeNull();
+});
+
+it("says that finalizing already ran and left the feature open", async () => {
+  await open(vi.fn<NonNullable<ArthurClient["nexusStudio"]>>().mockResolvedValue(view({
+    phase: "task-accepted", driverActive: false, finalizations: 1,
+  })));
+
+  expect(await screen.findByText(/Finalizing already ran/)).toBeTruthy();
+  expect(screen.getByText("Built, but not fully verified")).toBeTruthy();
+  expect(screen.getByText("Not fully verified")).toBeTruthy();
+  expect(screen.queryByText("Waiting to be finalized")).toBeNull();
+  expect(screen.getByRole("button", { name: "Finalize feature" })).toBeTruthy();
+});
+
+const atLimit = (severity: string) => view({
+  phase: "waiting-operator", driverActive: false,
+  completion: { eligible: false, counts: { required: 12, verified: 12 } },
+  gate: { gateId: "gate_2", expired: false, escalations: 1, codes: ["cycle-limit"], findings: [] },
+  findings: [
+    { title: "Fixed one", severity: "medium", state: "resolved-by-retest" },
+    { title: "Stored order crashes the page", severity, state: "outstanding" },
+  ],
+});
+
+it("shows a verified build that ran out of repairs as ready and can start a fixing run", async () => {
+  const nexus = vi.fn<NonNullable<ArthurClient["nexusStudio"]>>().mockResolvedValue(atLimit("medium"));
+  const project = await open(nexus);
+
+  const section = await screen.findByRole("region", { name: "Open findings" });
+  expect(within(section).getByText("Stored order crashes the page")).toBeTruthy();
+  expect(within(section).queryByText("Fixed one")).toBeNull();
+  expect(screen.getAllByText("Ready, with 1 open finding")).toHaveLength(2);
+  expect(screen.queryByText("Waiting for your decision")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Fix in a new run" }));
+  expect(nexus).toHaveBeenLastCalledWith(project.id, { kind: "repair" });
+});
+
+it("does not call a build with a high finding ready", async () => {
+  await open(vi.fn<NonNullable<ArthurClient["nexusStudio"]>>().mockResolvedValue(atLimit("high")));
+
+  expect(await screen.findByText("Waiting for your decision")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Fix in a new run" })).toBeNull();
+});
+
+const finished = (severity: string) => view({
+  phase: "finished-open", driverActive: false,
+  finished: { planVerified: true, cause: "SENTRY_REPAIR_LIMITS" },
+  findings: [{ title: "Stored order crashes the page", severity, state: "outstanding" }],
+});
+
+it("shows a feature Nexus finished with minor findings as ready, with a fixing run", async () => {
+  const nexus = vi.fn<NonNullable<ArthurClient["nexusStudio"]>>().mockResolvedValue(finished("medium"));
+  const project = await open(nexus);
+
+  const section = await screen.findByRole("region", { name: "Open findings" });
+  expect(within(section).getByText(/finished the feature without accepting it: these/)).toBeTruthy();
+  expect(screen.getAllByText("Ready, with 1 open finding")).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: "Fix in a new run" }));
+  expect(nexus).toHaveBeenLastCalledWith(project.id, { kind: "repair" });
+});
+
+it("offers a fixing run but does not say ready when a finished feature keeps a high finding", async () => {
+  await open(vi.fn<NonNullable<ArthurClient["nexusStudio"]>>().mockResolvedValue(finished("high")));
+
+  expect(await screen.findByText(/A high or unrated finding is still open/)).toBeTruthy();
+  expect(screen.queryByText("Ready, with 1 open finding")).toBeNull();
+  expect(screen.getAllByText("Finished with open issues").length).toBeGreaterThan(0);
+  expect(screen.getByRole("button", { name: "Fix in a new run" })).toBeTruthy();
+});

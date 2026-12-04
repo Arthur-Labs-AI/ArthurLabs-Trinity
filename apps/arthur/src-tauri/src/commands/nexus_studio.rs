@@ -41,12 +41,16 @@ pub struct Config {
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Request {
     Load,
-    Submit { config: Config },
+    Submit {
+        config: Config,
+    },
     Retry,
     Refresh,
     Cancel,
     Resume,
     Finalize,
+    /// A new Nova feature, in the same workspace, for the findings the last one left open.
+    Repair,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -369,25 +373,30 @@ fn ensure_host(config: &Config) -> Result<()> {
 
 /// The task text Nova receives: a pointer to the brief plus its requirements as at most twelve
 /// listed items, which Nova turns into the feature's plan. A short brief without requirements is sent whole.
-/// Nova requires every listed item, so optional requirements stay only in the brief.
+/// Nova requires every listed item, so optional requirements stay only in the brief. Nova accepts a
+/// README as proof only for an item that names it, so a requirement about the README says so.
 fn task_prompt(brief: &str) -> String {
-    let headings: Vec<(&str, &str)> = brief
-        .lines()
-        .filter_map(|line| line.strip_prefix("### "))
-        .filter(|line| line.starts_with("REQ-"))
-        .map(|line| {
-            let (id, title) = line.split_once(' ').unwrap_or((line, ""));
-            (id, title.trim())
-        })
-        .collect();
-    let requirements: Vec<(&str, &str)> = headings
+    let mut headings: Vec<(&str, &str, bool)> = Vec::new();
+    for line in brief.lines() {
+        if let Some(heading) = line.strip_prefix("### ").filter(|h| h.starts_with("REQ-")) {
+            let (id, title) = heading.split_once(' ').unwrap_or((heading, ""));
+            headings.push((id, title.trim(), false));
+        } else if line.starts_with("- Statement: README ") {
+            if let Some(last) = headings.last_mut() {
+                last.2 = true;
+            }
+        }
+    }
+    let requirements: Vec<(&str, String)> = headings
         .iter()
-        .filter(|(_, title)| !title.starts_with("[optional]"))
-        .map(|(id, title)| {
-            (
-                *id,
-                title.strip_prefix("[required]").unwrap_or(title).trim(),
-            )
+        .filter(|(_, title, _)| !title.starts_with("[optional]"))
+        .map(|&(id, title, readme)| {
+            let title = title.strip_prefix("[required]").unwrap_or(title).trim();
+            if readme && !title.to_lowercase().contains("readme") {
+                (id, format!("{title} (README)"))
+            } else {
+                (id, title.to_string())
+            }
         })
         .collect();
     if headings.is_empty() && brief.encode_utf16().count() <= MAX_TASK {
@@ -399,7 +408,7 @@ fn task_prompt(brief: &str) -> String {
     }
     for group in requirements.chunks(requirements.len().div_ceil(12).max(1)) {
         let ids: Vec<&str> = group.iter().map(|(id, _)| *id).collect();
-        let titles: Vec<&str> = group.iter().map(|(_, title)| *title).collect();
+        let titles: Vec<&str> = group.iter().map(|(_, title)| title.as_str()).collect();
         let item = format!("{}: {}", ids.join(", "), titles.join("; "));
         task.push_str(&format!("- {}\n", clip(&item, 190)));
     }
@@ -465,7 +474,7 @@ fn submit(folder: &Path, run: &mut Run) -> Result<()> {
 fn terminal(view: &Value) -> bool {
     matches!(
         view["phase"].as_str(),
-        Some("accepted" | "rejected" | "failed" | "integrity-error")
+        Some("accepted" | "finished-open" | "rejected" | "failed" | "integrity-error")
     )
 }
 
@@ -490,7 +499,35 @@ fn items(value: &Value) -> &[Value] {
 }
 
 fn finding(value: &Value) -> Value {
-    json!({ "title": value["title"], "severity": value["severity"] })
+    let mut view = json!({ "title": value["title"], "severity": value["severity"] });
+    if value["state"].is_string() {
+        view["state"] = value["state"].clone();
+    }
+    view
+}
+
+/// The titles of the findings that nothing has resolved or acknowledged.
+fn open_findings(view: &Value) -> Vec<String> {
+    items(&view["findings"])
+        .iter()
+        .filter(|finding| {
+            !finding["state"]
+                .as_str()
+                .is_some_and(|state| state.starts_with("resolved") || state == "acknowledged")
+        })
+        .filter_map(|finding| finding["title"].as_str().map(str::to_string))
+        .collect()
+}
+
+fn repair_prompt(findings: &[String]) -> String {
+    let mut task = format!("Fix the open Sentry findings listed here in the existing project, with a test for each; {BRIEF_FILE} at the repository root stays authoritative.\n");
+    for group in findings.chunks(findings.len().div_ceil(12).max(1)) {
+        task.push_str(&format!(
+            "- {}\n",
+            clip(&format!("Fix: {}", group.join("; ")), 190)
+        ));
+    }
+    task
 }
 
 /// Every shell command a worker runs is on the timeline; they would push the run's story out.
@@ -568,8 +605,13 @@ fn snapshot(
             "gateId": gate["gateId"], "expiresAt": gate["expiresAt"], "expired": gate["expired"],
             "findings": items(&gate["findings"]).iter().map(finding).collect::<Vec<_>>(),
             "escalations": items(&gate["escalations"]).len(),
+            "codes": items(&gate["escalations"]).iter().map(|escalation| escalation["code"].clone()).collect::<Vec<_>>(),
         })
     });
+    let decision = &status["decision"];
+    let finished = (decision["outcome"] == "finished-open").then(
+        || json!({ "planVerified": decision["planVerified"] == true, "cause": decision["cause"] }),
+    );
     json!({
         "phase": status["phase"],
         "featurePhase": status["featurePhase"],
@@ -580,6 +622,10 @@ fn snapshot(
         "qa": { "state": qa_state, "agents": agents, "skipped": skipped,
                 "repairs": status["feature"]["repair"]["cycles"].as_u64().unwrap_or(0) },
         "findings": findings,
+        "acceptance": status["acceptance"],
+        "finished": finished,
+        "finalizations": items(&status["submissions"]).iter().filter(|sent| sent["finalize"] == true).count(),
+        "residualFindings": items(&status["residualFindings"]).iter().map(finding).collect::<Vec<_>>(),
         "gate": gate,
         "activity": activity,
         "cursor": timeline["cursor"],
@@ -650,7 +696,15 @@ fn finalize(folder: &Path, run: &mut Run) -> Result<()> {
     {
         return Err("This feature isn't ready to be finalized.".into());
     }
-    let key = format!("arthur-{}-final", run.id);
+    // Nova replays the receipt of a used key, so a finalization that left the feature open needs a new one.
+    let key = match run
+        .snapshot
+        .as_ref()
+        .and_then(|view| view["finalizations"].as_u64())
+    {
+        None | Some(0) => format!("arthur-{}-final", run.id),
+        Some(done) => format!("arthur-{}-final-{}", run.id, done + 1),
+    };
     call(
         &run.config,
         &[
@@ -788,6 +842,51 @@ fn studio(
             submit(folder, &mut next)?;
             run = Some(next);
         }
+        Request::Repair => {
+            let last = run
+                .as_ref()
+                .ok_or("There is no Nexus run for this project.")?;
+            let view = last
+                .snapshot
+                .as_ref()
+                .filter(|view| settled(view))
+                .ok_or("Wait for the current run to stop first.")?;
+            let findings = open_findings(view);
+            if findings.is_empty() {
+                return Err("The last run left no open findings.".into());
+            }
+            validate_config(&last.config)?;
+            if workspace_absent(last) {
+                return Err("The saved workspace folder is missing.".into());
+            }
+            ensure_host(&last.config)?;
+            let brief = fs::read(folder.join(format!("{}.md", last.id))).map_err(disk_error)?;
+            let id = Uuid::new_v4();
+            let mut next = Run {
+                id,
+                mode: MODE.into(),
+                config: last.config.clone(),
+                submitted_at: OffsetDateTime::now_utc()
+                    .format(&Rfc3339)
+                    .map_err(disk_error)?,
+                feature_id: None,
+                snapshot: None,
+                error: None,
+                rejected: false,
+                workspace_missing: false,
+            };
+            atomic_write(&folder.join(format!("{id}.md")), &brief).map_err(disk_error)?;
+            atomic_write(
+                &folder.join(format!("{id}.task.md")),
+                repair_prompt(&findings).as_bytes(),
+            )
+            .map_err(disk_error)?;
+            persist(folder, &next)?;
+            atomic_write(&folder.join("latest-run"), id.to_string().as_bytes())
+                .map_err(disk_error)?;
+            submit(folder, &mut next)?;
+            run = Some(next);
+        }
         other => {
             let current = run
                 .as_mut()
@@ -816,7 +915,7 @@ fn studio(
                     refresh(folder, current)?;
                 }
                 Request::Finalize => finalize(folder, current)?,
-                Request::Load | Request::Submit { .. } => unreachable!(),
+                Request::Load | Request::Submit { .. } | Request::Repair => unreachable!(),
             }
         }
     }
@@ -915,6 +1014,86 @@ mod tests {
     }
 
     #[test]
+    fn finalizing_again_after_an_incomplete_finalization_sends_a_new_key() {
+        let (root, config) = fake();
+        let base = root.path();
+        fs::write(base.join("scripts/seen"), "").unwrap();
+        let run = step(base, Request::Submit { config }).unwrap();
+        fs::write(base.join("scripts/finalized"), "").unwrap();
+        step(base, Request::Finalize).unwrap();
+        let calls = fs::read_to_string(base.join("scripts/calls")).unwrap();
+        let finalize = calls
+            .lines()
+            .find(|line| line.contains("--kind finalize"))
+            .unwrap();
+        assert!(finalize.contains(&format!("--idempotency-key arthur-{}-final-2", run.id)));
+    }
+
+    #[test]
+    fn open_findings_start_a_new_run_in_the_same_workspace() {
+        let (root, config) = fake();
+        let base = root.path();
+        fs::write(base.join("scripts/seen"), "").unwrap();
+        fs::write(base.join("scripts/phase"), "waiting-operator").unwrap();
+        let first = step(base, Request::Submit { config }).unwrap();
+        let next = step(base, Request::Repair).unwrap();
+        assert_ne!(next.id, first.id);
+        assert_eq!(next.config.workspace, first.config.workspace);
+        let brief = Path::new(&next.config.workspace).join(BRIEF_FILE);
+        assert!(fs::read_to_string(brief)
+            .unwrap()
+            .starts_with("# Original brief"));
+        let calls = fs::read_to_string(base.join("scripts/calls")).unwrap();
+        assert!(calls.contains(&format!("--idempotency-key arthur-{}", next.id)));
+
+        let task = repair_prompt(&["A leak".into()]);
+        assert!(task.contains("- Fix: A leak\n"));
+        let view = json!({"findings": [
+            {"title": "fixed", "state": "resolved-by-retest"},
+            {"title": "left", "state": "outstanding"},
+        ]});
+        assert_eq!(open_findings(&view), ["left"]);
+    }
+
+    #[test]
+    fn findings_nexus_accepted_without_fixing_reach_the_view() {
+        let status = json!({
+            "phase": "accepted",
+            "acceptance": "accepted-with-residual-findings",
+            "residualFindings": [{ "title": "Fractional quantity", "severity": "low", "key": "k" }],
+        });
+        let view = snapshot(None, &status, &json!({}), None, None);
+        assert_eq!(view["acceptance"], "accepted-with-residual-findings");
+        assert_eq!(
+            view["residualFindings"],
+            json!([{ "title": "Fractional quantity", "severity": "low" }])
+        );
+    }
+
+    #[test]
+    fn a_feature_nexus_finished_with_open_findings_is_settled() {
+        let status = json!({
+            "phase": "finished-open",
+            "decision": { "outcome": "finished-open", "cause": "SENTRY_REPAIR_LIMITS", "planVerified": true },
+        });
+        let view = snapshot(None, &status, &json!({}), None, None);
+        assert_eq!(
+            view["finished"],
+            json!({ "planVerified": true, "cause": "SENTRY_REPAIR_LIMITS" })
+        );
+        assert!(settled(&view));
+    }
+
+    #[test]
+    fn a_requirement_about_the_readme_names_it_in_its_task_item() {
+        let task = task_prompt(
+            "### REQ-001 [required] Local run and project instructions\n- Statement: README MUST document one command.\n### REQ-002 [required] Layout\n- Statement: The site MUST fit and the README MUST list sizes.\n",
+        );
+        assert!(task.contains("REQ-001: Local run and project instructions (README)\n"));
+        assert!(task.contains("REQ-002: Layout\n"));
+    }
+
+    #[test]
     fn a_long_brief_becomes_a_short_task_listing_its_requirements() {
         let brief: String = (1..=30)
             .map(|n| {
@@ -957,7 +1136,8 @@ case "$1 $2" in
     ok '{"featureId":"ft_aaaaaaaaaaaa"}' ;;
   "nova status")
     if [ -f "$state/gone" ]; then printf '{"contract":"nexus.nova-cli/1","ok":false,"error":{"code":"NOT_FOUND"}}\n'; exit 4; fi
-    ok "{\"featureId\":\"ft_aaaaaaaaaaaa\",\"phase\":\"$phase\",\"kind\":\"feature\",\"driverActive\":false,\"feature\":{\"findings\":{\"total\":0}}}" ;;
+    sent='[]'; [ -f "$state/finalized" ] && sent='[{"finalize":false},{"finalize":true}]'
+    ok "{\"featureId\":\"ft_aaaaaaaaaaaa\",\"submissions\":$sent,\"phase\":\"$phase\",\"kind\":\"feature\",\"driverActive\":false,\"feature\":{\"findings\":{\"total\":0}}}" ;;
   "nova events") ok '{"events":[{"id":"e1","lane":"sentry","kind":"qa-planned","title":"Sentry QA planned","detail":{"profile":"full-fast","agents":["opencode"]}},{"id":"e2","technical":true,"title":"hidden"},{"id":"e3","title":"shell-command succeeded"}],"stages":[{"kind":"sentry","status":"completed"}],"cursor":"next"}' ;;
   "nova result") ok '{"findings":[{"title":"A leak","severity":"high","secret":"x"}]}'; [ "$phase" = accepted ] || exit 6 ;;
   "nova gate") ok '{"pending":true,"gateId":"gate_1","findings":[{"title":"A leak","severity":"high"}],"escalations":[]}' ;;
