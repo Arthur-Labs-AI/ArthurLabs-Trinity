@@ -1,0 +1,16 @@
+{
+  "build": {
+    "beforeBuildCommand": "node scripts/prepare-mac-models.mjs && npm run build",
+    "features": ["bundled-models"]
+  },
+  "bundle": {
+    "resources": {
+      "target/store-models/qwen3-embedding-0.6b.gguf": "models/qwen3-embedding-0.6b.gguf",
+      "target/store-models/whisper-base-q5_1.bin": "models/whisper-base-q5_1.bin",
+      "store-notices/": "notices/"
+    },
+    "macOS": {
+      "entitlements": "Direct.entitlements"
+    }
+  }
+}

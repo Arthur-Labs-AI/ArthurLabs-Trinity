@@ -132,7 +132,7 @@ pub struct AiService {
     store: Arc<dyn SecretStore>,
     /// Overrides every provider's API base. Tests only.
     api_base: Option<String>,
-    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    #[cfg(all(target_os = "macos", feature = "bundled-models"))]
     bundled_graph_model: Option<Arc<super::graph_embeddings_bundled::BundledModel>>,
 }
 
@@ -158,12 +158,12 @@ impl AiService {
             config,
             store,
             api_base: None,
-            #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+            #[cfg(all(target_os = "macos", feature = "bundled-models"))]
             bundled_graph_model: None,
         }
     }
 
-    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    #[cfg(all(target_os = "macos", feature = "bundled-models"))]
     pub(crate) fn with_bundled_graph_model(mut self, resource_dir: &Path) -> Self {
         use super::graph_embeddings_bundled::{BundledModel, WEIGHTS_FILENAME};
         self.bundled_graph_model = Some(Arc::new(BundledModel::new(
@@ -172,7 +172,7 @@ impl AiService {
         self
     }
 
-    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    #[cfg(all(target_os = "macos", feature = "bundled-models"))]
     pub(crate) fn bundled_graph_model(
         &self,
     ) -> Option<Arc<super::graph_embeddings_bundled::BundledModel>> {
