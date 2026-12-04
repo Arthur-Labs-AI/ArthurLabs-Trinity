@@ -671,7 +671,7 @@ mod tests {
         h.start().unwrap();
     }
 
-    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    #[cfg(all(target_os = "macos", feature = "bundled-models"))]
     #[test]
     #[ignore = "requires the bundled Whisper weights and ARTHUR_VOICE_EN/BG fixture paths"]
     fn bundled_whisper_saves_bilingual_desktop_captures_offline() {
