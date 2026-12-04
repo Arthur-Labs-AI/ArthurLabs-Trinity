@@ -460,6 +460,9 @@ jobs:
     name: Dependency review
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
+    # Needs the repository's dependency graph (Settings > Advanced Security). Until it is on, the API answers
+    # 403, so the job reports without blocking. Remove this line once the dependency graph is enabled.
+    continue-on-error: true
     timeout-minutes: 5
     permissions:
       contents: read
