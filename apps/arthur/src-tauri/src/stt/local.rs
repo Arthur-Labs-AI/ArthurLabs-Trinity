@@ -51,7 +51,7 @@ impl LocalModel {
         }
     }
 
-    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    #[cfg(all(target_os = "macos", feature = "bundled-models"))]
     pub fn bundled(path: PathBuf) -> Self {
         Self {
             path,

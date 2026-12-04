@@ -13,7 +13,7 @@ pub mod chat;
 pub mod credentials;
 pub mod embed;
 pub mod graph_embedding;
-#[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+#[cfg(all(target_os = "macos", feature = "bundled-models"))]
 pub(crate) mod graph_embeddings_bundled;
 #[allow(dead_code)]
 pub(crate) mod graph_embeddings_http;

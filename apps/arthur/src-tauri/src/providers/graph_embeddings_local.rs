@@ -171,12 +171,12 @@ impl Provider for LocalGraph {
 ))]
 mod tests {
     use super::*;
-    use crate::providers::graph_embedding::OPTIONS;
+    use crate::providers::graph_embedding::OLLAMA;
     use crate::recall::testing::run;
     use crate::test_support::{serve_once, serve_sequence};
 
     fn identity() -> EmbeddingIdentity {
-        OPTIONS[0].identity("2026-11-27T00:00:00Z".into())
+        OLLAMA[0].identity("2026-11-27T00:00:00Z".into())
     }
 
     fn tags(digest: &str) -> String {

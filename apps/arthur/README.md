@@ -280,8 +280,10 @@ cannot change the output format, escape provenance, or add content the capture d
 ## Cognitive Graph
 
 New projects can use **Local** Qwen3 embeddings or **Cloud** OpenAI embeddings.
-The selection is locked per project. The Mac App Store build runs Qwen in-process
-using the model shipped in the bundle. Other desktop builds can use [Ollama](https://ollama.com/)
+The selection is locked per project. The Mac App Store build and the direct Mac download
+(`npm run tauri build -- --config src-tauri/direct.macos.json`) run Qwen in-process using the model
+shipped in the bundle. Other desktop builds, and projects already locked to Ollama, use
+[Ollama](https://ollama.com/)
 at its default loopback address after `ollama pull qwen3-embedding:0.6b`.
 The bundled and Ollama implementations record separate revisions so their vectors
 cannot mix. Graph reasoning and classification follow their separate provider

@@ -96,6 +96,7 @@ export interface NexusConfig {
 }
 
 export interface NexusFinding {
+  state?: string;
   title: string;
   severity: string;
 }
@@ -107,10 +108,17 @@ export interface NexusSnapshot {
   kind?: string;
   driverActive: boolean;
   reason: { code?: string | null; message?: string | null } | null;
-  completion: { eligible: boolean; message?: string | null } | null;
+  completion: { eligible: boolean; message?: string | null; counts?: { required: number; verified: number } } | null;
   qa: { state: string; agents: string[]; repairs: number };
   findings: NexusFinding[];
-  gate: { gateId: string; expired: boolean; escalations: number; findings: NexusFinding[] } | null;
+  /** Set once the feature is accepted; the residual findings were accepted by Nexus's policy without a fix. */
+  acceptance?: string | null;
+  /** How many times finalizing was sent for this feature. */
+  finalizations?: number;
+  residualFindings?: NexusFinding[];
+  /** Set when Nexus ended the feature with findings still open. This is not an acceptance. */
+  finished?: { planVerified: boolean; cause?: string | null } | null;
+  gate: { gateId: string; expired: boolean; escalations: number; codes?: string[]; findings: NexusFinding[] } | null;
   activity: { id: string; at: string; lane: string; title: string; severity: string }[];
 }
 
@@ -146,7 +154,7 @@ export interface NexusStudioState {
 }
 
 export type NexusRequest =
-  | { kind: "load" | "retry" | "refresh" | "cancel" | "resume" | "finalize" }
+  | { kind: "load" | "retry" | "refresh" | "cancel" | "resume" | "finalize" | "repair" }
   | { kind: "submit"; config: NexusConfig };
 
 export type ArthurClientKind = "desktop" | "mobile" | "preview";

@@ -39,7 +39,7 @@ impl Recognition {
         }
     }
 
-    #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+    #[cfg(all(target_os = "macos", feature = "bundled-models"))]
     pub fn with_bundled_model(mut self, resource_dir: &Path) -> Self {
         self.local =
             super::local::LocalModel::bundled(resource_dir.join("models/whisper-base-q5_1.bin"));
