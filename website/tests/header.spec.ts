@@ -1,3 +1,4 @@
+import {downloadLinks,type DownloadProductId,type DownloadPlatform} from '../src/lib/download-links';
 import {expect,test} from '@playwright/test';
 
 test('desktop product disclosure exposes the three official routes and restores focus',async({page})=>{
@@ -38,8 +39,7 @@ for(const product of ['studio','nexus','sentry','suite'])test(`contextual header
  await page.setViewportSize({width:1440,height:1000});await page.goto('/'+product);
  const links=page.locator(`header [data-download-links=${product}]`);
  await expect(links.locator('a')).toHaveCount(2);
- await expect(links.getByRole('link',{name:/Google Drive/})).toHaveAttribute('href','https://drive.google.com/');
- await expect(links.getByRole('link',{name:/GitHub Release/})).toHaveAttribute('href','https://github.com/Arthur-Labs-AI/ArthurLabs-Trinity/releases');
+ const selected=await links.getAttribute('data-platform') as DownloadPlatform;const sources=downloadLinks[product as DownloadProductId].platforms[selected]!;if(sources.googleDrive)await expect(links.locator('a').first()).toHaveAttribute('href',sources.googleDrive);else await expect(links.locator('a').first()).toHaveAttribute('aria-disabled','true');await expect(links.getByRole('link',{name:/GitHub Release/})).toHaveAttribute('href',sources.githubRelease);
 });
 
 test('Products waits for hydration and preserves its first keyboard activation',async({page})=>{

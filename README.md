@@ -120,8 +120,8 @@ aih-test
 
 Sentry imports a project into a managed copy with an immutable revision, then lets one to three agents investigate it independently. Projects and history stay local. Selected agents send relevant source and evidence to the providers you configure, so review their policies before importing confidential code.
 
-- **Platform:** Windows 11 x64 with WSL2 (Ubuntu preferred). Native Linux desktop is deferred.
-- **Documented release:** [Sentry v1.0.2](https://github.com/Mert1026/Sentry/releases/tag/v1.0.2). The ZIP is unsigned and bootstraps its Linux runtime online. There is no automatic updater.
+- **Published platforms:** Windows 11 x64 and macOS on Apple Silicon. Windows setup provisions WSL2/Ubuntu; the macOS setup uses a Lima VM. Consult the selected release for prerequisites.
+- **Published downloads:** [Sentry 2.0.5 for Windows](https://github.com/Arthur-Labs-AI/ArthurLabs-Trinity/releases/tag/sentry-v2.0.5-windows) and [Sentry 2.0.4 for macOS](https://github.com/Arthur-Labs-AI/ArthurLabs-Trinity/releases/tag/sentry-v2.0.4-macos). Read the release notes for setup and upgrade instructions.
 - **Install and use:** `sentry setup`, `sentry open`, `sentry doctor`, and `sentry cli ... --json` for automation. See [`systems/sentry/README.md`](systems/sentry/README.md).
 
 Develop (Node 22+, pnpm 9.12.3):
@@ -182,11 +182,25 @@ Needs Node.js 20.9+ and npm. The dev server listens on all network interfaces, s
 
 Every application has two download-source buttons: **Google Drive** and **GitHub Release**. The same buttons are used in product heroes, desktop navigation, Nexus's local navigation, individual download sections, and the Trinity download list. The list also includes an Arthur Trinity package entry.
 
-**The current links are placeholders.** They open Google Drive and the repository's releases page, rather than a specific product folder or release asset. They do not establish that an installer, APK, or unified Trinity package is available. The final per-product links will be supplied separately.
+Published GitHub releases and Google Drive folders were checked on **5 December 2026**. Each application shows Windows and macOS as visible platform buttons (plus Android for Studio), with the choice shared by its hero, navigation, and download section. The initial selection follows the visitor's operating system where a matching download exists; other devices can choose a supported platform explicitly.
 
-Update all destinations in [`website/src/lib/download-links.ts`](website/src/lib/download-links.ts). Each `studio`, `nexus`, `sentry`, and `suite` entry contains `googleDrive`, `githubRelease`, and `placeholder`. Replace both URLs for an entry and set its `placeholder` flag to `false` once those destinations are ready. The shared [`DownloadButtons`](website/src/components/DownloadButtons.tsx) component updates every location consistently.
+| Application | Windows | macOS (Apple Silicon) | Android |
+| --- | --- | --- | --- |
+| Arthur Studio | 0.2.0 | 0.2.0 | 0.2.0 ARM64 APK |
+| Nexus | 1.0.0-rc.2 | 1.0.0-rc.1 | Not listed |
+| Sentry | 2.0.5 | 2.0.4 | Not listed |
+| Arthur Trinity setup | 1.0.0 | Not listed | Not listed |
 
-Historical release catalogs remain in the source tree. They are separate from the website's current placeholder download destinations.
+Nexus releases are release candidates. The Studio Android APK is described as debug-signed in its published release notes; the `.apk` filename does not establish release signing.
+
+Google Drive links open the corresponding platform folders, including available installers and guides. GitHub buttons open the exact release pages with their assets and installation notes. The current source availability is:
+
+- Nexus Windows: Google Drive contains RC1; GitHub has RC2. The UI displays this distinction.
+- Nexus macOS: the 1.0.0-rc.1 Apple Silicon DMG is available from both Google Drive and GitHub.
+
+The Trinity GitHub release provides the all-in-one Windows setup. Its Drive button opens the supplied collection of individual applications, explicitly labeled as such. A separate Drive copy of the unified installer has not been identified.
+
+Destinations and platform metadata live in [`website/src/lib/download-links.ts`](website/src/lib/download-links.ts); [`DownloadButtons`](website/src/components/DownloadButtons.tsx) renders them, and [`DownloadPreferences`](website/src/components/DownloadPreferences.tsx) synchronizes platform choices. Update these records when a new release is published or a missing Drive installer is uploaded. Historical release catalogs remain separate from this current download map.
 
 ### Build and checks
 
@@ -208,7 +222,7 @@ For routes, production preview, browser checks, and source structure, see [`webs
 - macOS job: builds the app with the embedded VM engine and packages the arm64 `.dmg` (about 430 MB). It is ad-hoc signed and not notarized, so Gatekeeper will warn on first launch (right-click, then Open).
 - The workflow creates a **draft** GitHub release with both installers and SHA-256 files. It never publishes on its own.
 
-Repository release history is listed under [Releases](https://github.com/Arthur-Labs-AI/ArthurLabs-Trinity/releases). The documented Sentry artifact is hosted separately (link above). Website buttons currently use the placeholder destinations described in the Website section; they are not a verified release index.
+Published installers and release history are listed under [Releases](https://github.com/Arthur-Labs-AI/ArthurLabs-Trinity/releases). Website buttons point to the product/platform releases and Google Drive folders described above. Read each release's source references: a Trinity repository tag alone does not establish that its installer was built from exactly that monorepo snapshot.
 
 ## Contributing
 

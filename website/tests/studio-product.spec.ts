@@ -18,7 +18,7 @@ for(const width of [390,1440])test(`official Studio preserves all six inspection
  }
  await page.locator('#studio-downloads').scrollIntoViewIfNeeded();
  await expect(page.locator('#studio-downloads [data-download-links=studio] a')).toHaveCount(2);
- await expect(page.locator('#studio-downloads')).toContainText('Temporary links');
+ await expect(page.locator('#studio-downloads')).not.toContainText('Temporary links');
  await expect(page.locator('#studio-downloads a[download]')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  expect(errors).toEqual([]);

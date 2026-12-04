@@ -32,28 +32,38 @@ Arthur Trinity replaces the old **Full Suite** display name; `/suite` remains th
 
 The shared navigation uses each page's palette, including dropdown and mobile menus: warm light Studio, purple Nexus, green Sentry, and graphite/mint Trinity. The footer includes Instagram, GitHub, and the Studio privacy-policy link.
 
-## Download sources and placeholders
+## Download sources and platforms
 
-Every product has two buttons: **Google Drive** and **GitHub Release**. They appear in:
+Every product has **Google Drive** and **GitHub Release** destinations. They appear in product heroes, desktop navigation, Nexus's local navigation, individual download sections, and the Trinity download list.
 
-- The Studio, Nexus, and Sentry hero areas and download sections.
-- Desktop navigation on product and Trinity pages.
-- The Nexus local product/concept navigation.
-- The Trinity download list, including its package entry and all three applications.
+The live destinations and file availability were checked on **5 December 2026**. Google Drive opens the relevant platform folder; GitHub opens an exact published release page, including its assets and installation notes.
 
-**All current download destinations are placeholders.** Google Drive buttons open `https://drive.google.com/`; GitHub Release buttons open the repository's releases page. They do not yet point to individual product folders, tagged releases, installers, or APKs. Non-compact groups display a temporary-link notice; compact links include the same status in their accessible labels and tooltips.
+| Application | Windows | macOS (Apple Silicon) | Android |
+| --- | --- | --- | --- |
+| Arthur Studio | 0.2.0 | 0.2.0 | 0.2.0 ARM64 APK |
+| Nexus | 1.0.0-rc.2 | 1.0.0-rc.1 | Not listed |
+| Sentry | 2.0.5 | 2.0.4 | Not listed |
+| Arthur Trinity setup | 1.0.0 | Not listed | Not listed |
 
-### Replace the temporary links
+Nexus is labeled as a release candidate. The published Studio Android APK is debug-signed according to its release notes. The site does not relabel signing status or claim to have rebuilt or installed these packages.
 
-Edit [`src/lib/download-links.ts`](src/lib/download-links.ts). There is one entry each for `studio`, `nexus`, `sentry`, and `suite`:
+### Source differences and missing uploads
 
-1. Set `googleDrive` to the product's actual download-folder or file URL.
-2. Set `githubRelease` to the corresponding GitHub release URL.
-3. Set `placeholder: false` only when both final destinations are ready.
+- Nexus Windows has RC2 on GitHub and the earlier RC1 installer in Drive; the buttons display a note about this difference.
+- Nexus macOS 1.0.0-rc.1 for Apple Silicon is available from both Google Drive and GitHub.
+- The Trinity GitHub release contains the all-in-one Windows setup. Its Drive destination is the supplied collection of individual application folders. The UI explains that these are individual downloads, not a Drive mirror of the combined installer.
 
-The shared [`DownloadButtons.tsx`](src/components/DownloadButtons.tsx) component applies the URLs everywhere. External source links open a new tab with `noopener noreferrer`. Desktop buttons sit side by side where space permits; narrow mobile layouts stack them. Colors follow the application and its light/dark surface.
+The files in Drive and GitHub were identified through provider metadata and release listings. Matching version labels are not a claim that two packages are byte-identical.
 
-Historical release metadata and validation utilities are retained under `src/lib/` and the product release modules. They do not populate the current placeholder buttons or establish that a unified Trinity installer is available.
+### Maintain the download map
+
+Edit [`src/lib/download-links.ts`](src/lib/download-links.ts). Each `studio`, `nexus`, `sentry`, and `suite` record contains the product collection/default links and a `platforms` map. Platform entries include a label, architecture, version, Google Drive destination, and GitHub release URL. `prerelease` and `note` preserve relevant release status and source differences. A `null` Drive URL means that installer is unavailable there.
+
+[`DownloadPreferences.tsx`](src/components/DownloadPreferences.tsx) detects an initial supported platform and shares each product's choice across its buttons. All-in-one Trinity setup stays on Windows because no other bundle platform is listed. There is no browser sniffing that fabricates platform support or substitutes another application's download.
+
+[`DownloadButtons.tsx`](src/components/DownloadButtons.tsx) renders visible Windows/macOS platform buttons (plus Android for Studio) and paired source buttons, with compact copies in navigation. Platform selection updates every instance of that product. External links open a new tab with `noopener noreferrer`; missing Drive installers cannot be clicked. Narrow mobile layouts stack the main buttons, while desktop generally keeps them side by side. Colors follow the application and its light/dark surface.
+
+Historical release catalogs and validation utilities are retained under `src/lib/` and the product release modules. They are distinct from the current download map and may describe older artifacts.
 
 ## Desktop and mobile behavior
 
@@ -92,7 +102,7 @@ npx playwright install chromium
 PLAYWRIGHT_BASE_URL=http://localhost:3004 npm run test:e2e
 ```
 
-For checks focused on navigation, paired download destinations, and static mobile layouts:
+For checks focused on navigation, platform-specific download destinations, and static mobile layouts:
 
 ```sh
 PLAYWRIGHT_BASE_URL=http://localhost:3004 npx playwright test \
@@ -114,8 +124,9 @@ npx next upgrade --agent=security
 | `src/app` | Routes, metadata, global styles, homepage layout, and static mobile rules |
 | `src/components/Brand.tsx`, `LogoMark.tsx` | Shared HTML wordmark and supplied product symbols |
 | `src/components/Navbar.tsx`, `Footer.tsx` | Route-aware navigation, product menu, social links, and privacy link |
-| `src/components/DownloadButtons.tsx`, `DownloadButtons.module.css` | Shared provider buttons, placeholders, and responsive presentation |
-| `src/lib/download-links.ts` | Per-product Google Drive and GitHub Release destinations |
+| `src/components/DownloadButtons.tsx`, `DownloadButtons.module.css` | Shared provider buttons, platform selection, and availability notes |
+| `src/lib/download-links.ts` | Per-product/platform Google Drive and GitHub Release destinations |
+| `src/components/DownloadPreferences.tsx` | Shared platform selection and initial device detection |
 | `src/lib/products.ts` | Product descriptions and screenshot metadata |
 | `src/lib/motion.ts` | Shared desktop/static media queries |
 | `src/components/studio-concept` | Studio page and its sample object collection |
@@ -126,4 +137,4 @@ npx next upgrade --agent=security
 | `tests` | Playwright browser checks and release-data assertions |
 | `docs`, `artifacts` | Implementation records, historical reviews, and reproduction helpers |
 
-Historical artifact reports describe the code and verification at their own milestones. They may predate the current branding, static mobile layout, and placeholder download UI. Generated screenshots, recordings, test results, and build outputs stay local and are ignored by Git.
+Historical artifact reports describe the code and verification at their own milestones. They may predate the current branding, static mobile layout, and current download-source UI. Generated screenshots, recordings, test results, and build outputs stay local and are ignored by Git.

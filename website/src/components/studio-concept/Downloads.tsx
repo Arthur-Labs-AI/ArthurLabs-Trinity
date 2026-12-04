@@ -9,7 +9,7 @@ export function StudioDownloads(_props: { catalog?: readonly Artifact[] }) {
     <div className={styles.downloadPanel}>
       <span className={styles.availability}>TWO WAYS TO DOWNLOAD</span>
       <h3>Your ideas. Your workspace.</h3>
-      <p>Pick the source that works for you. The final product folder and release links are coming soon.</p>
+      <p>Arthur Studio 0.2.0 is available for Windows, macOS on Apple Silicon, and Android ARM64. Choose your platform and download source.</p>
       <DownloadButtons product="studio" surface="light"/>
       <Link className={styles.suiteDownload} href="/suite">Explore Studio within Arthur Trinity <span aria-hidden="true">↗</span></Link>
     </div>

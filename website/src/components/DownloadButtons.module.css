@@ -16,3 +16,10 @@
 .group[data-compact=true] .button svg{width:15px;height:15px}
 @media(max-width:500px){.buttons{display:grid;grid-template-columns:1fr}.group .button{width:100%;min-height:48px}.group[data-compact=true] .buttons{display:grid;grid-template-columns:1fr 1fr}.group[data-compact=true] .button{padding-inline:9px;font-size:11px}.group[data-compact=true] .button svg{width:14px;height:14px}}
 @media(prefers-reduced-motion:reduce){.group .button{transition:none}}
+.platforms{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.group .platformChoice{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;font:inherit;font-size:13px;font-weight:600;line-height:1.3;letter-spacing:normal;color:var(--download-muted);background:transparent;border:1px solid var(--download-line);border-radius:6px;cursor:pointer}
+.group .platformChoice:hover{color:var(--download-ink);border-color:var(--download-accent)}
+.group .platformChoice[aria-pressed=true]{color:var(--download-on-accent);background:var(--download-accent);border-color:var(--download-accent)}
+.group .platformChoice:focus-visible{outline:2px solid var(--download-accent);outline-offset:3px}
+.group .button[aria-disabled=true]{opacity:.5;cursor:default;pointer-events:none;background:transparent;color:var(--download-muted);border-color:var(--download-line)}
+.details{max-width:46ch}
