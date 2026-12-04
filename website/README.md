@@ -1,55 +1,129 @@
-# ArthurLabs website
+# ArthurLabs Trinity website
 
-A self-contained Next.js App Router application. Run commands from this directory; other monorepo applications are not required.
+The shared product website for **Arthur Trinity**, **Arthur Studio**, **Nexus**, **Sentry**, and **Hardware**. This is a self-contained Next.js App Router application; run the commands below from `website/`. The native applications do not need to be running for website development.
+
+Repository: [Arthur-Labs-AI/ArthurLabs-Trinity](https://github.com/Arthur-Labs-AI/ArthurLabs-Trinity). Instagram: [@arthurlabs.eu](https://www.instagram.com/arthurlabs.eu/).
 
 ## Local development
 
-Requires Node.js 20.9+ and npm.
+Requires Node.js 20.9+ and npm. The project pins Next.js **16.4.6** and uses React 19, TypeScript, Tailwind CSS, GSAP, and Playwright.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open [localhost:3000](http://localhost:3000). Live reload is enabled. The dev script binds to `0.0.0.0`, so a phone on the same local network can open `http://<computer-LAN-IP>:3000`. Use the computer's current LAN address; `localhost` on a phone refers to the phone itself.
 
-## Production and verification
+## Pages and branding
+
+| Route | Content |
+| --- | --- |
+| `/` | Product introduction, preview windows, workflow, application showcases, and hardware overview |
+| `/suite` | **Arthur Trinity**: the three applications, workflow, and download-source list |
+| `/studio` | Arthur Studio: Infinite Desk, editable sample thoughts, object inspectors, and download sources |
+| `/studio/privacy` | Arthur Studio privacy policy |
+| `/nexus` | Nexus: Native Core, planned Nova, context compaction, registry, and download sources |
+| `/sentry` | Sentry: independent review process, sample reports, and download sources |
+| `/hardware` | Hardware research foundation |
+| `/studio/concept`, `/nexus/concept`, `/sentry/concept`, `/suite/concept` | Preserved concept/reference experiences |
+
+Arthur Trinity replaces the old **Full Suite** display name; `/suite` remains the route. Product names and descriptions are HTML text. `LogoMark` displays the supplied ArthurLabs, Nexus, Studio, and Sentry symbols independently from that text.
+
+The shared navigation uses each page's palette, including dropdown and mobile menus: warm light Studio, purple Nexus, green Sentry, and graphite/mint Trinity. The footer includes Instagram, GitHub, and the Studio privacy-policy link.
+
+## Download sources and placeholders
+
+Every product has two buttons: **Google Drive** and **GitHub Release**. They appear in:
+
+- The Studio, Nexus, and Sentry hero areas and download sections.
+- Desktop navigation on product and Trinity pages.
+- The Nexus local product/concept navigation.
+- The Trinity download list, including its package entry and all three applications.
+
+**All current download destinations are placeholders.** Google Drive buttons open `https://drive.google.com/`; GitHub Release buttons open the repository's releases page. They do not yet point to individual product folders, tagged releases, installers, or APKs. Non-compact groups display a temporary-link notice; compact links include the same status in their accessible labels and tooltips.
+
+### Replace the temporary links
+
+Edit [`src/lib/download-links.ts`](src/lib/download-links.ts). There is one entry each for `studio`, `nexus`, `sentry`, and `suite`:
+
+1. Set `googleDrive` to the product's actual download-folder or file URL.
+2. Set `githubRelease` to the corresponding GitHub release URL.
+3. Set `placeholder: false` only when both final destinations are ready.
+
+The shared [`DownloadButtons.tsx`](src/components/DownloadButtons.tsx) component applies the URLs everywhere. External source links open a new tab with `noopener noreferrer`. Desktop buttons sit side by side where space permits; narrow mobile layouts stack them. Colors follow the application and its light/dark surface.
+
+Historical release metadata and validation utilities are retained under `src/lib/` and the product release modules. They do not populate the current placeholder buttons or establish that a unified Trinity installer is available.
+
+## Desktop and mobile behavior
+
+Desktop keeps the GSAP scroll-driven homepage and Trinity workflow, Studio inspections, and Nexus/Sentry demonstrations. Homepage copy, preview canvas, and chapter metadata have separate layout space to keep controls clear of the images. Chapter controls support keyboard navigation.
+
+**Mobile uses a static experience by default**, independently of the operating system's reduced-motion preference. The rules apply at widths up to 900px and on coarse touch devices, including phones in landscape:
+
+- Homepage previews are stacked rather than overlapping in a pinned viewport.
+- Studio objects form a readable collection; inspectors open and close instantly and preserve sample editing and focus restoration.
+- Trinity presents the workflow as readable sections instead of a long scroll film.
+- Nexus and Sentry examples change only when the user selects a step, chapter, or result.
+- Scroll animation controllers and Nexus playback timelines are not started.
+- CSS animation, transitions, parallax, smooth scrolling, backdrop blur, and the fixed noise overlay are disabled.
+
+Reduced motion also disables desktop playback where applicable. Resizing reinitializes the appropriate experience. Runtime queries live in [`src/lib/motion.ts`](src/lib/motion.ts); shared static layout rules are in [`src/app/mobile.css`](src/app/mobile.css).
+
+Navigation includes visible keyboard focus, a skip link, mobile menu dismissal, and product links. Product screenshots have descriptions, while decorative logo symbols are hidden from assistive technology because the accompanying product names provide their labels.
+
+## Production build and verification
 
 ```sh
-npm run build
 npm run typecheck
-# Current Cloudflare Pages configuration exports to out/.
-python3 artifacts/phase-4b/serve-export.py
-# In another terminal, against that local production export:
-npx playwright install chromium
-PLAYWRIGHT_BASE_URL=http://127.0.0.1:3004 npm run test:e2e
+npm run build
 ```
 
-Routes: `/`, `/suite`, `/studio`, `/nexus`, `/sentry`, `/hardware`, plus `/suite/concept`, `/nexus/concept` and `/sentry/concept`.
+The configuration exports a static site into `out/`. Serve that export rather than using `next start`:
 
-Landing, Full Suite, Nexus and Sentry have implemented product experiences. Studio and Hardware remain foundations. Concept routes are preserved as references. The shared catalog contains the revalidated individual Sentry Windows 11 x64 + WSL2 archive, exposed by Sentry and the Suite release ledger. Unified Suite, Nexus and Studio downloads remain unavailable without verified metadata. Phase 4B awaits final visual review.
+```sh
+python3 artifacts/phase-4b/serve-export.py
+```
 
-## Structure
+That helper serves the export at [localhost:3004](http://localhost:3004), including extensionless application routes. In another terminal:
 
-- `src/app`: routes, metadata, global design styles.
-- `src/components`: navbar, hero, windows, workflow, suite, showcases, hardware, philosophy, footer.
-- `src/lib/products.ts`: shared product content and screenshot metadata.
-- `public/images`: three authentic screenshots extracted from the approved prototype and encoded as WebP (131,440 bytes combined, about 76% smaller than decoded original images). The current Cloudflare static export serves the original WebP assets through unoptimized Next Image; lower showcases are lazy-loaded. The DPR 2 quality comparison and measured payload tradeoff are recorded under `artifacts/phase-1.1/`.
-- `references/arthurlabs-landing-prototype.html`: unchanged approved source, preserved from the supplied Downloads attachment because the website directory was initially empty.
-- `tests/landing.spec.ts` and `tests/polish.spec.ts`: production browser and interaction regression checks.
-- `artifacts`: versioned review reports, metadata and reproduction scripts. Generated screenshots, recordings and logs stay local and are ignored; report links to that media require the local evidence directory.
-- `docs`: implementation decisions and verification record.
+```sh
+npx playwright install chromium
+PLAYWRIGHT_BASE_URL=http://localhost:3004 npm run test:e2e
+```
 
-The design retains the reference's system sans-serif typography, Georgia italic accents, palettes, spacing, window perspective, section order, and responsive layouts. No remote fonts or external application runtimes are required.
+For checks focused on navigation, paired download destinations, and static mobile layouts:
 
-## Interaction and accessibility
+```sh
+PLAYWRIGHT_BASE_URL=http://localhost:3004 npx playwright test \
+  tests/download-links.spec.ts tests/header.spec.ts tests/mobile-static.spec.ts
+```
 
-GSAP ScrollTrigger maps scroll progress to overview → Arthur Studio → Nexus → Sentry → connected return flow. CSS interpolates the window transforms and opacity in both directions; GSAP keeps the progress indicator synchronized. Clicking windows or chapter buttons seeks the matching position inside the pinned story; CSS animates the windows while scroll remains the single chapter authority. Arrow keys, Home and End work within chapter controls.
+Tests also cover desktop scroll state, keyboard interaction, product inspectors, and retained release-validation logic. Run checks appropriate to the files being changed. A passing Chromium run is not evidence of physical-phone performance or Safari/Firefox verification.
 
-Reduced motion removes sticky scroll progression and animated transforms, while preserving selectable previews and chapter text. Viewports up to 900px wide, plus coarse touch devices in landscape, use a static layout: stacked homepage previews, a non-spatial Studio collection with instant inspectors, a readable Trinity workflow, and manual Nexus/Sentry steps. Mobile does not create scroll animation controllers or Nexus playback timelines, and disables CSS animation, transitions, smooth scrolling, backdrop blur and the fixed noise overlay. Desktop keeps its animated experiences. Shared runtime queries live in `src/lib/motion.ts`; global mobile styles are in `src/app/mobile.css`. Copy, the bounded preview canvas, and chapter metadata occupy separate layout rows so the controls and text stay clear of the product windows. Mobile navigation exposes every product route, closes after navigation, and supports Escape, outside-click and focus-leave dismissal. Skip navigation, visible focus indicators, image descriptions, live chapter text, and semantic sections are included.
+Next.js's security upgrade policy is set to `security` in [`next.config.ts`](next.config.ts). For a future security update, run the installed upgrade workflow from this directory and verify its selected target:
 
-## Review evidence and limitations
+```sh
+npx next upgrade --agent=security
+```
 
-Milestone reports live in `artifacts/`; the current integration report is `artifacts/phase-4b/REPORT.md`; the original Sentry concept audit remains in `artifacts/sentry-phase-4a/`. Executed verification is scoped and recorded in each report. Reports distinguish verified functionality from conceptual or planned runtime behavior.
+## Source map
 
-Sentry animation frame pacing remains an open performance limitation under the measured shared-host load. Chromium automation does not establish Safari, Firefox, physical-device or screen-reader approval. Concept routes remain separate from official-page visual approval.
+| Location | Purpose |
+| --- | --- |
+| `src/app` | Routes, metadata, global styles, homepage layout, and static mobile rules |
+| `src/components/Brand.tsx`, `LogoMark.tsx` | Shared HTML wordmark and supplied product symbols |
+| `src/components/Navbar.tsx`, `Footer.tsx` | Route-aware navigation, product menu, social links, and privacy link |
+| `src/components/DownloadButtons.tsx`, `DownloadButtons.module.css` | Shared provider buttons, placeholders, and responsive presentation |
+| `src/lib/download-links.ts` | Per-product Google Drive and GitHub Release destinations |
+| `src/lib/products.ts` | Product descriptions and screenshot metadata |
+| `src/lib/motion.ts` | Shared desktop/static media queries |
+| `src/components/studio-concept` | Studio page and its sample object collection |
+| `src/components/nexus-*` | Nexus product sections, examples, and download presentation |
+| `src/components/sentry-*` | Sentry review explanation, report examples, and download presentation |
+| `src/components/suite-launch` | Arthur Trinity page and shared product download list |
+| `public/images`, `public/fonts` | Product screenshots, supplied logo artwork, and local font assets |
+| `tests` | Playwright browser checks and release-data assertions |
+| `docs`, `artifacts` | Implementation records, historical reviews, and reproduction helpers |
+
+Historical artifact reports describe the code and verification at their own milestones. They may predate the current branding, static mobile layout, and placeholder download UI. Generated screenshots, recordings, test results, and build outputs stay local and are ignored by Git.
