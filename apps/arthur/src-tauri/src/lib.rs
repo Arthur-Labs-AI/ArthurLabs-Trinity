@@ -200,7 +200,7 @@ pub fn run() {
                 secrets,
                 legacy_file.as_deref(),
             );
-            #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+            #[cfg(all(target_os = "macos", feature = "bundled-models"))]
             let ai = match app.path().resource_dir() {
                 Ok(resources) => ai.with_bundled_graph_model(&resources),
                 Err(_) => ai,
@@ -217,7 +217,7 @@ pub fn run() {
                 Arc::new(OpenAiTranscriber::new(stt)?),
                 system_recognizer(app.handle()),
             );
-            #[cfg(all(target_os = "macos", feature = "mac-app-store"))]
+            #[cfg(all(target_os = "macos", feature = "bundled-models"))]
             let transcriber = transcriber.with_bundled_model(&app.path().resource_dir()?);
             transcriber.initialize_mode(
                 platform == StoragePlatform::Android

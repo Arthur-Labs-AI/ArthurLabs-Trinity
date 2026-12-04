@@ -7,7 +7,7 @@ import { explainReason, NexusActivity } from "./NexusActivity";
 import "./studio.css";
 import { useT, translate, msg, lazyMessages } from "../../i18n";
 
-const FINAL = new Set(["accepted", "rejected", "failed", "integrity-error"]);
+const FINAL = new Set(["accepted", "finished-open", "rejected", "failed", "integrity-error"]);
 const WAITING = new Set(["waiting-operator", "held", "blocked", "task-accepted"]);
 
 const PHASE: Record<string, string> = lazyMessages({
@@ -21,7 +21,56 @@ const PHASE: Record<string, string> = lazyMessages({
   held: msg("On hold"),
   blocked: msg("Waiting to proceed"),
   "task-accepted": msg("Built and ready to finalize"),
+  "finished-open": msg("Finished with open issues"),
 });
+
+/** Findings Nexus left open when it accepted the feature. */
+const residualOf = (view: NexusSnapshot | null) => (view?.phase === "accepted" ? view.residualFindings ?? [] : []);
+const knownFindings = (count: number) =>
+  `${translate("Done, with")} ${count} ${count === 1 ? translate("known finding") : translate("known findings")}`;
+
+/** Finalizing ran and the feature is still open: something required could not be verified. */
+const leftOpen = (view: NexusSnapshot | null) => view?.phase === "task-accepted" && !!view.finalizations;
+
+const openOf = (view: NexusSnapshot) =>
+  view.findings.filter((finding) => !finding.state?.startsWith("resolved") && finding.state !== "acknowledged");
+
+/** Only a used-up Sentry limit keeps Nexus waiting, and every required item is verified. */
+function heldAtLimit(view: NexusSnapshot) {
+  const counts = view.completion?.counts;
+  const codes = view.gate?.codes ?? [];
+  if (view.phase !== "waiting-operator" || view.driverActive || view.gate?.findings.length) return false;
+  if (!counts?.required || counts.verified !== counts.required) return false;
+  return codes.length > 0 && codes.every((code) => /-(limit|budget)$/.test(code));
+}
+
+/**
+ * The findings left on a build that is shown as ready: everything required is verified and Nexus
+ * either ended the feature with them open or only its used-up Sentry limit holds it. High, critical
+ * and unrated findings never count as ready.
+ */
+function readyOpen(view: NexusSnapshot | null) {
+  if (!view) return [];
+  const verified = view.phase === "finished-open" ? view.finished?.planVerified : heldAtLimit(view);
+  if (!verified) return [];
+  const open = openOf(view);
+  return open.every((finding) => ["info", "low", "medium"].includes(finding.severity)) ? open : [];
+}
+
+/** The findings to list and offer a fixing run for, whether or not the build counts as ready. */
+const leftFindings = (view: NexusSnapshot | null) => (view?.phase === "finished-open" ? openOf(view) : readyOpen(view));
+
+function leftText(view: NexusSnapshot) {
+  if (view.phase !== "finished-open") {
+    return translate("Every required item is verified. Nexus has not formally accepted the feature: its repair limit ran out and these Sentry findings are still open.");
+  }
+  if (readyOpen(view).length) return translate("Every required item is verified. Nexus finished the feature without accepting it: these Sentry findings are still open.");
+  return view.finished?.planVerified
+    ? translate("Nexus finished the feature without accepting it. A high or unrated finding is still open, so check these before using the build.")
+    : translate("Nexus finished the feature without verifying every required item. These findings are still open.");
+}
+const readyWithOpen = (count: number) =>
+  `${translate("Ready, with")} ${count} ${count === 1 ? translate("open finding") : translate("open findings")}`;
 
 /** Nothing is running: finished, or waiting for a person. */
 const isSettled = (view: NexusSnapshot) => FINAL.has(view.phase) || (!view.driverActive && WAITING.has(view.phase));
@@ -101,9 +150,9 @@ function Workflow({ view, submitted, submitting, brief }: {
             : qa?.state === "unavailable" ? translate("No usable Sentry result") : translate("Waiting for build"),
       state: qaState },
     { id: "result", icon: "arrow", name: translate("Result"),
-      detail: complete ? translate("Verified delivery") : phase === "task-accepted" ? translate("Waiting to be finalized")
+      detail: complete ? residualOf(view).length ? knownFindings(residualOf(view).length) : translate("Verified delivery") : readyOpen(view).length ? readyWithOpen(readyOpen(view).length) : leftOpen(view) ? translate("Not fully verified") : phase === "task-accepted" ? translate("Waiting to be finalized")
         : stopped && phase ? phaseName(phase) : translate("Waiting for Sentry"),
-      state: complete ? "done" : stopped ? "attention" : "waiting" },
+      state: complete || readyOpen(view).length ? "done" : stopped || leftOpen(view) ? "attention" : "waiting" },
   ];
 
   return (
@@ -188,9 +237,12 @@ function Dashboard({ projectId, projectName, nexus }: {
   const headline = workspaceMissing ? translate("Workspace missing") : pending === "submit" ? translate("Sending the brief")
     : view?.qa.state === "repairing" ? translate("Nexus is repairing findings")
       : view?.qa.state === "running" ? translate("Sentry is reviewing the build")
-        : view ? phaseName(view.phase)
-          : run ? run.rejected ? translate("Submission rejected") : run.featureId ? translate("Recovering task status") : translate("Submission needs retry")
-            : translate("Ready to build");
+        : residualOf(view).length ? knownFindings(residualOf(view).length)
+          : readyOpen(view).length ? readyWithOpen(readyOpen(view).length)
+            : leftOpen(view) ? translate("Built, but not fully verified")
+              : view ? phaseName(view.phase)
+                : run ? run.rejected ? translate("Submission rejected") : run.featureId ? translate("Recovering task status") : translate("Submission needs retry")
+                  : translate("Ready to build");
 
   useEffect(() => {
     let mounted = true;
@@ -305,19 +357,46 @@ function Dashboard({ projectId, projectName, nexus }: {
 
           {!workspaceMissing && view?.phase === "task-accepted" && (
             <div className="studio-operator">
-              <p>{t("Finalizing runs the last Sentry check on the whole feature and uses your model budget.")}</p>
+              <p>{view.finalizations
+                ? translate("Finalizing already ran and Nexus still couldn't verify every required item. Running it again uses your model budget and may end the same way.")
+                : translate("Finalizing runs the last Sentry check on the whole feature and uses your model budget.")}</p>
               <div className="studio-actions">
                 <button type="button" className="btn primary" disabled={!!pending} onClick={() => void perform({ kind: "finalize" })}>{t("Finalize feature")}</button>
               </div>
             </div>
           )}
 
-          {!workspaceMissing && view?.gate && (
+          {!workspaceMissing && view && leftFindings(view).length > 0 && (
+            <section className="studio-report" aria-label={t("Open findings")}>
+              <h3>{t("Open findings")}</h3>
+              <p>{leftText(view)}</p>
+              <ul>{leftFindings(view).map((finding, index) => <li key={index}><span className="studio-severity">{finding.severity}</span> {finding.title}</li>)}</ul>
+            </section>
+          )}
+
+          {!workspaceMissing && view && (leftFindings(view).length > 0 || residualOf(view).length > 0) && (
+            <div className="studio-operator">
+              <p>{t("A new run in the same folder can fix them. It uses your model budget.")}</p>
+              <div className="studio-actions">
+                <button type="button" className="btn primary" disabled={!!pending} onClick={() => void perform({ kind: "repair" })}>{t("Fix in a new run")}</button>
+              </div>
+            </div>
+          )}
+
+          {!workspaceMissing && view?.gate && !readyOpen(view).length && (
             <div className="studio-operator">
               <strong>{t("Waiting for your decision")}</strong>
               <ul>{view.gate.findings.map((finding, index) => <li key={index}>{finding.title}</li>)}</ul>
               <p>{view.gate.expired ? translate("This review expired. Open it again in the Nexus app.") : translate("Decide these in the Nexus app, then refresh.")}</p>
             </div>
+          )}
+
+          {!workspaceMissing && residualOf(view).length > 0 && (
+            <section className="studio-report" aria-label={t("Known findings left open")}>
+              <h3>{t("Known findings left open")}</h3>
+              <p>{t("Nexus accepted the build under its policy for minor findings. These are not fixed.")}</p>
+              <ul>{residualOf(view).map((finding, index) => <li key={index}><span className="studio-severity">{finding.severity}</span> {finding.title}</li>)}</ul>
+            </section>
           )}
 
           {!!view?.findings.length && !view.gate && (
