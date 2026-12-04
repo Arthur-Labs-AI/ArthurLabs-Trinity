@@ -1292,3 +1292,9 @@
 .releaseDetails li { margin-bottom: 12px; }
 .releaseDetails p { font-size: 11px; line-height: 1.8; margin-block: 10px; }
 .releaseDetails a { display: inline-flex; align-items: center; min-height: 44px; font-size: 12px; padding-block: 8px; }
+
+@media(max-width:900px){
+ .releaseRow{flex-direction:column;align-items:stretch;gap:18px}
+ .releaseRow>div>span{max-width:none;font-size:12px}
+ .releaseRow>:global([data-download-links]){width:100%}
+}

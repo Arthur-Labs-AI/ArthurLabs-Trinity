@@ -34,8 +34,12 @@ test('product destinations, active state and home brand survive client navigatio
 test('touch navigation closes after a product and after the home brand',async({browser})=>{
  const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const page=await context.newPage();await page.goto((process.env.PLAYWRIGHT_BASE_URL??'http://127.0.0.1:3000')+'/');await page.getByLabel('Open navigation').tap();await page.locator('#mobile-navigation').getByRole('link',{name:'Sentry',exact:true}).tap();await expect(page).toHaveURL(/\/sentry$/);await expect(page.locator('.mobile-menu')).not.toHaveAttribute('open','');await page.getByLabel('Open navigation').tap();await page.locator('header').getByRole('link',{name:'ArthurLabs home'}).tap();await expect(page).toHaveURL(/\/$/);await expect(page.locator('.mobile-menu')).not.toHaveAttribute('open','');await context.close();
 });
-for(const[path,hash]of[['/nexus','nexus-downloads'],['/sentry','sentry-downloads'],['/suite','downloads']])test(`contextual header downloads reach a visible heading on ${path}`,async({page})=>{
- await page.setViewportSize({width:1440,height:1000});await page.goto(path);await page.locator('header').getByRole('link',{name:/Downloads/}).click();await expect(page).toHaveURL(new RegExp('#'+hash+'$'));const heading=page.locator('#'+hash+' h2');await expect(heading).toBeInViewport();await expect.poll(async()=>(await heading.boundingBox())!.y).toBeGreaterThan(66);await expect(heading).toBeFocused();
+for(const product of ['studio','nexus','sentry','suite'])test(`contextual header offers both download sources on ${product}`,async({page})=>{
+ await page.setViewportSize({width:1440,height:1000});await page.goto('/'+product);
+ const links=page.locator(`header [data-download-links=${product}]`);
+ await expect(links.locator('a')).toHaveCount(2);
+ await expect(links.getByRole('link',{name:/Google Drive/})).toHaveAttribute('href','https://drive.google.com/');
+ await expect(links.getByRole('link',{name:/GitHub Release/})).toHaveAttribute('href','https://github.com/Arthur-Labs-AI/ArthurLabs-Trinity/releases');
 });
 
 test('Products waits for hydration and preserves its first keyboard activation',async({page})=>{

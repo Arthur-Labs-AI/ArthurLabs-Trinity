@@ -54,3 +54,11 @@
 @media(prefers-reduced-motion:reduce){.downloads *,.localNav *{scroll-behavior:auto!important;transition:none!important}}
 
 .heroTitle { scroll-margin-top:155px; }
+
+.heroActions>:global([data-download-links]){width:100%}
+@media(max-width:760px){
+ .localNav{height:auto;flex-direction:column;align-items:stretch;gap:8px}
+ .localNav>div{display:block}
+ .localNav :global([data-download-links]){width:100%}
+ .downloads{scroll-margin-top:220px!important}
+}

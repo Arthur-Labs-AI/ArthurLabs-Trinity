@@ -5,6 +5,7 @@ import {usePathname} from 'next/navigation';
 import {useEffect,useRef,useState,type KeyboardEvent,type MouseEvent} from 'react';
 import {Brand} from './Brand';
 import {LogoMark} from './LogoMark';
+import {DownloadButtons} from './DownloadButtons';
 import styles from './Navbar.module.css';
 
 const products=[
@@ -18,7 +19,8 @@ export function Navbar(){
  const previousPath=useRef(pathname);
  useEffect(()=>{setMobileOpen(mobile.current?.open??false);setReady(true);},[]);
  const theme=['studio','sentry','nexus','suite','hardware'].find(name=>pathname===`/${name}`||pathname.startsWith(`/${name}/`))??'home';
- const download=pathname==='/nexus'?'#nexus-downloads':pathname==='/sentry'?'#sentry-downloads':pathname==='/suite'?'#downloads':null;
+ const downloadProduct=(['studio','nexus','sentry','suite'] as const).find(name=>pathname===`/${name}`||pathname===`/${name}/concept`);
+ const download=downloadProduct?(downloadProduct==='suite'?'#downloads':`#${downloadProduct}-downloads`):null;
  function close(restore=false){const focusTarget=mobile.current?.contains(document.activeElement)?summary.current:trigger.current;setOpen(false);if(mobile.current)mobile.current.open=false;setMobileOpen(false);if(restore)focusTarget?.focus();}
  useEffect(()=>{
   const outside=(e:PointerEvent)=>{if(mobile.current?.open&&!mobile.current.contains(e.target as Node)&&header.current?.contains(e.target as Node))close();if(!header.current?.contains(e.target as Node)){const active=document.activeElement;const restore=!!active&&!!header.current?.contains(active)&&!(e.target as Element).closest('a,button,input,select,textarea,[tabindex]');close(restore);}else if(productsRoot.current&&!productsRoot.current.contains(e.target as Node))setOpen(false);};
@@ -46,7 +48,7 @@ export function Navbar(){
  <button ref={trigger} disabled={!ready} className={styles.trigger} aria-expanded={open} aria-controls="product-navigation" onClick={()=>setOpen(!open)}>Products <svg className={styles.chevron} data-open={open} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"/></svg></button>
  <div id="product-navigation" className={styles.productPanel} data-open={open} inert={!open} aria-label="ArthurLabs products"><span className={styles.menuLabel}>THREE INDEPENDENT APPLICATIONS</span>{productLinks()}<Link className={styles.suiteLink} href="/suite" onClick={navigate}>Explore Arthur Trinity <span aria-hidden="true">→</span></Link></div></div>
  <Link href="/suite" onClick={navigate} aria-current={pathname==='/suite'?'page':undefined}>Arthur Trinity</Link><Link href="/hardware" onClick={navigate} aria-current={pathname==='/hardware'?'page':undefined}>Hardware</Link></div>
- <div className={styles.action}>{download?<Link href={download} onClick={navigate}>Downloads <span aria-hidden="true">↓</span></Link>:<Link href="/suite" onClick={navigate}>Explore Arthur Trinity <span aria-hidden="true">↗</span></Link>}</div>
- <details ref={mobile} className={`mobile-menu ${styles.mobile}`} onToggle={e=>setMobileOpen(e.currentTarget.open)} onBlur={e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))close();}}><summary ref={summary} aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="mobile-navigation">Menu <span aria-hidden="true">{mobileOpen?'−':'＋'}</span></summary><div id="mobile-navigation" className={styles.mobilePanel}><span className={styles.menuLabel}>THE ARTHURLABS ECOSYSTEM</span>{productLinks()}<div className={styles.mobileLinks}><Link href="/suite" onClick={navigate}>Arthur Trinity</Link><Link href="/hardware" onClick={navigate}>Hardware</Link><Link href="/#philosophy" onClick={navigate}>Our approach</Link>{download&&<Link href={download} onClick={navigate}>Downloads ↓</Link>}</div></div></details>
+ <div className={styles.action}>{downloadProduct?<DownloadButtons product={downloadProduct} compact surface={theme==='studio'?'light':'dark'}/>:<Link href="/suite" onClick={navigate}>Explore Arthur Trinity <span aria-hidden="true">↗</span></Link>}</div>
+ <details ref={mobile} className={`mobile-menu ${styles.mobile}`} onToggle={e=>setMobileOpen(e.currentTarget.open)} onBlur={e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))close();}}><summary ref={summary} aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="mobile-navigation">Menu <span aria-hidden="true">{mobileOpen?'−':'＋'}</span></summary><div id="mobile-navigation" className={styles.mobilePanel}><span className={styles.menuLabel}>THE ARTHURLABS ECOSYSTEM</span>{productLinks()}<div className={styles.mobileLinks}><Link href="/suite" onClick={navigate}>Arthur Trinity</Link><Link href="/hardware" onClick={navigate}>Hardware</Link><Link href="/#philosophy" onClick={navigate}>Our approach</Link>{download&&<Link href={download} onClick={navigate}>Download options</Link>}</div></div></details>
  </nav></header>;
 }

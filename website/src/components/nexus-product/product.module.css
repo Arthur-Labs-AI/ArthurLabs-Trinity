@@ -8,3 +8,10 @@
 @media(min-width:1800px){.nav{padding-inline:max(6%,calc((100vw - 1600px)/2))}}
 @media(max-width:1000px){.engineeringSteps{grid-template-columns:repeat(2,1fr)}.interfaceGrid{grid-template-columns:1fr}.resourceGrid{gap:20px}.resourceGrid h3{font-size:25px!important}.handoff{gap:14px}.handoff li{padding:20px}.handoff h3{font-size:22px!important}.index{grid-template-columns:repeat(2,1fr)}.guide{gap:14px}.guide li{padding-inline:0}.continuity dl{grid-template-columns:1fr;gap:10px}.eligibility{grid-template-columns:1fr}}
 @media(max-width:600px){.nav{top:66px;gap:12px;padding:8px 6%}.wordmark{font-size:11px}.wordmark span{display:none}.sectionToggle{font-size:10px;gap:10px}.download{font-size:10px;padding:13px 12px}.index{inset-inline:6%;padding:12px;gap:5px}.index a{padding:14px 8px;gap:8px;font-size:11px}.section{padding-block:75px}.intro{margin-bottom:35px}.engineeringSteps{gap:25px 20px}.engineeringSteps h3{font-size:22px!important}.engineeringSteps p{font-size:12px!important}.capture{margin-block:24px}.capture figcaption{font-size:10px}.commandPanel{padding:24px 20px}.handoff,.resourceGrid,.guide{grid-template-columns:1fr}.handoff{gap:12px}.handoff li{padding:24px}.handoff h3{font-size:26px!important}.guide{gap:10px}.guide li{padding:15px}.guide p{margin-top:8px}.continuity,.eligibility{padding:24px 20px}.eligibility li{grid-template-columns:65px 1fr}.page section[id]{scroll-margin-top:155px}}
+
+@media(max-width:760px){
+ .nav{height:auto;display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+ .sectionToggle{white-space:nowrap;justify-content:flex-end}
+ .nav>:global([data-download-links]){grid-column:1/-1;width:100%}
+ .page section[id]{scroll-margin-top:220px}
+}

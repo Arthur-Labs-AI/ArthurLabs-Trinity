@@ -1,0 +1,18 @@
+.group{--download-accent:#c2a0ed;--download-on-accent:#1a1025;--download-ink:#eadff5;--download-line:#b28aee55;--download-muted:#b0a4bf;min-width:0;text-align:left}
+.group[data-download-links=sentry]{--download-accent:#c3d99c;--download-on-accent:#142013;--download-ink:#edf1e7;--download-line:#b7d8aa55;--download-muted:#a2b09b}
+.group[data-download-links=studio]{--download-accent:#d8c6a9;--download-on-accent:#342d2a;--download-ink:#eee4d6;--download-line:#cfbc9d55;--download-muted:#b8aa98}
+.group[data-download-links=suite]{--download-accent:#c4d3c9;--download-on-accent:#15201a;--download-ink:#eeeee8;--download-line:#b8cbc355;--download-muted:#a0aaa4}
+.group[data-surface=light]{--download-accent:#3e4438;--download-on-accent:#f4eee5;--download-ink:#342d2a;--download-line:#79614e55;--download-muted:#786d62}
+.buttons{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.group .button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:13px 18px;border:1px solid var(--download-line);border-radius:7px;font-family:inherit;font-size:13px;font-weight:600;line-height:1.35;text-decoration:none;white-space:nowrap;letter-spacing:normal;color:var(--download-ink);background:transparent;transition:background .18s,border-color .18s}
+.group .drive{background:var(--download-accent);color:var(--download-on-accent);border-color:var(--download-accent)}
+.group .button:hover{border-color:var(--download-accent);background:color-mix(in srgb,var(--download-accent) 12%,transparent)}
+.group .drive:hover{background:color-mix(in srgb,var(--download-accent) 88%,white)}
+.group .button:focus-visible{outline:2px solid var(--download-accent);outline-offset:4px}
+.button svg{width:18px;height:18px;flex:none}
+.group .note{font-size:12px!important;font-weight:400;line-height:1.6!important;color:var(--download-muted)!important;margin:11px 0 0!important;max-width:42ch}
+.group[data-compact=true] .buttons{gap:7px;flex-wrap:nowrap}
+.group[data-compact=true] .button{min-height:38px;padding:9px 11px;font-size:11px;gap:7px}
+.group[data-compact=true] .button svg{width:15px;height:15px}
+@media(max-width:500px){.buttons{display:grid;grid-template-columns:1fr}.group .button{width:100%;min-height:48px}.group[data-compact=true] .buttons{display:grid;grid-template-columns:1fr 1fr}.group[data-compact=true] .button{padding-inline:9px;font-size:11px}.group[data-compact=true] .button svg{width:14px;height:14px}}
+@media(prefers-reduced-motion:reduce){.group .button{transition:none}}

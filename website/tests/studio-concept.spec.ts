@@ -41,7 +41,7 @@ test('local sample interactions, focus containment and honest downloads',async({
  await page.keyboard.press('Escape');await settle(page,'idle');await expect(object(page,'thought')).toContainText('A gesture can be an invitation.');
  await object(page,'observations').press('Enter');await settle(page,'open');await page.getByRole('button',{name:'Consent',exact:true}).click();await expect(page.locator('[aria-live=polite]')).toContainText('Consent is a design material.');
  for(let i=0;i<8;i++)await page.keyboard.press('Tab');expect(await page.evaluate(()=>document.querySelector('dialog')!.contains(document.activeElement))).toBe(true);
- await page.keyboard.press('Escape');await settle(page,'idle');await page.getByRole('link',{name:'Download Arthur Studio',exact:true}).click();await expect(page).toHaveURL(/#studio-downloads$/);await expect(page.locator('#studio-downloads')).toContainText('Download Not Yet Available');await expect(page.locator('#studio-downloads a[download]')).toHaveCount(0);await expect.poll(()=>page.locator('#studio-download-title').evaluate(e=>e.getBoundingClientRect().top)).toBeGreaterThan(66);
+ await page.keyboard.press('Escape');await settle(page,'idle');await page.locator('#studio-downloads').scrollIntoViewIfNeeded();await expect(page.locator('#studio-downloads [data-download-links=studio] a')).toHaveCount(2);await expect(page.locator('#studio-downloads')).toContainText('Temporary links');await expect(page.locator('#studio-downloads a[download]')).toHaveCount(0);
 });
 
 test('reduced motion has equivalent inspections without flight or parallax and native page scrolling returns',async({page})=>{

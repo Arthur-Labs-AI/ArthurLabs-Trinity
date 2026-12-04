@@ -16,9 +16,9 @@ for(const width of [390,1440])test(`official Studio preserves all six inspection
   await expect(page.locator('#infinite-desk')).toHaveAttribute('data-motion','idle');
   await expect(button).toBeFocused();
  }
- await page.getByRole('link',{name:'Download Arthur Studio',exact:true}).click();
- await expect(page).toHaveURL(/\/studio#studio-downloads$/);
- await expect(page.locator('#studio-downloads')).toContainText('Download Not Yet Available');
+ await page.locator('#studio-downloads').scrollIntoViewIfNeeded();
+ await expect(page.locator('#studio-downloads [data-download-links=studio] a')).toHaveCount(2);
+ await expect(page.locator('#studio-downloads')).toContainText('Temporary links');
  await expect(page.locator('#studio-downloads a[download]')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(width);
  expect(errors).toEqual([]);

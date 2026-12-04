@@ -38,3 +38,5 @@
  .runReport .reportTabs small{font-size:10px}
  .story p,.story dl{font-size:14px;line-height:1.75}
 }
+
+.heroActions>:global([data-download-links]){width:100%}
