@@ -2514,6 +2514,7 @@ mod authz_tests {
             nexus_client::intent_client::fresh_key("gui"),
             engine,
             None,
+            None,
         ))
         .expect("thread_send");
         let run_id = sent["run"]["runId"].as_str().unwrap().to_owned();
@@ -2608,6 +2609,7 @@ mod authz_tests {
                 None,
                 key.into(),
                 engine.map(str::to_owned),
+                None,
                 None,
             ))
         };
@@ -2724,6 +2726,7 @@ mod authz_tests {
             "gui-0000000000000001".into(),
             Some("stable".to_owned()),
             None,
+            None,
         ))
         .unwrap();
         // Choice: identities only (logical id with a slash stays intact via route).
@@ -2739,6 +2742,7 @@ mod authz_tests {
             Some("acme/large".into()),
             "gui-0000000000000002".into(),
             Some("stable".to_owned()),
+            None,
             None,
         ))
         .unwrap();
@@ -2763,6 +2767,7 @@ mod authz_tests {
             "gui-0000000000000003".into(),
             Some("stable".to_owned()),
             None,
+            None,
         ));
         assert_eq!(bad.unwrap_err().code, "bad-usage");
         let lone = tauri::async_runtime::block_on(super::thread_send(
@@ -2777,6 +2782,7 @@ mod authz_tests {
             None,
             "gui-0000000000000004".into(),
             Some("stable".to_owned()),
+            None,
             None,
         ));
         assert_eq!(lone.unwrap_err().code, "bad-usage");

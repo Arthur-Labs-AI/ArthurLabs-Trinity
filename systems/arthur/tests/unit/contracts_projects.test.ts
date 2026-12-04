@@ -61,7 +61,7 @@ test("a project graph carries its own objects, the relations touching them and o
 });
 
 test("project errors use a closed set of codes", () => {
-  assert.deepEqual([...PROJECT_ERROR_CODES].sort(), ["capture_not_found", "inbox_protected", "invalid_project", "object_not_found", "project_archived", "project_name_taken", "project_not_found", "storage_failed"]);
+  assert.deepEqual([...PROJECT_ERROR_CODES].sort(), ["capture_not_found", "graph_embedding_locked", "graph_embedding_selection_required", "graph_embedding_unavailable", "graph_paused", "inbox_protected", "invalid_project", "manual_edge_move_conflict", "object_not_found", "project_archived", "project_name_taken", "project_not_found", "storage_failed"]);
   assert.equal(isProjectErrorPayload({ code: "inbox_protected", message: "x" }), true);
   assert.equal(isProjectErrorPayload({ code: "nope", message: "x" }), false);
   assert.equal(isProjectErrorPayload({ code: "inbox_protected" }), false);
