@@ -1,0 +1,500 @@
+name: CI
+
+# Monorepo quality gates. A `changes` job decides which projects a change touches; each project job runs only
+# when needed (always on pushes to main/dev, merge queues and manual runs). The final `CI result` job is the
+# single required status check: it passes when every job either succeeded or was skipped.
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  RUST_BACKTRACE: short
+  NODE_VERSION: 24
+  # Synthetic identity for tests that create Git commits.
+  GIT_CONFIG_COUNT: "2"
+  GIT_CONFIG_KEY_0: user.name
+  GIT_CONFIG_VALUE_0: ArthurLabs CI
+  GIT_CONFIG_KEY_1: user.email
+  GIT_CONFIG_VALUE_1: ci@example.invalid
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      workflows: ${{ steps.all.outputs.run == 'true' || steps.filter.outputs.workflows == 'true' }}
+      website: ${{ steps.all.outputs.run == 'true' || steps.filter.outputs.website == 'true' }}
+      arthur-core: ${{ steps.all.outputs.run == 'true' || steps.filter.outputs.arthur-core == 'true' }}
+      arthur-app: ${{ steps.all.outputs.run == 'true' || steps.filter.outputs.arthur-app == 'true' }}
+      arthur-rust: ${{ steps.all.outputs.run == 'true' || steps.filter.outputs.arthur-rust == 'true' }}
+      arthur-tools: ${{ steps.all.outputs.run == 'true' || steps.filter.outputs.arthur-tools == 'true' }}
+      sentry: ${{ steps.all.outputs.run == 'true' || steps.filter.outputs.sentry == 'true' }}
+      nexus-native: ${{ steps.all.outputs.run == 'true' || steps.filter.outputs.nexus-native == 'true' }}
+      nexus-desktop: ${{ steps.all.outputs.run == 'true' || steps.filter.outputs.nexus-desktop == 'true' }}
+      nexus-harness: ${{ steps.all.outputs.run == 'true' || steps.filter.outputs.nexus-harness == 'true' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run everything outside pull requests
+        id: all
+        run: echo "run=${{ github.event_name != 'pull_request' }}" >> "$GITHUB_OUTPUT"
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          # A change to this workflow re-runs every project.
+          filters: |
+            ci: &ci
+              - .github/workflows/ci.yml
+            workflows:
+              - .github/**
+              - systems/*/.github/**
+            website:
+              - *ci
+              - website/**
+            arthur-core:
+              - *ci
+              - systems/arthur/package.json
+              - systems/arthur/package-lock.json
+              - systems/arthur/tsconfig*.json
+              - systems/arthur/src/**
+              - systems/arthur/apps/api/**
+              - systems/arthur/apps/cli/**
+              - systems/arthur/packages/**
+              - systems/arthur/tests/**
+              - systems/arthur/config/**
+              - systems/arthur/apps/arthur/src-tauri/**
+            arthur-app:
+              - *ci
+              - systems/arthur/apps/arthur/**
+              - '!systems/arthur/apps/arthur/src-tauri/**'
+              - systems/arthur/packages/**
+            arthur-rust:
+              - *ci
+              - systems/arthur/.cargo/**
+              - systems/arthur/apps/arthur/src-tauri/**
+              - systems/arthur/tools/cg2_semantic_audit/**
+            arthur-tools:
+              - *ci
+              - systems/arthur/tools/*.py
+            sentry:
+              - *ci
+              - systems/sentry/**
+            nexus-native:
+              - *ci
+              - systems/nexus/native/**
+            nexus-desktop:
+              - *ci
+              - systems/nexus/apps/**
+              - systems/nexus/native/**
+            nexus-harness:
+              - *ci
+              - systems/nexus/.github/**
+              - systems/nexus/setup.sh
+              - systems/nexus/bin/**
+              - systems/nexus/config/**
+              - systems/nexus/scripts/**
+              - systems/nexus/tests/**
+              - systems/nexus/ui/**
+              - systems/nexus/runtime/**
+
+  workflows:
+    name: Workflow lint
+    needs: changes
+    if: needs.changes.outputs.workflows == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --max-time 90 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$archive"
+          printf '%s  %s\n' 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 "$archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
+
+  website:
+    name: Website
+    needs: changes
+    if: needs.changes.outputs.website == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Build (static export)
+        run: npm run build
+      - name: Upload static site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: website-out
+          path: website/out
+          retention-days: 7
+          if-no-files-found: error
+
+  arthur-core:
+    name: Arthur core
+    needs: changes
+    if: needs.changes.outputs.arthur-core == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: systems/arthur
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: systems/arthur/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      # The test scripts each recompile; compile once, then run the suites directly.
+      - name: Compile tests
+        run: npm run build:test
+      - name: Architecture tests
+        run: node --disable-warning=ExperimentalWarning --experimental-test-isolation=none --test "dist/tests/architecture/**/*.test.js"
+      - name: Unit tests
+        run: node --disable-warning=ExperimentalWarning --experimental-test-isolation=none --test "dist/tests/unit/**/*.test.js"
+      - name: Integration tests
+        run: node --disable-warning=ExperimentalWarning --experimental-test-isolation=none --test "dist/tests/integration/**/*.test.js"
+
+  arthur-app:
+    name: Arthur Studio frontend
+    needs: changes
+    if: needs.changes.outputs.arthur-app == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: systems/arthur/apps/arthur
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: systems/arthur/apps/arthur/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npx vite build
+
+  # Arthur Studio ships for macOS, Windows and mobile, not Linux, so its Rust crate is checked on macOS.
+  arthur-rust:
+    name: Arthur Studio native (macOS)
+    needs: changes
+    if: needs.changes.outputs.arthur-rust == 'true'
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            systems/arthur/apps/arthur/src-tauri
+            systems/arthur/tools/cg2_semantic_audit
+      - name: Placeholder frontend for tauri::generate_context!
+        run: mkdir -p systems/arthur/apps/arthur/dist
+      - name: Format
+        working-directory: systems/arthur/apps/arthur/src-tauri
+        run: cargo fmt --check
+      # Examples are not built: examples/cognitive_graph_bench includes source that no longer compiles standalone.
+      - name: Tests
+        working-directory: systems/arthur/apps/arthur/src-tauri
+        run: cargo test --locked --lib --bins
+      # The crate carries existing clippy debt; report it without failing until it is paid down.
+      - name: Clippy (advisory)
+        working-directory: systems/arthur/apps/arthur/src-tauri
+        continue-on-error: true
+        run: cargo clippy --locked --lib --bins --tests -- -D warnings
+      - name: cg2 semantic audit tool
+        working-directory: systems/arthur/tools/cg2_semantic_audit
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+
+  arthur-tools:
+    name: Arthur Python tools
+    needs: changes
+    if: needs.changes.outputs.arthur-tools == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: systems/arthur/tools
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Unit tests
+        run: python3 -m unittest -v test_cg2_ui_fixture test_drex_phase2a test_p6b_runner
+
+  sentry:
+    name: Sentry
+    needs: changes
+    if: needs.changes.outputs.sentry == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: systems/sentry
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: systems/sentry/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: systems/sentry/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Repository hygiene
+        run: pnpm run repository:check
+      - name: Format
+        run: pnpm run format:check
+      - name: Typecheck
+        run: pnpm run typecheck
+      - name: Lint
+        run: pnpm run lint
+      - name: Build
+        run: pnpm run build
+      - name: Tests
+        run: pnpm run test
+      - name: Distribution tests
+        run: pnpm run distribution:test
+
+  nexus-native:
+    name: Nexus native
+    needs: changes
+    if: needs.changes.outputs.nexus-native == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            systems/nexus/native
+            systems/nexus/native/tools/prodgate
+      - name: Sandbox tools used by the tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+      - name: Format
+        working-directory: systems/nexus/native
+        run: cargo fmt --all --check
+      - name: Clippy
+        working-directory: systems/nexus/native
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Tests
+        working-directory: systems/nexus/native
+        run: cargo test --workspace --locked
+      - name: prodgate
+        working-directory: systems/nexus/native/tools/prodgate
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --locked -- -D warnings
+          cargo test --locked
+
+  nexus-desktop:
+    name: Nexus desktop
+    needs: changes
+    if: needs.changes.outputs.nexus-desktop == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      DESKTOP_DIR: systems/nexus/apps/nexus-desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: systems/nexus/apps/nexus-desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: systems/nexus/apps/nexus-desktop/src-tauri
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libssl-dev pkg-config bubblewrap
+      - name: Install frontend dependencies
+        working-directory: ${{ env.DESKTOP_DIR }}
+        run: npm ci
+      - name: Typecheck
+        working-directory: ${{ env.DESKTOP_DIR }}
+        run: npm run typecheck
+      - name: Lint
+        working-directory: ${{ env.DESKTOP_DIR }}
+        run: npm run lint
+      - name: Unit tests
+        working-directory: ${{ env.DESKTOP_DIR }}
+        run: npm test
+      - name: Dependency policy
+        working-directory: ${{ env.DESKTOP_DIR }}
+        run: npm run check:deps
+      - name: Packaging tests
+        working-directory: ${{ env.DESKTOP_DIR }}
+        run: npm run test:packaging
+      - name: Build frontend
+        working-directory: ${{ env.DESKTOP_DIR }}
+        run: npx vite build
+      # Bundle resources are staged by the release build only; clear them so the crate builds on its own.
+      - name: Rust format
+        working-directory: ${{ env.DESKTOP_DIR }}/src-tauri
+        run: cargo fmt --check
+      - name: Rust clippy
+        working-directory: ${{ env.DESKTOP_DIR }}/src-tauri
+        env:
+          TAURI_CONFIG: '{"bundle":{"resources":[]}}'
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Rust tests
+        working-directory: ${{ env.DESKTOP_DIR }}/src-tauri
+        env:
+          TAURI_CONFIG: '{"bundle":{"resources":[]}}'
+        run: cargo test --locked
+      - name: Engine bridge builds
+        working-directory: ${{ env.DESKTOP_DIR }}/src-tauri
+        env:
+          TAURI_CONFIG: '{"bundle":{"active":false,"resources":[]}}'
+        run: cargo check --locked --no-default-features --features engine-bridge --bin nexus-bridge
+
+  nexus-harness:
+    name: Nexus harness contracts
+    needs: changes
+    if: needs.changes.outputs.nexus-harness == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: systems/nexus
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read pinned Node version
+        id: versions
+        run: |
+          version=$(jq -er '.NodeVersion | select(test("^[0-9]+[.][0-9]+[.][0-9]+$"))' config/versions.json)
+          echo "node=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ steps.versions.outputs.node }}
+          package-manager-cache: false
+      - name: Lockfile and npm lifecycle allowlist
+        run: node .github/ci/check-lock.cjs
+      - name: Registry advisories (fail on critical)
+        run: npm audit --prefix runtime --omit=dev --audit-level=critical
+      - name: JavaScript, shell, routing and context source contracts
+        run: bash .github/ci/check-source.sh
+      - name: Fail-closed report validation
+        run: |
+          node .github/ci/test-harness-summary.cjs
+          node .github/ci/test-suite-process.cjs
+      - name: Parse PowerShell sources
+        shell: pwsh
+        run: ./.github/ci/check-powershell.ps1
+
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
+
+  result:
+    name: CI result
+    if: always()
+    needs:
+      - changes
+      - workflows
+      - website
+      - arthur-core
+      - arthur-app
+      - arthur-rust
+      - arthur-tools
+      - sentry
+      - nexus-native
+      - nexus-desktop
+      - nexus-harness
+      - dependency-review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Every job succeeded or was skipped
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          if echo "$RESULTS" | jq -e 'any(.[]; . == "failure" or . == "cancelled")' > /dev/null; then
+            echo "::error::One or more CI jobs failed or were cancelled."
+            exit 1
+          fi

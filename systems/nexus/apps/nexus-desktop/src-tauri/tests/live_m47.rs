@@ -154,22 +154,23 @@ fn export_workspace(l: &BridgeLink, pid: &str, dst: &Path) -> usize {
     let digest = plan["planDigest"].as_str().unwrap_or("").to_owned();
     let mut n = 0;
     for c in plan["changes"].as_array().into_iter().flatten() {
-        let Some(path) = c["path"].as_str() else { continue };
-        if c["new"].is_null() || path.starts_with("target/") || c["new"]["size"].as_u64().unwrap_or(0) > 4_000_000 {
+        let Some(path) = c["path"].as_str() else {
+            continue;
+        };
+        if c["new"].is_null()
+            || path.starts_with("target/")
+            || c["new"]["size"].as_u64().unwrap_or(0) > 4_000_000
+        {
             continue;
         }
         let mut data = Vec::new();
-        loop {
-            let r = match l.sync(SyncReq::ExportRead {
-                project_id: pid.to_owned(),
-                plan_digest: digest.clone(),
-                path: path.to_owned(),
-                offset: data.len() as u64,
-                len: 1 << 20,
-            }) {
-                Ok(r) => r,
-                Err(_) => break,
-            };
+        while let Ok(r) = l.sync(SyncReq::ExportRead {
+            project_id: pid.to_owned(),
+            plan_digest: digest.clone(),
+            path: path.to_owned(),
+            offset: data.len() as u64,
+            len: 1 << 20,
+        }) {
             use base64::Engine as _;
             let chunk = base64::engine::general_purpose::STANDARD
                 .decode(r["data"].as_str().unwrap_or(""))
@@ -215,21 +216,45 @@ fn experiment_run() {
         ..Default::default()
     });
     assert!(EngineConfig::wants_vm(&dir));
-    let helper = nexus_desktop_lib::engine_vm::VmTransport::locate_helper().expect("set NEXUS_VM_HELPER");
-    let vm = Arc::new(nexus_desktop_lib::engine_vm::VmTransport::new(helper, None, None, &dir));
+    let helper =
+        nexus_desktop_lib::engine_vm::VmTransport::locate_helper().expect("set NEXUS_VM_HELPER");
+    let vm = Arc::new(nexus_desktop_lib::engine_vm::VmTransport::new(
+        helper, None, None, &dir,
+    ));
     let l = BridgeLink::start(Box::new(vm), yes.clone(), env!("CARGO_PKG_VERSION"));
     until("engine ready", 240, || l.status().is_ready().then_some(()));
-    until("runtime ready", 300, || (l.call("runtime_state", json!({})).ok()?["phase"] == "ready").then_some(()));
+    until("runtime ready", 300, || {
+        (l.call("runtime_state", json!({})).ok()?["phase"] == "ready").then_some(())
+    });
 
-    let c = Coordinator::new(Arc::new(Store::open(&data).unwrap()), l.clone(), yes, Some(std::fs::canonicalize(&home).unwrap()));
+    let c = Coordinator::new(
+        Arc::new(Store::open(&data).unwrap()),
+        l.clone(),
+        yes,
+        Some(std::fs::canonicalize(&home).unwrap()),
+    );
     c.open_project(root.to_str().unwrap()).unwrap();
     let p = c.store.list()[0].clone();
     let gid = p.guest_id.clone().unwrap();
-    let key = format!("m47-{tag}-{}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos());
+    let key = format!(
+        "m47-{tag}-{}",
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    );
     let custom = std::env::var("NEXUS_M47_CONTENT").ok();
-    let content = custom.as_deref().unwrap_or(if task == "scheduler" { SCHEDULER_TASK } else { INVENTORY_TASK });
+    let content = custom.as_deref().unwrap_or(if task == "scheduler" {
+        SCHEDULER_TASK
+    } else {
+        INVENTORY_TASK
+    });
     // `default` sends no policy: the broker's own default applies
-    let replay_arg = if replay == "default" { Value::Null } else { json!(replay) };
+    let replay_arg = if replay == "default" {
+        Value::Null
+    } else {
+        json!(replay)
+    };
     let t0 = Instant::now();
     let r = c
         .serve("thread_send", json!({"threadId": null, "projectId": gid, "content": content, "mode": "auto",
@@ -252,15 +277,25 @@ fn experiment_run() {
     let doc = l
         .call("run_analytics_export", json!({"runId": run, "hostPlatform": "macos-aarch64", "appVersion": env!("CARGO_PKG_VERSION")}))
         .unwrap();
-    let sync = serde_json::to_value(c.store.list()[0].run(&run).map(|x| x.sync.clone())).unwrap_or_default();
+    let sync = serde_json::to_value(c.store.list()[0].run(&run).map(|x| x.sync.clone()))
+        .unwrap_or_default();
     let ws = out.join(format!("{tag}.workspace"));
     let _ = std::fs::remove_dir_all(&ws);
     let files = export_workspace(&l, p.id.as_str(), &ws);
-    let w = |name: &str, v: &Value| std::fs::write(out.join(format!("{tag}.{name}.json")), serde_json::to_vec_pretty(v).unwrap()).unwrap();
+    let w = |name: &str, v: &Value| {
+        std::fs::write(
+            out.join(format!("{tag}.{name}.json")),
+            serde_json::to_vec_pretty(v).unwrap(),
+        )
+        .unwrap()
+    };
     w("runrecord", &rec);
     w("analytics", &doc);
-    w("meta", &json!({"tag": tag, "task": task, "replay": replay, "engine": engine, "runId": run, "harnessWallMs": wall,
-        "writeback": sync, "exportedFiles": files, "projectRoot": root}));
+    w(
+        "meta",
+        &json!({"tag": tag, "task": task, "replay": replay, "engine": engine, "runId": run, "harnessWallMs": wall,
+        "writeback": sync, "exportedFiles": files, "projectRoot": root}),
+    );
     println!(
         "M47 {tag}: state={} completion={} verification={} wall={}ms requests={} hit={} uncached={} writeback={}",
         rec["state"], rec["completion"], rec["codingOutcome"]["verification"], doc["runtime"]["wallMs"],

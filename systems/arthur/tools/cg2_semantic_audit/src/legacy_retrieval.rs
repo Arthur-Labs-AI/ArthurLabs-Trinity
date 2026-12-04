@@ -45,7 +45,7 @@ pub struct Candidate {
 pub struct DiscoveryStamp {
     pub project: String,
     pub epoch: String,
-    pub objects: BTreeMap<String,(String,i64,Option<String>)>,
+    pub objects: BTreeMap<String, (String, i64, Option<String>)>,
 }
 
 #[derive(Debug, Serialize)]
@@ -211,6 +211,7 @@ pub enum SearchError {
     MissingFocus,
 }
 
+#[allow(clippy::too_many_arguments)] // legacy retrieval baseline kept call-compatible for audit replay
 pub fn discover(
     docs: &[Document],
     focus: &str,
