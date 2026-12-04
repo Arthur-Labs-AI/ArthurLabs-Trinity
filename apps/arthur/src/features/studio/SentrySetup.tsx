@@ -93,7 +93,7 @@ function SentryPage({ sentry }: { sentry: Sentry }) {
       <p>{t("Keys are sent to the Sentry app on this computer and stored there. Arthur doesn't keep them and can't read them back.")}</p>
       {error && <p className="studio-error" role="alert">{error}</p>}
       {busy && <p role="status">{t("Talking to Sentry…")}</p>}
-      {data && !data.installed && <p>{t("Sentry isn't installed. Add Sentry to your Applications folder.")}</p>}
+      {data && !data.installed && <p>{t("Sentry isn't installed. Install Sentry, then open this page again.")}</p>}
       {data?.installed && !data.running && <p>{t("Sentry isn't open.")}</p>}
       {(!data?.running) && (
         <div className="studio-actions">

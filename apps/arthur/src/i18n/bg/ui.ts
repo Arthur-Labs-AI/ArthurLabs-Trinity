@@ -697,7 +697,7 @@ export const ui: Record<string, string> = {
   "Sentry models": "Sentry модели",
   "Keys are sent to the Sentry app on this computer and stored there. Arthur doesn't keep them and can't read them back.": "Ключовете се изпращат към приложението Sentry на този компютър и се пазят там. Arthur не ги съхранява и не може да ги прочете обратно.",
   "Talking to Sentry…": "Връзка със Sentry…",
-  "Sentry isn't installed. Add Sentry to your Applications folder.": "Sentry не е инсталиран. Добави Sentry в папка Applications.",
+  "Sentry isn't installed. Install Sentry, then open this page again.": "Sentry не е инсталиран. Инсталирай Sentry и отвори тази страница отново.",
   "Sentry isn't open.": "Sentry не е отворен.",
   "Open Sentry": "Отвори Sentry",
   "Agent models": "Модели на агентите",

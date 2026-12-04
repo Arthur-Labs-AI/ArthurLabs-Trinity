@@ -150,7 +150,7 @@ fn clip(text: &str, limit: usize) -> String {
 /// schema version 1. `any_exit` is for `nova result`, whose exit code reports the phase.
 fn call(config: &Config, args: &[&str], any_exit: bool) -> std::result::Result<Value, CliError> {
     let mut command = Command::new(&config.node_path);
-    command
+    super::without_console(&mut command)
         .arg("--")
         .arg(&config.cli_path)
         .args(args)
@@ -249,6 +249,28 @@ fn validate_config(config: &Config) -> Result<()> {
     Ok(())
 }
 
+/// A resolved Windows path in its ordinary form. `canonicalize` returns `\\?\C:\…` (and
+/// `\\?\UNC\server\share\…`); Windows accepts those, but Nexus (Node) sees a path that does not
+/// exist and rejects the workspace. Other paths, and every path elsewhere, are returned unchanged.
+fn without_verbatim_prefix(path: PathBuf) -> PathBuf {
+    let Some(text) = path.to_str() else {
+        return path;
+    };
+    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+        return PathBuf::from(format!(r"\\{rest}"));
+    }
+    match text.strip_prefix(r"\\?\") {
+        Some(rest)
+            if rest.len() >= 2
+                && rest.as_bytes()[0].is_ascii_alphabetic()
+                && rest.as_bytes()[1] == b':' =>
+        {
+            PathBuf::from(rest)
+        }
+        _ => path,
+    }
+}
+
 fn prepare_workspace(home: &Path, root: &str, project_id: &str, name: &str) -> Result<PathBuf> {
     let path = Path::new(root.trim());
     let parent = if path.is_absolute() {
@@ -267,6 +289,7 @@ fn prepare_workspace(home: &Path, root: &str, project_id: &str, name: &str) -> R
     let parent = parent
         .canonicalize()
         .ok()
+        .map(without_verbatim_prefix)
         .filter(|path| path.is_dir())
         .ok_or("Choose an existing projects folder.")?;
 
@@ -296,7 +319,7 @@ fn prepare_workspace(home: &Path, root: &str, project_id: &str, name: &str) -> R
         let marker = workspace.join(".git/arthur-studio-project");
         match fs::create_dir(&workspace) {
             Ok(()) => {
-                let initialized = Command::new("git")
+                let initialized = super::without_console(&mut Command::new("git"))
                     .args(["init", "--quiet"])
                     .current_dir(&workspace)
                     .env_remove("GIT_DIR")
@@ -666,20 +689,64 @@ fn finalize(folder: &Path, run: &mut Run) -> Result<()> {
     refresh(folder, run)
 }
 
-/// Where this user's Nexus is installed, if its Node and CLI belong to them and nobody else can
-/// change them (`/Users/Shared` is writable by every account).
+/// Node inside a Nexus installation, as the platform names it.
+fn node_in(root: &Path) -> PathBuf {
+    let node = root.join("runtime").join("node");
+    if cfg!(windows) {
+        node.join("node.exe")
+    } else {
+        node.join("bin").join("node")
+    }
+}
+
+/// Where this user's Nexus is installed. Windows installs per user under `%LOCALAPPDATA%`, which
+/// only this account can change; macOS uses `/Users/Shared/Nexus-<user>`, which every account can
+/// write, so there the Node and CLI must belong to this user. Otherwise the demo worktree.
 fn installation(home: &Path) -> PathBuf {
+    if cfg!(windows) {
+        let local = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
+        if let Some(root) = windows_installation(home, local) {
+            return root;
+        }
+    }
+    mac_installation(home).unwrap_or_else(|| home.join("Nexus-Demo-Worktree").join("root"))
+}
+
+/// `%LOCALAPPDATA%\Nexus\root` when its Node and CLI are there as real files. A link could point
+/// the app at a program outside this user's own folder, so neither they nor their folders may be one.
+fn windows_installation(home: &Path, local_app_data: Option<PathBuf>) -> Option<PathBuf> {
+    let local = local_app_data
+        .filter(|path| path.is_absolute())
+        .unwrap_or_else(|| home.join("AppData").join("Local"));
+    let root = local.join("Nexus").join("root");
+    let node = root.join("runtime").join("node");
+    let scripts = root.join("scripts");
+    let dirs = [
+        root.clone(),
+        root.join("runtime"),
+        node.clone(),
+        scripts.clone(),
+    ];
+    let files = [node.join("node.exe"), scripts.join("nexus-cli.cjs")];
+    let plain = |path: &Path, dir: bool| {
+        fs::symlink_metadata(path).is_ok_and(|meta| {
+            !meta.file_type().is_symlink() && if dir { meta.is_dir() } else { meta.is_file() }
+        })
+    };
+    (dirs.iter().all(|path| plain(path, true)) && files.iter().all(|path| plain(path, false)))
+        .then_some(root)
+}
+
+fn mac_installation(home: &Path) -> Option<PathBuf> {
     let shared = home
         .file_name()
         .and_then(|name| name.to_str())
         .map(|user| PathBuf::from(format!("/Users/Shared/Nexus-{user}/root")));
-    shared
-        .filter(|root| {
-            ["", "runtime/node/bin/node", "scripts/nexus-cli.cjs"]
-                .iter()
-                .all(|part| owned_by_user(home, &root.join(part)))
-        })
-        .unwrap_or_else(|| home.join("Nexus-Demo-Worktree/root"))
+    shared.filter(|root| {
+        ["", "runtime/node/bin/node", "scripts/nexus-cli.cjs"]
+            .iter()
+            .all(|part| owned_by_user(home, &root.join(part)))
+    })
 }
 
 #[cfg(unix)]
@@ -821,16 +888,10 @@ fn studio(
         .unwrap_or_else(|| {
             let saved = previous.as_ref();
             Config {
-                node_path: install
-                    .join(if cfg!(windows) {
-                        "runtime/node/node.exe"
-                    } else {
-                        "runtime/node/bin/node"
-                    })
-                    .to_string_lossy()
-                    .into_owned(),
+                node_path: node_in(&install).to_string_lossy().into_owned(),
                 cli_path: install
-                    .join("scripts/nexus-cli.cjs")
+                    .join("scripts")
+                    .join("nexus-cli.cjs")
                     .to_string_lossy()
                     .into_owned(),
                 projects_root: saved.map(|c| c.projects_root.clone()).unwrap_or_default(),
@@ -1078,5 +1139,95 @@ esac
         assert!(owned_by_user(root.path(), &file));
         fs::set_permissions(&file, fs::Permissions::from_mode(0o777)).unwrap();
         assert!(!owned_by_user(root.path(), &file));
+    }
+}
+
+#[cfg(test)]
+mod windows_installation_tests {
+    use super::*;
+
+    fn install(root: &Path) {
+        fs::create_dir_all(root.join("runtime").join("node")).unwrap();
+        fs::create_dir_all(root.join("scripts")).unwrap();
+        fs::write(root.join("runtime").join("node").join("node.exe"), b"").unwrap();
+        fs::write(root.join("scripts").join("nexus-cli.cjs"), b"").unwrap();
+    }
+
+    #[test]
+    fn nexus_is_found_in_the_users_local_app_data() {
+        let dir = tempfile::tempdir().unwrap();
+        let local = dir.path().join("Local");
+        let root = local.join("Nexus").join("root");
+        install(&root);
+        assert_eq!(
+            windows_installation(dir.path(), Some(local)),
+            Some(root.clone())
+        );
+        // A missing CLI is no installation.
+        fs::remove_file(root.join("scripts").join("nexus-cli.cjs")).unwrap();
+        assert_eq!(
+            windows_installation(dir.path(), Some(dir.path().join("Local"))),
+            None
+        );
+    }
+
+    #[test]
+    fn without_local_app_data_the_default_profile_folder_is_used() {
+        let home = tempfile::tempdir().unwrap();
+        let root = home
+            .path()
+            .join("AppData")
+            .join("Local")
+            .join("Nexus")
+            .join("root");
+        install(&root);
+        assert_eq!(windows_installation(home.path(), None), Some(root.clone()));
+        assert_eq!(
+            windows_installation(home.path(), Some(PathBuf::from("relative"))),
+            Some(root)
+        );
+    }
+
+    #[test]
+    fn resolved_windows_paths_lose_the_verbatim_prefix() {
+        for (resolved, plain) in [
+            (r"\\?\C:\Users\me\Projects", r"C:\Users\me\Projects"),
+            (r"\\?\UNC\server\share\Projects", r"\\server\share\Projects"),
+            (r"C:\Users\me\Projects", r"C:\Users\me\Projects"),
+            (r"\\?\Volume{1234}\Projects", r"\\?\Volume{1234}\Projects"),
+            ("/Users/me/Projects", "/Users/me/Projects"),
+        ] {
+            assert_eq!(
+                without_verbatim_prefix(PathBuf::from(resolved)),
+                PathBuf::from(plain),
+                "{resolved}"
+            );
+        }
+    }
+
+    /// Seen on Windows: Nexus rejected `\\?\C:\…\inbox` as a workspace that does not exist.
+    #[cfg(windows)]
+    #[test]
+    fn a_new_workspace_path_is_one_nexus_can_open() {
+        let parent = tempfile::tempdir().unwrap();
+        let home = tempfile::tempdir().unwrap();
+        let workspace = prepare_workspace(
+            home.path(),
+            parent.path().to_str().unwrap(),
+            "7f1c6a4e-2b1d-4c55-9a59-0f8f2c1d9b10",
+            "Inbox",
+        )
+        .unwrap();
+        assert!(!workspace.to_str().unwrap().starts_with(r"\\?\"));
+        assert!(workspace.is_dir());
+    }
+
+    #[test]
+    fn node_is_named_for_the_platform() {
+        let node = node_in(Path::new("root"));
+        assert_eq!(
+            node.file_name().unwrap(),
+            if cfg!(windows) { "node.exe" } else { "node" }
+        );
     }
 }

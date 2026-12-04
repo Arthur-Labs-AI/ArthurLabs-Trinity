@@ -20,3 +20,15 @@ pub mod speech;
 pub mod sync;
 pub mod sync_run;
 pub mod voice;
+
+/// A helper process started without a console window. Nexus runs on `node.exe`, a console program,
+/// so on Windows every call from Arthur (a windowed app) would otherwise flash a terminal window.
+pub(crate) fn without_console(command: &mut std::process::Command) -> &mut std::process::Command {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    command
+}

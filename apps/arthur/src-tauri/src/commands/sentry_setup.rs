@@ -3,6 +3,11 @@
 //! Sentry owns its provider keys. Arthur only forwards what a person types to Sentry's own CLI
 //! (inside `Sentry.app`), a secret always on standard input, and never stores, logs or reads one back.
 //! Before anything is run, `Sentry.app` must carry the expected developer signature.
+//!
+//! On Windows Sentry installs per user under `%LOCALAPPDATA%\Sentry`, which only this account can
+//! change, and its build is not code-signed. Arthur uses the version that Sentry's own
+//! `bin\release-command.json` names, only from Sentry's `distributions` folder, and only when no
+//! part of it is a link that could lead to a program elsewhere.
 
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -142,7 +147,7 @@ impl Failure {
 }
 
 fn run(cli: &Cli, args: &[&str], stdin: Option<&str>) -> Result<Value, Failure> {
-    let mut child = Command::new(&cli.program)
+    let mut child = super::without_console(&mut Command::new(&cli.program))
         .args(&cli.leading)
         .args(args)
         .arg("--json")
@@ -325,35 +330,153 @@ fn verified(app: &Path) -> bool {
         .is_ok_and(|status| status.success())
 }
 
-fn handle(request: Request) -> Result<State, String> {
-    if !cfg!(target_os = "macos") {
-        return Err("Setting up Sentry from Arthur is available on macOS only for now.".into());
+/// A Sentry installation Arthur may run: its CLI, and how to open the app.
+struct Install {
+    cli: Cli,
+    open: Opener,
+}
+
+enum Opener {
+    Mac,
+    /// `Sentry.exe`, started in app mode the way Nexus starts it on Windows.
+    Windows(PathBuf),
+}
+
+impl Opener {
+    fn open(&self) -> bool {
+        match self {
+            Opener::Mac => Command::new("/usr/bin/open")
+                .args(["-b", BUNDLE_ID])
+                .status()
+                .is_ok_and(|status| status.success()),
+            Opener::Windows(exe) => {
+                let mut command = Command::new(exe);
+                command
+                    .arg("--sentry-app")
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null());
+                if let Some(dir) = exe.parent() {
+                    command.current_dir(dir);
+                }
+                command.spawn().is_ok()
+            }
+        }
     }
+}
+
+fn mac_install() -> Result<Option<Install>, String> {
     let app = Path::new(APP);
     let script = app.join("Contents/Resources/cli/sentry-cli.cjs");
     if !script.is_file() {
-        return Ok(State::empty(false));
+        return Ok(None);
     }
     if !verified(app) {
         return Err("Sentry.app's signature couldn't be verified, so Arthur won't use it.".into());
     }
-    if matches!(request, Request::Open) {
-        let opened = Command::new("/usr/bin/open")
-            .args(["-b", BUNDLE_ID])
-            .status()
-            .is_ok_and(|status| status.success());
-        if !opened {
-            return Err("Sentry couldn't be opened.".into());
+    Ok(Some(Install {
+        cli: Cli {
+            program: app.join("Contents/MacOS/Sentry"),
+            leading: vec![script],
+        },
+        open: Opener::Mac,
+    }))
+}
+
+/// A real file or folder, not a link to one somewhere else.
+fn plain(path: &Path, dir: bool) -> bool {
+    std::fs::symlink_metadata(path).is_ok_and(|meta| {
+        !meta.file_type().is_symlink() && if dir { meta.is_dir() } else { meta.is_file() }
+    })
+}
+
+/// The Sentry version that `%LOCALAPPDATA%\Sentry\bin\release-command.json` names. `None` when Sentry
+/// isn't installed; an error when the named version lies outside Sentry's own distributions folder.
+fn windows_install(local_app_data: &Path) -> Result<Option<Install>, String> {
+    const MISPLACED: &str =
+        "Sentry's installation isn't where Arthur expects it, so Arthur won't use it.";
+    let sentry = local_app_data.join("Sentry");
+    let pointer = sentry.join("bin").join("release-command.json");
+    let Ok(text) = std::fs::read_to_string(&pointer) else {
+        return Ok(None);
+    };
+    let launcher = serde_json::from_str::<Value>(text.trim_start_matches('\u{feff}'))
+        .ok()
+        .and_then(|value| value["launcherPath"].as_str().map(PathBuf::from))
+        .ok_or_else(|| "Sentry's installation couldn't be read.".to_string())?;
+    let release = launcher.parent().ok_or(MISPLACED)?;
+    let distributions = sentry.join("distributions");
+    // Compared as resolved paths: Windows paths may differ in letter case or spelling.
+    let inside = match (release.canonicalize(), distributions.canonicalize()) {
+        (Ok(release), Ok(distributions)) => {
+            release.strip_prefix(&distributions).is_ok_and(|rest| {
+                rest.components().count() == 2
+                    && rest
+                        .components()
+                        .all(|part| matches!(part, std::path::Component::Normal(_)))
+            })
         }
+        _ => false,
+    };
+    if !release.is_absolute() || !inside {
+        return if release.exists() {
+            Err(MISPLACED.into())
+        } else {
+            Ok(None)
+        };
     }
-    let cli = Cli {
-        program: app.join("Contents/MacOS/Sentry"),
-        leading: vec![script],
+    let exe = release.join("desktop").join("Sentry.exe");
+    let script = release.join("cli").join("sentry-cli.cjs");
+    let folders = [
+        sentry.clone(),
+        distributions.clone(),
+        release.parent().unwrap_or(release).to_path_buf(),
+        release.to_path_buf(),
+        release.join("desktop"),
+        release.join("cli"),
+    ];
+    if !folders.iter().all(|dir| plain(dir, true)) || !plain(&exe, false) || !plain(&script, false)
+    {
+        return if exe.exists() || script.exists() {
+            Err(MISPLACED.into())
+        } else {
+            Ok(None)
+        };
+    }
+    Ok(Some(Install {
+        cli: Cli {
+            program: exe.clone(),
+            leading: vec![script],
+        },
+        open: Opener::Windows(exe),
+    }))
+}
+
+fn locate() -> Result<Option<Install>, String> {
+    if cfg!(target_os = "macos") {
+        return mac_install();
+    }
+    if cfg!(windows) {
+        let local = std::env::var_os("LOCALAPPDATA")
+            .map(PathBuf::from)
+            .filter(|path| path.is_absolute())
+            .ok_or("Sentry's installation couldn't be read.")?;
+        return windows_install(&local);
+    }
+    Err("Setting up Sentry from Arthur is available on macOS and Windows.".into())
+}
+
+fn handle(request: Request) -> Result<State, String> {
+    let Some(install) = locate()? else {
+        return Ok(State::empty(false));
     };
     if matches!(request, Request::Open) {
-        return wait_until_running(&cli, STARTUP);
+        if !install.open.open() {
+            return Err("Sentry couldn't be opened.".into());
+        }
+        return wait_until_running(&install.cli, STARTUP);
     }
-    apply(&cli, request)
+    apply(&install.cli, request)
 }
 
 /// A freshly started Sentry takes a while to open its command channel.
@@ -547,5 +670,90 @@ mod tests {
         let state = wait_until_running(&cli, Duration::from_millis(900)).unwrap();
         assert!(!state.running);
         assert!(log(&dir, "args").lines().count() >= 2, "asked again");
+    }
+}
+
+#[cfg(test)]
+mod windows_install_tests {
+    use super::*;
+    use std::fs;
+
+    /// Sentry's per-user Windows layout under a stand-in `%LOCALAPPDATA%`.
+    fn layout(local: &Path, release: &Path, with_files: bool) {
+        let bin = local.join("Sentry").join("bin");
+        fs::create_dir_all(&bin).unwrap();
+        let launcher = release.join("sentry.ps1");
+        fs::write(
+            bin.join("release-command.json"),
+            format!(
+                "\u{feff}{}",
+                serde_json::json!({ "launcherPath": launcher.to_str().unwrap() })
+            ),
+        )
+        .unwrap();
+        fs::create_dir_all(release.join("desktop")).unwrap();
+        fs::create_dir_all(release.join("cli")).unwrap();
+        if with_files {
+            fs::write(release.join("desktop").join("Sentry.exe"), b"").unwrap();
+            fs::write(release.join("cli").join("sentry-cli.cjs"), b"").unwrap();
+        }
+    }
+
+    fn release_in(local: &Path) -> PathBuf {
+        local
+            .join("Sentry")
+            .join("distributions")
+            .join("0c6403a65b49")
+            .join("sentry-2.0.5-0c6403a65b49-windows-x64")
+    }
+
+    #[test]
+    fn the_release_sentry_names_runs_through_its_own_executable() {
+        let dir = tempfile::tempdir().unwrap();
+        let release = release_in(dir.path());
+        layout(dir.path(), &release, true);
+        let install = windows_install(dir.path()).unwrap().expect("installed");
+        assert_eq!(
+            install.cli.program,
+            release.join("desktop").join("Sentry.exe")
+        );
+        assert_eq!(
+            install.cli.leading,
+            vec![release.join("cli").join("sentry-cli.cjs")]
+        );
+        assert!(matches!(install.open, Opener::Windows(ref exe) if *exe == install.cli.program));
+    }
+
+    #[test]
+    fn no_pointer_or_no_program_means_not_installed() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(windows_install(dir.path()).unwrap().is_none());
+        let release = release_in(dir.path());
+        layout(dir.path(), &release, false);
+        assert!(windows_install(dir.path()).unwrap().is_none());
+    }
+
+    #[test]
+    fn a_release_outside_sentrys_distributions_folder_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        for elsewhere in [
+            dir.path().join("Elsewhere").join("a").join("b"),
+            dir.path()
+                .join("Sentry")
+                .join("distributions")
+                .join("too-shallow"),
+            dir.path()
+                .join("Sentry")
+                .join("releases")
+                .join("a")
+                .join("b"),
+        ] {
+            layout(dir.path(), &elsewhere, true);
+            assert!(
+                windows_install(dir.path()).is_err(),
+                "{}",
+                elsewhere.display()
+            );
+        }
     }
 }
