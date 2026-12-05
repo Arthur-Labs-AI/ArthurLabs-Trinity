@@ -79,9 +79,11 @@ function scriptedProvider(): FakeProvider {
         (payload.data?.uptime_seconds as number) >= 0,
         "uptime_seconds is non-negative",
       );
-      assert.equal(
-        payload.summary,
-        "Local system: win32 x64, Node v22.18.0, 12 CPUs, 32 GB RAM",
+      assert.match(
+        payload.summary ?? "",
+        new RegExp(
+          `^Local system: ${process.platform} ${process.arch}, Node ${process.version.replaceAll(".", "\\.")}, \\d+ CPUs, \\d+ GB RAM$`,
+        ),
         "payload carries the sanitized tool summary",
       );
       return {

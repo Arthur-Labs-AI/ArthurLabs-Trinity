@@ -9,6 +9,9 @@
 //! `<tag>.workspace/` (exported read-only from the engine; the export is never acknowledged, so nothing is applied
 //! by this harness). The hidden acceptance checks run on that copy afterwards, outside the engine.
 
+// Drives the engine through the macOS VM helper (`engine_vm` exists only on macOS).
+#![cfg(target_os = "macos")]
+
 use nexus_desktop_lib::bridge_link::BridgeLink;
 use nexus_desktop_lib::dialogs::{Dialogs, ScriptedDialogs};
 use nexus_desktop_lib::engine::EngineLink;

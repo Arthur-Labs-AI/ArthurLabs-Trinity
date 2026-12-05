@@ -20,6 +20,10 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 import { buildTestApp, validTurn } from "../helpers";
 import { loadSettings } from "../../src/config/settings";
@@ -807,8 +811,12 @@ test("HR-01: git tools unaffected (git.status through the same lifecycle)", asyn
       return result("working tree status shown");
     },
   });
+  // The git tool accepts only a repository's top level, so give it a repository of its own (the test's
+  // working directory is a subfolder of the monorepo).
+  const repo = realpathSync(mkdtempSync(path.join(tmpdir(), "hr01-git-")));
+  execFileSync("git", ["init", "-q"], { cwd: repo });
   const localConfig = {
-    filesystem_roots: [{ id: "workspace", label: "Workspace", physical_root: process.cwd(), permissions: ["list", "stat", "read", "search"] }],
+    filesystem_roots: [{ id: "workspace", label: "Workspace", physical_root: repo, permissions: ["list", "stat", "read", "search"] }],
     applications: [],
   };
   const gitConfig = {
@@ -822,5 +830,6 @@ test("HR-01: git tools unaffected (git.status through the same lifecycle)", asyn
     assert.equal(response.tool_calls[0]?.status, "completed");
   } finally {
     app.close();
+    rmSync(repo, { recursive: true, force: true });
   }
 });
