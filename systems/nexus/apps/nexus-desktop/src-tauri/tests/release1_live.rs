@@ -81,6 +81,7 @@ impl Live {
                 model: Some(&model),
                 route: Some(&sel.route_id),
                 mode_id: Some(&sel.mode_id),
+                permission_mode: None,
                 reasoning_replay: None,
             },
         )

@@ -5,6 +5,9 @@
 //!   NEXUS_M46_OUT=/tmp/m46 NEXUS_VM_HELPER=<Nexus.app>/Contents/MacOS/nexus-vm \
 //!     cargo test --test live_m46 -- --ignored --nocapture --test-threads=1 <test>
 
+// Drives the engine through the macOS VM helper (`engine_vm` exists only on macOS).
+#![cfg(target_os = "macos")]
+
 use nexus_desktop_lib::bridge_link::BridgeLink;
 use nexus_desktop_lib::dialogs::{Dialogs, ScriptedDialogs};
 use nexus_desktop_lib::engine::EngineLink;
